@@ -1,4 +1,4 @@
-# Schemify release binary. Filled from each release in Scouren/Schemify-Releases.
+# Schemify release binary. Filled from each release in Scouren/Schemify.
 # Linux only for now: the window is the X11 shell (LCGF), which has no macOS port yet.
 class SchemifyZig < Formula
   desc "Schematic capture for analog/mixed-signal IC design (xschem replacement)"
@@ -8,7 +8,7 @@ class SchemifyZig < Formula
 
   on_linux do
     on_intel do
-      url "https://github.com/Scouren/Schemify-Releases/releases/download/v@VERSION@/schemify-v@VERSION@-linux-x86_64.tar.gz"
+      url "https://github.com/Scouren/Schemify/releases/download/v@VERSION@/schemify-v@VERSION@-linux-x86_64.tar.gz"
       sha256 "@LINUX_X86_64_SHA256@"
     end
   end

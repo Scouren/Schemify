@@ -25,7 +25,7 @@ return {
     get = {
       {
         "archive", os = "linux", arch = "x86_64",
-        url = "https://github.com/Scouren/Schemify-Releases/releases/download/klayout-0.30.14/klayout-0.30.14-linux-x86_64.tar.gz",
+        url = "https://github.com/Scouren/Schemify/releases/download/klayout-0.30.14/klayout-0.30.14-linux-x86_64.tar.gz",
         sha256 = "3f253b0b6b566049fbfb583fe74a06a4629e5c1ac927b72fe178a785bcc36f32",
         bytes = 59524346, bin = "klayout-0.30.14-linux-x86_64/bin",
       },
@@ -109,7 +109,7 @@ return {
     get = {
       {
         "archive", os = "linux", arch = "x86_64",
-        url = "https://github.com/Scouren/Schemify-Releases/releases/download/gpurify-0.0.0/gpurify-0.0.0-linux-x86_64.tar.gz",
+        url = "https://github.com/Scouren/Schemify/releases/download/gpurify-0.0.0/gpurify-0.0.0-linux-x86_64.tar.gz",
         sha256 = "792616a823957abd0e22034e5c2d42e8a3dc07943a2b99540f88e779f73717c6",
         bytes = 3233709, bin = "gpurify-0.0.0-linux-x86_64/bin",
       },

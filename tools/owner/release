@@ -11,18 +11,17 @@
 #       `nix build .#schemify-interop`, which links the Nix store and is refused unless
 #       SCHEMIFY_RELEASE_DRY=1. Prints the `store_sign manifest` command to run OFFLINE.
 #   tools/owner/release publish [--out DIR] --manifest FILE [--dry-run]
-#       Uploads DIR's archive, SHA256SUMS and packages to Scouren/Schemify-Releases release
+#       Uploads DIR's archive, SHA256SUMS and packages to Scouren/Schemify release
 #       v<ver>, and FILE (the signed update-stable.txt) to its rolling release `zig-channel`,
 #       where manifest.zig `stable_url` points. Both releases are `--latest=false`: main's
 #       1.x update check reads `releases/latest` and must never see this line. Refuses an
 #       unsigned manifest, and every build whose manifest.zig `keys` is empty.
 #
-# The Homebrew tap (Formula/schemify-zig.rb) and the AUR (schemify-zig-bin) take the rendered
-# files from DIR/pkg by hand.
+# Formula/ here and the AUR (schemify-zig-bin) take the rendered files from DIR/pkg by hand.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
-REPO=Scouren/Schemify-Releases
+REPO=Scouren/Schemify
 TARGET=x86_64-linux-gnu.2.28
 GLIBC_MAX=2.28
 LICENSE_SPDX=MIT

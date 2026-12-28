@@ -33,11 +33,11 @@ fn keyOf(comptime text: *const [64]u8) [32]u8 {
     }
 }
 
-/// Where the app fetches the stable channel's manifest: the release repository, beside the
+/// Where the app fetches the stable channel's manifest: this repository's releases, beside the
 /// binaries. The Zig line has its own channel (a rolling `zig-channel` release), so a 0.x build is
 /// never offered the 1.x through `releases/latest`.
 pub const stable_url =
-    "https://github.com/Scouren/Schemify-Releases/releases/download/zig-channel/update-stable.txt";
+    "https://github.com/Scouren/Schemify/releases/download/zig-channel/update-stable.txt";
 // ponytail: build.zig.zon's `.version` by hand; manifest_test.zig fails when the two differ.
 /// The version of this build.
 pub const running = "0.1.0";

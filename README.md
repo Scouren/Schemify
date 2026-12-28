@@ -12,13 +12,13 @@ A schematic editor and simulation front end for analog design, with your own cod
 - **Check** layouts with KLayout, Magic, netgen, GPurify, Calibre, Pegasus, Assura, ICV or your own tool.
 - **Ask** Claude Code, Codex, OpenCode or Antigravity, signed in as you are. It reads circuits as netlists, stages
   changes on the canvas for you to accept, simulates, and reads which spec fails and by how much.
-- **Extend** it with plugins, simulators, layout tools and themes from the Marketplace, or your own.
+- **Extend** it with plugins, simulators, layout tools and themes from the Marketplace, or [your own](docs/plugins/README.md).
 
 There is no account, no server and no telemetry.
 
 ## Install
 
-Everything comes from the Nix dev shell:
+The app in this repository has no release yet. Build it in the Nix dev shell, which brings everything it needs:
 
 ```sh
 git clone --recurse-submodules https://github.com/Scouren/Schemify.git
@@ -27,6 +27,9 @@ nix develop
 zig build run            # the window
 zig build --release      # a release build in zig-out/
 ```
+
+[Schemify 1.0.0](https://github.com/Scouren/Schemify/releases/tag/v1.0.0) is the earlier app, ready to run on Linux, macOS and
+Windows. With Homebrew: `brew tap scouren/schemify https://github.com/Scouren/Schemify`, then `brew install schemify`.
 
 A new window opens on an empty sheet that says what to do first. `schemify <folder or cell file>` opens a project;
 `schemify --help` lists what runs without a window (`check`, `diff`, `fmt`, `pack`, and in dev builds `netlist` and
@@ -44,10 +47,9 @@ return {
 }
 ```
 
-Schemify edits the rows of a kit itself and leaves the rest as you wrote it. For completion in your editor, of this
-file and of your `init.lua`, name the folder `share/schemify/lua` of the installation in your Lua language server's
-`workspace.library`. A
-`schemify.project` of before still opens.
+Schemify edits the rows of a kit itself and leaves the rest as you wrote it. For completion in your
+editor, of this file and of your `init.lua`, name the folder `share/schemify/lua` of the installation in your Lua
+language server's `workspace.library`. A `schemify.project` of before still opens.
 
 ## Your own agent
 

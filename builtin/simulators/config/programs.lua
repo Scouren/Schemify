@@ -80,7 +80,7 @@ return {
     get = {
       {
         "archive", os = "linux", arch = "x86_64",
-        url = "https://github.com/Scouren/Schemify-Releases/releases/download/xyce-7.10.0/xyce-7.10.0-linux-x86_64.tar.gz",
+        url = "https://github.com/Scouren/Schemify/releases/download/xyce-7.10.0/xyce-7.10.0-linux-x86_64.tar.gz",
         sha256 = "eb1b126f11df5299375881101c6ecd7949ec34a450f28bbcd15aa1c719064bfd",
         bytes = 25256962, bin = "xyce-7.10.0-linux-x86_64/bin",
       },
@@ -140,9 +140,19 @@ return {
     chips = { "spice", "verilog-a" },
     analyses = { "op", "dc", "ac", "tran", "noise" },
     home = "https://github.com/Scouren/ESpice",
+    note = [[
+      The Linux build is Schemify's, from ESpice's source, and runs on the CPU. Its BSIM4 model, which SKY130
+      uses, is CC-BY-NC: not for commercial work. For a GPU, build it from source.]],
+    release = "0.20.0",
     program = "espice",
     probe = "--version",
     get = {
+      {
+        "archive", os = "linux", arch = "x86_64",
+        url = "https://github.com/Scouren/Schemify/releases/download/espice-0.20.0/espice-0.20.0-linux-x86_64-v1-cpu.tar.gz",
+        sha256 = "47da19590032ec8e17c182d1a723710f9aa6ad4013984b19480de20c7fc9eb8f",
+        bytes = 157651499, bin = "espice-0.20.0-linux-x86_64-v1-cpu/bin",
+      },
       { "page", os = "linux", url = "https://github.com/Scouren/ESpice" },
       { "page", os = "macos", url = "https://github.com/Scouren/ESpice" },
     },

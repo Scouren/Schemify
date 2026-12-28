@@ -9,7 +9,7 @@ pkgver=@VERSION@
 pkgrel=1
 pkgdesc='Schematic capture for analog/mixed-signal IC design (release binary)'
 arch=('x86_64')
-url='https://github.com/Scouren/Schemify-Releases'
+url='https://github.com/Scouren/Schemify'
 license=('@LICENSE@')
 # One binary, window and headless: the X11 shell needs no library.
 # python-pip: schemify-interop's ciel builds its virtual environment (venv is part of python)
@@ -25,7 +25,7 @@ optdepends=(
 provides=('schemify')
 conflicts=('schemify' 'schemify-bin')
 options=('!strip' '!debug')
-source=("https://github.com/Scouren/Schemify-Releases/releases/download/v${pkgver}/schemify-v${pkgver}-linux-x86_64.tar.gz")
+source=("https://github.com/Scouren/Schemify/releases/download/v${pkgver}/schemify-v${pkgver}-linux-x86_64.tar.gz")
 sha256sums=('@SHA256@')
 
 package() {

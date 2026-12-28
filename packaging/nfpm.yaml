@@ -36,7 +36,7 @@ description: |
   diff, merge, pack, licence) run without a window. Simulation runs an external simulator:
   ESpice by default, or ngspice, Xyce, LTspice or Spectre.
 vendor: Schemify
-homepage: https://github.com/Scouren/Schemify-Releases
+homepage: https://github.com/Scouren/Schemify
 license: ${SCHEMIFY_LICENSE}
 
 contents:
@@ -89,7 +89,7 @@ overrides:
 
 deb:
   fields:
-    Bugs: https://github.com/Scouren/Schemify-Releases/issues
+    Bugs: https://github.com/Scouren/Schemify/issues
 rpm:
   # The header's build host is otherwise this computer's name: a person's.
   buildhost: schemify
