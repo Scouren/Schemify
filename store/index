@@ -1,5 +1,5 @@
 schemify-index 1
-serial 2
+serial 3
 published 2026-12-28
 expires 2027-01-27
 entry interop
@@ -8,9 +8,9 @@ kind plugin
 license MIT
 categories interop
 summary Moves designs between Schemify and Cadence Virtuoso or xschem, and runs the PDK store's ciel, import, export and remote-kit steps, with a report of everything that does not cross one to one.
-readme https://scouren.github.io/schemify-index/media/a2ca7c00449c9ac84bb3ff435ec45da006df0cb832feb823791843c7382b0890
-icon https://scouren.github.io/schemify-index/media/8da147242afe7b36802a2486d114736b097fb0b2c51e733491cbd4db1e64dbe1 8da147242afe7b36802a2486d114736b097fb0b2c51e733491cbd4db1e64dbe1
-changelog https://scouren.github.io/schemify-index/media/07a095bc1d8ebdc45e4a1967681667b33d1376d9f0183f315b36f8858fec2112
+readme https://scouren.github.io/Schemify/store/media/a2ca7c00449c9ac84bb3ff435ec45da006df0cb832feb823791843c7382b0890
+icon https://scouren.github.io/Schemify/store/media/8da147242afe7b36802a2486d114736b097fb0b2c51e733491cbd4db1e64dbe1 8da147242afe7b36802a2486d114736b097fb0b2c51e733491cbd4db1e64dbe1
+changelog https://scouren.github.io/Schemify/store/media/07a095bc1d8ebdc45e4a1967681667b33d1376d9f0183f315b36f8858fec2112
 release 0.3.0 git https://github.com/Scouren/Interoperate c78ff328585c6f98bf852c6685945255244fe315
 grant spawn:schemify-interop Runs the schemify-interop program you installed, which does every import, export and PDK step
 grant read_project Reads the cells and benches it exports to Virtuoso or xschem
@@ -51,9 +51,9 @@ kind plugin
 license MIT
 categories dark light high-contrast
 summary 15 themes with 115 colour schemes from spicetify's catalogue; pick one from View, Themes.
-readme https://scouren.github.io/schemify-index/media/0862e1d7c130430bd79029f146fcb532ed3848a3728a06b39ba8cd7dc00a32b6
-icon https://scouren.github.io/schemify-index/media/2b90dd4fd4ae6f88d00e540032033540f564790bb33ec59425c17bf6263a7229 2b90dd4fd4ae6f88d00e540032033540f564790bb33ec59425c17bf6263a7229
-changelog https://scouren.github.io/schemify-index/media/5846333475bb444066be87231f95c5bd0c9ae35da708b7cc6f04062c56ff5e58
+readme https://scouren.github.io/Schemify/store/media/0862e1d7c130430bd79029f146fcb532ed3848a3728a06b39ba8cd7dc00a32b6
+icon https://scouren.github.io/Schemify/store/media/2b90dd4fd4ae6f88d00e540032033540f564790bb33ec59425c17bf6263a7229 2b90dd4fd4ae6f88d00e540032033540f564790bb33ec59425c17bf6263a7229
+changelog https://scouren.github.io/Schemify/store/media/5846333475bb444066be87231f95c5bd0c9ae35da708b7cc6f04062c56ff5e58
 release 0.2.0 git https://github.com/Scouren/Schemify-Themes ef4b909d5dd624a30d1ec31121e6dbe514ba2f73
 release 0.1.0 git https://github.com/Scouren/Schemify-Themes ce5f1baba02aa91f08841a3a2a0c48f26cf12d95
 entry version-control
@@ -62,9 +62,9 @@ kind plugin
 license MIT
 categories version-control
 summary Source control pane, change marks in the Explorer, diffs and blame for git, Jujutsu, Mercurial, Subversion and Perforce.
-readme https://scouren.github.io/schemify-index/media/d9418e4638cf13d9af5ce2496523e4f7cf308103fc60c6226f7a34b8d3b03d81
-icon https://scouren.github.io/schemify-index/media/0d7b9b9d685430fa0c1ffb650515183e22694220a07991a1c53a2a26a6d8608e 0d7b9b9d685430fa0c1ffb650515183e22694220a07991a1c53a2a26a6d8608e
-changelog https://scouren.github.io/schemify-index/media/254a42dc04715cbf684b02bddc924677580a019b469d3133cd6087f60e169580
+readme https://scouren.github.io/Schemify/store/media/d9418e4638cf13d9af5ce2496523e4f7cf308103fc60c6226f7a34b8d3b03d81
+icon https://scouren.github.io/Schemify/store/media/0d7b9b9d685430fa0c1ffb650515183e22694220a07991a1c53a2a26a6d8608e 0d7b9b9d685430fa0c1ffb650515183e22694220a07991a1c53a2a26a6d8608e
+changelog https://scouren.github.io/Schemify/store/media/254a42dc04715cbf684b02bddc924677580a019b469d3133cd6087f60e169580
 release 0.3.0 git https://github.com/Scouren/Version-Control 443b050e524c9b0c099542ad2e4ca4c93defa198
 grant spawn:jj Runs jj to read a Jujutsu project's status, diffs and history
 grant spawn:git Runs git to read a git project's status, diffs and history, and git config for the merge driver
@@ -99,4 +99,4 @@ grant read_project Reads the design files it compares with their last committed 
 grant write_project Writes the blame file under .schemify and the merge-driver lines in .gitattributes
 grant commands Adds the Source control commands: show, refresh, diff, git.setup, vcs.show and vcs.annotate
 key 1
-signature 00ce6a66032e03c2c56d9790f5a20f399e31954ad117486a740f76e192b4789bfaf956ed1b763f70e96024f2419736f1adce12deb3e379b03cd38a3c8cc76900
+signature cd7522f997bb0cd0a867af630cc84896928c9dd5d1f31488066457081bb35299e517f472adb647a811c1eb0e742c22150f00525c9f02d2e710e08449fce6f90b
