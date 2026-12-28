@@ -2,8 +2,7 @@
 //! - renaming an unlabeled net (re-id'ing its wire) changes only `net_<id>` names;
 //! - output is byte-identical across runs, input file order and record order in a file;
 //! - the fast template path and the expression path (`{(x)}`) render identical lines for random
-//!   templates (here 48 splitmix64 draws). Not ported: hierarchical ≡ flat under spicecmp and
-//!   `threads_change_nothing` (the Zig emitter is serial).
+//!   templates (here 48 splitmix64 draws).
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 // tidy: allow-file(function-too-long) test bodies mirror the tests assert for assert
 // tidy: allow-file(allocation-in-loop, missing-reserve) test fixtures, built once per test

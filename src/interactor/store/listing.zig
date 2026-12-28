@@ -51,7 +51,6 @@ pub fn rebuild(s: *Session, e: *Editor) Allocator.Error!void {
         .version = x.version,
         .icon = x.icon,
         .always = x.always,
-        .host = x.host,
     };
     if (s.shown_icons == null) e.store.icons = s.page_icons;
     var bundles: std.ArrayList(items.Bundle) = .empty;

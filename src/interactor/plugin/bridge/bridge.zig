@@ -39,7 +39,7 @@ const sets = @import("sets.zig");
 const plugin_marks = @import("marks.zig");
 const proc_events = @import("proc_events.zig");
 pub const hot = @import("hot.zig");
-/// The app's pyshim.wasm (builtin/pyshim), for a Python package that ships none.
+/// The app's pyshim.wasm (`../pyshim.zig`), for a Python package that ships none.
 pub const SHIM: []const u8 = @embedFile("pyshim.wasm");
 const trusted = @import("trusted.zig");
 pub const lazy = @import("lazy.zig");
@@ -547,7 +547,7 @@ test {
     std.testing.refAllDecls(@import("../../../entity/config/config.zig").Config);
     _ = @import("test_bridge.zig");
     _ = @import("test_gmid_plugin.zig");
-    _ = @import("test_sprack_plugin.zig");
+    _ = @import("test_engine.zig");
     _ = @import("test_jobs.zig");
     _ = @import("test_providers.zig");
     _ = @import("test_interop_plugin.zig");

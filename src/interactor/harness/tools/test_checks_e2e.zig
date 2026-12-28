@@ -1,7 +1,7 @@
 //! The layout checks end to end as the in-app agent runs them: a `python.run` rla script draws a
 //! sky130 inverter with pin labels and stages its GDS at the block's path, the person accepts,
 //! and `layout.drc`, `layout.lvs`, `layout.erc` and `layout.pex` run through the real checks
-//! plugin (`builtin/checks-plugin`, started by the process host) with each tool word: magic (and
+//! plugin (`builtin/checks`, started by the process host) with each tool word: magic (and
 //! netgen), klayout, calibre. The cell is netlisted as the editor's LVS does.
 //!
 //! Runs only where the tools are: `SCHEMIFY_SPRACK` (the Python bundle: rla), a kit root that rla
@@ -26,7 +26,7 @@ const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const call = @import("call.zig");
 const ports = @import("ports.zig");
 
-const PACKAGE = "builtin/checks-plugin";
+const PACKAGE = "builtin/checks";
 
 /// The rla script the agent writes: the inverter of Secular's examples/inverter, pins labelled,
 /// its GDS staged at the block's path.

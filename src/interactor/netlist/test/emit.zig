@@ -1,6 +1,5 @@
 //! Emission tests: the snapshots of the fixture benches byte for byte, and the small projects of
-//! each spec rule with their hand-written lines. The spicecmp comparisons (`tb.expected.*`) are not
-//! ported: the goldens pin the same texts byte for byte.
+//! each spec rule with their hand-written lines. The goldens pin the texts byte for byte.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 // tidy: allow-file(function-too-long) test bodies mirror the tests assert for assert
 // tidy: allow-file(allocation-in-loop, missing-reserve) test fixtures, built once per test

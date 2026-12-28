@@ -275,11 +275,11 @@
         "zls": "zls"
       },
       "locked": {
-        "path": "./builtin/sprack",
+        "path": "./deps/sprack",
         "type": "path"
       },
       "original": {
-        "path": "./builtin/sprack",
+        "path": "./deps/sprack",
         "type": "path"
       },
       "parent": []

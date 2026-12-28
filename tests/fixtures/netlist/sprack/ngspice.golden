@@ -1,0 +1,212 @@
+@@@ amp.shprim.ngspice
+amp (schemify ngspice)
+.end
+@@@ cap.shprim.ngspice
+cap (schemify ngspice)
+.end
+@@@ cdac.shprim.ngspice
+cdac (schemify ngspice)
+.end
+@@@ chain.shcomp.ngspice
+chain (schemify ngspice)
+.global vdd!
+X1 IN net_0w0001 vdd! inv
+X2 net_0w0001 OUT vdd! inv__8hc2h8
+.subckt inv A Y VDD
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.end
+@@@ cmp.shcomp.ngspice
+cmp (schemify ngspice)
+MM1 x inn tail 0 nch W=10u L=1u ad=3p
+MM2 o inp tail 0 nch W=10u L=1u ad=3p
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u ad=0.6p
+RT tail 0 10000
+.end
+@@@ cnt.shprim.ngspice
+cnt (schemify ngspice)
+.end
+@@@ cnt_tb.shbench.ngspice
+cnt_tb (schemify ngspice)
+RRP[0] p_0 0 100000
+RRP[1] p_1 0 100000
+RRP[2] p_2 0 100000
+RRQ[0] q_0 0 100000
+RRQ[1] q_1 0 100000
+RRQ[2] q_2 0 100000
+AU1 [ clk ] [ q_2 q_1 q_0 ] cnt
+AU2 [ clk ] [ p_2 p_1 p_0 ] cnt
+VCLK clk 0 pulse(0 1 10n 1n 1n 9n 20n)
+.tran 0.5n 170n
+.model cnt d_cosim simulation="cnt.vvp"
+.end
+@@@ dbuf.shcomp.ngspice
+dbuf (schemify ngspice)
+AU1 [ A ] [ net_0w0001 ] dinv
+AU2 [ net_0w0001 ] [ Y ] dinv
+.model dinv d_cosim simulation="dinv.vvp"
+.end
+@@@ dig_tb.shbench.ngspice
+dig_tb (schemify ngspice)
+XB[0] d[0] q_0 dbuf
+XB[1] d[1] q[1] dbuf
+AUX [ q_0 ] [ qb ] dinv
+.subckt dbuf A Y
+AU1 [ A ] [ net_0w0001 ] dinv
+AU2 [ net_0w0001 ] [ Y ] dinv
+.ends dbuf
+.model dinv d_cosim simulation="dinv.vvp"
+.end
+@@@ dinv.shprim.ngspice
+dinv (schemify ngspice)
+.end
+@@@ inv.shcomp.ngspice
+inv (schemify ngspice)
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.end
+@@@ mixed_tb.shbench.ngspice
+mixed_tb (schemify ngspice)
+NA1 in 0 a ampm
+NA2 a 0 b ampm
+XB1 b y dbuf
+VVIN in 0 dc 0.1
+.subckt dbuf A Y
+AU1 [ A ] [ net_0w0001 ] dinv
+AU2 [ net_0w0001 ] [ Y ] dinv
+.ends dbuf
+.control
+pre_osdi amp.osdi
+.endc
+.model ampm amp
+.tran 1n 1u
+.model dinv d_cosim simulation="dinv.vvp"
+.end
+@@@ nmos.shprim.ngspice
+nmos (schemify ngspice)
+.end
+@@@ pmos.shprim.ngspice
+pmos (schemify ngspice)
+.end
+@@@ rcf.shprim.ngspice
+rcf (schemify ngspice)
+.end
+@@@ res.shprim.ngspice
+res (schemify ngspice)
+.end
+@@@ sar.shprim.ngspice
+sar (schemify ngspice)
+.end
+@@@ sar_tb.shbench.ngspice
+sar_tb (schemify ngspice)
+NDAC d_7 d_6 d_5 d_4 d_3 d_2 d_1 d_0 vdac cdac_m
+AU1 [ clk rst cmp ] [ d_7 d_6 d_5 d_4 d_3 d_2 d_1 d_0 eoc ] sar_m
+VVDD vdd 0 dc 1.8
+VVIN vin 0 dc 1.290234375
+X1 vin vdac cmp vdd cmp
+.model nch nmos level=1 vto=0.5 kp=200u lambda=0.02
+.model pch pmos level=1 vto=-0.5 kp=100u lambda=0.02
+VCLK clk 0 pulse(0 1.8 50n 1n 1n 49n 100n)
+VRST rst 0 pulse(0 1.8 5n 1n 1n 10n 10)
+.subckt cmp inp inn out vdd
+MM1 x inn tail 0 nch W=10u L=1u ad=3p
+MM2 o inp tail 0 nch W=10u L=1u ad=3p
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u ad=0.6p
+RT tail 0 10000
+.ends cmp
+.control
+pre_osdi cdac.osdi
+.endc
+.model cdac_m cdac
+.tran 0.5n 950n
+.model sar_m d_cosim simulation="sar.vvp"
+.end
+@@@ tb.shbench.ngspice
+tb (schemify ngspice)
+.global vdd!
+.param tstop=2n
+.param vdd=1.8
+.lib "models.lib" tt
+.include "extra.inc"
+.temp 27
+CCOUT out2 0 1e-14
+CC[0] ld[0] 0 1e-14
+CC[1] ld[1] 0 1e-14
+XF1 out filt rcfilt
+VVDD vdd! 0 dc 1.8
+VVIN in 0 dc 0.9
+X1 in out vdd! chain
+X2 out out2 vdd! chain__h4shwd
+.subckt chain IN OUT VDD
+X1 IN net_0w0001 VDD inv
+X2 net_0w0001 OUT VDD inv__8hc2h8
+.ends chain
+.subckt chain__h4shwd IN OUT VDD
+X1 IN net_0w0001 VDD inv__8hc2x8
+X2 net_0w0001 OUT VDD inv__sty8mw
+.ends chain__h4shwd
+.subckt inv A Y VDD
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.subckt inv__8hc2x8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv__8hc2x8
+.subckt inv__sty8mw A Y VDD
+MMN Y A 0 0 nch W=4u L=0.15u ad=1.2p
+MMP Y A VDD VDD pch W=8u L=0.15u
+.ends inv__sty8mw
+.subckt rcfilt a b
+R1 a b 1k
+C1 b 0 1p
+.ends rcfilt
+.control
+run
+.endc
+.tran 1p 2n
+.end
+@@@ vsrc.shprim.ngspice
+vsrc (schemify ngspice)
+.end
+@@@ core_tb.ngspice
+tb (schemify ngspice)
+C1 out 0 1p m=1
+CP1 out 0 4f m=1
+D1 in 0 dmod area=1
+E1 e 0 in 0 10
+F1 f 0 VM1 2
+G1 g 0 in 0 1m
+H1 h 0 VM1 1k
+IB vdd bias dc 10u sin(10u 1u 1meg)
+IX x 0 exp(0 1m 1n 2n 5n 1n)
+L1 in l 10n m=1
+M1 out in 0 0 nch w=2u l=0.15u m=1
+M2 out in vdd vdd pch w=4u l=0.15u m=1
+.save v(out)
+Q1 c1 bias 0 qn 1 m=1
+Q2 c2 bias vdd qp 1 m=1
+R1 outm 0 2.2meg m=1
+T1 clk 0 tout 0 z0=50 td=1e-8
+VCLK clk 0 pulse(0 1.8 1n 10p 10p 5n 10n)
+VDD vdd 0 dc 1.8
+VIN in 0 dc 0.9 ac 1 0
+VM1 out outm dc 0
+.save i(VM1)
+VPWL ramp 0 pwl(0 0 1n 1.8 2n 0)
+.end

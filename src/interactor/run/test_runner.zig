@@ -534,7 +534,7 @@ test "includes nest 16 deep, refuse the 17th, and end on a cycle" {
     try std.testing.expectEqualStrings("q.inc", cyc[1]);
 }
 
-test "no plugin provides netlist.emit: the job fails and says what to install" {
+test "without the netlist engine the job fails and says what to install" {
     var b: Bed = undefined;
     try b.init(1);
     defer b.deinit();
@@ -546,5 +546,5 @@ test "no plugin provides netlist.emit: the job fails and says what to install" {
     try r.submit(&b.jobs, &b.results, 0, "echo .end > netlist.cir\n", &.{});
     try r.wait(&b.plan, &b.jobs, &b.results, &b.finished);
     try std.testing.expectEqual(run_entity.State.failed, b.state(0));
-    try std.testing.expect(std.mem.indexOf(u8, b.message(0), "no plugin provides `netlist.emit`") != null);
+    try std.testing.expect(std.mem.indexOf(u8, b.message(0), "engine is not installed") != null);
 }

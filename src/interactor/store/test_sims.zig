@@ -1,8 +1,8 @@
-//! SpiceRack as the app ships it, in the window: its Zig module draws the Simulators tab and asks
-//! its Python child; a simulator of the person's own is added there, checked on a small circuit
-//! here and on a test host (a local stand-in for ssh, never the network), saved and chosen; the
-//! agent's `sim.list` says what the page says; a grammar that is no file is refused before
-//! anything reads it. Skips without the Python bundle (`SCHEMIFY_SPRACK`).
+//! The Simulators page as the app ships it, in the window, drawn by its Zig module; a simulator of
+//! the person's own is added there, checked on a small circuit here and on a test host (a local
+//! stand-in for ssh, never the network), saved and chosen; the agent's `sim.list` says what the
+//! page says; a grammar that is no file is refused before anything reads it. Skips without the
+//! Python bundle (`SCHEMIFY_SPRACK`).
 // tidy: allow-file(missing-assertion) tests: the expect* calls are the checks
 // tidy: allow-file(function-too-long) one story, from the empty form to the chosen simulator
 
@@ -60,7 +60,8 @@ const Fix = struct {
         _ = try f.b.enableProcesses(&f.w.ctx, a, f.w.root, .{
             .specs = &.{},
             .pydirs = &.{py},
-            .always = &.{ "sprack_plugin", "checks_plugin" },
+            .engine = true,
+            .always = &.{ "simulators_plugin", "checks_plugin" },
             .notes = &notes,
         });
         if (notes.items.len > 0) {
@@ -149,7 +150,7 @@ const Fix = struct {
         return f.w.arena.allocator().dupe(u8, text);
     }
 
-    /// The store on SpiceRack's tab, its page drawn by the module.
+    /// The store on the Simulators tab, its page drawn by the module.
     fn open(f: *Fix) !void {
         var s = try f.w.frame();
         s = try f.w.click(&s, "activity.packages");
@@ -157,13 +158,13 @@ const Fix = struct {
         s = try f.w.click(&s, "core.store.tab.sim");
         try f.until(struct {
             fn done(x: *Fix) bool {
-                return x.composed("ptab.sprack.split") and x.w.sc().ed.store.sims.loaded;
+                return x.composed("ptab.simulators.split") and x.w.sc().ed.store.sims.loaded;
             }
         }.done);
     }
 
     fn mine(f: *Fix) !void {
-        try f.w.cmd("ptab.sprack.pick.-", "", "ptab.sprack.own");
+        try f.w.cmd("ptab.simulators.pick.-", "", "ptab.simulators.own");
         try f.until(struct {
             fn done(x: *Fix) bool {
                 return x.composed("core.program.new");
@@ -242,7 +243,7 @@ test "a layout tool added on the Layout page runs the check at once, without a r
     try t.expectEqualStrings("DRC: 1 violation, listed in the Layout view", e.status());
 }
 
-test "a simulator added on SpiceRack's tab works here and on a host, and is chosen" {
+test "a simulator added on the Simulators tab works here and on a host, and is chosen" {
     const py = t.environ.getPosix("SCHEMIFY_SPRACK") orelse return error.SkipZigTest;
     var f: Fix = undefined;
     try f.init(py);
@@ -250,16 +251,7 @@ test "a simulator added on SpiceRack's tab works here and on a host, and is chos
     const a = f.w.arena.allocator();
     const e = &f.w.sc().ed;
     try f.open();
-    try t.expectEqualStrings("Simulators", f.label("ptab.sprack.title"));
-    // Its child answered the module: the page says what the library writes.
-    try f.until(struct {
-        fn done(x: *Fix) bool {
-            return x.composed("ptab.sprack.p.w");
-        }
-    }.done);
-    const says = overlay_test.valueOf(f.w.sc(), "ptab.sprack.p.w");
-    try t.expect(has(u8, says, "Writes netlists for ") != null);
-    try t.expect(has(u8, says, "ngspice") != null);
+    try t.expectEqualStrings("Simulators", f.label("ptab.simulators.title"));
 
     try f.mine();
     try f.form("new", "");
@@ -268,7 +260,7 @@ test "a simulator added on SpiceRack's tab works here and on a host, and is chos
     try t.expectEqualStrings("ngspice is taken: give yours another name", e.status());
     const sim = try f.file("bin/labsim", SIM);
     const here = try std.process.currentPathAlloc(t.io, a);
-    const mini = "builtin/sprack/docs/src/examples/mini.spgrammar";
+    const mini = "deps/sprack/docs/src/examples/mini.spgrammar";
     const grammar = try std.fs.path.join(a, &.{ here, mini });
     try f.form("f.kind", "lab");
     try f.form("f.path", sim);

@@ -89,7 +89,7 @@ rvt 0.348 V, slvt 0.332 V, sram 0.374 V. The unloaded RVT ring runs at 32.9 GHz 
 
 gm/Id: GmIdW characterizes all eight devices from `gmid.chars` (about 50 s); 100 uA at
 gm/Id = 10 takes 12 fins for every nmos flavour and 15 to 18 for the pmos ones. It needs
-SpiceRack's BSIM-CMG module in `BSIMCMG_OSDI` (`nix build builtin/sprack#bsimcmg-osdi`) and
+SpiceRack's BSIM-CMG module in `BSIMCMG_OSDI` (`nix build deps/sprack#bsimcmg-osdi`) and
 the kit in `ASAP7_ROOT`.
 
 ## The OTA in three views
@@ -128,7 +128,7 @@ adds no resistance. The editor's Simulate (no selection) runs all three configs 
 The agent's `results.read` puts a run's configs side by side under `compare`: per output
 and corner, each config's value and its difference from the first config of the run.
 
-`pex` comes from the layout: Secular's rla draws the OTA (`builtin/secular`,
+`pex` comes from the layout: Secular's rla draws the OTA (`builtin/secular/lib`,
 `PYTHONPATH=python python3 examples/asap7/ota5t.py <out>`), placed at
 `.schemify/tools/layout/ota5t/ota5t.gds`; the layout checks give DRC clean (ORFS deck), LVS
 clean against `schemify netlist ota5t.shcomp --dialect cdl` (stand-in), and the PEX stand-in's

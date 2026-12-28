@@ -22,7 +22,7 @@ Gotchas no config shows:
   at run time, so another pick costs no rebuild. `zig-out/bin/test --list` prints the names
   (`zig build test-bin` installs it).
 - Files under `src/` import each other by path, and there is no module to declare. A new file with
-  a test must be in `src/test.zig`: `python3 tools/check_style.py --fix` writes that list, and the
+  a test must be in `src/test.zig`: `python3 tools/lint/check_style.py --fix` writes that list, and the
   gate fails when it is stale.
 - `-fincremental` pays off only under `--watch`: the compiler keeps its state in memory, so
   a one-shot `zig build -fincremental` is a full build.

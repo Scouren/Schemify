@@ -202,15 +202,10 @@ fn addsOf(s: *const StoreDoor, a: Allocator, it: *const Item) Allocator.Error!Ad
 }
 
 /// The id the loaded package `name` has in the tool rows; null when it is not loaded or adds
-/// none. A part of the app loads under its directory's name (`spicerack` as `sprack`).
+/// none.
 fn loaded(s: *const StoreDoor, a: Allocator, name: []const u8) Allocator.Error!?u32 {
     const p = s.plugins orelse return null;
-    const own = for (packages.builtin.PARTS) |x| {
-        if (std.mem.eql(u8, x.name, name)) break std.mem.cutSuffix(u8, x.shipped, "_plugin").?;
-    } else name;
-    for (try p.list(p.ctx, a)) |x| {
-        if (std.mem.eql(u8, x.name, name) or std.mem.eql(u8, x.name, own)) return x.tools;
-    }
+    for (try p.list(p.ctx, a)) |x| if (std.mem.eql(u8, x.name, name)) return x.tools;
     return null;
 }
 

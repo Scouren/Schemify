@@ -96,16 +96,16 @@ test "hostile case 3: a node of another page, or outside every page" {
     defer arena.deinit();
     const a = arena.allocator();
     for ([_][]const u8{
-        "dialog.store.list",   "dialog.store.page", "core.grants", "window",
-        "tab.spicerack.title", "ptab.acme.box",     "menu.tools",
+        "dialog.store.list",    "dialog.store.page", "core.grants", "window",
+        "tab.simulators.title", "ptab.acme.box",     "menu.tools",
     }) |outside| {
         const f = "node box panel\nnode b button\n  parent {s}\n";
         const src = try std.fmt.allocPrint(a, f, .{outside});
         try expectRefusal(a, src, "line 3: no node `");
     }
     // Names written as another's are still this page's.
-    const b = (try tab.confine(a, "acme", "node tab.spicerack.title label\n  label x\n", &.{})).ok;
-    try t.expect(has(b.text, "node ptab.acme.tab.spicerack.title label"));
+    const b = (try tab.confine(a, "acme", "node tab.simulators.title label\n  label x\n", &.{})).ok;
+    try t.expect(has(b.text, "node ptab.acme.tab.simulators.title label"));
     for ([_][]const u8{ "set", "remove", "color", "size", "key", "pane", "window" }) |word| {
         const src = try std.fmt.allocPrint(a, "{s} core.grants.title label x\n", .{word});
         try expectRefusal(a, src, "is no record of a tab");

@@ -65,10 +65,10 @@ pub fn start(e: *Editor, in: Start) Allocator.Error!?[]const u8 {
     assert(in.cap.len > 0);
     assert(in.what.len > 0);
     const s = &e.sim.door;
-    if (s.job != null) return "a SpiceRack job is running: wait for it";
+    if (s.job != null) return "a script or a netlist is running: wait for it";
     const ctx = e.sim.ctx orelse return "no platform in this session";
     const door = e.sim.rig.deck orelse
-        return "no plugin host in this session (SpiceRack's plugin runs it)";
+        return "the netlist engine is not running";
     var arena: std.heap.ArenaAllocator = .init(ctx.gpa);
     errdefer arena.deinit();
     const a = arena.allocator();

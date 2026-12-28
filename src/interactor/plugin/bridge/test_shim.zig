@@ -1,4 +1,4 @@
-//! pyshim.wasm, the module every Python plugin names (builtin/pyshim), in the bridge: a package
+//! pyshim.wasm, the module every Python plugin names (`../pyshim.zig`), in the bridge: a package
 //! that ships none gets the app's (the fixtures ship none); at `load` it attaches to its warm child
 //! through the keep-alive `spawn` (the child's hello comes back, no fault), and the child's
 //! function answers through the registry; without a spawn grant the keep-alive is denied (a

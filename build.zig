@@ -90,8 +90,8 @@ fn external(
     }) catch @panic("OOM");
 }
 
-const SDK = "public/sdk/zig/schemify.zig";
-const PYSHIM = "builtin/pyshim/pyshim.zig";
+const SDK = "deps/plugin-sdk/sdk/zig/schemify.zig";
+const PYSHIM = "src/interactor/plugin/pyshim.zig";
 
 fn wasm(b: *Build, name: []const u8, root: []const u8) Import {
     return .{ .name = b.fmt("{s}.wasm", .{name}), .module = file(b, guest(b, name, root)) };
@@ -185,14 +185,14 @@ fn lint(b: *Build) void {
         b.path("src"), b.path("tools/test_runner.zig"), b.path("build.zig"),
     };
     step.dependOn(&b.addFmt(.{ .paths = &paths, .check = true }).step);
-    const rules = b.addSystemCommand(&.{ "python3", "tools/check_style.py" });
+    const rules = b.addSystemCommand(&.{ "python3", "tools/lint/check_style.py" });
     rules.has_side_effects = true; // the tree is not a declared input
     step.dependOn(&rules.step);
 }
 
-/// `store-sign`: the owner's index signer (tools/store-publish runs it).
+/// `store-sign`: the owner's index signer (tools/owner/store-publish runs it).
 fn storeSign(b: *Build) void {
-    // Static for the index repository's workflow (tools/signer), else this computer's.
+    // Static for the index repository's workflow (tools/owner/signer), else this computer's.
     const portable = b.option(bool, "portable-signer", "store-sign: static, any Linux") orelse
         false;
     const target = if (!portable) b.graph.host else b.resolveTargetQuery(.{
@@ -216,35 +216,54 @@ fn storeSign(b: *Build) void {
 /// `sys.path` with each package under its import name, and `<name>_plugin/` per built-in plugin.
 const BUNDLE = "share/schemify/python";
 
-/// A built-in plugin: its package folder, the folder of its store page (logo, README, changelog),
-/// and the Zig root of its module (null: the Python container; "" none).
+/// A built-in plugin: its package folder and files, the folder of its store page (logo, README,
+/// changelog), and the Zig root of its module (null: the Python container; "" none).
 const Plugin = struct {
     name: []const u8,
     dir: []const u8,
+    files: []const []const u8,
     page: []const u8,
     module: ?[]const u8 = null,
 };
 
 const PLUGINS = [_]Plugin{
-    .{ .name = "gmidw", .dir = "builtin/gmidw/schemify", .page = "builtin/gmidw" },
-    .{ .name = "cktimg", .dir = "builtin/cktimg-plugin", .page = "builtin/cktimg" },
+    .{
+        .name = "gmidw",
+        .dir = "builtin/gmidw/schemify",
+        .files = &.{ "plugin.py", "skill.md", "tools.records" },
+        .page = "builtin/gmidw",
+    },
+    .{
+        .name = "cktimg",
+        .dir = "builtin/cktimg",
+        .files = &.{ "plugin.py", "tools.records", "skill.md" },
+        .page = "builtin/cktimg/lib",
+    },
     .{
         .name = "checks",
-        .dir = "builtin/checks-plugin",
-        .page = "builtin/pages/checks",
-        .module = "builtin/checks-plugin/plugin.zig",
+        .dir = "builtin/checks",
+        .files = &.{ "plugin.py", "tools.records", "programs.records", "tab.records" },
+        .page = "builtin/checks",
+        .module = "builtin/checks/plugin.zig",
     },
     .{
-        .name = "sprack",
-        .dir = "builtin/sprack-plugin",
-        .page = "builtin/sprack",
-        .module = "builtin/sprack-plugin/plugin.zig",
+        .name = "simulators",
+        .dir = "builtin/simulators",
+        .files = &.{ "programs.records", "tab.records", "build/ngspice.sh" },
+        .page = "builtin/simulators",
+        .module = "builtin/simulators/plugin.zig",
     },
-    .{ .name = "interop", .dir = "builtin/interop-plugin", .page = "builtin/pages/interop" },
+    .{
+        .name = "interop",
+        .dir = "builtin/interop",
+        .files = &.{ "tools.records", "skill.md" },
+        .page = "builtin/interop",
+    },
     .{
         .name = "secular",
-        .dir = "builtin/secular-plugin",
-        .page = "builtin/secular",
+        .dir = "builtin/secular",
+        .files = &.{"skill.md"},
+        .page = "builtin/secular/lib",
         .module = "",
     },
 };
@@ -255,15 +274,17 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
     b.getInstallStep().dependOn(step);
     extensions(b, step, target);
     for ([_][2][]const u8{
-        .{ "sprack", "builtin/sprack/python" },
-        .{ "cktimg", "builtin/cktimg/python" },
+        .{ "sprack", "deps/sprack/python" },
+        .{ "cktimg", "builtin/cktimg/lib/python" },
         .{ "gmidw", "builtin/gmidw/python" },
-        .{ "rla", "builtin/secular/python/rla" },
+        .{ "rla", "builtin/secular/lib/python/rla" },
     }) |p| bundle(b, step, p[0], p[1], &.{ ".py", ".json" });
-    const own = [_][]const u8{ "schemify.project", ".records", "plugin.py", "skill.md", ".sh" };
+    // The app's own child, not a plugin (src/interactor/run/engine.zig).
+    place(b, step, b.path("src/interactor/run/engine/engine.py"), "schemify_engine", "engine.py");
     for (PLUGINS) |p| {
         const to = b.fmt("{s}_plugin", .{p.name});
-        bundle(b, step, to, p.dir, &own);
+        place(b, step, b.path(b.fmt("{s}/schemify.project", .{p.dir})), to, "schemify.project");
+        for (p.files) |f| place(b, step, b.path(b.fmt("{s}/{s}", .{ p.dir, f })), to, f);
         for ([_][]const u8{ "icon.png", "README.md", "CHANGELOG.md" }) |f| {
             place(b, step, b.path(b.fmt("{s}/{s}", .{ p.page, f })), to, f);
         }
@@ -294,7 +315,6 @@ fn bundle(
         .install_dir = .prefix,
         .install_subdir = b.fmt(BUNDLE ++ "/{s}", .{to}),
         .include_extensions = only,
-        .exclude_extensions = &.{"test_plugin.py"},
     }).step);
 }
 

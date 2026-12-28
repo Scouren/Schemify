@@ -4,7 +4,7 @@ For Scouren. Authors: [publishing.md](https://github.com/Scouren/Schemify-Plugin
 
 ```
 author's repository ──pull request──▶ Scouren/schemify-index  (packages/<name>, reviewed)
-                                              │  tools/store-publish, on the owner's machine
+                                              │  tools/owner/store-publish, on the owner's machine
                                               ▼
                         gh-pages branch: index (signed), assets/<sha256>, media/<sha256>
                                               │  https://scouren.github.io/schemify-index/index
@@ -22,8 +22,8 @@ After merging a pull request, and before the index expires:
 ```sh
 git clone git@github.com:Scouren/schemify-index ~/schemify-index   # once
 git -C ~/schemify-index pull
-tools/store-publish ~/schemify-index HEAD --key /path/to/store.key           # dry run
-tools/store-publish ~/schemify-index HEAD --key /path/to/store.key --push    # live
+tools/owner/store-publish ~/schemify-index HEAD --key /path/to/store.key           # dry run
+tools/owner/store-publish ~/schemify-index HEAD --key /path/to/store.key --push    # live
 ```
 
 It takes the packages of that commit, one serial above the live index's, fetches and checks every
@@ -73,9 +73,9 @@ may not.
 Since 2026-12-01 (owner's decision) the index is signed by schemify-index's `sign` workflow, which
 waits for its reviewer and runs on `main` only. The key is the `sign` environment's `STORE_KEY`
 secret, which the owner sets with `gh secret set STORE_KEY --env sign -R Scouren/schemify-index <
-FILE`. `tools/store-publish` still signs by hand. The update key is not in any workflow: it can
+FILE`. `tools/owner/store-publish` still signs by hand. The update key is not in any workflow: it can
 offer every user an app.
 
-The workflow runs a signer pinned by sha256. To change it: `tools/signer FILE` (reproducible), a new
+The workflow runs a signer pinned by sha256. To change it: `tools/owner/signer FILE` (reproducible), a new
 `signer-N` release there, then its URL and sha256 in `sign.yml` by pull request. A change to the
 index format needs one, or the workflow signs the old format.

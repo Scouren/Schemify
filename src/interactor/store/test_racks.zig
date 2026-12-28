@@ -1,4 +1,4 @@
-//! The programs the app ships (`programs.records` of SpiceRack and of the layout checks) against
+//! The programs the app ships (`programs.records` of the Simulators and Layout pages) against
 //! the tables they came from, field by field, so the two cannot drift while both are there:
 //! `config.programs.PROGRAMS` (how a program is found) and
 //! `run.tools.builtins` (how a simulator runs).
@@ -13,8 +13,8 @@ const t = std.testing;
 const programs = store.programs;
 
 const FILES = [_][]const u8{
-    "builtin/sprack-plugin/programs.records",
-    "builtin/checks-plugin/programs.records",
+    "builtin/simulators/programs.records",
+    "builtin/checks/programs.records",
 };
 /// Rows of the table no page offers: programs of the system.
 const NOT_OFFERED = [_][]const u8{ "git", "interop" };
@@ -60,7 +60,7 @@ test "the Racks' programs hold the old table's data" {
     }
 }
 
-test "SpiceRack's simulators run as the built-in rows say" {
+test "the simulators run as the built-in rows say" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const a = arena.allocator();

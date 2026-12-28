@@ -123,9 +123,9 @@ pub const PARTS = [_]Part{
         .shipped = "interop_plugin",
     },
     .{
-        .name = "spicerack",
-        .summary = "One netlist for every simulator: ngspice, Xyce, VACASK, Spectre, HSPICE",
-        .shipped = "sprack_plugin",
+        .name = "simulators",
+        .summary = "ngspice, Xyce, VACASK, Spectre, HSPICE or your own: install one, pick one",
+        .shipped = "simulators_plugin",
     },
 };
 

@@ -17,9 +17,6 @@ pub const Page = struct {
     summary: []const u8,
     /// Part of the app: never turned off here.
     always: bool,
-    /// The name the plugin host runs it under ("" its own): the app starts a part by its
-    /// directory's.
-    host: []const u8 = "",
     /// Its CHANGELOG's first version ("" none).
     version: []const u8 = "",
     icon: ?store.Media = null,
@@ -36,8 +33,7 @@ pub fn read(ctx: *const platform.Context, a: Allocator, pydirs: []const []const 
         try fill(ctx, a, pydirs, b.shipped, p);
     }
     for (out[packages.builtin.TABLE.len..], &packages.builtin.PARTS) |*p, *b| {
-        const host = std.mem.cutSuffix(u8, b.shipped, "_plugin").?;
-        p.* = .{ .name = b.name, .summary = b.summary, .always = true, .host = host };
+        p.* = .{ .name = b.name, .summary = b.summary, .always = true };
         try fill(ctx, a, pydirs, b.shipped, p);
     }
     return out;

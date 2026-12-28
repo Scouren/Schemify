@@ -225,7 +225,7 @@ pub const PackTabs = struct {
     fn publishers(t: *PackTabs, e: *Editor) void {
         t.items = e.store.items.ptr;
         for (t.rows) |*r| {
-            for (e.store.items) |*it| if (std.mem.eql(u8, it.hostName(), r.package)) {
+            for (e.store.items) |*it| if (std.mem.eql(u8, it.name, r.package)) {
                 r.item = it.name;
                 r.publisher = it.publisher;
                 r.verified = it.shown.verified and it.have == .store and it.private.len == 0;
@@ -333,5 +333,5 @@ test "hostile case 5: one title and one name, once" {
         refusal(&.{row}, "acme-rf", "Others", false).?,
     );
     try t.expect(refusal(&.{}, "x", "Simulators", false) != null);
-    try t.expectEqual(null, refusal(&.{}, "spicerack", "Simulators", true));
+    try t.expectEqual(null, refusal(&.{}, "simulators", "Simulators", true));
 }

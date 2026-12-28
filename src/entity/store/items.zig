@@ -104,18 +104,11 @@ pub const Item = struct {
     /// A part of the app, and a built-in's shipped version ("" unknown).
     always: bool = false,
     builtin_version: []const u8 = "",
-    /// The name the plugin host runs it under ("" its own).
-    host: []const u8 = "",
 
     /// Whether it is an installed plugin, which an `off` line turns off and on.
     pub fn canDisable(it: *const Item) bool {
         const mine = it.have == .store or it.have == .hand;
         return mine and it.kind == .plugin and !it.bundle;
-    }
-
-    /// The name the plugin host runs it under.
-    pub fn hostName(it: *const Item) []const u8 {
-        return if (it.host.len > 0) it.host else it.name;
     }
 };
 
@@ -156,8 +149,6 @@ pub const Builtin = struct {
     icon: ?store.Media = null,
     /// Part of the app: on, whatever a spec or an off line says.
     always: bool = false,
-    /// See `Item.host`.
-    host: []const u8 = "",
 };
 
 /// A package whose source moved: `(name, the state it moves to)`.
@@ -347,7 +338,6 @@ fn builtinItem(a: Allocator, out: *std.ArrayList(Item), in: Input, b: Builtin) !
     it.summary = b.summary;
     it.publisher = FIRST_PARTY;
     it.always = b.always;
-    it.host = b.host;
     if (b.icon != null) it.shown.icon = b.icon;
     if (b.version.len > 0) it.builtin_version = b.version;
     assert(it.have == .builtin);

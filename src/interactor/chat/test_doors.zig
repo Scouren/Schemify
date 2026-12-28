@@ -181,7 +181,7 @@ test "what a package adds: a loaded one's tools and commands, and the grants it 
         fn list(_: *anyopaque, a: std.mem.Allocator) std.mem.Allocator.Error![]const Plugin {
             return a.dupe(Plugin, &.{
                 .{ .name = "gmid", .tools = 7 },
-                .{ .name = "sprack", .tools = 8 },
+                .{ .name = "cktimg", .tools = 8 },
                 .{ .name = "quiet" },
             });
         }
@@ -192,8 +192,8 @@ test "what a package adds: a loaded one's tools and commands, and the grants it 
     const rows = [_]struct { u32, []const u8 }{
         .{ 7, "gmid.size\n  group sizing\n  effect read\n  runs plugin\n  doc\n    | Size it. More.\n" ++
             "  example\n    | {}\n" },
-        .{ 8, "sprack.netlist\n  group netlist\n  effect read\n  runs plugin\n" ++
-            "  provides netlist.emit\n  doc\n    | Emit.\n  example\n    | {}\n" },
+        .{ 8, "cktimg.draw\n  group netlist\n  effect read\n  runs plugin\n" ++
+            "  provides draw\n  doc\n    | Emit.\n  example\n    | {}\n" },
     };
     for (rows) |r| {
         const text = try std.mem.concat(t.allocator, u8, &.{ "schemify 1 tools\ntool ", r[1] });
@@ -206,8 +206,8 @@ test "what a package adds: a loaded one's tools and commands, and the grants it 
     const sc = w.app.ed.?;
     sc.chat.?.store.plugins = .{ .ctx = &w, .list = Plugins.list };
     const items = [_]store.items.Item{
+        .{ .name = "cktimg", .have = .{ .builtin = true } },
         .{ .name = "gmid", .have = .{ .builtin = true }, .granted = &.{"read_project"} },
-        .{ .name = "spicerack", .have = .{ .builtin = true } },
         .{ .name = "quiet", .have = .{ .store = "1.0.0" } },
     };
     sc.ed.store.items = &items;
@@ -217,8 +217,8 @@ test "what a package adds: a loaded one's tools and commands, and the grants it 
     _ = try w.ok("store.list", "{}");
     try w.landed();
     try w.holds(adds, "store.info", "{\"kind\":\"plugin\",\"name\":\"gmid\"}");
-    // SpiceRack loads as `sprack`; a tool only a core tool calls is not the agent's.
-    try w.holds("\"adds\":{\"tools\":[]", "store.info", "{\"kind\":\"plugin\",\"name\":\"spicerack\"}");
+    // A tool only a core tool calls is not the agent's.
+    try w.holds("\"adds\":{\"tools\":[]", "store.info", "{\"kind\":\"plugin\",\"name\":\"cktimg\"}");
     const all = try w.ok("packages.list", "{}");
     try t.expect(std.mem.indexOf(u8, all, adds) != null);
     try t.expect(std.mem.indexOf(u8, all, "\"refused\":[\"write_project\",\"spawn:ngspice\"") != null);

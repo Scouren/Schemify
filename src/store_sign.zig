@@ -1,8 +1,8 @@
 //! `store_sign keygen <secret-file>` | `store_sign index <secret-file> <key-id> <repo> <out>
 //! <base-url> <serial> <published> <expires>`: the owner's store key and the signed index
-//! (`interactor/store/publish.zig`), run by tools/store-publish. And `store_sign manifest
+//! (`interactor/store/publish.zig`), run by tools/owner/store-publish. And `store_sign manifest
 //! <secret-file> <key-id> <version> <published> <expires> <notes-url> <platform> <url> <sha256>`:
-//! the signed stable update manifest (tools/release), on stdout. `store_sign trusted
+//! the signed stable update manifest (tools/owner/release), on stdout. `store_sign trusted
 //! <secret-file> <key-id>`: 0 when apps trust an index this key signs. Never shipped.
 
 const std = @import("std");

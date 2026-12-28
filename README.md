@@ -115,12 +115,12 @@ agent you have and scores them.
 ### Releasing
 
 ```sh
-tools/release build --interop <schemify-interop>   # archive, SHA256SUMS, packages in dist/
-tools/release publish --manifest update-stable.txt # uploads; needs the manifest signed offline
+tools/owner/release build --interop <schemify-interop>   # archive, SHA256SUMS, packages in dist/
+tools/owner/release publish --manifest update-stable.txt # uploads; needs the manifest signed offline
 ```
 
 The archive holds `schemify`, `schemify-interop` (PDK downloads, xschem and Virtuoso exchange; found on `PATH`),
-`LICENSE` and `python/`. Python 3.10+ with `venv` and `pip` is a run-time dependency. The header of `tools/release` has
+`LICENSE` and `python/`. Python 3.10+ with `venv` and `pip` is a run-time dependency. The header of `tools/owner/release` has
 the rest; [`docs/plugins/store.md`](docs/plugins/store.md) is how the package index is published.
 
 ## License

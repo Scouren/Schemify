@@ -210,7 +210,11 @@ fn startOne(
     p: load.Pkg,
     notes: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
-    const add = p.child orelse return list(b, p, null); // its module, if any: `load.user`'s
+    const add = p.child orelse {
+        try list(b, p, null);
+        // An installed package's module is `load.user`'s.
+        return if (p.shipped) container(b, ctx, a, p, notes);
+    };
     const id = switch (try host.addSlot(add)) {
         .ok => |id| id,
         .err => |why| {

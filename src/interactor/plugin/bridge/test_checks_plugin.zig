@@ -1,4 +1,4 @@
-//! The built-in layout checks plugin (`builtin/checks-plugin`) through the bridge, started as the
+//! The built-in layout checks plugin (`builtin/checks`) through the bridge, started as the
 //! app starts it (`always`): it provides `layout.check` and `layout.view`, and a DRC request runs
 //! `klayout -b -r <script>` on a GDS and answers the evidence object. The run needs KLayout
 //! (`KLAYOUT` names it, else `klayout` on `PATH`); without it the answer says it is not installed.

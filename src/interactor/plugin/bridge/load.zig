@@ -15,6 +15,7 @@ const platform = @import("../../platform/platform.zig");
 const packages = @import("../../packages/packages.zig");
 const store_ops = @import("../../store/store_ops.zig");
 const process = @import("../process/process.zig");
+const engine = @import("../../run/engine.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const Bridge = @import("bridge.zig").Bridge;
 
@@ -60,6 +61,8 @@ pub const Sources = struct {
     /// Shipped plugin directories (under a Python directory) started with no spec: the ones
     /// the core reaches by capability (the `draw` tool).
     always: []const []const u8 = &.{},
+    /// The netlist engine too (`run/engine.zig`): the app's own child, which is no package.
+    engine: bool = false,
     /// More paths every child's sandbox reads (the simulator grammars the user configured).
     ro: []const []const u8 = &.{},
     /// More paths the children granted `read:PDK_ROOT` read (the project's own kit).
@@ -111,6 +114,16 @@ pub fn processes(
                 try src.notes.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ name, why }));
             },
         }
+    }
+    if (src.engine) {
+        const ro = try std.mem.concat(a, []const u8, &.{ src.ro, src.kit });
+        if (try engine.child(ctx, a, src.pydirs, ro)) |c| try out.append(a, .{
+            .name = engine.NAME,
+            .child = c,
+            .grants = c.grants,
+            .info = .{ .skill = engine.SKILL, .dir = c.dir },
+            .shipped = true,
+        }) else try src.notes.append(a, "the netlist engine is not installed (`zig build python`)");
     }
     // What the app ships starts first: no installed package takes its prefix or its tools' names,
     // and an installed module's records lie over it.

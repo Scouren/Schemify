@@ -17,8 +17,6 @@ pub const Spec = struct {
     groups: []const [2][]const u8,
     /// The person's own: the row's text, its heading, what it says (Markdown), the slot that adds.
     own: struct { row: []const u8, title: []const u8, about: []const u8, slot: []const u8 },
-    /// The group whose pages, and the person's own, end with `Page.foot`.
-    foot_of: []const u8 = "",
 };
 
 /// A program of the records, as far as the page shows it.
@@ -42,8 +40,6 @@ pub fn Page(comptime spec: Spec) type {
         /// What the right side shows: a program, or the person's own.
         var picked: ?usize = 0;
         var body: [48 << 10]u8 = undefined;
-        /// A line under the pages of `foot_of`, once it is known.
-        pub var foot: []const u8 = "";
 
         /// The click on a row: `id` of a program, anything else the person's own.
         pub fn pick(id: []const u8) void {
@@ -146,7 +142,6 @@ pub fn Page(comptime spec: Spec) type {
             o.put("node p.box panel\n  parent page\n  style tab-card\n");
             o.print("slot p.is program {s}\n  parent p.box\n", .{p.id});
             if (p.note.len > 0) note(o, "p.note", p.note);
-            if (is(p.group, spec.foot_of) and foot.len > 0) note(o, "p.w", foot);
         }
 
         /// The person's own.
@@ -156,7 +151,6 @@ pub fn Page(comptime spec: Spec) type {
             o.put("\nnode p.a prose\n  parent page\n  style tab-prose\n  value ");
             o.putValue(spec.own.about);
             o.put("\n" ++ spec.own.slot);
-            if (foot.len > 0) note(o, "p.w", foot);
         }
 
         fn note(o: *schemify.Out, id: []const u8, said: []const u8) void {

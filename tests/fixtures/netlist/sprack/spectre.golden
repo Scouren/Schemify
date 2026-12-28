@@ -1,0 +1,125 @@
+@@@ amp.shprim.spectre
+// amp (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ cap.shprim.spectre
+// cap (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ cdac.shprim.spectre
+// cdac (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ chain.shcomp.spectre
+// chain (schemify ngspice)
+simulator lang=spectre
+global 0 vdd!
+X1 (IN net_0w0001 vdd!) inv
+X2 (net_0w0001 OUT vdd!) inv__8hc2h8
+subckt inv (A Y VDD)
+MMN (Y A 0 0) nch W=1u L=0.15u ad=0.3p
+MMP (Y A VDD VDD) pch W=2u L=0.15u
+ends inv
+subckt inv__8hc2h8 (A Y VDD)
+MMN (Y A 0 0) nch W=2u L=0.15u ad=0.6p
+MMP (Y A VDD VDD) pch W=4u L=0.15u
+ends inv__8hc2h8
+@@@ cmp.shcomp.spectre
+// cmp (schemify ngspice)
+simulator lang=spectre
+global 0
+MM1 (x inn tail 0) nch W=10u L=1u ad=3p
+MM2 (o inp tail 0) nch W=10u L=1u ad=3p
+MM3 (x x vdd vdd) pch W=10u L=1u
+MM4 (o x vdd vdd) pch W=10u L=1u
+MM5 (out o vdd vdd) pch W=4u L=1u
+MM6 (out o 0 0) nch W=2u L=1u ad=0.6p
+RT (tail 0) resistor r=10000
+@@@ cnt.shprim.spectre
+// cnt (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ cnt_tb.shbench.spectre
+FAILS 2 things cannot be written for spectre:
+  - line 10: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+  - line 11: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+@@@ dbuf.shcomp.spectre
+FAILS 2 things cannot be written for spectre:
+  - line 5: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+  - line 6: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+@@@ dig_tb.shbench.spectre
+FAILS 3 things cannot be written for spectre:
+  - line 6: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+  - line 8: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+  - line 9: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+@@@ dinv.shprim.spectre
+// dinv (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ inv.shcomp.spectre
+// inv (schemify ngspice)
+simulator lang=spectre
+global 0
+MMN (Y A 0 0) nch W=1u L=0.15u ad=0.3p
+MMP (Y A VDD VDD) pch W=2u L=0.15u
+@@@ mixed_tb.shbench.spectre
+FAILS 2 things cannot be written for spectre:
+  - line 9: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+  - line 10: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+@@@ nmos.shprim.spectre
+// nmos (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ pmos.shprim.spectre
+// pmos (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ rcf.shprim.spectre
+// rcf (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ res.shprim.spectre
+// res (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ sar.shprim.spectre
+// sar (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ sar_tb.shbench.spectre
+FAILS 1 thing cannot be written for spectre:
+  - line 5: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+@@@ tb.shbench.spectre
+FAILS 1 thing cannot be written for spectre:
+  - line 39: statement 'script' cannot be written for spectre: Spectre's netlist has no control script of this kind; its analyses are statements in order. Dialects that define it: ngspice. The 1 statement it holds is not written either, and is in the output as comments
+@@@ vsrc.shprim.spectre
+// vsrc (schemify ngspice)
+simulator lang=spectre
+global 0
+@@@ core_tb.spectre
+// tb (schemify ngspice)
+simulator lang=spectre
+global 0
+C1 (out 0) capacitor c=1p m=1
+CP1 (out 0) capacitor c=4f m=1
+D1 (in 0) dmod area=1
+E1 (e 0 in 0) vcvs gain=10
+F1 (f 0) cccs probe=VM1 gain=2
+G1 (g 0 in 0) vccs gm=1m
+H1 (h 0) ccvs probe=VM1 rm=1k
+IB (vdd bias) isource dc=10u type=sine sinedc=10u ampl=1u freq=1M
+IX (x 0) isource type=exp val0=0 val1=1m td1=1n tau1=2n td2=5n tau2=1n
+L1 (in l) inductor l=10n m=1
+M1 (out in 0 0) nch w=2u l=0.15u m=1
+M2 (out in vdd vdd) pch w=4u l=0.15u m=1
+save out
+Q1 (c1 bias 0) qn area=1 m=1
+Q2 (c2 bias vdd) qp area=1 m=1
+R1 (outm 0) resistor r=2.2M m=1
+T1 (clk 0 tout 0) tline z0=50 td=1e-8
+VCLK (clk 0) vsource type=pulse val0=0 val1=1.8 delay=1n rise=10p fall=10p width=5n period=10n
+VDD (vdd 0) vsource dc=1.8
+VIN (in 0) vsource dc=0.9 mag=1 phase=0
+VM1 (out outm) vsource dc=0
+save VM1:p
+VPWL (ramp 0) vsource type=pwl wave=[0 0 1n 1.8 2n 0]

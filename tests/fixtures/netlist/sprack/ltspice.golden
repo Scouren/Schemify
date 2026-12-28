@@ -1,0 +1,204 @@
+@@@ amp.shprim.ltspice
+amp (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ cap.shprim.ltspice
+cap (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ cdac.shprim.ltspice
+cdac (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ chain.shcomp.ltspice
+chain (schemify ltspice)
+.global vdd!
+X1 IN net_0w0001 vdd! inv
+X2 net_0w0001 OUT vdd! inv__8hc2h8
+.subckt inv A Y VDD
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.options plotwinsize=0 numdgt=15
+.end
+@@@ cmp.shcomp.ltspice
+cmp (schemify ltspice)
+MM1 x inn tail 0 nch W=10u L=1u ad=3p
+MM2 o inp tail 0 nch W=10u L=1u ad=3p
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u ad=0.6p
+RT tail 0 10000
+.options plotwinsize=0 numdgt=15
+.end
+@@@ cnt.shprim.ltspice
+cnt (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ cnt_tb.shbench.ltspice
+cnt_tb (schemify ltspice)
+RRP[0] p[0] 0 100000
+RRP[1] p[1] 0 100000
+RRP[2] p[2] 0 100000
+RRQ[0] q[0] 0 100000
+RRQ[1] q[1] 0 100000
+RRQ[2] q[2] 0 100000
+VCLK clk 0 pulse(0 1 10n 1n 1n 9n 20n)
+.tran 0.5n 170n
+.options plotwinsize=0 numdgt=15
+.end
+@@@ dbuf.shcomp.ltspice
+dbuf (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ dig_tb.shbench.ltspice
+dig_tb (schemify ltspice)
+XB[0] d[0] q[0] dbuf
+XB[1] d[1] q[1] dbuf
+.subckt dbuf A Y
+.ends dbuf
+.options plotwinsize=0 numdgt=15
+.end
+@@@ dinv.shprim.ltspice
+dinv (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ inv.shcomp.ltspice
+inv (schemify ltspice)
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.options plotwinsize=0 numdgt=15
+.end
+@@@ mixed_tb.shbench.ltspice
+mixed_tb (schemify ltspice)
+XB1 b y dbuf
+VVIN in 0 dc 0.1
+.subckt dbuf A Y
+.ends dbuf
+.tran 1n 1u
+.options plotwinsize=0 numdgt=15
+.end
+@@@ nmos.shprim.ltspice
+nmos (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ pmos.shprim.ltspice
+pmos (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ rcf.shprim.ltspice
+rcf (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ res.shprim.ltspice
+res (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ sar.shprim.ltspice
+sar (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ sar_tb.shbench.ltspice
+sar_tb (schemify ltspice)
+VVDD vdd 0 dc 1.8
+VVIN vin 0 dc 1.290234375
+X1 vin vdac cmp vdd cmp
+.model nch nmos level=1 vto=0.5 kp=200u lambda=0.02
+.model pch pmos level=1 vto=-0.5 kp=100u lambda=0.02
+VCLK clk 0 pulse(0 1.8 50n 1n 1n 49n 100n)
+VRST rst 0 pulse(0 1.8 5n 1n 1n 10n 10)
+.subckt cmp inp inn out vdd
+MM1 x inn tail 0 nch W=10u L=1u ad=3p
+MM2 o inp tail 0 nch W=10u L=1u ad=3p
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u ad=0.6p
+RT tail 0 10000
+.ends cmp
+.tran 0.5n 950n
+.options plotwinsize=0 numdgt=15
+.end
+@@@ tb.shbench.ltspice
+tb (schemify ltspice)
+.global vdd!
+.param tstop=2n
+.param vdd=1.8
+.lib "models.lib" tt
+.include "extra.inc"
+.temp 27
+CCOUT out2 0 1e-14
+CC[0] ld[0] 0 1e-14
+CC[1] ld[1] 0 1e-14
+XF1 out filt rcfilt
+VVDD vdd! 0 dc 1.8
+VVIN in 0 dc 0.9
+X1 in out vdd! chain
+X2 out out2 vdd! chain__h4shwd
+.subckt chain IN OUT VDD
+X1 IN net_0w0001 VDD inv
+X2 net_0w0001 OUT VDD inv__8hc2h8
+.ends chain
+.subckt chain__h4shwd IN OUT VDD
+X1 IN net_0w0001 VDD inv__8hc2x8
+X2 net_0w0001 OUT VDD inv__sty8mw
+.ends chain__h4shwd
+.subckt inv A Y VDD
+MMN Y A 0 0 nch W=1u L=0.15u ad=0.3p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.subckt inv__8hc2x8 A Y VDD
+MMN Y A 0 0 nch W=2u L=0.15u ad=0.6p
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv__8hc2x8
+.subckt inv__sty8mw A Y VDD
+MMN Y A 0 0 nch W=4u L=0.15u ad=1.2p
+MMP Y A VDD VDD pch W=8u L=0.15u
+.ends inv__sty8mw
+.subckt rcfilt a b
+R1 a b 1k
+C1 b 0 1p
+.ends rcfilt
+.tran 1p 2n
+.options plotwinsize=0 numdgt=15
+.end
+@@@ vsrc.shprim.ltspice
+vsrc (schemify ltspice)
+.options plotwinsize=0 numdgt=15
+.end
+@@@ core_tb.ltspice
+tb (schemify ltspice)
+C1 out 0 1p m=1
+CP1 out 0 4f m=1
+D1 in 0 dmod 1
+E1 e 0 in 0 10
+F1 f 0 VM1 2
+G1 g 0 in 0 1m
+H1 h 0 VM1 1k
+IB vdd bias dc 10u sine(10u 1u 1meg)
+IX x 0 exp(0 1m 1n 2n 5n 1n)
+L1 in l 10n m=1
+M1 out in 0 0 nch w=2u l=0.15u m=1
+M2 out in vdd vdd pch w=4u l=0.15u m=1
+.save v(out)
+Q1 c1 bias 0 qn 1 m=1
+Q2 c2 bias vdd qp 1 m=1
+R1 outm 0 2.2meg m=1
+T1 clk 0 tout 0 zo=50 td=1e-8
+VCLK clk 0 pulse(0 1.8 1n 10p 10p 5n 10n)
+VDD vdd 0 dc 1.8
+VIN in 0 dc 0.9 ac 1 0
+VM1 out outm dc 0
+.save i(VM1)
+VPWL ramp 0 pwl(0 0 1n 1.8 2n 0)
+.options plotwinsize=0 numdgt=15
+.end

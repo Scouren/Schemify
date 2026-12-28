@@ -5,7 +5,7 @@
 //! checked against its pin before anything is written, and every URL is rewritten under `base`, so
 //! a reviewed file can never be swapped. A `git` release keeps its URL: the commit pins it. The
 //! result is read back with the app's own verifier before it is written, `index` last. Run by the
-//! owner's `tools/store-publish`; nothing in the app calls it.
+//! owner's `tools/owner/store-publish`; nothing in the app calls it.
 
 const std = @import("std");
 const assert = std.debug.assert;

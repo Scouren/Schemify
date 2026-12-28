@@ -1,5 +1,5 @@
 //! The root of the test binary: every file of `src/` that holds a test. Written by
-//! `tools/check_style.py --fix`; the gate fails when it is stale.
+//! `tools/lint/check_style.py --fix`; the gate fails when it is stale.
 
 test {
     _ = @import("abi/abi.zig");
@@ -487,6 +487,7 @@ test {
     _ = @import("interactor/plugin/bridge/test_ask.zig");
     _ = @import("interactor/plugin/bridge/test_bridge.zig");
     _ = @import("interactor/plugin/bridge/test_checks_plugin.zig");
+    _ = @import("interactor/plugin/bridge/test_engine.zig");
     _ = @import("interactor/plugin/bridge/test_gmid_plugin.zig");
     _ = @import("interactor/plugin/bridge/test_host.zig");
     _ = @import("interactor/plugin/bridge/test_interop_plugin.zig");
@@ -496,7 +497,6 @@ test {
     _ = @import("interactor/plugin/bridge/test_providers.zig");
     _ = @import("interactor/plugin/bridge/test_requests.zig");
     _ = @import("interactor/plugin/bridge/test_shim.zig");
-    _ = @import("interactor/plugin/bridge/test_sprack_plugin.zig");
     _ = @import("interactor/plugin/bridge/test_user.zig");
     _ = @import("interactor/plugin/compose.zig");
     _ = @import("interactor/plugin/contributions.zig");

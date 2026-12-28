@@ -1,8 +1,9 @@
-//! The script commands of the `net` family (plan W4, SpiceRack scripts in the GUI):
+//! The script commands of the `net` family (SPRack scripts in the window):
 //! `script.edit [<path>]` opens a project `.py` in the edit-file text area, whose OK writes
 //! the file through the pump (`saves.plain`); `script.run [<path>]` runs one through
-//! SpiceRack's plugin (capability `script.run`, the `sprack.script` tool, a `door_job`
-//! polled each frame) and shows its `<stem>.log` in a text tab. No new pane.
+//! the netlist engine (capability `script.run`, a `door_job` polled each frame) and shows its
+//! `<stem>.log` in a text tab. A testbench names no simulator: it reads `SCHEMIFY_SIMULATOR`,
+//! the one picked when it runs.
 //!
 //! `<path>` is a project path (relative to the root, or absolute inside it) ending in `.py`;
 //! bare, it is the shown `.py` text tab's file (the Explorer opens one), else the script the
@@ -18,13 +19,14 @@ const platform = @import("../platform/platform.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const door_job = @import("door_job.zig");
+const sim_pick = @import("sim_pick.zig");
 const text_tab = @import("text_tab.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 
-/// The capability `script.run` asks (SpiceRack's `sprack.script` provides it).
+/// The capability `script.run` asks.
 pub const CAPABILITY = "script.run";
-/// Seconds a script may run before SpiceRack stops it.
+/// Seconds a script may run before the engine stops it.
 const TIMEOUT_S = 600;
 
 /// Runs `script.edit` or `script.run` on `arg` (see the file doc).
@@ -38,6 +40,10 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     var args: std.ArrayList(u8) = .empty;
     try args.appendSlice(a, "{\"path\":");
     try json.writeStr(path, a, &args);
+    if (try picked(e, a)) |name| {
+        try args.appendSlice(a, ",\"simulator\":");
+        try json.writeStr(name, a, &args);
+    }
     try args.print(a, ",\"timeout_s\":{d}}}", .{TIMEOUT_S});
     const name = std.fs.path.basename(path);
     const log = try std.fmt.allocPrint(a, "{s}/{s}.log", .{ dir, std.fs.path.stem(path) });
@@ -51,6 +57,18 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     });
     if (why) |m| return e.sayf("script.run: {s}", .{m});
     try e.sayf("script.run: {s} is running...", .{name});
+}
+
+/// The simulator a run would start now; null: none can be picked (a script may need none).
+// ponytail: its name alone. One with a path or a host of its own runs from `PATH` in a script;
+// hand its command over when somebody's testbench needs it.
+fn picked(e: *Editor, a: Allocator) Allocator.Error!?[]const u8 {
+    const ctx = e.sim.ctx orelse return null;
+    const word = ed.DIALECTS[e.dialect];
+    return switch (try sim_pick.pick(ctx, a, &e.sim.rig, &e.project, word)) {
+        .ok => |x| x.desc.name,
+        .err => null,
+    };
 }
 
 /// The absolute path `arg` names (see the file doc), or null after saying why not.

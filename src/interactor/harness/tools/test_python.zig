@@ -16,7 +16,7 @@ const platform = @import("../../platform/platform.zig");
 const config = @import("../../../entity/config/config.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const call = @import("call.zig");
-const Sprack = @import("test_sprack_plugin.zig").Sprack;
+const Sprack = @import("test_engine.zig").Sprack;
 
 const Row = @import("../../../entity/harness/harness.zig").tasks.Task;
 

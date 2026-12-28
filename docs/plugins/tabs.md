@@ -1,7 +1,7 @@
 # Marketplace tabs and programs
 
 A package may add one tab to the marketplace, with a page of its own, and offer programs (simulators,
-compilers, viewers) that core installs. SpiceRack's Simulators tab is made of these two parts and has
+compilers, viewers) that core installs. The Simulators tab is made of these two parts and has
 nothing another package lacks, except its title.
 
 ## Manifest (`schemify.project`)
@@ -82,12 +82,11 @@ path of a `.spgrammar` file (a regular file of at most 1 MiB, checked before any
 runs a resistor divider through it, here or on the host, and says it works only when 0.5 V came back.
 The same rows, from one function (`interactor/commands/sim_choice.zig`), are the agent's `sim.list`.
 
-### SpiceRack
+### The Simulators tab
 
-`builtin/sprack-plugin/plugin.zig` is an ordinary module of this kind: it draws the Simulators tab from
-its `programs.records`, puts the chooser in the Simulation menu, and asks its Python child
-(`plugin.py`, the SPRack library) which netlists it writes. Without Python the page and its installs
-still work, and it says that Simulate needs Python 3.
+`builtin/simulators/plugin.zig` is an ordinary module of this kind: it draws the tab from its
+`programs.records` and puts the chooser in the Simulation menu. It has no child: netlists are the app's
+own work (`src/interactor/run/engine.zig`), written for whichever simulator is picked when a run starts.
 
 ### A page a module draws
 
@@ -146,10 +145,10 @@ after Allow installs nothing.
 package has (`programs.OURS` are the app's). `schemify plugin check` says what is refused.
 
 Core asks first: its dialog names the site, the file with its size and sha256, the licence, and what a
-build needs. An archive whose sha256 the signed index revoked is not downloaded. What SpiceRack and the
-layout plugin install goes on `PATH`; what another package brings is kept in
+build needs. An archive whose sha256 the signed index revoked is not downloaded. What the simulators
+and layout plugins install goes on `PATH`; what another package brings is kept in
 `tools/<package>.<program>-<version>` and never does, since such an archive could hold a `python3`. An
 index entry of the same name with a newer version wins for the app's own programs.
 
-`tools/program-build-check` builds the pinned ngspice in a clean container without a network and runs a
+`tools/owner/program-build-check` builds the pinned ngspice in a clean container without a network and runs a
 deck.

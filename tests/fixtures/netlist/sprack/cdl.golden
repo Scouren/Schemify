@@ -1,0 +1,214 @@
+@@@ amp.shprim.cdl
+* amp (schemify cdl)
+.subckt amp inp inn out gain=10
+*.PININFO inp:I inn:I out:O
+.ends amp
+.end
+@@@ cap.shprim.cdl
+* cap (schemify cdl)
+.subckt cap p n C=1p
+*.PININFO p:B n:B
+.ends cap
+.end
+@@@ cdac.shprim.cdl
+* cdac (schemify cdl)
+.subckt cdac d[7] d[6] d[5] d[4] d[3] d[2] d[1] d[0] out vref=1.8
+*.PININFO d[7]:I d[6]:I d[5]:I d[4]:I d[3]:I d[2]:I d[1]:I d[0]:I out:O
+.ends cdac
+.end
+@@@ chain.shcomp.cdl
+* chain (schemify cdl)
+.global vdd!
+.subckt chain IN OUT size=1
+*.PININFO IN:I OUT:O
+X1 IN net_0w0001 vdd! / inv
+X2 net_0w0001 OUT vdd! / inv__8hc2h8
+.ends chain
+.subckt inv A Y VDD wn=1 wp=2
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=1u L=0.15u
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD wn=2 wp=4
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=2u L=0.15u
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.end
+@@@ cmp.shcomp.cdl
+* cmp (schemify cdl)
+.subckt cmp inp inn out vdd
+*.PININFO inp:I inn:I out:O vdd:B
+MM1 x inn tail 0 nch W=10u L=1u
+MM2 o inp tail 0 nch W=10u L=1u
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u
+RT tail 0 10000
+.ends cmp
+.end
+@@@ cnt.shprim.cdl
+* cnt (schemify cdl)
+.subckt cnt clk q[2] q[1] q[0] rout=100 vdd=1.8 vth=0.9
+*.PININFO clk:I q[2]:O q[1]:O q[0]:O
+.ends cnt
+.end
+@@@ cnt_tb.shbench.cdl
+* cnt_tb (schemify cdl)
+.subckt cnt_tb
+RRP[0] p[0] 0 100000
+RRP[1] p[1] 0 100000
+RRP[2] p[2] 0 100000
+RRQ[0] q[0] 0 100000
+RRQ[1] q[1] 0 100000
+RRQ[2] q[2] 0 100000
+.ends cnt_tb
+.end
+@@@ dbuf.shcomp.cdl
+* dbuf (schemify cdl)
+.subckt dbuf A Y
+*.PININFO A:I Y:O
+.ends dbuf
+.end
+@@@ dig_tb.shbench.cdl
+* dig_tb (schemify cdl)
+.subckt dig_tb
+XB[0] d[0] q[0] / dbuf
+XB[1] d[1] q[1] / dbuf
+.ends dig_tb
+.subckt dbuf A Y
+*.PININFO A:I Y:O
+.ends dbuf
+.end
+@@@ dinv.shprim.cdl
+* dinv (schemify cdl)
+.subckt dinv A Y
+*.PININFO A:I Y:O
+.ends dinv
+.end
+@@@ inv.shcomp.cdl
+* inv (schemify cdl)
+.subckt inv A Y VDD wn=1 wp=2
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=1u L=0.15u
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.end
+@@@ mixed_tb.shbench.cdl
+* mixed_tb (schemify cdl)
+.subckt mixed_tb
+XB1 b y / dbuf
+VVIN in 0 dc 0.1
+.ends mixed_tb
+.subckt dbuf A Y
+*.PININFO A:I Y:O
+.ends dbuf
+.end
+@@@ nmos.shprim.cdl
+* nmos (schemify cdl)
+.subckt nmos D G S B L=0.15 W=1 model='nch'
+*.PININFO D:B G:I S:B B:B
+.ends nmos
+.end
+@@@ pmos.shprim.cdl
+* pmos (schemify cdl)
+.subckt pmos S G D B L=0.15 W=2 model='pch'
+*.PININFO S:B G:I D:B B:B
+.ends pmos
+.end
+@@@ rcf.shprim.cdl
+* rcf (schemify cdl)
+.subckt rcf a b
+*.PININFO a:B b:B
+.ends rcf
+.end
+@@@ res.shprim.cdl
+* res (schemify cdl)
+.subckt res p n R=1000
+*.PININFO p:B n:B
+.ends res
+.end
+@@@ sar.shprim.cdl
+* sar (schemify cdl)
+.subckt sar clk rst cmp d[7] d[6] d[5] d[4] d[3] d[2] d[1] d[0] eoc rout=100 tfall=1n trise=1n ttol=2e-11 vdd=1.8 vhys=0 vth=0.9
+*.PININFO clk:I rst:I cmp:I d[7]:O d[6]:O d[5]:O d[4]:O d[3]:O d[2]:O d[1]:O d[0]:O eoc:O
+.ends sar
+.end
+@@@ sar_tb.shbench.cdl
+* sar_tb (schemify cdl)
+.subckt sar_tb
+VVDD vdd 0 dc 1.8
+VVIN vin 0 dc 1.290234375
+X1 vin vdac cmp vdd / cmp
+.ends sar_tb
+.subckt cmp inp inn out vdd
+*.PININFO inp:I inn:I out:O vdd:B
+MM1 x inn tail 0 nch W=10u L=1u
+MM2 o inp tail 0 nch W=10u L=1u
+MM3 x x vdd vdd pch W=10u L=1u
+MM4 o x vdd vdd pch W=10u L=1u
+MM5 out o vdd vdd pch W=4u L=1u
+MM6 out o 0 0 nch W=2u L=1u
+RT tail 0 10000
+.ends cmp
+.end
+@@@ tb.shbench.cdl
+* tb (schemify cdl)
+.global vdd!
+.subckt tb
+CCOUT out2 0 1e-14
+CC[0] ld[0] 0 1e-14
+CC[1] ld[1] 0 1e-14
+XF1 out filt / rcfilt
+VVDD vdd! 0 dc 1.8
+VVIN in 0 dc 0.9
+X1 in out vdd! / chain
+X2 out out2 vdd! / chain__h4shwd
+.ends tb
+.subckt chain IN OUT VDD size=1
+*.PININFO IN:I OUT:O VDD:B
+X1 IN net_0w0001 VDD / inv
+X2 net_0w0001 OUT VDD / inv__8hc2h8
+.ends chain
+.subckt chain__h4shwd IN OUT VDD size=2
+*.PININFO IN:I OUT:O VDD:B
+X1 IN net_0w0001 VDD / inv__8hc2x8
+X2 net_0w0001 OUT VDD / inv__sty8mw
+.ends chain__h4shwd
+.subckt inv A Y VDD wn=1 wp=2
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=1u L=0.15u
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv
+.subckt inv__8hc2h8 A Y VDD wn=2 wp=4
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=2u L=0.15u
+MMP Y A VDD VDD pch W=4u L=0.15u
+.ends inv__8hc2h8
+.subckt inv__8hc2x8 A Y VDD wn=2 wp=2
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=2u L=0.15u
+MMP Y A VDD VDD pch W=2u L=0.15u
+.ends inv__8hc2x8
+.subckt inv__sty8mw A Y VDD wn=4 wp=8
+*.PININFO A:I Y:O VDD:B
+MMN Y A 0 0 nch W=4u L=0.15u
+MMP Y A VDD VDD pch W=8u L=0.15u
+.ends inv__sty8mw
+.subckt rcfilt a b
+R1 a b 1k
+C1 b 0 1p
+.ends rcfilt
+.end
+@@@ vsrc.shprim.cdl
+* vsrc (schemify cdl)
+.subckt vsrc p n dc=0
+*.PININFO p:B n:B
+.ends vsrc
+.end
+@@@ core_tb.cdl
+* tb (schemify cdl)
+.subckt tb
+.ends tb
+.end

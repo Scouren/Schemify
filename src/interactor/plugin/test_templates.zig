@@ -1,4 +1,4 @@
-//! The language templates in public/examples/plugins/ (public/docs/plugins/languages.md): every
+//! The language templates in deps/plugin-sdk/examples/plugins/ (the SDK's languages page): every
 //! committed `hello.wasm` loads in the real host and counts nets like the Rust one. Each case also
 //! compares its transcript with the golden.
 const std = @import("std");
@@ -7,6 +7,8 @@ const abi = @import("../../abi/abi.zig");
 const plugin = @import("plugin.zig");
 const world = @import("world.zig");
 const World = world.World;
+
+const TEMPLATES = "deps/plugin-sdk/examples/plugins";
 
 /// Why `wasm` misbehaved (`null` when it did not); the transcript goes to `name`'s golden.
 fn misbehaves(gpa: std.mem.Allocator, wasm: []const u8, name: []const u8) !?[]const u8 {
@@ -46,7 +48,7 @@ fn misbehaves(gpa: std.mem.Allocator, wasm: []const u8, name: []const u8) !?[]co
 
 test "every template loads and counts nets" {
     const gpa = testing.allocator;
-    const dir_path = try std.fs.path.join(gpa, &.{ ".", "public/examples/plugins" });
+    const dir_path = try std.fs.path.join(gpa, &.{ ".", TEMPLATES });
     defer gpa.free(dir_path);
     var dir = try std.Io.Dir.cwd().openDir(testing.io, dir_path, .{ .iterate = true });
     defer dir.close(testing.io);
@@ -61,7 +63,7 @@ test "every template loads and counts nets" {
     }
     try testing.expect(langs.items.len >= 7);
     for (langs.items) |lang| {
-        const rel = try std.fmt.allocPrint(gpa, "public/examples/plugins/{s}/hello.wasm", .{lang});
+        const rel = try std.fmt.allocPrint(gpa, TEMPLATES ++ "/{s}/hello.wasm", .{lang});
         defer gpa.free(rel);
         const wasm = try world.fixture(gpa, rel);
         defer gpa.free(wasm);

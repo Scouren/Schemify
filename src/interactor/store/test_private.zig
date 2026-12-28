@@ -322,7 +322,7 @@ test "a built-in's page: its shipped logo, version, README and changelog; a part
     defer w.deinit();
     const a = w.arena.allocator();
     const png = "\x89PNG\r\n\x1a\n" ++ @as([32]u8, @splat(0));
-    for ([_][]const u8{ "sprack_plugin", "checks_plugin" }) |d| {
+    for ([_][]const u8{ "simulators_plugin", "checks_plugin" }) |d| {
         const dir = try std.fmt.allocPrint(a, "py/{s}", .{d});
         try w.tmp.dir.createDirPath(t.io, dir);
         for ([_][2][]const u8{

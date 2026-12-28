@@ -1,7 +1,7 @@
-# The Zig line's release build (tools/release; its header says what it makes). Runs only when
+# The Zig line's release build (tools/owner/release; its header says what it makes). Runs only when
 # the owner starts it: no tag or push trigger. It builds and uploads the archive and the
 # rendered packaging as workflow artifacts and publishes nothing: the owner signs the update
-# manifest offline and runs `tools/release publish` on their own machine (the signing key never
+# manifest offline and runs `tools/owner/release publish` on their own machine (the signing key never
 # enters CI).
 name: release
 
@@ -55,7 +55,7 @@ jobs:
           name: schemify-interop
           path: interop
       - run: chmod +x interop/schemify-interop
-      - run: tools/release build --out dist --interop interop/schemify-interop
+      - run: tools/owner/release build --out dist --interop interop/schemify-interop
         env:
           SLOTS: "1"
           CAP: "6G"

@@ -90,7 +90,9 @@ fn sshDir(ctx: *const platform.Context, a: Allocator) Allocator.Error![]const []
 }
 
 /// The parts of the app that are packages, by folder; the last wants a program beside the app.
-const PARTS = [_][]const u8{ "cktimg_plugin", "sprack_plugin", "checks_plugin", "interop_plugin" };
+const PARTS = [_][]const u8{
+    "cktimg_plugin", "simulators_plugin", "checks_plugin", "interop_plugin",
+};
 
 /// Starts the plugin host on `sc`: the user's installed code packages load, and the editor's
 /// frame steps reach it (`Editor.host`). A package that cannot load is a warning, not a stop.
@@ -128,6 +130,7 @@ pub fn startHost(
         .specs = specs,
         .paths = if (paths) |*x| x else null,
         .pydirs = pydirs,
+        .engine = true,
         .always = if (interop) &PARTS else PARTS[0 .. PARTS.len - 1],
         // Every child reads the user's simulator grammars, wherever they lie; one granted
         // `read:PDK_ROOT` the project's kit; the checks child ~/.ssh (Calibre's host) and decks.

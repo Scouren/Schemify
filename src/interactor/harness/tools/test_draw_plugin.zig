@@ -1,4 +1,4 @@
-//! The drawing plugin for the harness tests: the built-in `builtin/cktimg-plugin` started by the
+//! The drawing plugin for the harness tests: the built-in `builtin/cktimg` started by the
 //! process-plugin host, its tool rows in a `Dynamic`, and the `Ports.plugin` door over the host
 //! (what the app's plugin bridge gives the agent's harness). Needs the Python bundle
 //! (`SCHEMIFY_SPRACK`, `zig build python`).
@@ -9,9 +9,10 @@ const Allocator = std.mem.Allocator;
 const platform = @import("../../platform/platform.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const process = @import("../../plugin/process/process.zig");
+const engine = @import("../../run/engine.zig");
 const ports = @import("ports.zig");
 
-const PACKAGE = "builtin/cktimg-plugin";
+const PACKAGE = "builtin/cktimg";
 
 /// A running draw plugin and the rows and door that reach it.
 pub const Draw = struct {
@@ -54,28 +55,19 @@ pub const Draw = struct {
         return d;
     }
 
-    /// Starts SPRack's built-in plugin beside it (package id 1: `netlist.read` and the rest).
+    /// Starts the netlist engine beside it (package id 1: `netlist.read` and the rest).
     pub fn startSprack(d: *Draw, a: Allocator, io: std.Io, env: *const std.process.Environ.Map) !void {
         const py = env.get("SCHEMIFY_SPRACK") orelse return error.NoBundle;
-        const dir = "builtin/sprack-plugin";
-        const tools = try std.Io.Dir.cwd().readFileAlloc(io, dir ++ "/tools.records", a, .limited(1 << 16));
-        const why = try d.host.add(.{
-            .name = "sprack",
-            .prefix = "sprack",
-            .argv = &.{ "python3", "plugin.py" },
-            .dir = dir,
-            .pydir = py,
-            .tools = tools,
-            .consented = true,
-            .grants = &.{ "read_project", "write_project" }, // its sandbox
-        });
+        const ctx: platform.Context = .{ .io = io, .gpa = d.gpa, .environ = env };
+        const add = try engine.child(&ctx, a, &.{py}, &.{}) orelse return error.NoEngine;
+        const why = try d.host.add(add);
         if (why) |text| {
-            std.debug.print("sprack plugin: {s}\n", .{text});
+            std.debug.print("engine: {s}\n", .{text});
             return error.PluginNotStarted;
         }
-        const added = try d.dyn.add(d.gpa, 1, tools, .read);
+        const added = try d.dyn.add(d.gpa, 1, engine.TOOLS, .read);
         if (added == .rejected) {
-            std.debug.print("sprack plugin rows: {s}\n", .{added.rejected.why});
+            std.debug.print("engine rows: {s}\n", .{added.rejected.why});
             return error.ToolRowsRejected;
         }
     }

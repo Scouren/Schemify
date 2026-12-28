@@ -54,7 +54,7 @@ test "a simulator the user defines with a grammar is listed, selected and run" {
     if ((try sim.haveNgspice(&b)) == null) return; // SPRack is where the grammar compiles
     const here = try std.process.currentPathAlloc(t.io, a);
     const lua = try std.fmt.allocPrint(a,
-        \\schemify.sim("mini", {{ grammar = "{s}/builtin/sprack/docs/src/examples/mini.spgrammar",
+        \\schemify.sim("mini", {{ grammar = "{s}/deps/sprack/docs/src/examples/mini.spgrammar",
         \\  path = "sh", args = {{ "{s}/tests/fixtures/run/fake_mini.sh", "{{netlist}}", "{{raw}}" }},
         \\  raw = {{ "out.raw" }} }})
         \\schemify.opt.simulator = "mini"

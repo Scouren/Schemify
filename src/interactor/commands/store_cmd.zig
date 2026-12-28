@@ -166,7 +166,7 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
         .store_provide => if (s.picked()) |it| {
             const cap = try e.frame.allocator().dupe(u8, arg);
             std.mem.replaceScalar(u8, cap, '-', '.'); // the button's: `layout-check`
-            try push(e, .{ .provide = .{ .cap = cap, .package = it.hostName() } });
+            try push(e, .{ .provide = .{ .cap = cap, .package = it.name } });
         },
         .store_from => try setText(e.gpa, &s.from, arg),
         .store_file => try push(e, .{ .private = .{ .how = .file, .from = s.from } }),

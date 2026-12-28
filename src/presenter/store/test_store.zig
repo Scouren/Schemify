@@ -312,13 +312,13 @@ test "a page's simulator slots: the choice, the menu, the person's own and their
     defer e.deinit();
     const page = "slot menu choose simulator\n  parent menu.simulation\n" ++
         "slot pick choose simulator\nslot own add simulator\n";
-    const body = (try store.tab.confine(a, "sprack", page, &.{})).ok;
+    const body = (try store.tab.confine(a, "simulators", page, &.{})).ok;
     const tabs = [_]store.view.PackTab{.{
-        .package = "sprack",
-        .key = "sprack",
+        .package = "simulators",
+        .key = "simulators",
         .title = "Simulators",
         .shipped = true,
-        .item = "spicerack",
+        .item = "simulators",
         .body = body,
     }};
     e.store.choices = &.{

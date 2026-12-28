@@ -11,6 +11,12 @@ src/
   presenter/   tables in, UI records out
   view/        the window (on LCGF) and the command line
   app.zig      the frame
+builtin/       the plugins that ship with the app, one folder each: the plugin, its marketplace page, and (as
+               `lib/`, a submodule) the library it wraps. `rack.zig` draws the Simulators and Layout pages
+deps/          what the app is built on, as submodules: `sprack` writes every netlist and runs project
+               Python scripts (`src/interactor/run/engine.zig`); `plugin-sdk` is the public SDK for plugins
+tools/         `gate` (what to run before a commit, and what CI runs), `capped` (a build under a memory cap),
+               `lint/` (the house rules), `owner/` (releases and the store index: the owner's alone)
 ```
 
 `entity` imports nothing above it; `presenter` imports no `interactor` and no `view` (the lint holds the few
@@ -43,14 +49,14 @@ An idle frame does nothing. Long work (a run, a download, an agent's turn) is a 
 
 ## House rules
 
-`python3 tools/check_style.py` holds them (its header lists each): 500 code lines a file, 70 a function, 100 columns,
+`python3 tools/lint/check_style.py` holds them (its header lists each): 500 code lines a file, 70 a function, 100 columns,
 a `//!` header, comments that say what the code does now, nothing that nothing names. What broke a rule before it
-existed is in `tools/style_debt.tsv`, which only shrinks. [`perf-zig.md`](perf-zig.md) explains the performance rules
-`tools/perf_tidy.py` checks, [`zig.md`](zig.md) what differs in the pinned Zig.
+existed is in `tools/lint/style_debt.tsv`, which only shrinks. [`perf-zig.md`](perf-zig.md) explains the performance rules
+`tools/lint/perf_tidy.py` checks, [`zig.md`](zig.md) what differs in the pinned Zig.
 
 `// ponytail:` marks a deliberate shortcut: its limit, and what to do when it is reached.
 
 ## Builds on a small machine
 
 `tools/capped <command>` runs a build under a memory cap and queues it behind the others on the machine; `tools/gate`
-and `tools/release` use it. `CAP=6G` raises the cap, `SLOTS=2` lowers how many run at once.
+and `tools/owner/release` use it. `CAP=6G` raises the cap, `SLOTS=2` lowers how many run at once.

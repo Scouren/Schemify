@@ -1,7 +1,6 @@
 //! Netlists: one `elab.Elab` in, out the netlist as a `sprack` Python script of builder calls only,
 //! and the `NameMap` between hierarchical paths and emitted names. The xschem-layout text writer
-//! stays as the oracle side and for `schemify netlist`: it is what tools/spicecmp compares SPRack's
-//! output with.
+//! is `schemify netlist`'s; what SPRack writes from the scripts is pinned in `test/oracle.zig`.
 //!
 //! Spine: caller gates on `elab.violations` → `emit`: plan the templates → `lower` (title, globals,
 //! bench params, corner lines, bench code, the top block, definitions by name, once-only text) →

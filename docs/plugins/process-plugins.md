@@ -154,13 +154,13 @@ choice while that package is installed, else the one the app ships, else the one
 The choice is made on the package's store page ("Use this plugin", shown once two provide it) and
 kept as `schemify.provider("<capability>", { package = "<name>" })` in `lua/tools.lua`. With no
 provider the core feature answers "no plugin provides <capability>". There is no other lookup: a
-tool's name is never matched by its base. The built-ins provide:
+tool's name is never matched by its base. What ships provides:
 
 | Capability | Provider | What |
 |---|---|---|
-| `draw` | `builtin/cktimg-plugin` (prefix `cktimg`, started with the app: `Sources.always`) | place one prepared drawing deck: `netlist.stage`'s redraw and `netlist.draw` |
-| `netlist.emit`, `netlist.translate`, `netlist.to_script`, `sim.catalogue`, `sim.run` | `builtin/sprack-plugin` (prefix `sprack`, always on like the drawing plugin) | the runner's deck step (`sprack.netlist`, a long job: `{dir, python_path}` runs `<dir>/deck.py` in the warm child, writes `netlist.cir` and `deck.log`, answers `{exit, why}`), dialect translation, a builder script of a SPICE file, the netlist engine's catalogue, plan-run-collect of one simulation |
-| `pdk.fetch`, `pdk.import_kit`, `pdk.export_xschem`, `pdk.export_virtuoso`, `pdk.models`, `pdk.scan`, `pdk.remote_models` | `builtin/interop-plugin` (prefix `interop`; its child is `schemify-interop plugin`, started when that program is on PATH) | the PDK store's ciel steps, a kit's xschem symbols as cells, a kit's library out, model dialect conversion (exit 1 answers `"notes":true`), the local half of a remote kit's scan, a remote kit's models; a job answer is `{"output","files","status"[,"notes"]}`. Without the program there is no provider: the steps say so, and the agent has no `interop.*` tools |
+| `draw` | `builtin/cktimg` (prefix `cktimg`, started with the app: `Sources.always`) | place one prepared drawing deck: `netlist.stage`'s redraw and `netlist.draw` |
+| `netlist.emit`, `netlist.translate`, `netlist.to_script`, `sim.catalogue`, `sim.run` | the app's own netlist engine (`src/interactor/run/engine.zig`: SPRack in a warm child, prefix `sprack`), which is no package | the runner's deck step (`sprack.netlist`, a long job: `{dir, python_path}` runs `<dir>/deck.py` in the warm child, writes `netlist.cir` and `deck.log`, answers `{exit, why}`), dialect translation, a builder script of a SPICE file, the netlist engine's catalogue, plan-run-collect of one simulation |
+| `pdk.fetch`, `pdk.import_kit`, `pdk.export_xschem`, `pdk.export_virtuoso`, `pdk.models`, `pdk.scan`, `pdk.remote_models` | `builtin/interop` (prefix `interop`; its child is `schemify-interop plugin`, started when that program is on PATH) | the PDK store's ciel steps, a kit's xschem symbols as cells, a kit's library out, model dialect conversion (exit 1 answers `"notes":true`), the local half of a remote kit's scan, a remote kit's models; a job answer is `{"output","files","status"[,"notes"]}`. Without the program there is no provider: the steps say so, and the agent has no `interop.*` tools |
 | `layout.check`, `layout.view` | the checks plugin | a check on a GDS (klayout, magic, calibre), the viewer |
 
 **Input and answer by files.** A protocol line is 64 KiB, so a tool whose input or answer is

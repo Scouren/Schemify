@@ -223,7 +223,7 @@ fn provides(w: *Writer, d: *const toolcenter.Dynamic, it: *const Item, a: Alloca
         const all = try d.providers(a, cap);
         if (all.len < 2) continue;
         const mine = for (all) |id| {
-            if (eql(d.whoOf(id).name, it.hostName())) break id;
+            if (eql(d.whoOf(id).name, it.name)) break id;
         } else continue;
         const used = d.provider(cap).?.source.package;
         const row = try v.cat(a, "core.store.provides.", cap);

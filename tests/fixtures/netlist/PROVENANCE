@@ -32,13 +32,10 @@ Builder-script design:
   scripts.golden   our own builder scripts (netlist, analyses, gaps) for the 20 documents x
                    ngspice xyce cdl hspice ltspice espice verilog: a regression check, not main's. Rewrite with
                    `SCHEMIFY_BLESS=1 tools/capped nix develop -c zig build test -- interactor.netlist. -j2`.
-  oracle.expected  the semantic oracle's outcome per case (20 documents + the core-library
-                   bench, x all 8 of main's dialects; Verilog by normalized text): our script plus its
-                   analyses, written by SPRack 6766c9d2 ($SCHEMIFY_SPRACK, the dev shell's pin),
-                   compared by tools/spicecmp (main's crate, copied) with main's deck from the
-                   text writer. Built and rewritten with:
-                     (cd tools/spicecmp && CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=<dir> \
-                        ../capped nix develop -c cargo build --release --offline)
-                     SCHEMIFY_SPICECMP=<dir>/release/spicecmp SCHEMIFY_BLESS=1 \
-                        tools/capped nix develop -c zig build test -- interactor.netlist. -j2
-  oracle.notes     notes on oracle.expected (the main bug in core_tb hspice; spicecmp synonyms).
+  sprack/<dialect>.golden  the netlists SPRack (deps/sprack) writes from those scripts, for the 20
+                   documents and the core library's bench; "FAILS" is why it wrote none. Their first
+                   version (2026-12-28) is the text a statement-by-statement comparer (spicecmp, since
+                   removed) compared with our own text writer's: equal but for four known cases, the
+                   hspice core bench (`.probe`, which is right, against our `.save`) and the Verilog of
+                   nmos, pmos (names Verilog keeps, escaped) and sar_tb. Rewrite with `SCHEMIFY_BLESS=1 zig build test
+                   -- "netlists of our scripts equal"` and read the diff.

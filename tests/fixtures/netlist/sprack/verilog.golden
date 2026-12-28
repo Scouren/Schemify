@@ -1,0 +1,275 @@
+@@@ amp.shprim.verilog
+// amp (schemify verilog)
+module amp (inp, inn, out);
+  input inp;
+  input inn;
+  output out;
+endmodule
+@@@ cap.shprim.verilog
+// cap (schemify verilog)
+module cap (p, n);
+  inout p;
+  inout n;
+endmodule
+@@@ cdac.shprim.verilog
+// cdac (schemify verilog)
+module cdac (\d[7] , \d[6] , \d[5] , \d[4] , \d[3] , \d[2] , \d[1] , \d[0] , out);
+  input \d[7] ;
+  input \d[6] ;
+  input \d[5] ;
+  input \d[4] ;
+  input \d[3] ;
+  input \d[2] ;
+  input \d[1] ;
+  input \d[0] ;
+  output out;
+endmodule
+@@@ chain.shcomp.verilog
+// chain (schemify verilog)
+module chain (IN, OUT);
+  input IN;
+  output OUT;
+  wire net_0w0001;
+  wire \vdd! ;
+  inv X1 (.A(IN), .Y(net_0w0001), .VDD(\vdd! ));
+  inv__8hc2h8 X2 (.A(net_0w0001), .Y(OUT), .VDD(\vdd! ));
+endmodule
+module inv (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+module inv__8hc2h8 (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+@@@ cmp.shcomp.verilog
+// cmp (schemify verilog)
+module cmp (inp, inn, out, vdd);
+  input inp;
+  input inn;
+  output out;
+  inout vdd;
+endmodule
+@@@ cnt.shprim.verilog
+// cnt (schemify verilog)
+module cnt (clk, \q[2] , \q[1] , \q[0] );
+  input clk;
+  output \q[2] ;
+  output \q[1] ;
+  output \q[0] ;
+endmodule
+@@@ cnt_tb.shbench.verilog
+// cnt_tb (schemify verilog)
+module cnt_tb ();
+  wire clk;
+  wire \p[0] ;
+  wire \p[1] ;
+  wire \p[2] ;
+  wire \q[0] ;
+  wire \q[1] ;
+  wire \q[2] ;
+  cnt U1 (.clk(clk), .\q[2] (\q[2] ), .\q[1] (\q[1] ), .\q[0] (\q[0] ));
+  cnt U2 (.clk(clk), .\q[2] (\p[2] ), .\q[1] (\p[1] ), .\q[0] (\p[0] ));
+endmodule
+`timescale 1ns/1ps
+// Counts rising clock edges from 0.
+module cnt(clk, q);
+  input clk;
+  output [2:0] q;
+  reg [2:0] q;
+  initial q = 3'd0;
+  always @(posedge clk) q <= q + 3'd1;
+endmodule
+@@@ dbuf.shcomp.verilog
+// dbuf (schemify verilog)
+module dbuf (A, Y);
+  input A;
+  output Y;
+  wire net_0w0001;
+  dinv U1 (.A(A), .Y(net_0w0001));
+  dinv U2 (.A(net_0w0001), .Y(Y));
+endmodule
+module dinv(input A, output Y);
+  assign Y = ~A;
+endmodule
+@@@ dig_tb.shbench.verilog
+// dig_tb (schemify verilog)
+module dig_tb ();
+  wire \d[0] ;
+  wire \d[1] ;
+  wire \q[0] ;
+  wire \q[1] ;
+  wire qb;
+  dbuf \B[0]  (.A(\d[0] ), .Y(\q[0] ));
+  dbuf \B[1]  (.A(\d[1] ), .Y(\q[1] ));
+  dinv UX (.A(\q[0] ), .Y(qb));
+endmodule
+module dbuf (A, Y);
+  input A;
+  output Y;
+  wire net_0w0001;
+  dinv U1 (.A(A), .Y(net_0w0001));
+  dinv U2 (.A(net_0w0001), .Y(Y));
+endmodule
+module dinv(input A, output Y);
+  assign Y = ~A;
+endmodule
+@@@ dinv.shprim.verilog
+// dinv (schemify verilog)
+module dinv (A, Y);
+  input A;
+  output Y;
+endmodule
+@@@ inv.shcomp.verilog
+// inv (schemify verilog)
+module inv (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+@@@ mixed_tb.shbench.verilog
+// mixed_tb (schemify verilog)
+module mixed_tb ();
+  wire b;
+  wire y;
+  dbuf B1 (.A(b), .Y(y));
+endmodule
+module dbuf (A, Y);
+  input A;
+  output Y;
+  wire net_0w0001;
+  dinv U1 (.A(A), .Y(net_0w0001));
+  dinv U2 (.A(net_0w0001), .Y(Y));
+endmodule
+module dinv(input A, output Y);
+  assign Y = ~A;
+endmodule
+@@@ nmos.shprim.verilog
+// nmos (schemify verilog)
+module \nmos  (D, G, S, B);
+  inout D;
+  input G;
+  inout S;
+  inout B;
+endmodule
+@@@ pmos.shprim.verilog
+// pmos (schemify verilog)
+module \pmos  (S, G, D, B);
+  inout S;
+  input G;
+  inout D;
+  inout B;
+endmodule
+@@@ rcf.shprim.verilog
+// rcf (schemify verilog)
+module rcf (a, b);
+  inout a;
+  inout b;
+endmodule
+@@@ res.shprim.verilog
+// res (schemify verilog)
+module res (p, n);
+  inout p;
+  inout n;
+endmodule
+@@@ sar.shprim.verilog
+// sar (schemify verilog)
+module sar (clk, rst, cmp, \d[7] , \d[6] , \d[5] , \d[4] , \d[3] , \d[2] , \d[1] , \d[0] , eoc);
+  input clk;
+  input rst;
+  input cmp;
+  output \d[7] ;
+  output \d[6] ;
+  output \d[5] ;
+  output \d[4] ;
+  output \d[3] ;
+  output \d[2] ;
+  output \d[1] ;
+  output \d[0] ;
+  output eoc;
+endmodule
+@@@ sar_tb.shbench.verilog
+// sar_tb (schemify verilog)
+module sar_tb ();
+  wire clk;
+  wire cmp;
+  wire \d[0] ;
+  wire \d[1] ;
+  wire \d[2] ;
+  wire \d[3] ;
+  wire \d[4] ;
+  wire \d[5] ;
+  wire \d[6] ;
+  wire \d[7] ;
+  wire eoc;
+  wire rst;
+  wire vdac;
+  wire vdd;
+  wire vin;
+  sar U1 (.clk(clk), .rst(rst), .cmp(cmp), .\d[7] (\d[7] ), .\d[6] (\d[6] ), .\d[5] (\d[5] ), .\d[4] (\d[4] ), .\d[3] (\d[3] ), .\d[2] (\d[2] ), .\d[1] (\d[1] ), .\d[0] (\d[0] ), .eoc(eoc));
+  cmp X1 (.inp(vin), .inn(vdac), .out(cmp), .vdd(vdd));
+endmodule
+module cmp (inp, inn, out, vdd);
+  input inp;
+  input inn;
+  output out;
+  inout vdd;
+endmodule
+@@@ tb.shbench.verilog
+// tb (schemify verilog)
+module tb ();
+  wire in;
+  wire out;
+  wire out2;
+  wire \vdd! ;
+  chain X1 (.IN(in), .OUT(out), .VDD(\vdd! ));
+  chain__h4shwd X2 (.IN(out), .OUT(out2), .VDD(\vdd! ));
+endmodule
+module chain (IN, OUT, VDD);
+  input IN;
+  output OUT;
+  inout VDD;
+  wire net_0w0001;
+  inv X1 (.A(IN), .Y(net_0w0001), .VDD(VDD));
+  inv__8hc2h8 X2 (.A(net_0w0001), .Y(OUT), .VDD(VDD));
+endmodule
+module chain__h4shwd (IN, OUT, VDD);
+  input IN;
+  output OUT;
+  inout VDD;
+  wire net_0w0001;
+  inv__8hc2x8 X1 (.A(IN), .Y(net_0w0001), .VDD(VDD));
+  inv__sty8mw X2 (.A(net_0w0001), .Y(OUT), .VDD(VDD));
+endmodule
+module inv (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+module inv__8hc2h8 (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+module inv__8hc2x8 (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+module inv__sty8mw (A, Y, VDD);
+  input A;
+  output Y;
+  inout VDD;
+endmodule
+@@@ vsrc.shprim.verilog
+// vsrc (schemify verilog)
+module vsrc (p, n);
+  inout p;
+  inout n;
+endmodule
+@@@ core_tb.verilog
+// tb (schemify verilog)
+module tb ();
+endmodule

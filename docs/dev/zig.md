@@ -3,7 +3,7 @@
 This project targets the Zig development build **0.18.0-dev.1151+8dfb7a7cc** (pinned in `flake.nix`; get it with
 `nix develop`). It moved from 0.17.1 for one reason: this build auto-vectorizes plain loops. The
 filename preserves references to the original compiler notes. Every line was checked on 0.17.1 and re-checked
-on 0.18.0-dev.1151+8dfb7a7cc; `tools/zigcheck/zigcheck.py` re-runs those checks on your machine.
+on 0.18.0-dev.1151+8dfb7a7cc.
 
 ## What changed from 0.17.1 to 0.18.0-dev.1151+8dfb7a7cc
 
@@ -14,13 +14,10 @@ on 0.18.0-dev.1151+8dfb7a7cc; `tools/zigcheck/zigcheck.py` re-runs those checks 
 | Plain loops stay scalar | Plain loops over slices are auto-vectorized in ReleaseFast and ReleaseSafe (a scalar `a[i] += b[i]` loop gives 12 ymm instructions at `x86_64_v3`). |
 | `zig fmt` | Formats a few expressions differently; run `zig build fmt` after the switch. |
 
-Nothing else in this file changed: the other 69 `zigcheck` cases give the same result on both.
-
 When this file does not answer a question:
 
 1. Look for a compiled example in `src/` or `examples/`.
 2. Read the standard library source. `zig env` prints `lib_dir`; `grep -rn "pub fn name" <lib_dir>/std`.
-3. Add a case to `tools/zigcheck/zigcheck.py` and run it.
 
 ## Will not compile any more
 

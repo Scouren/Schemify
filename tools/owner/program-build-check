@@ -1,0 +1,49 @@
+#!/bin/sh
+# Builds a Rack's program from its pinned official source in a clean container without a network,
+# as Schemify's installer does it, and runs a resistor divider through it.
+#
+#   tools/owner/program-build-check [<archive already downloaded>]
+#
+# The address, its sha256 and the build script are the `build linux` line of program ngspice in
+# builtin/simulators/programs.records. IMAGE is the container (default: the manylinux image,
+# which has gcc and make). It is built in one folder and moved to another, as the installer does.
+# Exits 0 when the built simulator finds its startup file and answers 2.5 V.
+set -eu
+here=$(cd "$(dirname "$0")/../.." && pwd)
+rack="$here/builtin/simulators"
+image=${IMAGE:-quay.io/pypa/manylinux_2_28_x86_64}
+engine=$(command -v podman || command -v docker) || { echo "needs podman or docker" >&2; exit 2; }
+set -- "${1:-}" $(awk '/^program /{p=$2} p=="ngspice" && $1=="build" && $2=="linux" {print $4, $5, $7; exit}' \
+  "$rack/programs.records")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/in"
+if [ -n "$1" ]; then cp "$1" "$tmp/in/source.tar.gz"; else curl -fsSL -o "$tmp/in/source.tar.gz" -- "$2"; fi
+echo "$3  $tmp/in/source.tar.gz" | sha256sum -c - >/dev/null || { echo "sha256 mismatch: $2" >&2; exit 1; }
+cp "$rack/$4" "$tmp/in/build.sh"
+cat >"$tmp/in/divider.cir" <<'DECK'
+divider with an XSPICE gain of 2, which needs the code models
+v1 in 0 5
+r1 in out 1k
+r2 out 0 1k
+a1 out twice amp
+.model amp gain(gain=2)
+r3 twice 0 1k
+.control
+op
+print v(out) v(twice)
+.endc
+.end
+DECK
+exec "$engine" run --rm --network=none -v "$tmp/in:/in:ro" "$image" sh -euc '
+  mkdir -p /work /opt/out
+  tar -xf /in/source.tar.gz -C /work --strip-components=1
+  cd /work
+  PREFIX=/opt/out FINAL=/opt/ngspice JOBS=${JOBS:-2} sh /in/build.sh
+  mv /opt/out /opt/ngspice
+  /opt/ngspice/bin/ngspice --version | sed -n 2p
+  /opt/ngspice/bin/ngspice -b /in/divider.cir 2>&1 | tee /tmp/said
+  if grep -q spinit /tmp/said; then exit 1; fi
+  grep -q "v(out) = 2.500000e+00" /tmp/said
+  grep -q "v(twice) = 5.000000e+00" /tmp/said
+'

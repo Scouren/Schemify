@@ -61,7 +61,9 @@ const Fake = struct {
         } else {
             const path = v.object.get("path").?.string;
             const log = try std.fmt.allocPrint(a, "{s}.log", .{path[0 .. path.len - ".py".len]});
-            if (!write(log, "ran\n")) return .{ .err = "no write" };
+            const in = v.object.get("simulator").?.string;
+            const said = try std.fmt.allocPrint(a, "ran in {s}\n", .{in});
+            if (!write(log, said)) return .{ .err = "no write" };
             const ok = "{\"exit\":0,\"why\":\"ran\",\"log\":\"\",\"files\":[\"sim/out.raw\"]}";
             out.writeAll(ok) catch unreachable;
         }
@@ -160,7 +162,7 @@ test "script.edit opens a .py in the edit-file area and saves it; script.run sho
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
     var cfg: config.Config = undefined;
-    try bed(&b, arena.allocator(), &cfg, "");
+    try bed(&b, arena.allocator(), &cfg, "schemify.opt.simulator = 'vacask'");
     defer b.deinit();
     defer cfg.deinit();
     try b.tmp.dir.createDirPath(t.io, "sim/scripts");
@@ -187,7 +189,7 @@ test "script.edit opens a .py in the edit-file area and saves it; script.run sho
     _ = try frame.step(&b.e, .{}, 4);
     const v = b.e.session.tabs.textView().?;
     try t.expectEqualStrings("rc.log", v.title);
-    try t.expectEqualStrings("ran\n", v.body);
+    try t.expectEqualStrings("ran in vacask\n", v.body); // the simulator picked when it ran
     try t.expectEqualStrings("script.run rc.py: done, 1 file(s) written", b.e.status());
     // On the log tab a bare script.edit has no .py to edit but the one being edited.
     try net.run(&b, "script.edit", "");

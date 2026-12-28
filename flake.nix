@@ -6,7 +6,7 @@
     flake-utils.url = "github:numtide/flake-utils";
     zig-overlay.url = "github:mitchellh/zig-overlay";
     zig-overlay.inputs.nixpkgs.follows = "nixpkgs";
-    # The agent's Python libraries are the builtin/ submodules (SPRack, cktImg, GmIdW, Secular),
+    # SPRack (deps/) and the plugins' libraries (cktImg, GmIdW, Secular, in builtin/) are submodules,
     # one pin each; `zig build install` lays them out in share/schemify/python.
     self.submodules = true;
     # The native CLI `schemify-interop` (PDK installs through ciel, xschem import/export; the
@@ -14,7 +14,7 @@
     interop.url = "github:Scouren/Interoperate/078d0c70d2d277804e5ae553eac2b592aacbcacc";
     interop.inputs.nixpkgs.follows = "nixpkgs";
     # SPRack's own flake (the submodule): VACASK and openvaf-r for the dev shell.
-    sprack.url = "path:./builtin/sprack";
+    sprack.url = "path:./deps/sprack";
   };
 
   outputs =
@@ -58,6 +58,7 @@
               ./build.zig.zon
               ./src
               ./builtin
+              ./deps
               ./tools
             ];
           };

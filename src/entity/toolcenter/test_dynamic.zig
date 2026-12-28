@@ -154,7 +154,7 @@ test "a command row is at least as strict as its command; a provider keeps its n
 }
 
 test "the shipped drawing plugin's rows parse and provide draw" {
-    const file = "builtin/cktimg-plugin/tools.records";
+    const file = "builtin/cktimg/tools.records";
     const src = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, file, gpa, .limited(1 << 16));
     defer gpa.free(src);
     var d: Dynamic = .empty;

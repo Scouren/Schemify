@@ -1,6 +1,6 @@
 # Distribution packages of the Linux release binary: one config, three formats:
 # `nfpm package --packager deb|rpm|archlinux`, after
-# substituting ${SCHEMIFY_DIR}, ${SCHEMIFY_VERSION} and ${SCHEMIFY_LICENSE} (tools/release; nfpm
+# substituting ${SCHEMIFY_DIR}, ${SCHEMIFY_VERSION} and ${SCHEMIFY_LICENSE} (tools/owner/release; nfpm
 # expands no variables in `contents`). $SCHEMIFY_DIR is the unpacked release archive: `schemify`,
 # LICENSE, `schemify-interop` (Interoperate's CLI: PDK installs, xschem/Virtuoso import and
 # export; the app finds it on PATH only, so it goes to /usr/bin beside `schemify`) and `python/`

@@ -1,7 +1,7 @@
-//! The public SDKs under `public/sdk/` carry the ABI's numbers (version, codes, table and column
-//! ids, levels, kinds) between a `BEGIN GENERATED` and an `END GENERATED` line. This test renders
-//! each region from `vocab.zig`/`schema.zig` and fails on a difference; `SCHEMIFY_BLESS=1` rewrites
-//! the files (paths relative to the build root). Every region carries `abi_version`.
+//! The public SDKs under `deps/plugin-sdk/sdk/` carry the ABI's numbers (version, codes, table and
+//! column ids, levels, kinds) between a `BEGIN GENERATED` and an `END GENERATED` line. This test
+//! renders each region from `vocab.zig`/`schema.zig` and fails on a difference; `SCHEMIFY_BLESS=1`
+//! rewrites the files (paths relative to the build root). Every region carries `abi_version`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -271,7 +271,7 @@ fn renderRust(w: W) !void {
 }
 
 /// The public SDK's checkout: its tables are generated from this host's.
-const ROOT = "public/sdk/";
+const ROOT = "deps/plugin-sdk/sdk/";
 
 const Lib = struct { path: []const u8, render: *const fn (W) anyerror!void };
 
