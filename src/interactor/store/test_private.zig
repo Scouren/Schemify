@@ -62,7 +62,7 @@ fn plugin(
 /// Commits `work`, tags it `tag` and pushes it to the bare repository `server`; the commit.
 fn push(w: *World, work: []const u8, server: []const u8, tag: []const u8) ![]const u8 {
     if (!platform.fs.exists(t.io, server)) {
-        _ = try git(w, w.root, &.{ "init", "-q", "--bare", server });
+        _ = try git(w, w.root, &.{ "init", "-q", "--bare", "-b", "main", server });
         _ = try git(w, work, &.{ "init", "-q", "-b", "main" });
         _ = try git(w, work, &.{ "remote", "add", "origin", server });
     }

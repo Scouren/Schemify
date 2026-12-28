@@ -64,7 +64,8 @@ fn packed_(w: *World, folder: []const u8, out_rel: []const u8) !struct { []const
 /// A bare repository holding `work`'s files, tagged `tag`; the commit.
 fn serveGit(w: *World, server: []const u8, work: []const u8, tag: []const u8) ![]const u8 {
     if (!w.exists(server)) {
-        _ = try w.git(std.fs.path.dirname(server).?, &.{ "init", "-q", "--bare", server });
+        const args = [_][]const u8{ "init", "-q", "--bare", "-b", "main", server };
+        _ = try w.git(std.fs.path.dirname(server).?, &args);
         _ = try w.git(work, &.{ "init", "-q", "-b", "main" });
         _ = try w.git(work, &.{ "remote", "add", "origin", server });
     }
