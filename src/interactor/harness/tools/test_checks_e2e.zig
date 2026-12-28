@@ -95,6 +95,8 @@ const Scenario = struct {
     pdk: []const u8,
     script: []const u8,
     init: []const u8,
+    /// The letter of the kit's transistor cards: SKY130's import writes subcircuits.
+    card: []const u8 = "X",
     /// The inverter's transistors, n then p: what follows a card's four nodes.
     fets: [2][]const u8 = .{
         "sky130_fd_pr__nfet_01v8 w=1.2 l=0.15",
@@ -116,7 +118,7 @@ const CELL = "schemify 1 shcomp\n\npin vdd inout 0 0\npin vss inout 0 20\n" ++
 /// A transistor of it.
 const FET = "schemify 1 shprim\n\npin d inout 0 0\npin g in 0 20\npin s inout 0 40\n" ++
     "pin b inout 0 60\n\nimpl spice spice\n" ++
-    "  format cdl \"M{{name}} {{d}} {{g}} {{s}} {{b}} {s}\"\n";
+    "  format cdl \"{s}{{name}} {{d}} {{g}} {{s}} {{b}} {s}\"\n";
 
 /// The checks plugin under the process host, as the app starts it, and the harness's door.
 const Checks = struct {
@@ -238,8 +240,8 @@ fn setUp(fx: *Fx, py: []const u8, sc: Scenario) !void {
         .{ "schemify.project", manifest },
         .{ "inv.shcomp", CELL },
         .{ ".schemify/tools/flow/gates.records", "gates 1\nblock inv inv.shcomp\n" },
-        .{ "n.shprim", try std.fmt.allocPrint(a, FET, .{sc.fets[0]}) },
-        .{ "p.shprim", try std.fmt.allocPrint(a, FET, .{sc.fets[1]}) },
+        .{ "n.shprim", try std.fmt.allocPrint(a, FET, .{ sc.card, sc.fets[0] }) },
+        .{ "p.shprim", try std.fmt.allocPrint(a, FET, .{ sc.card, sc.fets[1] }) },
     }) |f| try fx.tmp.dir.writeFile(t.io, .{ .sub_path = f[0], .data = f[1] });
     try fx.tmp.dir.createDirPath(t.io, "decks");
     for ([_][]const u8{ "m1.svrf", "mos.lvs" }) |d| {
@@ -300,7 +302,7 @@ test "sky130: an rla inverter checked by magic and netgen, klayout, and refusals
         try t.expect(has(try fx.check("layout.lvs", "magic"), "\"verdict\":\"pass\""));
         const pex = try fx.check("layout.pex", "magic");
         try t.expect(has(pex, "\"verdict\":\"pass\"") and has(pex, "coupling_cards"));
-        try t.expect(has(try fx.check("layout.erc", "magic"), "magic does not run ERC: klayout, calibre can"));
+        try t.expect(has(try fx.check("layout.erc", "magic"), "magic does not run ERC: klayout, gpurify, calibre can"));
     }
     if (onPath(&fx.env, "klayout")) {
         try t.expect(has(try fx.check("layout.drc", "klayout"), "\"verdict\":\"pass\""));
@@ -328,7 +330,7 @@ test "calibre on the configured host: DRC, LVS and ERC through the step rows" {
         try init.print(arena.allocator(), "schemify.step(\"{s}\", {{ tool = \"calibre\", deck = \"{s}\", host = \"{s}\", setup = \"{s}\" }})\n", .{ s[0], s[1], host, setup });
     }
     var fx: Fx = undefined;
-    try setUp(&fx, py, .{ .pdk_root = kit_root, .pdk = "sky130A", .script = SCRIPT, .init = init.items });
+    try setUp(&fx, py, .{ .pdk_root = kit_root, .pdk = "sky130A", .script = SCRIPT, .init = init.items, .card = "M" });
     defer tearDown(&fx);
     const drc = try fx.check("layout.drc", "calibre");
     try t.expect(has(drc, "\"verdict\":\"pass\""));
@@ -361,6 +363,7 @@ test "asap7: an rla inverter by the KLayout stand-ins (DRC, LVS, PEX); Calibre r
         .pdk = std.fs.path.basename(kit),
         .script = SCRIPT_ASAP7,
         .init = init.items,
+        .card = "M",
         .fets = .{ "nmos_rvt w=81n l=20n nfin=3", "pmos_rvt w=81n l=20n nfin=3" },
         // The example's DRC wrapper reads ORFS's deck through a link to the ORFS checkout.
         .decks = &.{ dir, std.Io.Dir.cwd().realPathFileAlloc(t.io, "examples/asap7/kits/orfs-asap7", aa) catch dir },
