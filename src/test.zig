@@ -44,6 +44,7 @@ test {
     _ = @import("entity/config/store.zig");
     _ = @import("entity/config/table.zig");
     _ = @import("entity/config/test/api.zig");
+    _ = @import("entity/config/test/declared.zig");
     _ = @import("entity/config/test/editor_api.zig");
     _ = @import("entity/config/test/golden.zig");
     _ = @import("entity/config/test/hosts.zig");

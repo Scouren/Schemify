@@ -290,9 +290,12 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
         .{ "gmidw", "builtin/gmidw/lib/python" },
         .{ "rla", "builtin/secular/lib/python/rla" },
     }) |p| bundle(b, step, p[0], p[1], &.{ ".py", ".json" });
-    // What an editor completes and checks a project's schemify.lua and a plugin's files from.
-    const types = b.path("assets/lua/types.lua");
-    step.dependOn(&b.addInstallFile(types, "share/schemify/lua/types.lua").step);
+    // What an editor completes and checks init.lua, a project's schemify.lua and a plugin's files
+    // from.
+    for ([_][]const u8{ "types.lua", "config.lua" }) |f| {
+        const from = b.path(b.fmt("assets/lua/{s}", .{f}));
+        step.dependOn(&b.addInstallFile(from, b.fmt("share/schemify/lua/{s}", .{f})).step);
+    }
     // The app's own child, not a plugin (src/interactor/run/engine.zig).
     place(b, step, b.path("src/interactor/run/engine/engine.py"), "schemify_engine", "engine.py");
     for (PLUGINS) |p| {

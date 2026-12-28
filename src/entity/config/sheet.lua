@@ -77,7 +77,7 @@ local kinds = {}
 
 function kinds.plugin(t)
   local w = "plugin"
-  only(t, set "name module prefix version tab child grants python theme", w)
+  only(t, set "name module prefix version tab child grants python theme fuel", w)
   put("schemify 1 project")
   if t.theme then
     if t.theme ~= "dark" and t.theme ~= "light" then fail(w, "`theme` is \"dark\" or \"light\"") end
@@ -86,7 +86,7 @@ function kinds.plugin(t)
     return
   end
   put("plugin " .. name(t.name, "name", w) .. (t.module and " path " .. word(t.module, w) or ""))
-  for _, k in ipairs { "prefix", "version", "python", "child" } do
+  for _, k in ipairs { "prefix", "version", "python", "child", "fuel" } do
     if t[k] then put("  " .. k .. " " .. words(t[k], w .. "." .. k)) end
   end
   if HAVE.tools then put "  tools config/tools.lua" end

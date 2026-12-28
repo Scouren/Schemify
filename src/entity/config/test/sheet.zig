@@ -32,12 +32,14 @@ fn refused(kind: sheet.Kind, src: []const u8, want: []const u8) !void {
 test "each file becomes the records its reader takes" {
     try is(.plugin,
         \\return { name = "p", module = "p.wasm", prefix = "p", tab = "My Page",
-        \\  child = { "python3", "src/plugin.py" }, grants = { "network", "read:*" } }
+        \\  child = { "python3", "src/plugin.py" }, grants = { "network", "read:*" },
+        \\  fuel = 500000000 }
     , .{ .tab = true, .tools = true, .skill = true },
         \\schemify 1 project
         \\plugin p path p.wasm
         \\  prefix p
         \\  child python3 src/plugin.py
+        \\  fuel 500000000
         \\  tools config/tools.lua
         \\  skill config/skill.md
         \\  tab "My Page" config/tab.lua

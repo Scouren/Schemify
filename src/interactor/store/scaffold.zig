@@ -35,10 +35,10 @@ const LANGS = [_][3][]const u8{
     },
     .{ "c", "c", "make" },
     .{ "zig", "zig", "zig build" },
-    .{ "go", "go", "tinygo build -target=wasm-unknown -no-debug -o NAME.wasm ." },
+    .{ "go", "go", "tinygo build -target=wasm-unknown -no-debug -o NAME.wasm ./src" },
     .{
         "odin", "odin",
-        "odin build . -target:freestanding_wasm32 -no-entry-point -o:size -out:NAME.wasm " ++
+        "odin build src -target:freestanding_wasm32 -no-entry-point -o:size -out:NAME.wasm " ++
             "-source-code-locations:filename -collection:schemify=sdk/odin " ++
             "-extra-linker-flags:\"--global-base=1048576 -z stack-size=1048576\" && " ++
             "sh sdk/merge.sh NAME.wasm",
@@ -129,6 +129,8 @@ pub fn scaffold(ctx: *const Context, a: Allocator, n: New) Allocator.Error!Res([
         const template = try std.fs.path.join(a, &.{ sdk, "examples/plugins", row[1] });
         if (try copy(ctx, a, template, out, name, &files)) |e| return .{ .err = e };
         if (try vendor(ctx, a, sdk, out, row[1], &files)) |e| return .{ .err = e };
+        for ([_][2][]const u8{ TYPES, LUARC }) |f|
+            if (try write(ctx, a, out, f[0], f[1], &files)) |e| return .{ .err = e };
         body = "Count nets (Tools menu) logs the nets that have a single connection.";
         build = try std.mem.replaceOwned(u8, a, row[2], "NAME", name);
     } else if (theme) {

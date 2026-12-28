@@ -44,8 +44,9 @@ return {
 }
 ```
 
-Schemify edits the rows of a kit itself and leaves the rest as you wrote it. For completion in your editor, name
-the folder `share/schemify/lua` of the installation in your Lua language server's `workspace.library`. A
+Schemify edits the rows of a kit itself and leaves the rest as you wrote it. For completion in your editor, of this
+file and of your `init.lua`, name the folder `share/schemify/lua` of the installation in your Lua language server's
+`workspace.library`. A
 `schemify.project` of before still opens.
 
 ## Your own agent
