@@ -339,8 +339,9 @@ def lvs_verdict(log_text):
 
 def lvsdb_pins(text, top):
     """What is wrong with the pins of cell `top` in KLayout's LVS database `text`: its comparer calls
-    a match by the wiring alone, and only notes a pin that has another name or is not there. None
-    when the database has no comparison of the cell."""
+    a match by the wiring alone, and only notes a pin that has another name or is not there. A net
+    the script names itself (`connect_global`: the substrate) says nothing of its label, so it is
+    left out. None when the database has no comparison of the cell."""
     def cell(section):
         block = re.search(r"(?ms)^%s\($(.*?)^\)$" % section, text)
         rows = block and re.search(r"(?msi)^ X\('?%s'?(?=[\s)])(.*?)^ \)$" % re.escape(top), block.group(1))
@@ -351,6 +352,7 @@ def lvsdb_pins(text, top):
         return None
     named = r"(?m)^  P\(\d+(?: I\('?([^)']*)'?\))?\)"
     drawn, wanted = re.findall(named, drawn), re.findall(named, wanted)
+    own = {n.lower() for n in re.findall(r"(?m)^ G\(\S+ '?([^)']+)'?\)", text)}
     bad, seen = [], set()
     for a, b in re.findall(r"(?m)^   P\((\d+|\(\)) (\d+|\(\))", pairs):
         if b == "()":
@@ -359,7 +361,7 @@ def lvsdb_pins(text, top):
         want = wanted[int(b)]
         if a == "()":
             bad.append("pin %s is not in the layout" % want)
-        elif want.lower() not in drawn[int(a)].lower().split(","):
+        elif not own.union([want.lower()]) & set(drawn[int(a)].lower().split(",")):
             bad.append("pin %s is labelled %s in the layout" % (want, drawn[int(a)] or "nothing"))
     return bad + ["pin %s is not in the layout" % n for i, n in enumerate(wanted) if i not in seen]
 

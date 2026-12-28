@@ -27,7 +27,8 @@ part). Its report is read when it is one the plugin knows (`read_report`); an ex
 
 An LVS is clean only when the devices, their sizes and the pins of the top cell match. With Magic, a label on two pieces
 that do not touch is a mismatch too: its netlist joins them by name, so Netgen cannot see it. KLayout matches the wiring
-alone, so the plugin compares the pins' names itself, from the database the script writes to `$report`. A comparison that
+alone, so the plugin compares the pins' names itself, from the database the script writes to `$report`
+(all but the substrate's, which the script names). A comparison that
 found no device in the layout, or wrote no such database, gives no verdict. GPurify's LVS does not look at the pins'
 names.
 

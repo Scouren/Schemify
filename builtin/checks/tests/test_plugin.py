@@ -191,6 +191,8 @@ def main():
         "pin D is labelled s in the layout", "pin S is labelled d in the layout"]
     assert plugin.lvsdb_pins(db % (d + s, "   P(0 0 1)\n   P(() 1 1)\n   P(1 2 1)\n"), "inv") == [
         "pin G is not in the layout"]
+    ground = db.replace(" W(inv)\n", " W(inv)\n G(l2 s)\n")  # the script's own name for the substrate
+    assert plugin.lvsdb_pins(ground % (s + g + d, pairs), "inv") == ["pin S is labelled d in the layout"]
     assert plugin.lvsdb_pins("", "inv") is None and plugin.lvsdb_pins(db % (s, pairs), "nand") is None
 
     # The top cell reaches Tcl and file names: name characters only.
