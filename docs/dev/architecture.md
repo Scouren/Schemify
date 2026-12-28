@@ -34,6 +34,32 @@ step        interactor/commands/frame.zig: the requests, then each owner's turn,
 
 An idle frame does nothing. Long work (a run, a download, an agent's turn) is a task that the frame polls.
 
+## A simulation run
+
+Simulate hands its jobs to a process of their own, so nobody waits for the window: `schemify --keep
+<project>/.schemify/runs/<id>`, the *keeper* (`src/interactor/run/keeper.zig`). It compiles the models, writes
+the netlists and runs the jobs with the same `Runner` the tests use; the window reads what it says.
+The run's directory is all they share (`kept.zig`), and each file in it has one writer:
+
+| File | Writer | Holds |
+|---|---|---|
+| `kept.json` | window, once | the bench, the simulator, the host: what a new keeper needs |
+| `kept.queue` | window | the jobs, Stop, "no more come" |
+| `kept.journal` | keeper | each job's start and end |
+| `kept.lock` | keeper | held while it lives |
+| `<job>/` | the job | its netlist, logs and raw file |
+| `results` | window | the numbers, measured when a window reads the run; from then on it is history |
+
+`<id>` hashes the design, the simulator and the host, so one design on two servers is two runs, and
+Simulate on a run that goes on takes it up. The Results pane lists the runs nobody has read.
+
+A job on a server is the server's (`remote.zig`): it runs detached in `~/.local/state/schemify/jobs/<id>/`
+and writes its log and its end there. The connection only follows it, and is made again from the byte
+that is missing. A host that ends a person's processes at logout (`KillUserProcesses=yes`) needs
+`loginctl enable-linger`.
+
+An optimizer's run stays the window's: it picks each job from the last one's numbers.
+
 ## How a module is shaped
 
 - **Tables are struct-of-arrays** with `u32` row handles. A reader loops over the columns it needs.

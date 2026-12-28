@@ -31,6 +31,7 @@ pub fn make(
     rig.env = try environment(ctx, a, if (cfg) |c| &c.table else null);
     rig.sprack = try platform.toolpath.pythonDir(ctx, a, exe);
     const cpus = std.Thread.getCpuCount() catch 1;
+    rig.keeper = exe orelse "";
     rig.workers = @intCast(std.math.clamp(cpus, 1, WORKERS_MAX));
     if (cfg) |c| rig.wrappers = try wrappers(ctx, a, c);
     assert(rig.workers >= 1);

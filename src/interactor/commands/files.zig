@@ -285,6 +285,9 @@ fn quit(e: *Editor) Allocator.Error!void {
             "unsaved changes: quit again (Ctrl+Q) to leave without saving"
         else
             "a staged change is neither accepted nor rejected: quit again (Ctrl+Q) to leave");
-    } else e.flags.quit = true;
+    } else {
+        _ = try @import("sim_keep.zig").leave(e);
+        e.flags.quit = true;
+    }
     assert(e.flags.quit or e.confirm == .quit);
 }

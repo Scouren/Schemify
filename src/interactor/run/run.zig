@@ -19,6 +19,8 @@ pub const messages = @import("messages.zig");
 pub const remote = @import("remote.zig");
 pub const models = @import("models.zig");
 pub const spine = @import("spine.zig");
+pub const kept = @import("kept.zig");
+pub const keeper = @import("keeper.zig");
 
 /// See `runner.Runner`.
 pub const Runner = runner.Runner;
@@ -36,4 +38,5 @@ test {
     _ = @import("test_remote.zig");
     _ = @import("test_remote_kit.zig");
     _ = @import("test_va.zig");
+    _ = @import("test_kept.zig");
 }

@@ -15,6 +15,7 @@ const run_entity = @import("../../entity/run/run.zig");
 const tools = @import("tools.zig");
 const prepare = @import("prepare.zig");
 const runner = @import("runner.zig");
+const kept = @import("kept.zig");
 const Source = @import("sources.zig").Source;
 
 const Jobs = run_entity.Jobs;
@@ -35,6 +36,8 @@ pub const Start = struct {
     select: ?run_entity.Select,
     cfg: tools.Config,
     root: []const u8,
+    /// The run is a keeper's (`kept.zig`); null: this process's.
+    keep: ?kept.Keep = null,
 };
 
 /// One run in flight or finished. Invariant: `next <= jobs.len()`.
@@ -51,6 +54,8 @@ pub const Run = struct {
     /// Cards every job gets with its analyses (the editor's OP and cross-probe `.save`
     /// lines); "" none.
     extra: []const u8 = "",
+    /// Its jobs are all known at the start (an optimizer's are not).
+    whole: bool = true,
 
     /// Reads the plan, expands the selection, gates and hashes the design for the chosen
     /// simulator and creates the results and the runner; jobs are not prepared yet. The
@@ -95,9 +100,15 @@ pub const Run = struct {
         };
         var results = try Results.init(gpa, &plan, digest);
         errdefer results.deinit(gpa);
-        const cfg = try s.cfg.forRoot(a, s.root, &digest);
-        assert(cfg.dir.len > s.root.len);
-        const r: Run = .{
+        const cfg = if (s.keep == null)
+            try s.cfg.forRoot(a, s.root, &digest)
+        else if (s.keep.?.only)
+            s.cfg
+        else
+            try s.cfg.forRoot(a, s.root, &try kept.place(a, &digest, &s.cfg));
+        assert(cfg.dir.len > 0);
+        var r: Run = .{
+            .whole = s.select != null,
             .plan = plan,
             .jobs = jobs,
             .results = results,
@@ -105,7 +116,34 @@ pub const Run = struct {
             .digest = digest,
         };
         assert(s.select != null or r.jobs.len() == 0);
+        if (s.keep) |k| if (try r.take(a, k)) |why| {
+            r.deinit(gpa);
+            return .{ .err = why };
+        };
         return .{ .ok = r };
+    }
+
+    /// Hands the run to a keeper, or takes up the one that has it: the jobs it was asked for are
+    /// queued, and `poll` reads what became of them. Why not, or null.
+    fn take(r: *Run, a: Allocator, k: kept.Keep) !?[]const u8 {
+        const ctx = r.runner.ctx;
+        const gpa = ctx.gpa;
+        r.runner.kept = switch (try kept.begin(ctx, a, &r.runner.cfg, k, &r.digest, r.jobs.len())) {
+            .ok => |c| c,
+            .err => |why| return why,
+        };
+        const c = &r.runner.kept.?;
+        var pos: u64 = 0;
+        for (try kept.hear(kept.Ask, ctx.io, a, c.dir, kept.QUEUE, &pos)) |w| switch (w) {
+            .job => |x| {
+                if (x.job >= r.jobs.len() or r.jobs.state.items[x.job] != .pending) continue;
+                try r.jobs.setState(gpa, x.job, .queued);
+                c.open += 1;
+            },
+            .end => c.ended = true,
+            .cancel, .stop => {}, // the journal says what became of them
+        };
+        return null;
     }
 
     /// Kills the runner's children and frees the tables.
@@ -146,7 +184,15 @@ pub const Run = struct {
             if (r.jobs.state.items[j] == .failed) try r.finished.append(gpa, j);
         }
         assert(next - first <= max);
+        if (r.whole and next == r.jobs.len()) if (r.runner.kept) |*c| try c.end();
         return next - first;
+    }
+
+    /// The window goes: every job not handed over yet is, and a kept run goes on without it.
+    pub fn leave(r: *Run, gpa: Allocator, in: prepare.Design) !void {
+        const c = &(r.runner.kept orelse return);
+        _ = try r.submitNext(gpa, in, r.jobs.len());
+        try c.end();
     }
 
     /// Advances the runner without blocking, appending finished jobs to `finished`.
@@ -169,7 +215,8 @@ pub const Run = struct {
         try r.runner.cancelAll(&r.jobs);
         for (r.next..r.jobs.len()) |j| _ = try r.jobs.cancelPending(gpa, @intCast(j));
         r.next = r.jobs.len();
-        assert(r.idle());
+        if (r.runner.kept) |*c| try c.end();
+        assert(r.next >= r.jobs.len());
     }
 
     /// Writes the results file and `bench` beside it (`{bench}\n`); the run directory.

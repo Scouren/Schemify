@@ -12,6 +12,7 @@ const runner = @import("runner.zig");
 const remote = @import("remote.zig");
 const models = @import("models.zig");
 const deck = @import("deck.zig");
+const kept = @import("kept.zig");
 
 const Runner = runner.Runner;
 const Process = process.Process;
@@ -197,7 +198,10 @@ fn spawnSim(r: *const Runner, a: Allocator, dir: []const u8) !platform.Res(Proce
         return .{ .err = try platform.fail(a, "cannot create " ++ L.COMMAND, e) };
     const out = cwd.createFile(io, try join(a, dir, L.STDOUT), .{}) catch |e|
         return .{ .err = try platform.fail(a, "cannot create " ++ L.STDOUT, e) };
-    const err = cwd.createFile(io, try join(a, dir, L.STDERR), .{}) catch |e| {
+    // A job that is on a host already goes on with the log it has here (`remote.zig`).
+    const err = cwd.createFile(io, try join(a, dir, L.STDERR), .{
+        .truncate = r.cfg.host == null,
+    }) catch |e| {
         out.close(io);
         return .{ .err = try platform.fail(a, "cannot create " ++ L.STDERR, e) };
     };
@@ -238,8 +242,9 @@ const RemoteJob = struct {
     err: Io.File,
 };
 
-/// The simulator over ssh on `host`: `stdout.log` stays empty (closed here), the model
-/// files packed first with `send_models`; the `sim` row's env (the user's wins per key).
+/// The simulator over ssh on `host`: its output comes into `stderr.log` (closed here: the loop of
+/// `remote.zig` opens it again for each connection), the model files packed first with
+/// `send_models`; the `sim` row's env (the user's wins per key).
 fn spawnRemote(r: *const Runner, a: Allocator, job: RemoteJob) !platform.Res(Process) {
     const dir = job.dir;
     const host = job.host;
@@ -250,11 +255,11 @@ fn spawnRemote(r: *const Runner, a: Allocator, job: RemoteJob) !platform.Res(Pro
     const err = job.err;
     assert(argv.len > 0);
     const io = r.ctx.io;
-    out.close(io);
+    err.close(io);
     if (r.cfg.send_models) switch (try models.pack(io, a, dir, models.MODELS_BYTES_MAX)) {
         .ok => {},
         .err => |m| {
-            err.close(io);
+            out.close(io);
             return .{ .err = m };
         },
     };
@@ -273,7 +278,87 @@ fn spawnRemote(r: *const Runner, a: Allocator, job: RemoteJob) !platform.Res(Pro
         .env = env.items,
         .timeout_ms = r.cfg.timeout_ms,
         .osdi = r.cfg.sim.veriloga == .osdi and holds(io, dir, ".osdi"),
-    }, err);
+    }, out);
+}
+
+/// Says `word` to the run's keeper: a word that cannot be written changes nothing there, and the
+/// keeper's life is looked at anyway.
+pub fn tell(r: *Runner, word: kept.Ask) !void {
+    var arena: std.heap.ArenaAllocator = .init(r.ctx.gpa);
+    defer arena.deinit();
+    if (try r.kept.?.ask(arena.allocator(), word)) |why| std.log.err("{s}", .{why});
+}
+
+/// `Runner.poll` of a kept run: what its keeper said since, into the run's tables. A job that was
+/// cancelled here meanwhile stays cancelled.
+pub fn hear(r: *Runner, t: runner.Sink.Tables) !void {
+    const c = &r.kept.?;
+    const gpa = r.ctx.gpa;
+    const io = r.ctx.io;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for (try c.hears(a)) |w| {
+        const j = switch (w) {
+            .running, .cancelled => |x| x,
+            .done => |x| x.job,
+            .failed => |x| x.job,
+            .up, .over => continue,
+        };
+        if (j >= t.jobs.len() or t.jobs.state.items[j].finished()) continue;
+        if (t.jobs.state.items[j] == .pending) continue; // of a run with more jobs than were asked
+        if (w == .running) {
+            try c.runs(j);
+            try t.jobs.setState(gpa, j, .running);
+            continue;
+        }
+        c.over(j);
+        switch (w) {
+            .cancelled => try t.jobs.setState(gpa, j, .cancelled),
+            .failed => |x| try t.results.fail(gpa, t.jobs, j, x.why),
+            .done => |x| try finish(r, a, t.plan, .{ .jobs = t.jobs, .results = t.results }, .{
+                .job = j,
+                .dir = try r.jobDir(a, j),
+                .outcome = if (x.err) |e|
+                    .{ .err = e }
+                else if (x.signal) |g|
+                    .{ .status = .{ .signal = g } }
+                else
+                    .{ .status = .{ .exited = x.exited orelse 0 } },
+            }),
+            .running, .up, .over => unreachable, // above
+        }
+        try t.finished.append(gpa, j);
+    }
+    const log = if (r.cfg.host != null) L.STDERR else L.STDOUT;
+    for (c.running.items) |*x| {
+        try process.tail(io, gpa, try join(a, try r.jobDir(a, x.job), log), &x.tail);
+    }
+    const why = try c.look(a) orelse return;
+    for (t.jobs.state.items, 0..) |st, j| if (st == .queued or st == .running) {
+        c.over(@intCast(j));
+        try t.results.fail(gpa, t.jobs, @intCast(j), why);
+        try t.finished.append(gpa, @intCast(j));
+    };
+}
+
+/// Ends job `j` on the host, where it goes on without the connection just killed.
+pub fn stopRemote(r: *Runner, j: u32) !void {
+    const host = r.cfg.host orelse return;
+    var arena: std.heap.ArenaAllocator = .init(r.ctx.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const p = try remote.stop(r.ctx.io, a, r.cfg.ssh, host, try r.jobDir(a, j)) orelse return;
+    try r.stopping.append(r.ctx.gpa, p);
+}
+
+/// Reaps the calls that ended jobs on the host.
+pub fn reapStops(r: *Runner) void {
+    var i: usize = 0;
+    while (i < r.stopping.items.len) {
+        // ponytail: one that failed (no connection) leaves its job on the host until it ends
+        if (r.stopping.items[i].poll(r.ctx.io) == null) i += 1 else _ = r.stopping.swapRemove(i);
+    }
 }
 
 /// Whether directory `dir` has a file whose name ends in `ext`. One that cannot be read has none:

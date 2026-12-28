@@ -20,6 +20,7 @@ const cwd = std.Io.Dir.cwd();
 /// Records the ssh words and the stdin tar under `$REC`, then ends like a host with no
 /// simulator output (exit 0, nothing on stdout): the job then fails after the upload.
 const SSH_DOUBLE =
+    \\[ ! -f "{s}/ssh.args" ] || exit 0
     \\printf '%s\n' "$@" > "{s}/ssh.args"
     \\cat > "{s}/upload.tar"
     \\exit 0
@@ -118,7 +119,9 @@ fn check(b: *Bed, entry: []const u8, want: usize) !void {
     try std.testing.expect(n - 1 >= want);
     // The host runs HSPICE's own row on the host the config names.
     try std.testing.expect(std.mem.indexOf(u8, up.args, "\nlab1\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, up.args, "\"hspice\" \"-i\" \"netlist.cir\"") != null);
+    const path = try std.fs.path.join(a, &.{ up.dir, "job.sh" });
+    const job = try cwd.readFileAlloc(io, path, a, .limited(1 << 16));
+    try std.testing.expect(std.mem.indexOf(u8, job, "\"hspice\" \"-i\" \"netlist.cir\"") != null);
 }
 
 test "a remote HSPICE job uploads every file a sky130-shaped kit's lib reaches" {

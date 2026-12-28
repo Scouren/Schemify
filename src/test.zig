@@ -336,6 +336,7 @@ test {
     _ = @import("interactor/commands/test/script_test.zig");
     _ = @import("interactor/commands/test/search_test.zig");
     _ = @import("interactor/commands/test/settings_test.zig");
+    _ = @import("interactor/commands/test/sim_keep_test.zig");
     _ = @import("interactor/commands/test/sim_named_test.zig");
     _ = @import("interactor/commands/test/sim_optimize_test.zig");
     _ = @import("interactor/commands/test/sim_test.zig");
@@ -527,9 +528,11 @@ test {
     _ = @import("interactor/run/models.zig");
     _ = @import("interactor/run/op_point.zig");
     _ = @import("interactor/run/op_save.zig");
+    _ = @import("interactor/run/prepare.zig");
     _ = @import("interactor/run/process.zig");
     _ = @import("interactor/run/run.zig");
     _ = @import("interactor/run/runner_steps.zig");
+    _ = @import("interactor/run/test_kept.zig");
     _ = @import("interactor/run/test_remote.zig");
     _ = @import("interactor/run/test_remote_kit.zig");
     _ = @import("interactor/run/test_run.zig");

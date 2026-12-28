@@ -43,6 +43,7 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const start = w.end;
     try rec.panel(w, "results.pane", "dock.bottom", "dock-pane");
     try bar(w, a, e);
+    try goneOn(w, a, e);
     const t = s.view() orelse {
         try rec.node(w, "results.list", "scroll", "results.pane");
         try rec.attr(w, "style", "bottom-list");
@@ -58,7 +59,7 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     try rec.node(w, "results.list", "scroll", "results.pane");
     try rec.attr(w, "style", "bottom-list");
     if (s.running and s.progress.items.len > 0) {
-        try rec.label(w, "results.progress", "results.list", s.progress.items, "results-dim");
+        try rec.label(w, "results.progress", "results.list", s.progress.items, "results-code");
     }
     try plots(w, a, e);
     if (many or t.results.outputs.len > 0) try jobRows(w, a, e, t);
@@ -168,6 +169,30 @@ fn tools(w: *Writer, e: *const Editor) Error!void {
     try rec.attr(w, "label", "Failed only");
     try rec.attr(w, "command", "results.filter");
     try rec.attr(w, "style", if (rv.failed_only) "results-tab-on" else "results-tab");
+}
+
+/// The runs that went on without the window: a button that takes each up, and Stop beside one that
+/// still runs.
+fn goneOn(w: *Writer, a: Allocator, e: *const Editor) Error!void {
+    const runs = e.sim.rv.runs.items;
+    assert(runs.len <= rs.RUNS_MAX);
+    if (runs.len == 0) return;
+    try rec.panel(w, "results.kept", "results.pane", "results-tools");
+    try rec.node(w, "results.kept.title", "label", "results.kept");
+    try rec.attr(w, "label", "Background:");
+    try rec.attr(w, "style", "results-dim");
+    for (runs, 0..) |r, i| {
+        try rec.node(w, try fmt(a, "results.hist.kept.{d}", .{i}), "button", "results.kept");
+        try rec.attr(w, "label", r.label);
+        try rec.attr(w, "tooltip", "Open its bench, and read its results and logs");
+        try rec.attr(w, "command", "results.history");
+        try rec.attr(w, "style", "results-tab");
+        if (!r.alive) continue;
+        try rec.node(w, try fmt(a, "results.hist.stop.{d}", .{i}), "button", "results.kept");
+        try rec.attr(w, "label", "Stop");
+        try rec.attr(w, "command", "results.history");
+        try rec.attr(w, "style", "results-tab");
+    }
 }
 
 /// The earlier runs of the bench: a button each, and one back to this session's run.

@@ -16,6 +16,7 @@ const op_save = @import("../run/run.zig").op_save;
 const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const waves = @import("waves.zig");
+const sim_keep = @import("sim_keep.zig");
 const rs = @import("results_state.zig");
 
 const Editor = ed.Editor;
@@ -89,6 +90,11 @@ fn log(e: *Editor, node: []const u8) Allocator.Error!void {
 fn history(e: *Editor, node: []const u8) Allocator.Error!void {
     const s = &e.sim;
     const word = node_id.afterLast(node, '.');
+    for ([_][]const u8{ "results.hist.kept.", "results.hist.stop." }, 0..) |head, k| {
+        if (!std.mem.startsWith(u8, node, head)) continue;
+        const i = std.fmt.parseInt(usize, word, 10) catch return;
+        return if (k == 0) sim_keep.pick(e, i) else sim_keep.stop(e, i);
+    }
     if (std.mem.eql(u8, word, "now")) {
         if (s.ctx) |c| s.rv.dropLoaded(c.gpa);
         s.selected = 0;
@@ -97,6 +103,7 @@ fn history(e: *Editor, node: []const u8) Allocator.Error!void {
         if (!try load(e, i)) return;
     } else |_| {
         try refreshHistory(e);
+        try sim_keep.refresh(e);
         return e.sayf("results: {d} earlier run(s) of {s}", .{ s.rv.history.items.len, s.name });
     }
     try readLog(e);
@@ -125,7 +132,7 @@ pub fn refreshHistory(e: *Editor) Allocator.Error!void {
     for (try fs.children(ctx.io, a, runs)) |name| {
         const dir = try std.fmt.allocPrint(a, "{s}/{s}", .{ runs, name });
         const res = try std.fmt.allocPrint(a, "{s}/{s}", .{ dir, L.RESULTS });
-        const time = fs.mtimeUnixS(ctx.io, res) orelse continue;
+        const time = fs.mtimeUnixS(ctx.io, res) orelse continue; // running, or not read yet
         if (std.mem.eql(u8, dir, own)) continue;
         const side = try std.fmt.allocPrint(a, "{s}/bench", .{dir});
         const bench = switch (try fs.read(ctx.io, a, side)) {
@@ -224,8 +231,11 @@ pub fn readLog(e: *Editor) Allocator.Error!void {
     switch (rv.tab) {
         .output => {
             try command(e, a, dir);
+            const head = out.items.len;
             try tail(e, a, dir, L.STDOUT);
-            rv.log_fail = @intCast(out.items.len);
+            // A host sends one log, what the job says and its errors: only a failed job's is red.
+            const one = out.items.len == head and t.jobs.state.items[s.selected] != .failed;
+            rv.log_fail = if (one) 0 else @intCast(out.items.len);
             try tail(e, a, dir, L.STDERR);
         },
         .deck => try tail(e, a, dir, L.DECK),

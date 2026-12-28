@@ -139,27 +139,30 @@ pub fn design(
             );
     }
     std.sort.block(Reached, reached.items, {}, lessReached);
+    var texts: std.ArrayList([]const u8) = .empty;
+    const bench = try project.doc(top).?.canonical(a);
+    try texts.append(a, bench);
     var h = Sha256.init(.{});
     part(&h, "schemify design 1");
     part(&h, try project.writeLock(a));
     for (project.manifest.sets) |s| {
         part(&h, s.name);
         part(&h, s.value);
+        try texts.append(a, s.value);
     }
-    for (env) |s| {
-        part(&h, s.name);
-        part(&h, s.value);
-    }
-    part(&h, &doc.index.sha256(try project.doc(top).?.canonical(a)));
+    part(&h, &doc.index.sha256(bench));
     for (reached.items, 0..) |r, i| {
         if (i > 0 and reached.items[i - 1].row == r.row and std.mem.eql(
             u8,
             reached.items[i - 1].name,
             r.name,
         )) continue;
+        const cell = try project.interface(r.row).?.canonical(a);
+        try texts.append(a, cell);
         part(&h, r.name);
-        part(&h, &doc.index.sha256(try project.interface(r.row).?.canonical(a)));
+        part(&h, &doc.index.sha256(cell));
     }
+    try partEnv(&h, a, texts.items, env);
     var key: std.ArrayList(u8) = .empty;
     for (0..jobs.len()) |j| {
         key.clearRetainingCapacity();
@@ -170,6 +173,34 @@ pub fn design(
     const digest = h.finalResult();
     assert(!std.mem.allEqual(u8, &digest, 0));
     return .{ .ok = digest };
+}
+
+/// The variables of `env` that the design's `texts` name (`${NAME}`), and no others: the same
+/// design is the same run from another terminal, or after the computer restarted.
+fn partEnv(
+    h: *Sha256,
+    a: Allocator,
+    texts: []const []const u8,
+    env: []const doc.Assignment,
+) Allocator.Error!void {
+    for (env) |s| if (try named(a, texts, s.name)) {
+        part(h, s.name);
+        part(h, s.value);
+    };
+}
+
+/// Whether one of `texts` reads the variable `name`.
+fn named(a: Allocator, texts: []const []const u8, name: []const u8) Allocator.Error!bool {
+    const word = try std.fmt.allocPrint(a, "${{{s}", .{name});
+    for (texts) |t| {
+        var from: usize = 0;
+        while (std.mem.indexOfPos(u8, t, from, word)) |i| {
+            from = i + word.len;
+            if (from == t.len) return true;
+            if (!std.ascii.isAlphanumeric(t[from]) and t[from] != '_') return true;
+        }
+    }
+    return false;
 }
 
 /// A cell the design reaches: its name and project row.
@@ -475,4 +506,23 @@ fn opCards(
     }
     assert(cards.items.len <= saves.items.len + 1);
     return cards.items;
+}
+
+test "a run is named by the variables its design reads, not by the terminal it starts in" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const texts = [_][]const u8{ "lib x path ${PDK_ROOT}/lib", "R ${RL}" };
+    for ([_]struct { []const doc.Assignment, bool }{
+        .{ &.{.{ .name = "TERM", .value = "xterm" }}, false },
+        .{ &.{.{ .name = "PDK", .value = "/x" }}, false }, // only the head of a name it reads
+        .{ &.{.{ .name = "PDK_ROOT", .value = "/x" }}, true },
+        .{ &.{.{ .name = "RL", .value = "1k" }}, true },
+    }) |c| {
+        var h = Sha256.init(.{});
+        const plain = h.peek();
+        try partEnv(&h, a, &texts, c[0]);
+        try t.expectEqual(c[1], !std.mem.eql(u8, &plain, &h.peek()));
+    }
 }

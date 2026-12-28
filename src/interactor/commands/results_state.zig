@@ -11,8 +11,9 @@ const run_entity = @import("../../entity/run/run.zig");
 const Jobs = run_entity.Jobs;
 const Results = run_entity.Results;
 
-/// Earlier runs listed at most.
+/// Earlier runs listed at most, and runs that go on without the window.
 pub const HISTORY_MAX = 8;
+pub const RUNS_MAX = 16;
 /// Non-blank lines of a log file shown.
 pub const LOG_LINES = 12;
 /// Bytes read from the end of each log file.
@@ -53,6 +54,16 @@ pub const Tab = enum(u8) {
 /// One earlier saved run: its directory and the line the panel shows.
 pub const Entry = struct { dir: []const u8, label: []const u8 };
 
+/// A run that went on without the window (`sim_keep.zig`): its directory, what takes it up again
+/// (its bench and the words of `sim.simulate`), whether its keeper lives, and the line shown.
+pub const Kept = struct {
+    dir: []const u8,
+    bench: []const u8,
+    select: []const u8,
+    alive: bool,
+    label: []const u8,
+};
+
 /// A saved run read back: its tables and where its job directories are.
 pub const Loaded = struct { dir: []const u8, jobs: Jobs, results: Results };
 
@@ -84,6 +95,19 @@ pub const State = struct {
     arena: std.heap.ArenaAllocator.State = .{},
     loaded: ?Loaded = null,
     loaded_ix: u32 = 0,
+    /// The runs that go on without the window, when they were last looked for (null: never), and
+    /// the one picked, which waits for its bench to open.
+    runs: std.ArrayList(Kept) = .empty,
+    runs_arena: std.heap.ArenaAllocator.State = .{},
+    looked_ms: ?u64 = null,
+    wanted: ?Kept = null,
+    wanted_arena: std.heap.ArenaAllocator.State = .{},
+
+    /// Whether one of `runs` still runs.
+    pub fn goesOn(s: *const State) bool {
+        for (s.runs.items) |r| if (r.alive) return true;
+        return false;
+    }
 
     /// Frees everything.
     pub fn deinit(s: *State, gpa: Allocator) void {
@@ -91,6 +115,9 @@ pub const State = struct {
         s.filter.deinit(gpa);
         s.log.deinit(gpa);
         s.history.deinit(gpa);
+        s.runs.deinit(gpa);
+        s.runs_arena.promote(gpa).deinit();
+        s.wanted_arena.promote(gpa).deinit();
         s.arena.promote(gpa).deinit();
         s.* = undefined;
     }

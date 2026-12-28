@@ -23,6 +23,7 @@ const elab_step = @import("elab_step.zig");
 const layout_bridge_cmd = @import("layout_bridge_cmd.zig");
 const chores = @import("chores.zig");
 const sim_cmd = @import("sim_cmd.zig");
+const sim_keep = @import("sim_keep.zig");
 const door_job = @import("door_job.zig");
 const net_cmd = @import("net_cmd.zig");
 const script_cmd = @import("script_cmd.zig");
@@ -187,6 +188,7 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
         if (e.project.idlePending(active)) 0 else null,
         if (o.saving or e.saves.busy()) 4 else null,
         if (o.pane_reads) 16 else null,
+        if (e.sim.rv.goesOn()) sim_keep.LOOK_MS else null,
     };
     var out: ?u32 = null;
     for (all) |w| if (w) |v| {

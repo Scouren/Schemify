@@ -376,6 +376,8 @@ pub const Editor = struct {
         e.elab = .{};
         e.op.deinit(gpa);
         e.op = .{};
+        // tidy: allow(swallowed-error) out of memory ends the run as it did before
+        _ = @import("sim_keep.zig").leave(e) catch false;
         const ctx, const rig = .{ e.sim.ctx, e.sim.rig };
         e.sim.deinit();
         e.sim = .{ .ctx = ctx, .rig = rig };

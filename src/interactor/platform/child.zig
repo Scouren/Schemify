@@ -16,8 +16,8 @@ comptime {
     assert(builtin.os.tag == .linux); // ponytail: waitpid via std.os.linux; macOS/Windows later
 }
 
-/// A deadline never exceeds this.
-const TIMEOUT_MAX_MS: u64 = 24 * 3600 * 1000;
+/// A deadline never exceeds this: a year, which is none.
+const TIMEOUT_MAX_MS: u64 = 366 * 24 * 3600 * 1000;
 
 /// How a child ended: `exited` code or `signal` number.
 pub const Status = union(enum) {

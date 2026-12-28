@@ -24,7 +24,21 @@ const SSH =
     \\shift
     \\[ "$1" = unreachable ] &&
     \\  { echo 'ssh: connect to host unreachable: No route to host' >&2; exit 255; }
-    \\exec sh -c "$last"
+    \\XDG_STATE_HOME=$PWD/../../host exec sh -c "$last"
+    \\
+;
+/// The same, but the first two connections break while the job runs, and ssh speaks between the
+/// job's lines: the host's banner, and what became of the connection.
+const FLAKY =
+    \\for last; do :; done
+    \\export XDG_STATE_HOME=$PWD/../../host
+    \\case $last in *tar*) ;; *) exec sh -c "$last" ;; esac
+    \\echo call >> ../../calls
+    \\[ $(wc -l < ../../calls) -le 2 ] || exec sh -c "$last"
+    \\echo 'This is the lab. Authorised use only.' >&2
+    \\timeout 0.7 sh -c "$last"
+    \\echo 'Connection to h closed by remote host.' >&2
+    \\exit 255
     \\
 ;
 
@@ -173,8 +187,8 @@ test "compiled Verilog-A runs on a host of this kind; another kind compiles its 
         try b.put("tools/x", "");
         // Only what the script and the stand-in simulator use: no OpenVAF of this machine.
         for ([_][]const u8{
-            "sh", "tar", "mktemp", "uname", "cat", "rm",  "grep", "sed", "awk", "printf", "head",
-            "od", "tr",  "cut",    "dd",    "wc",  "env",
+            "sh", "tar", "mktemp", "uname", "cat", "rm",  "grep",  "sed", "awk",   "printf", "head",
+            "od", "tr",  "cut",    "dd",    "wc",  "env", "mkdir", "mv",  "sleep", "tail",   "nohup",
         }) |x| {
             var found: [std.fs.max_path_bytes]u8 = undefined;
             const at = platform.process.onPath(io, &found, x, b.ctx.environ.get("PATH"));
@@ -293,39 +307,142 @@ test "ustar unpacks with the system tar" {
     try std.testing.expect(has(e, "100 bytes"));
 }
 
-test "the host script is one quoted line" {
+test "a connection that breaks loses no line, repeats none, and starts nothing twice" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    const a = b.arena.allocator();
+    const root = try b.path("");
+    // Two seconds of output, a line every 100 ms, over three connections.
+    const text = try std.fmt.allocPrint(a, "echo start >> {s}/starts; i=0; " ++
+        "while [ $i -lt 20 ]; do echo line $i; i=$((i+1)); sleep 0.1; done; " ++
+        "sh \"$0\" netlist.cir out.raw", .{root});
+    const fake = try fakeSim(a);
+    const sim: run.SimDesc = .{
+        .name = "x",
+        .grammar = "ngspice",
+        .program = "sh",
+        .args = try a.dupe([]const u8, &.{ "-c", text, fake.args[0] }),
+        .raw = &.{"out.raw"},
+    };
+    var c = try b.cfg(&sim, 1);
+    c.ssh = try b.exe("fake-ssh", FLAKY);
+    c.host = "pdk@h";
+    var r = run.Runner.init(&b.ctx, c);
+    defer r.deinit();
+    try b.runAll(&r, &.{});
+    try std.testing.expectEqualStrings("", b.message(0));
+    try std.testing.expectEqual(run_entity.State.done, b.state(0));
+    try std.testing.expectEqualStrings("start\n", try b.read("starts"));
+    try std.testing.expectEqualStrings("call\ncall\ncall\n", try b.read("calls"));
+    const log = try b.read("run/0/stderr.log");
+    var want: std.ArrayList(u8) = .empty;
+    for (0..20) |i| try want.print(a, "line {d}\n", .{i});
+    try std.testing.expectEqualStrings(want.items, log[0..@min(log.len, want.items.len)]);
+    try std.testing.expect(!has(log, "schemify job ")); // its name went with it
+    try std.testing.expectEqual(0, try left(&b));
+}
+
+/// A job on the host that does `text`, its number in `pid`, started.
+fn started(b: *Bed, text: []const u8) !struct { run.Runner, i32 } {
+    const a = b.arena.allocator();
+    const sim = try a.create(run.SimDesc);
+    sim.* = .{
+        .name = "x",
+        .grammar = "ngspice",
+        .program = "sh",
+        .args = try a.dupe([]const u8, &.{
+            "-c", try std.fmt.allocPrint(a, "echo $$ > {s}/pid; {s}", .{ try b.path(""), text }),
+        }),
+        .raw = &.{"out.raw"},
+    };
+    var c = try b.cfg(sim, 1);
+    c.ssh = try b.exe("fake-ssh", SSH);
+    c.host = "pdk@h";
+    var r = run.Runner.init(&b.ctx, c);
+    errdefer r.deinit();
+    try r.submit(&b.jobs, &b.results, 0, "echo .end > netlist.cir\n", &.{});
+    for (0..1000) |_| {
+        try r.poll(&b.plan, &b.jobs, &b.results, &b.finished);
+        const said: []const u8 = b.read("pid") catch "";
+        if (said.len > 0) break;
+        try io.sleep(.fromMilliseconds(10), .awake);
+    } else return error.NeverStarted;
+    try io.sleep(.fromMilliseconds(100), .awake);
+    return .{ r, try std.fmt.parseInt(i32, std.mem.trim(u8, try b.read("pid"), "\n"), 10) };
+}
+
+fn lives(pid: i32) bool {
+    const linux = std.os.linux;
+    return linux.errno(linux.kill(pid, @fromBackingInt(@as(u32, 0)))) != .SRCH;
+}
+
+test "Stop ends the job on the host, waits for it to go, and removes it there" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    // It takes its time to go, as a simulator that writes its files does.
+    const slow = "trap 'sleep 0.5; exit 1' TERM; while :; do sleep 0.05; done";
+    var r, const pid = try started(&b, slow);
+    defer r.deinit();
+    try r.cancelAll(&b.jobs);
+    try r.wait(&b.plan, &b.jobs, &b.results, &b.finished);
+    try std.testing.expect(!lives(pid));
+    try std.testing.expectEqual(run_entity.State.cancelled, b.state(0));
+    try std.testing.expectEqual(0, try left(&b));
+}
+
+test "a number from before the host started again is another process's: not waited for, not killed" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    var r, const pid = try started(&b, "exec sleep 60");
+    defer r.deinit();
+    defer _ = std.os.linux.kill(pid, .KILL);
+    const jobs = try b.path("host/schemify/jobs");
+    const id = (try platform.fs.children(io, b.arena.allocator(), jobs))[0];
+    var name: [64]u8 = undefined;
+    try b.put(try std.fmt.bufPrint(&name, "host/schemify/jobs/{s}/boot", .{id}), "another\n");
+    try r.wait(&b.plan, &b.jobs, &b.results, &b.finished);
+    try std.testing.expectEqual(run_entity.State.failed, b.state(0));
+    try std.testing.expect(has(b.message(0), "the job was ended on the host before it was done"));
+    try std.testing.expect(lives(pid));
+    try std.testing.expectEqual(0, try left(&b));
+}
+
+/// How many jobs the stand-in host still holds.
+fn left(b: *Bed) !usize {
+    const jobs = try b.path("host/schemify/jobs");
+    return (try platform.fs.children(io, b.arena.allocator(), jobs)).len;
+}
+
+test "a job's script and the ssh call: one word each, whatever is in them" {
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
     const a = arena.allocator();
     const argv = [_][]const u8{ "espice", "-b", "netlist.cir" };
     const env = [_][2][]const u8{.{ "ZIG", "/opt/zig 0.17/zig" }};
-    try std.testing.expectEqualStrings(
-        "umask 077; d=$(mktemp -d \"${TMPDIR:-/tmp}/schemify.XXXXXX\") || exit 125; " ++
-            "cd \"$d\" && tar -xf - && env \"ZIG=/opt/zig 0.17/zig\" \"espice\" \"-b\" " ++
-            "\"netlist.cir\" </dev/null 1>&2; s=$?; [ $s -ne 255 ] || s=254; if [ $s -eq 0 ]; " ++
-            "then if [ -f \"$d/out.raw\" ]; then cat \"$d/out.raw\"; else for f in \"$d\"/*.raw " ++
-            "\"$d\"/*.ac0 \"$d\"/*.sw0 \"$d\"/*.tr0; do if [ -f \"$f\" ]; then cat \"$f\"; fi; " ++
-            "done; fi; fi; cd / && rm -rf \"$d\"; exit $s",
-        try remote.script(a, &argv, &env, null),
-    );
+    const job = try remote.script(a, &argv, &env, null);
+    try std.testing.expect(std.mem.startsWith(u8, job, "( exec env \"ZIG=/opt/zig 0.17/zig\" " ++
+        "\"espice\" \"-b\" \"netlist.cir\" ) & c=$!\n"));
     const rel = try remote.script(a, &.{"bin/spectre"}, &.{}, null);
-    try std.testing.expect(std.mem.startsWith(u8, rel, "h=$PWD; umask 077;"));
-    try std.testing.expect(has(rel, "&& \"$h\"/\"bin/spectre\" </dev/null"));
+    try std.testing.expect(has(rel, "exec \"$h\"/\"bin/spectre\" )"));
     const tilde = try remote.script(a, &.{ "~/w/spectre", "-V" }, &.{}, null);
-    try std.testing.expect(has(tilde, "&& \"$HOME\"/\"w/spectre\" \"-V\" </dev/null"));
-    try std.testing.expect(!std.mem.startsWith(u8, tilde, "h="));
+    try std.testing.expect(has(tilde, "exec \"$HOME\"/\"w/spectre\" \"-V\" )"));
     var w: std.ArrayList(u8) = .empty;
     try remote.doubleQuoted(a, &w, "a\"b\\c$d`e'f");
     try std.testing.expectEqualStrings("\"a\\\"b\\\\c\\$d\\`e'f\"", w.items);
     try std.testing.expectEqualStrings("'it'\\''s'", try remote.singleQuoted(a, "it's"));
     try std.testing.expectEqualStrings("'a'\\!'b'", try remote.singleQuoted(a, "a!b"));
-    const c = try remote.command(a, "ssh", "pdk@h", &argv, &.{}, null);
-    try std.testing.expectEqual(remote.SSH_OPTS.len + 4, c.len);
+    const c = try remote.command(a, "ssh", "pdk@h", "0123456789abcdef");
     const n = remote.SSH_OPTS.len;
-    for (remote.SSH_OPTS, c[1 .. n + 1]) |x, y| try std.testing.expectEqualStrings(x, y);
-    try std.testing.expectEqualStrings("--", c[n + 1]);
-    try std.testing.expectEqualStrings("pdk@h", c[n + 2]);
-    try std.testing.expect(std.mem.startsWith(u8, c[n + 3], "sh -c 'umask 077; "));
+    try std.testing.expectEqual(n + 7, c.len);
+    try std.testing.expect(std.mem.startsWith(u8, c[3], "sh -c 'umask 077; "));
+    try std.testing.expect(std.mem.endsWith(u8, c[3], "' sh")); // the log's byte comes behind it
+    try std.testing.expectEqualStrings("ssh", c[4]);
+    for (remote.SSH_OPTS, c[5 .. n + 5]) |x, y| try std.testing.expectEqualStrings(x, y);
+    try std.testing.expectEqualStrings("--", c[n + 5]);
+    try std.testing.expectEqualStrings("pdk@h", c[n + 6]);
 }
 
 test "ustar bytes equal the golden (tests/fixtures/run/ustar.golden)" {

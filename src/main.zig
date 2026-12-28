@@ -9,6 +9,7 @@ const cli = @import("view/cli/cli.zig");
 const crash = @import("interactor/crash/crash.zig");
 const crash_scrub = @import("entity/crash/crash.zig");
 const platform = @import("interactor/platform/platform.zig");
+const run_mod = @import("interactor/run/run.zig");
 const app = @import("app.zig");
 
 /// A panic leaves a scrubbed report in `<state>/crashes`, never sent, then panics as Zig does.
@@ -50,6 +51,13 @@ fn run(init: std.process.Init, a: std.mem.Allocator, out: *std.Io.Writer, err: *
     const argv = try a.alloc([]const u8, raw.len);
     for (argv, raw) |*x, y| x.* = y;
     var words: []const []const u8 = if (argv.len > 0) argv[1..] else argv;
+    // A run's keeper (`interactor/run/kept.zig`): the app starts it, no person does.
+    if (words.len == 2 and std.mem.eql(u8, words[0], run_mod.kept.FLAG)) {
+        // tidy: allow(global-allocator-in-library) as below: main chooses the allocator
+        const own = std.heap.smp_allocator;
+        const ctx: platform.Context = .{ .io = io, .gpa = own, .environ = init.environ_map };
+        return run_mod.keeper.main(&ctx, words[1]);
+    }
     var headless = false;
     if (words.len > 0 and std.mem.eql(u8, words[0], "--headless")) {
         headless = true;

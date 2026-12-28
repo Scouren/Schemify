@@ -122,17 +122,17 @@ const CHUNK = 1 << 16;
 /// skipped. An unreadable log changes nothing.
 pub fn tail(io: Io, gpa: Allocator, path: []const u8, t: *Tail) Allocator.Error!void {
     assert(path.len > 0);
-    const start = t.pos;
     var buf: [CHUNK]u8 = undefined;
     const f = Io.Dir.cwd().openFile(io, path, .{}) catch return;
     defer f.close(io);
+    // The file was started again: this is another job's log, or this job's second try.
+    if ((f.length(io) catch return) < t.pos) t.pos = 0;
     const n = f.readPositionalAll(io, &buf, t.pos) catch return;
     const end = std.mem.lastIndexOfScalar(u8, buf[0..n], '\n') orelse {
         if (n == CHUNK) t.pos += CHUNK;
         return;
     };
     t.pos += end + 1;
-    assert(t.pos <= start + CHUNK);
     var it = std.mem.splitBackwardsScalar(u8, buf[0..end], '\n');
     while (it.next()) |l| {
         const line = std.mem.trim(u8, l, &std.ascii.whitespace);
@@ -338,6 +338,9 @@ test "a licence server line never becomes the progress line" {
     try Io.Dir.cwd().writeFile(io, .{ .sub_path = log, .data = all });
     try tail(io, gpa, log, &t);
     try std.testing.expectEqualStrings("step 2 of 3", t.last.items);
+    try Io.Dir.cwd().writeFile(io, .{ .sub_path = log, .data = "again\n" }); // started over
+    try tail(io, gpa, log, &t);
+    try std.testing.expectEqualStrings("again", t.last.items);
 }
 
 test "licence servers are masked in failure messages" {

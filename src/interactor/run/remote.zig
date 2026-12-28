@@ -1,13 +1,21 @@
-//! A job on another machine: a job directory and its simulator command line in; out, the `ssh`
-//! child that runs them on the host, fed the ustar stream of the directory on its stdin. The runner
-//! polls, times out and reaps it like a local simulator.
+//! A job on another machine: a job directory and its simulator command line in; out, the local
+//! child that has it run on the host over `ssh`. The runner polls, times out and reaps that child
+//! like a local simulator.
 //!
-//! On the host the job is one `sh -c` line (so a csh login shell runs it too): a fresh
-//! `mktemp -d` directory, the stream unpacked there, the simulator run with stdout joined to
-//! stderr (both back into `stderr.log`), the raw file (else every waveform file) written to
-//! ssh's stdout (`out.raw`) after an exit 0 only, the directory removed, and the exit status
-//! returned (255 as 254: ssh keeps 255 for its own failures). The host needs `sh`, `mktemp`,
-//! `tar`, `cat`, `rm` and the simulator. Text in the caller's arena.
+//! The job is the host's own: it runs detached there, in
+//! `${XDG_STATE_HOME:-~/.local/state}/schemify/jobs/<id>/`, with its whole output in `log` and its
+//! end in `exit`. A connection only brings it (the first) and sends the log from the byte that is
+//! still missing here (`stderr.log`); after an exit 0 another brings the raw file (`out.raw`). One
+//! that drops is made again (`LOOP`), so a closed laptop or a changed network costs nothing but
+//! time; the id stands in `remote.id`, so even a new process finds the job again. When everything
+//! is here the host's directory is removed.
+//!
+//! Each command on the host is one `sh -c` line (so a csh login shell runs it too). The exit status
+//! is the simulator's (255 as 254: ssh keeps 255 for its own failures). The host needs `sh`,
+//! `setsid` or `nohup`, `tar`, `wc`, `head`, `tail`, `cat`, `rm` and the simulator. Text in the
+//! caller's arena.
+// ponytail: a host that ends a person's processes at logout (systemd's `KillUserProcesses=yes`)
+// ends the job too: `loginctl enable-linger` there.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -22,6 +30,16 @@ const Res = platform.Res;
 
 /// The job directory's tar stream, removed when the job ends.
 const UPLOAD = "upload.tar";
+/// What the host runs: the simulator, and its end written to `exit`.
+const JOB = "job.sh";
+/// The job's name on the host, kept as long as its directory here: starting it again finds it.
+pub const ID = "remote.id";
+/// ssh's own words and the host's banner, apart from the job's log.
+const SSH_LOG = "ssh.log";
+/// The log's first line starts so: the job is there, whatever happens to the connection.
+const HEADER = "schemify job ";
+/// Files of a job directory that are not sent.
+const STAYS = [_][]const u8{ L.STDOUT, L.STDERR, L.COMMAND, L.RAW, UPLOAD, ID, SSH_LOG };
 /// Never prompt, no tty, no X11/agent/port forwarding, a dead link noticed within a minute.
 pub const SSH_OPTS = [_][]const u8{
     "-T",
@@ -58,41 +76,40 @@ pub const Call = struct {
     osdi: bool = false,
 };
 
-/// Starts call `c`: the directory minus the runner's files goes up as `upload.tar` on
-/// stdin, the raw file comes back on stdout into `out.raw`, the whole output into `err`
-/// (`stderr.log`, closed here). The failure text when the upload or a file cannot be made
-/// or ssh does not start.
-pub fn spawn(io: Io, a: Allocator, c: Call, err: Io.File) !Res(process.Process) {
+/// Starts call `c`: the directory minus the runner's files goes up as `upload.tar`, the raw file
+/// comes back into `out.raw`, the job's output into `stderr.log`. `own` (closed here) takes what
+/// the local loop itself says. The failure text when the upload or a file cannot be made or the
+/// loop does not start.
+pub fn spawn(io: Io, a: Allocator, c: Call, own: Io.File) !Res(process.Process) {
     const dir = c.dir;
     assert(c.argv.len > 0);
     assert(dir.len > 0);
     const cwd = Io.Dir.cwd();
     var closed = false;
-    defer if (!closed) err.close(io);
-    const skip = [_][]const u8{ L.STDOUT, L.STDERR, L.COMMAND, L.RAW, UPLOAD };
-    const tar = switch (try ustar(io, a, dir, &skip)) {
+    defer if (!closed) own.close(io);
+    const built = if (c.osdi) try machine(a) else null;
+    const job = try std.fs.path.join(a, &.{ dir, JOB });
+    const text = try script(a, c.argv, c.env, built);
+    cwd.writeFile(io, .{ .sub_path = job, .data = text }) catch |e|
+        return .{ .err = try platform.fail(a, "cannot create " ++ JOB, e) };
+    const tar = switch (try ustar(io, a, dir, &STAYS)) {
         .ok => |b| b,
         .err => |m| return .{ .err = m },
     };
     const upload = try std.fs.path.join(a, &.{ dir, UPLOAD });
     cwd.writeFile(io, .{ .sub_path = upload, .data = tar }) catch |e|
         return .{ .err = try platform.fail(a, "cannot create " ++ UPLOAD, e) };
-    const in = cwd.openFile(io, upload, .{}) catch |e|
-        return .{ .err = try platform.fail(a, "cannot read " ++ UPLOAD, e) };
-    const raw = cwd.createFile(io, try std.fs.path.join(a, &.{ dir, L.RAW }), .{}) catch |e| {
-        in.close(io);
-        return .{ .err = try platform.fail(a, "cannot create " ++ L.RAW, e) };
+    const id = switch (try idOf(io, a, dir)) {
+        .ok => |x| x,
+        .err => |m| return .{ .err = m },
     };
     closed = true;
-    const built = if (c.osdi) try machine(a) else null;
-    const words = try command(a, c.ssh, c.host, c.argv, c.env, built);
     const p = process.Process.start(io, .{
-        .argv = words,
+        .argv = try command(a, c.ssh, c.host, id),
         .cwd = dir,
-        .in = in,
-        .out = raw,
-        .err = err,
+        .out = own,
         .timeout_ms = c.timeout_ms,
+        .group = true, // the loop and its ssh
     }) catch |e| return .{ .err = try std.fmt.allocPrint(
         a,
         "cannot start `{s}` for {s}: {s}",
@@ -102,13 +119,79 @@ pub fn spawn(io: Io, a: Allocator, c: Call, err: Io.File) !Res(process.Process) 
     return .{ .ok = p };
 }
 
-/// Removes the upload and an empty `out.raw` (the host sends a raw file only after an exit
-/// 0). Missing files are fine.
+/// The job's name on the host: `remote.id`'s, whose log so far stands in `stderr.log`, else a new
+/// one written there, with no log yet.
+fn idOf(io: Io, a: Allocator, dir: []const u8) !Res([]const u8) {
+    const path = try std.fs.path.join(a, &.{ dir, ID });
+    const cwd = Io.Dir.cwd();
+    if (cwd.readFileAlloc(io, path, a, .limited(64))) |old| {
+        if (validId(old)) return .{ .ok = old };
+    } else |_| {}
+    var random: [8]u8 = undefined;
+    io.random(&random);
+    const hex = std.fmt.bytesToHex(random, .lower);
+    const id = try a.dupe(u8, &hex);
+    cwd.writeFile(io, .{ .sub_path = path, .data = id }) catch |e|
+        return .{ .err = try platform.fail(a, "cannot create " ++ ID, e) };
+    const log = try std.fs.path.join(a, &.{ dir, L.STDERR });
+    cwd.writeFile(io, .{ .sub_path = log, .data = "" }) catch |e|
+        return .{ .err = try platform.fail(a, "cannot create " ++ L.STDERR, e) };
+    assert(validId(id));
+    return .{ .ok = id };
+}
+
+fn validId(id: []const u8) bool {
+    if (id.len != 16) return false;
+    for (id) |c| if (!std.ascii.isHex(c)) return false;
+    return true;
+}
+
+/// Starts the ssh call that ends the job of directory `dir` on `host`, if it still runs, and
+/// removes what it has there; null when it never got there or ssh does not start. Its name goes
+/// here at once: the directory's next job is another one.
+pub fn stop(
+    io: Io,
+    a: Allocator,
+    ssh: []const u8,
+    host: []const u8,
+    dir: []const u8,
+) !?process.Process {
+    const cwd = Io.Dir.cwd();
+    const path = try std.fs.path.join(a, &.{ dir, ID });
+    const id = cwd.readFileAlloc(io, path, a, .limited(64)) catch return null;
+    if (!validId(id)) return null;
+    // tidy: allow(swallowed-error) the name was just read
+    cwd.deleteFile(io, path) catch {};
+    const out = cwd.createFile(io, try std.fs.path.join(a, &.{ dir, L.STDOUT }), .{}) catch
+        return null;
+    var argv: std.ArrayList([]const u8) = .empty;
+    try argv.appendSlice(a, try call(a, ssh, host));
+    try argv.append(a, try line(a, try std.fmt.allocPrint(a, DROP, .{id})));
+    return process.Process.start(io, .{
+        .argv = argv.items,
+        .cwd = dir,
+        .out = out,
+        .timeout_ms = 60 * 1000,
+    }) catch null;
+}
+
+/// Removes the upload, the job's name and an empty `out.raw` (the host sends a raw file only after
+/// an exit 0), and the log's own first line. Missing files are fine.
 pub fn tidy(io: Io, a: Allocator, dir: []const u8) Allocator.Error!void {
     assert(dir.len > 0);
     const cwd = Io.Dir.cwd();
-    // tidy: allow(swallowed-error) tidying: a missing upload is fine
-    cwd.deleteFile(io, try std.fs.path.join(a, &.{ dir, UPLOAD })) catch {};
+    for ([_][]const u8{ UPLOAD, ID, JOB, SSH_LOG }) |f| {
+        // tidy: allow(swallowed-error) tidying: a missing file is fine
+        cwd.deleteFile(io, try std.fs.path.join(a, &.{ dir, f })) catch {};
+    }
+    const log = try std.fs.path.join(a, &.{ dir, L.STDERR });
+    if (cwd.readFileAlloc(io, log, a, .limited(1 << 30))) |text| {
+        if (std.mem.startsWith(u8, text, HEADER)) {
+            const at = if (std.mem.indexOfScalar(u8, text, '\n')) |i| i + 1 else text.len;
+            // tidy: allow(swallowed-error) tidying: the line may stay
+            cwd.writeFile(io, .{ .sub_path = log, .data = text[at..] }) catch {};
+        }
+    } else |_| {}
     const raw = try std.fs.path.join(a, &.{ dir, L.RAW });
     if (cwd.statFile(io, raw, .{})) |st| {
         // tidy: allow(swallowed-error) tidying: a raw file gone already is fine
@@ -147,33 +230,123 @@ fn machine(a: Allocator) Allocator.Error![]const u8 {
     return std.fmt.allocPrint(a, "{s} {s}", .{ system, std.mem.sliceTo(&u.machine, 0) });
 }
 
-/// `ssh <options> -- <host> "sh -c '<script>'"`.
+/// The local loop: `$0` is the host's command, `$@` the ssh call. The job's log comes on ssh's
+/// stdout and nothing else does: the words of ssh, and a host's login banner, go to `ssh.log`.
+/// Until the job is on the host a failed connection is the answer; from then on (a loop started
+/// later finds the log it left) it is made again, first soon, then every minute. The raw file comes
+/// the same way, from the byte that is missing. The loop ends with the process that started it: the
+/// next one follows the job with a loop of its own.
+const LOOP =
+    \\w=1; p=$PPID; : > ssh.log
+    \\( while kill -0 $p 2>/dev/null; do sleep 2; done; kill -s TERM -- -$$ ) & k=$!
+    \\trap 'kill $k 2>/dev/null' EXIT
+    \\on() { head -c 13 stderr.log | grep -q '^schemify job '; }
+    \\size() { wc -c < "$1" | tr -d ' '; }
+    \\nap() { sleep $w; w=$((w * 2)); [ $w -le 60 ] || w=60; }
+    \\while :; do
+    \\  if on; then "$@" "$0 $(size stderr.log)" < /dev/null >> stderr.log 2>> ssh.log; s=$?
+    \\  else "$@" "$0 0" < upload.tar > stderr.log 2>> ssh.log; s=$?; fi
+    \\  if [ $s -ne 255 ] || ! on; then break; fi
+    \\  nap
+    \\done
+    \\if ! on; then
+    \\  cat ssh.log >> stderr.log
+    \\  if [ $s -eq 0 ]; then
+    \\    echo 'the login files of the host print text before a command runs' >> stderr.log; s=125
+    \\  fi
+    \\fi
+    \\if [ $s -eq 0 ]; then
+    \\  : > out.raw; w=1
+    \\  while :; do
+    \\    "$@" "$RAW $(size out.raw)" < /dev/null >> out.raw 2>> ssh.log; s=$?
+    \\    [ $s -eq 255 ] || break
+    \\    nap
+    \\  done
+    \\  [ $s -eq 0 ] || cat ssh.log >> stderr.log
+    \\fi
+    \\[ $s -eq 255 ] || "$@" "$DROP" < /dev/null > /dev/null 2>&1
+    \\exit $s
+;
+
+/// Where a job is on the host (`$d`), what names the host's boot (`b`; nothing where there is no
+/// `/proc`), and whether the job runs (`up`): after a reboot its number may be another process's.
+const PLACE = "d=\"${{XDG_STATE_HOME:-$HOME/.local/state}}/schemify/jobs/{s}\"; " ++
+    "b() {{ cat /proc/sys/kernel/random/boot_id 2>/dev/null; }}; " ++
+    "up() {{ [ \"$(cat \"$d/boot\" 2>/dev/null)\" = \"$(b)\" ] && " ++
+    "kill -0 \"$(cat \"$d/pid\")\" 2>/dev/null; }}; ";
+/// Ends the job if it runs, and removes it once it is gone (it writes its end as it goes); one that
+/// does not go within some seconds is killed, with its session.
+const DROP = PLACE ++ "if [ -f \"$d/pid\" ] && up; then " ++
+    "p=$(cat \"$d/pid\"); kill $p; n=0; while up && [ $n -lt 20 ]; do " ++
+    "sleep 0.2 2>/dev/null || sleep 1; n=$((n + 1)); done; " ++
+    "if up; then kill -s KILL -- -$p; kill -s KILL $p; fi 2>/dev/null; fi; rm -rf \"$d\"";
+/// Brings the job when it is not there yet (in a session of its own: nothing that ends the
+/// connection ends it), then sends its log from byte `$1` on until it ended. The end is looked at
+/// before the log, so no last line is missed.
+const FOLLOW = "umask 077; h=$PWD; export h; " ++ PLACE ++ "n=$1; i=0; " ++
+    "if [ ! -f \"$d/pid\" ]; then rm -rf \"$d\"; mkdir -p \"$d\" && cd \"$d\" && tar -xf - && " ++
+    "echo \"" ++ HEADER ++ "{s} on $(uname -n)\" > log && " ++
+    "{{ b > boot || :; }} && x=$(command -v setsid || command -v nohup) && {{ $x sh " ++ JOB ++
+    " >> log 2>&1 </dev/null & echo $! > pid; }} || exit 125; fi; cd \"$d\" || exit 125; " ++
+    "while :; do e=; [ ! -f exit ] || e=1; s=$(($(wc -c < log))); " ++
+    "if [ $s -gt $n ]; then tail -c +$((n + 1)) log | head -c $((s - n)); n=$s; fi; " ++
+    "[ -z \"$e\" ] || break; " ++
+    "if ! up; then sleep 1; if [ ! -f exit ]; then " ++
+    "echo \"the job was ended on the host before it was done\"; exit 125; fi; fi; " ++
+    "i=$((i + 1)); if [ $i -gt 30 ] || ! sleep 0.1 2>/dev/null; then sleep 1; fi; done; " ++
+    "exit $(cat exit)";
+/// Sends the raw file of a job that ended well, from byte `$1` on.
+const RAW = PLACE ++ "cd \"$d\" || exit 125; if [ -f " ++ L.RAW ++ " ]; then cat " ++ L.RAW ++
+    "; else for f in *.raw *.ac0 *.sw0 *.tr0; do if [ -f \"$f\" ]; then cat \"$f\"; fi; done; " ++
+    "fi | tail -c +$(($1 + 1))";
+
+/// The local loop's command line for job `id` on `host`.
 pub fn command(
     a: Allocator,
     ssh: []const u8,
     host: []const u8,
-    argv: []const []const u8,
-    env: []const [2][]const u8,
-    built: ?[]const u8,
+    id: []const u8,
 ) Allocator.Error![]const []const u8 {
+    assert(validId(id));
+    const follow = try line(a, try std.fmt.allocPrint(a, FOLLOW, .{ id, id }));
+    const drop = try line(a, try std.fmt.allocPrint(a, DROP, .{id}));
+    const send = try line(a, try std.fmt.allocPrint(a, RAW, .{id}));
+    const raw = try std.fmt.allocPrint(a, "{s} sh", .{send});
+    // Variables of the loop's own shell: their texts have quotes of both kinds.
+    const loop = try std.fmt.allocPrint(a, "DROP={s}; RAW={s}; {s}", .{
+        try singleQuoted(a, drop), try singleQuoted(a, raw), LOOP,
+    });
+    var out: std.ArrayList([]const u8) = .empty;
+    try out.appendSlice(a, &.{ "sh", "-c", loop, try std.fmt.allocPrint(a, "{s} sh", .{follow}) });
+    try out.appendSlice(a, try call(a, ssh, host));
+    return out.items;
+}
+
+/// `ssh <options> -- <host>`: what comes before a command.
+fn call(a: Allocator, ssh: []const u8, host: []const u8) Allocator.Error![]const []const u8 {
+    assert(ssh.len > 0);
     assert(host.len > 0);
     assert(host[0] != '-');
     var out: std.ArrayList([]const u8) = .empty;
     try out.append(a, ssh);
     try out.appendSlice(a, &SSH_OPTS);
     try out.appendSlice(a, &.{ "--", host });
-    const q = try singleQuoted(a, try script(a, argv, env, built));
-    try out.append(a, try std.fmt.allocPrint(a, "sh -c {s}", .{q}));
-    assert(out.items.len == SSH_OPTS.len + 4);
     return out.items;
 }
 
-/// The one-line POSIX `sh` script a remote job runs; every word double-quoted. `built`: the job's
-/// `.osdi` files were compiled on a machine of that `uname -sm`; a host of another compiles them
-/// again from the `.va` beside each, with its own OpenVAF (which needs a linker there, and exits
-/// 0 without one: the file it wrote says whether it worked).
-// ponytail: once a job, in the job's directory; keep them on the host if a long sweep there waits
-// on the compiler.
+/// `sh -c '<text>'` for the host's login shell, of any kind.
+fn line(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
+    assert(std.mem.indexOfAny(u8, text, "\r\n") == null);
+    return std.fmt.allocPrint(a, "sh -c {s}", .{try singleQuoted(a, text)});
+}
+
+/// `job.sh`: the simulator, every word double-quoted, in the job's directory on the host, and its
+/// end in `exit`. `built`: the job's `.osdi` files were compiled on a machine of that
+/// `uname -sm`; a host of another compiles them again from the `.va` beside each, with its own
+/// OpenVAF (which needs a linker there, and exits 0 without one: the file it wrote says whether it
+/// worked). `$h` is the login directory: a relative program with a `/` is under it.
+// ponytail: models are compiled once a job, in the job's directory; keep them on the host if a
+// long sweep there waits on the compiler.
 pub fn script(
     a: Allocator,
     argv: []const []const u8,
@@ -182,17 +355,18 @@ pub fn script(
 ) Allocator.Error![]const u8 {
     assert(argv.len > 0);
     var cmd: std.ArrayList(u8) = .empty;
+    try cmd.appendSlice(a, "( ");
     if (built) |m| {
-        try cmd.appendSlice(a, "( [ \"$(uname -sm)\" = ");
+        try cmd.appendSlice(a, "if [ \"$(uname -sm)\" != ");
         try doubleQuoted(a, &cmd, m);
-        try cmd.appendSlice(a, " ] && exit 0; v=$(command -v openvaf || command -v openvaf-r) " ++
+        try cmd.appendSlice(a, " ]; then v=$(command -v openvaf || command -v openvaf-r) " ++
             "|| { echo \"the Verilog-A models are compiled for ");
         try cmd.appendSlice(a, m);
         try cmd.appendSlice(a, ", this host is $(uname -sm) and has no openvaf\"; exit 126; }; " ++
             "for f in *.osdi; do rm -f \"$f\"; " ++
-            "\"$v\" \"${f%.osdi}.va\" -o \"$f\" && [ -s \"$f\" ] || exit 126; done " ++
-            ") </dev/null 1>&2 && ");
+            "\"$v\" \"${f%.osdi}.va\" -o \"$f\" && [ -s \"$f\" ] || exit 126; done; fi; ");
     }
+    try cmd.appendSlice(a, "exec ");
     if (env.len > 0) {
         try cmd.appendSlice(a, "env ");
         for (env) |kv| {
@@ -201,28 +375,22 @@ pub fn script(
         }
     }
     const prog = argv[0];
-    const start = std.mem.indexOfScalar(u8, prog, '/') != null and
+    const under = std.mem.indexOfScalar(u8, prog, '/') != null and
         prog[0] != '/' and prog[0] != '~';
     if (std.mem.startsWith(u8, prog, "~/")) {
         try cmd.appendSlice(a, "\"$HOME\"/");
         try doubleQuoted(a, &cmd, prog[2..]);
-    } else if (start) {
+    } else if (under) {
         try cmd.appendSlice(a, "\"$h\"/");
         try doubleQuoted(a, &cmd, prog);
     } else try doubleQuoted(a, &cmd, prog);
-    try cmd.append(a, ' ');
     for (argv[1..]) |w| {
-        try doubleQuoted(a, &cmd, w);
         try cmd.append(a, ' ');
+        try doubleQuoted(a, &cmd, w);
     }
-    const s = try std.fmt.allocPrint(a, "{s}umask 077; d=$(mktemp -d \"${{TMPDIR:-/tmp}}/" ++
-        "schemify.XXXXXX\") || exit 125; cd \"$d\" && tar -xf - && {s}</dev/null 1>&2; " ++
-        "s=$?; [ $s -ne 255 ] || s=254; if [ $s -eq 0 ]; then if [ -f \"$d/" ++ L.RAW ++
-        "\" ]; then cat \"$d/" ++ L.RAW ++ "\"; else for f in \"$d\"/*.raw \"$d\"/*.ac0 " ++
-        "\"$d\"/*.sw0 \"$d\"/*.tr0; do if [ -f \"$f\" ]; then cat \"$f\"; fi; done; fi; fi; " ++
-        "cd / && rm -rf \"$d\"; exit $s", .{ if (start) "h=$PWD; " else "", cmd.items });
-    assert(std.mem.indexOfAny(u8, s, "\r\n") == null);
-    return s;
+    try cmd.appendSlice(a, " ) & c=$!\ntrap 'kill $c 2>/dev/null; wait $c' TERM\nwait $c; s=$?\n" ++
+        "[ $s -ne 255 ] || s=254\necho $s > exit.new; mv exit.new exit\n");
+    return cmd.items;
 }
 
 /// `"w"` for sh, with `"`, `\`, `$` and backtick escaped.

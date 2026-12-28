@@ -8,6 +8,10 @@
 //! (`cache.zig`, one compiler per stale output), then `running`. With `Config.host` the
 //! simulator runs over ssh (`remote.zig`, ≤ `REMOTE_WORKERS_MAX` at once), its whole output in
 //! `stderr.log`, the model files packed first with `send_models` (`models.zig`).
+//!
+//! With `keep` the jobs are a keeper's (`kept.zig`): `submit` hands them over and `poll` reads what
+//! it says, so the run outlives this process. The keeper runs them with a `Runner` of its own,
+//! whose ends go to its journal (`Sink`).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -21,12 +25,65 @@ const steps = @import("runner_steps.zig");
 const Cache = @import("cache.zig").Cache;
 const Source = @import("sources.zig").Source;
 const deck_mod = @import("deck.zig");
+const kept = @import("kept.zig");
+const remote = @import("remote.zig");
+const Keeper = @import("keeper.zig").Keeper;
 
 const Jobs = run_entity.Jobs;
 const Results = run_entity.Results;
 const Plan = run_entity.Plan;
 const L = run_entity.limits;
 const Process = process.Process;
+
+/// Where the ends of jobs go: the run's tables, or the journal of the keeper that runs them.
+pub const Sink = union(enum) {
+    tables: Tables,
+    keeper: *Keeper,
+
+    pub const Tables = struct {
+        plan: *const Plan,
+        jobs: *Jobs,
+        results: *Results,
+        finished: *std.ArrayList(u32),
+    };
+
+    /// Job `j`'s simulator started.
+    fn running(s: Sink, gpa: Allocator, j: u32) !void {
+        switch (s) {
+            .tables => |t| try t.jobs.setState(gpa, j, .running),
+            .keeper => |k| try k.say(.{ .running = j }),
+        }
+    }
+
+    /// Job `j` never got to its simulator's end.
+    fn failed(s: Sink, gpa: Allocator, j: u32, why: []const u8) !void {
+        switch (s) {
+            .tables => |t| {
+                try t.results.fail(gpa, t.jobs, j, why);
+                try t.finished.append(gpa, j);
+            },
+            .keeper => |k| try k.say(.{ .failed = .{ .job = j, .why = why } }),
+        }
+    }
+
+    /// The simulator of `done.job` ended.
+    fn ended(s: Sink, r: *const Runner, a: Allocator, done: steps.Done) !void {
+        switch (s) {
+            .tables => |t| {
+                const both: steps.Tables = .{ .jobs = t.jobs, .results = t.results };
+                try steps.finish(r, a, t.plan, both, done);
+                try t.finished.append(r.ctx.gpa, done.job);
+            },
+            .keeper => |k| try k.say(.{ .done = switch (done.outcome) {
+                .err => |e| .{ .job = done.job, .err = e },
+                .status => |x| switch (x) {
+                    .exited => |c| .{ .job = done.job, .exited = c },
+                    .signal => |g| .{ .job = done.job, .signal = g },
+                },
+            } }),
+        }
+    }
+};
 
 const Queued = struct { job: u32, sources: []const Source };
 /// A job's current child: the deck step's ticket at the plugin, then the simulator's process.
@@ -55,8 +112,12 @@ pub const Runner = struct {
     running: std.ArrayList(Running) = .empty,
     /// Tickets of deck steps cancelled while the plugin still ran them: asked until answered.
     orphans: std.ArrayList(u32) = .empty,
+    /// Calls that end jobs on the host, not yet back.
+    stopping: std.ArrayList(Process) = .empty,
     /// The plugin host of the run's own when `cfg.deck` is null (no bridge: the CLI, tests).
     headless: ?*deck_mod.Headless = null,
+    /// The keeper's side of a kept run; null: the jobs are this process's.
+    kept: ?kept.Client = null,
 
     /// A runner over `cfg` (workers clamped to `1..=WORKERS_MAX`, `REMOTE_WORKERS_MAX` with a
     /// host).
@@ -75,12 +136,15 @@ pub const Runner = struct {
         assert(r.head <= r.queue.items.len);
         assert(r.slots() <= r.cfg.workers);
         const gpa = r.ctx.gpa;
+        if (r.kept) |*c| c.deinit();
         steps.drain(r);
         for (r.running.items) |*x| {
             if (x.step == .sim) x.step.sim.deinit();
             x.tail.last.deinit(gpa);
         }
         r.running.deinit(gpa);
+        for (r.stopping.items) |*p| p.deinit();
+        r.stopping.deinit(gpa);
         r.orphans.deinit(gpa);
         if (r.headless) |h| h.deinit();
         r.waiting.deinit(gpa);
@@ -122,7 +186,7 @@ pub const Runner = struct {
         const cwd = Io.Dir.cwd();
         const written = blk: {
             cwd.createDirPath(io, dir) catch |e| break :blk e;
-            for ([_][]const u8{ L.RAW, L.NETLIST }) |f| cwd.deleteFile(
+            for ([_][]const u8{ L.RAW, L.NETLIST, remote.ID }) |f| cwd.deleteFile(
                 io,
                 try join(a, dir, f),
             ) catch |e| switch (e) {
@@ -141,6 +205,19 @@ pub const Runner = struct {
             j,
             try std.fmt.allocPrint(a, "cannot write {s}: {s}", .{ dir, platform.osText(e) }),
         );
+        if (r.kept) |*c| {
+            if (try c.ask(a, .{ .job = .{ .job = j, .sources = srcs } })) |why| {
+                return results.fail(gpa, jobs, j, why);
+            }
+            c.open += 1;
+        } else try r.enqueue(j, srcs);
+        try jobs.setState(gpa, j, .queued);
+    }
+
+    /// Queues job `j`, whose `deck.py` is in its directory, with the sources it needs.
+    pub fn enqueue(r: *Runner, j: u32, srcs: []const Source) Allocator.Error!void {
+        assert(r.kept == null);
+        const gpa = r.ctx.gpa;
         const ra = r.arena.allocator();
         const own = try ra.alloc(Source, srcs.len);
         for (own, srcs) |*o, s| o.* = .{
@@ -153,20 +230,24 @@ pub const Runner = struct {
             },
         };
         try r.queue.append(gpa, .{ .job = j, .sources = own });
-        try jobs.setState(gpa, j, .queued);
     }
 
     /// True while a job is queued, waiting or running, or a compiler runs.
     pub fn busy(r: *const Runner) bool {
         assert(r.head <= r.queue.items.len);
         assert(r.slots() <= r.cfg.workers);
-        return r.head < r.queue.items.len or r.slots() > 0 or r.cache.busy();
+        if (r.kept) |c| if (c.open > 0) return true;
+        return r.head < r.queue.items.len or r.slots() > 0 or r.cache.busy() or
+            r.stopping.items.len > 0;
     }
 
     /// Appends the progress of the jobs holding a worker slot (running, then waiting) to
     /// `out`; the lines borrow the runner until its next `poll`.
     pub fn progress(r: *const Runner, gpa: Allocator, out: *std.ArrayList(Progress)) !void {
         assert(r.slots() <= r.cfg.workers);
+        if (r.kept) |*c| for (c.running.items) |*x| {
+            try out.append(gpa, .{ .job = x.job, .line = x.tail.last.items });
+        };
         const before = out.items.len;
         for (r.running.items) |*x| try out.append(gpa, .{
             .job = x.job,
@@ -186,13 +267,26 @@ pub const Runner = struct {
         results: *Results,
         finished: *std.ArrayList(u32),
     ) !void {
+        const t: Sink.Tables = .{
+            .plan = plan,
+            .jobs = jobs,
+            .results = results,
+            .finished = finished,
+        };
+        return if (r.kept != null) steps.hear(r, t) else r.step(.{ .tables = t });
+    }
+
+    /// `poll`, whose jobs' ends go to `sink`.
+    pub fn step(r: *Runner, sink: Sink) !void {
         assert(r.head <= r.queue.items.len);
+        assert(r.kept == null);
         const gpa = r.ctx.gpa;
         var arena: std.heap.ArenaAllocator = .init(gpa);
         defer arena.deinit();
         const a = arena.allocator();
         try r.cache.reap(r.ctx.io);
         try steps.dropOrphans(r, a);
+        steps.reapStops(r);
         // A remote job's whole output streams into its stderr.log.
         const log = if (r.cfg.host != null) L.STDERR else L.STDOUT;
         var i: usize = 0;
@@ -211,9 +305,7 @@ pub const Runner = struct {
                     continue;
                 },
                 .failed => |msg| {
-                    const job = r.remove(i);
-                    try results.fail(gpa, jobs, job, msg);
-                    try finished.append(gpa, job);
+                    try sink.failed(gpa, r.remove(i), msg);
                     continue;
                 },
             };
@@ -223,11 +315,9 @@ pub const Runner = struct {
                 continue;
             };
             const job = r.remove(i);
-            const t: steps.Tables = .{ .jobs = jobs, .results = results };
-            try steps.finish(r, a, plan, t, .{ .job = job, .dir = dir, .outcome = outcome });
-            try finished.append(gpa, job);
+            try sink.ended(r, a, .{ .job = job, .dir = dir, .outcome = outcome });
         }
-        try r.admit(a, jobs, results, finished);
+        try r.admit(a, sink);
         assert(r.slots() <= r.cfg.workers);
     }
 
@@ -248,13 +338,7 @@ pub const Runner = struct {
 
     /// Admits queued jobs into free slots (starting their compiles) and starts every
     /// waiting job whose sources are ready; a start that fails frees its slot at once.
-    fn admit(
-        r: *Runner,
-        a: Allocator,
-        jobs: *Jobs,
-        results: *Results,
-        finished: *std.ArrayList(u32),
-    ) !void {
+    fn admit(r: *Runner, a: Allocator, sink: Sink) !void {
         const gpa = r.ctx.gpa;
         const passes_max = r.queue.items.len - r.head + 1;
         var passes: usize = 0;
@@ -280,11 +364,10 @@ pub const Runner = struct {
                 }
                 _ = r.waiting.orderedRemove(k);
                 const msg = failed orelse (try r.start(a, w)) orelse {
-                    try jobs.setState(gpa, w.job, .running);
+                    try sink.running(gpa, w.job);
                     continue;
                 };
-                try results.fail(gpa, jobs, w.job, msg);
-                try finished.append(gpa, w.job);
+                try sink.failed(gpa, w.job, msg);
             }
             if (head >= r.queue.items.len or r.slots() >= r.cfg.workers) break;
         }
@@ -325,39 +408,61 @@ pub const Runner = struct {
     /// Cancels job `j` if this runner holds it (a running child is killed; a shared
     /// compiler keeps running).
     pub fn cancel(r: *Runner, jobs: *Jobs, j: u32) !void {
-        assert(r.head <= r.queue.items.len);
         assert(j < jobs.len());
-        const found = blk: {
-            for (r.queue.items[r.head..], r.head..) |q, k| if (q.job == j) {
-                _ = r.queue.orderedRemove(k);
-                break :blk true;
-            };
-            for (r.waiting.items, 0..) |w, k| if (w.job == j) {
-                _ = r.waiting.orderedRemove(k);
-                break :blk true;
-            };
-            for (r.running.items, 0..) |*x, k| if (x.job == j) {
-                switch (x.step) {
-                    .sim => |*p| p.deinit(),
-                    .deck => |d| try r.orphans.append(r.ctx.gpa, d.ticket),
-                }
-                _ = r.remove(k);
-                break :blk true;
-            };
-            break :blk false;
+        if (r.kept) |*c| {
+            if (jobs.state.items[j].finished()) return;
+            try steps.tell(r, .{ .cancel = j });
+            c.over(j);
+            return jobs.setState(r.ctx.gpa, j, .cancelled);
+        }
+        if (try r.drop(j)) try jobs.setState(r.ctx.gpa, j, .cancelled);
+    }
+
+    /// A job this runner holds; null: none.
+    pub fn held(r: *const Runner) ?u32 {
+        if (r.head < r.queue.items.len) return r.queue.items[r.head].job;
+        if (r.waiting.items.len > 0) return r.waiting.items[0].job;
+        return if (r.running.items.len > 0) r.running.items[0].job else null;
+    }
+
+    /// Takes job `j` out, its child killed; whether this runner held it.
+    pub fn drop(r: *Runner, j: u32) !bool {
+        assert(r.head <= r.queue.items.len);
+        for (r.queue.items[r.head..], r.head..) |q, k| if (q.job == j) {
+            _ = r.queue.orderedRemove(k);
+            return true;
         };
-        if (found) try jobs.setState(r.ctx.gpa, j, .cancelled);
+        for (r.waiting.items, 0..) |w, k| if (w.job == j) {
+            _ = r.waiting.orderedRemove(k);
+            return true;
+        };
+        for (r.running.items, 0..) |*x, k| if (x.job == j) {
+            switch (x.step) {
+                .sim => |*p| {
+                    p.deinit();
+                    try steps.stopRemote(r, j);
+                },
+                .deck => |d| try r.orphans.append(r.ctx.gpa, d.ticket),
+            }
+            _ = r.remove(k);
+            return true;
+        };
+        return false;
     }
 
     /// Cancels every job this runner holds and kills every compiler.
     pub fn cancelAll(r: *Runner, jobs: *Jobs) !void {
-        assert(r.head <= r.queue.items.len);
+        if (r.kept) |*c| {
+            try steps.tell(r, .{ .stop = .{} });
+            for (jobs.state.items, 0..) |st, j| if (st == .queued or st == .running) {
+                c.over(@intCast(j));
+                try jobs.setState(r.ctx.gpa, @intCast(j), .cancelled);
+            };
+        }
         // Bounded: each cancel removes one held job.
-        while (r.head < r.queue.items.len) try r.cancel(jobs, r.queue.items[r.head].job);
-        while (r.waiting.items.len > 0) try r.cancel(jobs, r.waiting.items[0].job);
-        while (r.running.items.len > 0) try r.cancel(jobs, r.running.items[0].job);
+        while (r.held()) |j| try r.cancel(jobs, j);
         r.cache.killAll();
-        assert(!r.busy());
+        assert(r.slots() == 0);
     }
 
     /// Writes `<dir>/results` atomically; the path (in `a`) or the error text.

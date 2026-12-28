@@ -37,6 +37,9 @@ pub const Rig = struct {
     ssh: []const u8 = "ssh",
     /// Jobs run at once.
     workers: u16 = 1,
+    /// This program, which keeps the runs that go on without the window (`run/kept.zig`); "": every
+    /// run is the window's own and ends with it.
+    keeper: []const u8 = "",
 };
 
 /// The rig the user's rows alone give: their sim table and Verilog-A compiler (the app adds

@@ -7,7 +7,9 @@
 //! from their libraries), the simulator picked (`sim_pick.zig`), the plan expanded and the
 //! design gated by `run.Run.start`; a blocked design says why (its violations are the
 //! Checks table's). Each frame: `submitNext` prepares a few decks, `poll` reaps children;
-//! when every job has finished the results are saved under `.schemify/runs/`.
+//! when every job has finished the results are saved under `.schemify/runs/`. The jobs are a
+//! keeper's (`run/kept.zig`): the window closing, or another Simulate, leaves them running
+//! (`sim_keep.zig`). An optimizer's are the window's: it chooses the next from the last.
 //! Allocation failure is the only error.
 
 const std = @import("std");
@@ -29,6 +31,7 @@ const sim_state = @import("sim_state.zig");
 const sim_optimize = @import("sim_optimize.zig");
 const results_cmd = @import("results_cmd.zig");
 const waves = @import("waves.zig");
+const sim_keep = @import("sim_keep.zig");
 const Editor = ed.Editor;
 const Cmd = commands.Cmd;
 const Sim = sim_state.Sim;
@@ -89,13 +92,26 @@ fn dropRun(s: *Sim, gpa: Allocator) void {
 /// active bench (an empty selection is every corner, every sweep and the first Monte Carlo).
 /// `optimize`: `sim.optimize [<record>]`, the bench's optimizer instead (`sim_optimize.zig`).
 fn simulate(e: *Editor, arg: []const u8, optimize: bool) Allocator.Error!void {
+    return begin(e, arg, optimize, "");
+}
+
+/// Takes up the kept run in `dir`, started with the words `select` on the active bench.
+pub fn takeUp(e: *Editor, select: []const u8, dir: []const u8) Allocator.Error!void {
+    assert(dir.len > 0);
+    return begin(e, select, false, dir);
+}
+
+/// Starts a run, or (`only`) takes up the one in that directory and never another.
+fn begin(e: *Editor, arg: []const u8, optimize: bool, only: []const u8) Allocator.Error!void {
     const s = &e.sim;
     const h, _ = e.active().?;
     const d = e.project.doc(h) orelse return e.say("simulate: the bench is closed");
     if (d.kind != .shbench) return e.say("simulate: only a bench runs; Simulation, " ++
         "New bench for this cell makes one");
     const ctx = s.ctx orelse return e.say("simulate: no simulator is set up in this window");
-    if (s.running) return e.say("simulate: a run is in flight (sim.cancel stops it)");
+    if (s.running and !try sim_keep.leave(e)) {
+        return e.say("simulate: a run is in flight (sim.cancel stops it)");
+    }
     const gpa = ctx.gpa;
     dropRun(s, gpa);
     var arena = s.arena.promote(gpa);
@@ -106,7 +122,8 @@ fn simulate(e: *Editor, arg: []const u8, optimize: bool) Allocator.Error!void {
     s.name = "";
     s.saved = "";
     const what = if (optimize) "optimize" else "simulate";
-    const why = (try start(e, ctx, a, h, arg, optimize)) orelse
+    const how: How = .{ .arg = arg, .optimize = optimize, .only = only };
+    const why = (try start(e, ctx, a, h, how)) orelse
         if (optimize) try sim_optimize.begin(e, a, arg) else null;
     if (why) |m| {
         s.note = m;
@@ -123,7 +140,13 @@ fn simulate(e: *Editor, arg: []const u8, optimize: bool) Allocator.Error!void {
     e.flags.ui_stale = true;
     try waves.showResults(e);
     if (optimize) try e.sayf("optimize {s}: started", .{s.opt_name}) else {
-        try e.sayf("simulate: {d} job(s) queued", .{jobs});
+        const c = s.run.?.runner.kept;
+        const id = std.fs.path.basename(s.run.?.runner.cfg.dir);
+        if (c != null) try sim_keep.refresh(e); // it may have been one of the list
+        if (c == null) try e.sayf("simulate: {d} job(s) queued", .{jobs}) else try e.sayf(
+            "simulate: {d} job(s) queued as {s}: closing the window leaves them running",
+            .{ jobs, id[0..@min(id.len, 8)] },
+        );
     }
     assert(s.run != null);
     assert(s.bench != null);
@@ -135,27 +158,34 @@ pub fn trusted(e: *const Editor) bool {
     return e.trust.granted and std.mem.eql(u8, asked, e.session.root);
 }
 
+/// What a start was asked: the words, an optimizer instead, or (`only`) a kept run to take up.
+const How = struct { arg: []const u8 = "", optimize: bool = false, only: []const u8 = "" };
+
 /// The refusal of a start, null when `s.run` is set. Texts in `a` (the run's arena).
 fn start(
     e: *Editor,
     ctx: *const platform.Context,
     a: Allocator,
     h: doc.open.DocHandle,
-    arg: []const u8,
-    optimize: bool,
+    how: How,
 ) !?[]const u8 {
+    const arg = how.arg;
+    const optimize = how.optimize;
     const s = &e.sim;
     assert(s.run == null);
     assert(!s.running);
-    const picked = switch (try sim_pick.pick(ctx, a, &s.rig, &e.project, ed.DIALECTS[e.dialect])) {
+    // A run taken up goes on as it was started, whatever is picked now.
+    const kept = run_mod.kept;
+    const old = if (how.only.len == 0) null else try kept.readSpec(ctx.io, a, how.only) orelse
+        return "simulate: no run to take up there";
+    var cfg = if (old) |x| x.config(how.only) else switch (try pickedConfig(e, ctx, a)) {
         .ok => |x| x,
         .err => |m| return m,
     };
+    cfg.deck = s.rig.deck;
     var cells = try net_elab.Cells.init(e, ctx, a);
     const dirs = cells.dirs;
-    const lib_dirs = try a.alloc([]const u8, dirs.len);
-    for (lib_dirs, e.session.lib_dir.items) |*l, x| l.* = x orelse e.session.root;
-    const emit = run_mod.prepare.emitDialect(picked.desc);
+    const emit = run_mod.prepare.emitDialect(cfg.sim);
     // An optimizer pushes its own candidates: no plan selection.
     const select: ?run_entity.Select = if (optimize) null else (try selection(a, &e.project, h, arg)) orelse
         return "simulate: want config=<name>, corner=<name>, sweep=<name> or one mc=<name>";
@@ -173,38 +203,31 @@ fn start(
             .err => |m| return m,
         }
     }
-    const in: run_mod.prepare.Design = .{
-        .project = &e.project,
-        .top = h,
-        .env = s.rig.env,
-        .funcs = elab_step.funcsOf(e),
-        .dirs = cornerDirs(e, h),
+    const in = designAt(e, h);
+    const name = try benchName(e, a, dirs, h);
+    // An unsaved bench has no file to find it by.
+    const file = e.session.docs.pathOf(h);
+    const own = optimize or s.rig.keeper.len == 0 or file == null;
+    const keep: ?kept.Keep = if (own) null else .{
+        .exe = s.rig.keeper,
+        .bench = file.?,
+        .name = name,
+        .select = arg,
+        .only = old != null,
     };
-    const remote = picked.remote;
     const started = try run_mod.Run.start(ctx, a, .{
         .design = in,
         .select = select,
-        .cfg = .{
-            .sim = picked.desc,
-            .command = picked.command,
-            .python_path = picked.python_path,
-            .deck = s.rig.deck,
-            .dir = "",
-            .workers = if (remote != null) @min(s.rig.workers, 8) else s.rig.workers,
-            .host = if (remote) |r| r.host else null,
-            .send_models = if (remote) |r| r.send_models else false,
-            .lib_dirs = lib_dirs,
-            .openvaf = s.rig.openvaf,
-            .ssh = s.rig.ssh,
-        },
+        .cfg = cfg,
         .root = e.session.root,
+        .keep = keep,
     });
     switch (started) {
         .err => |m| return m,
         .ok => |r| s.run = r,
     }
     s.bench, s.runs, s.generation = .{ h, s.runs +% 1, e.generation };
-    s.name = try benchName(e, a, dirs, h);
+    s.name = name;
     return null;
 }
 
@@ -225,10 +248,57 @@ pub fn beginEmpty(e: *Editor, h: doc.open.DocHandle) Allocator.Error!?[]const u8
     s.note = "";
     s.name = "";
     s.saved = "";
-    const why = try start(e, ctx, arena.allocator(), h, "", true);
+    const why = try start(e, ctx, arena.allocator(), h, .{ .optimize = true });
     if (why) |m| s.note = m;
     assert(why != null or s.run != null);
     return why;
+}
+
+/// How the picked simulator runs, here or on its host; or why it cannot.
+fn pickedConfig(
+    e: *Editor,
+    ctx: *const platform.Context,
+    a: Allocator,
+) !platform.Res(run_mod.tools.Config) {
+    const rig = &e.sim.rig;
+    const picked = switch (try sim_pick.pick(ctx, a, rig, &e.project, ed.DIALECTS[e.dialect])) {
+        .ok => |x| x,
+        .err => |m| return .{ .err = m },
+    };
+    const lib_dirs = try a.alloc([]const u8, e.session.lib_dir.items.len);
+    for (lib_dirs, e.session.lib_dir.items) |*l, x| l.* = x orelse e.session.root;
+    const remote = picked.remote;
+    return .{
+        .ok = .{
+            .sim = picked.desc,
+            .command = picked.command,
+            .python_path = picked.python_path,
+            .dir = "",
+            .workers = if (remote != null) @min(rig.workers, 8) else rig.workers,
+            .host = if (remote) |r| r.host else null,
+            .send_models = if (remote) |r| r.send_models else false,
+            .lib_dirs = lib_dirs,
+            .openvaf = rig.openvaf,
+            .ssh = rig.ssh,
+            // Only Stop ends a simulation: a long one is no hung one.
+            .timeout_ms = run_mod.kept.FOREVER_MS,
+        },
+    };
+}
+
+/// The design of the run in flight, as its jobs are prepared from.
+pub fn designOf(e: *const Editor) run_mod.prepare.Design {
+    return designAt(e, e.sim.bench.?);
+}
+
+fn designAt(e: *const Editor, h: doc.open.DocHandle) run_mod.prepare.Design {
+    return .{
+        .project = &e.project,
+        .top = h,
+        .env = e.sim.rig.env,
+        .funcs = elab_step.funcsOf(e),
+        .dirs = cornerDirs(e, h),
+    };
 }
 
 /// Where bench `h`'s relative corner paths (`lib ${PDK_MODELS} tt` of an installed kit)
@@ -308,13 +378,21 @@ fn selection(
 /// when every job finished. Returns whether anything the Results pane shows changed.
 pub fn step(e: *Editor) Allocator.Error!bool {
     const s = &e.sim;
-    if (!s.running) return false;
+    const looked = try sim_keep.step(e);
+    if (!s.running) return looked;
     const ctx = s.ctx.?;
     const r = &s.run.?;
     const gpa = ctx.gpa;
     assert(s.bench != null);
     if (e.project.doc(s.bench.?) == null) {
-        s.cancel = true; // the bench was closed under the run
+        // The bench was closed under the run: a kept one goes on, every job handed over.
+        if (r.next == r.jobs.len() and try sim_keep.leave(e)) {
+            try e.sayf("simulate: {s} goes on, its bench closed (Results lists it)", .{s.name});
+            dropRun(s, gpa);
+            try sim_keep.refresh(e);
+            return true;
+        }
+        s.cancel = true;
         try e.say("simulate: stopped, the bench was closed");
     }
     if (s.cancel) {
@@ -322,13 +400,7 @@ pub fn step(e: *Editor) Allocator.Error!bool {
         r.cancel(gpa) catch |err| return fail(e, err);
         s.cancel = false;
     }
-    const in: run_mod.prepare.Design = .{
-        .project = &e.project,
-        .top = s.bench.?,
-        .env = s.rig.env,
-        .funcs = elab_step.funcsOf(e),
-        .dirs = cornerDirs(e, s.bench.?),
-    };
+    const in = designAt(e, s.bench.?);
     if (try sim_optimize.step(e)) |c| {
         _ = r.submitNext(gpa, in, c[1] - c[0]) catch |err| return fail(e, err);
     }
@@ -337,6 +409,7 @@ pub fn step(e: *Editor) Allocator.Error!bool {
     const finished = r.finished.items.len;
     r.finished.clearRetainingCapacity();
     const moved = try note(s, gpa);
+    if (moved and s.rv.tab == .output) try results_cmd.readLog(e); // it grows as the job runs
     // The optimizer tells a finished candidate and asks the next one in the same frame.
     if (try sim_optimize.step(e)) |c| {
         _ = r.submitNext(gpa, in, c[1] - c[0]) catch |err| return fail(e, err);

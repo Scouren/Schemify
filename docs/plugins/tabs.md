@@ -77,6 +77,9 @@ schemify.sim("lab", { host = "me@lab", path = "/opt/lab/bin/sim", args = { "-b",
   grammar = "spectre", raw = { "out.raw" }, raw_format = "spice3", veriloga = "none" })
 ```
 
+With `host`, jobs run on that machine over `ssh` (keys, no password prompt) and go on there when the
+connection drops or the window closes.
+
 `grammar` is what it reads: `ngspice`, `xyce`, `hspice`, `spectre`, `vacask` or `ltspice`, or the full
 path of a `.spgrammar` file (a regular file of at most 1 MiB, checked before anything reads it). Check
 runs a resistor divider through it, here or on the host, and says it works only when 0.5 V came back.
