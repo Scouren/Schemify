@@ -1,0 +1,23 @@
+Goldens for src/entity/doc/test/golden_test.zig (docs/port/doc.md §8.3).
+
+Source: main's crates/model/doc (schemify-doc) and crates/protocol/format at 92a48911
+(the read-only checkout ../Schemify-main-ref).
+Program: oracle.rs.txt (src/main.rs) with oracle.Cargo.toml.txt (Cargo.toml), a throwaway
+crate depending on schemify-doc and schemify-format by path. Command:
+
+  CARGO_BUILD_JOBS=2 tools/capped cargo run -q --release -- tests/fixtures/doc
+
+Files:
+- ops_text.golden        ops_to_text(sample_ops) bytes (§8.3.1)
+- journal_session.golden every take_journal of a scripted session: 3 commits (placeholder
+                         base), undo, save + saved (settle), commit + extend, settle (§8.3.1-2)
+- docdiff_ota.golden     DocDiff::of rows + props and ops_to_text(ops(all)) for scripted
+                         OTA edits: drag one wire end (Modified), `at` only (Moved), W,
+                         text, verbatim prose added, wire added, inst removed, graphic
+                         reorder ignored (§8.3.3; covers the op order diff_ops/DocDiff::ops use)
+- tech_cells.golden      canonical text of tech:nmos and tech:pmos derived from a two-row
+                         sky130-style map (§8.3.5)
+- core_cells.golden      name, sha256(bytes), sha256(canonical) of the 23 core cells (§8.3.6)
+- undo_depth.golden      undo depth after 40 commits under each byte budget for small
+                         set_field, 100-op insert and header put entries (§8.3.7: entry_bytes
+                         is private on main, so its calibration is observed through depth)

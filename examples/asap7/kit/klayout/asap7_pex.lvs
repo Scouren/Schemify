@@ -1,0 +1,108 @@
+# ASAP7 parasitic extraction in KLayout for Schemify's layout checks plugin.
+#
+# OPEN STAND-IN, APPROXIMATE. The official ASAP7 extraction is the ASU Calibre package
+# (calibre/ruledirs/rcx/rcxControl_calibre_asap7.rul, xACT); once it is installed, point the pex
+# step at it (kit/init.lua): no code change.
+#
+# klayout -b -r asap7_pex.lvs -rd input=<gds> -rd topcell=<cell> -rd report=<out.spice>
+#   [-rd vdd=VDD] [-rd vss=VSS]
+# Writes `.subckt <topcell> <pins>`: the FinFETs asap7_layers.rb extracts, one per gate finger,
+# as BSIM-CMG instances the way Schemify's asap7 cells netlist them (`N<name> d g s b <model>
+# nfin=<fins> nf=1`, bulk VSS for nmos and VDD for pmos), plus capacitors: between every pair
+# of nets that run close (coupling) and from each net to ground.
+#
+# The capacitance model (all numbers approximate; ASAP7 publishes no extraction stack outside
+# the Calibre package):
+# - Coupling, same level (LISD and LIG share one; M1, M2, M3, M4 one each): every edge of one
+#   net that faces an edge of another within 54 nm (three 18 nm spaces), as a parallel plate
+#   eps0 * k * t * length / spacing. Thickness t: metal and via aspect ratios are 2:1
+#   (Clark et al., "ASAP7: a 7-nm finFET predictive process design kit", Microelectronics J.
+#   53 (2016), sec. 4.4) on the 18 nm M1-M3 line (sec. 4.5): t = 36 nm for LISD, LIG, M1-M3,
+#   48 nm for M4 (24 nm line). k = 2.5: the paper names a low-k dielectric but no value, so
+#   this is an assumption (the ITRS low-k figure for the node).
+# - Coupling, adjacent levels: the overlap area of one net on a level with another net on the
+#   next level up, eps0 * k * area / h, h = 36 nm (the via height at 2:1 on an 18 nm via).
+# - Ground: each net's interconnect length (half the perimeter of its merged shapes) times the
+#   OpenROAD-flow-scripts ASAP7 platform's correlated total capacitance per length
+#   (flow/platforms/asap7/setRC.tcl, fF/um: M2 0.184542, M3 0.153955, M4 0.189434; its M1 entry
+#   is a placeholder, so M1, LISD and LIG take M2's), less the net's coupling capacitance
+#   found above, and never below a fifth of that total.
+# Not modelled: wire and via resistance, fringe coupling past 54 nm or across two levels, and
+# the gate and diffusion capacitance, which BSIM-CMG already has.
+
+source($input, $topcell)
+
+instance_eval(File.read(File.join(File.dirname(__FILE__), "asap7_layers.rb")), "asap7_layers.rb")
+
+FF_PER_UM = { "LISD" => 0.184542, "LIG" => 0.184542, "M1" => 0.184542, "M2" => 0.184542,
+              "M3" => 0.153955, "M4" => 0.189434 }
+
+nl = netlist
+nl.make_top_level_pins
+l2n = l2n_data
+top = nl.circuit_by_name($topcell) or raise "no cell #{$topcell} in #{$input}"
+vdd = ($vdd && !$vdd.empty?) ? $vdd : "VDD"
+vss = ($vss && !$vss.empty?) ? $vss : "VSS"
+name = lambda { |n| n.name && !n.name.empty? ? n.name : "n#{n.cluster_id}" }
+
+out = []
+out << "* #{$topcell}: asap7_pex.lvs (KLayout), an OPEN STAND-IN, APPROXIMATE: FinFETs from the"
+out << "* layout, net-to-net coupling (parallel plates, k = 2.5, 2:1 aspect ratios) and ground"
+out << "* capacitance (ORFS setRC.tcl per length); no R. The official extraction is ASU's Calibre xACT."
+pins = top.each_pin.map { |p| top.net_for_pin(p.id) }.compact.map(&name)
+out << ".subckt #{$topcell} #{pins.join(' ')}"
+devices = 0
+top.each_device do |d|
+  devices += 1
+  model = d.device_class.name.downcase
+  bulk = model.start_with?("p") ? vdd : vss
+  nets = %w[D G S].map { |t| name.call(d.net_for_terminal(t)) }
+  fins = (d.parameter("W") / 0.027).round
+  out << "N#{d.expanded_name.gsub(/[^A-Za-z0-9_]/, '')} #{nets.join(' ')} #{bulk} #{model} nfin=#{fins} nf=1"
+end
+EPS0 = 8.854e-3            # fF/um
+K_ILD = 2.5
+LEVEL = { "LISD" => 0, "LIG" => 0, "M1" => 1, "M2" => 2, "M3" => 3, "M4" => 4 }
+THICK = { "LISD" => 0.036, "LIG" => 0.036, "M1" => 0.036, "M2" => 0.036, "M3" => 0.036, "M4" => 0.048 }
+VIA_H = 0.036                # um between adjacent levels
+REACH = 0.054                # um: coupling range on one level
+dbu = l2n.internal_layout.dbu
+nets = []
+top.each_net { |n| nets << n }
+shapes = nets.map { |n| LEVEL.keys.to_h { |l| [l, l2n.shapes_of_net(n, @conductors[l].data, true).merged] } }
+coupling = Hash.new(0.0)
+nets.each_index.to_a.combination(2) do |i, j|
+  LEVEL.keys.product(LEVEL.keys).each do |la, lb|
+    a, b = shapes[i][la], shapes[j][lb]
+    next if a.is_empty? || b.is_empty?
+    if LEVEL[la] == LEVEL[lb]
+      t = [THICK[la], THICK[lb]].min
+      a.separation_check(b, (REACH / dbu).round, false, RBA::Region::Projection).each do |ep|
+        gap = ep.distance * dbu
+        next if gap <= 0
+        len = [ep.first.length, ep.second.length].min * dbu
+        coupling[[i, j]] += EPS0 * K_ILD * t * len / gap
+      end
+    elsif (LEVEL[la] - LEVEL[lb]).abs == 1
+      coupling[[i, j]] += EPS0 * K_ILD * (a & b).area * dbu * dbu / VIA_H
+    end
+  end
+end
+k = 0
+coupling.each do |(i, j), ff|
+  next if ff < 1e-4
+  k += 1
+  out << format("C%d %s %s %.4gf", k, name.call(nets[i]), name.call(nets[j]), ff)
+end
+couplings = k
+nets.each_with_index do |n, i|
+  total = FF_PER_UM.sum { |l, c| shapes[i][l].perimeter * dbu / 2.0 * c }
+  near = coupling.sum { |(x, y), ff| x == i || y == i ? ff : 0.0 }
+  ff = [total - near, total / 5.0].max
+  next if ff < 1e-4
+  k += 1
+  out << format("C%d %s 0 %.4gf", k, name.call(n), ff)
+end
+out << ".ends #{$topcell}"
+File.write($report, out.join("\n") + "\n")
+puts "wrote #{$report}: #{devices} devices, #{couplings} coupling and #{k - couplings} ground capacitors"

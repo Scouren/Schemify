@@ -1,0 +1,72 @@
+load "bad" -> 1
+frame
+fuel 1 99913747
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+load "gmid" -> 2
+frame
+fuel 1 99913747
+fuel 2 99841462
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+rec functions "" "function gmid.width" 2 "function gmid.width 0 3"
+rec options "" "option gmid.points" 2 "option gmid.points number 50\x0a  min 10\x0a  max 500\x0a  doc \x22Sweep points per decade\x22"
+rec options "" "option gmid.model" 2 "option gmid.model enum nmos\x0a  words nmos pmos\x0a  doc \x22Device the table sweeps\x22"
+fn "gmid.width" 2 0 3
+load "hello" -> 3
+frame
+fuel 1 99913747
+fuel 2 99841462
+fuel 3 99782122
+composed
+rec ui "" "node tools.count_nets" 3 "node tools.count_nets item\x0a  parent menu.tools\x0a  label \x22Count nets (4)\x22\x0a  command count_nets.run"
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+rec commands "" "command count_nets.run" 3 "command count_nets.run \x22Count nets\x22"
+rec commands "" "command hello.inspect" 3 "command hello.inspect \x22Inspect\x22"
+rec commands "" "command hello.mirror" 3 "command hello.mirror \x22Mirror\x22"
+rec commands "" "command hello.annotate" 3 "command hello.annotate \x22Annotate\x22"
+rec commands "" "command hello.compare" 3 "command hello.compare \x22Compare\x22"
+rec functions "" "function gmid.width" 2 "function gmid.width 0 3"
+rec options "" "option gmid.points" 2 "option gmid.points number 50\x0a  min 10\x0a  max 500\x0a  doc \x22Sweep points per decade\x22"
+rec options "" "option gmid.model" 2 "option gmid.model enum nmos\x0a  words nmos pmos\x0a  doc \x22Device the table sweeps\x22"
+fn "gmid.width" 2 0 3
+call 1 0 "" -> ok "-1"
+fuel 1 99991731
+fuel 2 99841462
+fuel 3 99782122
+call 2 0 "10 2 0.5" -> ok "25"
+fuel 1 99991731
+fuel 2 99934127
+fuel 3 99782122
+call 2 0 "3 1 1" -> ok "2.25"
+fuel 1 99991731
+fuel 2 99952980
+fuel 3 99782122
+call 2 0 "2 0.5 0.0001" -> ok "5e-5"
+fuel 1 99991731
+fuel 2 99973306
+fuel 3 99782122
+call 2 0 "1e3 1e3 1e3" -> ok "250000000000"
+fuel 1 99991731
+fuel 2 99982439
+fuel 3 99782122
+call 2 7 "1 1 1" -> E_RANGE
+fuel 1 99991731
+fuel 2 99996975
+fuel 3 99782122
+call 2 0 "1 x 1" -> E_PARSE
+fuel 1 99991731
+fuel 2 99991256
+fuel 3 99782122
+call 2 0 "0 1 1" -> E_RANGE
+fuel 1 99991731
+fuel 2 99988063
+fuel 3 99782122
+call 3 0 "" -> E_RANGE
+fuel 1 99991731
+fuel 2 99988063
+fuel 3 99998609
+call 999 0 "" -> E_GONE
+fuel 1 99991731
+fuel 2 99988063
+fuel 3 99998609

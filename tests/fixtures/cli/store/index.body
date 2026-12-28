@@ -1,0 +1,39 @@
+schemify-index 1
+serial 3
+published 2026-11-01
+expires 2026-11-15
+entry gmid
+publisher openfat
+kind plugin
+license MIT
+categories sizing docs agent
+summary gm/Id lookup tables, sizing and design-centering from your PDK models.
+readme https://example.org/gmid/README.md
+verified
+installs 4100
+release 0.5.0 url https://example.org/gmid-0.5.0.wasm 1111111111111111111111111111111111111111111111111111111111111111
+asset 421888 2026-11-02
+grant read:project Reads the cells it sizes
+grant write:project Stores its lookup tables in the project
+grant read:PDK_ROOT Reads the PDK's model files
+tool gmid.lookup Read a value from the lookup tables
+tool gmid.size Stage W for the selected devices from a gm/Id target
+release 0.4.1 url https://example.org/gmid-0.4.1.wasm 2222222222222222222222222222222222222222222222222222222222222222
+grant read:project Reads the cells it sizes
+grant write:project Stores its lookup tables in the project
+entry paper
+publisher openfat
+kind theme
+license MIT
+categories light
+summary Light canvas tuned for printing schematics and for the docs pages.
+readme
+verified
+installs 2400
+includes canvas chrome waves docs
+variants light high-contrast
+token canvas.bg f4f1ea
+token canvas.wire 1f5fa8
+release 1.2.0 git https://example.org/paper 0123456789abcdef0123456789abcdef01234567
+revoked 3333333333333333333333333333333333333333333333333333333333333333
+key 1

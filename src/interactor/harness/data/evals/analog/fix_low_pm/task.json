@@ -1,0 +1,11 @@
+{
+ "prompt": "The two-stage op-amp in opamp2.shcomp rings: its phase margin is far too low on opamp2_ac.shbench. Find why and fix it: at least 60 degrees, and still 60 dB and a 40 MHz unity-gain bandwidth into 2 pF, with at most 170 uA from the supply (opamp2_dc.shbench). Keep the total gate area under 80 um2.",
+ "judge": "spice",
+ "cell": "opamp2",
+ "area_um2": 80,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["opamp2_ac.shbench", [], 1], ["opamp2_dc.shbench", [], 1]],
+ "mosfets": 8,
+ "fake": [["netlist_stage", {"cell": "opamp2.shcomp", "set": ["CC core:cap p=y n=zc / value=1p", "RZ core:res p=zc n=OUT / value=2k"], "label": "size it"}]]
+}

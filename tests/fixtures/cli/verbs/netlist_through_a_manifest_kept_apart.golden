@@ -1,0 +1,130 @@
+$ netlist $DIR/inv/top.shcomp
+code 0
+-- stdout
+* top (schemify ngspice)
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+-- stderr
+$ --project . netlist ../../schematics/top.shcomp -o top.spice
+code 0
+-- stdout
+-- stderr
+== blk/build/schematic/top.spice
+* schematics/top (schemify ngspice)
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+$ --project $DIR/blk/build/schematic netlist $DIR/blk/schematics/top.shcomp
+code 0
+-- stdout
+* schematics/top (schemify ngspice)
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+-- stderr
+$ netlist ../../schematics/top.shcomp
+code 1
+-- stdout
+-- stderr
+E001 inv M1: cannot resolve `dev:pmos`
+E001 inv M2: cannot resolve `dev:nmos`
+W016 inv A: net `A` has a single connection
+W016 inv VDD: net `VDD` has a single connection
+W016 inv VSS: net `VSS` has a single connection
+W016 inv Y: net `Y` has a single connection
+not netlisted: fix the errors above or pass --allow-errors
+$ --project
+code 2
+-- stdout
+-- stderr
+schemify: --project needs a directory
+usage: schemify [--project <dir>] [--clean | -u <init.lua>] <command> [args]
+       schemify --version
+
+commands:
+  edit [<project-dir>|<cell-file>]
+                                       open the editor; `edit` may be left out
+  fmt [--check] <file>...              rewrite files in canonical form
+  merge-driver <O> <A> <B> [<path>]    VCS merge driver (writes the result to A)
+  diff <A> <B>                         record-level semantic diff of two files
+  check <cell> [--config C] [--corner K]
+                                       report violations (exit 1 on errors)
+  pack sync|update|restore|clean|status
+                                       manage the user packages of init.lua
+  pack mirror <index-url> <out-dir> <base-url>
+                                       copy the store index and its packages for an
+                                       air-gapped site; print the policy lines for it
+  plugin new <plugin|theme> <name> [--lang python|rust|c|zig|go|odin|as] | check [<dir>]
+       | preview [<dir>] | publish [<dir>] [--base <url>] [--index <checkout>]
+                                       author a store listing: scaffold, lint it as the index
+                                       does, preview its store page (installs nothing), write
+                                       its index entry and open the pull request
+  mcp [--setup] [<project-dir>]        the open window's tools for your own agent (Claude
+                                       Code, Codex, OpenCode), which starts this on stdio;
+                                       --setup writes the project's files that tell them
+  tools [--markdown | <name>]          the agent tools, read only (--markdown:
+                                       docs/spec/tools.md)
+
+--project <dir> makes <dir> (holding schemify.project) the project of every file named,
+instead of the nearest one above each file.
+--clean skips init.lua and user packages; -u runs another init file.
+$ --project ../.. netlist x.shcomp
+code 2
+-- stdout
+-- stderr
+schemify: --project ../..: no schemify.project
+usage: schemify [--project <dir>] [--clean | -u <init.lua>] <command> [args]
+       schemify --version
+
+commands:
+  edit [<project-dir>|<cell-file>]
+                                       open the editor; `edit` may be left out
+  fmt [--check] <file>...              rewrite files in canonical form
+  merge-driver <O> <A> <B> [<path>]    VCS merge driver (writes the result to A)
+  diff <A> <B>                         record-level semantic diff of two files
+  check <cell> [--config C] [--corner K]
+                                       report violations (exit 1 on errors)
+  pack sync|update|restore|clean|status
+                                       manage the user packages of init.lua
+  pack mirror <index-url> <out-dir> <base-url>
+                                       copy the store index and its packages for an
+                                       air-gapped site; print the policy lines for it
+  plugin new <plugin|theme> <name> [--lang python|rust|c|zig|go|odin|as] | check [<dir>]
+       | preview [<dir>] | publish [<dir>] [--base <url>] [--index <checkout>]
+                                       author a store listing: scaffold, lint it as the index
+                                       does, preview its store page (installs nothing), write
+                                       its index entry and open the pull request
+  mcp [--setup] [<project-dir>]        the open window's tools for your own agent (Claude
+                                       Code, Codex, OpenCode), which starts this on stdio;
+                                       --setup writes the project's files that tell them
+  tools [--markdown | <name>]          the agent tools, read only (--markdown:
+                                       docs/spec/tools.md)
+
+--project <dir> makes <dir> (holding schemify.project) the project of every file named,
+instead of the nearest one above each file.
+--clean skips init.lua and user packages; -u runs another init file.

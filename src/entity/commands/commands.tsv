@@ -1,0 +1,385 @@
+name	variant	needs_user	takes_suffix	writes_settings	file_kinds	effect	text_tab	doc
+agent.cancel	AgentCancel	0	0	0	-	Consent	0	Agent chat: stop the running turn (the gateway closes its pending tool calls).
+agent.context	AgentContext	0	1	0	-	Consent	0	Agent chat: add context item `<n>` of the `@` list (a file, cell, bench, net or the PDK) to the next message, shown as a chip (`agent.context.<n>`).
+agent.copy	AgentCopy	0	1	0	-	Consent	0	Agent chat: copy message or answer `<n>` to the system clipboard (`agent.copy.<n>`).
+agent.draft	AgentDraft	1	0	0	-	Consent	0	Agent chat: the input box's text as the person types it (its `input`), which the send button sends.
+agent.drop	AgentDrop	1	1	0	-	Consent	0	Agent chat: drop chip `<n>` from the next message's context (`agent.drop.<n>`), or queued message `<id>` (`agent.drop.q<id>`); `agent.drop.t<id>` asks running job `<id>` to stop.
+agent.edit	AgentEdit	1	1	0	-	Consent	0	Agent chat: ask whether to go back to the person's message `<n>` (`agent.edit.<n>`: Undo to this point; its Confirm puts the words back in the input box); `agent.edit.design` ticks or unticks the agent's design changes there, `agent.edit.cancel` shuts it; `agent.edit.at` and `.slash` put `@` or `/` in the input box and open its list; `agent.edit.unqueue` drops the newest queued message; `agent.edit.q<id>` puts queued message `<id>` back in the input box and `agent.edit.n<id>` sends it at the running turn's next step; `agent.edit.recall` puts the person's last message back in an empty input box; `agent.edit.l<id>` puts proposed lesson `<id>` there.
+agent.history	AgentHistory	1	1	0	-	Consent	0	Agent chat: open past conversation `<n>` of this project, newest first (`agent.history.<n>`; `.schemify/tools/chat/`); `agent.history.list` and `.search` open their drawer, to browse or with its search, `.activity` the one of the subagents and background tasks, where `.all` lists every settled task; `.c<k>` shows the `<k>`-th subagent's chat.
+agent.image	AgentImage	1	1	0	-	Consent	0	Agent chat: attach an image to the next message (`agent.image.file`: a file the person picks, `agent.image.paste`: the clipboard's image) or drop attached image `<n>` (`agent.image.<n>`). Only the person's click: it reads their files.
+agent.mode	AgentMode	1	1	0	-	Consent	0	Agent chat: the mode of the next turns (`agent.mode.ask`: read-only tools, `agent.mode.agent`: the agent may stage edits and run benches).
+agent.model	AgentModel	1	1	0	-	Consent	0	Agent chat: the model preference `<n>` of the list the gateway offers (`agent.model.<n>`); the gateway's router may choose another.
+agent.new	AgentNew	1	0	0	-	Consent	0	Agent chat: start a new conversation (the current one stays in the history).
+agent.pick	AgentPick	1	1	0	-	Consent	0	Agent chat: take suggestion `<n>` of the list the input box shows while its text starts with `/` (a skill) or ends with an `@` word (a context chip) (`agent.pick.<n>`); `agent.pick.r<n>` asks the agent, in fixed words, to make failed read or run `<n>` again.
+agent.prompt	AgentPrompt	1	1	0	-	Consent	0	Agent chat: the Prompt settings page: `agent.prompt.<word>` turns a part on, off or to a replacement, or shows the session's exact prompt; a text area's edit is `<field> <text>` (the area's node names the field). Only the person: it rewrites their prompt files.
+agent.send	AgentSend	1	0	0	-	Consent	0	Agent chat: send the input box's text (the argument) as the person's turn (while a turn runs it waits; from the `agent.send.now` row, Alt+Enter or Ctrl+Enter, it reaches that turn at its next step); a leading `/<skill>` calls a built-in skill by name. Only the person types to the agent: never a Lua call, a plugin or the agent itself (so nothing else speaks for them or spends their budget).
+agent.toggle	AgentToggle	0	1	0	-	Consent	0	Agent chat: show or hide the details of step `<n>` (`agent.toggle.<n>`); a turn's work and its plan have numbers of their own, as its rows do; `agent.toggle.queue` and `.changes` fold the lists over the input box, `.find` opens the find bar (`.find_next`, `.find_prev` step it), `.f<id>` opens a staged file, `.x<k>` shows card `<k>`'s single changes, `.o<k>_<n>` shows change `<n>` of card `<k>` on the canvas.
+cell.add_bench	CellAddBench	0	0	0	shbench	Commit	0	Cell panel: add a bench output, spec or optimizer (`cell.add.output|spec|opt`; from a script, the word as argument).
+cell.add_impl	CellAddImpl	0	0	0	-	Commit	0	Cell panel: add an impl of the language its node id names (`cell.add_impl.<lang>`; from a script, the language as argument).
+cell.add_param	CellAddParam	0	0	0	-	Commit	0	Cell panel: add a parameter.
+cell.delete	CellDelete	0	0	0	-	Commit	0	Cell panel: delete the parameter or impl its node id (or argument) names (`cell.param.<r>.del`, `cell.impl.<r>.del`).
+cell.pin_down	CellPinDown	0	0	0	-	Commit	0	Cell panel: move a pin one place later in port order.
+cell.pin_up	CellPinUp	0	0	0	-	Commit	0	Cell panel: move a pin one place earlier in port order.
+cell.set	CellSet	0	0	0	-	Commit	0	Cell panel: a field submitted (Enter, also in a body; a dropdown choice). From a script the argument is `<field id> <value>` (ids in `cell.rs`).
+cell.symbol_from_ports	CellSymbolFromPorts	0	0	0	-	Commit	0	Cell panel: regenerate the symbol (pins in port order, box, labels) from the ports of the impl body its node id (or argument) names (`cell.impl.<r>.symbol`). One undo.
+cell.sync_apply	CellSyncApply	0	0	0	-	Commit	0	Cell panel: apply the pending pin sync (one undo); refused when the document changed since `cell.sync_ports`.
+cell.sync_cancel	CellSyncCancel	0	0	0	-	Commit	0	Cell panel: drop the pending pin sync; the document is untouched.
+cell.sync_ports	CellSyncPorts	0	0	0	-	Commit	0	Cell panel: read the ports of the impl body its node id (or argument) names (`cell.impl.<r>.sync`) and show what syncing the pins to them changes, without editing; `cell.sync_apply` applies it.
+checks.pick	ChecksPick	0	0	0	-	View	0	Click on a row of the checks panel: select and zoom to its object.
+choose.filter	ChooseFilter	0	0	0	-	Settings	1	Enter in the chooser filter.
+choose.pick	ChoosePick	0	0	0	-	Settings	1	Pick a chooser row (insert symbol / open cell / waves file).
+core.agent.accept_all	AgentAcceptAll	1	0	0	-	Consent	0	Agent chat (core-owned button): accept every staged edit the chat shows, in order. Runs only from a click on its own button.
+core.agent.allow	AgentAllow	1	1	0	-	Consent	0	Agent chat (core-owned button): allow the tool call the agent asked for (`core.agent.allow.<n>`), or choose and confirm Dangerously Allow (`.dangerous`, then `.everything`). Runs only from a click on its own button; `core.agent.allow.<n>a<hash>` is Always in this chat for ask `<n>`, as its card showed it (a click only).
+core.agent.approve	AgentApprove	1	1	0	-	Consent	0	Agent chat (core-owned button): record the person's approval of human gate `<n>` (a spec, hierarchy split, topology, waiver or golden-bench change), or accept staged file `<id>` as its card showed it (`core.agent.approve.f<id>_<hash>`), or a lesson (`.l<id>`). Runs only from a click on its own button.
+core.agent.deny	AgentDeny	1	1	0	-	Consent	0	Agent chat (core-owned button): refuse the tool call the agent asked for (`core.agent.deny.<n>`), or reject staged file `<id>` (`core.agent.deny.f<id>_<hash>`). Runs only from a click on its own button; `.<n>w` refuses it with the words in the input box, `.g<id>` takes Always `<id>` back.
+core.agent.reject_all	AgentRejectAll	1	0	0	-	Consent	0	Agent chat (core-owned button): reject every staged edit the chat shows. Runs only from a click on its own button.
+core.agent.restore	AgentRestore	1	1	0	-	Consent	0	Agent chat (core-owned button): revert the agent's changes since turn `<n>`'s checkpoint, keeping the person's own edits and the chat. Runs only from a click on its own button.
+core.grants.cancel	GrantsCancel	1	0	0	-	Consent	0	Store permission dialog (core layer): install nothing. Runs only from a click on its own button.
+core.grants.ok	GrantsAllow	1	0	0	-	Consent	0	Store permission dialog (core layer): allow the listed grants and install. Runs only from a click on its own button.
+core.program.cancel	ProgramCancel	1	0	0	-	Consent	0	Marketplace, a program of a package (core layer): Cancel of the install that runs: its download or build ends with everything it started, and nothing is installed. Runs only from a click on its own button.
+core.program.install	ProgramInstall	1	1	0	-	Consent	0	Marketplace, a program of a package (core layer): Install program `core.program.install.<id>`: a dialog says the site, the file, its size and licence and what a build needs before anything downloads; a program only its maker hands out opens the maker's page. Runs only from a click on its own button.
+core.program.log	ProgramLog	1	1	0	-	Consent	0	Marketplace, a program of a package (core layer): show or hide what the last install of program `core.program.log.<id>` printed. Runs only from a click on its own button.
+core.program.page	ProgramPage	1	1	0	-	Consent	0	Marketplace, a program of a package (core layer): open the maker's page of program `core.program.page.<id>`, the other way to get it. Runs only from a click on its own button.
+core.program.remove	ProgramRemove	1	1	0	-	Consent	0	Marketplace, a program of a package (core layer): remove what the store installed of program `core.program.remove.<id>`. Runs only from a click on its own button.
+core.program.use	ProgramUse	1	1	0	-	Consent	0	Marketplace, a program of a package (core layer): run the program `core.program.use.<id>` that was on this computer before in place of Schemify's, or Schemify's again: the person's row of it in the tools file. Neither is changed or removed. Runs only from a click on its own button.
+core.store.bundle	StoreBundle	1	0	0	-	Consent	0	Store Plugins tab (core layer): read the bundle at the location field (a file, URL or git repository) and ask once for all its plugins. Runs only from a click on its own button.
+core.store.bundle_update	StoreBundleUpdate	1	0	0	-	Consent	0	Store install strip (core layer): read the picked bundle's location again and ask for the difference (members, pins, grants). Runs only from a click on its own button.
+core.store.disable	StoreDisable	1	0	0	-	Consent	0	Store install strip (core layer): turn the picked built-in off; it unloads at once (the project reopens). Runs only from a click on its own button.
+core.store.enable	StoreEnable	1	0	0	-	Consent	0	Store install strip (core layer): turn the picked built-in on again (a plugin nothing names asks for its grants first). Runs only from a click on its own button.
+core.store.file	StoreFile	1	0	0	-	Consent	0	Store Plugins tab (core layer): install the package file at the location field, or one picked in the system's file dialog. Runs only from a click on its own button.
+core.store.git	StoreGit	1	0	0	-	Consent	0	Store Plugins tab (core layer): install the git repository at the location field (`<url> [<tag|branch|commit>]`), pinned to its commit. Runs only from a click on its own button.
+core.store.install	StoreInstall	1	0	0	-	Consent	0	Store install strip (core layer): install the picked package (a plugin asks in the permission dialog first). Runs only from a click on its own button.
+core.store.provide	StoreProvide	1	1	0	-	Consent	0	Store install strip (core layer): the picked package answers for the capability `core.store.provide.<capability>`, its dots as dashes, where several provide it (`schemify.provider` in the tools file). Runs only from a click on its own button.
+core.store.rollback	StoreRollback	1	0	0	-	Consent	0	Store install strip (core layer): install the release before the installed one.
+core.store.uninstall	StoreUninstall	1	0	0	-	Consent	0	Store install strip (core layer): remove the picked package's store spec and files.
+core.store.update	StoreUpdate	1	0	0	-	Consent	0	Store install strip (core layer): install the newest release (new grants ask first).
+core.tab.disable	TabDisable	1	0	0	-	Consent	0	Marketplace, the strip over a package's own tab (core layer): turn that package off (its spec stays; its page turns it on again). Runs only from a click on its own button.
+core.tab.restart	TabRestart	1	0	0	-	Consent	0	Marketplace, the strip over a package's own tab (core layer): start that package's process and module again after they stopped. Runs only from a click on its own button.
+core.trust.ok	TrustProject	1	0	0	-	Consent	0	Project trust dialog (core layer): download the missing packages, trust the init file, reopen. Runs only from a click on its own button (`Editor::run`).
+core.trust.skip	SkipProject	1	0	0	-	Consent	0	Project trust dialog (core layer): leave the project's plugins off. Runs only from a click on its own button.
+ctx.menu	ContextMenu	0	0	0	-	Settings	0	The canvas context menu at the pointer (right click): its rows run ordinary commands.
+dialog.close	DialogClose	0	0	0	-	Settings	1	Close the open dialog.
+dialog.edit_file.ok	EditFileOk	0	0	0	-	Settings	0	OK in the edit-file dialog: apply the edited text as one undoable edit.
+dialog.enter_text.ok	EnterTextOk	0	0	0	-	Settings	0	OK in the enter-text dialog.
+dialog.recover.discard	DiscardRecovery	0	0	0	-	Consent	1	Crash recovery dialog: drop the journal's unsaved edits.
+dialog.recover.ok	Recover	0	0	0	-	Consent	1	Crash recovery dialog: replay the journal's unsaved edits.
+diff.jump	DiffJump	0	1	0	-	View	0	Visual diff: frame change `<i>` of the changes list and select its object (`diff.jump.<i>`).
+diff.list	DiffList	0	0	0	-	View	0	Visual diff: show or hide the changes list on the diff bar.
+docs.add_prose	DocsAddProse	0	0	0	-	Commit	0	Docs page: insert a text block after the selected block.
+docs.add_var	DocsAddVar	0	0	0	-	Commit	0	Docs page: insert a variable after the selected block.
+docs.delete_block	DocsDelete	0	0	0	-	Commit	0	Docs page: delete the selected block.
+docs.edit	DocsEdit	0	0	0	-	Commit	0	Docs page: click on a text block (select it and open its editor, with a live preview); from a script, the block row as argument.
+docs.move_down	DocsDown	0	0	0	-	Commit	0	Docs page: move the selected block down.
+docs.move_up	DocsUp	0	0	0	-	Commit	0	Docs page: move the selected block up.
+docs.prose_ok	DocsProseOk	0	0	0	-	Commit	0	Docs page: apply the text block editor (Enter).
+docs.select	DocsSelect	0	0	0	-	View	0	Docs page: select a block (click on a variable's name).
+docs.source	DocsSource	0	0	0	-	View	0	Docs page: show every prose block as its Markdown / LaTeX source, or rendered again (a toggle per tab; var blocks are unchanged).
+docs.var_ok	DocsVarOk	0	0	0	-	Commit	0	Docs page: a variable's expression field submitted (Enter).
+edit.accept_change	AcceptChange	1	1	0	-	Consent	0	Commit one object of the staged edit under review: change `<i>` of the changes list (`edit.accept_change.<i>`), else every selected changed object; the rest stays staged.
+edit.accept_staged	AcceptStaged	1	1	0	-	Consent	0	Commit the staged edit under review , or stage `<k>` of the active document (`edit.accept_staged.<k>`), or stage id `<s>` of the open document in slot `<d>` generation `<g>` (`edit.accept_staged.d<d>_<g>_<s>`: the agent chat's Accept, whatever document is active).
+edit.constrained_horizontal_move	ConstrainH	0	0	0	-	Commit	0	Constrain the next move/wire horizontally.
+edit.constrained_vertical_move	ConstrainV	0	0	0	-	Commit	0	Constrain the next move/wire vertically.
+edit.copy	Copy	0	0	0	-	View	0	Copy the selection to the clipboard.
+edit.cut	Cut	0	0	0	-	Commit	0	Cut the selection to the clipboard.
+edit.delete	Delete	0	0	0	-	Commit	0	Delete the selection.
+edit.duplicate_objects	Duplicate	0	0	0	-	Commit	0	Duplicate the selection attached to the pointer (xschem `c`).
+edit.horizontal_flip_in_place_selected_object	FlipInPlace	0	0	0	-	Commit	0	Flip each selected object about its own anchor.
+edit.horizontal_flip_selected_objects	Flip	0	0	0	-	Commit	0	Flip the selection as a group.
+edit.move_objects	Move	0	0	0	-	Commit	0	Move the selection.
+edit.move_objects_adding_wires_to_connected_p	MoveKiss	0	0	0	-	Commit	0	Move stretching attached wires and adding a wire wherever a moved connection point leaves another object it touched (xschem "kissing").
+edit.move_objects_stretching_attached_wires	MoveStretch	0	0	0	-	Commit	0	Move stretching attached wires: their ends on moved connection points follow.
+edit.open_sub_schematic_tab	OpenSubTab	0	0	0	-	View	0	Open the selected instance's schematic in a new tab.
+edit.open_symbol_tab	OpenSymbolTab	0	0	0	-	View	0	Open the selected instance's symbol in a new tab.
+edit.paste	Paste	0	0	0	-	Commit	0	Paste the clipboard attached to the pointer.
+edit.pop	Ascend	0	0	0	-	View	0	Return to the parent schematic.
+edit.push_schematic	Descend	0	0	0	-	View	0	Descend into the selected instance's schematic.
+edit.push_symbol	DescendSymbol	0	0	0	-	View	0	Descend into the selected instance's symbol.
+edit.redo	Redo	0	0	0	-	Commit	0	Redo.
+edit.reject_change	RejectChange	1	1	0	-	Consent	0	Drop one object from the staged edit under review (`edit.reject_change.<i>`, else the selected changed objects); the rest stays staged.
+edit.reject_staged	RejectStaged	1	1	0	-	Consent	0	Drop the staged edit under review, or stage `<k>` (`edit.reject_staged.<k>`), or a document's stage by id (`edit.reject_staged.d<d>_<g>_<s>`, as accept).
+edit.review_saved	ReviewSaved	0	0	0	-	View	0	Open or close a read-only comparison of the active cell against its last saved version.
+edit.rotate_in_place_selected_objects	RotateInPlace	0	0	0	-	Commit	0	Rotate each selected object about its own anchor.
+edit.rotate_selected_objects	Rotate	0	0	0	-	Commit	0	Rotate the selection as a group.
+edit.select_all	SelectAll	0	0	0	-	View	0	Select every object.
+edit.show_staged	ShowStaged	0	1	0	-	View	0	Review another staged edit of the active document (`edit.show_staged.next|prev|<k>`): the visual diff and the docs banner follow it.
+edit.unconstrained_move	Unconstrained	0	0	0	-	Commit	0	Remove the axis constraint.
+edit.undo	Undo	0	0	0	-	Commit	0	Undo.
+edit.unselect_area	UnselectArea	0	0	0	-	Settings	0	The next drag removes the objects in its box from the selection (xschem `D`).
+edit.unselect_under_mouse	UnselectUnderMouse	0	0	0	-	Settings	0	Unselect the object under the pointer.
+edit.vertical_flip_in_place_selected_objects	VFlipInPlace	0	0	0	-	Commit	0	Vertical flip of each selected object about its anchor.
+edit.vertical_flip_selected_objects	VFlip	0	0	0	-	Commit	0	Vertical flip of the selection as a group.
+explorer.file	ExplorerFile	0	0	0	-	Settings	0	Explorer: show the project file (not a cell) its row `explorer.file.<k>` names in a read-only text tab.
+explorer.pick	ExplorerPick	0	0	0	-	Settings	0	Explorer, Search: select what the clicked row names (an outline row `explorer.inst.<i>` or `explorer.net.<i>`, a search hit `search.hit.<k>`), opening its cell first (a search cell row `search.cell.<r>` only opens).
+explorer.toggle	ExplorerToggle	0	1	0	-	View	0	Expand or collapse Explorer group `<g>` (`explorer.toggle.<g>`, its header's button).
+field.typed	FieldTyped	0	0	0	-	Settings	0	A text field's `input` command: its text as typed (the node is the field), so dialog and docs-page state follow the typing without polling the field.
+file.clear_schematic	NewSchematic	0	0	0	-	Commit	1	New empty schematic in a new tab.
+file.clear_symbol	NewSymbol	0	0	0	-	Commit	1	New empty symbol in a new tab.
+file.close_schematic	Close	0	0	0	-	Commit	1	Close the active tab.
+file.component_browser	ComponentBrowser	0	0	0	-	View	0	The insert-symbol chooser.
+file.create_new_window_tab	NewWindowTab	0	0	0	-	View	1	New empty schematic in a new tab (xschem "Create new window/tab").
+file.delete_files	DeleteFiles	1	0	0	-	Consent	0	Delete a cell file of the project from disk: chooser, then the same pick again to confirm.
+file.export_cdl	ExportCdl	0	0	0	-	View	0	File → Export CDL netlist: the active cell's netlist in the CDL dialect, written to `.schemify/netlist/` like `n`, leaving the simulator dialect as it is.
+file.export_project	ExportProject	0	0	0	-	Leaves	0	Pack the project into a zip (`.schemify/export/<name>.zip`; a download on the web).
+file.image_export.eps_selection_export	ExportEps	0	0	0	-	Writes	0	Export the selection (else the whole drawing) as Encapsulated PostScript.
+file.image_export.hierarchical_pdf_ps_export	ExportPdfHier	0	0	0	-	Writes	0	Export the active cell and every schematic below it as a multi-page PDF.
+file.image_export.pdf_ps_export	ExportPdf	0	0	0	-	Writes	0	Export the selection, else the visible area, as PDF.
+file.image_export.pdf_ps_export_full	ExportPdfFull	0	0	0	-	Writes	0	Export the whole drawing as PDF.
+file.image_export.png_export	ExportPng	0	0	0	-	Writes	0	Export the visible canvas as PNG (the CPU raster of `render::Painter`) at the PNG scale (`options.png_export_scale`).
+file.image_export.png_export_full	ExportPngFull	0	0	0	-	Writes	0	Export the whole drawing as PNG: one pixel per schematic unit times the PNG scale.
+file.image_export.svg_export	ExportSvg	0	0	0	-	Writes	0	Export the whole drawing as SVG.
+file.merge	Merge	0	0	0	-	Commit	0	Insert another cell's schematic attached to the pointer (xschem merge).
+file.open	Open	0	0	0	-	View	1	The open-cell chooser; with an argument (`lib:cell`, a project cell, or a path relative to the project root) opens that cell directly, errors in the status line.
+file.open_most_recent	OpenMostRecent	0	0	0	-	View	1	Reopen the most recently opened file.
+file.open_recent	OpenRecent	0	1	0	-	View	1	Reopen entry `<i>` of the recent-files list (`file.open_recent.<i>`).
+file.quit	Quit	0	0	0	-	Consent	1	Quit.
+file.reload	Reload	0	0	0	-	Commit	0	Reload the active document from disk.
+file.save	Save	0	0	0	-	Commit	0	Save the active document.
+file.save_as	SaveAs	0	0	0	-	Commit	0	Save the active document under a new project-relative path and edit that file.
+file.save_as_symbol	SaveAsSymbol	0	0	0	-	Commit	0	Save As, then show the new file's symbol (a cell file carries its symbol).
+gate.add_block	GateAddBlock	1	0	0	-	Consent	0	Add the active cell (or the project-relative cell in the argument) as a design-flow block in the gate state. The person's: never from the command stream, a plugin or the agent, which asks with the tool `gate.add_block` instead.
+help.about	About	0	0	0	-	View	1	About Schemify, in a text tab.
+help.check_updates	CheckUpdates	0	0	0	-	Leaves	1	Ask for a new Schemify release now: one status-line message.
+help.guide	Guide	0	0	0	-	Leaves	1	Open the manual in the system browser.
+help.help	Help	0	0	0	-	View	1	The help text, in a text tab.
+highlight.auto_highlight_net_pins	AutoHighlight	0	0	0	-	View	0	Toggle highlighting the selection's nets on every selection change.
+highlight.compare_schematics	CompareToggle	0	0	0	-	View	0	Show / hide the comparison with the chosen cell.
+highlight.enable_highlight_connected_instances	HighlightInstances	0	0	0	-	View	0	Toggle outlining instances with a pin on a highlighted net.
+highlight.highlight_duplicate_instance_names	DupNames	0	0	0	-	View	0	Select every instance whose name is not unique.
+highlight.highlight_net_pin_mismatches_on_sel_inst	PinMismatch	0	0	0	-	View	0	Highlight the nets of selected instances' pins whose name differs from the pin's.
+highlight.highlight_selected_net_pins	Highlight	0	0	0	-	View	0	Highlight the nets of the selection or under the pointer, across the hierarchy (`k`).
+highlight.increment_hilight_color	IncrementColor	0	0	0	-	View	0	Toggle giving each new highlight the next color.
+highlight.rename_duplicate_instance_names	RenameDups	0	0	0	-	Commit	0	Rename instances with duplicate names (one undo).
+highlight.select_hilight_nets_pins	SelectHighlighted	0	0	0	-	View	0	Select the wires, labels and ports of the highlighted nets.
+highlight.select_overlapped_instances	SelectOverlapped	0	0	0	-	View	0	Select instances placed exactly on another instance of the same cell.
+highlight.send_selected_net_pins_to_viewer	SendToViewer	0	0	0	-	View	1	Send the highlighted nets to the waves dock as `v(<net>)` traces (`Alt+G`), opening it on the selected job when closed.
+highlight.set_schematic_to_compare_and_compare_wit	CompareWith	0	0	0	-	View	0	Choose a cell to compare the active document with (`format::diff`).
+highlight.swap_compare_schematics	CompareSwap	0	0	0	-	View	0	Open the compared cell and compare it with this one.
+highlight.un_highlight_all_net_pins	Unhighlight	0	0	0	-	View	0	Clear every highlight (`Shift+K`).
+highlight.un_highlight_selected_net_pins	UnhighlightSelected	0	0	0	-	View	0	Clear the highlight of the selected nets (`Ctrl+K`).
+highlight.view_only_probes	OnlyProbes	0	0	0	-	View	0	Toggle dimming everything but the highlight.
+layers.draw_all_layers	AllLayers	0	0	0	-	View	0	Show every layer.
+layers.draw_current_layer_only	CurrentLayerOnly	0	0	0	-	View	0	Show only the current drawing layer.
+layers.set_current	SetLayer	0	1	0	-	View	0	Current drawing layer for lines, rects, polygons, arcs (`layers.set_current.<n>`).
+layers.toggle	ToggleLayer	0	1	0	-	View	0	Show / hide layer `<n>` (`layers.toggle.<n>`).
+layout.annotate	LayoutAnnotate	0	0	0	-	Commit	0	Layout → Back-annotate extraction: stage the active cell's extraction (`.schemify/tools/pex/<block>/<stem>.spice`) as its `pex` impl and each reaching bench's `post` config (`schemify annotate`'s ops), for the person to accept.
+layout.drc	LayoutDrc	0	0	0	-	Spawn	0	Layout → Run DRC: the DRC script (the step's deck, else the kit's) on the active cell's GDS through the layout.check provider (KLayout by default; the argument `magic` or `klayout` picks the program); the Layout view shows the verdict.
+layout.erc	LayoutErc	0	0	0	-	Spawn	0	Layout → Run ERC: the program the ERC step picks (a sign-off checker or a custom tool; the open chain has none), on a worker.
+layout.field	LayoutField	0	0	0	-	View	0	Layout view: a control of its, by its node: a check whose list opens (`layout.tab.<check>`), the list's fold, the baseline, a page of a geometry review.
+layout.lvs	LayoutLvs	0	0	0	-	Spawn	0	Layout → Run LVS: the LVS script compares the GDS with the cell's netlist through the layout.check provider (KLayout by default); mismatched nets are listed and marked.
+layout.mismatches	LayoutMismatches	0	0	0	-	Spawn	0	Layout → Show LVS mismatches: KLayout on the GDS with the last LVS run's markers.
+layout.open	LayoutOpen	0	0	0	-	Spawn	0	Open the active cell's generated layout in the person's KLayout, the highlighted nets marked at their labels (else the last LVS run's mismatches).
+layout.pex	LayoutPex	0	0	0	-	Spawn	0	Layout → Run extraction: the step's PEX script through the layout.check provider (KLayout has no extractor of its own: name a script); the Layout view shows the coupling verdict.
+layout.pick	LayoutPick	0	0	0	-	Spawn	0	Layout view: a mismatched net's row (`layout.net.<i>`): the net highlighted in the schematic and marked in KLayout (cross-probe).
+options.auto_join_trim_wires	AutoTrim	0	0	0	-	Settings	0	Toggle joining/trimming wires after every wire edit.
+options.color_postscript_svg	ExportColor	0	0	0	-	Settings	0	Toggle color (else black on white) PDF/EPS/SVG export.
+options.crosshair.crosshair_size	CrosshairSize	0	0	0	-	Settings	0	Crosshair half-size in pixels (0 = full canvas): dialog, or the size as argument.
+options.crosshair.draw_crosshair	Crosshair	0	0	0	-	Settings	0	Toggle the crosshair at the snapped pointer.
+options.crosshair.draw_snap_cursor	SnapCursor	0	0	0	-	Settings	0	Toggle the diamond on the connection point nearest the pointer.
+options.cycle_netlist_format	CycleDialect	0	0	0	-	View	1	Next netlist dialect (ngspice, Xyce, CDL, Spectre, Verilog).
+options.double_snap_threshold	DoubleSnap	0	0	0	-	Settings	0	Double the snap.
+options.draw_grid	DrawGrid	0	0	0	-	Settings	0	Toggle the grid.
+options.enable_orthogonal_wiring	Orthogonal	0	0	0	-	Settings	0	Toggle automatic L routing.
+options.enable_stretch	EnableStretch	0	0	0	-	Settings	0	Toggle stretching attached wires on plain moves (xschem `y`).
+options.export_page_size	ExportPage	0	0	0	-	Settings	0	Paper PDF and EPS exports fit (`a4`, `letter portrait`, …): dialog, or the size as argument.
+options.half_snap_threshold	HalfSnap	0	0	0	-	Settings	0	Halve the snap.
+options.netlist_format_symbol_mode.flat_netlist	FlatNetlist	0	0	0	-	Settings	1	Toggle flat (hierarchy expanded) SPICE netlists.
+options.persistent_wire_line_place_command	PersistentWire	0	0	0	-	Settings	0	Toggle staying in wire/line mode after each segment.
+options.png_export_scale	PngScale	0	0	0	-	Settings	0	PNG export scale (1 = screen resolution, 96 dpi; 2 = 192 dpi): dialog, or the factor as argument.
+options.transparent_svg_background	ExportTransparent	0	0	0	-	Settings	0	Toggle the SVG background rectangle.
+palette.run	PaletteRun	1	1	0	-	Consent	0	Command palette: run row `<i>` of the ranked list (`palette.run.<i>`; Enter in the search field, no index, runs the first row) as the user's own pick.
+palette.search	PaletteSearch	0	0	0	-	Settings	0	Command palette: the search field changed (the text is the argument).
+pdk.export	PdkExport	0	0	0	-	Leaves	0	PDKs: export `<family> <version> xschem|virtuoso|<model dialect>` of a local install with `schemify-interop` (a panel row's node id names the install).
+pdk.install	PdkInstall	0	0	0	-	Leaves	0	PDKs: install `<family> <version> [kit path]` into `.schemify/pdks/` (the download card's Install, `pdk.get.<family>`, fetches the picked or the pinned version). Runs on a worker; one PDK command at a time.
+pdk.list_remote	PdkListRemote	0	0	0	-	Leaves	0	PDKs: list a family's versions (`ciel ls-remote`; pinned families: the pinned one).
+pdk.local.add	PdkLocalAdd	1	0	0	-	Consent	0	PDKs: keep the picked family's kit at the typed path (a `schemify.pdk_root` row of the user's tools file) and install it as a `local` kit. A click only.
+pdk.local.field	PdkLocalField	0	0	0	-	Settings	0	PDKs: an edit of a kit page's field, which its node id names: the existing-kit path (`pdk.local.path`), the SSH destination (`pdk.sync.dest`), or the download card's version select (`pdk.pick.<k>` / `pdk.pick.pinned`: the version Install fetches; it installs nothing).
+pdk.panel	PdkPanel	0	0	0	-	View	0	PDKs: the store overlay on its PDKs tab (View → PDKs, the icon bar's PDKs).
+pdk.prune	PdkPrune	0	1	0	-	Writes	0	PDKs: list the installs nothing references; `confirm` as argument (or the name `pdk.prune.confirm`) removes what the last listing showed and is still unreferenced.
+pdk.remote.add	PdkRemoteAdd	0	0	0	-	Leaves	0	PDKs: record a remote kit `<family> <user@host:/path> <models> <dialect> [section]` in the committed `pdks.remote`.
+pdk.remote.forget	PdkRemoteForget	0	0	0	-	Leaves	0	PDKs: delete a remote kit's interface cache and its manifest rows.
+pdk.remote.refresh	PdkRemoteRefresh	0	0	0	-	Leaves	0	PDKs: scan a trusted remote kit over ssh and make it the project's PDK.
+pdk.remote.sync	PdkRemoteSync	1	0	0	-	Consent	0	PDKs: copy a kit's symbols from `<family> <version> <[user@]host:/path>` over ssh, its models staying on the host. A click only (it trusts the host).
+pdk.remote.trust	PdkRemoteTrust	1	0	0	-	Consent	0	PDKs: trust a remote kit's exact destination (user state, never the project).
+pdk.remove	PdkRemove	0	0	0	-	Writes	0	PDKs: remove `<family> <version>` (refused while active or locked).
+pdk.use	PdkUse	0	0	0	-	Writes	0	PDKs: make `<family> <version>` the project's technology (rewrites the manifest, then `project.reload`).
+pkg.check	PkgCheck	0	0	0	-	Leaves	0	Store overlay: Check for updates: the store index fetched and `pack::outdated` asked on a worker; installed items then tag `Update`. Only on this click: never at startup, never installs.
+pkg.lua	PkgLua	1	0	0	-	Consent	0	Store overlay, a simulator's or PDK's page: Edit Lua opens the file Save writes (`lua/tools.lua`, `schemify.project`, `pdks.remote`) in the person's editor. A click only (it starts a program).
+pkg.pick	PkgPick	0	0	0	-	View	0	The Layout view's linked-tool row `layout.tool.<kind>`: the store overlay on that program's page.
+pkg.use_sim	PkgUseSim	0	0	1	-	Settings	0	Simulation → Simulator and the Simulators tab: the simulator Simulate starts, written to the project's settings (the menu) or the person's default (the tab); `.none` takes the choice back. The netlist dialect follows; refused while the project's PDK pins another. A settings change, so from the window only.
+pkg.way	PkgWay	0	0	0	-	View	0	Store overlay, a simulator's or PDK's page: the install-mode card Save and Probe use (`store.mode.<dl|local|ssh|root>`).
+project.reload	ProjectReload	0	0	0	-	View	0	Re-read `schemify.project` and `schemify.lock`, re-index every library and refresh the open documents' symbols and elaboration, without a restart. Open documents and their undo history stay; refused while an open document's library is no longer declared. Also run after a plugin writes the manifest or lockfile.
+properties.edit	Props	0	0	0	-	Settings	0	Properties form of the selected object.
+properties.edit_file_danger	EditFile	0	0	0	-	Commit	0	Edit the active document as text; OK applies it as one undoable edit.
+properties.edit_header_license_text	EditHeader	0	0	0	-	Commit	0	Edit the header attributes (`doc`, `prefix`, `category`).
+properties.edit_with_editor	PropsEditor	0	0	0	-	Settings	0	Properties form (xschem: external editor; same form here).
+properties.toggle_ignore_attribute_on_selected_inst	ToggleIgnore	0	0	0	-	Commit	0	Toggle `ignore true` on the selected instances.
+properties.view	PropsView	0	0	0	-	View	0	Properties form (xschem: read-only view; same form here).
+props.apply	PropsApply	1	0	0	-	Consent	0	Properties form: store what is typed as one undoable edit; from OK, Enter in a field or with `close`, then close it.
+props.close	PropsClose	0	0	0	-	View	0	Properties form: close it; what is typed and not applied is dropped.
+props.field	PropsField	0	0	0	-	Settings	0	Field submitted in the properties dialog.
+props.ok	PropsOk	0	0	0	-	Settings	0	OK in the properties dialog.
+props.pick	PropsPick	0	0	0	-	View	0	Properties form: a listed word, a check box or Defaults sets what is typed; nothing is stored before Apply.
+props.scope	PropsScope	0	1	0	-	View	0	Properties form: what Apply writes to (`props.scope.<one|selected|alike>`); what is typed is stored first, which only you may do.
+props.step	PropsStep	1	1	0	-	Consent	0	Properties form: the next or the previous object (`props.step.<next|prev>`), after what is typed is stored.
+results.filter	ResultsFilter	0	0	0	-	View	1	Results panel: filter the job rows (the filter field's text: every word must appear).
+results.history	ResultsHistory	0	0	0	-	View	1	Results panel: load an earlier run of the bench (`results.hist.<i>`, results history).
+results.log	ResultsLog	0	0	0	-	View	1	Results panel, run log view: show a file of the selected job (`results.log.<word>`: `output`, `deck`, `decklog`, `netlist`), or open the shown one whole in a read-only text tab (`results.log.open`).
+results.pick	ResultsPick	0	0	0	-	View	1	Results panel: pick a job (waves, plots and OP annotation follow it).
+results.sort	ResultsSort	0	0	0	-	View	1	Results panel: sort the job rows by a header column (`results.head.<col>`; again: reversed).
+results.waves	ResultsWaves	0	0	0	-	View	1	Results panel: open the selected job's raw file in the waves dock.
+script.edit	ScriptEdit	0	0	0	-	Writes	1	Edit a Python script (`script.edit <path>`, a project path; bare: the shown `.py` text tab) in the edit-file text area; OK writes the file.
+script.run	ScriptRun	0	0	0	-	Spawn	1	Run a project Python script through SpiceRack's plugin (`script.run <path>`; bare: the shown `.py` text tab or the one being edited), then show its `<stem>.log` in a text tab.
+search.query	SearchQuery	0	0	0	-	Settings	0	Search pane: the query field changed (the text is the argument).
+settings.cancel	SettingsCancel	0	0	0	-	Settings	0	Settings overlay: close, going back to the theme it opened with.
+settings.color	SettingsColor	0	0	1	-	Settings	0	Settings overlay: set layer colour `settings.color.<row>-<layer>` to the argument (`rrggbb`; empty clears it).
+settings.done	SettingsDone	0	0	1	-	Settings	0	Settings overlay: close, keeping the previewed theme (written to the shown scope).
+settings.group	SettingsGroup	0	1	0	-	Settings	0	Settings overlay: show only section `settings.group.<n>` (`all`: every section).
+settings.pick	SettingsPick	0	1	1	-	Settings	0	Settings overlay: choose word `<w>` of row `<row>` (`settings.pick.<row>-<w>`).
+settings.reset	SettingsReset	0	1	1	-	Settings	0	Settings overlay: drop row `settings.reset.<row>` from the shown scope's file.
+settings.scope	SettingsScope	0	1	0	-	Settings	0	Settings overlay: show the `user` or `project` file (`settings.scope.<scope>`).
+settings.search	SettingsSearch	0	0	0	-	Settings	0	Settings overlay: filter the rows by the argument (key, title, doc, section).
+settings.set	SettingsSet	0	0	1	-	Settings	0	Settings overlay: set row `settings.set.<row>` to the typed argument.
+settings.sim	SettingsSim	0	1	1	-	Settings	0	Settings overlay, Simulation: Simulate runs simulator `settings.sim.<name>` (`auto`: the dialect and the kit decide), written to the shown scope's settings file.
+settings.step	SettingsStep	0	1	1	-	Settings	0	Settings overlay, Layout: `settings.step.<check>-<field>[-<value>]` sets check `<check>`'s `tool`, `deck`, `host` or `setup` (a field's typed text, else `<value>`) in the shown scope's tools file; `-reset` drops the row, `-browse` picks the deck from the project's and the kit's files.
+settings.theme	SettingsTheme	0	1	0	-	Settings	0	Settings overlay: preview theme `settings.theme.<n>` (`Host::themes` order).
+settings.toggle	SettingsToggle	0	1	1	-	Settings	0	Settings overlay: flip boolean row `settings.toggle.<row>`.
+sim.cancel	SimCancel	0	0	0	-	View	1	Cancel the simulation or optimization in flight.
+sim.dialect	SetDialect	0	1	0	-	View	1	Netlist dialect (`sim.dialect.<word>` menu items, or the word as argument).
+sim.forget	SimForget	1	0	0	-	Consent	0	Packages detail panel: remove the program row `sims.row.<i>` from the tools file. A click only.
+sim.form	SimForm	0	0	0	-	Settings	0	Packages detail panel: a form field edit or program pick (its node id names it).
+sim.install	SimInstall	1	0	0	-	Consent	0	Packages detail panel: download recipe `sims.dl.<k>`, check its sha256, unpack it under the data directory and write its row. A click only.
+sim.netlist	Netlist	0	0	0	-	View	1	Netlist the tab's top cell (`n`; on a text tab, the schematic tab before it) in the active simulator's dialect: written to `.schemify/netlist/`, shown in a tab.
+sim.netlist_top_only	NetlistTop	0	0	0	-	View	1	Netlist the cell shown at this hierarchy level (`Shift+N`).
+sim.new_bench	NewBench	0	0	0	shcomp,shprim	Writes	0	A new bench for this cell: a `.shbench` instantiating the active cell.
+sim.optimize	Optimize	0	0	0	shbench	Spawn	0	Run the bench's `optimize` record; the best point becomes a staged edit.
+sim.probe	SimProbe	1	0	0	-	Consent	0	Packages detail panel: run form `sims.<form>`'s program once with its version flag, here or over batch-mode ssh. A click only (it runs a program, or trusts a host).
+sim.save	SimSave	1	0	0	-	Consent	0	Packages detail panel: write form `sims.<form>`'s row to the tools file once probed. A click only (it decides which program runs).
+sim.simulate	Simulate	0	0	0	shbench	Spawn	0	Simulate the active bench (`s`; only a `.shbench`), non-blocking. From a script, an argument of `config=<k>`, `corner=<c>`, `sweep=<s>` and `mc=<m>` words runs only those dimensions.
+sim.use	SimUse	1	0	0	-	Consent	0	Store overlay, a layout program's page: Use for `sims.use.<check>`: the picked program (and the deck typed for it) runs that check, as a `schemify.step` row. A click only (it decides which program runs).
+simulation.changelog_from_current_hierarchy	Changelog	0	0	0	-	View	1	List the files of the hierarchy below this cell with their modification times.
+simulation.edit_netlist	EditNetlist	0	0	0	-	Commit	1	Netlist and show the netlist in a text tab.
+simulation.graphs.add_waveform_graph	AddGraph	0	0	0	-	Commit	0	Add a plot block to the docs page.
+simulation.graphs.annotate_operating_point_into_schematic	OpAnnotateGraphs	0	0	0	-	Commit	0	Toggle the OP back-annotation (same as `waves.op_annotate`).
+simulation.graphs.auto_highlight_plotted_nets	AutoHighlightPlotted	0	0	0	-	View	0	Toggle highlighting the nets plotted in the waves dock.
+simulation.list_running_sub_processes	ListProcesses	0	0	0	-	View	1	List the run in flight and its jobs in a text tab.
+simulation.send_highlighted_nets_to_viewer	SendHighlighted	0	0	0	-	View	1	Send the highlighted nets to the waves dock (xschem `Ctrl+Shift+X`; same as `Alt+G`).
+simulation.show_netlist_after_netlist_command	ShowNetlist	0	0	0	-	View	1	Toggle opening the netlist in a text tab after netlisting (xschem `Shift+A`).
+simulation.view_last_job_data	JobData	0	0	0	-	View	1	Show the selected job's simulator output in a text tab.
+simulation.view_last_job_errors	JobErrors	0	0	0	-	View	1	Show the selected job's error lines in a text tab.
+store.category	StoreCategory	0	1	0	-	View	0	Store overlay: show category `store.category.<word>` only (`all`: every category).
+store.close	StoreClose	0	0	0	-	View	0	Store overlay: close, going back to the theme it opened with.
+store.from	StoreFrom	0	0	0	-	Settings	0	Store Plugins tab: the location field's text as typed (a package file, a git repository with an optional revision, or a bundle).
+store.page	StorePage	0	1	0	-	View	0	Store overlay: show the picked package's page section `store.page.<word>` (Details, Settings, Permissions, …; `store_page::PLUGIN_PAGES`, `THEME_PAGES`).
+store.pick	StorePick	0	1	0	-	View	0	Store overlay: pick item `store.pick.<n>` (its detail page; fetches its README).
+store.preview	StorePreview	0	0	0	-	View	0	Store overlay: apply the picked installed theme (kept in the user's settings file).
+store.search	StoreSearch	0	0	0	-	Settings	0	Store overlay: filter and rank the list by the argument.
+store.sort	StoreSort	0	1	0	-	View	0	Store overlay: order an unsearched list by `installs` or `name` (`store.sort.<word>`).
+store.tab	StoreTab	0	1	0	-	View	0	Store overlay: show the `plugin`, `sim`, `pdk` or `theme` list (`store.tab.<word>`).
+symbol.attach_net_labels_to_component_instance	AttachLabels	0	0	0	-	Commit	0	Put a label named after each pin on every unconnected pin of the selected instances.
+symbol.create_symbol_pins_from_selected_schemat	PinsFromPorts	0	0	0	shcomp	Commit	0	Add symbol pins for the selected schematic ports.
+symbol.list_of_nets.create_labels_from_highlight_nets	LabelsFromNets	0	0	0	-	Commit	0	Attach one label per highlighted net to the pointer.
+symbol.list_of_nets.create_labels_from_highlight_nets_with_i	LabelsFromNetsI	0	0	0	-	Commit	0	As `LabelsFromNets` with an `i` prefix.
+symbol.list_of_nets.create_pins_from_highlight_nets	PortsFromNets	0	0	0	-	Commit	0	Attach one port per highlighted net to the pointer.
+symbol.list_of_nets.print_list_of_highlight_nets	ListNets	0	0	0	-	View	1	List the highlighted nets in a text tab.
+symbol.list_of_nets.print_list_of_highlight_nets_with_buses	ListNetsBuses	0	0	0	-	View	1	List the highlighted nets, buses expanded per bit.
+symbol.make_schematic_and_symbol_from_selected	MakeSubcircuit	0	0	0	shcomp,shbench	Commit	0	Move the selection into a new cell and put an instance of it in its place.
+symbol.make_schematic_from_symbol	MakeSchematic	0	0	0	shcomp	Commit	0	Add a schematic port for every symbol pin that has none.
+symbol.make_symbol_from_schematic	MakeSymbol	0	0	0	shcomp	Commit	0	Rebuild the cell's symbol (pins, box, name) from its schematic ports.
+symbol.place_net_pin_label	PlaceLabel	0	0	0	-	Commit	0	Place a net label (xschem `lab_pin`).
+symbol.place_net_wire_label	PlaceWireLabel	0	0	0	-	Commit	0	Place a net label (xschem `lab_wire`).
+symbol.place_schematic_input_port	PlaceInPort	0	0	0	-	Commit	0	Place an input port.
+symbol.place_schematic_output_port	PlaceOutPort	0	0	0	-	Commit	0	Place an output port.
+symbol.place_symbol_pin	PlaceSymPin	0	0	0	-	Commit	0	Place a symbol pin (symbol view).
+symbol.set_symbol_width	SymbolWidth	0	0	0	-	Commit	0	Symbol box width that make-symbol uses: dialog, or the width as argument.
+symbol.show_symbols.cycle	SymbolsCycle	0	0	0	-	View	0	Cycle the three symbol display modes (xschem Alt+B).
+symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	SymbolsBoxesAll	0	0	0	-	View	0	Draw every instance as a box.
+symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	SymbolsBoxesSub	0	0	0	-	View	0	Draw schematic-cell instances as boxes.
+symbol.show_symbols.show_symbol_details	SymbolsDetails	0	0	0	-	View	0	Draw instances with their symbol graphics.
+tab.new	TabNew	0	0	0	-	View	1	New tab (new schematic).
+tab.next	TabNext	0	0	0	-	View	1	Next tab.
+tab.prev	TabPrev	0	0	0	-	View	1	Previous tab.
+tab.select	TabSelect	0	0	0	-	View	1	Activate a tab.
+text.find	TextFind	0	0	0	-	View	1	Find in the text tab (the field's text): the file's lines containing it, numbered.
+tools.align_to_grid	AlignGrid	0	0	0	-	Commit	0	Snap every coordinate of the selection (else everything) to the snap.
+tools.break_wires_at_mouse_position	BreakAtMouse	0	0	0	-	Commit	0	Cut the wire under the pointer at the exact pointer position.
+tools.break_wires_at_mouse_position_align_cut	BreakAtMouseAlign	0	0	0	-	Commit	0	Cut the wire under the pointer at the snapped pointer.
+tools.break_wires_at_selected_instance_pins	BreakAtPins	0	0	0	-	Commit	0	Split wires at the pins of the selected instances.
+tools.close_polygon	ClosePolygon	0	0	0	-	Commit	0	Close and finish the polygon being drawn (Enter).
+tools.cycle_manhattan	CycleManhattan	0	0	0	-	Settings	0	Space: cycle Manhattan routing while drawing/moving, else start panning.
+tools.insert_arc	InsertArc	0	0	0	-	Commit	0	Draw an arc: center, radius point, end angle.
+tools.insert_circle	InsertCircle	0	0	0	-	Commit	0	Draw a circle: center, radius point.
+tools.insert_line	InsertLine	0	0	0	-	Commit	0	Draw a symbol line.
+tools.insert_polygon	InsertPolygon	0	0	0	-	Commit	0	Draw a polygon: click vertices, Enter or the first vertex closes it.
+tools.insert_rect	InsertRect	0	0	0	-	Commit	0	Draw a symbol rectangle.
+tools.insert_snap_wire	InsertSnapWire	0	0	0	-	Commit	0	Snapped wire from the nearest connection point.
+tools.insert_symbol	InsertSymbol	0	0	0	-	Commit	0	Insert-symbol chooser.
+tools.insert_text	InsertText	0	0	0	-	Commit	0	Place a text.
+tools.insert_wire	InsertWire	0	0	0	-	Commit	0	Draw a wire.
+tools.join_trim_wires	JoinTrim	0	0	0	-	Commit	0	Merge collinear touching wires, drop duplicates, split at T junctions.
+tools.package_status	PackageStatus	0	0	0	-	View	1	The user packages' state (`schemify pack status`) in a text tab.
+tools.remove_wires_running_through_selected_in	RemoveThrough	0	0	0	-	Commit	0	Split wires at the selected instances' pins and delete the pieces inside them.
+tools.search	Search	0	0	0	-	View	0	Search / replace dialog: select objects by attribute, or replace a value everywhere.
+tools.select_all_connected_wires_labels_pins	SelectConnected	0	0	0	-	View	0	Select the wires, labels and ports connected to the selection.
+tools.select_conn_wires_stop_at_junctions	SelectConnectedStop	0	0	0	-	View	0	As `SelectConnected`, stopping at junctions of three or more wires.
+view.cell	CellToggle	0	0	0	-	View	0	Show / hide the active tab's cell settings panel.
+view.change_current_layer_color	LayerColor	0	0	0	-	Settings	0	Color of the current drawing layer: dialog, or `rrggbb` as argument.
+view.checks	ChecksToggle	0	0	0	-	View	0	Show / hide the checks panel.
+view.diff	DiffView	0	1	0	-	View	0	Visual diff: what the canvas shows, `view.diff.before` (the old version), `.after` (the new one) or `.diff` (the new one with the overlay).
+view.dim_colors	DimColors	0	0	0	-	Settings	0	Dim every layer toward the background: dialog, or the factor 0..1 as argument.
+view.docs	DocsToggle	0	0	0	-	View	0	Show / hide the active tab's docs page beside the canvas.
+view.fullscreen	Fullscreen	0	0	0	-	View	1	Toggle the canvas-only view (menus, toolbar, tabs and status hidden).
+view.layout	Layout	0	1	0	-	View	0	Apply named layout `<name>` (`view.layout.<name>`, `schemify.layout.define`).
+view.layout_save	LayoutSave	0	0	0	-	Settings	0	Save the docks as a named layout (asks the name; writes `lua/layouts.lua`).
+view.line_width_decrease	LineWidthDown	0	0	0	-	Settings	0	Thinner lines (-0.5 px).
+view.line_width_increase	LineWidthUp	0	0	0	-	Settings	0	Thicker lines (+0.5 px).
+view.open	ViewOpen	0	1	0	-	View	0	Show a view of the cell where the keyboard is: `view.open.<view>`, or beside what is there: `view.open.<view>_<side>` (schematic, symbol, layout, docs, settings; right, left, top, bottom).
+view.open_menu	ViewOpenMenu	0	1	0	-	View	0	The menu of a button of the view strip, at the pointer: open view `<view>` here or at a side (`view.open_menu.<view>`, its right click).
+view.palette	Palette	0	0	0	-	View	0	The command palette: every runnable command, searched by name (F1).
+view.pan_center	PanCenter	0	0	0	-	View	0	Center the view on the pointer.
+view.pan_down	PanDown	0	0	0	-	View	0	Pan down.
+view.pan_left	PanLeft	0	0	0	-	View	0	Pan left.
+view.pan_right	PanRight	0	0	0	-	View	0	Pan right.
+view.pan_up	PanUp	0	0	0	-	View	0	Pan up.
+view.pane	PaneToggle	0	1	0	-	View	0	Show pane `<id>` in its dock, or hide it when shown (`view.pane.<id>`; from a script, the id as argument).
+view.pane_bottom	PaneToBottom	0	1	0	-	View	0	Move pane `<id>` to the bottom dock and show it (`view.pane_bottom.<id>`).
+view.pane_left	PaneToLeft	0	1	0	-	View	0	Move pane `<id>` to the left dock and show it (`view.pane_left.<id>`).
+view.pane_menu	PaneMenu	0	1	0	-	View	0	The menu of pane `<id>` at the pointer: move it to another dock or close it (`view.pane_menu.<id>`, the dock header's button).
+view.pane_right	PaneToRight	0	1	0	-	View	0	Move pane `<id>` to the right dock and show it (`view.pane_right.<id>`).
+view.redraw	Redraw	0	0	0	-	View	1	Escape: abort the operation, unselect, redraw.
+view.reset_all_colors_to_default	ResetColors	0	0	0	-	Settings	0	Drop layer color changes, dimming and hidden layers.
+view.results	ResultsToggle	0	0	0	-	View	0	Show / hide the results panel.
+view.schematic	ViewSchematic	0	0	0	-	View	0	Show the active cell's schematic (refused for a `.shprim`, which has none).
+view.set_grid	SetGrid	0	0	0	-	Settings	0	Grid from the status field.
+view.set_grid_spacing	GridDialog	0	0	0	-	Settings	0	Grid spacing dialog.
+view.set_line_width	LineWidth	0	0	0	-	Settings	0	Line width in pixels: dialog, or the width as argument.
+view.set_snap	SetSnap	0	0	0	-	Settings	0	Snap from the status field.
+view.set_snap_value	SnapDialog	0	0	0	-	Settings	0	Snap value dialog.
+view.settings	Settings	0	1	0	-	Settings	0	The settings overlay: every option, by section, per scope; `view.settings.<section>` opens it on one section (`Account`: the toolbar's account menu).
+view.show_hide.draw_grid_axes	GridAxes	0	0	0	-	Settings	0	Toggle the x = 0 / y = 0 axes.
+view.show_hide.show_erc_info_window	ErcWindow	0	0	0	-	View	0	Show / hide the checks panel (xschem's ERC info window).
+view.show_hide.show_toolbar	ToolbarToggle	0	0	0	-	View	1	Show / hide the toolbar.
+view.show_hide.symbol_text	SymbolText	0	0	0	-	Settings	0	Show / hide the texts inside symbol instances.
+view.show_hide.visible_layers	LayersDialog	0	0	0	-	Settings	0	Per-layer visibility dialog.
+view.split	ViewSplit	0	1	0	-	View	0	The two halves of the main area: `view.split.close` closes the one with the keyboard, `view.split.swap` lets them change places.
+view.store	Store	0	1	0	-	View	0	The store overlay: the index's packages, installed and available; `view.store.<tab>` opens it on tab `plugin`, `sim`, `pdk` or `theme`.
+view.symbol	ViewSymbol	0	0	0	-	View	0	Show the active cell's symbol (refused for a `.shbench`, which has none).
+view.theme	Theme	0	1	0	-	Settings	0	Pick theme `<id>` (`view.theme.<id>`); picking the active one again goes back to the default theme (`modern`). Kept across restarts.
+view.toggle_bottom	DockBottom	0	0	0	-	View	0	Show / hide the bottom dock (its last pane, else the first docked there).
+view.toggle_colorscheme	ToggleTheme	0	0	0	-	Settings	1	Dark / light canvas.
+view.toggle_fill_pattern	FillToggle	0	0	0	-	Settings	0	Toggle filling of filled layers.
+view.toggle_left	DockLeft	0	0	0	-	View	0	Show / hide the left dock (the sidebar the icon bar switches).
+view.toggle_right	DockRight	0	0	0	-	View	0	Show / hide the right dock (the agent chat).
+view.toggle_variable_line_width	VariableWidth	0	0	0	-	Settings	0	Toggle line widths that follow the zoom.
+view.ui_zoom_in	UiZoomIn	0	0	0	-	View	0	Scale the whole UI up a step (kept across restarts).
+view.ui_zoom_out	UiZoomOut	0	0	0	-	View	0	Scale the whole UI down a step.
+view.ui_zoom_reset	UiZoomReset	0	0	0	-	View	0	The UI at the system's scale.
+view.zen	Zen	0	0	0	-	View	0	Zen mode: hide every dock; again, bring them back.
+view.zoom_box	ZoomBox	0	0	0	-	View	0	Zoom box (next drag or click pair).
+view.zoom_full	ZoomFull	0	0	0	-	View	0	Fit everything.
+view.zoom_in	ZoomIn	0	0	0	-	View	0	Zoom in.
+view.zoom_out	ZoomOut	0	0	0	-	View	0	Zoom out.
+view.zoom_selection	ZoomSelection	0	0	0	-	View	0	Fit the selection.
+waves.clear	WavesClear	0	0	0	-	View	1	Close the waves dock (unload its files).
+waves.external_viewer	Waves	0	0	0	-	View	1	The waveform-file chooser.
+waves.load	WavesLoad	0	1	0	-	View	1	Waveform file chooser for analysis `<a>` (`waves.load.tran`, ...).
+waves.op_annotate	OpAnnotate	0	0	0	-	View	1	Toggle the OP back-annotation overlay (node voltages, device `gm`/`id`/…).

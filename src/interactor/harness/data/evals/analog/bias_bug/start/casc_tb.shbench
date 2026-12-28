@@ -1,0 +1,41 @@
+schemify 1 shbench
+  doc "output current at 0.9 V and 0.4 V, and its drift from 0.5 V to 1.2 V"
+  corner tt
+
+inst 0aaaaa ./casc
+  at 0 0 R0
+  name X1
+
+label 0bbbaa -80 0 R0 ref
+label 0bbbab -80 40 R0 ib
+label 0bbbac 80 0 R0 out
+label 0bbbad 80 40 R0 0
+
+corner ff
+  lib models.lib ff
+corner ss
+  lib models.lib ss
+corner tt
+  lib models.lib tt
+
+output drift "at(-i(vo), 1.2) - at(-i(vo), 0.5)"
+  unit A
+output iout "-at(i(vo), 0.9)"
+  unit A
+output iout_low "-at(i(vo), 0.4)"
+  unit A
+
+spec drift
+  max 0.15u
+spec iout
+  min 19.6u
+  max 20.4u
+spec iout_low
+  min 19.4u
+
+code dc spice
+  | VS vdd 0 1.8
+  | IREF vdd ref 20u
+  | IBIAS vdd ib 20u
+  | VO out 0 0.9
+  | .dc VO 0.1 1.5 0.01

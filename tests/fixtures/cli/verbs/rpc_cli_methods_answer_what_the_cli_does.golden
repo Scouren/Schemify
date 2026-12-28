@@ -1,0 +1,16 @@
+$ --clean rpc
+code 0
+-- stdout
+{"jsonrpc":"2.0","id":0,"result":{"code":0,"stdout":"","stderr":""}}
+{"jsonrpc":"2.0","id":1,"result":{"code":1,"stdout":"","stderr":"b.shcomp: not in canonical form\n"}}
+{"jsonrpc":"2.0","id":2,"result":{"code":0,"stdout":"","stderr":""}}
+-- stderr
+$ --clean fmt --check b.shcomp
+code 1
+-- stdout
+-- stderr
+b.shcomp: not in canonical form
+$ --clean diff a.shcomp b.shcomp
+code 0
+-- stdout
+-- stderr

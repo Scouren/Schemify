@@ -1,0 +1,10 @@
+# stroke weight, dash and fill (main's exports_honour_stroke_weight_and_dash)
+bounds 0 0 10000 10000
+line 0 0 10000 0 1
+line 0 5000 10000 5000 1 2 3
+rect 1000 1000 4000 4000 4 3 0 fill
+rect 5000 1000 9000 4000 5 1 7
+arc 5000 7000 2000 0 360000 4 2 0 fill
+arc 2000 7000 1500 30000 -200000 22 1 4
+polyline 4 4 5 0 9000 3000 9500 3500 9000
+polygon 6 2 1 fill 1000 8000 2000 9000 3000 8000

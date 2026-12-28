@@ -1,0 +1,10 @@
+* Diode DC sweep (HSPICE, ASCII output): the resistor stepped by a parameter, one block
+* per value.
+.param rv=1k
+V1 in 0 DC 0
+R1 in a rv
+D1 a 0 dmod
+.model dmod D(IS=1e-14)
+.option post=2
+.dc V1 0 2 0.1 sweep rv poi 2 2k 4k
+.end

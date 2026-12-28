@@ -1,0 +1,9 @@
+schemify 1 tools
+tool pyscript.hello
+  effect read
+  runs python scripts/hello.py
+  field who str required "Whom."
+  doc
+    | Says hello from a package's Python script, run by the Python runner.
+  example
+    | {"who":"ada"}

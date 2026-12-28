@@ -1,0 +1,31 @@
+$ agent-stats 7.json
+code 0
+-- stdout
+tool                      calls  errors    p50 ms    p95 ms
+doc.read                      2       1       1.0       3.0  not_found 1
+all                           2       1       1.0       3.0  not_found 1
+
+turn                      steps    tokens  cache %  retries
+1                             2       150     50.0        1
+all                           2       150     50.0        1
+
+steps ended: tool_use 1 end 1
+-- stderr
+$ agent-stats 7.stats.jsonl
+code 0
+-- stdout
+tool                      calls  errors    p50 ms    p95 ms
+doc.read                      2       1       1.0       3.0  not_found 1
+all                           2       1       1.0       3.0  not_found 1
+
+turn                      steps    tokens  cache %  retries
+1                             2       150     50.0        1
+all                           2       150     50.0        1
+
+steps ended: tool_use 1 end 1
+-- stderr
+$ agent-stats 8.json
+code 2
+-- stdout
+-- stderr
+agent-stats: $DIR/8.stats.jsonl: No such file or directory

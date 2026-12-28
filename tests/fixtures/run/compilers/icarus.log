@@ -1,0 +1,5 @@
+e.v:3: error: Unable to bind wire/reg/memory `b' in `d'
+e.v:3: error: Unable to elaborate r-value: ~(b)
+e.v:4: error: Unable to bind wire/reg/memory `c' in `d'
+e.v:4: error: Unable to elaborate r-value: c
+4 error(s) during elaboration.

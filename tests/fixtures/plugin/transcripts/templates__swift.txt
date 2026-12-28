@@ -1,0 +1,9 @@
+load "hello" -> 1
+frame
+fuel 1 99934997
+composed
+rec ui "" "node tools.hello" 1 "node tools.hello item\x0a  parent menu.tools\x0a  label \x22Count nets\x22\x0a  command hello.count"
+rec commands "" "command hello.count" 1 "command hello.count \x22Count nets\x22"
+frame
+fuel 1 99960258
+log 1 info "2 single-connection nets: c, d"

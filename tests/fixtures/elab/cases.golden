@@ -1,0 +1,1598 @@
+@@@ case e001 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file tb.shbench 163
+schemify 1 shbench
+
+inst 0x0001 ./ghost
+  at 0 0 R0
+  name X1
+inst 0x0002 tech:nmos
+  at 0 0 R0
+  name M1
+inst 0x0003 tech:nmos
+  at 0 0 R0
+  name M2
+  flavor lvt
+
+@@@ elab 432
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+bench vars []
+viol E001 tb 0x0001 - - | cannot resolve `./ghost`
+viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+viol E001 tb 0x0003 - - | `tech:nmos (lvt)`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+
+@@@ state 498
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [] elems [X1] ignore=No
+inst 0x0002 pins [] elems [M1] ignore=No
+inst 0x0003 pins [] elems [M2] ignore=No
+conns []
+inh_bits []
+viol E001 tb 0x0001 - - | cannot resolve `./ghost`
+viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+viol E001 tb 0x0003 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+
+@@@ case e001_config_w037_e031 top=tb.shbench dialect=ngspice config=c corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file amp.shcomp 276
+schemify 1 shcomp
+  default sch
+
+pin IN in 0 0
+pin OUT out 0 20
+
+param r 1k
+
+impl sch schematic
+impl beh spice
+  format spice "X{name} {pins} amp_beh"
+impl va veriloga
+  model ampva
+
+inst 0r0000 ./res
+  at 0 0 R0
+  name R1
+  R r
+
+port 0p0001 0 0 R0 IN
+port 0p0002 0 20 R0 OUT
+
+@@@ file tb.shbench 186
+schemify 1 shbench
+
+inst 0x0001 ./amp
+  at 0 0 R0
+  name X1
+inst 0x0002 ./amp
+  at 100 0 R0
+  name X2
+
+config c
+  cell ./nope beh
+  cell ./amp zz
+  inst /X1 qq
+  inst /X9 beh
+  order va
+
+@@@ elab 1163
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 leaf:0 ignore=No [net_0x0001_0 net_0x0001_1] {r=1000/n:1000/2}
+  X2 leaf:0 ignore=No [net_0x0002_0 net_0x0002_1] {r=1000/n:1000/2}
+impl 0 cell=amp impl=va template=- body []
+bench vars []
+viol E001 tb - - ./nope | config `c` names unknown cell `./nope`
+viol E031 amp - - zz | config `cell` rule names impl `zz`, which the cell lacks
+viol E031 amp - /X1 qq | config `inst` rule names impl `qq`, which the cell lacks
+viol W004 tb 0x0001 - IN | pin `IN` is unconnected
+viol W004 tb 0x0001 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0002 - IN | pin `IN` is unconnected
+viol W004 tb 0x0002 - OUT | pin `OUT` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+viol W037 tb - /X9 beh | config `inst` rule `/X9 beh` names no instance (paths are `/`-joined instance names from the bench, e.g. `/X1/X3`)
+
+@@@ state 958
+node 0 owner=0 n:1000 unv=false
+node 1 owner=1 n:1000 unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0001_1 w1 g0 p1 [1]
+net 2 net_0x0002_0 w1 g0 p1 [2]
+net 3 net_0x0002_1 w1 g0 p1 [3]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0001_1 g0 c1
+bit 2 net_0x0002_0 g0 c1
+bit 3 net_0x0002_1 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0, 1] elems [X1] ignore=No
+inst 0x0002 pins [2, 3] elems [X2] ignore=No
+conns [0, 1, 2, 3]
+inh_bits []
+viol W004 tb 0x0001 - IN | pin `IN` is unconnected
+viol W004 tb 0x0001 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0002 - IN | pin `IN` is unconnected
+viol W004 tb 0x0002 - OUT | pin `OUT` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+
+@@@ case e002_e012 top=c.shcomp dialect=ngspice config=- corner=-
+@@@ file one.shprim 53
+schemify 1 shprim
+
+pin P inout 0 0
+
+impl spice spice
+
+@@@ file c.shcomp 158
+schemify 1 shcomp
+
+pin IN in 0 0
+pin OUT out 20 0
+
+impl sch schematic
+
+inst 0x0001 ./one
+  at 0 0 R0
+  name X1
+
+port 0p0001 0 0 R0 IN
+port 0p0002 0 0 R0 NOPE
+
+@@@ elab 492
+top c
+globals 
+needs_open 0
+def c cell=c used=true body=- params [] ports [IN OUT] inh [] code []
+  X1 leaf:0 ignore=No [IN] {}
+impl 0 cell=one impl=spice template=- body []
+bench vars []
+viol E002 c - - sch | schematic impl `sch` ports differ from the symbol pins
+viol E003 c 0p0002 - NOPE | `NOPE` is shorted to `IN`
+viol E012 c 0p0002 - NOPE | port `NOPE` names no interface pin
+viol E012 c - - OUT | interface pin `OUT` has no port
+viol W016 c - - OUT | net `OUT` has a single connection
+
+@@@ state 529
+net 0 IN w1 g0 p3 [0]
+bit 0 IN g0 c2
+bit 1 OUT g0 c1
+by_name IN 0
+by_name OUT 1
+by_name NOPE 0
+wire_net []
+label_net []
+port_net [0, 0]
+inst 0x0001 pins [0] elems [X1] ignore=No
+conns [0]
+inh_bits []
+port IN [0]
+port OUT [1]
+viol E002 c - - sch | schematic impl `sch` ports differ from the symbol pins
+viol E003 c 0p0002 - NOPE | `NOPE` is shorted to `IN`
+viol E012 c 0p0002 - NOPE | port `NOPE` names no interface pin
+viol E012 c - - OUT | interface pin `OUT` has no port
+viol W016 c - - OUT | net `OUT` has a single connection
+
+@@@ case e003_e011_names top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file one.shprim 53
+schemify 1 shprim
+
+pin P inout 0 0
+
+impl spice spice
+
+@@@ file tb.shbench 232
+schemify 1 shbench
+
+inst 0x0001 ./one
+  at 0 0 R0
+  name X1
+label 0n0001 0 0 R0 a
+label 0n0002 0 0 R0 b
+inst 0x0002 ./one
+  at 100 0 R0
+  name X2
+label 0n0003 100 0 R0 c
+label 0n0004 100 0 R0 d[1:0]
+label 0n0005 200 0 R0 w[70000:0]
+
+@@@ elab 510
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 leaf:0 ignore=No [a] {}
+  X2 leaf:0 ignore=No [c] {}
+impl 0 cell=one impl=spice template=- body []
+bench vars []
+viol E003 tb 0n0002 - b | `b` is shorted to `a`
+viol E011 tb 0n0004 - d[1:0] | `d[1:0]` (2 bits) and `c` (1 bits) name one net
+viol E011 tb 0n0005 - - | `w[70000:0]` is wider than 65535 bits
+viol W016 tb - - a | net `a` has a single connection
+viol W016 tb - - c | net `c` has a single connection
+
+@@@ state 615
+net 0 a w1 g0 p1 [0]
+net 1 c w1 g0 p1 [1]
+net 2 net_0n0005 w1 g0 p0 [2]
+bit 0 a g0 c1
+bit 1 c g0 c1
+bit 2 net_0n0005 g0 c0
+by_name a 0
+by_name b 0
+by_name c 1
+wire_net []
+label_net [0, 0, 1, 1, 2]
+port_net []
+inst 0x0001 pins [0] elems [X1] ignore=No
+inst 0x0002 pins [1] elems [X2] ignore=No
+conns [0, 1]
+inh_bits []
+viol E003 tb 0n0002 - b | `b` is shorted to `a`
+viol E011 tb 0n0004 - d[1:0] | `d[1:0]` (2 bits) and `c` (1 bits) name one net
+viol E011 tb 0n0005 - - | `w[70000:0]` is wider than 65535 bits
+viol W016 tb - - a | net `a` has a single connection
+viol W016 tb - - c | net `c` has a single connection
+
+@@@ case w004_w016_w010_e009 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file one.shprim 53
+schemify 1 shprim
+
+pin P inout 0 0
+
+impl spice spice
+
+@@@ file real.shprim 67
+schemify 1 shprim
+
+pin R inout 0 0
+  domain real
+
+impl spice spice
+
+@@@ file tb.shbench 209
+schemify 1 shbench
+
+inst 0x0001 ./one
+  at 0 0 R0
+  name X1
+inst 0x0002 ./one
+  at 100 0 R0
+  name X1
+wire 0w0001 100 0 150 0
+inst 0x0004 ./real
+  at 0 0 R0
+  name R1
+inst 0x0005 ./one
+  at 300 0 R0
+  name X5
+
+@@@ elab 701
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  R1 leaf:1 ignore=No [net_0x0001_0] {}
+  X1 leaf:0 ignore=No [net_0x0001_0] {}
+  X1 leaf:0 ignore=No [net_0w0001] {}
+  X5 leaf:0 ignore=No [net_0x0005_0] {}
+impl 0 cell=one impl=spice template=- body []
+impl 1 cell=real impl=spice template=- body []
+bench vars []
+viol E009 tb 0x0002 - X1 | instance name `X1` is used twice
+viol W004 tb 0x0005 - P | pin `P` is unconnected
+viol W010 tb - - net_0x0001_0 | net `net_0x0001_0` joins real and analog/digital pins
+viol W016 tb - - net_0w0001 | net `net_0w0001` has a single connection
+viol W016 tb - - net_0x0005_0 | net `net_0x0005_0` has a single connection
+
+@@@ state 745
+net 0 net_0w0001 w1 g0 p1 [0]
+net 1 net_0x0001_0 w1 g0 p2 [1]
+net 2 net_0x0005_0 w1 g0 p1 [2]
+bit 0 net_0w0001 g0 c1
+bit 1 net_0x0001_0 g0 c2
+bit 2 net_0x0005_0 g0 c1
+wire_net [0]
+label_net []
+port_net []
+inst 0x0001 pins [1] elems [X1] ignore=No
+inst 0x0002 pins [0] elems [X1] ignore=No
+inst 0x0004 pins [1] elems [R1] ignore=No
+inst 0x0005 pins [2] elems [X5] ignore=No
+conns [1, 0, 1, 2]
+inh_bits []
+viol E009 tb 0x0002 - X1 | instance name `X1` is used twice
+viol W004 tb 0x0005 - P | pin `P` is unconnected
+viol W010 tb - - net_0x0001_0 | net `net_0x0001_0` joins real and analog/digital pins
+viol W016 tb - - net_0w0001 | net `net_0w0001` has a single connection
+viol W016 tb - - net_0x0005_0 | net `net_0x0005_0` has a single connection
+
+@@@ case e011_buses top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file one.shprim 53
+schemify 1 shprim
+
+pin P inout 0 0
+
+impl spice spice
+
+@@@ file bus.shprim 75
+schemify 1 shprim
+
+pin D[3:0] inout 0 0
+pin Q inout 0 20
+
+impl spice spice
+
+@@@ file inv.shprim 133
+schemify 1 shprim
+
+pin A in 0 0
+pin Y out 20 0
+pin VDD inout 10 -10
+  inherit vdd!
+pin VSS inout 10 10
+  inherit 0
+
+impl spice spice
+
+@@@ file tb.shbench 226
+schemify 1 shbench
+
+inst 0x0001 ./one
+  at 0 0 R0
+  name X[3:0]
+label 0n0001 0 0 R0 d[2:0]
+inst 0x0002 ./one
+  at 100 0 R0
+  name Y[70000:0]
+inst 0x0003 ./inv
+  at 300 0 R0
+  name I1
+  inherit VDD a,b
+  inherit VSS w[70000:0]
+
+@@@ elab 1084
+top tb
+globals 0 vdd!
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  I1 leaf:1 ignore=No [net_0x0003_0 net_0x0003_1 vdd! 0] {}
+  X[0] leaf:0 ignore=No [-] {}
+  X[1] leaf:0 ignore=No [-] {}
+  X[2] leaf:0 ignore=No [-] {}
+  X[3] leaf:0 ignore=No [-] {}
+  Y[70000:0] leaf:0 ignore=No [net_0x0002_0] {}
+impl 0 cell=one impl=spice template=- body []
+impl 1 cell=inv impl=spice template=- body []
+bench vars []
+viol E011 tb 0x0001 - P | pin `P` (1 bits × 4) on a 3-bit net
+viol E011 tb 0x0002 - - | instance name `Y[70000:0]` is wider than 65535
+viol E011 tb 0x0003 - - | `w[70000:0]` is wider than 65535 bits
+viol E011 tb 0x0003 - VDD | inherit `VDD` (1 bits) set to `a,b` (2 bits)
+viol W004 tb 0x0002 - P | pin `P` is unconnected
+viol W004 tb 0x0003 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - Y | pin `Y` is unconnected
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+
+@@@ state 1178
+net 0 d[2:0] w3 g0 p1 [0 1 2]
+net 1 net_0x0002_0 w1 g0 p1 [3]
+net 2 net_0x0003_0 w1 g0 p1 [4]
+net 3 net_0x0003_1 w1 g0 p1 [5]
+bit 0 d[2] g0 c0
+bit 1 d[1] g0 c0
+bit 2 d[0] g0 c0
+bit 3 net_0x0002_0 g0 c1
+bit 4 net_0x0003_0 g0 c1
+bit 5 net_0x0003_1 g0 c1
+by_name d[2] 0
+by_name d[1] 1
+by_name d[0] 2
+wire_net []
+label_net [0]
+port_net []
+inst 0x0001 pins [0] elems [X[3] X[2] X[1] X[0]] ignore=No
+inst 0x0002 pins [1] elems [Y[70000:0]] ignore=No
+inst 0x0003 pins [2, 3] elems [I1] ignore=No
+conns [-1, -1, -1, -1, 3, 4, 5]
+inh_bits []
+viol E011 tb 0x0001 - P | pin `P` (1 bits × 4) on a 3-bit net
+viol E011 tb 0x0002 - - | instance name `Y[70000:0]` is wider than 65535
+viol E011 tb 0x0003 - - | `w[70000:0]` is wider than 65535 bits
+viol E011 tb 0x0003 - VDD | inherit `VDD` (1 bits) set to `a,b` (2 bits)
+viol W004 tb 0x0002 - P | pin `P` is unconnected
+viol W004 tb 0x0003 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - Y | pin `Y` is unconnected
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+
+@@@ case e011_wide_pin top=wide.shprim dialect=ngspice config=- corner=-
+@@@ file wide.shprim 62
+schemify 1 shprim
+
+pin D[70000:0] inout 0 0
+
+impl spice spice
+
+@@@ file tb.shbench 61
+schemify 1 shbench
+
+inst 0x0001 ./wide
+  at 0 0 R0
+  name X1
+
+@@@ elab 249
+top wide
+globals 
+needs_open 0
+def wide cell=wide used=true body=- params [] ports [] inh [] code []
+bench vars []
+viol E011 wide - - D[70000:0] | pin name wider than 65535 bits
+viol E012 wide - - D[70000:0] | interface pin `D[70000:0]` has no port
+
+@@@ state 77
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+port D[70000:0] []
+
+@@@ case gating top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file ch.shprim 174
+schemify 1 shprim
+
+pin A inout 0 0
+
+param m n
+  kind choice
+  choices n p
+param s 1
+  min 0.5
+  step 0.25
+param ok 1
+  valid "ok > 2"
+param vv 1
+  valid vv
+
+impl spice spice
+
+@@@ file tb.shbench 320
+schemify 1 shbench
+
+inst 0x0001 ./res
+  at 0 0 R0
+  name R1
+  R 0.1
+inst 0x0002 ./res
+  at 100 0 R0
+  name R2
+  R 2meg
+inst 0x0003 ./res
+  at 200 0 R0
+  name R3
+  R 1.3
+inst 0x0004 ./ch
+  at 300 0 R0
+  name C1
+  m q
+  s 0.6
+inst 0x0005 ./res
+  at 400 0 R0
+  name R5
+  R 0.2
+  bogus 3
+
+waive 0w0001 0x0005 R
+  reason "r"
+
+@@@ elab 2244
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  C1 leaf:1 ignore=No [net_0x0004_0] {m=q/s:q/4 s=0.6/n:0.6/4 ok=1/i:1/2 vv=1/i:1/2}
+  R1 leaf:0 ignore=No [net_0x0001_0 net_0x0001_1] {R=0.1/n:0.1/4}
+  R2 leaf:0 ignore=No [net_0x0002_0 net_0x0002_1] {R=2000000/n:2000000/4}
+  R3 leaf:0 ignore=No [net_0x0003_0 net_0x0003_1] {R=1.3/n:1.3/4}
+  R5 leaf:0 ignore=No [net_0x0005_0 net_0x0005_1] {R=0.2/n:0.2/4}
+impl 0 cell=res impl=spice template=R{name} {A} {B} {R} body []
+impl 1 cell=ch impl=spice template=- body []
+bench vars []
+viol E005 tb 0x0001 - R | 0.1 is below min 1
+viol E005 tb 0x0002 - R | 2000000 is above max 1000000
+viol E006 tb 0x0004 - m | q is not one of the choices
+viol E032 tb 0x0001 - R | 0.1 is off grid 0.5
+viol E032 tb 0x0003 - R | 1.3 is off grid 0.5
+viol E032 tb 0x0004 - s | 0.6 is off step 0.25 from 0.5
+viol E038 tb 0x0004 - ok | 1 is not a legal value (its valid rule is false)
+viol E038 tb 0x0004 - vv | its valid rule gives 1, not a bool
+viol I005 tb 0x0005 - R | waived E005: 0.2 is below min 1
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0001 - B | pin `B` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - B | pin `B` is unconnected
+viol W004 tb 0x0003 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - B | pin `B` is unconnected
+viol W004 tb 0x0004 - A | pin `A` is unconnected
+viol W004 tb 0x0005 - A | pin `A` is unconnected
+viol W004 tb 0x0005 - B | pin `B` is unconnected
+viol W007 tb 0x0005 - bogus | res has no param `bogus`
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+viol W016 tb - - net_0x0004_0 | net `net_0x0004_0` has a single connection
+viol W016 tb - - net_0x0005_0 | net `net_0x0005_0` has a single connection
+viol W016 tb - - net_0x0005_1 | net `net_0x0005_1` has a single connection
+
+@@@ state 2733
+node 0 owner=0 n:0.1 unv=false
+node 1 owner=1 n:2000000 unv=false
+node 2 owner=2 n:1.3 unv=false
+node 3 owner=3 s:q unv=false
+node 4 owner=3 n:0.6 unv=false
+node 5 owner=3 i:1 unv=false
+node 6 owner=3 i:1 unv=false
+node 7 owner=4 n:0.2 unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0001_1 w1 g0 p1 [1]
+net 2 net_0x0002_0 w1 g0 p1 [2]
+net 3 net_0x0002_1 w1 g0 p1 [3]
+net 4 net_0x0003_0 w1 g0 p1 [4]
+net 5 net_0x0003_1 w1 g0 p1 [5]
+net 6 net_0x0004_0 w1 g0 p1 [6]
+net 7 net_0x0005_0 w1 g0 p1 [7]
+net 8 net_0x0005_1 w1 g0 p1 [8]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0001_1 g0 c1
+bit 2 net_0x0002_0 g0 c1
+bit 3 net_0x0002_1 g0 c1
+bit 4 net_0x0003_0 g0 c1
+bit 5 net_0x0003_1 g0 c1
+bit 6 net_0x0004_0 g0 c1
+bit 7 net_0x0005_0 g0 c1
+bit 8 net_0x0005_1 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0, 1] elems [R1] ignore=No
+inst 0x0002 pins [2, 3] elems [R2] ignore=No
+inst 0x0003 pins [4, 5] elems [R3] ignore=No
+inst 0x0004 pins [6] elems [C1] ignore=No
+inst 0x0005 pins [7, 8] elems [R5] ignore=No
+conns [0, 1, 2, 3, 4, 5, 6, 7, 8]
+inh_bits []
+viol E005 tb 0x0001 - R | 0.1 is below min 1
+viol E005 tb 0x0002 - R | 2000000 is above max 1000000
+viol E006 tb 0x0004 - m | q is not one of the choices
+viol E032 tb 0x0001 - R | 0.1 is off grid 0.5
+viol E032 tb 0x0003 - R | 1.3 is off grid 0.5
+viol E032 tb 0x0004 - s | 0.6 is off step 0.25 from 0.5
+viol E038 tb 0x0004 - ok | 1 is not a legal value (its valid rule is false)
+viol E038 tb 0x0004 - vv | its valid rule gives 1, not a bool
+viol I005 tb 0x0005 - R | waived E005: 0.2 is below min 1
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0001 - B | pin `B` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - B | pin `B` is unconnected
+viol W004 tb 0x0003 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - B | pin `B` is unconnected
+viol W004 tb 0x0004 - A | pin `A` is unconnected
+viol W004 tb 0x0005 - A | pin `A` is unconnected
+viol W004 tb 0x0005 - B | pin `B` is unconnected
+viol W007 tb 0x0005 - bogus | res has no param `bogus`
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+viol W016 tb - - net_0x0004_0 | net `net_0x0004_0` has a single connection
+viol W016 tb - - net_0x0005_0 | net `net_0x0005_0` has a single connection
+viol W016 tb - - net_0x0005_1 | net `net_0x0005_1` has a single connection
+
+@@@ case e008_e030 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file dev.shprim 182
+schemify 1 shprim
+  default spice
+
+pin D inout 0 0
+
+param W 1
+param ad 0
+  computed W*2
+
+impl spice spice
+  format spice "M{name} {D} {zz}"
+impl t2 spice
+  format spice "M{name {D}"
+
+@@@ file tb.shbench 114
+schemify 1 shbench
+
+inst 0x0001 ./dev
+  at 0 0 R0
+  name M1
+  W nope+1
+  ad 3
+
+var k 1/0
+
+corner tt
+  temp nope*2
+
+@@@ elab 384
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+bench vars []
+viol E008 tb 0x0001 - W | X004: unknown identifier `nope`
+viol E008 tb - - k | X010: `/` produced infinity
+viol E030 tb 0x0001 - ad | `ad` is computed
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ state 572
+node 0 owner=- e:X010:`/` produced infinity unv=false
+node 1 owner=0 e:X004:unknown identifier `nope` unv=false
+node 2 owner=0 u unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+bit 0 net_0x0001_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [M1] ignore=No
+conns [0]
+inh_bits []
+viol E008 tb 0x0001 - W | X004: unknown identifier `nope`
+viol E008 tb - - k | X010: `/` produced infinity
+viol E030 tb 0x0001 - ad | `ad` is computed
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ case e008_temp top=tb.shbench dialect=ngspice config=- corner=tt
+@@@ file dev.shprim 182
+schemify 1 shprim
+  default spice
+
+pin D inout 0 0
+
+param W 1
+param ad 0
+  computed W*2
+
+impl spice spice
+  format spice "M{name} {D} {zz}"
+impl t2 spice
+  format spice "M{name {D}"
+
+@@@ file tb.shbench 114
+schemify 1 shbench
+
+inst 0x0001 ./dev
+  at 0 0 R0
+  name M1
+  W nope+1
+  ad 3
+
+var k 1/0
+
+corner tt
+  temp nope*2
+
+@@@ elab 440
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+bench vars []
+viol E008 tb 0x0001 - W | X004: unknown identifier `nope`
+viol E008 tb - - k | X010: `/` produced infinity
+viol E008 tb - - temp | X004: unknown identifier `nope`
+viol E030 tb 0x0001 - ad | `ad` is computed
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ state 572
+node 0 owner=- e:X010:`/` produced infinity unv=false
+node 1 owner=0 e:X004:unknown identifier `nope` unv=false
+node 2 owner=0 u unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+bit 0 net_0x0001_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [M1] ignore=No
+conns [0]
+inh_bits []
+viol E008 tb 0x0001 - W | X004: unknown identifier `nope`
+viol E008 tb - - k | X010: `/` produced infinity
+viol E030 tb 0x0001 - ad | `ad` is computed
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ case e013_e014 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file noimpl.shprim 75
+schemify 1 shprim
+  default zz
+
+pin A inout 0 0
+
+impl a spice
+impl b spice
+
+@@@ file va.shprim 53
+schemify 1 shprim
+
+pin A inout 0 0
+
+impl va veriloga
+
+@@@ file selfie.shcomp 121
+schemify 1 shcomp
+
+pin P inout 0 0
+
+impl sch schematic
+
+inst 0c0001 ./selfie
+  at 0 0 R0
+  name XS
+
+port 0p0003 0 0 R0 P
+
+@@@ file tb.shbench 149
+schemify 1 shbench
+
+inst 0x0001 ./noimpl
+  at 0 0 R0
+  name N1
+inst 0x0002 ./va
+  at 100 0 R0
+  name V1
+inst 0x0003 ./selfie
+  at 200 0 R0
+  name S1
+
+@@@ elab 801
+top tb
+globals 
+needs_open 0
+def selfie cell=selfie used=true body=- params [] ports [P] inh [] code []
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  S1 def:selfie ignore=No [net_0x0003_0] {}
+  V1 leaf:0 ignore=No [net_0x0002_0] {}
+impl 0 cell=va impl=va template=- body []
+bench vars []
+viol E013 noimpl - - - | the cell has no selectable impl
+viol E014 selfie 0c0001 /S1/XS - | selfie instantiates itself
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - P | pin `P` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+
+@@@ state 734
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0002_0 w1 g0 p1 [1]
+net 2 net_0x0003_0 w1 g0 p1 [2]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0002_0 g0 c1
+bit 2 net_0x0003_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [N1] ignore=No
+inst 0x0002 pins [1] elems [V1] ignore=No
+inst 0x0003 pins [2] elems [S1] ignore=No
+conns [0, 1, 2]
+inh_bits []
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - P | pin `P` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+
+@@@ case e013_xyce top=tb.shbench dialect=xyce config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file noimpl.shprim 75
+schemify 1 shprim
+  default zz
+
+pin A inout 0 0
+
+impl a spice
+impl b spice
+
+@@@ file va.shprim 53
+schemify 1 shprim
+
+pin A inout 0 0
+
+impl va veriloga
+
+@@@ file selfie.shcomp 121
+schemify 1 shcomp
+
+pin P inout 0 0
+
+impl sch schematic
+
+inst 0c0001 ./selfie
+  at 0 0 R0
+  name XS
+
+port 0p0003 0 0 R0 P
+
+@@@ file tb.shbench 149
+schemify 1 shbench
+
+inst 0x0001 ./noimpl
+  at 0 0 R0
+  name N1
+inst 0x0002 ./va
+  at 100 0 R0
+  name V1
+inst 0x0003 ./selfie
+  at 200 0 R0
+  name S1
+
+@@@ elab 785
+top tb
+globals 
+needs_open 0
+def selfie cell=selfie used=true body=- params [] ports [P] inh [] code []
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  S1 def:selfie ignore=No [net_0x0003_0] {}
+bench vars []
+viol E013 noimpl - - - | the cell has no selectable impl
+viol E013 va - - va | impl `va` (veriloga) has no format for xyce
+viol E014 selfie 0c0001 /S1/XS - | selfie instantiates itself
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - P | pin `P` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+
+@@@ state 734
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0002_0 w1 g0 p1 [1]
+net 2 net_0x0003_0 w1 g0 p1 [2]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0002_0 g0 c1
+bit 2 net_0x0003_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [N1] ignore=No
+inst 0x0002 pins [1] elems [V1] ignore=No
+inst 0x0003 pins [2] elems [S1] ignore=No
+conns [0, 1, 2]
+inh_bits []
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0003 - P | pin `P` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+
+@@@ case e033_e034_e035 top=tb.shbench dialect=xyce config=- corner=tt env=HOME=/home/u
+@@@ manifest 46
+schemify 1 project
+
+set P /pdk
+set OK ${P}/ok
+
+@@@ file tb.shbench 156
+schemify 1 shbench
+
+code a spice
+  | .control
+  | run
+  | .endc
+code b spice
+  | .lib ${NOPE}/x ${OK}
+
+corner tt
+  lib ${P}/m.lib tt
+  include ${HOME}/x.sp
+
+@@@ elab 349
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+bench vars []
+corner Lib [/pdk/m.lib tt] project=true
+corner Include [/home/u/x.sp] project=false
+code b spice [.lib ${NOPE}/x ${OK}]
+viol E033 tb - - a | xyce has no .control blocks
+viol E034 tb - - NOPE | `${NOPE}` is not defined or expands cyclically
+
+@@@ state 58
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+
+@@@ case e035 top=tb.shbench dialect=ngspice config=nope corner=nope
+@@@ file tb.shbench 30
+schemify 1 shbench
+
+var vdd 1
+
+@@@ elab 164
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+bench vars [vdd=1]
+viol E035 tb - - - | config `nope` does not exist
+
+@@@ state 87
+node 0 owner=- i:1 unv=false
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+
+@@@ case e036 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file inv.shprim 133
+schemify 1 shprim
+
+pin A in 0 0
+pin Y out 20 0
+pin VDD inout 10 -10
+  inherit vdd!
+pin VSS inout 10 10
+  inherit 0
+
+impl spice spice
+
+@@@ file inv2.shprim 85
+schemify 1 shprim
+
+pin A in 0 0
+pin VDD inout 10 -10
+  inherit vcc
+
+impl spice spice
+
+@@@ file buf.shcomp 158
+schemify 1 shcomp
+
+pin A in 0 0
+
+impl sch schematic
+
+inst 0j0001 ./inv
+  at 0 0 R0
+  name I1
+inst 0j0002 ./inv2
+  at 100 0 R0
+  name I2
+
+port 0p0001 0 0 R0 A
+
+@@@ file tb.shbench 77
+schemify 1 shbench
+
+inst 0x0001 ./buf
+  at 0 0 R0
+  name X1
+  inherit VSS gl
+
+@@@ elab 949
+top tb
+globals vdd!
+needs_open 0
+def buf cell=buf used=true body=- params [] ports [A VDD VSS] inh [VDD=vdd! VSS=0] code []
+  I1 leaf:0 ignore=No [A net_0j0001_1 VDD VSS] {}
+  I2 leaf:1 ignore=No [net_0j0002_0 VDD] {}
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 def:buf ignore=No [net_0x0001_0 vdd! gl] {}
+impl 0 cell=inv impl=spice template=- body []
+impl 1 cell=inv2 impl=spice template=- body []
+bench vars []
+viol E036 buf - /X1/I2 VDD | inherited pin `VDD` defaults to `vdd!` and `vcc`
+viol W004 buf 0j0001 - Y | pin `Y` is unconnected
+viol W004 buf 0j0002 - A | pin `A` is unconnected
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W016 buf - - net_0j0001_1 | net `net_0j0001_1` has a single connection
+viol W016 buf - - net_0j0002_0 | net `net_0j0002_0` has a single connection
+viol W016 tb - - gl | net `gl` has a single connection
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ state 366
+net 0 net_0x0001_0 w1 g0 p1 [0]
+bit 0 net_0x0001_0 g0 c1
+bit 1 gl g0 c1
+by_name gl 1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [X1] ignore=No
+conns [0]
+inh_bits [1]
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W016 tb - - gl | net `gl` has a single connection
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ case e039_i005 top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file dev.shprim 158
+schemify 1 shprim
+  vinputs w nf
+
+pin D inout 0 0
+
+param w 1u
+param nf 1
+  kind int
+param ad 5f
+  vderived true
+param as 5f
+  vderived true
+
+impl spice spice
+
+@@@ file tb.shbench 185
+schemify 1 shbench
+
+inst 0m0001 ./dev
+  at 0 0 R0
+  name M1
+  w 3u
+  cached ad 7f 0123456789abcdef
+inst 0m0002 ./dev
+  at 100 0 R0
+  name M2
+  w 3u
+
+waive 0w0001 0m0002 as
+  reason "x"
+
+@@@ elab 969
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  M1 leaf:0 ignore=No [net_0m0001_0] {w=3e-6/n:3e-6/4 nf=1/i:1/2 ad=7e-15/n:7e-15/4 as=5e-15/n:5e-15/2}
+  M2 leaf:0 ignore=No [net_0m0002_0] {w=3e-6/n:3e-6/4 nf=1/i:1/2 ad=5e-15/n:5e-15/2 as=5e-15/n:5e-15/2}
+impl 0 cell=dev impl=spice template=- body []
+bench vars []
+viol E039 tb 0m0001 - ad | its inputs changed since Virtuoso derived it
+viol E039 tb 0m0001 - as | an input is set, and Virtuoso never derived it for these values
+viol E039 tb 0m0002 - ad | an input is set, and Virtuoso never derived it for these values
+viol I005 tb 0m0002 - as | waived E039: an input is set, and Virtuoso never derived it for these values
+viol W004 tb 0m0001 - D | pin `D` is unconnected
+viol W004 tb 0m0002 - D | pin `D` is unconnected
+viol W016 tb - - net_0m0001_0 | net `net_0m0001_0` has a single connection
+viol W016 tb - - net_0m0002_0 | net `net_0m0002_0` has a single connection
+
+@@@ state 1120
+node 0 owner=0 n:3e-6 unv=false
+node 1 owner=0 i:1 unv=false
+node 2 owner=0 n:7e-15 unv=false
+node 3 owner=0 n:5e-15 unv=false
+node 4 owner=1 n:3e-6 unv=false
+node 5 owner=1 i:1 unv=false
+node 6 owner=1 n:5e-15 unv=false
+node 7 owner=1 n:5e-15 unv=false
+net 0 net_0m0001_0 w1 g0 p1 [0]
+net 1 net_0m0002_0 w1 g0 p1 [1]
+bit 0 net_0m0001_0 g0 c1
+bit 1 net_0m0002_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0m0001 pins [0] elems [M1] ignore=No
+inst 0m0002 pins [1] elems [M2] ignore=No
+conns [0, 1]
+inh_bits []
+viol E039 tb 0m0001 - ad | its inputs changed since Virtuoso derived it
+viol E039 tb 0m0001 - as | an input is set, and Virtuoso never derived it for these values
+viol E039 tb 0m0002 - ad | an input is set, and Virtuoso never derived it for these values
+viol I005 tb 0m0002 - as | waived E039: an input is set, and Virtuoso never derived it for these values
+viol W004 tb 0m0001 - D | pin `D` is unconnected
+viol W004 tb 0m0002 - D | pin `D` is unconnected
+viol W016 tb - - net_0m0001_0 | net `net_0m0001_0` has a single connection
+viol W016 tb - - net_0m0002_0 | net `net_0m0002_0` has a single connection
+
+@@@ case short_and_open top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file jumper.shprim 85
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+impl short spice
+  ignore short
+
+@@@ file mid.shcomp 200
+schemify 1 shcomp
+
+pin P inout 0 0
+pin Q inout 0 20
+
+impl sch schematic
+
+inst 0j0001 ./jumper
+  at 0 0 R0
+  name J1
+inst 0r0001 ./res
+  at 0 0 R0
+  name R1
+
+port 0p0001 0 0 R0 P
+port 0p0002 0 20 R0 Q
+
+@@@ file tb.shbench 111
+schemify 1 shbench
+
+inst 0x0001 ./mid
+  at 0 0 R0
+  name X1
+  r 1
+label 0n0001 0 0 R0 a
+label 0n0002 0 20 R0 0
+
+@@@ elab 506
+top tb
+globals 0
+needs_open 0
+def mid cell=mid used=true body=- params [] ports [P P] inh [] code []
+  J1 leaf:0 ignore=Short [P P] {}
+  R1 leaf:1 ignore=No [P P] {R=1000/n:1000/2}
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 def:mid ignore=No [a 0] {}
+impl 0 cell=jumper impl=short template=- body []
+impl 1 cell=res impl=spice template=R{name} {A} {B} {R} body []
+bench vars []
+viol W007 tb 0x0001 - r | mid has no param `r`
+viol W016 tb - - a | net `a` has a single connection
+
+@@@ state 305
+net 0 a w1 g0 p1 [0]
+net 1 0 w1 g1 p1 [1]
+bit 0 a g0 c1
+bit 1 0 g1 c1
+by_name a 0
+by_name 0 1
+wire_net []
+label_net [0, 1]
+port_net []
+inst 0x0001 pins [0, 1] elems [X1] ignore=No
+conns [0, 1]
+inh_bits []
+viol W007 tb 0x0001 - r | mid has no param `r`
+viol W016 tb - - a | net `a` has a single connection
+
+@@@ case subst_amp_paths top=tb.shbench dialect=ngspice config=c corner=ff ovr=extra=vdd+1
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file amp.shcomp 276
+schemify 1 shcomp
+  default sch
+
+pin IN in 0 0
+pin OUT out 0 20
+
+param r 1k
+
+impl sch schematic
+impl beh spice
+  format spice "X{name} {pins} amp_beh"
+impl va veriloga
+  model ampva
+
+inst 0r0000 ./res
+  at 0 0 R0
+  name R1
+  R r
+
+port 0p0001 0 0 R0 IN
+port 0p0002 0 20 R0 OUT
+
+@@@ file tb.shbench 270
+schemify 1 shbench
+
+inst 0x0001 ./amp
+  at 0 0 R0
+  name X1
+  r vdd*1000
+inst 0x0002 ./amp
+  at 100 0 R0
+  name X2
+  r 2k
+inst 0x0003 ./amp
+  at 200 0 R0
+  name X3
+  r 2k
+
+var vdd 1.8
+var extra 3
+
+config c
+  inst /X3 beh
+
+corner ff
+  set vdd 2
+  set new 5
+  temp vdd*10
+
+@@@ elab 1409
+top tb
+globals 
+needs_open 0
+def amp__g08c34 cell=amp used=true body=- params [r=2000] ports [IN OUT] inh [] code []
+  R1 leaf:0 ignore=No [IN OUT] {R=2000/i:2000/4}
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 def:amp__g08c34 ignore=No [net_0x0001_0 net_0x0001_1] {r=2000/i:2000/4}
+  X2 def:amp__g08c34 ignore=No [net_0x0002_0 net_0x0002_1] {r=2000/n:2000/4}
+  X3 leaf:1 ignore=No [net_0x0003_0 net_0x0003_1] {r=2000/n:2000/4}
+impl 0 cell=res impl=spice template=R{name} {A} {B} {R} body []
+impl 1 cell=amp impl=beh template=X{name} {pins} amp_beh body []
+bench vars [extra=3 new=5 vdd=2]
+corner Temp [20] project=false
+viol W004 tb 0x0001 - IN | pin `IN` is unconnected
+viol W004 tb 0x0001 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0002 - IN | pin `IN` is unconnected
+viol W004 tb 0x0002 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0003 - IN | pin `IN` is unconnected
+viol W004 tb 0x0003 - OUT | pin `OUT` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+
+@@@ state 1469
+node 0 owner=- n:1.8 unv=false
+node 1 owner=- i:3 unv=false
+node 2 owner=0 n:1800 unv=false
+node 3 owner=1 n:2000 unv=false
+node 4 owner=2 n:2000 unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0001_1 w1 g0 p1 [1]
+net 2 net_0x0002_0 w1 g0 p1 [2]
+net 3 net_0x0002_1 w1 g0 p1 [3]
+net 4 net_0x0003_0 w1 g0 p1 [4]
+net 5 net_0x0003_1 w1 g0 p1 [5]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0001_1 g0 c1
+bit 2 net_0x0002_0 g0 c1
+bit 3 net_0x0002_1 g0 c1
+bit 4 net_0x0003_0 g0 c1
+bit 5 net_0x0003_1 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0, 1] elems [X1] ignore=No
+inst 0x0002 pins [2, 3] elems [X2] ignore=No
+inst 0x0003 pins [4, 5] elems [X3] ignore=No
+conns [0, 1, 2, 3, 4, 5]
+inh_bits []
+viol W004 tb 0x0001 - IN | pin `IN` is unconnected
+viol W004 tb 0x0001 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0002 - IN | pin `IN` is unconnected
+viol W004 tb 0x0002 - OUT | pin `OUT` is unconnected
+viol W004 tb 0x0003 - IN | pin `IN` is unconnected
+viol W004 tb 0x0003 - OUT | pin `OUT` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0001_1 | net `net_0x0001_1` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+viol W016 tb - - net_0x0003_0 | net `net_0x0003_0` has a single connection
+viol W016 tb - - net_0x0003_1 | net `net_0x0003_1` has a single connection
+
+@@@ case e008_template top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file tz.shprim 110
+schemify 1 shprim
+
+pin D inout 0 0
+
+param W 1
+
+impl spice spice
+  format spice "M{name} {D} {zz} {W} {model}"
+
+@@@ file tp.shprim 81
+schemify 1 shprim
+
+pin D inout 0 0
+
+impl spice spice
+  format spice "M{name {D}"
+
+@@@ file tb.shbench 100
+schemify 1 shbench
+
+inst 0x0001 ./tz
+  at 0 0 R0
+  name M1
+inst 0x0002 ./tp
+  at 100 0 R0
+  name M2
+
+@@@ elab 707
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  M1 leaf:0 ignore=No [net_0x0001_0] {W=1/i:1/2}
+  M2 leaf:1 ignore=No [net_0x0002_0] {}
+impl 0 cell=tz impl=spice template=M{name} {D} {zz} {W} {model} body []
+impl 1 cell=tp impl=spice template=M{name {D} body []
+bench vars []
+viol E008 tp - - spice | X009 at 7..8: unexpected character `{`
+viol E008 tz - - spice | X004: unknown identifier `zz` in the template
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W004 tb 0x0002 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+
+@@@ state 537
+node 0 owner=0 i:1 unv=false
+net 0 net_0x0001_0 w1 g0 p1 [0]
+net 1 net_0x0002_0 w1 g0 p1 [1]
+bit 0 net_0x0001_0 g0 c1
+bit 1 net_0x0002_0 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [M1] ignore=No
+inst 0x0002 pins [1] elems [M2] ignore=No
+conns [0, 1]
+inh_bits []
+viol W004 tb 0x0001 - D | pin `D` is unconnected
+viol W004 tb 0x0002 - D | pin `D` is unconnected
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+
+@@@ case e011_inherit_propagated top=tb.shbench dialect=ngspice config=- corner=-
+@@@ file inv.shprim 133
+schemify 1 shprim
+
+pin A in 0 0
+pin Y out 20 0
+pin VDD inout 10 -10
+  inherit vdd!
+pin VSS inout 10 10
+  inherit 0
+
+impl spice spice
+
+@@@ file buf.shcomp 115
+schemify 1 shcomp
+
+pin A in 0 0
+
+impl sch schematic
+
+inst 0j0001 ./inv
+  at 0 0 R0
+  name I1
+
+port 0p0001 0 0 R0 A
+
+@@@ file tb.shbench 78
+schemify 1 shbench
+
+inst 0x0001 ./buf
+  at 0 0 R0
+  name X1
+  inherit VDD a,b
+
+@@@ elab 765
+top tb
+globals 0
+needs_open 0
+def buf cell=buf used=true body=- params [] ports [A VDD VSS] inh [VDD=vdd! VSS=0] code []
+  I1 leaf:0 ignore=No [A net_0j0001_1 VDD VSS] {}
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  X1 def:buf ignore=No [net_0x0001_0 a b 0] {}
+impl 0 cell=inv impl=spice template=- body []
+bench vars []
+viol E011 tb 0x0001 - VDD | inherit `VDD` (1 bits) set to 2 bits
+viol W004 buf 0j0001 - Y | pin `Y` is unconnected
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W016 buf - - net_0j0001_1 | net `net_0j0001_1` has a single connection
+viol W016 tb - - a | net `a` has a single connection
+viol W016 tb - - b | net `b` has a single connection
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ state 444
+net 0 net_0x0001_0 w1 g0 p1 [0]
+bit 0 net_0x0001_0 g0 c1
+bit 1 a g0 c1
+bit 2 b g0 c1
+by_name a 1
+by_name b 2
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [0] elems [X1] ignore=No
+conns [0]
+inh_bits [1, 2]
+viol W004 tb 0x0001 - A | pin `A` is unconnected
+viol W016 tb - - a | net `a` has a single connection
+viol W016 tb - - b | net `b` has a single connection
+viol W016 tb - - net_0x0001_0 | net `net_0x0001_0` has a single connection
+
+@@@ case cdl_schematic_only top=tb.shbench dialect=cdl config=- corner=-
+@@@ file res.shprim 149
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+  min 1
+  max 1meg
+  grid 0.5
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+@@@ file tb.shbench 109
+schemify 1 shbench
+
+inst 0x0001 core:vsource
+  at 0 0 R0
+  name V1
+inst 0x0002 ./res
+  at 100 0 R0
+  name R1
+
+@@@ elab 545
+top tb
+globals 
+needs_open 0
+def tb cell=tb used=true body=- params [] ports [] inh [] code []
+  R1 leaf:0 ignore=No [net_0x0002_0 net_0x0002_1] {R=1000/n:1000/2}
+impl 0 cell=res impl=spice template=R{name} {A} {B} {R} body []
+bench vars []
+viol E001 tb 0x0001 - - | cannot resolve `core:vsource`
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - B | pin `B` is unconnected
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+
+@@@ state 598
+node 0 owner=1 n:1000 unv=false
+net 0 net_0x0002_0 w1 g0 p1 [0]
+net 1 net_0x0002_1 w1 g0 p1 [1]
+bit 0 net_0x0002_0 g0 c1
+bit 1 net_0x0002_1 g0 c1
+wire_net []
+label_net []
+port_net []
+inst 0x0001 pins [] elems [V1] ignore=No
+inst 0x0002 pins [0, 1] elems [R1] ignore=No
+conns [0, 1]
+inh_bits []
+viol E001 tb 0x0001 - - | cannot resolve `core:vsource`
+viol W004 tb 0x0002 - A | pin `A` is unconnected
+viol W004 tb 0x0002 - B | pin `B` is unconnected
+viol W016 tb - - net_0x0002_0 | net `net_0x0002_0` has a single connection
+viol W016 tb - - net_0x0002_1 | net `net_0x0002_1` has a single connection
+

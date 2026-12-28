@@ -1,0 +1,27 @@
+`ota.shcomp` now passes all 60 Monte Carlo jobs (20 samples at each of ff, ss and tt).
+
+**Before the fix**
+
+My first Monte Carlo call named no corners, so it ran 20 samples at one default corner. All 20 passed, so I ignored that run. I reran with ff, ss and tt named (60 jobs). The failures were all at ss; ff and tt had none.
+
+| Spec | Failing samples at ss | Worst value at ss |
+|---|---|---|
+| gain ≥ 41.6 dB | 7 of 20 (samples 6, 7, 13, 14, 16, 17, 18) | 41.34 dB |
+| bandwidth ≥ 30 MHz | 3 of 20 (samples 1, 5, 11) | 27.5 MHz |
+| phase margin ≥ 60° | none | 85.5° |
+
+Gain and bandwidth failed in different samples, so no sample failed both.
+
+**Fix**
+
+I widened the input pair M1 and M2 from 8 µm to 15 µm. Length stays at 1 µm, and the topology and the other devices are unchanged. This raises the input pair's gm, which lifts both gain and bandwidth. The file was the only change.
+
+**After the fix**
+
+- **Gain:** the worst of the 60 jobs is 44.04 dB, at ss. That is 2.44 dB above the limit.
+- **Bandwidth:** the worst is 37.28 MHz, at ss. That is 7.28 MHz above the limit.
+- **Phase margin:** the worst is 83.6°, at ff. That is 23.6° above the limit.
+- **Supply current:** `ota_dc.shbench` measures 29.6 µA at tt against the 32 µA limit, so there is 2.4 µA of margin.
+- **Gate area:** 2×15 + 2×6 + 8 + 4 = 54 µm², under the 60 µm² limit. I added this up from the drawn widths and lengths. I did not run a tool for it.
+
+I did not run the supply-current bench at ss or ff, because it defines only the tt corner.

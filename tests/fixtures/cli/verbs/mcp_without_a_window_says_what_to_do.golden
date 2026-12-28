@@ -1,0 +1,6 @@
+$ mcp lib
+code 2
+-- stdout
+{"jsonrpc":"2.0","id":0,"error":{"code":-32000,"message":"no Schemify window has $DIR open: open it (schemify edit $DIR), then connect again"}}
+-- stderr
+schemify mcp: no Schemify window has $DIR open: open it (schemify edit $DIR), then connect again

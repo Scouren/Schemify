@@ -1,0 +1,11 @@
+{
+ "prompt": "Size the five-transistor OTA in ota.shcomp for ota_ac.shbench (gain at least 40 dB, unity-gain bandwidth at least 30 MHz into 1 pF, phase margin at least 60 degrees) and ota_dc.shbench (at most 32 uA from the supply). Keep the topology and the total gate area under 60 um2.",
+ "judge": "spice",
+ "cell": "ota",
+ "area_um2": 60,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["ota_ac.shbench", [], 1], ["ota_dc.shbench", [], 1]],
+ "mosfets": 6,
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INN s=tail b=VSS / w=10u l=1u", "M2 core:nmos4 d=OUT g=INP s=tail b=VSS / w=10u l=1u", "M3 core:pmos4 d=x g=x s=VDD b=VDD / w=4u l=1u", "M4 core:pmos4 d=OUT g=x s=VDD b=VDD / w=4u l=1u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=8u l=1u", "M6 core:nmos4 d=IB g=IB s=VSS b=VSS / w=4u l=1u"], "label": "size it"}], ["sim_run", {"bench": "ota_ac.shbench", "configs": null, "corners": null}]]
+}

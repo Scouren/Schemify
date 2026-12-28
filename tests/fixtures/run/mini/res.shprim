@@ -1,0 +1,9 @@
+schemify 1 shprim
+
+pin A inout 0 0
+pin B inout 0 20
+
+param R 1k
+
+impl spice spice
+  format spice "{name} {A} {B} {R}"

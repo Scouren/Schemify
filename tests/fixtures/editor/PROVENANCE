@@ -1,0 +1,100 @@
+Goldens of main's editor (crates/model/editor, crates/model/ui keys.rs, crates/model/harness
+gate.rs) at main revision 92a48911 (../Schemify-main-ref, read-only), for the Zig port's
+entity/{selection,keymap,session,panes} and interactor/commands (docs/port/editor.md §8.3).
+
+Made by a throwaway Rust crate in the session scratchpad (oracles/editor/) that compiles main's
+source files verbatim (#[path] modules, or slices cut by gen.py) against schemify-format and
+schemify-doc only; nothing of main's workspace is built:
+
+  commands.tsv   python3 gen.py <main-ref>; cargo run --release > commands.tsv
+                 main.rs = table.rs (#[path]) + commands.rs `impl Cmd` + `impl Display`
+                 + harness gate.rs `Effect`/`effect` + editor/dispatch.rs `text_tab_cmd`.
+                 One row per CORE entry: name, Rust variant, needs_user, takes_suffix,
+                 writes_settings, file_kinds, effect, text_tab, Cmd::doc().
+  chords.tsv     cargo run --release --bin chords < chords.in
+                 ui/src/keys.rs (#[path]); input = every `key <chord>` word of
+                 ui/default-plugin/{ui,keymap}.records (unquoted) plus 32 hand cases;
+                 out = input, Chord Display, packed u32 hex (or ERR); then When masks.
+  clip.golden    cargo run --release --bin codecs clip <files>
+                 editor/src/clip.rs (#[path]): per file "== <name>", then decode's error
+                 ("ERR <msg>") or encode(decode(text)). Files: clip/* (sorted), then
+                 tests/fixtures/format/{ota5t.shcomp,ota5t.messy.shcomp,nfet_01v8.shprim,
+                 ota_ac.shbench}, then the first 120 names of tests/fixtures/format/corpus/parse
+                 (clip_corpus.list). A file that is not UTF-8 was read as "".
+  recent.golden  cargo run --release --bin codecs recent recent/good recent/bad
+                 recent/missing recent/mixed
+                 editor/src/recent.rs (#[path]): text() of 12 pushes + 2, then load() per dir.
+  layout.golden  cargo run --release --bin layout layout/*
+                 docks.rs `Docks::text`, `Docks::parse`, `splits` (sliced by a script, Dock
+                 and Panes::CAPACITY stubbed as in crates/model/ui): per file
+                 "== <name>" then text(parse(bytes), splits(bytes)).
+
+src/interactor/commands/commands.tsv is a copy of commands.tsv: the Zig command table is
+parsed from it at compile time; cmd_test.zig rebuilds the TSV from the Zig accessors and
+compares it with this file byte for byte.
+
+Phase 9 part 2 (dispatch), same revision, a second throwaway crate (oracles/editor2/) built
+the same way (schemify-format and schemify-doc only):
+
+  families.tsv       python3 gen.py <main-ref>; cargo run --release -- families
+                     main.rs = table.rs (#[path]) + commands.rs `impl Cmd`, and verbatim
+                     slices of the family predicates (settings.rs `settings_cmd`,
+                     packages.rs `packages_cmd`, panes.rs `shell_pane_cmd`, store.rs
+                     `store_cmd` + store_private.rs `private_core`, tools.rs `tools_cmd`,
+                     palette.rs `palette_cmd`, layout.rs `layout_cmd`, chat.rs `agent_cmd`,
+                     dispatch.rs `pdk_cmd`) and of route.rs `run_cmd`'s match with each arm
+                     body replaced by the arm's name (regex). The order of the guard
+                     families is transcribed from dispatch.rs `run` (main_tail.rs).
+                     One row per CORE entry: name, family.
+  caller_matrix.tsv  cargo run --release
+                     Per CORE entry x file kind (shcomp, shprim, shbench): the status one
+                     dispatch leaves before any arm runs, per caller (user, config,
+                     stream, plugin, agent), with an empty argument and node, no dialog
+                     and no text tab; "run" when the command reaches its family.
+                     `kind_refusal` and the Cmd predicates are main's code; the order of
+                     the refusals (plugin `core.` gate, needs_user, writes_settings, the
+                     trust and chat own-node rules, the file kind) is transcribed from
+                     dispatch.rs `dispatch`/`run` and chat.rs `run_agent` (main_tail.rs).
+
+Phase 9 part 3 (presenters), same revision, a third throwaway crate (oracles/editor3/),
+no dependencies at all:
+
+  palette.golden     cargo run --release > palette.golden
+                     main.rs = crates/model/ui/src/{compose,keys,kinds,panes,records,
+                     strings,tables}.rs (#[path]) + editor/src/palette.rs with its
+                     `schemify_ui` imports, `crate::shell::CORE_PREFIX` ("core.") and
+                     `crate::commands::current` (legacy.rs, copied) pointed at the crate
+                     (sed, src/palette_gen.rs). Composes ui/default-plugin/{ui,keymap}.records
+                     with no plugins, then `entries(tables, strings, extra)` with five extra
+                     rows (a plugin label, an untitled user command, a layout, a duplicate
+                     of a menu row, a `core.` name): "entries <n>" and one
+                     "<i>\t<name>\t<title>\t<key>" line each; then per query
+                     "== <query>\t<recent,...>" and `rank`'s indices, one per line.
+
+Edited by hand, 2026-12-01: `agent.pick` is `needs_user` (commands.tsv, three rows of
+caller_matrix.tsv). It sends a chat command picked in the menu, which only the person may do.
+Edited by hand, 2026-12-01: `agent.draft`, `drop`, `edit`, `history`, `mode`, `model` and `new`
+are `needs_user` too (three rows each): they write what Send sends, drop or send what waits,
+leave the conversation, lift Ask mode, or pick what a turn costs.
+Edited by hand, 2026-12-01: the doc text of `agent.drop`, `edit`, `pick`, `toggle` and of
+`core.agent.allow`, `deny` names every suffix the chat takes (commands.tsv; no flag changed).
+
+2026-12-02. The Zig panes test regenerated palette.golden from the bundled menu records
+with SCHEMIFY_BLESS=1. Edit → Review changes since save adds edit.review_saved. For every
+query in the fixture, the relative ranks of the preceding 233 entries are preserved.
+
+2026-12-02. commands.tsv: agent.edit, agent.history, agent.send and agent.toggle name the suffixes
+the chat takes now; no flag changed.
+Edited by hand, 2026-12-03: `props.apply`, `props.close` and `props.pick` of the properties form in commands.tsv, families.tsv and caller_matrix.tsv; `props.apply`
+is `needs_user`.
+Edited by hand, 2026-12-03: `props.scope` and `props.step` of the same form, likewise; `props.step`
+is `needs_user`.
+Edited by hand, 2026-12-03: `view.open`, `view.open_menu` and `view.split`, the views of the main
+area, in commands.tsv, families.tsv and caller_matrix.tsv. The texts of
+`layout.*` and `pkg.pick` say the Layout view, not the Layout pane.
+Edited by hand, 2026-12-03: `core.store.provide` (docs/plugins/process-plugins.md, "Capabilities"),
+likewise, `needs_user`.
+Edited by hand, 2026-12-03: `core.program.install`, `core.program.remove`, `core.tab.disable` and
+`core.tab.restart` (docs/plugins/tabs.md), likewise, `needs_user`.
+Edited by hand, 2026-12-03: `core.program.cancel`, `core.program.log`, `core.program.page` and
+`core.program.use` (docs/plugins/tabs.md), likewise, `needs_user`.

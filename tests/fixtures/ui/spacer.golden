@@ -1,0 +1,97 @@
+window 0 19 0 64 -> 0 0
+window 0 19 10 64 -> 0 10
+window -5 19 1000 64 -> 0 64
+window 2888 19 1000 64 -> 144 208
+window 1000000000 19 1000 64 -> 992 1000
+window 37.5 2.5 100 7 -> 0 7
+window NaN 1 50 16 -> 0 16
+window 1000 0.5 4000000000 1 -> 2000 2001
+window 112 7 300 300 -> 0 300
+spacer 0 0 0
+spacer 19 1 80
+style list-gap
+  height 18
+node list.gap.0 panel
+  parent list
+  style list-gap
+spacer 196596 0 758
+style list-gap-full
+  height 16384
+node list.gap.0 panel
+  parent list
+  style list-gap-full
+node list.gap.1 panel
+  parent list
+  style list-gap-full
+node list.gap.2 panel
+  parent list
+  style list-gap-full
+node list.gap.3 panel
+  parent list
+  style list-gap-full
+node list.gap.4 panel
+  parent list
+  style list-gap-full
+node list.gap.5 panel
+  parent list
+  style list-gap-full
+node list.gap.6 panel
+  parent list
+  style list-gap-full
+node list.gap.7 panel
+  parent list
+  style list-gap-full
+node list.gap.8 panel
+  parent list
+  style list-gap-full
+node list.gap.9 panel
+  parent list
+  style list-gap-full
+node list.gap.10 panel
+  parent list
+  style list-gap-full
+style list-gap
+  height 16372
+node list.gap.11 panel
+  parent list
+  style list-gap
+spacer 38000 1 233
+style list-gap-full
+  height 16383
+node list.gap.0 panel
+  parent list
+  style list-gap-full
+node list.gap.1 panel
+  parent list
+  style list-gap-full
+style list-gap
+  height 5231
+node list.gap.2 panel
+  parent list
+  style list-gap
+spacer 32768 0 151
+style list-gap-full
+  height 16384
+node list.gap.0 panel
+  parent list
+  style list-gap-full
+node list.gap.1 panel
+  parent list
+  style list-gap-full
+spacer 16384 3 93
+style list-gap-full
+  height 16381
+node list.gap.0 panel
+  parent list
+  style list-gap-full
+spacer 16385 1 172
+style list-gap-full
+  height 16383
+node list.gap.0 panel
+  parent list
+  style list-gap-full
+style list-gap
+  height 0
+node list.gap.1 panel
+  parent list
+  style list-gap

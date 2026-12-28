@@ -1,0 +1,11 @@
+schemify 1 config
+set dock.right agent
+set dock.right.shown 1
+set dock.right.size +420
+set dock.left.size 65536
+set dock.bottom.size -1
+set pane.agent left
+set pane.results left
+set dock.left search
+set dock.bottom.shown 1
+set other.x 1

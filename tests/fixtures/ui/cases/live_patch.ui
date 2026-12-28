@@ -1,0 +1,67 @@
+%% base
+node status status
+node status.msg label
+  parent status
+  label idle
+node status.grid label
+  parent status
+node tab.0 tab
+  parent status
+%% live app.state
+set tab.0 label a
+node row.x label
+  parent status
+  label "r0"
+set status.msg label "mouse = 0 0"
+set nosuch.node label v0
+set status.msg label "last 0"
+%% patch
+set tab.0 label b.shcomp
+node row.x label
+  parent status
+  label "r1"
+set status.msg label "mouse = 1 7"
+set nosuch.node label v1
+set status.msg label "last 1"
+%% patch
+set tab.0 label b.shcomp
+node row.x label
+  parent status
+  label "r1"
+set status.msg label "mouse = 1 7"
+set nosuch.node label v1
+set status.msg label "last 1"
+%% patch
+set tab.0 label "c*"
+node row.x label
+  parent status
+  label "r2"
+set status.msg label "mouse = 2 14"
+set nosuch.node label v2
+set status.msg label "last 2"
+node extra label
+  parent status
+%% patch
+set tab.0 label "c*"
+node row.x label
+  parent status
+  label "r2"
+set status.msg label "mouse = 2 14"
+set status.grid label v2
+set status.msg label "last 2"
+%% patch
+set tab.0 label "c*"
+node row.x label
+  parent status
+  label "r2"
+set status.msg label "mouse = 2 14"
+set nosuch.node label v2
+set status.msg label "last 2"
+%% patch
+set tab.0 style "c*"
+node row.x label
+  parent status
+  label "r2"
+set status.msg label "mouse = 2 14"
+set nosuch.node label v2
+set status.msg label "last 2"

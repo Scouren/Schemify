@@ -1,0 +1,169 @@
+open <path> No such file\n
+open <path> No such file\n
+open <path> No such file\n
+saving <path> and <path> failed\n
+saving <path> and <path> failed\n
+saving <path> and <path> failed\n
+share <path> is gone\n
+share <path> is gone\n
+share <path> is gone\n
+Os { code: 2, kind: NotFound, message: "<text>" }\n
+Os { code: 2, kind: NotFound, message: "<text>" }\n
+Os { code: 2, kind: NotFound, message: "<text>" }\n
+cell `<text>` has w=<value>\n
+cell `<text>` has w=<value>\n
+cell `<text>` has w=<value>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+bare <file> and <file> names\n
+bare <file> and <file> names\n
+bare <file> and <file> names\n
+   3: schemify_editor::editor::Editor::update\n
+   3: schemify_editor::editor::Editor::update\n
+   3: schemify_editor::editor::Editor::update\n
+             at crates/model/editor/src/editor.rs:637:9\n
+             at crates/model/editor/src/editor.rs:637:9\n
+             at crates/model/editor/src/editor.rs:637:9\n
+             at library/std/src/panicking.rs:695:5\n
+             at library/std/src/panicking.rs:695:5\n
+             at library/std/src/panicking.rs:695:5\n
+             at egui-0.31.1/src/context.rs:12:1\n
+             at egui-0.31.1/src/context.rs:12:1\n
+             at egui-0.31.1/src/context.rs:12:1\n
+   at crates/model/cli/src/pack.rs:451:5\n
+   at crates/model/cli/src/pack.rs:451:5\n
+   at crates/model/cli/src/pack.rs:451:5\n
+             at src/crash.rs:120:9\n
+             at src/crash.rs:120:9\n
+             at src/crash.rs:120:9\n
+called `Option::unwrap()` on a `None` value\n
+called `Option::unwrap()` on a `None` value\n
+called `Option::unwrap()` on a `None` value\n
+
+
+
+   leading and trailing   \n
+   leading and trailing   \n
+   leading and trailing   \n
+unclosed `<text>\n
+unclosed `<text>\n
+unclosed `<text>\n
+unclosed "<text>\n
+unclosed "<text>\n
+unclosed "<text>\n
+`Ok` `Err` `None` `Some` `x::y` `<text>` `<text>` "<text>"\n
+`Ok` `Err` `None` `Some` `x::y` `<text>` `<text>` "<text>"\n
+`Ok` `Err` `None` `Some` `x::y` `<text>` `<text>` "<text>"\n
+a=<value> c==d =e _x=<value> 9a=2 x= y== Z=<value>\n
+a=<value> c==d =e _x=<value> 9a=2 x= y== Z=<value>\n
+a=<value> c==d =e _x=<value> 9a=2 x= y== Z=<value>\n
+<file> <file> <file> .lua x.unknown <file> <file>\n
+<file> <file> <file> .lua x.unknown <file> <file>\n
+<file> <file> <file> .lua x.unknown <file> <file>\n
+path <path> and <path> <path> <path> a~b\n
+path <path> and <path> <path> <path> a~b\n
+path <path> and <path> <path> <path> a~b\n
+library/core/src/x.rs:1:2 <path> <path> <path>\n
+library/core/src/x.rs:1:2 <path> <path> <path>\n
+library/core/src/x.rs:1:2 <path> <path> <path>\n
+c-1/src/a.rs:3 <path> <path>\n
+c-1/src/a.rs:3 <path> <path>\n
+c-1/src/a.rs:3 <path> <path>\n
+src/a.rs <path> <path> <path> b.rs <path>\n
+src/a.rs <path> <path> <path> b.rs <path>\n
+src/a.rs <path> <path> <path> b.rs <path>\n
+<path> crates/a/b.rs:9:9 <path> b.rs <path> crates/a.rs:\n
+<path> crates/a/b.rs:9:9 <path> b.rs <path> crates/a.rs:\n
+<path> crates/a/b.rs:9:9 <path> b.rs <path> crates/a.rs:\n
+(<path>) [<path>] {e} f,g;h (<file>) [`Ok`]\n
+(<path>) [<path>] {e} f,g;h (<file>) [`Ok`]\n
+(<path>) [<path>] {e} f,g;h (<file>) [`Ok`]\n
+tab\tsep\tline\t\n
+tab\tsep\tline\t\n
+tab\tsep\tline\t\n
+a\xc2\xa0<path> d\xe3\x80\x80<path> g\xe2\x80\xa8h\n
+a\xc2\xa0<path> d\xe3\x80\x80<path> g\xe2\x80\xa8h\n
+a\xc2\xa0<path> d\xe3\x80\x80<path> g\xe2\x80\xa8h\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+.1 notdotcard\n
+.1 notdotcard\n
+.1 notdotcard\n
+. space\n
+. space\n
+. space\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+<kit text>\n
+x .libz y\n
+x .libz y\n
+x .libz y\n
+<path> and <path> and <path>\n
+<path> and <path> and <path>\n
+<path> and <path> and <path>\n
+<path> 0x1234 in open (schemify)\n
+<path> 0x1234 in open (schemify)\n
+<path> 0x1234 in open (schemify)\n
+<path>\n
+<path>\n
+<path>\n
+crates/a/b.rs:3:4\n
+crates/a/b.rs:3:4\n
+crates/a/b.rs:3:4\n
+1.5u 2.0 v1.2.3 x.rs a.b\n
+1.5u 2.0 v1.2.3 x.rs a.b\n
+1.5u 2.0 v1.2.3 x.rs a.b\n
+\xc3\xa9\n
+\xc3\xa9\n
+\xc3\xa9\n
+\xf0\x9f\x98\x80`<text>`"<text>"\n
+\xf0\x9f\x98\x80`<text>`"<text>"\n
+\xf0\x9f\x98\x80`<text>`"<text>"\n
+\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\n
+\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\n
+\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\xc3\xa9\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"<text>\n
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"<text>\n
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"<text>\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n
+open <path> No such file\nsaving <path> and <path> failed\nshare <path> is gone\nOs { code: 2, kind: NotFound, message: "<text>" }\ncell `<text>` has w=<value>\n<kit text>\n<kit text>\n<kit text>\n<kit text>\nbare <file> and <file> names\n   3: schemify_editor::editor::Editor::update\n             at crates/model/editor/src/editor.rs:637:9\n             at library/std/src/panicking.rs:695:5\n             at egui-0.31.1/src/context.rs:12:1\n   at crates/model/cli/src/pack.rs:451:5\n             at src/crash.rs:120:9\ncalled `Option::unwrap()` on a `None` value\n

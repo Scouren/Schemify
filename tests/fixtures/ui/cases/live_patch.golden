@@ -1,0 +1,128 @@
+== base
+edits 8 rejects 0
+e node "status" status
+e node "status.msg" label
+e parent "status.msg" "status"
+e set "status.msg" label "idle"
+e node "status.grid" label
+e parent "status.grid" "status"
+e node "tab.0" tab
+e parent "tab.0" "status"
+== live app.state
+edits 7 rejects 0
+e set "tab.0" label ~"a"
+e node "row.x" label
+e parent "row.x" "status"
+e set "row.x" label ~"r0"
+e set "status.msg" label ~"mouse = 0 0"
+e set "nosuch.node" label ~"v0"
+e set "status.msg" label ~"last 0"
+== patch
+patch true
+strings 9 live 5
+owners "" "app.state"
+nodes 5
+n 0 "status" status - 5 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 1"
+n 2 "status.grid" label 0 3 0 -
+n 3 "tab.0" tab 0 4 0 - label=~"b.shcomp"
+n 4 "row.x" label 0 5 1 - label=~"r1"
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h UnknownTarget "nosuch.node" 1 1
+h PropOverridden "status.msg" 1 0
+== patch
+patch true
+strings 9 live 5
+owners "" "app.state"
+nodes 5
+n 0 "status" status - 5 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 1"
+n 2 "status.grid" label 0 3 0 -
+n 3 "tab.0" tab 0 4 0 - label=~"b.shcomp"
+n 4 "row.x" label 0 5 1 - label=~"r1"
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h UnknownTarget "nosuch.node" 1 1
+h PropOverridden "status.msg" 1 0
+== patch
+patch false
+strings 10 live 5
+owners "" "app.state"
+nodes 6
+n 0 "status" status - 6 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 2"
+n 2 "status.grid" label 0 3 0 -
+n 3 "tab.0" tab 0 4 0 - label=~"c*"
+n 4 "row.x" label 0 5 1 - label=~"r2"
+n 5 "extra" label 0 6 1 -
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h UnknownTarget "nosuch.node" 1 1
+h PropOverridden "status.msg" 1 0
+== patch
+patch false
+strings 10 live 5
+owners "" "app.state"
+nodes 5
+n 0 "status" status - 5 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 2"
+n 2 "status.grid" label 0 3 0 - label=~"v2"
+n 3 "tab.0" tab 0 4 0 - label=~"c*"
+n 4 "row.x" label 0 5 1 - label=~"r2"
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h PropOverridden "status.grid" 1 0
+h PropOverridden "status.msg" 1 0
+== patch
+patch false
+strings 10 live 5
+owners "" "app.state"
+nodes 5
+n 0 "status" status - 5 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 2"
+n 2 "status.grid" label 0 3 0 -
+n 3 "tab.0" tab 0 4 0 - label=~"c*"
+n 4 "row.x" label 0 5 1 - label=~"r2"
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h UnknownTarget "nosuch.node" 1 1
+h PropOverridden "status.msg" 1 0
+== patch
+patch false
+strings 11 live 4
+owners "" "app.state"
+nodes 5
+n 0 "status" status - 5 0 -
+n 1 "status.msg" label 0 2 0 - label=~"last 2"
+n 2 "status.grid" label 0 3 0 -
+n 3 "tab.0" tab 0 4 0 - style="c*"
+n 4 "row.x" label 0 5 1 - label=~"r2"
+styles 0 default -
+keys 0
+panes 0
+health 4
+h PropOverridden "tab.0" 1 0
+h PropOverridden "status.msg" 1 0
+h UnknownTarget "nosuch.node" 1 1
+h PropOverridden "status.msg" 1 0

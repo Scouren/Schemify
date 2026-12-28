@@ -1,0 +1,20 @@
+== base
+edits 1 rejects 0
+e node "status" status
+== live app.state
+edits 3 rejects 0
+e set "row.y" label ~"v1"
+e node "row.y" label
+e parent "row.y" "status"
+== patch
+patch false
+strings 4 live 1
+owners "" "app.state"
+nodes 2
+n 0 "status" status - 2 0 -
+n 1 "row.y" label 0 2 1 -
+styles 0 default -
+keys 0
+panes 0
+health 1
+h UnknownTarget "row.y" 1 1

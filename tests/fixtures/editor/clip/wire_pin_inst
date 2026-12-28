@@ -1,0 +1,8 @@
+schemify 1 shcomp
+pin A in 0 0
+impl me schematic
+wire 0abcde 0 0 10 0
+inst 1abcde core:res
+  at 0 0 R0
+  name R1
+  R 1k

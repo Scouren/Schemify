@@ -1,0 +1,176 @@
+schemify 1 shcomp
+  doc "asap7 five-transistor OTA: nmos_rvt pair, pmos_rvt mirror load, 2:1 tail mirror from IBIAS"
+  category amplifier
+  default sch
+
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+impl sch schematic
+impl beh veriloga
+  model ota5t_beh
+  format spice "N{name} {INP} {INN} {OUT} {IBIAS} {VDD} {VSS} ota5t_beh"
+impl pex spice
+  format spice "X{name} {pins} ota5t__pex"
+
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line -80 40 -60 40
+line 60 0 80 0
+line 0 -60 0 -25
+line 0 60 0 25
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+stext -20 -8 R0 {name}
+  size 0.14
+
+inst 000001 asap7:nmos_rvt
+  at 0 0 R0
+  name M1
+  nfin 2
+  nf 2
+inst 000006 asap7:nmos_rvt
+  at 200 0 R0
+  name M2
+  nfin 2
+  nf 2
+inst 00000b asap7:pmos_rvt
+  at 0 -200 R0
+  name M3
+  nfin 2
+  nf 2
+inst 00000g asap7:pmos_rvt
+  at 200 -200 R0
+  name M4
+  nfin 2
+  nf 2
+inst 00000n asap7:nmos_rvt
+  at 100 200 R0
+  name M5
+  nfin 4
+  nf 2
+inst 00000t asap7:nmos_rvt
+  at -200 200 R0
+  name M6
+  nfin 2
+  nf 2
+
+label 100002 20 -30 R0 mir
+label 100003 -20 0 R0 INP
+label 100004 20 30 R0 tail
+label 100005 20 0 R0 VSS
+label 100007 220 -30 R0 OUT
+label 100008 180 0 R0 INN
+label 100009 220 30 R0 tail
+label 10000a 220 0 R0 VSS
+label 10000c 20 -170 R0 mir
+label 10000d -20 -200 R0 mir
+label 10000e 20 -230 R0 VDD
+label 10000f 20 -200 R0 VDD
+label 10000h 220 -170 R0 OUT
+label 10000j 180 -200 R0 mir
+label 10000k 220 -230 R0 VDD
+label 10000m 220 -200 R0 VDD
+label 10000p 120 170 R0 tail
+label 10000q 80 200 R0 IBIAS
+label 10000r 120 230 R0 VSS
+label 10000s 120 200 R0 VSS
+label 10000v -180 170 R0 IBIAS
+label 10000w -220 200 R0 IBIAS
+label 10000x -180 230 R0 VSS
+label 10000y -180 200 R0 VSS
+
+port 20000z -400 -200 R0 INP
+port 200010 -400 -140 R0 INN
+port 200011 -400 -80 R0 OUT
+port 200012 -400 -20 R0 IBIAS
+port 200013 -400 40 R0 VDD
+port 200014 -400 100 R0 VSS
+
+body beh
+  | `include "disciplines.vams"
+  | // Behavioural model of ota5t (the module takes the cell's name; its card is ota5t_beh).
+  | // Defaults fitted to the sch view (tt, VDD 0.7 V, IBIAS 10 uA, INN 0.45 V): gm and ro of
+  | // M2/M4, the tail current and the operating points from its .op; cout from the AC unity-gain
+  | // frequency with the 5 fF load; vol/voh from the follower sweep.
+  | module ota5t(inp, inn, out, ibias, vdd, vss);
+  |   inout inp, inn, out, ibias, vdd, vss;
+  |   electrical inp, inn, out, ibias, vdd, vss;
+  |   parameter real gm = 165.0e-6 from (0:inf);   // input pair transconductance [S]
+  |   parameter real ro = 117.8e3 from (0:inf);    // output resistance, 1/(gds2 + gds4) [ohm]
+  |   parameter real cout = 0.32e-15 from [0:inf); // the OTA's own output capacitance [F]
+  |   parameter real itail = 15.9e-6 from (0:inf); // tail current, the slew limit [A]
+  |   parameter real vout0 = 0.3385;               // output at zero differential input [V]
+  |   parameter real vos = 0;                      // input offset [V]
+  |   parameter real vol = 0.058 from [0:inf);     // closest the output gets to vss [V]
+  |   parameter real voh = 0.077 from [0:inf);     // closest the output gets to vdd [V]
+  |   parameter real rbias = 36.6e3 from (0:inf);  // IBIAS input: the diode M6 as a resistor [ohm]
+  |   real vid, io, vhi, vlo, gcl;
+  |   analog function real srelu;                  // smooth max(x, 0)
+  |     input x, e; real x, e;
+  |     srelu = 0.5*(x + sqrt(x*x + e*e));
+  |   endfunction
+  |   analog begin
+  |     vid = V(inp, inn) - vos;
+  |     io = itail*tanh(gm*vid/itail);             // the pair steers at most the tail current
+  |     vhi = V(vdd, vss) - voh;
+  |     vlo = vol;
+  |     gcl = 1e3*itail;                           // 1 mV past a limit absorbs the tail current
+  |     I(out, vss) <+ (V(out, vss) - vout0)/ro - io + ddt(cout*V(out, vss));
+  |     I(out, vss) <+ gcl*(srelu(V(out, vss) - vhi, 1e-5) - srelu(vlo - V(out, vss), 1e-5));
+  |     I(ibias, vss) <+ V(ibias, vss)/rbias;
+  |     I(vdd, vss) <+ itail;
+  |   end
+  | endmodule
+body pex
+  | * schemify annotate: ota5t's pins in pin order, onto .subckt ota5t
+  | .subckt ota5t__pex INP INN OUT IBIAS VDD VSS
+  | X1 IBIAS INN INP OUT VDD VSS ota5t
+  | .ends ota5t__pex
+  | * ota5t: asap7_pex.lvs (KLayout), an OPEN STAND-IN, APPROXIMATE: FinFETs from the
+  | * layout, net-to-net coupling (parallel plates, k = 2.5, 2:1 aspect ratios) and ground
+  | * capacitance (ORFS setRC.tcl per length); no R. The official extraction is ASU's Calibre xACT.
+  | .subckt ota5t IBIAS INN INP OUT VDD VSS
+  | N1 n12 INP n3 VSS nmos_rvt nfin=2 nf=1
+  | N2 OUT INN n3 VSS nmos_rvt nfin=2 nf=1
+  | N3 IBIAS IBIAS VSS VSS nmos_rvt nfin=2 nf=1
+  | N4 n3 IBIAS VSS VSS nmos_rvt nfin=4 nf=1
+  | N5 IBIAS IBIAS VSS VSS nmos_rvt nfin=2 nf=1
+  | N6 n3 IBIAS VSS VSS nmos_rvt nfin=4 nf=1
+  | N7 OUT INN n3 VSS nmos_rvt nfin=2 nf=1
+  | N8 n12 INP n3 VSS nmos_rvt nfin=2 nf=1
+  | N9 VDD n12 n12 VDD pmos_rvt nfin=2 nf=1
+  | N10 VDD n12 OUT VDD pmos_rvt nfin=2 nf=1
+  | N11 VDD n12 OUT VDD pmos_rvt nfin=2 nf=1
+  | N12 VDD n12 n12 VDD pmos_rvt nfin=2 nf=1
+  | C1 VSS IBIAS 0.008914f
+  | C2 VSS n3 0.01052f
+  | C3 IBIAS n3 0.004854f
+  | C4 n3 n12 0.005259f
+  | C5 n3 INP 0.001827f
+  | C6 n3 INN 0.001827f
+  | C7 n3 OUT 0.006322f
+  | C8 n12 INP 0.003905f
+  | C9 n12 OUT 0.01347f
+  | C10 n12 VDD 0.01539f
+  | C11 INP INN 0.009252f
+  | C12 INP OUT 0.0003984f
+  | C13 INN OUT 0.005152f
+  | C14 OUT VDD 0.006322f
+  | C15 VSS 0 0.3984f
+  | C16 IBIAS 0 0.3184f
+  | C17 n3 0 0.3835f
+  | C18 n12 0 0.6035f
+  | C19 INP 0 0.1503f
+  | C20 INN 0 0.103f
+  | C21 OUT 0 0.24f
+  | C22 VDD 0 0.3798f
+  | .ends ota5t

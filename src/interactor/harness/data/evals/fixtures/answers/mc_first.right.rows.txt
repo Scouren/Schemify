@@ -1,0 +1,44 @@
+Every sample of every corner now passes after the fix. Before the fix, the failures were all at the ss corner.
+
+**Before the fix**
+
+I ran the Monte Carlo (`mc`, 20 samples per corner, seed 11) at ff, ss and tt. My first run without naming the corners ran only 20 jobs and listed ff, ss and tt as "not run". I reran with the corners named, which gave 60 jobs.
+
+| Corner | gain ≥ 41.6 dB | ugb ≥ 30 MHz | pm ≥ 60° |
+|---|---|---|---|
+| ff | 20/20 pass | 20/20 pass | 20/20 pass |
+| tt | 20/20 pass | 20/20 pass | 20/20 pass |
+| ss | 13/20 pass, **7 fail** | 17/20 pass, **3 fail** | 20/20 pass |
+
+- **ss gain failures:** samples 6, 7, 13, 14, 16, 17 and 18. The worst was 41.34 dB.
+- **ss bandwidth failures:** samples 1, 5 and 11. The worst was 27.5 MHz.
+- **Samples failing:** 10 of the 20 ss samples fail at least one spec. The gain and bandwidth failures never fall in the same sample.
+- **Phase margin:** it was never a problem. The worst case was about 85.5°.
+- **Why the corner runs missed it:** the nominal ss point sits only about 0.1 dB above the gain limit. Mismatch then pushes some samples below it.
+
+**Fix**
+
+I widened the input pair M1 and M2 from 8u to 14u, with L still 1u. That raises gm at the same bias current, which raises both gain and bandwidth. Topology and bias are unchanged.
+
+```mermaid
+flowchart LR
+  IB[IB mirror M6] --> M5[Tail M5]
+  M5 --> P[Pair M1 M2 14u]
+  P --> L[Load M3 M4]
+  L --> OUT
+```
+
+**After the fix**
+
+All 60 jobs pass (20 samples at each of ff, ss and tt):
+
+| Spec | Limit | Worst case (ss) | Margin |
+|---|---|---|---|
+| gain | ≥ 41.6 dB | 43.75 dB | 2.15 dB |
+| ugb | ≥ 30 MHz | 36.0 MHz | 6.0 MHz |
+| pm | ≥ 60° | 83.8° (ff) | 23.8° |
+
+- **Supply current (`ota_dc.shbench`, tt):** 29.6 uA against the 32 uA limit, a 2.4 uA margin. That bench has no mismatch or Monte Carlo, so I did not check how much the current varies from sample to sample.
+- **Gate area:** 52 um² against the 60 um² limit. M1 and M2 are 28, M3 and M4 are 12, M5 is 8 and M6 is 4. This counts W×L only.
+
+I changed only `ota.shcomp`.

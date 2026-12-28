@@ -1,0 +1,56 @@
+== order_and_once
+== fire 1
+I a\tdoc_opened\t1\tinv
+I b once\t2
+I c\t1
+== fire 2
+I a\tdoc_opened\t1\tinv
+I c\tnil
+== fire 3
+I a\tdoc_opened\t1\tünïcødé_cell
+I c\t2
+== once_deletes_later
+== fire 1
+I first deletes\t2
+I third\t3
+== fire 2
+I third\t3
+== once_deletes_self_twice
+== fire 1
+I once\tsaved\t1
+I del\tfalse\tdel_autocmd: invalid autocommand id 1
+== fire 2
+== fire 3
+I del\tfalse\tdel_autocmd: invalid autocommand id 1
+== patterns_utf8
+== fire 1
+I star\tünïcødé_cell
+I qmark\tünïcødé_cell
+I any\tünïcødé_cell
+I none\tünïcødé_cell
+== fire 2
+I mu\tµA
+I any\tµA
+I none\tµA
+== fire 3
+I none\tnil
+== fire 4
+I none\tnil
+== hook_adds_hook
+== fire 1
+I outer\t1
+== fire 2
+I outer\t1
+I inner\t2
+== hook_errors_continue
+== fire 1
+E init.lua:1: first fails
+I second runs\tnil
+E init.lua:3: instruction budget exhausted (100000000 per call)
+I fourth runs
+== groups_clear
+== fire 1
+I in group
+I outside
+== fire 2
+I outside

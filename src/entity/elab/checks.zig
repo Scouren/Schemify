@@ -1,0 +1,129 @@
+//! The Checks table: the active document's findings as columns a pane reads without touching the
+//! elab state, rebuilt only when a check pass moved.
+//!
+//! Columns `code`, `object`, `cell`, `path`, `param`, `detail` are one row per violation, in
+//! the state's order (errors by key). The texts are copies in the table's own arena, so a
+//! pane's row ids stay valid while the state is rebuilt. `epoch` is bumped on every
+//! rebuild, `pass` names the check pass the rows came from (0: none), and `doc` the
+//! document. Capacity: `violations.VIOLATIONS_MAX` rows. Failure: allocation only.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Allocator = std.mem.Allocator;
+const doc = @import("../doc/doc.zig");
+const state = @import("state.zig");
+const violations = @import("violations.zig");
+const names_mod = @import("names.zig");
+
+/// The finding columns, one row per violation.
+pub const Checks = struct {
+    code: std.ArrayList(violations.Code) = .empty,
+    object: std.ArrayList(doc.ObjId) = .empty,
+    cell: std.ArrayList([]const u8) = .empty,
+    path: std.ArrayList([]const u8) = .empty,
+    param: std.ArrayList([]const u8) = .empty,
+    detail: std.ArrayList([]const u8) = .empty,
+    /// Owns the texts.
+    arena: std.heap.ArenaAllocator.State = .{},
+    /// Bumped on every `rebuild` and `clear`.
+    epoch: u32 = 0,
+    /// The check pass the rows came from; 0 with no rows.
+    pass: u64 = 0,
+    /// The document the rows are of.
+    doc: ?doc.open.DocHandle = null,
+
+    /// Frees every column and the texts.
+    pub fn deinit(c: *Checks, gpa: Allocator) void {
+        assert(c.code.items.len == c.detail.items.len);
+        inline for (.{ "code", "object", "cell", "path", "param", "detail" }) |f| {
+            @field(c, f).deinit(gpa);
+        }
+        c.arena.promote(gpa).deinit();
+        c.* = undefined;
+    }
+
+    /// The number of rows.
+    pub fn len(c: *const Checks) u32 {
+        assert(c.code.items.len == c.object.items.len);
+        return @intCast(c.code.items.len);
+    }
+
+    /// The rows with severity `s`.
+    pub fn count(c: *const Checks, s: violations.Severity) u32 {
+        var n: u32 = 0;
+        for (c.code.items) |k| n += @intFromBool(k.severity() == s);
+        assert(n <= c.len());
+        return n;
+    }
+
+    /// Whether `st` (of document `h`) holds rows this table does not.
+    pub fn stale(c: *const Checks, h: doc.open.DocHandle, st: *const state.CellState) bool {
+        assert(st.pass != 0);
+        const same = if (c.doc) |d| d.eql(h) else false;
+        return !same or c.pass != st.pass;
+    }
+
+    // tidy: allow-fn(allocation-in-loop) four short copies per finding, in the table's arena
+    /// Replaces the rows with `st`'s violations (`h`'s state); bumps the epoch.
+    pub fn rebuild(
+        c: *Checks,
+        gpa: Allocator,
+        h: doc.open.DocHandle,
+        st: *const state.CellState,
+    ) Allocator.Error!void {
+        const rows = st.violations.rows.items;
+        c.reset(gpa);
+        var arena = c.arena.promote(gpa);
+        defer c.arena = arena.state;
+        const a = arena.allocator();
+        inline for (.{ "code", "object", "cell", "path", "param", "detail" }) |f| {
+            try @field(c, f).ensureTotalCapacity(gpa, rows.len);
+        }
+        for (rows) |v| {
+            c.code.appendAssumeCapacity(v.code);
+            c.object.appendAssumeCapacity(v.object);
+            c.cell.appendAssumeCapacity(try text(a, &st.names, v.cell));
+            c.path.appendAssumeCapacity(try text(a, &st.names, v.path));
+            c.param.appendAssumeCapacity(try text(a, &st.names, v.param));
+            c.detail.appendAssumeCapacity(try text(a, &st.names, v.detail));
+        }
+        c.pass = st.pass;
+        c.doc = h;
+        assert(c.len() == rows.len);
+        assert(c.detail.items.len == rows.len);
+    }
+
+    /// Drops the rows (no document is checked); bumps the epoch unless already empty.
+    pub fn clear(c: *Checks, gpa: Allocator) void {
+        if (c.doc == null and c.code.items.len == 0) return;
+        c.reset(gpa);
+        c.pass = 0;
+        c.doc = null;
+        assert(c.len() == 0);
+    }
+
+    fn reset(c: *Checks, gpa: Allocator) void {
+        inline for (.{ "code", "object", "cell", "path", "param", "detail" }) |f| {
+            @field(c, f).clearRetainingCapacity();
+        }
+        var arena = c.arena.promote(gpa);
+        _ = arena.reset(.retain_capacity);
+        c.arena = arena.state;
+        c.epoch +%= 1;
+    }
+};
+
+/// A name's text copied into `a`; "" for no name.
+fn text(a: Allocator, names: *const names_mod.Names, n: names_mod.Name) Allocator.Error![]const u8 {
+    if (n == names_mod.NONE) return "";
+    return a.dupe(u8, names.get(n));
+}
+
+test "a table of no rows is empty and bumps its epoch once" {
+    var c: Checks = .{};
+    defer c.deinit(std.testing.allocator);
+    c.clear(std.testing.allocator);
+    try std.testing.expectEqual(@as(u32, 0), c.epoch);
+    try std.testing.expectEqual(@as(u32, 0), c.len());
+    try std.testing.expectEqual(@as(u32, 0), c.count(.err));
+}

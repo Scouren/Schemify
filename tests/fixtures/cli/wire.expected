@@ -1,0 +1,966 @@
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 19"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 13"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 64"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 64"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 64"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 320"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 192"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 192"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"nested too deep at byte 68"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 16"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 18"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 13"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 9"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 17"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 21"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 18"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 12"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 12"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 9"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 14"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 20"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 20"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 14"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 13"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 14"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 30"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 13"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 17"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 7"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 9"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unterminated string at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 6"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 26"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown literal at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit after `.` at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 17"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected an exponent at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"number out of range at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `:` at byte 5"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"`\\\\u` needs four hex digits at byte 3"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"trailing characters at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a digit at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a value at byte 0"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"the line is not UTF-8"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected a member name at byte 1"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"lone surrogate at byte 13"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"unknown escape at byte 2"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `]` at byte 4"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"control character in a string at byte 4"}}\n
+ok "x" "fmt" ["a"]
+ok - "edit.undo" []
+err {"jsonrpc":"2.0","id":3,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":4,"error":{"code":-32600,"message":"\\"method\\" must be a string"}}\n
+err {"jsonrpc":"2.0","id":5,"error":{"code":-32600,"message":"\\"params\\" must be an array or an object"}}\n
+ok null "m" []
+ok 1.5 "m" {"a":1}
+err {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+ok 1 "m" []
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+ok "\xc3\xa9" "\\n" []
+err {"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"\\"method\\" must be a string"}}\n
+err {"jsonrpc":"2.0","id":7,"error":{"code":-32600,"message":"\\"params\\" must be an array or an object"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}\n
+err {"jsonrpc":"2.0","id":1,"error":{"code":-32600,"message":"needs \\"jsonrpc\\": \\"2.0\\" and an id that is a number, string or null"}}\n
+ok 0 "m" []
+ok 1e300 "m" []

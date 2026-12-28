@@ -1,0 +1,481 @@
+//! The UI's overlays, built after the page at the root so they paint above it: the open dialog
+//! (LCGF `dialog.beginFace`: backdrop, focus trap, Escape) and the open popup chain (a menubar
+//! title's or a dropdown's items, then cascades), then the tooltip of the row the pointer rests on.
+//! LCGF's `menu` and `menubar` fix their items when compiling, so popups are floats of `row.zig`
+//! rows; the tooltip times itself with LCGF's `widgets_tooltip` (0.5 s) and draws in the popup's
+//! look.
+//!
+//! The rules: the popup frame uses the `menu` kind's style; a cascade opens on hover;
+//! clicking an item runs its command and closes every popup; a press outside or Escape closes them;
+//! hovering another menubar title while a menu is open switches to it. The keyboard walks the
+//! deepest popup (APG menu): Up and Down move the highlight over its enabled items, Right opens a
+//! cascade (or the next menubar menu), Left closes one (or opens the previous menubar menu), Enter
+//! runs the highlighted item. A dialog is centred unless shown at a point; a backdrop click closes
+//! only a light or placed one.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const lcgf = @import("lcgf");
+const ui = @import("../../entity/ui/ui.zig");
+const icon = @import("../../presenter/ui/icon.zig");
+const look = @import("look.zig");
+const row_mod = @import("row.zig");
+const scroll = @import("scroll.zig");
+const view = @import("ui.zig");
+
+const Frame = lcgf.frame.Frame;
+const Id = lcgf.types.Id;
+const NodeIx = ui.NodeIx;
+const Props = look.Props;
+const dialog_w = lcgf.widgets_dialog;
+const popover = lcgf.widgets_popover;
+const tooltip_w = lcgf.widgets_tooltip;
+
+/// Popups open at once: the menu and its cascades.
+pub const MENU_DEPTH = 4;
+/// LCGF name of the one open dialog (one at a time, router `dialog.open`).
+const DIALOG = "sfy.dialog";
+const SCRIM: Id = .from("sfy.popup.scrim");
+
+/// Draws dialog `d`'s node with its subtree as the modal over the page.
+pub fn dialog(w: *view.Walk, d: NodeIx) void {
+    const t = w.m.t;
+    assert(t.nodes.items(.kind)[d] == .dialog);
+    const vp = w.f.in.viewport;
+    const p = Props.of(t, d);
+    var face = look.frame(p);
+    face.max[1] = vp[1] * 0.9;
+    face.min[0] = @min(p.px(.@"min-width"), vp[0] * 0.96);
+    face.clip = true;
+    if (p.get(.grow) != 0) cover(w, &face);
+    if (w.m.dialog_at) |at| {
+        // At the pointer, moved up and left by what last frame's panel stuck out of the
+        // window (a context menu opened near the bottom or right edge).
+        const r = w.f.lastRect(popover.partId(.from(DIALOG), .panel));
+        const size: [2]f32 = .{ r.x1 - r.x0, r.y1 - r.y0 };
+        face.float = true;
+        face.offset = .{
+            @max(0, @min(at[0], vp[0] - size[0])),
+            @max(0, @min(at[1], vp[1] - size[1])),
+        };
+    }
+    // The dialog class's own `active-bg` only; the `*` row's hover colour is no scrim.
+    const own = t.styles.lookup(t.nodes.items(.class)[d], .@"active-bg");
+    const scrim: lcgf.types.Color = if (own) |v| .hex(v) else .transparent;
+    const id = w.m.s.get(t.nodes.items(.id)[d]);
+    const right = std.mem.eql(u8, id, "dialog.chat_activity");
+    const drawer = right or std.mem.eql(u8, id, "dialog.chats");
+    if (drawer) placeDrawer(w, &face, p, scrim, right);
+    const th: lcgf.widgets_base.Theme = .{};
+    var open = true;
+    const backdrop = if (drawer) lcgf.types.Color.transparent else scrim;
+    if (!dialog_w.beginFace(w.f, &th, .from(DIALOG), &open, face, backdrop)) {
+        w.out.push(.close_dialog);
+        return;
+    }
+    const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
+    if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
+    view.walkChildren(w, d);
+    dialog_w.end(w.f);
+    assert(w.depth == 0);
+}
+
+/// Anchors either drawer to its edge of the live dock, including after a resize.
+fn placeDrawer(
+    w: *view.Walk,
+    face: *lcgf.types.Style,
+    p: Props,
+    dim: lcgf.types.Color,
+    right: bool,
+) void {
+    const sym = w.m.s.find("agent.pane") orelse return;
+    const i = w.m.t.nodes.find(sym) orelse return;
+    const r = w.f.lastRect(view.idOf(w.m.t, i));
+    const width = r.x1 - r.x0;
+    const height = r.y1 - r.y0;
+    if (width <= 0 or height <= 0) return;
+    face.float = true;
+    const drawer_width = @min(p.px(.width), width);
+    face.offset = .{ if (right) r.x1 - drawer_width else r.x0, r.y0 };
+    face.min = .{ 0, 0 };
+    face.max = .{ width, height };
+    face.size = .{ .px(drawer_width), .px(height) };
+    _ = w.f.leaf(.none, .{
+        .float = true,
+        .offset = .{ r.x0, r.y0 },
+        .size = .{ .px(width), .px(height) },
+        .fill = dim,
+    });
+    assert(face.size[0].v <= width);
+}
+
+/// The node a growing dialog leaves in view: the icon bar.
+const BESIDE = "activity";
+
+/// A dialog whose class grows is a page: it covers the area right of the icon bar, as tall as
+/// it (the whole window in a UI without one).
+fn cover(w: *const view.Walk, face: *lcgf.types.Style) void {
+    const vp = w.f.in.viewport;
+    var at: lcgf.types.Rect = .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = vp[1] };
+    if (w.m.s.find(BESIDE)) |sym| if (w.m.t.nodes.find(sym)) |i| {
+        const r = w.f.lastRect(view.idOf(w.m.t, i));
+        if (r.y1 > r.y0) at = r;
+    };
+    assert(at.y1 >= at.y0);
+    face.float = true;
+    face.offset = .{ at.x1, at.y0 };
+    face.size = .{ .px(@max(vp[0] - at.x1, 0)), .px(at.y1 - at.y0) };
+    face.min = .{ 0, 0 };
+    face.max = .{ vp[0], vp[1] };
+}
+
+/// Draws the open popup chain over a transparent scrim; a press on the scrim or Escape
+/// closes every popup.
+pub fn popups(w: *view.Walk) void {
+    const ch = w.ch;
+    if (ch.menus_len == 0) return;
+    assert(ch.menus_len <= MENU_DEPTH);
+    const pressed_out = w.f.ctx.inter.response(SCRIM).pressed;
+    const before = ch.menus[0];
+    const title = titleUnder(w);
+    // A press outside closes; on the open menu's own title too (the title toggles).
+    const toggled = pressed_out and title != null and title.? == before;
+    const escape = popover.keyPressed(w.f.in, popover.keys.escape);
+    if (escape or (pressed_out and title == null) or toggled) {
+        ch.menus_len = 0;
+        return;
+    }
+    if (title) |c| if (c != before) {
+        ch.menus[0] = c;
+        ch.menus_len = 1;
+    };
+    if (keyboard(w)) return;
+    const vp = w.f.in.viewport;
+    const s = w.f.open(SCRIM, popover.scrimStyle(vp));
+    _ = w.f.interact(s, popover.overlay_sense);
+    var k: u8 = 0;
+    while (k < ch.menus_len) : (k += 1) panel(w, k);
+    w.f.close();
+}
+
+/// The menubar title under the pointer, when the open popup is a menubar menu.
+fn titleUnder(w: *const view.Walk) ?NodeIx {
+    const t = w.m.t;
+    const bar = t.nodes.items(.parent)[w.ch.menus[0]];
+    if (bar == ui.NO_NODE or t.nodes.items(.kind)[bar] != .menubar) return null;
+    const at = w.f.in.pointer;
+    var c: NodeIx = bar + 1;
+    while (c < t.nodes.items(.end)[bar]) : (c = t.nodes.next(c)) {
+        if (t.nodes.items(.kind)[c] != .menu) continue;
+        const r = w.f.lastRect(view.idOf(t, c));
+        if (at[0] >= r.x0 and at[0] < r.x1 and at[1] >= r.y0 and at[1] < r.y1) return c;
+    }
+    return null;
+}
+
+/// The look of a popup or a tooltip of node `i`: the `menu` kind's, and the chat's own for its.
+fn popupProps(w: *const view.Walk, i: NodeIx) Props {
+    const t = w.m.t;
+    const name = w.m.s.get(t.nodes.items(.id)[i]);
+    const of_chat = for ([_][]const u8{ "agent.", "core.agent.", "dialog.chat" }) |x| {
+        if (std.mem.startsWith(u8, name, x)) break true;
+    } else false;
+    const sym = if (of_chat) w.m.s.find("chat-popup") else null;
+    return Props.ofClass(t, if (sym) |s| t.styles.row(s) else ui.NO_STYLE, .menu);
+}
+
+/// The id of popup `m`'s panel, so its last frame's size is known.
+pub fn panelId(t: *const ui.UiTables, m: NodeIx) Id {
+    return view.idOf(t, m).with(0xD0);
+}
+
+/// Popup `k` of the chain: below its title (or dropdown), or right of its cascade row; kept
+/// inside the window as a tooltip is (`tipOffset`: above the dropdown when it would run off
+/// the bottom). One taller than its room is cut to it and scrolls (`turn`). Its first frame lays
+/// it out off screen to learn its size and asks for the next.
+fn panel(w: *view.Walk, k: u8) void {
+    const t = w.m.t;
+    assert(k < w.ch.menus_len);
+    const m = w.ch.menus[k];
+    const anchor = w.f.lastRect(view.idOf(t, m));
+    const p = popupProps(w, m);
+    var s = look.frame(p);
+    s.dir = .y;
+    s.float = true;
+    const at: [2]f32 = if (k == 0)
+        .{ anchor.x0, anchor.y1 }
+    else
+        .{ anchor.x1, anchor.y0 - p.px(.@"pad-y") };
+    const id = panelId(t, m);
+    const was = w.f.lastRect(id);
+    const vp = w.f.in.viewport;
+    s.clip = true;
+    s.max[1] = if (k == 0) @max(vp[1] - at[1], anchor.y0) else vp[1];
+    if (was.x1 > was.x0) {
+        turn(w, k, was);
+        const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
+        s.offset = tipOffset(at, anchor, size, vp, 0);
+    } else {
+        w.ch.menus_off[k] = 0;
+        s.offset = .{ -OFF_SCREEN, -OFF_SCREEN };
+        _ = lcgf.scheduler.timer(w.f, .from("sfy.popup.fit"), 0.001, .once);
+    }
+    s.scroll[1] = w.ch.menus_off[k];
+    s.min[0] = p.px(.@"min-width");
+    // A dropdown's popup is as wide as the dropdown (a select's list).
+    if (t.nodes.items(.kind)[m] == .dropdown) s.min[0] = @max(s.min[0], anchor.x1 - anchor.x0);
+    _ = w.f.open(id, s);
+    var c: NodeIx = m + 1;
+    // A clicked row closes the chain (`menus_len` 0) and a hovered one may shorten it: the
+    // rest of this popup is not drawn once the chain no longer reaches it.
+    while (c < t.nodes.items(.end)[m] and k < w.ch.menus_len) : (c = t.nodes.next(c)) item(w, k, c);
+    w.f.close();
+}
+
+/// Popup `k`'s scroll offset, from last frame's rects (`was`: its panel's): the wheel over it moves
+/// it, a highlight the keyboard moved is brought into sight, and it ends at its last row.
+fn turn(w: *view.Walk, k: u8, was: lcgf.types.Rect) void {
+    const t = w.m.t;
+    const m = w.ch.menus[k];
+    const in = w.f.in;
+    const off = &w.ch.menus_off[k];
+    assert(was.x1 > was.x0);
+    const end = t.nodes.items(.end)[m];
+    if (end == m + 1) return; // no rows
+    var last = m + 1;
+    while (t.nodes.next(last) < end) last = t.nodes.next(last);
+    const first = w.f.lastRect(view.idOf(t, m + 1));
+    const pad = first.y0 + off.* - was.y0; // as much below the last row as above the first
+    const limit = @max(w.f.lastRect(view.idOf(t, last)).y1 + off.* + pad - was.y1, 0);
+    const over = in.pointer[0] >= was.x0 and in.pointer[0] < was.x1 and
+        in.pointer[1] >= was.y0 and in.pointer[1] < was.y1;
+    if (over) off.* -= in.wheel[1] * scroll.WHEEL_PX + in.scroll[1];
+    const walked = popover.keyPressed(in, popover.keys.down) or
+        popover.keyPressed(in, popover.keys.up);
+    const hl = w.ch.hl;
+    if (walked and hl != ui.NO_NODE and t.nodes.items(.parent)[hl] == m) {
+        const r = w.f.lastRect(view.idOf(t, hl));
+        if (r.y0 < was.y0 + pad) off.* -= was.y0 + pad - r.y0;
+        if (r.y1 > was.y1 - pad) off.* += r.y1 + pad - was.y1;
+    }
+    off.* = std.math.clamp(off.*, 0, limit);
+}
+
+/// One row of popup `k`: an item, a cascade, a separator, or any other row.
+fn item(w: *view.Walk, k: u8, c: NodeIx) void {
+    const t = w.m.t;
+    const kind = t.nodes.items(.kind)[c];
+    assert(k < w.ch.menus_len);
+    assert(c > w.ch.menus[k]);
+    if (kind == .separator) return row_mod.separator(w.f, Props.of(t, c), false);
+    const cascade = kind == .menu;
+    const p = if (cascade) Props.ofClass(t, t.nodes.items(.class)[c], .item) else Props.of(t, c);
+    const open = cascade and w.ch.menus_len > k + 1 and w.ch.menus[k + 1] == c;
+    const checked = t.nodes.items(.checked)[c] != .none;
+    const r = row_mod.row(w.f, .{
+        .id = view.idOf(t, c),
+        .props = p,
+        .label = w.m.s.get(t.nodes.items(.label)[c]),
+        .accel = w.m.s.get(t.nodes.items(.accel)[c]),
+        .check = if (checked) t.nodes.isTrue(w.m.s, c, .checked) else null,
+        .disabled = t.nodes.isTrue(w.m.s, c, .disabled),
+        .active = open or w.ch.hl == c,
+        .clickable = true,
+        .arrow = if (cascade) .right else .none,
+        .arrow_icon = if (w.ch.icons) |ic| ic.get(icon.SHUT) else null,
+        .stretch = true,
+    });
+    if (cascade) {
+        if ((r.hovered or r.clicked) and k + 1 < MENU_DEPTH) {
+            w.ch.menus[k + 1] = c;
+            w.ch.menus_len = k + 2;
+        }
+        return;
+    }
+    tipTarget(w, c, r);
+    if (r.hovered and w.ch.menus_len > k + 1) w.ch.menus_len = k + 1;
+    if (!r.clicked) return;
+    if (t.nodes.items(.command)[c] != .none) w.out.push(.{ .command = .{ .node = c } });
+    w.ch.menus_len = 0;
+}
+
+/// The popups' keys (module doc); true when they closed every popup.
+fn keyboard(w: *view.Walk) bool {
+    const ch = w.ch;
+    const t = w.m.t;
+    const in = w.f.in;
+    const k = ch.menus_len - 1;
+    const m = ch.menus[k];
+    assert(ch.menus_len > 0);
+    if (popover.keyPressed(in, popover.keys.down)) ch.hl = step(t, w.m.s, m, ch.hl, true);
+    if (popover.keyPressed(in, popover.keys.up)) ch.hl = step(t, w.m.s, m, ch.hl, false);
+    const mine = ch.hl != ui.NO_NODE and t.nodes.items(.parent)[ch.hl] == m;
+    const hl = if (mine) ch.hl else ui.NO_NODE;
+    const cascade = hl != ui.NO_NODE and t.nodes.items(.kind)[hl] == .menu;
+    const enter = popover.keyPressed(in, popover.keys.enter);
+    if ((popover.keyPressed(in, popover.keys.right) or enter) and cascade and k + 1 < MENU_DEPTH) {
+        ch.menus[k + 1] = hl;
+        ch.menus_len += 1;
+        ch.hl = step(t, w.m.s, hl, ui.NO_NODE, true);
+        return false;
+    }
+    if (popover.keyPressed(in, popover.keys.left) and k > 0) {
+        ch.menus_len -= 1;
+        ch.hl = m;
+        return false;
+    }
+    const right = popover.keyPressed(in, popover.keys.right);
+    const sideways: i2 = if (right) 1 else if (popover.keyPressed(in, popover.keys.left)) -1 else 0;
+    if (sideways != 0 and k == 0) if (beside(t, ch.menus[0], sideways)) |next| {
+        ch.menus[0] = next;
+        ch.hl = ui.NO_NODE;
+        return false;
+    };
+    if (enter and hl != ui.NO_NODE) {
+        if (t.nodes.items(.command)[hl] != .none) w.out.push(.{ .command = .{ .node = hl } });
+        ch.menus_len = 0;
+        ch.hl = ui.NO_NODE;
+        return true;
+    }
+    return false;
+}
+
+/// The next (or previous) enabled item of popup `m` after `from`, wrapping; `from` outside
+/// the popup starts at its first (or last) item.
+fn step(t: *const ui.UiTables, s: *const ui.Strings, m: NodeIx, from: NodeIx, down: bool) NodeIx {
+    var items: [256]NodeIx = undefined;
+    var n: usize = 0;
+    var at: ?usize = null;
+    var c: NodeIx = m + 1;
+    while (c < t.nodes.items(.end)[m] and n < items.len) : (c = t.nodes.next(c)) {
+        const kind = t.nodes.items(.kind)[c];
+        if (kind == .separator or t.nodes.isTrue(s, c, .disabled)) continue;
+        if (c == from) at = n;
+        items[n] = c;
+        n += 1;
+    }
+    if (n == 0) return ui.NO_NODE;
+    const i = at orelse return items[if (down) 0 else n - 1];
+    return items[if (down) (i + 1) % n else (i + n - 1) % n];
+}
+
+/// The menubar title beside `title` (`dir` -1 left, 1 right), wrapping; null outside a menubar.
+fn beside(t: *const ui.UiTables, title: NodeIx, dir: i2) ?NodeIx {
+    const bar = t.nodes.items(.parent)[title];
+    if (bar == ui.NO_NODE or t.nodes.items(.kind)[bar] != .menubar) return null;
+    var menus: [64]NodeIx = undefined;
+    var n: usize = 0;
+    var at: usize = 0;
+    var c: NodeIx = bar + 1;
+    while (c < t.nodes.items(.end)[bar] and n < menus.len) : (c = t.nodes.next(c)) {
+        if (t.nodes.items(.kind)[c] != .menu) continue;
+        if (c == title) at = n;
+        menus[n] = c;
+        n += 1;
+    }
+    assert(n > 0);
+    return menus[if (dir > 0) (at + 1) % n else (at + n - 1) % n];
+}
+
+/// The width of the icon bar at the window's left.
+const BAR_W: f32 = 44;
+
+/// Where an unmeasured tooltip is laid out, its first frame: far off the window's top left.
+const OFF_SCREEN: f32 = 1 << 15;
+
+/// The id of row `i`'s tooltip bubble, so its last frame's size is known.
+pub fn tipId(t: *const ui.UiTables, i: NodeIx) Id {
+    return view.idOf(t, i).with(0x71);
+}
+
+/// Where a bubble of `size` goes, from `below` (under the row `at`): flipped to end at the
+/// row's right edge, or to sit above the row, when it would leave the window `vp`; then
+/// clamped into it (a bubble larger than the window keeps its top left in view).
+fn tipOffset(below: [2]f32, at: lcgf.types.Rect, size: [2]f32, vp: [2]f32, gap: f32) [2]f32 {
+    assert(size[0] >= 0);
+    assert(size[1] >= 0);
+    var o = below;
+    if (o[0] + size[0] > vp[0]) o[0] = at.x1 - size[0];
+    if (o[1] + size[1] > vp[1]) o[1] = at.y0 - gap - size[1];
+    return .{
+        std.math.clamp(o[0], 0, @max(0, vp[0] - size[0])),
+        std.math.clamp(o[1], 0, @max(0, vp[1] - size[1])),
+    };
+}
+
+test "tipOffset: below the row, flipped left and up at the window's edges, never outside" {
+    const vp: [2]f32 = .{ 800, 600 };
+    // Room below and right: unchanged.
+    const mid: lcgf.types.Rect = .{ .x0 = 100, .y0 = 100, .x1 = 120, .y1 = 120 };
+    const free = tipOffset(.{ 100, 124 }, mid, .{ 80, 20 }, vp, 4);
+    try std.testing.expectEqual([2]f32{ 100, 124 }, free);
+    // At the bottom right corner: ends at the row's right edge, above the row.
+    const corner: lcgf.types.Rect = .{ .x0 = 770, .y0 = 570, .x1 = 790, .y1 = 590 };
+    const o = tipOffset(.{ 770, 594 }, corner, .{ 120, 24 }, vp, 4);
+    try std.testing.expectEqual([2]f32{ 670, 542 }, o);
+    try std.testing.expect(o[0] + 120 <= vp[0] and o[1] + 24 <= vp[1]);
+    // Wider than the window: pinned to its left edge.
+    const wide = tipOffset(.{ 700, 10 }, corner, .{ 900, 20 }, vp, 4);
+    try std.testing.expectEqual(@as(f32, 0), wide[0]);
+}
+
+/// Row `i` answered `r`: while the pointer rests on it, its tooltip (if it has one) is timed.
+pub fn tipTarget(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
+    const t = w.m.t;
+    if (!r.hovered or t.nodes.items(.tooltip)[i] == .none) return;
+    if (w.ch.tip_node != i) {
+        w.ch.tip_node = i;
+        w.ch.tip = .{};
+    }
+    // Pressed, it did what the tooltip told of: gone until the pointer comes back.
+    if (r.pressed or r.clicked) w.ch.tip.dismissed = true;
+    tooltip_w.update(w.f, &w.ch.tip, r);
+    w.ch.tip_seen = true;
+    if (!w.ch.tip.shown and !w.ch.tip.dismissed) {
+        const left = @max(tooltip_w.delay - w.ch.tip.rested, 0.01);
+        _ = lcgf.scheduler.timer(w.f, .from("sfy.tip"), left, .once);
+    }
+}
+
+/// The tooltip bubble of the row the pointer rests on, once its time is up: below the row,
+/// in the popup's look, kept inside the window (`tipOffset`). Its first frame lays it out off
+/// screen to learn its size and asks for the next. A frame where no row reported the pointer
+/// forgets the timer.
+pub fn tooltip(w: *view.Walk) void {
+    const ch = w.ch;
+    defer ch.tip_seen = false;
+    if (!ch.tip_seen) {
+        ch.tip_node = ui.NO_NODE;
+        ch.tip = .{};
+        return;
+    }
+    if (!ch.tip.shown) return;
+    const t = w.m.t;
+    const i = ch.tip_node;
+    assert(i < t.nodes.len());
+    assert(t.nodes.items(.tooltip)[i] != .none);
+    const p = popupProps(w, i);
+    const th: lcgf.widgets_base.Theme = .{ .gap = 4 };
+    var face = look.frame(p);
+    face.dir = .x;
+    const at = w.f.lastRect(view.idOf(t, i));
+    const id = tipId(t, i);
+    const was = w.f.lastRect(id);
+    var placed = tooltip_w.bubbleStyle(&th, at);
+    // Beside a button of the window's own left bar: under it are the other buttons.
+    if (at.x1 <= BAR_W) placed.offset = .{ at.x1 + th.gap, at.y0 };
+    if (was.x1 > was.x0) {
+        const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
+        placed.offset = tipOffset(placed.offset, at, size, w.f.in.viewport, th.gap);
+        // A text area's: over it, clear of what belongs to it below.
+        const over = t.nodes.items(.kind)[i] == .text_area and at.y0 > size[1] + th.gap;
+        if (over) placed.offset[1] = at.y0 - th.gap - size[1];
+    } else {
+        placed.offset = .{ -OFF_SCREEN, -OFF_SCREEN };
+        _ = lcgf.scheduler.timer(w.f, .from("sfy.tip.fit"), 0.001, .once);
+    }
+    const b = w.f.open(id, popover.anchored(face, placed));
+    w.f.tree().c.role[b.ix()] = @backingInt(tooltip_w.role);
+    _ = w.f.text(w.m.s.get(t.nodes.items(.tooltip)[i]), look.text(p, p.color(.fg)));
+    w.f.close();
+}

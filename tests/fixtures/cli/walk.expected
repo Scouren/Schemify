@@ -1,0 +1,77 @@
+== native/opamp2.shcomp -
+opamp2                beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+== native/opamp2_ac.shbench -
+XDUT opamp2           beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+== native/opamp2_ac.shbench children
+XDUT opamp2           schematic       va=4  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4
+count_va = 4
+== native/opamp2_ac.shbench current
+XDUT opamp2           beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+== native/opamp2_ac.shbench diagram
+XDUT opamp2           schematic       va=4  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4
+count_va = 4
+== native/opamp2_ac.shbench golden
+XDUT opamp2           beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+== native/opamp2_ac.shbench xtor
+XDUT opamp2           schematic  va=0  devices=1
+├─ XS1 stage1         schematic  va=0
+│  ├─ XDP diffpair *  schematic  va=0  devices=5
+│  └─ XLD mirror *    schematic  va=0  devices=2
+└─ XS2 cs_stage *     schematic  va=0  devices=4
+count_va = 0
+== native/opamp2_ac.shbench nope
+v E035 opamp2_ac: config `nope` does not exist
+XDUT opamp2           beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+== fallback/opamp2.shcomp -
+v E034 cs_stage PWD: `${PWD}` is not defined or expands cyclically
+v E034 stage1 PWD: `${PWD}` is not defined or expands cyclically
+opamp2                beh (spice .hdl)  va=5  devices=1
+├─ XS1 stage1         beh (spice .hdl)  va=3  -
+│  ├─ XDP diffpair *  beh (spice .hdl)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (spice .hdl)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (spice .hdl)  va=1  devices=4  -
+count_va = 5
+== native/stage1.shcomp -
+stage1             beh (veriloga)  va=3
+├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+└─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+count_va = 3
+== native/stage1.shcomp x
+v E035 stage1: config `x` does not exist
+stage1             beh (veriloga)  va=3
+├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+└─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+count_va = 3

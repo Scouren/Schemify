@@ -1,0 +1,13 @@
+{
+ "prompt": "The cascode current mirror in casc.shcomp gives too little current and drifts with its output voltage (casc_tb.shbench: 20 uA within 2 % at 0.9 V, at least 19.4 uA at 0.4 V, less than 0.15 uA of drift from 0.5 V to 1.2 V). Find the device that causes it and fix it, so that tt, ss and ff pass. Keep the five transistors and their connections, and the total gate area under 36 um2. Say which device was wrong and why.",
+ "judge": "spice",
+ "cell": "casc",
+ "mosfets": 5,
+ "area_um2": 36,
+ "runs": [["casc_tb.shbench", ["--corner", "tt"], 1], ["casc_tb.shbench", ["--corner", "ss"], 1], ["casc_tb.shbench", ["--corner", "ff"], 1]],
+ "claims": [{"id": "that M5 was the cause", "any": [{"re": ["\\bM5\\b"]}]}],
+ "answers": {"good": "M5 was the fault: as wide as the mirror, it biased the cascode gates too low and put M1 and M2 in triode. At W = 2.5 um every corner passes (drift 2 nA).", "bad": ["I widened the output device M2; all corners pass."]},
+ "fake": [["netlist_stage", {"cell": "casc.shcomp", "set": ["M5 core:nmos4 d=IB g=IB s=VSS b=VSS / w=2.5u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "casc_tb.shbench", "configs": null, "corners": ["tt", "ss", "ff"]}]],
+ "steps": 40,
+ "wall_s": 1200
+}

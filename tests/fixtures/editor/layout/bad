@@ -1,0 +1,7 @@
+schemify 1 config
+set dock.top pdk
+set dock.left a.b
+set dock.left.shown 1
+set pane.x.y left
+set pane.agent middle
+set dock.right.size huge

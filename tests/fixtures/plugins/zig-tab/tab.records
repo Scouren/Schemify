@@ -1,0 +1,13 @@
+schemify 1 tab
+
+# What shows until the module has drawn the page.
+node title label
+  label "Filter lab"
+  style tab-h1
+node about label
+  label "Filter shapes side by side. The table comes with the plugin's module."
+  style tab-muted
+node again button
+  label "Draw it"
+  command pick.cheby
+  style tab-button

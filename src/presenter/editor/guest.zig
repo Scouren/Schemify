@@ -1,0 +1,222 @@
+//! The default UI's `state` projection: the session-state rows (`state_rows.zig`) rendered
+//! into the default UI's own nodes. The tab bar (`tab.0`, then `tab.<i>` under `tabs`), the status
+//! fields (`status.snap`, `status.grid`, `status.msg` with the tool banner, the pointer, the
+//! selection, the path and the message), the option check marks, and the titles, fields and rows of
+//! `dialog.enter_text`, `dialog.choose` and `dialog.props`.
+//!
+//! A UI plugin that renders the same tables another way contributes its own `state` records.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const Allocator = std.mem.Allocator;
+const Writer = std.Io.Writer;
+const config = @import("../../entity/config/config.zig");
+const editor = @import("../../interactor/commands/editor.zig");
+const records = @import("records.zig");
+const state_rows = @import("state_rows.zig");
+
+const Editor = editor.Editor;
+const Rows = state_rows.StateRows;
+/// The writer's error or the scratch arena's.
+pub const Error = Writer.Error || Allocator.Error;
+
+/// Writes the projection of `e` (options over `user`, else the defaults) to `w`.
+pub fn write(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    user: ?*const config.options.Options,
+) Error!void {
+    const start = w.end;
+    const base: config.options.Options = if (user) |u| u.* else .{};
+    const r = try state_rows.build(a, e, &base, "modern", &.{});
+    try tabs(w, a, &r);
+    try status(w, a, &r);
+    try dialog(w, a, &r);
+    assert(w.end >= start);
+    assert(w.end == start or w.buffered()[w.end - 1] == '\n'); // whole record lines
+}
+
+/// The tab bar: `tab.0` is this UI's own first tab, the others are added under `tabs`; a
+/// symbol view says so, a dirty file ends in `*`.
+fn tabs(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+    const titles = r.tab_title.items;
+    assert(titles.len == r.tab_active.items.len);
+    for (titles, 0..) |title, i| {
+        const name = try std.fmt.allocPrint(a, "{s}{s}{s}", .{
+            title,
+            if (r.tab_symbol.items[i] == 1) " (symbol)" else "",
+            if (r.tab_dirty.items[i] == 1) "*" else "",
+        });
+        const checked = r.tab_active.items[i];
+        if (i == 0) {
+            try w.writeAll("set tab.0 label ");
+            try records.quote(w, name);
+            try w.print("\nset tab.0 checked {d}\nset tab.0 order -1\n", .{checked});
+            continue;
+        }
+        try w.print("node tab.{d} tab\n  parent tabs\n  label ", .{i});
+        try records.quote(w, name);
+        try w.print("\n  command tab.select\n  checked {d}\n  order -1\n", .{checked});
+    }
+    assert(titles.len == r.tab_doc.items.len);
+}
+
+/// The status bar (snap, grid, the message line) and the option check marks.
+fn status(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+    assert(r.option_name.items.len == r.option_value.items.len);
+    const start = w.end;
+    if (num(r, "snap")) |snap| try line(w, "set status.snap value ", try coord(a, snap));
+    if (num(r, "grid")) |grid| try line(w, "set status.grid value ", try coord(a, grid));
+    try line(w, "set status.msg label ", try message(a, r));
+    if (r.option_name.items.len == 0) return;
+    const flags = [_]struct { []const u8, bool }{
+        .{ "options.draw_grid", is(r, "show_grid", "1") },
+        .{ "options.enable_orthogonal_wiring", is(r, "orthogonal", "1") },
+        .{ "edit.unconstrained_move", is(r, "constrain", "0") },
+        .{ "edit.constrained_horizontal_move", is(r, "constrain", "1") },
+        .{ "edit.constrained_vertical_move", is(r, "constrain", "2") },
+    };
+    for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
+    assert(w.end > start);
+}
+
+/// The status line of `e`, as `write` sets it: for a frame that moved the pointer only.
+pub fn statusLine(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
+    var r: Rows = .{};
+    try state_rows.status(a, e, &r);
+    return message(a, &r);
+}
+
+fn message(a: Allocator, r: *const Rows) Allocator.Error![]const u8 {
+    return std.fmt.allocPrint(a, "{s}mouse = {s} {s}  selected: {d}  path: {s}  {s}", .{
+        banner(r.tool),
+        try coord(a, r.pointer[0]),
+        try coord(a, r.pointer[1]),
+        r.selected,
+        r.path,
+        r.message,
+    });
+}
+
+/// The open dialog's title, field and rows (enter text, chooser, properties).
+fn dialog(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+    const d = r.dialog orelse return;
+    const labels = r.row_label.items;
+    assert(labels.len == r.row_value.items.len);
+    if (std.mem.eql(u8, d.kind, "text")) {
+        try line(w, "set dialog.enter_text.title label ", d.title);
+        try line(w, "set dialog.enter_text.input value ", d.text);
+        try w.writeAll("set dialog.enter_text.input input field.typed\n");
+    } else if (std.mem.eql(u8, d.kind, "choose")) {
+        try line(w, "set dialog.choose.title label ", try chooseTitle(a, d));
+        try line(w, "set dialog.choose.filter value ", d.text);
+        try w.writeAll("set dialog.choose.filter input field.typed\n");
+        for (labels, r.row_value.items, 0..) |l, about, i| {
+            try w.print("node dialog.choose.row.{d} item\n  parent dialog.choose.list\n", .{i});
+            try line(w, "  label ", l);
+            if (about.len > 0) try line(w, "  accel ", about);
+            // Enter takes the first row of what was typed.
+            const top = i == 0 and d.text.len > 0;
+            const style = if (top) "palette-row-top" else "palette-row";
+            try w.print("  command choose.pick\n  style {s}\n", .{style});
+        }
+        if (labels.len == 0) try w.writeAll("node dialog.choose.none label\n" ++
+            "  parent dialog.choose.list\n  label \"Nothing matches\"\n" ++
+            "  style palette-empty\n");
+    } else if (std.mem.eql(u8, d.kind, "props")) {
+        try line(w, "set dialog.props.title label ", d.title);
+        for (labels, r.row_value.items, 0..) |l, v, i| {
+            try w.print("node dialog.props.row.{d} panel\n  parent dialog.props.fields\n" ++
+                "  style dialog-row\n", .{i});
+            try w.print("node dialog.props.key.{d} label\n", .{i});
+            try w.print("  parent dialog.props.row.{d}\n", .{i});
+            try line(w, "  label ", l);
+            try w.writeAll("  style dialog-key\n");
+            try w.print("node dialog.props.val.{d} text_input\n", .{i});
+            try w.print("  parent dialog.props.row.{d}\n", .{i});
+            try line(w, "  value ", v);
+            try w.writeAll("  command props.ok\n  input field.typed\n");
+            try w.writeAll("  style dialog-input\n");
+        }
+    }
+    assert(r.row_label.items.len == r.row_editable.items.len);
+}
+
+/// The chooser's title by what it is for.
+fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8 {
+    const eq = std.mem.eql;
+    assert(eq(u8, d.kind, "choose"));
+    const p = d.purpose;
+    if (eq(u8, p, "insert"))
+        return "Insert a part: type its name or what it is; Enter takes the first";
+    if (eq(u8, p, "open")) return "Open cell";
+    if (eq(u8, p, "waves") and d.note.len > 0) {
+        const f = "Open waveform file for {s} (.raw; or type a path + Enter)";
+        return std.fmt.allocPrint(a, f, .{d.note});
+    }
+    if (eq(u8, p, "waves")) return "Open waveform file (.raw; or type a path + Enter)";
+    if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
+    if (eq(u8, p, "delete")) return "Delete a cell file (pick twice to confirm)";
+    if (eq(u8, p, "compare")) return "Compare the active schematic with";
+    return d.title;
+}
+
+/// The status line's tool banner (xschem's words).
+fn banner(tool: []const u8) []const u8 {
+    const words = [_][2][]const u8{
+        .{ "wire", "DRAW WIRE! " },         .{ "rect", "DRAW RECTANGLE! " },
+        .{ "line", "DRAW LINE! " },         .{ "poly", "DRAW POLYGON! " },
+        .{ "arc", "DRAW ARC! " },           .{ "circle", "DRAW CIRCLE! " },
+        .{ "unselect", "UNSELECT AREA! " }, .{ "copy", "COPY! " },
+        .{ "move", "MOVE! " },              .{ "place", "PLACE! " },
+        .{ "zoom", "ZOOM BOX! " },
+    };
+    for (words) |p| if (std.mem.eql(u8, p[0], tool)) return p[1];
+    return "";
+}
+
+/// `prefix` then `value` as one record token, then a newline.
+fn line(w: *Writer, prefix: []const u8, value: []const u8) Writer.Error!void {
+    assert(prefix.len > 0);
+    assert(prefix[prefix.len - 1] == ' '); // the value is its own token
+    try w.writeAll(prefix);
+    try records.quote(w, value);
+    try w.writeByte('\n');
+}
+
+fn opt(r: *const Rows, name: []const u8) ?[]const u8 {
+    for (r.option_name.items, r.option_value.items) |n, v| if (std.mem.eql(u8, n, name)) return v;
+    return null;
+}
+
+fn is(r: *const Rows, name: []const u8, value: []const u8) bool {
+    return std.mem.eql(u8, opt(r, name) orelse return false, value);
+}
+
+fn num(r: *const Rows, name: []const u8) ?i32 {
+    return std.fmt.parseInt(i32, opt(r, name) orelse return null, 10) catch null;
+}
+
+/// Milli-units: `-1.5`, `10`, no trailing zeros.
+pub fn coord(a: Allocator, milli: i32) Allocator.Error![]const u8 {
+    const mag: u64 = @abs(@as(i64, milli));
+    const sign = if (milli < 0) "-" else "";
+    const whole = mag / 1000;
+    const frac = mag % 1000;
+    if (frac == 0) return std.fmt.allocPrint(a, "{s}{d}", .{ sign, whole });
+    var s = try std.fmt.allocPrint(a, "{s}{d}.{d:0>3}", .{ sign, whole, frac });
+    while (s[s.len - 1] == '0') s = s[0 .. s.len - 1];
+    assert(s[s.len - 1] != '.');
+    return s;
+}
+
+test "coord writes milli-units as recorded" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try std.testing.expectEqualStrings("10", try coord(a, 10_000));
+    try std.testing.expectEqualStrings("-1.5", try coord(a, -1500));
+    try std.testing.expectEqualStrings("0.025", try coord(a, 25));
+    try std.testing.expectEqualStrings("0", try coord(a, 0));
+}

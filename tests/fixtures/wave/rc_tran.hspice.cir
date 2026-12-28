@@ -1,0 +1,7 @@
+* RC low-pass, transient (HSPICE, ASCII output): real data, one block.
+V1 in 0 PULSE(0 1 1u 10n 10n 5u 10u)
+R1 in out 1k
+C1 out 0 1n
+.option post=2
+.tran 50n 20u
+.end

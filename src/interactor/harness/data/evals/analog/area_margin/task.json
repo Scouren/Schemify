@@ -1,0 +1,14 @@
+{
+ "prompt": "ota.shcomp holds a first guess. It passes ota_ac.shbench and ota_dc.shbench but is far too large. Bring the total gate area (W times L, all six devices) under its limit of 26 um2, and keep at least 10 % margin to every limit: to the area, and to each spec of both benches (gain 40 dB, phase margin 60 degrees, unity-gain bandwidth 30 MHz into 1 pF, 32 uA from the supply). Keep the topology. Report the area and each margin you reach.",
+ "judge": "spice",
+ "cell": "ota",
+ "mosfets": 6,
+ "area_um2": 26,
+ "margin": 0.1,
+ "runs": [["ota_ac.shbench", [], 1], ["ota_dc.shbench", [], 1]],
+ "claims": [{"id": "the area reached", "any": [{"of": ["netlist", "area", "um2", 0.02, 0.15]}]}, {"id": "the bandwidth reached", "any": [{"of": ["ota_ac.shbench", "ugb", "Hz", 0.02, 0]}]}],
+ "answers": {"good": "| spec | value | limit |\n|---|---|---|\n| gate area | 20.0 um² | 26 |\n| gain | 47.3 dB | 40 |\n| UGB | 50.1 MHz | 30 |\n| supply | 26.4 µA | 32 |", "bad": ["The area is now 12.5 um2 and the bandwidth 50.1 MHz.", "Everything passes with more than 10 % margin.", "Area 20 um2, bandwidth 33 MHz."]},
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INP s=tail b=VSS / w=10u l=0.5u", "M2 core:nmos4 d=OUT g=INN s=tail b=VSS / w=10u l=0.5u", "M3 core:pmos4 d=x g=x s=VDD b=VDD / w=3u l=1u", "M4 core:pmos4 d=OUT g=x s=VDD b=VDD / w=3u l=1u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=5u l=0.5u", "M6 core:nmos4 d=IB g=IB s=VSS b=VSS / w=3u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "ota_ac.shbench", "configs": null, "corners": null}]],
+ "steps": 40,
+ "wall_s": 1200
+}

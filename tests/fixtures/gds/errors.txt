@@ -1,0 +1,21 @@
+empty	Boxed(Error { kind: UnexpectedEof, message: "failed to fill whole buffer" })
+truncated	Boxed(Error { kind: UnexpectedEof, message: "failed to fill whole buffer" })
+odd_len	RecordLen(5)
+short_len	RecordLen(2)
+bad_rtype	InvalidRecordType(60)
+unused_rtype	InvalidRecordType(20)
+bad_dtype	InvalidDataType(9)
+wrong_dtype	RecordDecode(Header, I32, 2)
+no_layer	Boxed(UninitializedField("layer"))
+no_units	Boxed(UninitializedField("units"))
+no_libname	Boxed(UninitializedField("name"))
+no_propvalue	Parse { msg: "Gds Property without PropValue", record: Path, recordnum: 15, bytepos: 186, ctx: [Library, Struct, Property] }
+no_colrow	Boxed(UninitializedField("cols"))
+box4	Parse { msg: "Invalid XY for GdsBox", record: EndElement, recordnum: 46, bytepos: 446, ctx: [Library, Box] }
+fonts	Unsupported(Some(Fonts("f")), Some(Library))
+month13	Parse { msg: "Invalid modified time", record: LibName("rich"), recordnum: 3, bytepos: 42, ctx: [Library] }
+feb29_2001	Parse { msg: "Invalid accessed time", record: LibName("rich"), recordnum: 3, bytepos: 42, ctx: [Library] }
+feb29_2000	ok 638
+hour24	Parse { msg: "Invalid modified time", record: LibName("rich"), recordnum: 3, bytepos: 42, ctx: [Library] }
+second60	Parse { msg: "Invalid accessed time", record: LibName("rich"), recordnum: 3, bytepos: 42, ctx: [Library] }
+bc_year	ok 638

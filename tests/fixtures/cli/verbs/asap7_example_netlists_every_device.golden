@@ -1,0 +1,301 @@
+$ netlist $DIR/a/id_vgs_nmos_rvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_nmos_rvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 nmos_rvt nfin=1 nf=1 m=1
+VD d 0 0.7
+VG g 0 0
+.dc VG 0 0.7 0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_nmos_lvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_nmos_lvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 nmos_lvt nfin=1 nf=1 m=1
+VD d 0 0.7
+VG g 0 0
+.dc VG 0 0.7 0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_nmos_slvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_nmos_slvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 nmos_slvt nfin=1 nf=1 m=1
+VD d 0 0.7
+VG g 0 0
+.dc VG 0 0.7 0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_nmos_sram.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_nmos_sram (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 nmos_sram nfin=1 nf=1 m=1
+VD d 0 0.7
+VG g 0 0
+.dc VG 0 0.7 0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_pmos_rvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_pmos_rvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 pmos_rvt nfin=1 nf=1 m=1
+VD d 0 -0.7
+VG g 0 0
+.dc VG 0 -0.7 -0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_pmos_lvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_pmos_lvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 pmos_lvt nfin=1 nf=1 m=1
+VD d 0 -0.7
+VG g 0 0
+.dc VG 0 -0.7 -0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_pmos_slvt.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_pmos_slvt (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 pmos_slvt nfin=1 nf=1 m=1
+VD d 0 -0.7
+VG g 0 0
+.dc VG 0 -0.7 -0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/id_vgs_pmos_sram.shbench --dialect ngspice
+code 0
+-- stdout
+* id_vgs_pmos_sram (schemify ngspice)
+.lib kit/models/corners.lib tt
+NM1 d g 0 0 pmos_sram nfin=1 nf=1 m=1
+VD d 0 -0.7
+VG g 0 0
+.dc VG 0 -0.7 -0.01
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ check $DIR/a/inv_tech.shcomp
+code 0
+-- stdout
+-- stderr
+$ netlist $DIR/a/inv_vtc.shbench --dialect ngspice
+code 0
+-- stdout
+* inv_vtc (schemify ngspice)
+.lib kit/models/corners.lib tt
+VDD vdd 0 0.7
+VIN in 0 0
+XLVT in y_lvt vdd 0 inv_lvt
+XRVT in y_rvt vdd 0 inv_rvt
+XSLVT in y_slvt vdd 0 inv_slvt
+XSRAM in y_sram vdd 0 inv_sram
+.dc VIN 0 0.7 0.002
+.subckt inv_lvt A Y VDD VSS
+NMN Y A VSS VSS nmos_lvt nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_lvt nfin=3 nf=1 m=1
+.ends inv_lvt
+.subckt inv_rvt A Y VDD VSS
+NMN Y A VSS VSS nmos_rvt nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_rvt nfin=3 nf=1 m=1
+.ends inv_rvt
+.subckt inv_slvt A Y VDD VSS
+NMN Y A VSS VSS nmos_slvt nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_slvt nfin=3 nf=1 m=1
+.ends inv_slvt
+.subckt inv_sram A Y VDD VSS
+NMN Y A VSS VSS nmos_sram nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_sram nfin=3 nf=1 m=1
+.ends inv_sram
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+W016 inv_vtc y_lvt: net `y_lvt` has a single connection
+W016 inv_vtc y_rvt: net `y_rvt` has a single connection
+W016 inv_vtc y_slvt: net `y_slvt` has a single connection
+W016 inv_vtc y_sram: net `y_sram` has a single connection
+$ netlist $DIR/a/ro5_tran.shbench --dialect ngspice --corner ss
+code 0
+-- stdout
+* ro5_tran (schemify ngspice)
+.lib kit/models/corners.lib ss
+VDD vdd 0 0.7
+XRO out vdd 0 ro5
+.ic v(out)=0
+.tran 0.1p 200p
+.subckt inv_rvt A Y VDD VSS
+NMN Y A VSS VSS nmos_rvt nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_rvt nfin=3 nf=1 m=1
+.ends inv_rvt
+.subckt ro5 OUT VDD VSS
+X0 OUT n1 VDD VSS inv_rvt
+X1 n1 n2 VDD VSS inv_rvt
+X2 n2 n3 VDD VSS inv_rvt
+X3 n3 n4 VDD VSS inv_rvt
+X4 n4 OUT VDD VSS inv_rvt
+.ends ro5
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+W016 ro5_tran out: net `out` has a single connection
+$ netlist $DIR/a/inv_tech.shcomp --dialect cdl
+code 0
+-- stdout
+* inv_tech (schemify cdl)
+.SUBCKT inv_tech A Y VDD VSS
+*.PININFO A:I Y:O VDD:B VSS:B
+NMN Y A VSS VSS nmos_rvt nfin=3 nf=1 m=1
+NMP Y A VDD VDD pmos_rvt nfin=3 nf=1 m=1
+.ENDS inv_tech
+.END
+-- stderr
+$ netlist $DIR/a/ota5t_ac.shbench --dialect ngspice --config sch
+code 0
+-- stdout
+* ota5t_ac (schemify ngspice)
+.lib kit/models/corners.lib tt
+CL out 0 5f m=1
+IB vdd ib 10u
+NMOSDI 0 0 0 0 nmos_rvt nfin=1 nf=1 m=1
+VCM cm 0 0.45
+VDD vdd 0 0.7
+VIN inp 0 dc 0.45 ac 1
+XOTA inp cm out ib vdd 0 ota5t
+.ac dec 20 10 100G
+.subckt ota5t INP INN OUT IBIAS VDD VSS
+NM1 mir INP tail VSS nmos_rvt nfin=2 nf=2 m=1
+NM2 OUT INN tail VSS nmos_rvt nfin=2 nf=2 m=1
+NM3 mir mir VDD VDD pmos_rvt nfin=2 nf=2 m=1
+NM4 OUT mir VDD VDD pmos_rvt nfin=2 nf=2 m=1
+NM5 tail IBIAS VSS VSS nmos_rvt nfin=4 nf=2 m=1
+NM6 IBIAS IBIAS VSS VSS nmos_rvt nfin=2 nf=2 m=1
+.ends ota5t
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.end
+-- stderr
+$ netlist $DIR/a/ota5t_tran.shbench --dialect ngspice --config beh
+code 0
+-- stdout
+* ota5t_tran (schemify ngspice)
+.lib kit/models/corners.lib tt
+CL out 0 5f m=1
+IB vdd ib 10u
+NMOSDI 0 0 0 0 nmos_rvt nfin=1 nf=1 m=1
+NXOTA inp out out ib vdd 0 ota5t_beh
+VDD vdd 0 0.7
+VIN inp 0 pulse(0.40 0.50 100p 1p 1p 1n 2n)
+.tran 1p 1n
+.control
+pre_osdi bsimcmg.osdi
+.endc
+.control
+pre_osdi ota5t.osdi
+.endc
+.model ota5t_beh ota5t
+.end
+-- stderr
+$ check $DIR/a/ota5t_dc.shbench --config pex
+code 0
+-- stdout
+-- stderr
+$ netlist $DIR/a/ota5t_dc.shbench --dialect ngspice --config pex
+code 0
+-- stdout
+* ota5t_dc (schemify ngspice)
+.lib kit/models/corners.lib tt
+CL out 0 5f m=1
+IB vdd ib 10u
+NMOSDI 0 0 0 0 nmos_rvt nfin=1 nf=1 m=1
+VDD vdd 0 0.7
+VIN inp 0 0.45
+XXOTA inp out out ib vdd 0 ota5t__pex
+.dc VIN 0 0.7 0.005
+.control
+pre_osdi bsimcmg.osdi
+.endc
+* schemify annotate: ota5t's pins in pin order, onto .subckt ota5t
+.subckt ota5t__pex INP INN OUT IBIAS VDD VSS
+X1 IBIAS INN INP OUT VDD VSS ota5t
+.ends ota5t__pex
+* ota5t: asap7_pex.lvs (KLayout), an OPEN STAND-IN, APPROXIMATE: FinFETs from the
+* layout, net-to-net coupling (parallel plates, k = 2.5, 2:1 aspect ratios) and ground
+* capacitance (ORFS setRC.tcl per length); no R. The official extraction is ASU's Calibre xACT.
+.subckt ota5t IBIAS INN INP OUT VDD VSS
+N1 n12 INP n3 VSS nmos_rvt nfin=2 nf=1
+N2 OUT INN n3 VSS nmos_rvt nfin=2 nf=1
+N3 IBIAS IBIAS VSS VSS nmos_rvt nfin=2 nf=1
+N4 n3 IBIAS VSS VSS nmos_rvt nfin=4 nf=1
+N5 IBIAS IBIAS VSS VSS nmos_rvt nfin=2 nf=1
+N6 n3 IBIAS VSS VSS nmos_rvt nfin=4 nf=1
+N7 OUT INN n3 VSS nmos_rvt nfin=2 nf=1
+N8 n12 INP n3 VSS nmos_rvt nfin=2 nf=1
+N9 VDD n12 n12 VDD pmos_rvt nfin=2 nf=1
+N10 VDD n12 OUT VDD pmos_rvt nfin=2 nf=1
+N11 VDD n12 OUT VDD pmos_rvt nfin=2 nf=1
+N12 VDD n12 n12 VDD pmos_rvt nfin=2 nf=1
+C1 VSS IBIAS 0.008914f
+C2 VSS n3 0.01052f
+C3 IBIAS n3 0.004854f
+C4 n3 n12 0.005259f
+C5 n3 INP 0.001827f
+C6 n3 INN 0.001827f
+C7 n3 OUT 0.006322f
+C8 n12 INP 0.003905f
+C9 n12 OUT 0.01347f
+C10 n12 VDD 0.01539f
+C11 INP INN 0.009252f
+C12 INP OUT 0.0003984f
+C13 INN OUT 0.005152f
+C14 OUT VDD 0.006322f
+C15 VSS 0 0.3984f
+C16 IBIAS 0 0.3184f
+C17 n3 0 0.3835f
+C18 n12 0 0.6035f
+C19 INP 0 0.1503f
+C20 INN 0 0.103f
+C21 OUT 0 0.24f
+C22 VDD 0 0.3798f
+.ends ota5t
+.end
+-- stderr

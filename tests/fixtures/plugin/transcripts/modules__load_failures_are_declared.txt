@@ -1,0 +1,19 @@
+load "x" -> E_MODULE
+fault 1 E_MODULE "load x: magic header not detected: bad magic number - expected=[\x0a    0x0,\x0a    0x61,\x0a    0x73,\x0a    0x6d,\x0a] actual=[\x0a    0x6e,\x0a    0x6f,\x0a    0x74,\x0a    0x20,\x0a] (at offset 0x0)"
+load "x" -> E_VERSION
+fault 2 E_VERSION "load x: abi 2, host 1"
+load "x" -> E_MODULE
+fault 3 E_MODULE "load x: export memory: absent"
+load "x" -> E_MODULE
+fault 4 E_MODULE "load x: export schemify_abi: encountered incorrect function result type"
+load "x" -> E_MODULE
+fault 5 E_MODULE "load x: cannot find definition for import (env,x) with type Func(FuncType { core: FuncType { params: [], results: [] } })"
+load "x" -> E_MODULE
+fault 6 E_MODULE "load x: failed to instantiate memory: a resource limiter denied to allocate or grow the linear memory"
+load "x" -> E_FUEL
+fault 7 E_FUEL "load x: all fuel consumed by WebAssembly"
+load "x" -> E_TRAP
+fault 8 E_TRAP "load x: wasm `unreachable` instruction executed"
+load "x" -> E_PARSE
+fault 9 E_PARSE "load x: bad grant in [\x22root\x22]"
+load "start" -> 10

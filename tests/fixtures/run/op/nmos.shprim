@@ -1,0 +1,9 @@
+schemify 1 shprim
+
+pin d inout 0 0
+pin g in 0 20
+pin s inout 0 40
+pin b inout 0 60
+
+impl spice spice
+  format spice "M{name} {d} {g} {s} {b} nch w=1u l=1u"

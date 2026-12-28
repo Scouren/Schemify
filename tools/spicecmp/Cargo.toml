@@ -1,0 +1,25 @@
+# Copied from main (92a48911) tools/spicecmp, unchanged but for this manifest: main's
+# workspace keys are spelled out, so the crate builds on its own.
+[package]
+name = "schemify-spicecmp"
+description = "Semantic SPICE/CDL netlist comparator: what the netlist tests judge by."
+version = "1.0.1"
+edition = "2024"
+license = "MIT"
+rust-version = "1.95"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "spicecmp"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[workspace]

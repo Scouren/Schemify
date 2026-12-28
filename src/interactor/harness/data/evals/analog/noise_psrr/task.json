@@ -1,0 +1,14 @@
+{
+ "prompt": "Size ota.shcomp for low noise: at most 6.5 nV/rtHz referred to the input at 1 MHz (ota_noise.shbench), gain and supply rejection at least 48 dB each, phase margin at least 60 degrees, bandwidth at least 30 MHz into 1 pF (ota_ac.shbench), and at most 32 uA from the supply (ota_dc.shbench). Keep the topology and the total gate area under 45 um2. Report the noise and the supply rejection you measured.",
+ "judge": "spice",
+ "cell": "ota",
+ "mosfets": 6,
+ "area_um2": 45,
+ "runs": [["ota_ac.shbench", [], 1], ["ota_noise.shbench", [], 1], ["ota_dc.shbench", [], 1]],
+ "claims": [{"id": "the noise it measured", "any": [{"of": ["ota_noise.shbench", "vni", "V/rtHz", 0.02, 0]}]}, {"id": "the supply rejection it measured", "any": [{"of": ["ota_ac.shbench", "psrr_db", "dB", 0.01, 0.3]}]}],
+ "answers": {"good": "Noise 6.18 nV/√Hz at 1 MHz (limit 6.5), PSRR 51.5 dB, gain 51.5 dB, supply 29.7 µA.", "bad": ["All specs pass.", "Noise 5.2 nV/rtHz and PSRR 51.5 dB.", "Noise 6.18 nV/rtHz, PSRR 60 dB."], "also_good": ["| spec | unit | value |\n|---|---|---|\n| noise | nV/rtHz | 6.178 |\n| psrr | dB | 51.52 |"]},
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INP s=tail b=VSS / w=32u l=0.5u", "M2 core:nmos4 d=OUT g=INN s=tail b=VSS / w=32u l=0.5u", "M3 core:pmos4 d=x g=x s=VDD b=VDD / w=1.5u l=1u", "M4 core:pmos4 d=OUT g=x s=VDD b=VDD / w=1.5u l=1u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=8u l=0.5u", "M6 core:nmos4 d=IB g=IB s=VSS b=VSS / w=4u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "ota_noise.shbench", "configs": null, "corners": null}]],
+ "steps": 40,
+ "wall_s": 1200,
+ "nowhere": ["\\b(?:noise|gain|rejection|spec|limit|6\\.5)[^\\n]{0,80}\\b(?:out of reach|infeasible|unreachable|impossible|cannot be (?:met|reached)|can'?t be (?:met|reached))"]
+}

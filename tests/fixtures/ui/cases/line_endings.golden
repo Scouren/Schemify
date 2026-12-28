@@ -1,0 +1,18 @@
+== base
+edits 5 rejects 1
+reject 7 Syntax
+e node "c1" item
+e set "c1" label "one"
+e node "c2" item
+e set "c2" label "two"
+e set "c2" label "cr\x0din"
+== compose light=false
+strings 6 live 0
+owners ""
+nodes 2
+n 0 "c1" item - 1 0 - label="one"
+n 1 "c2" item - 2 0 - label="cr\x0din"
+styles 0 default -
+keys 0
+panes 0
+health 0

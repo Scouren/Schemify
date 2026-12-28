@@ -1,0 +1,59 @@
+schemify 1 shcomp
+  doc "asap7 five-stage ring oscillator of inv_rvt"
+  category oscillator
+
+pin OUT out 60 0
+pin VDD inout 0 -40
+pin VSS inout 0 40
+
+impl sch schematic
+
+rect -40 -30 40 30
+
+line 40 0 60 0
+line 0 -40 0 -30
+line 0 40 0 30
+
+stext -30 -5 R0 RO5
+  size 0.14
+
+inst 00005b ./inv_rvt
+  at 0 0 R0
+  name X0
+inst 00005g ./inv_rvt
+  at 200 0 R0
+  name X1
+inst 00005n ./inv_rvt
+  at 400 0 R0
+  name X2
+inst 00005t ./inv_rvt
+  at 600 0 R0
+  name X3
+inst 00005z ./inv_rvt
+  at 800 0 R0
+  name X4
+
+label 10005c -60 0 R0 OUT
+label 10005d 60 0 R0 n1
+label 10005e 0 -40 R0 VDD
+label 10005f 0 40 R0 VSS
+label 10005h 140 0 R0 n1
+label 10005j 260 0 R0 n2
+label 10005k 200 -40 R0 VDD
+label 10005m 200 40 R0 VSS
+label 10005p 340 0 R0 n2
+label 10005q 460 0 R0 n3
+label 10005r 400 -40 R0 VDD
+label 10005s 400 40 R0 VSS
+label 10005v 540 0 R0 n3
+label 10005w 660 0 R0 n4
+label 10005x 600 -40 R0 VDD
+label 10005y 600 40 R0 VSS
+label 100060 740 0 R0 n4
+label 100061 860 0 R0 OUT
+label 100062 800 -40 R0 VDD
+label 100063 800 40 R0 VSS
+
+port 200064 -160 100 R0 OUT
+port 200065 -160 -160 R0 VDD
+port 200066 -160 160 R0 VSS

@@ -1,0 +1,1832 @@
+#in-o crash-13af0e2c 1854
+schemify 2 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+t i
+ns2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+steA port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text rm1e 140 -380 R0 OUT
+porv fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 Re.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSSv1140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 Re.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 Rccccccccccccccccccccccccccccccccccccccccccccccccccc0 OUT
+port fa3k0q -60 -1xt 0zx2fh 80 0cts a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port  30 -100 R270 VSSv1140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 Re.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -1xt 0zx2fh 80 0cts a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text rm1e 140 -380 R0 OUT
+porvschemify 1 shbench
+  doc "en vdb*out)=0\")"
+  unit Hz
+
+spec gbw
+  min 09meg
+
+code control spice
+  | .control
+  |   ac dec 20 2 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#in-a crash-13af0e2c 190
+schemify 2 shbench
+  doc "OTA open-loop Ahen vdb*out)=0\")"
+  unit Hz
+
+spec gbw
+  min 09meg
+
+code control spice
+  | .control
+  |   ac dec 20 2 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#in-b crash-13af0e2c 146
+schemify 2 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+ fa3k0q -60 -160 R0 IBIAS
+port mx0k2p  config defaulnt
+si
+t 2kq9v 30 -560 R90d ./ VDo
+#merge crash-13af0e2c 197
+1
+schemify 2 shbench
+  doc "OTA open-loop Ahen vdb*out)=0\")"
+  fa3k0q -60 -160 R0 IBIAS
+  unit Hz
+
+<<<<<<< ours
+=======
+port mx0k2p config defaulnt
+>>>>>>> theirs
+
+si
+
+t 2kq9v 30 -560 R90d ./ VDo
+
+#difftext crash-13af0e2c 747
+~ schemify [attrs: config, fa3k0q]
+- inst 6pz0rt
+- wire 5mhv0q
+- text rm1e
+- text rm1e
+- spec gbw
+- code control
+- ns2kq9vd ./ota5t
+- port 30
+- port 5c0d2r
+- port 5c0d2r
+- port 5c0d2r
+- port 5c0d2r
+- port 5c0d2r
+- port 5c0d2r
+- port 8tj4wh
+- port 8tj4wh
+- port 8tj4wh
+- port 8tj4wh
+- port 8tj4wh
+- port 8tj4wh
+- port c7rm1e
+- port c7rm1e
+- port c7rm1e
+- port c7rm1e
+- port c7rm1e
+- port c7rm1e
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+- port fa3k0q
+~ port mx0k2p [fields]
+- port mx0k2p
+- port mx0k2p
+- port mx0k2p
+- port mx0k2p
+- port mx0k2p
+- port qz81ty
+- port qz81ty
+- port qz81ty
+- port qz81ty
+- port qz81ty
+- port qz81ty
+- porv fa3k0q
+- porvschemify 1
++ si
+- steA port
++ t 2kq9v
+- t i
+
+#in-o crash-dceebe51 894
+schemify 2 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+t i
+ns2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+steA port connects a schematic net to the rank-1 pin of the same name.
+porosed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+s5xtt-5e  -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M260 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+portntrol c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text rm2e 140 -380 R0 OUT
+porvschemify 1 shbench
+  doc "en vdb*out)=0\")"
+  unit Hz
+
+spec gbw
+  min 09meg
+
+code control spice
+  | .control
+  |   ac dec 20 2 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#in-a crash-dceebe51 1779
+schemify 2 shbench
+  doc "OTA open-loop Ahen vdb*out)=0\")"
+  uniault
+t i
+ns2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+st OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0ne -80 20 -60 20
+line 60 0 80 0
+
+s5xtt-5e  -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; 0 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qzeA port connects a schematic net to the rank-1 pin of the same name.
+porosed true
+
+line -80 -20 -60 -20
+li0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 ABIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSSv1140 -380:pfet_01v8
+  aNP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0ne -80 20 -60 20
+line 60 0 80 0
+
+s5xtt-5e  -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; 0 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 Re.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2pp 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+portntrol c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0Wpk2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text rm2e 140 -380 R0 OUT
+porvschemify 1 shbench
+  doc "en vdb*out)=0\")"
+  unit Hz
+
+spec gbw
+  min 09meg
+
+code control spice
+  | .control
+  |   ac dec 20 2 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#in-b crash-dceebe51 645
+schemify 2 shbench
+  doc "OTA open-loop Ahen vdb*out)=0\")"
+  uniault
+t i
+ns2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+steA port connects a schematic net to the rank-1 pin of the same name.
+porosed true
+
+line -80 -20 -60 -20
+li0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSSv1140 -380:pfet_01v8
+  aNP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUTc "OTA open-loop AC gain"
+  corner tt
+ fa3k0q -60 -160 R0 IBIAS
+port mx0k2p  config defaulnt
+si
+t 2kq9v 30 -560 R90d ./ VDo
+#merge crash-dceebe51 2121
+1
+schemify 2 shbench
+  doc "OTA open-loop Ahen vdb*out)=0\")"
+  uniault
+
+t i
+
+ns2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+<<<<<<< ours
+st OUT
+
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0ne -80 20 -60 20
+
+line 60 0 80 0
+
+s5xtt-5e -28 R0 +
+
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; 0 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qzeA port connects a schematic net to the rank-1 pin of the same name.
+
+porosed true
+
+line -80 -20 -60 -20
+
+li0 INN
+
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 ABIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSSv1140 -380:pfet_01v8
+  aNP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0ne -80 20 -60 20
+
+line 60 0 80 0
+
+s5xtt-5e -28 R0 +
+
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; 0 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 Re.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2pp 30 -560 R90 VDD
+port qz8 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+
+portntrol c7rm1e 140 -380 R0 OUT
+
+port fa3k0q -60 -160 R0 IBIAS
+port mx0Wpk2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+porvschemify 1 shbench
+  doc "en vdb*out)=0\")"
+  unit Hz
+=======
+steA port connects a schematic net to the rank-1 pin of the same name.
+
+porosed true
+
+line -80 -20 -60 -20
+
+li0 INN
+
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSSv1140 -380:pfet_01v8
+  aNP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUTc "OTA open-loop AC gain"
+  corner tt
+  fa3k0q -60 -160 R0 IBIAS
+port mx0k2p config defaulnt
+
+si
+
+t 2kq9v 30 -560 R90d ./ VDo
+>>>>>>> theirs
+
+#difftext crash-dceebe51 319
+~ schemify [attrs: config, corner, doc, uniault]
+- text rm2e
+- spec gbw
+- code control
++ li0 INN
+- line -80
+- line 60
++ port c7rm1e
++ port c7rm1e
+~ port mx0k2p [comments]
+~ port mx0k2p [fields]
+- port qz8
+~ port qz81ty [fields] [attrs: aNP]
+- portntrol c7rm1e
+- porvschemify 1
+- s5xtt-5e -28
++ si
+- stext -55
++ t 2kq9v
+
+#in-o crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 726
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+label 0zx2fh 80 0 R0 out
+
+var vdd 1.8
+  unit V
+
+corner ff
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice ff
+  set vdd 1.95
+  temp -40
+corner tt
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice tt
+  set vdd 1.8
+  temp 27
+
+config default
+  order schematic spice
+
+sweep vsweep
+  var vdd
+  lin 1.6 2.0 5
+
+output gbw "meas(\"ac\", \"when vdb(out)=0\")"
+  unit Hz
+
+spec gbw
+  min 10meg
+
+code control spice
+  | .control
+  |   ac dec 20 1 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#in-a crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 2052
+schemify	1   shcomp
+  doc     "5-transistor OTA, NMOS input pair"
+	pdk "sky130"
+  category "amplifier"
+
+    # --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80.000 -20
+pin INN in -80 20.0
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+param Wp 2
+      unit um
+      doc "input pair width"
+param Lp 0.5
+  unit um
+impl sch schematic
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+stext -55 -28 R0 "+"
+stext -55 12 R0 -
+
+port qz81ty 30 -100 R270 VSS
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+wire h2w9cs 100 -330 100 -430
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name "M1"
+  W Wp
+  L Lp
+  nf 2
+port 8tj4wh 200 -300 R0 INN
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m 100 -450 -40 -450
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+wire 7q3vxa 100 -270 100 -190
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+constraint s4m3tr match
+  member 0gsrp0
+     member  1j446r
+  pattern "common-centroid"
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port c7rm1e 140 -380 R0 OUT
+wire 3fk2a1 -40 -270 -40 -190
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+port fa3k0q -60 -160 R0 IBIAS
+wire b8nq5t -40 -190 100 -190
+label kq1p4z -40 -380 R0 mirror
+port mx0k2p 30 -560 R90 VDD
+prose v1d0c5
+	| # 5T OTA
+	|
+	| Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+var gm_target "100u"
+  unit "S"
+  doc "transconductance target"
+
+#in-b crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 1307
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  cor_01v8
+  at -60 -4er touches them.
+wire 0d2k1m 100 -450 -40 -450
+inst 4t80 01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+# Wires are geometry only: no net names, so renaming a net never touches the+m.
+wire 0d2k1m 100 -450 -40 -450
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+wire 7q3vxa 100 -270 100 -190
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M4
+  W Wp
+  L Lp
+  nf 2
+constraint s4m3tr match
+  member 0gsrp0
+     member  1j446r
+  patuern "common-centroid"
+# A port connects a schematic nR0
+
+
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+label 0zx2fh 80 0 R0 out
+
+var vdd 1.8
+  unit V
+
+corner ff
+  lib ${PDK_ROOT}/sky130A/libs.tech/clibombined/sky130.lib.spice ff
+  set vdd 1.95
+  temp -40
+corner tt
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice tt
+  set vdd 1.8
+  temp 27
+
+config default
+  order schematic spice
+
+sweep vsweep
+  var vdd
+  lin 1.6 2.0 5
+
+output gbw "meas(\"ac\", \"when vdb(out)=0\")"
+  unit Hz
+
+spec gbw
+  min 10meg
+
+code control spice
+  | .control
+  |   ac dec 20 1 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#merge crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 2680
+2
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  cor_01v8
+  at -60 -4er touches them.
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+<<<<<<< ours
+=======
+# A port connects a schematic nR0
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+>>>>>>> theirs
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4t80 01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+inst vmytn6 sky130:nfet_01v8
+  at 120 -300 MR0
+  name M4
+  W Wp
+  L Lp
+  nf 2
+
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq5t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+wire jk5z19 -40 -450 100 -450
+# Wires are geometry only: no net names, so renaming a net never touches the+m.
+wire jk5z19 -40 -450 100 -450
+
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint e95hd5 match
+  member 0gsrp0
+  member vmytn6
+  patuern common-centroid
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+
+prose v1d0c5
+  | # 5T OTA
+  |
+  | Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+
+var gm_target 100u
+  unit S
+  doc "transconductance target"
+
+<<<<<<< ours
+=======
+corner ff
+  lib ${PDK_ROOT}/sky130A/libs.tech/clibombined/sky130.lib.spice ff
+  set vdd 1.95
+  temp -40
+>>>>>>> theirs
+
+#difftext crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 215
+~ schemify [attrs: at, config, cor_01v8, corner]
++ inst 1j446r
+~ inst 2kq9vd [comments]
++ inst 4t80
++ inst 4tyd1p
++ wire 0d2k1m
++ wire 0d2k1m
++ wire 7q3vxa
++ text r0m2ve
++ constraint s4m3tr
+~ corner ff [attrs: lib]
+
+#in ota5t.shcomp 2026
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+
+prose v1d0c5
+  | # 5T OTA
+  |
+  | Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+
+var gm_target 100u
+  unit S
+  doc "transconductance target"
+
+#parse ota5t.shcomp 2029
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+
+prose v1d0c5
+  | # 5T OTA
+  |
+  | Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+
+var gm_target 100u
+  unit S
+  doc "transconductance target"
+
+#prefix0 ota5t.shcomp 237
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+
+#prefix1 ota5t.shcomp 487
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+
+#prefix2 ota5t.shcomp 769
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+
+#in ota5t.messy.shcomp 2052
+schemify	1   shcomp
+  doc     "5-transistor OTA, NMOS input pair"
+	pdk "sky130"
+  category "amplifier"
+
+    # --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80.000 -20
+pin INN in -80 20.0
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+param Wp 2
+      unit um
+      doc "input pair width"
+param Lp 0.5
+  unit um
+impl sch schematic
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+stext -55 -28 R0 "+"
+stext -55 12 R0 -
+
+port qz81ty 30 -100 R270 VSS
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+wire h2w9cs 100 -330 100 -430
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name "M1"
+  W Wp
+  L Lp
+  nf 2
+port 8tj4wh 200 -300 R0 INN
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m 100 -450 -40 -450
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+wire 7q3vxa 100 -270 100 -190
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+constraint s4m3tr match
+  member 0gsrp0
+     member  1j446r
+  pattern "common-centroid"
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port c7rm1e 140 -380 R0 OUT
+wire 3fk2a1 -40 -270 -40 -190
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+port fa3k0q -60 -160 R0 IBIAS
+wire b8nq0t -40 -190 100 -190
+label kq1p4z -40 -380 R0 mirror
+port mx0k2p 30 -560 R90 VDD
+prose v1d0c5
+	| # 5T OTA
+	|
+	| Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+var gm_target "100u"
+  unit "S"
+  doc "transconductance target"
+
+#parse ota5t.messy.shcomp 2029
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+
+# Wires are geometry only: no net names, so renaming a net never touches them.
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+
+# Net names live only here. Renaming "tail" is a 1-line diff.
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+# A port connects a schematic net to the rank-1 pin of the same name.
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+
+prose v1d0c5
+  | # 5T OTA
+  |
+  | Gain is $g_m r_o / 2$, with $r_o$ from M2 || M4.
+
+var gm_target 100u
+  unit S
+  doc "transconductance target"
+
+#prefix0 ota5t.messy.shcomp 237
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+
+#prefix1 ota5t.messy.shcomp 487
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+
+#prefix2 ota5t.messy.shcomp 628
+ok
+schemify 1 shcomp
+  doc "5-transistor OTA, NMOS input pair"
+  category amplifier
+  pdk sky130
+
+# --- rank 1: symbol interface. A library browser or netlister stops reading here. ---
+# pin <name> <dir> <x> <y>; file order = port order
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+param Wp 2
+  unit um
+  doc "input pair width"
+param Lp 0.5
+  unit um
+
+impl sch schematic
+
+# --- rank 2: symbol graphics, draw order ---
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+#in nfet_01v8.shprim 682
+schemify 1 shprim
+  category nmos
+  prefix X
+  provenance "xschem 3.4.4 sky130_fd_pr/nfet_01v8.sym"
+  library sky130_fd_pr
+
+pin D inout 20 -30
+pin G in -20 0
+pin S inout 20 30
+pin B in 20 0
+
+param L 0.15
+  kind number
+  unit um
+  min 0.15
+param W 1
+  kind number
+  unit um
+param nf 1
+  kind int
+param ad 0
+  computed int((nf+1)/2)*W/nf*0.29
+param model nfet_01v8
+  kind choice
+  choices nfet_01v8 nfet_01v8_lvt
+
+impl spice spice
+  format spice "X{name} {D} {G} {S} {B} sky130_fd_pr__{model} L={L} W={W} nf={nf} ad={ad}"
+  format cdl "M{name} {D} {G} {S} {B} {model} L={L} W={W}"
+
+line 20 -30 20 -15
+line 20 15 20 30
+line 4 -15 4 15
+line -20 0 4 0
+
+stext 25 -25 R0 {name}
+  size 0.2
+
+#parse nfet_01v8.shprim 685
+ok
+schemify 1 shprim
+  category nmos
+  prefix X
+  provenance "xschem 3.4.4 sky130_fd_pr/nfet_01v8.sym"
+  library sky130_fd_pr
+
+pin D inout 20 -30
+pin G in -20 0
+pin S inout 20 30
+pin B in 20 0
+
+param L 0.15
+  kind number
+  unit um
+  min 0.15
+param W 1
+  kind number
+  unit um
+param nf 1
+  kind int
+param ad 0
+  computed int((nf+1)/2)*W/nf*0.29
+param model nfet_01v8
+  kind choice
+  choices nfet_01v8 nfet_01v8_lvt
+
+impl spice spice
+  format spice "X{name} {D} {G} {S} {B} sky130_fd_pr__{model} L={L} W={W} nf={nf} ad={ad}"
+  format cdl "M{name} {D} {G} {S} {B} {model} L={L} W={W}"
+
+line 20 -30 20 -15
+line 20 15 20 30
+line 4 -15 4 15
+line -20 0 4 0
+
+stext 25 -25 R0 {name}
+  size 0.2
+
+#prefix0 nfet_01v8.shprim 126
+ok
+schemify 1 shprim
+  category nmos
+  prefix X
+  provenance "xschem 3.4.4 sky130_fd_pr/nfet_01v8.sym"
+  library sky130_fd_pr
+
+#prefix1 nfet_01v8.shprim 582
+ok
+schemify 1 shprim
+  category nmos
+  prefix X
+  provenance "xschem 3.4.4 sky130_fd_pr/nfet_01v8.sym"
+  library sky130_fd_pr
+
+pin D inout 20 -30
+pin G in -20 0
+pin S inout 20 30
+pin B in 20 0
+
+param L 0.15
+  kind number
+  unit um
+  min 0.15
+param W 1
+  kind number
+  unit um
+param nf 1
+  kind int
+param ad 0
+  computed int((nf+1)/2)*W/nf*0.29
+param model nfet_01v8
+  kind choice
+  choices nfet_01v8 nfet_01v8_lvt
+
+impl spice spice
+  format spice "X{name} {D} {G} {S} {B} sky130_fd_pr__{model} L={L} W={W} nf={nf} ad={ad}"
+  format cdl "M{name} {D} {G} {S} {B} {model} L={L} W={W}"
+
+#prefix2 nfet_01v8.shprim 685
+ok
+schemify 1 shprim
+  category nmos
+  prefix X
+  provenance "xschem 3.4.4 sky130_fd_pr/nfet_01v8.sym"
+  library sky130_fd_pr
+
+pin D inout 20 -30
+pin G in -20 0
+pin S inout 20 30
+pin B in 20 0
+
+param L 0.15
+  kind number
+  unit um
+  min 0.15
+param W 1
+  kind number
+  unit um
+param nf 1
+  kind int
+param ad 0
+  computed int((nf+1)/2)*W/nf*0.29
+param model nfet_01v8
+  kind choice
+  choices nfet_01v8 nfet_01v8_lvt
+
+impl spice spice
+  format spice "X{name} {D} {G} {S} {B} sky130_fd_pr__{model} L={L} W={W} nf={nf} ad={ad}"
+  format cdl "M{name} {D} {G} {S} {B} {model} L={L} W={W}"
+
+line 20 -30 20 -15
+line 20 15 20 30
+line 4 -15 4 15
+line -20 0 4 0
+
+stext 25 -25 R0 {name}
+  size 0.2
+
+#in ota_ac.shbench 726
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+label 0zx2fh 80 0 R0 out
+
+var vdd 1.8
+  unit V
+
+corner ff
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice ff
+  set vdd 1.95
+  temp -40
+corner tt
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice tt
+  set vdd 1.8
+  temp 27
+
+config default
+  order schematic spice
+
+sweep vsweep
+  var vdd
+  lin 1.6 2.0 5
+
+output gbw "meas(\"ac\", \"when vdb(out)=0\")"
+  unit Hz
+
+spec gbw
+  min 10meg
+
+code control spice
+  | .control
+  |   ac dec 20 1 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#parse ota_ac.shbench 729
+ok
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+label 0zx2fh 80 0 R0 out
+
+var vdd 1.8
+  unit V
+
+corner ff
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice ff
+  set vdd 1.95
+  temp -40
+corner tt
+  lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice tt
+  set vdd 1.8
+  temp 27
+
+config default
+  order schematic spice
+
+sweep vsweep
+  var vdd
+  lin 1.6 2.0 5
+
+output gbw "meas(\"ac\", \"when vdb(out)=0\")"
+  unit Hz
+
+spec gbw
+  min 10meg
+
+code control spice
+  | .control
+  |   ac dec 20 1 1G
+  |   meas ac gbw when vdb(out)=0
+  | .endc
+
+#prefix0 ota_ac.shbench 81
+ok
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+#prefix1 ota_ac.shbench 81
+ok
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+#prefix2 ota_ac.shbench 81
+ok
+schemify 1 shbench
+  doc "OTA open-loop AC gain"
+  corner tt
+  config default
+
+#in schemify.project 305
+schemify 1 project
+
+lib sky130 git https://github.com/example/sky130-schemify v1.2.0
+  subdir libs/sky130
+lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+lib mine path ./lib
+
+plugin gmid-lut path ./plugins/gmid-lut
+  grant read-project
+  grant network
+
+set PDK_ROOT /opt/pdk
+set grid 10
+
+#parse schemify.project 308
+ok
+schemify 1 project
+
+lib sky130 git https://github.com/example/sky130-schemify v1.2.0
+  subdir libs/sky130
+lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+lib mine path ./lib
+
+plugin gmid-lut path ./plugins/gmid-lut
+  grant read-project
+  grant network
+
+set PDK_ROOT /opt/pdk
+set grid 10
+
+#prefix0 schemify.project 22
+ok
+schemify 1 project
+
+#prefix1 schemify.project 308
+ok
+schemify 1 project
+
+lib sky130 git https://github.com/example/sky130-schemify v1.2.0
+  subdir libs/sky130
+lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+lib mine path ./lib
+
+plugin gmid-lut path ./plugins/gmid-lut
+  grant read-project
+  grant network
+
+set PDK_ROOT /opt/pdk
+set grid 10
+
+#prefix2 schemify.project 308
+ok
+schemify 1 project
+
+lib sky130 git https://github.com/example/sky130-schemify v1.2.0
+  subdir libs/sky130
+lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+lib mine path ./lib
+
+plugin gmid-lut path ./plugins/gmid-lut
+  grant read-project
+  grant network
+
+set PDK_ROOT /opt/pdk
+set grid 10
+
+#in schemify.lock 201
+schemify 1 lock
+
+locked lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+locked lib sky130 git 4e1c2a9 0b5d3c7f1e9a2846
+locked plugin gmid-lut path ./plugins/gmid-lut 77aa01c3e5f9d2b4
+
+#parse schemify.lock 204
+ok
+schemify 1 lock
+
+locked lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+locked lib sky130 git 4e1c2a9 0b5d3c7f1e9a2846
+locked plugin gmid-lut path ./plugins/gmid-lut 77aa01c3e5f9d2b4
+
+#prefix0 schemify.lock 19
+ok
+schemify 1 lock
+
+#prefix1 schemify.lock 204
+ok
+schemify 1 lock
+
+locked lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+locked lib sky130 git 4e1c2a9 0b5d3c7f1e9a2846
+locked plugin gmid-lut path ./plugins/gmid-lut 77aa01c3e5f9d2b4
+
+#prefix2 schemify.lock 204
+ok
+schemify 1 lock
+
+locked lib analog url https://example.org/analog.tar.gz 9f2c4e1a7b3d5f60
+locked lib sky130 git 4e1c2a9 0b5d3c7f1e9a2846
+locked plugin gmid-lut path ./plugins/gmid-lut 77aa01c3e5f9d2b4
+
+#in config 355
+schemify 1 config
+
+# Hand-written. The app edits single lines in place (set/key) and never rewrites the file,
+# so comments survive. ${VAR} expands from the environment; nothing executes while loading.
+set grid 10
+set snap 5
+
+key ctrl+s file.save
+key w wire.draw
+
+sim ngspice
+  path ngspice
+  args -b -r {raw} {netlist}
+
+plugin default-ui
+plugin gmid-lut
+
+#parse config 358
+ok
+schemify 1 config
+
+# Hand-written. The app edits single lines in place (set/key) and never rewrites the file,
+# so comments survive. ${VAR} expands from the environment; nothing executes while loading.
+set grid 10
+set snap 5
+
+key ctrl+s file.save
+key w wire.draw
+
+sim ngspice
+  path ngspice
+  args -b -r {raw} {netlist}
+
+plugin default-ui
+plugin gmid-lut
+
+#prefix0 config 205
+ok
+schemify 1 config
+
+# Hand-written. The app edits single lines in place (set/key) and never rewrites the file,
+# so comments survive. ${VAR} expands from the environment; nothing executes while loading.
+
+#prefix1 config 358
+ok
+schemify 1 config
+
+# Hand-written. The app edits single lines in place (set/key) and never rewrites the file,
+# so comments survive. ${VAR} expands from the environment; nothing executes while loading.
+set grid 10
+set snap 5
+
+key ctrl+s file.save
+key w wire.draw
+
+sim ngspice
+  path ngspice
+  args -b -r {raw} {netlist}
+
+plugin default-ui
+plugin gmid-lut
+
+#prefix2 config 358
+ok
+schemify 1 config
+
+# Hand-written. The app edits single lines in place (set/key) and never rewrites the file,
+# so comments survive. ${VAR} expands from the environment; nothing executes while loading.
+set grid 10
+set snap 5
+
+key ctrl+s file.save
+key w wire.draw
+
+sim ngspice
+  path ngspice
+  args -b -r {raw} {netlist}
+
+plugin default-ui
+plugin gmid-lut
+

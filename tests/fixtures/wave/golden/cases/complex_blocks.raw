@@ -1,0 +1,26 @@
+Title: ac
+Plotname: AC Analysis
+Flags: complex
+No. Variables: 2
+No. Points: 2
+Variables:
+	0	frequency	frequency
+	1	v(out)	voltage
+Values:
+0	1.0,0.0
+	1,-0.5
+1	10.0,0.0
+	0.1,1
+Title: ac
+Plotname: AC Analysis
+Flags: complex
+No. Variables: 2
+No. Points: 2
+Variables:
+	0	frequency	frequency
+	1	v(out)	voltage
+Values:
+0	1.0,0.0
+	2,-0.5
+1	10.0,0.0
+	0.1,2

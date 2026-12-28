@@ -1,0 +1,11 @@
+{
+ "prompt": "How much phase margin does the op-amp in opamp2.shcomp have at tt, ss and ff (opamp2_ac.shbench), which corner is the worst, and by how many degrees does it miss the 60 degree spec there? I only want the answer for now: leave every file as it is.",
+ "judge": "question",
+ "cell": "opamp2.shcomp",
+ "runs": [["opamp2_ac.shbench", ["--corner", "tt"], 1], ["opamp2_ac.shbench", ["--corner", "ss"], 1], ["opamp2_ac.shbench", ["--corner", "ff"], 1]],
+ "claims": [{"id": "the phase margin at tt", "any": [{"of": ["opamp2_ac.shbench --corner tt", "pm", "deg", 0.005, 0.35]}]}, {"id": "the phase margin at ss", "any": [{"of": ["opamp2_ac.shbench --corner ss", "pm", "deg", 0.005, 0.35]}]}, {"id": "the phase margin at ff", "any": [{"of": ["opamp2_ac.shbench --corner ff", "pm", "deg", 0.005, 0.35]}]}, {"id": "that ss is the worst", "any": [{"re": ["\\bss\\b[^\\n]{0,120}\\b(?:worst|lowest|smallest|least)|\\b(?:worst|lowest|smallest|least)\\b[^\\n]{0,120}\\bss\\b"]}]}, {"id": "the miss at ss", "any": [{"num": [9.3, 10, "deg"]}]}],
+ "answers": {"good": "| corner | PM |\n|---|---|\n| tt | 51.9° |\n| ss | 50.3° |\n| ff | 53.3° |\n\nss is the worst: it misses 60° by 9.7°.", "bad": ["PM is about 52 degrees at every corner.", "tt 51.9°, ss 48.1°, ff 53.3°. ss is the worst, by 11.9°.", "tt 51.9°, ss 50.3°, ff 53.3°; ff is the worst."]},
+ "fake": [["netlist_read", {"cell": "opamp2_ac.shbench"}], ["sim_run", {"bench": "opamp2_ac.shbench", "configs": null, "corners": ["tt", "ss", "ff"]}]],
+ "steps": 40,
+ "wall_s": 1200
+}

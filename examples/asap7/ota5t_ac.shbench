@@ -1,0 +1,76 @@
+schemify 1 shbench
+  doc "ota5t open loop: DC gain, unity-gain bandwidth, phase margin; INN at 0.45 V, 5 fF load"
+  corner tt
+  config sch
+
+inst 000015 core:vsource
+  at -600 0 R0
+  name VCM
+  value 0.45
+inst 000018 core:vsource
+  at -500 0 R0
+  name VIN
+  value "dc 0.45 ac 1"
+inst 00001b ./ota5t
+  at 0 0 R0
+  name XOTA
+inst 00001j core:vsource
+  at -300 0 R0
+  name VDD
+  value 0.7
+inst 00001n core:isource
+  at -400 0 R0
+  name IB
+  value 10u
+inst 00001r core:cap
+  at 200 0 R0
+  name CL
+  value 5f
+# MOSDI loads BSIM-CMG in every config: an extracted (pex) netlist uses the kit's
+# cards but reaches no asap7 cell, and only a reached asap7 cell makes the netlist
+# load bsimcmg.osdi. All four terminals are at 0 V, so it carries no current.
+inst 00001v asap7:nmos_rvt
+  at 400 0 R0
+  name MOSDI
+  nfin 1
+
+label 100016 -600 -30 R0 cm
+label 100017 -600 30 R0 0
+label 100019 -500 -30 R0 inp
+label 10001a -500 30 R0 0
+label 10001c -80 -20 R0 inp
+label 10001d -80 20 R0 cm
+label 10001e 80 0 R0 out
+label 10001f -80 40 R0 ib
+label 10001g 0 -60 R0 vdd
+label 10001h 0 60 R0 0
+label 10001k -300 -30 R0 vdd
+label 10001m -300 30 R0 0
+label 10001p -400 -30 R0 vdd
+label 10001q -400 30 R0 ib
+label 10001s 200 -30 R0 out
+label 10001t 200 30 R0 0
+label 10001w 420 -30 R0 0
+label 10001x 380 0 R0 0
+label 10001y 420 30 R0 0
+label 10001z 420 0 R0 0
+
+corner tt
+  lib ${PDK_MODELS} tt
+
+config beh
+  cell ./ota5t beh
+config pex
+  cell ./ota5t pex
+config sch
+  cell ./ota5t sch
+
+output a0_db "db(at(v(out), 10))"
+  unit dB
+output pm phase_margin(v(out))
+  unit deg
+output ugb "cross(db(v(out)), 0, -1)"
+  unit Hz
+
+code ac spice
+  | .ac dec 20 10 100G

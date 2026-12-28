@@ -1,0 +1,248 @@
+== snap_min
+schemify.opt.snap = 0.001
+print(schemify.opt.snap)
+== snap_max
+schemify.opt.snap = 1000000
+print(schemify.opt.snap)
+== snap_below
+schemify.opt.snap = 0
+== snap_above
+schemify.opt.snap = 1000000.001
+== snap_frac1
+schemify.opt.snap = 0.005
+print(schemify.opt.snap)
+== snap_frac2
+schemify.opt.snap = 1.25
+print(schemify.opt.snap)
+== snap_frac3
+schemify.opt.snap = 0.0125
+print(schemify.opt.snap)
+== snap_frac4
+schemify.opt.snap = 2.5e-3
+print(schemify.opt.snap)
+== snap_frac5
+schemify.opt.snap = 123.456
+print(schemify.opt.snap)
+== snap_frac6
+schemify.opt.snap = 0.1
+print(schemify.opt.snap)
+== snap_frac7
+schemify.opt.snap = 0.3
+print(schemify.opt.snap)
+== grid_min
+schemify.opt.grid = 0.001
+print(schemify.opt.grid)
+== grid_max
+schemify.opt.grid = 1000000
+print(schemify.opt.grid)
+== grid_below
+schemify.opt.grid = 0
+== grid_above
+schemify.opt.grid = 1000000.001
+== grid_frac1
+schemify.opt.grid = 0.01
+print(schemify.opt.grid)
+== grid_frac2
+schemify.opt.grid = 0.1
+print(schemify.opt.grid)
+== grid_frac3
+schemify.opt.grid = 0.2
+print(schemify.opt.grid)
+== grid_frac4
+schemify.opt.grid = 0.3
+print(schemify.opt.grid)
+== grid_frac5
+schemify.opt.grid = 10
+print(schemify.opt.grid)
+== grid_frac6
+schemify.opt.grid = 1e3
+print(schemify.opt.grid)
+== grid_frac7
+schemify.opt.grid = 0.0015
+print(schemify.opt.grid)
+== ui_zoom_min
+schemify.opt.ui_zoom = 0.5
+print(schemify.opt.ui_zoom)
+== ui_zoom_max
+schemify.opt.ui_zoom = 3
+print(schemify.opt.ui_zoom)
+== ui_zoom_below
+schemify.opt.ui_zoom = 0.49
+== ui_zoom_above
+schemify.opt.ui_zoom = 3.01
+== ui_zoom_frac1
+schemify.opt.ui_zoom = 1.25
+print(schemify.opt.ui_zoom)
+== ui_zoom_frac2
+schemify.opt.ui_zoom = 0.75
+print(schemify.opt.ui_zoom)
+== ui_zoom_frac3
+schemify.opt.ui_zoom = 1.1
+print(schemify.opt.ui_zoom)
+== ui_zoom_frac4
+schemify.opt.ui_zoom = 2.999
+print(schemify.opt.ui_zoom)
+== dim_min
+schemify.opt.dim = 0
+print(schemify.opt.dim)
+== dim_max
+schemify.opt.dim = 1
+print(schemify.opt.dim)
+== dim_below
+schemify.opt.dim = -0.01
+== dim_above
+schemify.opt.dim = 1.01
+== dim_frac1
+schemify.opt.dim = 0.25
+print(schemify.opt.dim)
+== dim_frac2
+schemify.opt.dim = 0.33
+print(schemify.opt.dim)
+== dim_frac3
+schemify.opt.dim = 0.07
+print(schemify.opt.dim)
+== dim_frac4
+schemify.opt.dim = 0.1
+print(schemify.opt.dim)
+== dim_frac5
+schemify.opt.dim = 0.3
+print(schemify.opt.dim)
+== dim_frac6
+schemify.opt.dim = 0.29
+print(schemify.opt.dim)
+== dim_frac7
+schemify.opt.dim = 0.57
+print(schemify.opt.dim)
+== line_width_min
+schemify.opt.line_width = 0.1
+print(schemify.opt.line_width)
+== line_width_max
+schemify.opt.line_width = 10
+print(schemify.opt.line_width)
+== line_width_below
+schemify.opt.line_width = 0
+== line_width_above
+schemify.opt.line_width = 10.1
+== line_width_frac1
+schemify.opt.line_width = 1.5
+print(schemify.opt.line_width)
+== line_width_frac2
+schemify.opt.line_width = 0.3
+print(schemify.opt.line_width)
+== line_width_frac3
+schemify.opt.line_width = 0.7
+print(schemify.opt.line_width)
+== line_width_frac4
+schemify.opt.line_width = 2.15
+print(schemify.opt.line_width)
+== layer_min
+schemify.opt.layer = 0
+print(schemify.opt.layer)
+== layer_max
+schemify.opt.layer = 21
+print(schemify.opt.layer)
+== layer_below
+schemify.opt.layer = -1
+== layer_above
+schemify.opt.layer = 22
+== layer_frac1
+schemify.opt.layer = 3.4
+print(schemify.opt.layer)
+== layer_frac2
+schemify.opt.layer = 3.5
+print(schemify.opt.layer)
+== layer_frac3
+schemify.opt.layer = 20.5
+print(schemify.opt.layer)
+== hidden_min
+schemify.opt.hidden = 0
+print(schemify.opt.hidden)
+== hidden_max
+schemify.opt.hidden = 4194303
+print(schemify.opt.hidden)
+== hidden_below
+schemify.opt.hidden = -1
+== hidden_above
+schemify.opt.hidden = 4194304
+== hidden_frac1
+schemify.opt.hidden = 1.5
+print(schemify.opt.hidden)
+== hidden_frac2
+schemify.opt.hidden = 1024.49
+print(schemify.opt.hidden)
+== crosshair_px_min
+schemify.opt.crosshair_px = 0
+print(schemify.opt.crosshair_px)
+== crosshair_px_max
+schemify.opt.crosshair_px = 10000
+print(schemify.opt.crosshair_px)
+== crosshair_px_below
+schemify.opt.crosshair_px = -1
+== crosshair_px_above
+schemify.opt.crosshair_px = 10001
+== crosshair_px_frac1
+schemify.opt.crosshair_px = 0.5
+print(schemify.opt.crosshair_px)
+== crosshair_px_frac2
+schemify.opt.crosshair_px = 2.5
+print(schemify.opt.crosshair_px)
+== symbol_width_min
+schemify.opt.symbol_width = 10
+print(schemify.opt.symbol_width)
+== symbol_width_max
+schemify.opt.symbol_width = 10000
+print(schemify.opt.symbol_width)
+== symbol_width_below
+schemify.opt.symbol_width = 9.999
+== symbol_width_above
+schemify.opt.symbol_width = 10000.001
+== symbol_width_frac1
+schemify.opt.symbol_width = 150
+print(schemify.opt.symbol_width)
+== symbol_width_frac2
+schemify.opt.symbol_width = 12.345
+print(schemify.opt.symbol_width)
+== symbol_width_frac3
+schemify.opt.symbol_width = 10.0005
+print(schemify.opt.symbol_width)
+== symbol_width_frac4
+schemify.opt.symbol_width = 99.9999
+print(schemify.opt.symbol_width)
+== png_scale_min
+schemify.opt.png_scale = 0.1
+print(schemify.opt.png_scale)
+== png_scale_max
+schemify.opt.png_scale = 16
+print(schemify.opt.png_scale)
+== png_scale_below
+schemify.opt.png_scale = 0.09
+== png_scale_above
+schemify.opt.png_scale = 16.01
+== png_scale_frac1
+schemify.opt.png_scale = 0.1
+print(schemify.opt.png_scale)
+== png_scale_frac2
+schemify.opt.png_scale = 1.15
+print(schemify.opt.png_scale)
+== png_scale_frac3
+schemify.opt.png_scale = 3.33
+print(schemify.opt.png_scale)
+== png_scale_frac4
+schemify.opt.png_scale = 0.29
+print(schemify.opt.png_scale)
+== png_scale_frac5
+schemify.opt.png_scale = 15.99
+print(schemify.opt.png_scale)
+== all_defaults_unset
+print(schemify.opt.snap, schemify.opt.grid, schemify.opt.ui_zoom, schemify.opt.dim, schemify.opt.line_width, schemify.opt.layer, schemify.opt.hidden, schemify.opt.crosshair_px, schemify.opt.symbol_width, schemify.opt.png_scale)
+== int_vs_float_literal
+schemify.opt.layer = 3.0
+print(schemify.opt.layer)
+schemify.opt.ui_zoom = 2
+print(schemify.opt.ui_zoom)
+== string_number_refused
+schemify.opt.dim = '0.5'
+== huge_refused
+schemify.opt.grid = math.huge
+== nan_refused
+schemify.opt.grid = 0/0

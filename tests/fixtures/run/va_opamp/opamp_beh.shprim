@@ -1,0 +1,77 @@
+schemify 1 shprim
+  doc "Behavioral op-amp (Verilog-A body): two poles, slew and rail limits; a golden mode for the system spec"
+  prefix X
+  category system
+
+pin inp in -40 -20
+pin inn in -40 20
+pin out out 40 0
+pin vdd inout 0 -40
+pin vss inout 0 40
+
+param a0 1e4
+param gbw 100meg
+param fp2 400meg
+
+impl beh veriloga
+  model opamp_beh
+  format spice "N{name} {inp} {inn} {out} {vdd} {vss} opamp_beh a0={a0} gbw={gbw} fp2={fp2} sr=63e6 voh=0.2 vol=0.2"
+
+rect -30 -30 30 30
+
+body beh
+  | `include "disciplines.vams"
+  | `include "constants.vams"
+  | module opamp_beh(inp, inn, out, vdd, vss);
+  |   inout inp, inn, out, vdd, vss;
+  |   electrical inp, inn, out, vdd, vss;
+  |   electrical nx, p1, p2;                  // internal: noisy inn (1 ohm + noise current), pole-1, pole-2
+  |   (* type="instance" *) parameter real a0   = 1e4   from (0:inf);  // DC gain [V/V]
+  |   (* type="instance" *) parameter real gbw  = 1e9   from (0:inf);  // unity-gain freq [Hz]
+  |   (* type="instance" *) parameter real fp2  = 1e12  from (0:inf);  // 2nd pole [Hz] (1e12 = off)
+  |   (* type="instance" *) parameter real sr   = 1e9   from (0:inf);  // slew rate [V/s]
+  |   (* type="instance" *) parameter real vos  = 0;                   // input offset [V]
+  |   (* type="instance" *) parameter real voh  = 0.1   from [0:inf);  // min distance out..vdd [V]
+  |   (* type="instance" *) parameter real vol  = 0.1   from [0:inf);  // min distance out..vss [V]
+  |   (* type="instance" *) parameter real rout = 100   from (0:inf);  // output resistance [ohm]
+  |   (* type="instance" *) parameter real imax = 10e-3 from (0:inf);  // output current limit [A]
+  |   (* type="instance" *) parameter real cin  = 0     from [0:inf);  // differential input cap [F]
+  |   (* type="instance" *) parameter real cmrr = 1e6   from (0:inf);  // [V/V]
+  |   (* type="instance" *) parameter real psrr = 1e6   from (0:inf);  // [V/V]
+  |   (* type="instance" *) parameter real vsup = 1.8;                 // supply where psrr term = 0 [V]
+  |   (* type="instance" *) parameter real en   = 0     from [0:inf);  // input white noise [V/rtHz]
+  |   (* type="instance" *) parameter real fc   = 0     from [0:inf);  // 1/f corner [Hz]
+  |   (* type="instance" *) parameter real iq   = 0     from [0:inf);  // quiescent supply current [A]
+  |   real c1, gm1, r1, i1, vmid, vcm, vid, vhi, vlo, gcl, tau2, io;
+  |   analog function real srelu;             // smooth max(x,0), error <= e/2
+  |     input x, e; real x, e;
+  |     srelu = 0.5*(x + sqrt(x*x + e*e));
+  |   endfunction
+  |   analog begin
+  |     c1   = 1e-12;                         // internal normalisation cap
+  |     gm1  = `M_TWO_PI*gbw*c1;
+  |     r1   = a0/gm1;
+  |     i1   = sr*c1;                         // SR = i1/c1
+  |     tau2 = 1/(`M_TWO_PI*fp2);
+  |     vmid = 0.5*(V(vdd) + V(vss));
+  |     vcm  = 0.5*(V(inp) + V(inn)) - vmid;
+  |     vhi  = V(vdd) - voh;
+  |     vlo  = V(vss) + vol;
+  |     gcl  = 1e3*i1;                        // clamp: 1 mV overdrive absorbs the slew current
+  |     // input noise as a CURRENT into 1 ohm (VerA drops noise on V() contributions): V(nx,inn) = en
+  |     I(nx, inn) <+ V(nx, inn) + white_noise(en*en, "en") + flicker_noise(en*en*fc, 1, "en_1f");
+  |     vid  = V(inp, nx) - vos + vcm/cmrr + (V(vdd, vss) - vsup)/psrr;
+  |     // stage 1: slew-limited transconductor into r1 || c1, referenced to mid-supply
+  |     I(p1) <+ -i1*tanh(gm1*vid/i1);
+  |     I(p1) <+ (V(p1) - vmid)/r1 + ddt(c1*V(p1));
+  |     I(p1) <+ gcl*(srelu(V(p1) - vhi, 1e-5) - srelu(vlo - V(p1), 1e-5));
+  |     // pole 2: unity-gain RC (1 ohm, tau2 farad)
+  |     I(p2) <+ V(p2) - V(p1) + ddt(tau2*V(p2));
+  |     // output: rout with current limit, sourced from vdd / sunk to vss
+  |     io = imax*tanh((V(p2) - V(out))/(rout*imax));
+  |     I(vdd, out) <+ srelu(io, 1e-9);
+  |     I(out, vss) <+ srelu(-io, 1e-9);
+  |     I(inp, inn) <+ ddt(cin*V(inp, inn));
+  |     I(vdd, vss) <+ iq;
+  |   end
+  | endmodule

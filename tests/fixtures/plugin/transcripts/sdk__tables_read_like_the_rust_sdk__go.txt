@@ -1,0 +1,16 @@
+load "go" -> 1
+frame
+fuel 1 99917198
+log 1 info "load"
+composed
+rec commands "" "command conf.echo" 1 "command conf.echo \x22Echo\x22"
+rec commands "" "command conf.out" 1 "command conf.out \x22Out\x22"
+rec commands "" "command conf.read" 1 "command conf.read \x22Read\x22"
+rec functions "" "function conf.add" 1 "function conf.add 0 2"
+rec functions "" "function conf.greet" 1 "function conf.greet 1 1"
+fn "conf.add" 1 0 2
+fn "conf.greet" 1 1 1
+frame
+fuel 1 99972114
+log 1 info "nets 4: a=5 b c=4 d=1 \xc3\xa9=1"
+log 1 info "errors 4 5 6"

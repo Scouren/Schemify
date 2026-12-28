@@ -1,0 +1,12 @@
+schemify 1 config
+set split. 3
+set split.work -4
+set split.a huge
+set split.b 1e9
+set split.waves 0.5
+set split.c +7.25e1
+set split.d .5
+set split.e 5.
+set split.f inf
+set split.g 16384
+set split.h 16384.0001

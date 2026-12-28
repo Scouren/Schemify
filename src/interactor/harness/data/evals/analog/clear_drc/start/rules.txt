@@ -1,0 +1,8 @@
+Generic two-metal rules, all lengths in nm (cell.mag: 1 unit = 1 nm, 10 nm grid)
+m1.w    metal1 width            >= 140
+m1.s    metal1 space and notch  >= 140
+m2.w    metal2 width            >= 140
+m2.s    metal2 space and notch  >= 140
+v1.w    via1 width              >= 140
+v1.m1   metal1 around via1      >= 20
+v1.m2   metal2 around via1      >= 20

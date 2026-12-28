@@ -1,0 +1,30 @@
+# ASAP7 LVS in KLayout for Schemify's layout checks plugin.
+#
+# OPEN STAND-IN, APPROXIMATE. The official ASAP7 LVS is the ASU Calibre package
+# (calibre/ruledirs/lvs/lvsRules_calibre_asap7.rul); once it is installed, point the lvs step
+# at it (kit/init.lua): no code change. This one extracts FinFETs from the ASAP7 layers
+# (asap7_layers.rb) and compares devices (class, fins) and connectivity, nothing else.
+#
+# klayout -b -r asap7_lvs.lvs -rd input=<gds> -rd topcell=<cell> -rd schematic=<netlist>
+#   [-rd report=<lvsdb>] [-rd target_netlist=<spice>]
+# The schematic is Schemify's netlist of the cell (`schemify netlist <cell> --dialect cdl`) or
+# a plain CDL with M elements; its subcircuit must carry the top cell's name.
+
+source($input, $topcell)
+report_lvs($report) if $report && !$report.empty?
+target_netlist($target_netlist, write_spice, "extracted by asap7_lvs.lvs") if $target_netlist && !$target_netlist.empty?
+
+instance_eval(File.read(File.join(File.dirname(__FILE__), "asap7_layers.rb")), "asap7_layers.rb")
+
+schematic($schematic, RBA::NetlistSpiceReader.new(Asap7Reader.new))
+
+# Fingers in parallel are one device of the summed width on both sides.
+netlist.simplify
+schematic.simplify
+netlist.make_top_level_pins
+same_circuits($topcell, $topcell)
+%w[NMOS PMOS].product(%w[RVT LVT SLVT SRAM]).each do |ch, vt|
+  tolerance("#{ch}_#{vt}", "W", :absolute => 0.005)   # 5 nm: well under one fin (27 nm)
+end
+# The verdict in the wording the checks plugin reads.
+puts(compare ? "Congratulations! Netlists match." : "ERROR : Netlists don't match")

@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# The Zig line's release, in two steps; nothing here runs unless the owner starts it.
+#
+#   tools/release build [--out DIR] [--interop BIN]
+#       ReleaseSafe `schemify` for x86_64-linux-gnu.2.28 (glibc 2.28 or newer, as the flake's
+#       `zigTarget`), then in DIR (default dist/): the archive schemify-v<ver>-linux-x86_64.tar.gz
+#       (schemify, schemify-interop, LICENSE, README.md, python/), SHA256SUMS, and pkg/ with the
+#       rendered packaging (PKGBUILD, schemify-zig.rb, nfpm.yaml and, when nfpm runs, the .deb,
+#       .rpm and Arch package). BIN is the schemify-interop binary to ship: release builds pass
+#       the one .github/workflows/release.yml built in manylinux_2_28; without --interop it is
+#       `nix build .#schemify-interop`, which links the Nix store and is refused unless
+#       SCHEMIFY_RELEASE_DRY=1. Prints the `store_sign manifest` command to run OFFLINE.
+#   tools/release publish [--out DIR] --manifest FILE [--dry-run]
+#       Uploads DIR's archive, SHA256SUMS and packages to Scouren/Schemify-Releases release
+#       v<ver>, and FILE (the signed update-stable.txt) to its rolling release `zig-channel`,
+#       where manifest.zig `stable_url` points. Both releases are `--latest=false`: main's
+#       1.x update check reads `releases/latest` and must never see this line. Refuses an
+#       unsigned manifest, and every build whose manifest.zig `keys` is empty.
+#
+# The Homebrew tap (Formula/schemify-zig.rb) and the AUR (schemify-zig-bin) take the rendered
+# files from DIR/pkg by hand.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+REPO=Scouren/Schemify-Releases
+TARGET=x86_64-linux-gnu.2.28
+GLIBC_MAX=2.28
+LICENSE_SPDX=MIT
+cmd=${1:-}; shift || true
+out=dist interop="" manifest="" dry=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out=$2; shift ;;
+    --interop) interop=$(realpath "$2"); shift ;;
+    --manifest) manifest=$2; shift ;;
+    --dry-run) dry=1 ;;
+    *) echo "release: unknown argument $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+die() { echo "release: $*" >&2; exit 1; }
+
+# One version: build.zig.zon, manifest.zig `running`, and (test-update) the build agree.
+ver=$(sed -n 's/^ *\.version = "\([0-9.]*\)".*/\1/p' build.zig.zon | head -n 1)
+running=$(sed -n 's/^pub const running = "\([0-9.]*\)";/\1/p' src/entity/update/manifest.zig)
+[[ $ver =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "build.zig.zon has no x.y.z version"
+[ "$ver" = "$running" ] || die "build.zig.zon says $ver, manifest.zig running says $running"
+name=schemify-v$ver-linux-x86_64
+archive=$name.tar.gz
+keyless() { grep -q '^pub const keys: \[\]const Key = &\.{};' src/entity/update/manifest.zig; }
+
+build() {
+  [ -z "${IN_NIX_SHELL:-}" ] && command -v nix >/dev/null && exec nix develop -c "$0" build "$@" --out "$out" ${interop:+--interop "$interop"}
+  keyless && echo "release: warning: manifest.zig keys is empty: this build trusts no update manifest" >&2
+  rm -rf "$out"; mkdir -p "$out/stage/$name" "$out/pkg"
+  out=$(realpath "$out")
+  tools/capped zig build install -j2 --release=safe -Dtarget=$TARGET -Ddev-cli=false \
+    --prefix "$out/prefix"
+  if [ -z "$interop" ]; then
+    [ "${SCHEMIFY_RELEASE_DRY:-}" = 1 ] || die "pass --interop (the manylinux build), or set SCHEMIFY_RELEASE_DRY=1 for a local dry run"
+    interop=$(nix build --no-link --print-out-paths .#schemify-interop)/bin/schemify-interop
+  fi
+  cp "$out/prefix/bin/schemify" "$interop" LICENSE README.md "$out/stage/$name/"
+  cp -rL --no-preserve=mode "$out/prefix/share/schemify/python" "$out/stage/$name/python"
+  find "$out/stage" -name __pycache__ -prune -exec rm -rf {} +
+  chmod 755 "$out/stage/$name/schemify" "$out/stage/$name/schemify-interop"
+  test -f "$out/stage/$name/python/sprack/__init__.py" || die "the bundle has no sprack"
+  for b in schemify schemify-interop; do glibc_floor "$out/stage/$name/$b"; done
+  for b in schemify schemify-interop; do no_home "$out/stage/$name/$b"; done
+  "$out/stage/$name/schemify" --version | grep -qx "schemify $ver" || die "the binary does not say $ver"
+  tar --sort=name --owner=0 --group=0 --numeric-owner -C "$out/stage" -czf "$out/$archive" "$name"
+  (cd "$out" && sha256sum "$archive" > SHA256SUMS)
+  render "$out"
+  sign_hint "$out"
+}
+
+# The newest GLIBC_ symbol a binary needs may not pass GLIBC_MAX (a Nix-store build does: dry run only).
+glibc_floor() {
+  local newest
+  newest=$(objdump -T "$1" | grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -uV | tail -n 1)
+  echo "release: $(basename "$1") needs glibc ${newest:-none}"
+  [ -z "$newest" ] || [ "$(printf '%s\n%s\n' "$newest" $GLIBC_MAX | sort -V | tail -n 1)" = $GLIBC_MAX ] ||
+    { [ "${SCHEMIFY_RELEASE_DRY:-}" = 1 ] && echo "release: (dry run) over glibc $GLIBC_MAX" >&2; } ||
+    die "$1 needs glibc $newest, over $GLIBC_MAX"
+}
+
+# A person's build carries their home directory, so their name, in the debug information and the
+# crates' panic texts: such a binary is never shipped. CI's runner directory names nobody.
+no_home() {
+  local n
+  n=$(grep -aoE '/(home|Users)/[A-Za-z0-9._-]+' "$1" | grep -vx '/home/runner' | sort | uniq -c | head -n 3 || true)
+  [ -z "$n" ] || die "$(basename "$1") names a home directory, build it at a neutral path: $n"
+}
+
+# Dies unless the rpm `$1` names `schemify` as its build host (header tag 1007), as nfpm.yaml
+# says: otherwise it is this computer's name, a person's. Read from the header: rpm packs its
+# strings against binary numbers, so no text search finds one reliably.
+rpm_host() {
+  local host
+  host=$(python3 - "$1" <<'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+def sizes(at):
+    assert d[at:at + 3] == b"\x8e\xad\xe8", "no rpm header"
+    return struct.unpack(">II", d[at + 8:at + 16])
+n, size = sizes(96)                       # after the lead: the signature header, padded to 8
+at = 96 + 16 + 16 * n + size
+at += -at % 8
+n, size = sizes(at)
+for i in range(n):
+    tag, _, off, _ = struct.unpack(">4I", d[at + 16 + 16 * i:at + 32 + 16 * i])
+    if tag == 1007:
+        print(d[at + 16 + 16 * n + off:].split(b"\0", 1)[0].decode())
+PY
+  ) || die "$(basename "$1"): its header does not read"
+  [ "$host" = schemify ] || die "$(basename "$1") names its build host '$host', not schemify"
+}
+
+# Fills the templates; a field left unfilled stops the release.
+render() {
+  local o=$1 sha
+  sha=$(cut -d' ' -f1 "$o/SHA256SUMS")
+  sed "s/@VERSION@/$ver/g; s/@LICENSE@/$LICENSE_SPDX/; s/@SHA256@/$sha/" packaging/aur/PKGBUILD.in > "$o/pkg/PKGBUILD"
+  sed "s/@VERSION@/$ver/g; s|@LICENSE@|"MIT"|; s/@LINUX_X86_64_SHA256@/$sha/" \
+    packaging/homebrew/schemify-zig.rb.in > "$o/pkg/schemify-zig.rb"
+  # nfpm expands no variables in `contents`: render the paths, version and licence first.
+  sed "s|\${SCHEMIFY_DIR}|$o/stage/$name|g; s|\${SCHEMIFY_VERSION}|$ver|g; s|\${SCHEMIFY_LICENSE}|$LICENSE_SPDX|g" \
+    packaging/nfpm.yaml > "$o/pkg/nfpm.yaml"
+  if grep -n '@[A-Z0-9_]*@\|\${SCHEMIFY' "$o"/pkg/*; then die "a template field was left unfilled"; fi
+  local nfpm=(nfpm)
+  command -v nfpm >/dev/null || nfpm=(nix run nixpkgs#nfpm --)
+  for p in deb rpm archlinux; do "${nfpm[@]}" package --config "$o/pkg/nfpm.yaml" --packager $p --target "$o/pkg/"; done
+  # The rpm's header names its build host: nfpm.yaml sets one that is nobody's computer.
+  rpm_host "$o"/pkg/*.rpm
+  ls -l "$o/pkg"
+}
+
+# The manifest is signed offline (the key never touches this machine's network or CI).
+sign_hint() {
+  local sha today expires
+  sha=$(cut -d' ' -f1 "$1/SHA256SUMS")
+  today=$(date -u +%F); expires=$(date -u -d '+90 days' +%F)
+  cat <<EOF
+
+release: the update manifest is signed offline. Where the secret key is, run (\`zig build
+store-sign\` makes it; the rolling channel needs a fresh signature before the expiry):
+
+  zig-out/bin/store_sign manifest <secret-file> <key-id> $ver $today $expires \\
+    https://github.com/$REPO/releases/tag/v$ver \\
+    linux-x86_64 https://github.com/$REPO/releases/download/v$ver/$archive $sha > update-stable.txt
+
+then: tools/release publish --out $out --manifest update-stable.txt
+EOF
+  if keyless; then
+    echo "release: no signing key exists yet: make one offline (store_sign keygen <secret-file>)," >&2
+    echo "release: put its public half in src/entity/update/manifest.zig \`keys\`, and rebuild" >&2
+  fi
+}
+
+publish() {
+  keyless && die "manifest.zig keys is empty: no build trusts a manifest. The owner must make the update key pair offline (store_sign keygen), add its public half to \`keys\` in src/entity/update/manifest.zig and rebuild before anything is published"
+  [ -n "$manifest" ] && [ -f "$manifest" ] || die "--manifest FILE (the signed update-stable.txt) is required"
+  [ -f "$out/$archive" ] || die "$out/$archive is not there: run tools/release build first"
+  # ponytail: shape only (the app verifies the ed25519 signature); `store_sign` checked it at signing.
+  grep -Eq '^signature [0-9a-f]{128}$' "$manifest" && grep -q '^key [0-9]\+$' "$manifest" || die "$manifest is not signed"
+  sha=$(cut -d' ' -f1 "$out/SHA256SUMS")
+  grep -qx "version $ver" "$manifest" && grep -qx "channel stable" "$manifest" || die "$manifest is not stable $ver"
+  grep -qx "asset linux-x86_64 https://github.com/$REPO/releases/download/v$ver/$archive $sha" "$manifest" ||
+    die "$manifest's linux-x86_64 asset is not $archive with sha256 $sha"
+  local push=(); [ "$dry" = 1 ] && push=(echo "dry-run, skipped:")
+  local files=("$out/$archive" "$out/SHA256SUMS" "$out"/pkg/*.deb "$out"/pkg/*.rpm "$out"/pkg/*.pkg.tar.* "$out"/pkg/PKGBUILD "$out"/pkg/schemify-zig.rb)
+  if ! gh release view "v$ver" -R $REPO >/dev/null 2>&1; then
+    "${push[@]}" gh release create "v$ver" -R $REPO --latest=false --title "Schemify v$ver (Zig line)" \
+      --notes "Schemify $ver, the Zig line. Its own update channel: the zig-channel release."
+  fi
+  "${push[@]}" gh release upload "v$ver" -R $REPO --clobber "${files[@]}"
+  if ! gh release view zig-channel -R $REPO >/dev/null 2>&1; then
+    "${push[@]}" gh release create zig-channel -R $REPO --latest=false --prerelease --title "Zig line update channel" \
+      --notes "Rolling: update-stable.txt names the newest Zig-line release."
+  fi
+  cp "$manifest" "$out/update-stable.txt" 2>/dev/null || true
+  "${push[@]}" gh release upload zig-channel -R $REPO --clobber "$out/update-stable.txt"
+}
+
+case "$cmd" in
+  build) build ;;
+  publish) publish ;;
+  *) sed -n '2,22p' "$0" >&2; exit 2 ;;
+esac

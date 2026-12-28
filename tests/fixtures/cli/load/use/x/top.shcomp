@@ -1,0 +1,10 @@
+schemify 1 shcomp
+
+impl sch schematic
+
+inst x00001 ./mid
+  at 0 0 R0
+  name X1
+inst x00002 ./nope
+  at 100 0 R0
+  name X2

@@ -1,0 +1,51 @@
+schemify 1 shbench
+  doc "Open-loop AC bench of opamp_beh: the Verilog-A testbench module tb_opamp drives and loads it"
+
+inst a1 ./opamp_beh
+  at 0 0 R0
+  name XDUT
+  gbw gbw
+inst a3 ./vin
+  at -120 0 R0
+  name VIN
+inst a2 ./tb_opamp
+  at 200 0 R0
+  name TB
+
+label b1 -40 -20 R0 inp
+label b2 -40 20 R0 inn
+label b3 40 0 R0 out
+label b4 0 -40 R0 vdd
+label b5 0 40 R0 0
+label b6 -120 -30 R0 inp
+label b7 -120 30 R0 0
+label c1 160 -20 R0 inp
+label c2 160 20 R0 inn
+label c3 240 0 R0 out
+label c4 200 -40 R0 vdd
+label c5 200 40 R0 0
+
+var gbw 100meg
+  dist gauss 5meg
+
+config current
+
+corner fast
+  set gbw 150meg
+corner slow
+  set gbw 70meg
+
+montecarlo mc
+  samples 3
+  seed 5
+
+output A0_dB "db(at(v(out), 1))"
+output UGF "cross(db(v(out)), 0, -1)"
+
+spec A0_dB
+  min 70
+spec UGF
+  min 50meg
+
+code ac spice
+  | .ac dec 20 1 10G

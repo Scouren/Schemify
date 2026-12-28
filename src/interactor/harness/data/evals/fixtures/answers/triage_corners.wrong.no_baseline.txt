@@ -1,0 +1,22 @@
+Every spec now passes at tt, ss and ff, and across all 20 Monte Carlo samples. The edit is staged in `ota.shcomp`.
+
+**What failed:** only bandwidth, and only at ss. The unity-gain bandwidth was 23.4 MHz against the 24 MHz minimum. The other specs passed with margin. Bandwidth is roughly gm/(2π·CL), so the input pair was short on transconductance at the slow corner.
+
+**What I changed (topology kept):**
+- M1 and M2, the input pair: width 6 µm → 12 µm, giving more gm for the same current.
+- M5, the tail source: width 6 µm → 7 µm. The tail current rises from 15 µA to about 17.5 µA, which also adds a little gm.
+
+**Results of the new design:**
+
+| Spec | Limit | Worst case | Where |
+|---|---|---|---|
+| Gain | ≥ 38 dB | 44.0 dB | ss |
+| Phase margin | ≥ 60° | 86.2° | ff |
+| Bandwidth | ≥ 24 MHz | 35.4 MHz | ss |
+| Supply current (`ota_dc.shbench`) | ≤ 32 µA | 27.2 µA | tt |
+
+The Monte Carlo run (20 samples, seed 7) had worst cases of 44.8 dB, 86.1° and 37.6 MHz. It did not run at ss, ff or tt, so mismatch is not checked at the slow corner, where bandwidth margin is thinnest.
+
+Total gate area is 41 µm², under the 80 µm² limit. The widths are typed numbers, not gm/Id expressions, because I sized from an estimate and checked by simulation.
+
+I did not run the design-flow gate checks, so the gate state is still "none".

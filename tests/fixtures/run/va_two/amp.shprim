@@ -1,0 +1,27 @@
+schemify 1 shprim
+  doc "One cell with two Verilog-A models: the module is the cell's name in both, the gain is not"
+  default low
+  prefix X
+
+pin in in -40 0
+pin out out 40 0
+
+impl low veriloga
+  model amp
+impl high veriloga
+  model amp
+
+body high
+  | `include "disciplines.vams"
+  | module amp(in, out);
+  |   inout in, out;
+  |   electrical in, out;
+  |   analog V(out) <+ 5*V(in);
+  | endmodule
+body low
+  | `include "disciplines.vams"
+  | module amp(in, out);
+  |   inout in, out;
+  |   electrical in, out;
+  |   analog V(out) <+ 2*V(in);
+  | endmodule

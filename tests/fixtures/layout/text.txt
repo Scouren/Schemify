@@ -1,0 +1,12 @@
+mismatched Subcircuit summary:\nCircuit 1: ota |Circuit 2: ota\nNumber of devices: 5 |Number of devices: 6\nNumber of nets: 8 |Number of nets: 8\n------\nNet: tail |Net: tail\n  nfet/(1|3) = 2 |  nfet/(1|3) = 2\n  nfet/2 = 1 |  nfet/2 = 2\n\nNet: out |Net: out\n  nfet/(1|3) = 1 |  nfet/(1|3) = 1\nNet: da    | (no matching net)\n(no matching net) | Net: db extra\nNet: da | x\n	da,db
+mismatched    OVERALL COMPARISON RESULTS\n   #   CORRECT   #\nCELL  SUMMARY\n Ports:   5  5\n Nets:   12   11\n Instances:  8  8  MN\n	
+mismatched Circuits match uniquely.\n	
+mismatched no matching | Net:\n	
+lvs_counts Subcircuit summary:\nCircuit 1: ota |Circuit 2: ota\nNumber of devices: 5 |Number of devices: 6\nNumber of nets: 8 |Number of nets: 8\n------\nNet: tail |Net: tail\n  nfet/(1|3) = 2 |  nfet/(1|3) = 2\n  nfet/2 = 1 |  nfet/2 = 2\n\nNet: out |Net: out\n  nfet/(1|3) = 1 |  nfet/(1|3) = 1\nNet: da    | (no matching net)\n(no matching net) | Net: db extra\nNet: da | x\n	net tail pins|4|3|false;net da pins|-|0|false;devices|6|5|false;nets|8|8|true
+lvs_counts    OVERALL COMPARISON RESULTS\n   #   CORRECT   #\nCELL  SUMMARY\n Ports:   5  5\n Nets:   12   11\n Instances:  8  8  MN\n	nets|11|12|false;devices|8|8|true
+lvs_counts OVERALL COMPARISON RESULTS\nINCORRECT\n Total Inst: 3 4\n Nets: x 2\n	devices|4|3|false
+lvs_counts nothing\n	
+net_caps_of pex/x.spice .subckt ota out tail\nC0 out 0 10f\nC1 OUT tail 8.4f\nC2 tail gnd 0.7f\nR1 out x 5\nC3 a b c=1p\n.ends\n	a:1e-12;b:1e-12;out:1.84e-14;tail:9.099999999999999e-15
+net_caps_of pex/x.spef *SPEF\n*C_UNIT 2 FF\n*NAME_MAP\n*1 out\n*D_NET *1 2.5\n*D_NET in 1\n*D_NET bad x\n	out:5.000000000000001e-15;in:2e-15
+net_caps_of pex/X.DSPF *|DSPF 1.3\n*|NET out 0.003PF\n*|NET in 2e-15\n*|NET bad 2QF\n	out:3e-15;in:2e-15
+net_caps_of pex/y.spice 	

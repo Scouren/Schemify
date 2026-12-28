@@ -1,0 +1,40 @@
+# Maintainer: Scouren <contact at scouren dot com>
+#
+# The AUR package `schemify-zig-bin` (the Zig line, 0.x, beside main's `schemify-bin` 1.x;
+# owner decision 2026-11-29): the release's Linux binary (x86_64-linux-gnu.2.28, glibc >=
+# 2.28; flake.nix `zigTarget`). The release job fills @VERSION@, @LICENSE@ and @SHA256@; nothing
+# here publishes it.
+pkgname=schemify-zig-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Schematic capture for analog/mixed-signal IC design (release binary)'
+arch=('x86_64')
+url='https://github.com/Scouren/Schemify-Releases'
+license=('@LICENSE@')
+# One binary, window and headless: the X11 shell needs no library.
+# python-pip: schemify-interop's ciel builds its virtual environment (venv is part of python)
+# on first use, which needs the network.
+depends=('glibc' 'python' 'python-pip')
+optdepends=(
+  'ngspice: simulation (ESpice, the default, is installed separately)'
+  'vacask: the VACASK simulator (github.com/Scouren/SPRack)'
+  'openvaf: Verilog-A models for ngspice and VACASK'
+  'git: schemify pack'
+  'curl: schemify pack'
+)
+provides=('schemify')
+conflicts=('schemify' 'schemify-bin')
+options=('!strip' '!debug')
+source=("https://github.com/Scouren/Schemify-Releases/releases/download/v${pkgver}/schemify-v${pkgver}-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  cd "schemify-v${pkgver}-linux-x86_64"
+  install -Dm755 schemify "${pkgdir}/usr/bin/schemify"
+  # Interoperate's CLI: the app runs it by name (PDK installs, imports), found on PATH only.
+  install -Dm755 schemify-interop "${pkgdir}/usr/bin/schemify-interop"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  # The bundled Python packages (SPRack, cktimg, gmidw and rla), found as ../share/schemify/python.
+  install -d "${pkgdir}/usr/share/schemify"
+  cp -r python "${pkgdir}/usr/share/schemify/python"
+}

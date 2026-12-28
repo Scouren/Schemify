@@ -1,0 +1,30 @@
+== text
+schemify 1 config
+
+set recent.0 "/home/a b/\"q\".shcomp"
+set recent.1 /p/5.shcomp
+set recent.2 /p/11.shcomp
+set recent.3 /p/10.shcomp
+set recent.4 /p/9.shcomp
+set recent.5 /p/8.shcomp
+set recent.6 /p/7.shcomp
+set recent.7 /p/6.shcomp
+set recent.8 /p/4.shcomp
+set recent.9 /p/3.shcomp
+== load good
+/a.shcomp
+/b.shcomp
+/k.shcomp
+== load bad
+== load missing
+== load mixed
+/p/13.shcomp
+/p/12.shcomp
+/p/11.shcomp
+/p/10.shcomp
+/p/9.shcomp
+/p/8.shcomp
+/p/7.shcomp
+/p/6.shcomp
+/p/5.shcomp
+/p/4.shcomp

@@ -1,0 +1,9 @@
+# non-ASCII text in both faces, the four rotations, an empty text, a glyph in neither
+text 0 0 5000 3 0 R1 = 10 kΩ
+text 0 10000 5000 3 1 µA → ±5 °C
+text 0 20000 5000 3 2 (x) \ y
+text 0 30000 5000 3 3 ΔV ≤ 3
+text 0 40000 5000 3 0 
+text 0 50000 5000 3 0 漢
+text 0 60000 5000 3 0 a&b "q" <t>
+line 0 0 50000 0 1

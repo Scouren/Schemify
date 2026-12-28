@@ -1,0 +1,10 @@
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408

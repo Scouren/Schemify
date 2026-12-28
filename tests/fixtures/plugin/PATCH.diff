@@ -1,0 +1,20 @@
+diff -ru a/crates/plugins/plugin/src/host.rs b/crates/plugins/plugin/src/host.rs
+--- a/crates/plugins/plugin/src/host.rs
++++ b/crates/plugins/plugin/src/host.rs
+@@ -400,6 +400,16 @@
+         &self.ids
+     }
+ 
++    /// Returns the fuel left in `id`'s store; `None` if not loaded or its job is running.
++    #[must_use]
++    pub fn fuel_left(&self, id: PluginId) -> Option<u64> {
++        let row = self.row(id)?;
++        if self.jobs[row].is_some() {
++            return None;
++        }
++        self.stores[row].get_fuel().ok()
++    }
++
+     /// Returns the name a plugin was loaded under.
+     #[must_use]
+     pub fn name(&self, id: PluginId) -> Option<&str> {

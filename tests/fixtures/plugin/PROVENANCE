@@ -1,0 +1,71 @@
+Plugin host goldens, generated from main (Schemify) revision 92a48911 (../Schemify-main-ref).
+
+Engine: wasmi 2.0.0 (main's Cargo.lock), WAT text compiled with wat 1.262.0 (main's lock).
+Oracle source (throwaway, not in this repository): <oracles>/plugin
+  workspace: copies of main's crates/protocol/abi, crates/protocol/format,
+  crates/plugins/plugin, main's Cargo.lock, and the bin crate oracle/ (oracle/src/main.rs).
+Commands (from the oracle directory):
+  CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR=<oracles>/plugin/target cargo run --offline --release -p oracle
+
+The plugin crate is main's, unpatched but for one added accessor (PATCH.diff, against main
+92a48911): Plugins::fuel_left, for the transcripts' fuel lines. ABI v1 as main: `contribute
+ui` and `state` are taken in as on main; the earlier
+ABI v2 emulation patch is gone. The abi crate's dev-dependency on schemify-expr was removed
+(not needed by the oracle).
+
+Files:
+- hello.wasm, bad_actor.wasm, gmid_stub.wasm, alt_ui.wasm: main's committed
+  crates/plugins/plugin/tests/fixtures/*.wasm (built there by main's ui/build.sh), byte for byte.
+- wat/<name>.wat + <name>.wasm: every WAT module of main's tests/modules.rs and
+  tests/templates.rs (exact text the tests build).
+- transcripts/<file>__<test>.txt: main's test scripts (tests/guests.rs, modules.rs, sdk.rs,
+  templates.rs) replayed line for line, assertions dropped, recorded as below.
+  Deviations from the test scripts: guests__worker_events_sync is only the sync world of
+  worker_events_match_synchronous_ones; modules__host_work_is_charged_as_fuel concatenates its two worlds (fuel 20000, then
+  1000000); sdk__<test>__<lib> is one world per test per lib (sdk/{assemblyscript,c,go,odin,zig}
+  conformance.wasm of main); templates__<lang> runs examples/plugins/<lang>/hello.wasm (sha256
+  equal to this repository's; no hello.count event when `node tools.hello` or
+  `command hello.count` is not composed);
+  templates__template_empty / templates__not_wasm are the a_misbehaving_module_is_caught cases;
+  default_ui__loads_and_contributes loads builtin/default-ui/default_ui.wasm as "default-ui"
+  with no grants, one frame, then selection_changed and state_changed. The navigation and
+  saved-review records come from builtin/default-ui/ui.records. The guest embeds
+  them at compile time. Build the locked builtin/default-ui/Cargo.toml workspace with cargo
+  build --release --target wasm32-unknown-unknown and the public SDK at the repository gitlink.
+  Copy wasm32-unknown-unknown/release/default_ui.wasm from the target directory into
+  builtin/default-ui. This build used rustc 1.99.1, LLD 22 and --remap-path-prefix to map
+  the checkout to /schemify in embedded source locations. The order of the functions follows the
+  checkout's path: built at /tmp/schemify-chat-navigation (a bind mount in bwrap will do), the
+  guest of 4d83b0c8 comes out byte for byte, and the one committed here was built the same way
+  (2026-12-27, both). Regenerate this transcript with
+  SCHEMIFY_BLESS=1 zig build test -- interactor.plugin.. The test checks the guest's records against the source
+  before comparing its host transcript.
+  Queue resets of the tests (queues = default, logs cleared, sdk logs() takes) are
+  clear_queues().
+
+Transcript format (spec given to the oracle, verbatim):
+String escaping esc(bytes): each byte 0x20..=0x7e except `"` and `\` literal, every other byte
+`\xHH` (lowercase hex); a quoted string is `"` + esc + `"`. Codes are wire names (`E_MODULE`).
+Lines:
+ - `load "<name>" -> <id>` or `load "<name>" -> <E_CODE>` for every Plugins::load (through
+   World::load or direct). After a load: NO dump (the following frame dumps) — except a failed
+   direct load: then a dump.
+ - `frame` after each deliver, then a dump.
+ - `unload <id> -> ok` | `unload <id> -> <E_CODE>`, then a dump.
+ - `call <id> <fn_id> "<args>" -> ok "<result>"` | `-> <E_CODE>`, then a dump.
+ - dump = (1) `fuel <id> <left>` for each id in plugins.ids() order (`fuel <id> busy` if
+   fuel_left is None); (2) `fault <plugin> <E_CODE> "<detail>"` for every fault recorded since
+   the last dump (n = recorded - seen, the last min(n, faults.len()) of the ring); (3) new queue
+   rows since the last dump, queues in this order: edits
+   `edit <plugin> <doc> <commit|stage> "<label>" "<ops>"`; runs
+   `run <plugin> "<bench>" "<config>" "<corner>"` followed by ` "<var>"="<value>"` per vary pair;
+   timers `timer <plugin> <id> <ms>`; logs `log <plugin> <error|warn|info|debug> "<text>"`; io
+   `io <plugin> <handle> <IoOp Debug name>` + ` "<arg>"` per arg + ` data "<esc data>"`; evals
+   `eval <plugin> <handle> <doc> "<expr>"`; commands `command <plugin> "<name>" "<arg>"`;
+   compares `compare <plugin> <doc> "<label>" "<old>"`; texts `text <plugin> "<title>" "<body>"`
+   ; states `state <plugin> "<body>"`. "New" = index >= the seen count per queue; the Recorder has a
+   `clear_queues()` that resets the queues and seen counts (use it wherever the test resets
+   queues or clears logs); (4) if composed_epoch differs from the last dump's (starts at 0):
+   `composed`, then `rec <kind wire> "<scope>" "<key>" <owner> "<text>"` per composed record in
+   order, `over <kind> "<scope>" "<key>" <loser> <winner>` per health override,
+   `fn "<name>" <plugin> <fn_id> <arity>` per function row.

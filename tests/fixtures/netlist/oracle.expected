@@ -1,0 +1,207 @@
+amp.shprim ngspice: equal
+amp.shprim xyce: equal
+amp.shprim cdl: equal
+amp.shprim hspice: equal
+amp.shprim ltspice: equal
+amp.shprim spectre: runs
+amp.shprim espice: equal
+amp.shprim verilog: equal (normalized text)
+cap.shprim ngspice: equal
+cap.shprim xyce: equal
+cap.shprim cdl: equal
+cap.shprim hspice: equal
+cap.shprim ltspice: equal
+cap.shprim spectre: runs
+cap.shprim espice: equal
+cap.shprim verilog: equal (normalized text)
+cdac.shprim ngspice: equal
+cdac.shprim xyce: equal
+cdac.shprim cdl: equal
+cdac.shprim hspice: equal
+cdac.shprim ltspice: equal
+cdac.shprim spectre: runs
+cdac.shprim espice: equal
+cdac.shprim verilog: equal (normalized text)
+chain.shcomp ngspice: equal
+chain.shcomp xyce: equal
+chain.shcomp cdl: equal
+chain.shcomp hspice: equal
+chain.shcomp ltspice: equal
+chain.shcomp spectre: runs
+chain.shcomp espice: equal
+chain.shcomp verilog: equal (normalized text)
+cmp.shcomp ngspice: equal
+cmp.shcomp xyce: equal
+cmp.shcomp cdl: equal
+cmp.shcomp hspice: equal
+cmp.shcomp ltspice: equal
+cmp.shcomp spectre: runs
+cmp.shcomp espice: equal
+cmp.shcomp verilog: equal (normalized text)
+cnt.shprim ngspice: equal
+cnt.shprim xyce: equal
+cnt.shprim cdl: equal
+cnt.shprim hspice: equal
+cnt.shprim ltspice: equal
+cnt.shprim spectre: runs
+cnt.shprim espice: equal
+cnt.shprim verilog: equal (normalized text)
+cnt_tb.shbench ngspice: equal
+cnt_tb.shbench xyce: equal
+cnt_tb.shbench cdl: equal
+cnt_tb.shbench hspice: equal
+cnt_tb.shbench ltspice: equal
+cnt_tb.shbench spectre: the deck fails
+    sprack.Unsupported: 2 things cannot be written for spectre:
+    - line 10: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+    - line 11: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+cnt_tb.shbench espice: equal
+cnt_tb.shbench verilog: equal (normalized text)
+dbuf.shcomp ngspice: equal
+dbuf.shcomp xyce: equal
+dbuf.shcomp cdl: equal
+dbuf.shcomp hspice: equal
+dbuf.shcomp ltspice: equal
+dbuf.shcomp spectre: the deck fails
+    sprack.Unsupported: 2 things cannot be written for spectre:
+    - line 5: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+    - line 6: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+dbuf.shcomp espice: equal
+dbuf.shcomp verilog: equal (normalized text)
+dig_tb.shbench ngspice: equal
+dig_tb.shbench xyce: equal
+dig_tb.shbench cdl: equal
+dig_tb.shbench hspice: equal
+dig_tb.shbench ltspice: equal
+dig_tb.shbench spectre: the deck fails
+    sprack.Unsupported: 3 things cannot be written for spectre:
+    - line 6: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+    - line 8: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+    - line 9: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+dig_tb.shbench espice: equal
+dig_tb.shbench verilog: equal (normalized text)
+dinv.shprim ngspice: equal
+dinv.shprim xyce: equal
+dinv.shprim cdl: equal
+dinv.shprim hspice: equal
+dinv.shprim ltspice: equal
+dinv.shprim spectre: runs
+dinv.shprim espice: equal
+dinv.shprim verilog: equal (normalized text)
+inv.shcomp ngspice: equal
+inv.shcomp xyce: equal
+inv.shcomp cdl: equal
+inv.shcomp hspice: equal
+inv.shcomp ltspice: equal
+inv.shcomp spectre: runs
+inv.shcomp espice: equal
+inv.shcomp verilog: equal (normalized text)
+mixed_tb.shbench ngspice: equal
+mixed_tb.shbench xyce: equal
+mixed_tb.shbench cdl: equal
+mixed_tb.shbench hspice: equal
+mixed_tb.shbench ltspice: equal
+mixed_tb.shbench spectre: the deck fails
+    sprack.Unsupported: 2 things cannot be written for spectre:
+    - line 9: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+    - line 10: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+mixed_tb.shbench espice: equal
+mixed_tb.shbench verilog: equal (normalized text)
+nmos.shprim ngspice: equal
+nmos.shprim xyce: equal
+nmos.shprim cdl: equal
+nmos.shprim hspice: equal
+nmos.shprim ltspice: equal
+nmos.shprim spectre: runs
+nmos.shprim espice: equal
+nmos.shprim verilog: differs (normalized text)
+    main:   module nmos (D, G, S, B); inout B; inout D; inout S; input G; endmodule
+
+    sprack: module \nmos (D, G, S, B); inout B; inout D; inout S; input G; endmodule
+
+pmos.shprim ngspice: equal
+pmos.shprim xyce: equal
+pmos.shprim cdl: equal
+pmos.shprim hspice: equal
+pmos.shprim ltspice: equal
+pmos.shprim spectre: runs
+pmos.shprim espice: equal
+pmos.shprim verilog: differs (normalized text)
+    main:   module pmos (S, G, D, B); inout B; inout D; inout S; input G; endmodule
+
+    sprack: module \pmos (S, G, D, B); inout B; inout D; inout S; input G; endmodule
+
+rcf.shprim ngspice: equal
+rcf.shprim xyce: equal
+rcf.shprim cdl: equal
+rcf.shprim hspice: equal
+rcf.shprim ltspice: equal
+rcf.shprim spectre: runs
+rcf.shprim espice: equal
+rcf.shprim verilog: equal (normalized text)
+res.shprim ngspice: equal
+res.shprim xyce: equal
+res.shprim cdl: equal
+res.shprim hspice: equal
+res.shprim ltspice: equal
+res.shprim spectre: runs
+res.shprim espice: equal
+res.shprim verilog: equal (normalized text)
+sar.shprim ngspice: equal
+sar.shprim xyce: equal
+sar.shprim cdl: equal
+sar.shprim hspice: equal
+sar.shprim ltspice: equal
+sar.shprim spectre: runs
+sar.shprim espice: equal
+sar.shprim verilog: equal (normalized text)
+sar_tb.shbench ngspice: equal
+sar_tb.shbench xyce: equal
+sar_tb.shbench cdl: equal
+sar_tb.shbench hspice: equal
+sar_tb.shbench ltspice: equal
+sar_tb.shbench spectre: the deck fails
+    sprack.Unsupported: 1 thing cannot be written for spectre:
+    - line 5: device 'verilog' cannot be written for spectre: Spectre runs digital Verilog only in a mixed-signal (AMS) run, which this grammar does not write. Dialects that define it: ngspice, verilog
+sar_tb.shbench espice: equal
+sar_tb.shbench verilog: differs (normalized text)
+    main:   module sar_tb (); cmp X1 (.inp(vin), .inn(vdac), .out(cmp), .vdd(vdd)); sar_m U1 (.clk(clk), .rst(rst), .cmp(cmp), .\d[7] (\d[7] ), .\d[6] (\d[6] ), .\d[5] (\d[5] ), .\d[4] (\d[4] ), .\d[3] (\d[3] ), .\d[2] (\d[2] ), .\d[1] (\d[1] ), .\d[0] (\d[0] ), .eoc(eoc)); wire \d[0]; wire \d[1]; wire \d[2]; wire \d[3]; wire \d[4]; wire \d[5]; wire \d[6]; wire \d[7]; wire clk; wire cmp; wire eoc; wire rst; wire vdac; wire vdd; wire vin; endmodule
+module cmp (inp, inn, out, vdd); inout vdd; input inn; input inp; output out; endmodule
+
+    sprack: module sar_tb (); cmp X1 (.inp(vin), .inn(vdac), .out(cmp), .vdd(vdd)); sar U1 (.clk(clk), .rst(rst), .cmp(cmp), .\d[7] (\d[7] ), .\d[6] (\d[6] ), .\d[5] (\d[5] ), .\d[4] (\d[4] ), .\d[3] (\d[3] ), .\d[2] (\d[2] ), .\d[1] (\d[1] ), .\d[0] (\d[0] ), .eoc(eoc)); wire \d[0]; wire \d[1]; wire \d[2]; wire \d[3]; wire \d[4]; wire \d[5]; wire \d[6]; wire \d[7]; wire clk; wire cmp; wire eoc; wire rst; wire vdac; wire vdd; wire vin; endmodule
+module cmp (inp, inn, out, vdd); inout vdd; input inn; input inp; output out; endmodule
+
+tb.shbench ngspice: equal
+tb.shbench xyce: equal
+tb.shbench cdl: equal
+tb.shbench hspice: equal
+tb.shbench ltspice: equal
+tb.shbench spectre: the deck fails
+    sprack.Unsupported: 1 thing cannot be written for spectre:
+    - line 39: statement 'script' cannot be written for spectre: Spectre's netlist has no control script of this kind; its analyses are statements in order. Dialects that define it: ngspice. The 1 statement it holds is not written either, and is in the output as comments
+tb.shbench espice: equal
+tb.shbench verilog: equal (normalized text)
+vsrc.shprim ngspice: equal
+vsrc.shprim xyce: equal
+vsrc.shprim cdl: equal
+vsrc.shprim hspice: equal
+vsrc.shprim ltspice: equal
+vsrc.shprim spectre: runs
+vsrc.shprim espice: equal
+vsrc.shprim verilog: equal (normalized text)
+core_tb ngspice: equal
+core_tb xyce: the deck fails
+    sprack.Unsupported: 2 things cannot be written for xyce:
+    - line 16: statement 'save' cannot be written for xyce: Xyce records only what .PRINT lists, and .PRINT needs an analysis type that a bare save does not give. Dialects that define it: hspice, ltspice, ngspice, spectre, vacask
+    - line 25: statement 'save' cannot be written for xyce: Xyce records only what .PRINT lists, and .PRINT needs an analysis type that a bare save does not give. Dialects that define it: hspice, ltspice, ngspice, spectre, vacask
+core_tb cdl: equal
+core_tb hspice: differs (spicecmp exit 1)
+    DIFFERENT: devices 21 vs 21, nets 17 vs 17
+    - .save i(#ba98e53394bf0eca)
+    - .save v(#1010dd43734e2806)
+    + .probe i(vm1)
+    + .probe v(out)
+core_tb ltspice: equal
+core_tb spectre: runs
+core_tb espice: equal
+core_tb verilog: equal (normalized text)

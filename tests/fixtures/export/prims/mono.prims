@@ -1,0 +1,8 @@
+# black on white, transparent SVG, layer 4 hidden
+color off
+transparent on
+hide 4
+line 0 0 20000 0 1
+rect 0 0 5000 5000 4
+rect 6000 0 11000 5000 5
+text 0 8000 4000 3 0 mono

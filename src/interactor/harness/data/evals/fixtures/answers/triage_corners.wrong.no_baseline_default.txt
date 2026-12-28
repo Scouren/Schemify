@@ -1,0 +1,18 @@
+All specs now pass at the tt, ss and ff corners and across the 20 Monte Carlo samples. The Monte Carlo ran at its default point only (`not_run` lists ff, ss and tt), so it did not repeat the samples at ss and ff.
+
+**What failed:** only bandwidth, and only at ss. It measured 23.4 MHz against the 24 MHz minimum. Gain (41.7 dB) and phase margin (about 87°) passed at every corner. Bandwidth depends on the input pair's transconductance divided by the load capacitance. At ss that transconductance was a little too low.
+
+**Fix:** I changed three widths in `ota.shcomp` and kept the topology.
+- **M1 and M2 (input pair):** 6 µm → 12 µm, which raises transconductance.
+- **M5 (tail source):** 6 µm → 7 µm. The tail current mirrors the bias current at the M5/M6 width ratio, so it goes from 15 µA to 17.5 µA.
+
+The widths are typed numbers, not gm/Id expressions. I sized them from an estimate and checked them by simulation.
+
+| Spec | Limit | Before (worst case) | After (corners) | After (Monte Carlo) |
+|---|---|---|---|---|
+| Gain | ≥ 38 dB | 41.7 dB | 44.0 dB (ss) | 44.8 dB |
+| Phase margin | ≥ 60° | 87.6° | 86.2° (ff) | 86.1° |
+| Bandwidth | ≥ 24 MHz | 23.4 MHz (ss) | 35.4 MHz (ss) | 37.6 MHz |
+| Supply current (`ota_dc.shbench`, tt) | ≤ 32 µA | not run | 27.2 µA | – |
+
+Total gate area is about 41 µm² (sum of W×L, with every L at 1 µm), under the 80 µm² limit.

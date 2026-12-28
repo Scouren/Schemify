@@ -1,0 +1,8 @@
+schemify 1 project
+
+lib cells path .
+lib asap7 path .schemify/pdks/asap7/local/lib/asap7
+lib tech map .schemify/pdks/asap7/local/tech.map
+
+set PDK_ROOT kits/asap7
+set PDK_MODELS .schemify/pdks/asap7/local/models/corners.lib

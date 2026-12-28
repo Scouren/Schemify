@@ -1,0 +1,23 @@
+$ run tb.shbench --dialect espice
+code 1
+-- stdout
+-- stderr
+warning: espice: not consented (a simulator wrapper runs Python)
+run: no simulator package for espice: install its wrapper and grant it run_python (it runs Python for its decks)
+$ run tb.shbench --dialect espice
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+== .schemify/runs/*/0/netlist.cir
+tb (schemify ngspice)
+X1 a 0 amp
+V1 a 0 dc 1
+.subckt amp IN OUT
+RR1 IN OUT 1k
+.ends amp
+.op
+.end

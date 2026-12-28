@@ -1,0 +1,7 @@
+PRECISION 1000
+LAYER MAP 68 DATATYPE 20 1000
+LAYER met1 1000
+m1.1 { @ met1 narrower than 0.14 um
+INT met1 < 0.14 ABUT<90 SINGULAR REGION }
+m1.2 { @ met1 spaced closer than 0.14 um
+EXT met1 < 0.14 ABUT<90 SINGULAR REGION }

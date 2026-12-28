@@ -1,0 +1,11 @@
+{
+ "prompt": "The op-amp in opamp5.shcomp was compensated for 2 pF and now drives 5 pF: its phase margin is too low on opamp5_ac.shbench. Change its compensation (CC and RZ): at least 60 degrees, and still 60 dB and a 25 MHz unity-gain bandwidth, with at most 170 uA from the supply (opamp5_dc.shbench). Keep the total gate area under 80 um2.",
+ "judge": "spice",
+ "cell": "opamp5",
+ "area_um2": 80,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["opamp5_ac.shbench", [], 1], ["opamp5_dc.shbench", [], 1]],
+ "mosfets": 8,
+ "fake": [["netlist_stage", {"cell": "opamp5.shcomp", "set": ["CC core:cap p=y n=zc / value=1.6p"], "label": "size it"}], ["sim_run", {"bench": "opamp5_ac.shbench", "configs": null, "corners": null}]]
+}

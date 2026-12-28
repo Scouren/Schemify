@@ -1,0 +1,29 @@
+schemify 1 shcomp
+  doc "current mirror"
+
+pin IREF inout -80 0
+pin OUT inout 80 0
+pin VSS inout -80 40
+
+impl sch schematic
+
+inst d00001 core:nmos4
+  at 0 0 R0
+  name M1
+  w 1u
+  l 0.5u
+inst d00002 core:nmos4
+  at 200 0 R0
+  name M2
+  w 1u
+  l 0.5u
+
+label n00002 -20 0 R0 IREF
+label n00004 20 0 R0 VSS
+label n00006 180 0 R0 IREF
+label n00007 220 30 R0 VSS
+label n00008 220 0 R0 VSS
+
+port p00001 20 -30 R0 IREF
+port p00003 20 30 R0 VSS
+port p00005 220 -30 R0 OUT

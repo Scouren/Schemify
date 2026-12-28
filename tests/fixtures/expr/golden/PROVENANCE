@@ -1,0 +1,50 @@
+Goldens for src/entity/expr and src/entity/text/{float,unicode}.zig (docs/dev/architecture.md
+oracle 2). Generated from main at 92a48911 (../Schemify-main-ref, read-only) by a throwaway
+Rust program, `expr-oracle`, kept outside both repositories: a Cargo package with a path
+dependency on main's crates/model/expr (`schemify-expr`), `libm = "=0.2.16"`, `proptest 1`
+(main's Cargo.lock copied in), built with Rust 1.95.0 (rustc 59807616e, nixpkgs),
+`CARGO_BUILD_JOBS=4 cargo build --release --offline`, on x86_64-linux.
+
+    expr-oracle libm         <dir>   libm.bin
+    expr-oracle fft          <dir>   fft.bin
+    expr-oracle float        <dir>   float.bin (plus a debug dump, not kept)
+    expr-oracle num_text     <dir>   num_text.bin (plus a debug dump, not kept)
+    expr-oracle corpus       <dir> tests/fixtures/expr/corpus/compile   corpus_outcomes.txt
+    expr-oracle differential <dir>   differential.txt, differential_calc.txt
+    expr-oracle unicode      <dir>   the tables in src/entity/text/unicode.zig
+
+Inputs are deterministic: src/entity/expr/test/inputs.zig mirrors the oracle's generator
+line for line (splitmix64 streams, edge lists, FNV-1a 64). Every binary file is
+little-endian; each block starts with the input count and an FNV-1a hash of the input bits,
+so a drift in the generator fails loudly instead of comparing the wrong values.
+
+- libm.bin: for sin cos tan asin acos atan exp expm1 log log10 sinh cosh tanh sqrt (seeds
+  1..14), atan2 hypot pow (pairs, seeds 101..103), scalbn (x seed 201, n from seed 202):
+  u32 count, u64 input hash, then every output's f64 bits. ~20 000 inputs per function:
+  ±0, ±inf, NaN, subnormals, k·π/4 for |k| ≤ 64, multiples of π/2 near 2^20 and beyond
+  (rem_pio2_large), exp/log/asin thresholds, each ±1 ulp; 8000 random bit patterns,
+  8000 moderate and 4000 wide magnitudes (pairs: edge cross products, random bits,
+  moderate, integer powers of negative bases, bases near 1).
+- float.bin: Rust `{}`, `{:e}`, `{:.Ne}` for N in 0 1 2 3 4 6 9 12 16 17 24 40 and `{:.N}`
+  for N in 0 1 2 3 6 10 17 30, over 1 000 000 finite values (54 edges: 20 specials and their ±1 ulp,
+  random finite bit patterns up to 600 000, 200 000 moderate, 100 000 short decimals,
+  100 000 binary ties),
+  as FNV-1a hashes of 1000-text chunks (each text followed by `\n`).
+- num_text.bin: main's `write_num` over the same values, `write_eng` over 200 000
+  (x, digits) pairs, chunk hashes as float.bin. The oracle also asserted
+  `parse_num(write_num(x)) == x` for every value.
+- fft.bin: `fft::forward` of main's LCG test signals: full bits for n = 0..=96, FNV-1a of
+  the bits for n in 128 1000 1024 4093 4096 6000 65536.
+- corpus_outcomes.txt: every file of crates/model/expr/fuzz/corpus/compile (copied to
+  tests/fixtures/expr/corpus/compile), sorted by name, through main's fuzz oracle
+  (fuzz/oracle.rs: scalar with inputs Num 1.5, calc with inputs Int 2 over x [0,1,2,3],
+  y [1,-2,0.5,4], steps [0..2, 2..4], template with inputs Str "n1"): one line per file,
+  `name\tscalar\tcalc\ttemplate`; an outcome is `c|e CODE start end msglen msgfnv` (compile
+  or evaluation error) or `ok …` (value bits, string length + FNV, column kind, lengths,
+  FNV of the bits, axis); `utf8` marks a file that is not UTF-8 (skipped, as main does).
+- differential.txt: 6000 cases of main's tests/expr/generate.rs `mixed(7)` and `env()`
+  drawn with proptest's `TestRunner::deterministic()`: hex source, environment
+  (a b c d s t z), main's outcome. differential_calc.txt: 2000 cases of `mixed(1)` with
+  `v(a)` and 1–5 x values, main's calculator outcome.
+- unicode tables: `char::is_alphanumeric` over U+0080..U+10FFFF (841 ranges) and the chars
+  `str`'s Debug writes as `\u{…}` (906 ranges), from Rust 1.95 (Unicode 16).

@@ -1,0 +1,28 @@
+#!/bin/sh
+# Runs a command under a hard memory cap (default 4G, CAP=6G to change), so a runaway build
+# is killed instead of the whole machine running out of memory.
+# At most SLOTS (default 5) capped commands run at once on the machine,
+# and one starts only while MemAvailable leaves its cap plus 2 GiB spare ; the rest wait.
+# A command that holds its slot longer than MAXTIME seconds (default 5400, from the moment it
+# gets the slot) is stopped, so a hung test cannot block the queue.
+# Usage: tools/capped nix develop -c zig build test -- entity.doc. -j2
+dir="${XDG_RUNTIME_DIR:-/tmp}/schemify-build-slots"
+mkdir -p "$dir"
+slots="${SLOTS:-5}"
+cap="${CAP:-4G}"
+need_kib=$(( (${cap%G} + 2) * 1024 * 1024 ))
+while :; do
+    avail=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    if [ "$avail" -ge "$need_kib" ]; then
+        i=0
+        while [ "$i" -lt "$slots" ]; do
+            exec 9>"$dir/$i"
+            if flock -n 9; then
+                exec systemd-run --user --scope -q -p MemoryMax="$cap" -p MemorySwapMax=0 \
+                    -p RuntimeMaxSec="${MAXTIME:-5400}" "$@"
+            fi
+            i=$((i + 1))
+        done
+    fi
+    sleep 3
+done

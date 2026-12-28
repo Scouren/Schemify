@@ -1,0 +1,50 @@
+== rewrite
+schemify 1 journal
+base xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+tx 1 1 t
+  | insert var a 1
+
+inverse 1
+  | delete var a
+== append
+tx 2 1 t
+  | insert var b 1
+
+inverse 2
+  | delete var b
+== append
+tx 3 1 t
+  | insert var c 1
+
+inverse 3
+  | delete var c
+== append
+undo 3
+== rewrite
+schemify 1 journal
+base db328928b86b7322972b78eaa8dcaa92d8b385cf5b12a3b3b975275012fd3f2a
+tx 1 1 t
+  | insert var a 1
+
+inverse 1
+  | delete var a
+tx 2 1 t
+  | insert var b 1
+
+inverse 2
+  | delete var b
+tx 3 1 t
+  | insert var c 1
+
+inverse 3
+  | delete var c
+undo 3
+save 2 86ccba1bf506c407d2c1d05b42821027ad3f36a36ab922bc15b2a47158667419
+== append
+tx 4 1 t
+  | insert var d 2
+  | insert var e 3
+
+inverse 4
+  | delete var e
+  | delete var d

@@ -1,0 +1,10 @@
+$ --clean rpc
+code 0
+-- stdout
+{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"$DIR/other/victim.shcomp: outside the project root"}}
+{"jsonrpc":"2.0","id":2,"error":{"code":-32602,"message":"../other/victim.shcomp: outside the project root"}}
+-- stderr
+$ --clean diff $DIR/other/victim.shcomp $FIX/format/ota5t.shcomp
+code 0
+-- stdout
+-- stderr

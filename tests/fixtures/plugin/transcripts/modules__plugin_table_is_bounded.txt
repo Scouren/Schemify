@@ -1,0 +1,768 @@
+load "tiny" -> 1
+load "tiny" -> 2
+load "tiny" -> 3
+load "tiny" -> 4
+load "tiny" -> 5
+load "tiny" -> 6
+load "tiny" -> 7
+load "tiny" -> 8
+load "tiny" -> 9
+load "tiny" -> 10
+load "tiny" -> 11
+load "tiny" -> 12
+load "tiny" -> 13
+load "tiny" -> 14
+load "tiny" -> 15
+load "tiny" -> 16
+load "tiny" -> 17
+load "tiny" -> 18
+load "tiny" -> 19
+load "tiny" -> 20
+load "tiny" -> 21
+load "tiny" -> 22
+load "tiny" -> 23
+load "tiny" -> 24
+load "tiny" -> 25
+load "tiny" -> 26
+load "tiny" -> 27
+load "tiny" -> 28
+load "tiny" -> 29
+load "tiny" -> 30
+load "tiny" -> 31
+load "tiny" -> 32
+load "tiny" -> 33
+load "tiny" -> 34
+load "tiny" -> 35
+load "tiny" -> 36
+load "tiny" -> 37
+load "tiny" -> 38
+load "tiny" -> 39
+load "tiny" -> 40
+load "tiny" -> 41
+load "tiny" -> 42
+load "tiny" -> 43
+load "tiny" -> 44
+load "tiny" -> 45
+load "tiny" -> 46
+load "tiny" -> 47
+load "tiny" -> 48
+load "tiny" -> 49
+load "tiny" -> 50
+load "tiny" -> 51
+load "tiny" -> 52
+load "tiny" -> 53
+load "tiny" -> 54
+load "tiny" -> 55
+load "tiny" -> 56
+load "tiny" -> 57
+load "tiny" -> 58
+load "tiny" -> 59
+load "tiny" -> 60
+load "tiny" -> 61
+load "tiny" -> 62
+load "tiny" -> 63
+load "tiny" -> 64
+load "tiny" -> 65
+load "tiny" -> 66
+load "tiny" -> 67
+load "tiny" -> 68
+load "tiny" -> 69
+load "tiny" -> 70
+load "tiny" -> 71
+load "tiny" -> 72
+load "tiny" -> 73
+load "tiny" -> 74
+load "tiny" -> 75
+load "tiny" -> 76
+load "tiny" -> 77
+load "tiny" -> 78
+load "tiny" -> 79
+load "tiny" -> 80
+load "tiny" -> 81
+load "tiny" -> 82
+load "tiny" -> 83
+load "tiny" -> 84
+load "tiny" -> 85
+load "tiny" -> 86
+load "tiny" -> 87
+load "tiny" -> 88
+load "tiny" -> 89
+load "tiny" -> 90
+load "tiny" -> 91
+load "tiny" -> 92
+load "tiny" -> 93
+load "tiny" -> 94
+load "tiny" -> 95
+load "tiny" -> 96
+load "tiny" -> 97
+load "tiny" -> 98
+load "tiny" -> 99
+load "tiny" -> 100
+load "tiny" -> 101
+load "tiny" -> 102
+load "tiny" -> 103
+load "tiny" -> 104
+load "tiny" -> 105
+load "tiny" -> 106
+load "tiny" -> 107
+load "tiny" -> 108
+load "tiny" -> 109
+load "tiny" -> 110
+load "tiny" -> 111
+load "tiny" -> 112
+load "tiny" -> 113
+load "tiny" -> 114
+load "tiny" -> 115
+load "tiny" -> 116
+load "tiny" -> 117
+load "tiny" -> 118
+load "tiny" -> 119
+load "tiny" -> 120
+load "tiny" -> 121
+load "tiny" -> 122
+load "tiny" -> 123
+load "tiny" -> 124
+load "tiny" -> 125
+load "tiny" -> 126
+load "tiny" -> 127
+load "tiny" -> 128
+load "tiny" -> 129
+load "tiny" -> 130
+load "tiny" -> 131
+load "tiny" -> 132
+load "tiny" -> 133
+load "tiny" -> 134
+load "tiny" -> 135
+load "tiny" -> 136
+load "tiny" -> 137
+load "tiny" -> 138
+load "tiny" -> 139
+load "tiny" -> 140
+load "tiny" -> 141
+load "tiny" -> 142
+load "tiny" -> 143
+load "tiny" -> 144
+load "tiny" -> 145
+load "tiny" -> 146
+load "tiny" -> 147
+load "tiny" -> 148
+load "tiny" -> 149
+load "tiny" -> 150
+load "tiny" -> 151
+load "tiny" -> 152
+load "tiny" -> 153
+load "tiny" -> 154
+load "tiny" -> 155
+load "tiny" -> 156
+load "tiny" -> 157
+load "tiny" -> 158
+load "tiny" -> 159
+load "tiny" -> 160
+load "tiny" -> 161
+load "tiny" -> 162
+load "tiny" -> 163
+load "tiny" -> 164
+load "tiny" -> 165
+load "tiny" -> 166
+load "tiny" -> 167
+load "tiny" -> 168
+load "tiny" -> 169
+load "tiny" -> 170
+load "tiny" -> 171
+load "tiny" -> 172
+load "tiny" -> 173
+load "tiny" -> 174
+load "tiny" -> 175
+load "tiny" -> 176
+load "tiny" -> 177
+load "tiny" -> 178
+load "tiny" -> 179
+load "tiny" -> 180
+load "tiny" -> 181
+load "tiny" -> 182
+load "tiny" -> 183
+load "tiny" -> 184
+load "tiny" -> 185
+load "tiny" -> 186
+load "tiny" -> 187
+load "tiny" -> 188
+load "tiny" -> 189
+load "tiny" -> 190
+load "tiny" -> 191
+load "tiny" -> 192
+load "tiny" -> 193
+load "tiny" -> 194
+load "tiny" -> 195
+load "tiny" -> 196
+load "tiny" -> 197
+load "tiny" -> 198
+load "tiny" -> 199
+load "tiny" -> 200
+load "tiny" -> 201
+load "tiny" -> 202
+load "tiny" -> 203
+load "tiny" -> 204
+load "tiny" -> 205
+load "tiny" -> 206
+load "tiny" -> 207
+load "tiny" -> 208
+load "tiny" -> 209
+load "tiny" -> 210
+load "tiny" -> 211
+load "tiny" -> 212
+load "tiny" -> 213
+load "tiny" -> 214
+load "tiny" -> 215
+load "tiny" -> 216
+load "tiny" -> 217
+load "tiny" -> 218
+load "tiny" -> 219
+load "tiny" -> 220
+load "tiny" -> 221
+load "tiny" -> 222
+load "tiny" -> 223
+load "tiny" -> 224
+load "tiny" -> 225
+load "tiny" -> 226
+load "tiny" -> 227
+load "tiny" -> 228
+load "tiny" -> 229
+load "tiny" -> 230
+load "tiny" -> 231
+load "tiny" -> 232
+load "tiny" -> 233
+load "tiny" -> 234
+load "tiny" -> 235
+load "tiny" -> 236
+load "tiny" -> 237
+load "tiny" -> 238
+load "tiny" -> 239
+load "tiny" -> 240
+load "tiny" -> 241
+load "tiny" -> 242
+load "tiny" -> 243
+load "tiny" -> 244
+load "tiny" -> 245
+load "tiny" -> 246
+load "tiny" -> 247
+load "tiny" -> 248
+load "tiny" -> 249
+load "tiny" -> 250
+load "tiny" -> 251
+load "tiny" -> 252
+load "tiny" -> 253
+load "tiny" -> 254
+load "tiny" -> 255
+load "one-too-many" -> E_SPACE
+fuel 1 970
+fuel 2 970
+fuel 3 970
+fuel 4 970
+fuel 5 970
+fuel 6 970
+fuel 7 970
+fuel 8 970
+fuel 9 970
+fuel 10 970
+fuel 11 970
+fuel 12 970
+fuel 13 970
+fuel 14 970
+fuel 15 970
+fuel 16 970
+fuel 17 970
+fuel 18 970
+fuel 19 970
+fuel 20 970
+fuel 21 970
+fuel 22 970
+fuel 23 970
+fuel 24 970
+fuel 25 970
+fuel 26 970
+fuel 27 970
+fuel 28 970
+fuel 29 970
+fuel 30 970
+fuel 31 970
+fuel 32 970
+fuel 33 970
+fuel 34 970
+fuel 35 970
+fuel 36 970
+fuel 37 970
+fuel 38 970
+fuel 39 970
+fuel 40 970
+fuel 41 970
+fuel 42 970
+fuel 43 970
+fuel 44 970
+fuel 45 970
+fuel 46 970
+fuel 47 970
+fuel 48 970
+fuel 49 970
+fuel 50 970
+fuel 51 970
+fuel 52 970
+fuel 53 970
+fuel 54 970
+fuel 55 970
+fuel 56 970
+fuel 57 970
+fuel 58 970
+fuel 59 970
+fuel 60 970
+fuel 61 970
+fuel 62 970
+fuel 63 970
+fuel 64 970
+fuel 65 970
+fuel 66 970
+fuel 67 970
+fuel 68 970
+fuel 69 970
+fuel 70 970
+fuel 71 970
+fuel 72 970
+fuel 73 970
+fuel 74 970
+fuel 75 970
+fuel 76 970
+fuel 77 970
+fuel 78 970
+fuel 79 970
+fuel 80 970
+fuel 81 970
+fuel 82 970
+fuel 83 970
+fuel 84 970
+fuel 85 970
+fuel 86 970
+fuel 87 970
+fuel 88 970
+fuel 89 970
+fuel 90 970
+fuel 91 970
+fuel 92 970
+fuel 93 970
+fuel 94 970
+fuel 95 970
+fuel 96 970
+fuel 97 970
+fuel 98 970
+fuel 99 970
+fuel 100 970
+fuel 101 970
+fuel 102 970
+fuel 103 970
+fuel 104 970
+fuel 105 970
+fuel 106 970
+fuel 107 970
+fuel 108 970
+fuel 109 970
+fuel 110 970
+fuel 111 970
+fuel 112 970
+fuel 113 970
+fuel 114 970
+fuel 115 970
+fuel 116 970
+fuel 117 970
+fuel 118 970
+fuel 119 970
+fuel 120 970
+fuel 121 970
+fuel 122 970
+fuel 123 970
+fuel 124 970
+fuel 125 970
+fuel 126 970
+fuel 127 970
+fuel 128 970
+fuel 129 970
+fuel 130 970
+fuel 131 970
+fuel 132 970
+fuel 133 970
+fuel 134 970
+fuel 135 970
+fuel 136 970
+fuel 137 970
+fuel 138 970
+fuel 139 970
+fuel 140 970
+fuel 141 970
+fuel 142 970
+fuel 143 970
+fuel 144 970
+fuel 145 970
+fuel 146 970
+fuel 147 970
+fuel 148 970
+fuel 149 970
+fuel 150 970
+fuel 151 970
+fuel 152 970
+fuel 153 970
+fuel 154 970
+fuel 155 970
+fuel 156 970
+fuel 157 970
+fuel 158 970
+fuel 159 970
+fuel 160 970
+fuel 161 970
+fuel 162 970
+fuel 163 970
+fuel 164 970
+fuel 165 970
+fuel 166 970
+fuel 167 970
+fuel 168 970
+fuel 169 970
+fuel 170 970
+fuel 171 970
+fuel 172 970
+fuel 173 970
+fuel 174 970
+fuel 175 970
+fuel 176 970
+fuel 177 970
+fuel 178 970
+fuel 179 970
+fuel 180 970
+fuel 181 970
+fuel 182 970
+fuel 183 970
+fuel 184 970
+fuel 185 970
+fuel 186 970
+fuel 187 970
+fuel 188 970
+fuel 189 970
+fuel 190 970
+fuel 191 970
+fuel 192 970
+fuel 193 970
+fuel 194 970
+fuel 195 970
+fuel 196 970
+fuel 197 970
+fuel 198 970
+fuel 199 970
+fuel 200 970
+fuel 201 970
+fuel 202 970
+fuel 203 970
+fuel 204 970
+fuel 205 970
+fuel 206 970
+fuel 207 970
+fuel 208 970
+fuel 209 970
+fuel 210 970
+fuel 211 970
+fuel 212 970
+fuel 213 970
+fuel 214 970
+fuel 215 970
+fuel 216 970
+fuel 217 970
+fuel 218 970
+fuel 219 970
+fuel 220 970
+fuel 221 970
+fuel 222 970
+fuel 223 970
+fuel 224 970
+fuel 225 970
+fuel 226 970
+fuel 227 970
+fuel 228 970
+fuel 229 970
+fuel 230 970
+fuel 231 970
+fuel 232 970
+fuel 233 970
+fuel 234 970
+fuel 235 970
+fuel 236 970
+fuel 237 970
+fuel 238 970
+fuel 239 970
+fuel 240 970
+fuel 241 970
+fuel 242 970
+fuel 243 970
+fuel 244 970
+fuel 245 970
+fuel 246 970
+fuel 247 970
+fuel 248 970
+fuel 249 970
+fuel 250 970
+fuel 251 970
+fuel 252 970
+fuel 253 970
+fuel 254 970
+fuel 255 970
+fault 256 E_SPACE "load one-too-many: plugin table full"
+frame
+fuel 1 940
+fuel 2 940
+fuel 3 940
+fuel 4 940
+fuel 5 940
+fuel 6 940
+fuel 7 940
+fuel 8 940
+fuel 9 940
+fuel 10 940
+fuel 11 940
+fuel 12 940
+fuel 13 940
+fuel 14 940
+fuel 15 940
+fuel 16 940
+fuel 17 940
+fuel 18 940
+fuel 19 940
+fuel 20 940
+fuel 21 940
+fuel 22 940
+fuel 23 940
+fuel 24 940
+fuel 25 940
+fuel 26 940
+fuel 27 940
+fuel 28 940
+fuel 29 940
+fuel 30 940
+fuel 31 940
+fuel 32 940
+fuel 33 940
+fuel 34 940
+fuel 35 940
+fuel 36 940
+fuel 37 940
+fuel 38 940
+fuel 39 940
+fuel 40 940
+fuel 41 940
+fuel 42 940
+fuel 43 940
+fuel 44 940
+fuel 45 940
+fuel 46 940
+fuel 47 940
+fuel 48 940
+fuel 49 940
+fuel 50 940
+fuel 51 940
+fuel 52 940
+fuel 53 940
+fuel 54 940
+fuel 55 940
+fuel 56 940
+fuel 57 940
+fuel 58 940
+fuel 59 940
+fuel 60 940
+fuel 61 940
+fuel 62 940
+fuel 63 940
+fuel 64 940
+fuel 65 940
+fuel 66 940
+fuel 67 940
+fuel 68 940
+fuel 69 940
+fuel 70 940
+fuel 71 940
+fuel 72 940
+fuel 73 940
+fuel 74 940
+fuel 75 940
+fuel 76 940
+fuel 77 940
+fuel 78 940
+fuel 79 940
+fuel 80 940
+fuel 81 940
+fuel 82 940
+fuel 83 940
+fuel 84 940
+fuel 85 940
+fuel 86 940
+fuel 87 940
+fuel 88 940
+fuel 89 940
+fuel 90 940
+fuel 91 940
+fuel 92 940
+fuel 93 940
+fuel 94 940
+fuel 95 940
+fuel 96 940
+fuel 97 940
+fuel 98 940
+fuel 99 940
+fuel 100 940
+fuel 101 940
+fuel 102 940
+fuel 103 940
+fuel 104 940
+fuel 105 940
+fuel 106 940
+fuel 107 940
+fuel 108 940
+fuel 109 940
+fuel 110 940
+fuel 111 940
+fuel 112 940
+fuel 113 940
+fuel 114 940
+fuel 115 940
+fuel 116 940
+fuel 117 940
+fuel 118 940
+fuel 119 940
+fuel 120 940
+fuel 121 940
+fuel 122 940
+fuel 123 940
+fuel 124 940
+fuel 125 940
+fuel 126 940
+fuel 127 940
+fuel 128 940
+fuel 129 940
+fuel 130 940
+fuel 131 940
+fuel 132 940
+fuel 133 940
+fuel 134 940
+fuel 135 940
+fuel 136 940
+fuel 137 940
+fuel 138 940
+fuel 139 940
+fuel 140 940
+fuel 141 940
+fuel 142 940
+fuel 143 940
+fuel 144 940
+fuel 145 940
+fuel 146 940
+fuel 147 940
+fuel 148 940
+fuel 149 940
+fuel 150 940
+fuel 151 940
+fuel 152 940
+fuel 153 940
+fuel 154 940
+fuel 155 940
+fuel 156 940
+fuel 157 940
+fuel 158 940
+fuel 159 940
+fuel 160 940
+fuel 161 940
+fuel 162 940
+fuel 163 940
+fuel 164 940
+fuel 165 940
+fuel 166 940
+fuel 167 940
+fuel 168 940
+fuel 169 940
+fuel 170 940
+fuel 171 940
+fuel 172 940
+fuel 173 940
+fuel 174 940
+fuel 175 940
+fuel 176 940
+fuel 177 940
+fuel 178 940
+fuel 179 940
+fuel 180 940
+fuel 181 940
+fuel 182 940
+fuel 183 940
+fuel 184 940
+fuel 185 940
+fuel 186 940
+fuel 187 940
+fuel 188 940
+fuel 189 940
+fuel 190 940
+fuel 191 940
+fuel 192 940
+fuel 193 940
+fuel 194 940
+fuel 195 940
+fuel 196 940
+fuel 197 940
+fuel 198 940
+fuel 199 940
+fuel 200 940
+fuel 201 940
+fuel 202 940
+fuel 203 940
+fuel 204 940
+fuel 205 940
+fuel 206 940
+fuel 207 940
+fuel 208 940
+fuel 209 940
+fuel 210 940
+fuel 211 940
+fuel 212 940
+fuel 213 940
+fuel 214 940
+fuel 215 940
+fuel 216 940
+fuel 217 940
+fuel 218 940
+fuel 219 940
+fuel 220 940
+fuel 221 940
+fuel 222 940
+fuel 223 940
+fuel 224 940
+fuel 225 940
+fuel 226 940
+fuel 227 940
+fuel 228 940
+fuel 229 940
+fuel 230 940
+fuel 231 940
+fuel 232 940
+fuel 233 940
+fuel 234 940
+fuel 235 940
+fuel 236 940
+fuel 237 940
+fuel 238 940
+fuel 239 940
+fuel 240 940
+fuel 241 940
+fuel 242 940
+fuel 243 940
+fuel 244 940
+fuel 245 940
+fuel 246 940
+fuel 247 940
+fuel 248 940
+fuel 249 940
+fuel 250 940
+fuel 251 940
+fuel 252 940
+fuel 253 940
+fuel 254 940
+fuel 255 940

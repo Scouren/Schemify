@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 70 85" width="70" height="85">
+<rect id="background" x="-10" y="-10" width="70" height="85" fill="#000000"/>
+<line x1="0" y1="0" x2="50" y2="0" stroke="#00ccff" stroke-width="1"/>
+<text x="0" y="0" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0">R1 = 10 kΩ</text>
+<text x="0" y="10" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0" transform="rotate(90 0 10)">µA → ±5 °C</text>
+<text x="0" y="20" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0" transform="rotate(180 0 20)">(x) \ y</text>
+<text x="0" y="30" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0" transform="rotate(270 0 30)">ΔV ≤ 3</text>
+<text x="0" y="40" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0"></text>
+<text x="0" y="50" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0">漢</text>
+<text x="0" y="60" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0">a&amp;b &quot;q&quot; &lt;t&gt;</text>
+</svg>

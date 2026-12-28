@@ -1,0 +1,11 @@
+* Diode DC sweep (HSPICE, ASCII output): V1 swept inside V2's steps in one block, at
+* ngspice's default temperatures so the two agree.
+V1 in 0 DC 0
+V2 b 0 DC 0
+R1 in a 1k
+D1 a b dmod
+.model dmod D(IS=1e-14)
+.temp 27
+.option post=2 tnom=27
+.dc V1 0 2 0.05 V2 0 0.5 0.25
+.end

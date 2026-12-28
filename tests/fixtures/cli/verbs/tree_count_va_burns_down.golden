@@ -1,0 +1,60 @@
+$ --clean tree opamp2.shcomp --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+-- stderr
+$ --clean tree opamp2_ac.shbench --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"/XDUT","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+-- stderr
+$ --clean tree opamp2.shcomp
+code 0
+-- stdout
+opamp2                beh (veriloga)  va=5  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     beh (veriloga)  va=1  devices=4  -
+count_va = 5
+-- stderr
+$ --clean tree opamp2.shcomp --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":4,"devices":1,"children":[{"path":"/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XS2","cell":"cs_stage","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":false,"va":0,"devices":4,"children":[]}]}],"count_va":4}
+-- stderr
+$ --clean tree opamp2_ac.shbench --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"/XDUT","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":4,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":false,"va":0,"devices":4,"children":[]}]}],"count_va":4}
+-- stderr
+$ --clean tree opamp2.shcomp
+code 0
+-- stdout
+opamp2                beh (veriloga)  va=4  devices=1
+├─ XS1 stage1         beh (veriloga)  va=3  -
+│  ├─ XDP diffpair *  beh (veriloga)  va=1  devices=5  -
+│  └─ XLD mirror *    beh (veriloga)  va=1  devices=2  -
+└─ XS2 cs_stage *     schematic       va=0  devices=4  -
+count_va = 4
+-- stderr
+$ --clean tree opamp2.shcomp --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":1,"children":[{"path":"/XS1","cell":"stage1","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":0,"children":[{"path":"/XS1/XDP","cell":"diffpair","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":5,"children":[]},{"path":"/XS1/XLD","cell":"mirror","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":2,"children":[]}]},{"path":"/XS2","cell":"cs_stage","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":4,"children":[]}]}],"count_va":0}
+-- stderr
+$ --clean tree opamp2_ac.shbench --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"/XDUT","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":4,"children":[]}]}],"count_va":0}
+-- stderr
+$ --clean tree opamp2.shcomp
+code 0
+-- stdout
+opamp2                schematic  va=0  devices=1
+├─ XS1 stage1         schematic  va=0
+│  ├─ XDP diffpair *  schematic  va=0  devices=5
+│  └─ XLD mirror *    schematic  va=0  devices=2
+└─ XS2 cs_stage *     schematic  va=0  devices=4
+count_va = 0
+-- stderr

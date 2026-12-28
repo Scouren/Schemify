@@ -1,0 +1,64 @@
+schemify 1 shbench
+  doc "asap7 inverters, one per flavour: switching threshold (vout = vin) at VDD = 0.7 V"
+  corner tt
+
+inst 00004h ./inv_rvt
+  at 0 0 R0
+  name XRVT
+inst 00004p ./inv_lvt
+  at 200 0 R0
+  name XLVT
+inst 00004v ./inv_slvt
+  at 400 0 R0
+  name XSLVT
+inst 000050 ./inv_sram
+  at 600 0 R0
+  name XSRAM
+inst 000055 core:vsource
+  at -200 0 R0
+  name VDD
+  value 0.7
+inst 000058 core:vsource
+  at -300 0 R0
+  name VIN
+  value 0
+
+label 10004j -60 0 R0 in
+label 10004k 60 0 R0 y_rvt
+label 10004m 0 -40 R0 vdd
+label 10004n 0 40 R0 0
+label 10004q 140 0 R0 in
+label 10004r 260 0 R0 y_lvt
+label 10004s 200 -40 R0 vdd
+label 10004t 200 40 R0 0
+label 10004w 340 0 R0 in
+label 10004x 460 0 R0 y_slvt
+label 10004y 400 -40 R0 vdd
+label 10004z 400 40 R0 0
+label 100051 540 0 R0 in
+label 100052 660 0 R0 y_sram
+label 100053 600 -40 R0 vdd
+label 100054 600 40 R0 0
+label 100056 -200 -30 R0 vdd
+label 100057 -200 30 R0 0
+label 100059 -300 -30 R0 in
+label 10005a -300 30 R0 0
+
+corner ff
+  lib ${PDK_MODELS} ff
+corner ss
+  lib ${PDK_MODELS} ss
+corner tt
+  lib ${PDK_MODELS} tt
+
+output vm_lvt "cross(v(y_lvt) - v(in), 0)"
+  unit V
+output vm_rvt "cross(v(y_rvt) - v(in), 0)"
+  unit V
+output vm_slvt "cross(v(y_slvt) - v(in), 0)"
+  unit V
+output vm_sram "cross(v(y_sram) - v(in), 0)"
+  unit V
+
+code dc spice
+  | .dc VIN 0 0.7 0.002

@@ -1,0 +1,36 @@
+schemify 1 shprim
+  doc "Verilog-A testbench module of opamp_beh: supplies, the inverting-input common mode and the load (the AC stimulus is the bench's source: OpenVAF compiles ac_stim to 0); chk_vout is the DC output margin (>= 0 passes)"
+  prefix N
+  category testbench
+
+pin inp inout -40 -20
+pin inn inout -40 20
+pin out inout 40 0
+pin vdd inout 0 -40
+pin vss inout 0 40
+
+param vcm 0.9
+param cl 2p
+
+impl tb veriloga
+  model tb_opamp
+  format spice "N{name} {inp} {inn} {out} {vdd} {vss} tb_opamp vcm={vcm} cl={cl}"
+
+rect -30 -30 30 30
+
+body tb
+  | `include "disciplines.vams"
+  | // Same ports as the DUT, same order. Event-free (OpenVAF on ngspice runs @(cross)/@(timer) wrongly).
+  | module tb_opamp(inp, inn, out, vdd, vss);
+  |   inout inp, inn, out, vdd, vss;
+  |   electrical inp, inn, out, vdd, vss;
+  |   electrical chk_vout;
+  |   (* type="instance" *) parameter real vcm = 0.9;
+  |   (* type="instance" *) parameter real cl = 2e-12;
+  |   analog begin
+  |     V(vdd, vss) <+ 1.8;
+  |     V(inn, vss) <+ vcm;
+  |     I(out, vss) <+ cl * ddt(V(out, vss));
+  |     V(chk_vout) <+ 0.2 - abs(V(out, vss) - vcm);
+  |   end
+  | endmodule

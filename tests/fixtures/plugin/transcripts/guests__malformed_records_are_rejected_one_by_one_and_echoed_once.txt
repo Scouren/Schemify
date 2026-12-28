@@ -1,0 +1,37 @@
+load "bad" -> 1
+frame
+fuel 1 99913747
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+frame
+fuel 1 99982909
+fault 1 E_PARSE "rejected: \xef\xbf\xbd\xef\xbf\xbd"
+fault 1 E_PARSE "rejected: log\xef\xbf\xbd\x0a |\x00\x01\x02"
+frame
+fuel 1 99983177
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+frame
+fuel 1 99985068
+fault 1 E_PARSE "rejected:   orphan attr"
+fault 1 E_GONE "rejected: edit 999 commit x\x0a  | delete a"
+fault 1 E_PARSE "rejected: frobnicate 1 2"
+fault 1 E_PARSE "rejected: timer 1"
+fault 1 E_RANGE "rejected: timer 2 999999999"
+fault 1 E_PARSE "rejected: contribute nonsense\x0a  | x"
+fault 1 E_PARSE "rejected: contribute ui\x0a  | command not_a_ui_word"
+fault 1 E_PARSE "rejected: log info \x22unterminated"
+log 1 info "ok"
+log 1 info "also ok"
+frame
+fuel 1 99981475
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+fault 1 E_PARSE "rejected: garbage again"
+frame
+fuel 1 99981475

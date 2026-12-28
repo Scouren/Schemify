@@ -1,0 +1,18 @@
+load "starved" -> 1
+frame
+fuel 1 2000
+fault 1 E_FUEL "starved: load: out of fuel (budget 2000), outputs discarded"
+load "bad" -> 2
+frame
+fuel 1 2000
+fuel 2 913747
+composed
+rec commands "" "command bad.spin" 2 "command bad.spin \x22Spin\x22"
+frame
+fuel 1 2000
+fuel 2 4
+fault 2 E_FUEL "bad: command bad.spin: out of fuel (budget 1000000), outputs discarded"
+frame
+fuel 1 2000
+fuel 2 957475
+log 2 info "grow -1 true"

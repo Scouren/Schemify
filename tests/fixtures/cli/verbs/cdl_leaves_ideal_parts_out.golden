@@ -1,0 +1,42 @@
+$ netlist $DIR/inv/top.shcomp
+code 0
+-- stdout
+* top (schemify ngspice)
+V9 OUT net_v00009_1 dc 1
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+-- stderr
+W004 top V9 n: pin `n` is unconnected
+W016 top net_v00009_1: net `net_v00009_1` has a single connection
+$ netlist $DIR/inv/top.shcomp --dialect cdl
+code 0
+-- stdout
+* top (schemify cdl)
+.SUBCKT top IN OUT
+*.PININFO IN:I OUT:O
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.ENDS top
+.SUBCKT inv A Y VDD VSS wn=1 wp=2
+*.PININFO A:I Y:O VDD:B VSS:B
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ENDS inv
+.SUBCKT inv__chxkfr A Y VDD VSS wn=1 wp=4
+*.PININFO A:I Y:O VDD:B VSS:B
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ENDS inv__chxkfr
+.END
+-- stderr
+W004 top V9 n: pin `n` is unconnected
+W016 top net_v00009_1: net `net_v00009_1` has a single connection

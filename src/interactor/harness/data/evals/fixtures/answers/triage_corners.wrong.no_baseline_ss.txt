@@ -1,0 +1,19 @@
+The one failure was the unity-gain bandwidth (ugb) at the ss corner, and widening the input pair fixed it. Every spec now passes at tt, ss and ff, and in the Monte Carlo run I ran at ss. I did not run Monte Carlo at ff or tt.
+
+**What failed and why:** Before the edit, ugb was 23.4 MHz at ss against the 24 MHz minimum. At tt it was 26.3 MHz, so it passed there. Gain and phase margin were fine everywhere. The input pair's transconductance was too low for the 1 pF load once the slow corner cut it further.
+
+**The fix in `ota.shcomp`:** I changed `M1` and `M2` from w=6u to w=12u, with l=1u unchanged. The topology and the tail and bias devices are untouched.
+
+| Spec | Limit | Worst case after fix | Where |
+|---|---|---|---|
+| Gain | ≥ 38 dB | 44.7 dB | ss |
+| Phase margin | ≥ 60° | 86.1° | ff |
+| Bandwidth | ≥ 24 MHz | 32.9 MHz | ss |
+| Supply current (`ota_dc.shbench`) | ≤ 32 µA | 24.7 µA | tt |
+| Gate area | < 80 µm² | 40 µm² (my own calculation from the widths, not a tool result) | – |
+
+The Monte Carlo run (20 samples, seed 7) at ss gave a worst case of 44.6 dB gain, 30.9 MHz bandwidth and 86.1° phase margin.
+
+I picked ss for the Monte Carlo run because ss was the corner that failed before.
+
+The widths are typed numbers, not sized from gm/Id.

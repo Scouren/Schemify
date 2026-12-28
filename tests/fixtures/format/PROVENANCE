@@ -1,0 +1,19 @@
+Source: Schemify main at 92a48911 (../Schemify-main-ref, read-only checkout).
+
+Copied verbatim from crates/protocol/format:
+  tests/fixtures/{ota5t.shcomp, ota5t.messy.shcomp, nfet_01v8.shprim, ota_ac.shbench,
+                  schemify.project, schemify.lock, config}  -> ./
+  fuzz/corpus/{parse,merge3}/                               -> ./corpus/
+
+Generated (golden/*.golden) by a throwaway Rust program (scratchpad oracles/format, a binary
+crate depending on main's schemify-format by path and including its tests/common/mod.rs):
+  CARGO_BUILD_JOBS=4 cargo build --release
+  ./target/release/format-oracle <this dir> <out dir>
+Each golden is a sequence of entries `#<key> <len>\n<len bytes>\n`:
+  corpus_parse.golden   parse / prefix0 / prefix1 / prefix2 of every corpus/parse input
+  corpus_merge3.golden  merge + difftext of the corpus/merge3 inputs; parse/prefix of fixtures
+  generated.golden      docgen (fnv1a64 of write(gen_doc(seed)) and of messy) for seeds 0..511;
+                        merge3 triples built from gen_doc chunks (inputs, merge, difftext)
+  cases.golden          hand-picked merges, diff_text, parses, built-doc coordinates, id draws
+A parse value is `ok\n` + one `line col record code detail` line per warning + write(doc), or
+`err\n` + one such line per diagnostic. A merge value is `<conflicts>\n` + text, or `unparsed`.

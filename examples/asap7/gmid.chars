@@ -1,0 +1,32 @@
+device nmos_rvt
+  pdk asap7
+  cell nmos_rvt
+  temp 25
+device pmos_rvt
+  pdk asap7
+  cell pmos_rvt
+  temp 25
+device nmos_lvt
+  pdk asap7
+  cell nmos_lvt
+  temp 25
+device pmos_lvt
+  pdk asap7
+  cell pmos_lvt
+  temp 25
+device nmos_slvt
+  pdk asap7
+  cell nmos_slvt
+  temp 25
+device pmos_slvt
+  pdk asap7
+  cell pmos_slvt
+  temp 25
+device nmos_sram
+  pdk asap7
+  cell nmos_sram
+  temp 25
+device pmos_sram
+  pdk asap7
+  cell pmos_sram
+  temp 25

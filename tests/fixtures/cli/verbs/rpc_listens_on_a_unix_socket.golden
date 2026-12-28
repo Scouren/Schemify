@@ -1,0 +1,2 @@
+sock {"jsonrpc":"2.0","id":7,"method":"rpc.methods","params":[]}
+{"jsonrpc":"2.0","id":7,"result":["check","diff","edit","fmt","netlist","rpc.methods","run"]}

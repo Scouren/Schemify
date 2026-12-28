@@ -1,0 +1,83 @@
+$ -u bad.lua fmt --check a.shcomp
+code 0
+-- stdout
+-- stderr
+error: bad.lua:2: unknown option `nope`
+$ --clean fmt --check a.shcomp
+code 0
+-- stdout
+-- stderr
+$ --clean -u x.lua fmt
+code 2
+-- stdout
+-- stderr
+schemify: give --clean or -u once
+usage: schemify [--project <dir>] [--clean | -u <init.lua>] <command> [args]
+       schemify --version
+
+commands:
+  edit [<project-dir>|<cell-file>]
+                                       open the editor; `edit` may be left out
+  fmt [--check] <file>...              rewrite files in canonical form
+  merge-driver <O> <A> <B> [<path>]    VCS merge driver (writes the result to A)
+  diff <A> <B>                         record-level semantic diff of two files
+  check <cell> [--config C] [--corner K]
+                                       report violations (exit 1 on errors)
+  pack sync|update|restore|clean|status
+                                       manage the user packages of init.lua
+  pack mirror <index-url> <out-dir> <base-url>
+                                       copy the store index and its packages for an
+                                       air-gapped site; print the policy lines for it
+  plugin new <plugin|theme> <name> [--lang python|rust|c|zig|go|odin|as] | check [<dir>]
+       | preview [<dir>] | publish [<dir>] [--base <url>] [--index <checkout>]
+                                       author a store listing: scaffold, lint it as the index
+                                       does, preview its store page (installs nothing), write
+                                       its index entry and open the pull request
+  mcp [--setup] [<project-dir>]        the open window's tools for your own agent (Claude
+                                       Code, Codex, OpenCode), which starts this on stdio;
+                                       --setup writes the project's files that tell them
+  tools [--markdown | <name>]          the agent tools, read only (--markdown:
+                                       docs/spec/tools.md)
+
+--project <dir> makes <dir> (holding schemify.project) the project of every file named,
+instead of the nearest one above each file.
+--clean skips init.lua and user packages; -u runs another init file.
+$ fmt --check a.shcomp
+code 0
+-- stdout
+-- stderr
+note: from init
+$ pack status
+code 0
+-- stdout
+demo: path - unlocked
+-- stderr
+$ pack sync
+code 0
+-- stdout
+demo: local
+-- stderr
+== .xdg/config/schemify/schemify-pack.lock
+schemify 1 lock
+
+locked plugin demo path $DIR/pkg 2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
+$ pack status
+code 0
+-- stdout
+demo: path $DIR/pkg ok
+-- stderr
+$ pack
+code 2
+-- stdout
+-- stderr
+usage: schemify pack sync|update|restore|clean|status|list
+$ pack frobnicate
+code 2
+-- stdout
+-- stderr
+schemify pack: unknown command `frobnicate`
+$ --clean pack status
+code 2
+-- stdout
+-- stderr
+schemify pack: no user config (--clean, or no config directory)

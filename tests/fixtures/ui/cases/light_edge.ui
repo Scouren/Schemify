@@ -1,0 +1,25 @@
+%% base
+node w window
+  style bar
+node w.l label
+  parent w
+style bar
+  bg 111111
+  fg 222222
+style bar.light
+  bg eeeeee
+  pad 3
+style ghost.light
+  bg 123456
+style label.light
+  fg abcdef
+style nosuchbase.light
+  fg 000000
+style item.light
+  fg 999999
+%% plugin theme
+style bar.light
+  fg dddddd
+style *.light
+  font 11
+%% light

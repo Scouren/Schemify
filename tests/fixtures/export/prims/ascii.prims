@@ -1,0 +1,4 @@
+# ASCII text only: Noto Sans alone
+text 0 0 5000 3 0 R1 10k
+text 0 8000 5000 4 0 (a)(b)
+line 0 0 30000 0 1

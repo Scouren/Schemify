@@ -1,0 +1,52 @@
+$ -u init.lua run tb.shbench
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+== ssh.log
+-T -x -a -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ClearAllForwardings=yes -- pdk@server sh -c 'umask 077; d=$(mktemp -d "${TMPDIR:-/tmp}/schemify.XXXXXX") || exit 125; cd "$d" && tar -xf - && "$DIR/bin/fake" "netlist.cir" "out.raw" </dev/null 1>&2; s=$?; [ $s -ne 255 ] || s=254; if [ $s -eq 0 ]; then if [ -f "$d/out.raw" ]; then cat "$d/out.raw"; else for f in "$d"/*.raw "$d"/*.ac0 "$d"/*.sw0 "$d"/*.tr0; do if [ -f "$f" ]; then cat "$f"; fi; done; fi; fi; cd / && rm -rf "$d"; exit $s'
+== .schemify/runs/*/0/command.log
+ssh pdk@server $DIR/bin/fake netlist.cir out.raw
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit names host `-oProxyCommand=evil`, which is not an ssh destination ([user@]host)
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit names host `pdk@server -oProxyCommand=evil`, which is not an ssh destination ([user@]host)
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit names host `pdk@server;reboot`, which is not an ssh destination ([user@]host)
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit runs on `other@server`, where the user config names no `sim xyce` row (schemify.sim with host = "other@server")
+$ -u init.lua run tb.shbench
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: xyce is not installed here and the user config names it on several hosts (pdk@server, me@farm): pin one with the PDK's tech map `host`

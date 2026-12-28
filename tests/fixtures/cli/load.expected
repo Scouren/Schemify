@@ -1,0 +1,249 @@
+== plain
+dir 0 <F>/load/plain
+dir 1 -
+lib 0 - project
+lib 1 core builtin
+cell 0 0 a.shcomp
+cell 1 0 sub/r.shprim
+cell 2 0 tb.shbench
+cell 3 1 ammeter.shprim
+cell 4 1 bsource.shprim
+cell 5 1 cap.shprim
+cell 6 1 cccs.shprim
+cell 7 1 ccvs.shprim
+cell 8 1 diode.shprim
+cell 9 1 gnd.shprim
+cell 10 1 ind.shprim
+cell 11 1 isource.shprim
+cell 12 1 nmos4.shprim
+cell 13 1 npn.shprim
+cell 14 1 parax_cap.shprim
+cell 15 1 pmos4.shprim
+cell 16 1 pnp.shprim
+cell 17 1 probe.shprim
+cell 18 1 res.shprim
+cell 19 1 switch.shprim
+cell 20 1 tline.shprim
+cell 21 1 vccs.shprim
+cell 22 1 vcvs.shprim
+cell 23 1 vdd.shprim
+cell 24 1 vsource.shprim
+cell 25 1 vswitch.shprim
+== nest
+dir 0 <F>/load/nest/cells
+dir 1 <F>/load/nest/.schemify/dev
+dir 2 <F>/load/nest/cells/vendor/cells
+dir 3 <F>/load/nest/cells/./inner
+dir 4 -
+dir 5 -
+dir 6 -
+dir 7 -
+note lib far: git sources are not fetched yet
+note lib tar: url sources are not fetched yet
+note lib tech: <F>/load/nest/.schemify/tech.map: No such file or directory (os error 2)
+lib 0 - project
+lib 1 dev path
+lib 2 vendor path
+lib 3 inner path
+lib 4 far git
+lib 5 tar url
+lib 6 tech map
+lib 7 core builtin
+cell 0 0 sub/amp.shcomp
+cell 1 0 top.shcomp
+cell 2 1 d.shprim
+cell 3 2 v.shprim
+cell 4 3 leaf.shprim
+cell 5 7 ammeter.shprim
+cell 6 7 bsource.shprim
+cell 7 7 cap.shprim
+cell 8 7 cccs.shprim
+cell 9 7 ccvs.shprim
+cell 10 7 diode.shprim
+cell 11 7 gnd.shprim
+cell 12 7 ind.shprim
+cell 13 7 isource.shprim
+cell 14 7 nmos4.shprim
+cell 15 7 npn.shprim
+cell 16 7 parax_cap.shprim
+cell 17 7 pmos4.shprim
+cell 18 7 pnp.shprim
+cell 19 7 probe.shprim
+cell 20 7 res.shprim
+cell 21 7 switch.shprim
+cell 22 7 tline.shprim
+cell 23 7 vccs.shprim
+cell 24 7 vcvs.shprim
+cell 25 7 vdd.shprim
+cell 26 7 vsource.shprim
+cell 27 7 vswitch.shprim
+== tech
+dir 0 <F>/load/tech
+dir 1 -
+dir 2 -
+note lib tech: the technology map does not load: 1:1: E028 malformed line: line 1 must be `schemify <version> <kind>`
+lib 0 - project
+lib 1 tech map
+lib 2 core builtin
+cell 0 0 a.shcomp
+cell 1 2 ammeter.shprim
+cell 2 2 bsource.shprim
+cell 3 2 cap.shprim
+cell 4 2 cccs.shprim
+cell 5 2 ccvs.shprim
+cell 6 2 diode.shprim
+cell 7 2 gnd.shprim
+cell 8 2 ind.shprim
+cell 9 2 isource.shprim
+cell 10 2 nmos4.shprim
+cell 11 2 npn.shprim
+cell 12 2 parax_cap.shprim
+cell 13 2 pmos4.shprim
+cell 14 2 pnp.shprim
+cell 15 2 probe.shprim
+cell 16 2 res.shprim
+cell 17 2 switch.shprim
+cell 18 2 tline.shprim
+cell 19 2 vccs.shprim
+cell 20 2 vcvs.shprim
+cell 21 2 vdd.shprim
+cell 22 2 vsource.shprim
+cell 23 2 vswitch.shprim
+== badcell
+dir 0 <F>/load/badcell
+dir 1 -
+note /dup.shcomp: E025 .shcomp needs exactly one schematic impl
+lib 0 - project
+lib 1 core builtin
+cell 0 0 a.shcomp
+cell 1 0 dup.shcomp
+cell 2 0 z.shcomp
+cell 3 1 ammeter.shprim
+cell 4 1 bsource.shprim
+cell 5 1 cap.shprim
+cell 6 1 cccs.shprim
+cell 7 1 ccvs.shprim
+cell 8 1 diode.shprim
+cell 9 1 gnd.shprim
+cell 10 1 ind.shprim
+cell 11 1 isource.shprim
+cell 12 1 nmos4.shprim
+cell 13 1 npn.shprim
+cell 14 1 parax_cap.shprim
+cell 15 1 pmos4.shprim
+cell 16 1 pnp.shprim
+cell 17 1 probe.shprim
+cell 18 1 res.shprim
+cell 19 1 switch.shprim
+cell 20 1 tline.shprim
+cell 21 1 vccs.shprim
+cell 22 1 vcvs.shprim
+cell 23 1 vdd.shprim
+cell 24 1 vsource.shprim
+cell 25 1 vswitch.shprim
+== badman
+err schemify.project: Some(Diagnostic { code: E025, line: 1, col: 1, record: 0, detail: ".shcomp needs exactly one schematic impl" })
+== inv
+dir 0 <F>/load/inv
+dir 1 <F>/load/inv/dev
+dir 2 -
+lib 0 - project
+lib 1 dev path
+lib 2 core builtin
+cell 0 0 inv.shcomp
+cell 1 0 top.shcomp
+cell 2 1 nmos.shprim
+cell 3 1 pmos.shprim
+cell 4 2 ammeter.shprim
+cell 5 2 bsource.shprim
+cell 6 2 cap.shprim
+cell 7 2 cccs.shprim
+cell 8 2 ccvs.shprim
+cell 9 2 diode.shprim
+cell 10 2 gnd.shprim
+cell 11 2 ind.shprim
+cell 12 2 isource.shprim
+cell 13 2 nmos4.shprim
+cell 14 2 npn.shprim
+cell 15 2 parax_cap.shprim
+cell 16 2 pmos4.shprim
+cell 17 2 pnp.shprim
+cell 18 2 probe.shprim
+cell 19 2 res.shprim
+cell 20 2 switch.shprim
+cell 21 2 tline.shprim
+cell 22 2 vccs.shprim
+cell 23 2 vcvs.shprim
+cell 24 2 vdd.shprim
+cell 25 2 vsource.shprim
+cell 26 2 vswitch.shprim
+== use
+dir 0 <F>/load/use
+dir 1 -
+lib 0 - project
+lib 1 core builtin
+cell 0 0 x/mid.shcomp
+cell 1 0 x/r.shprim
+cell 2 0 x/top.shcomp
+cell 3 1 ammeter.shprim
+cell 4 1 bsource.shprim
+cell 5 1 cap.shprim
+cell 6 1 cccs.shprim
+cell 7 1 ccvs.shprim
+cell 8 1 diode.shprim
+cell 9 1 gnd.shprim
+cell 10 1 ind.shprim
+cell 11 1 isource.shprim
+cell 12 1 nmos4.shprim
+cell 13 1 npn.shprim
+cell 14 1 parax_cap.shprim
+cell 15 1 pmos4.shprim
+cell 16 1 pnp.shprim
+cell 17 1 probe.shprim
+cell 18 1 res.shprim
+cell 19 1 switch.shprim
+cell 20 1 tline.shprim
+cell 21 1 vccs.shprim
+cell 22 1 vcvs.shprim
+cell 23 1 vdd.shprim
+cell 24 1 vsource.shprim
+cell 25 1 vswitch.shprim
+== ../annotate
+dir 0 <F>/load/../annotate
+dir 1 -
+lib 0 - project
+lib 1 core builtin
+cell 0 0 dp.shcomp
+cell 1 0 golden/dp.gpurify.shcomp
+cell 2 0 golden/dp.layout.shcomp
+cell 3 0 golden/dp.magic.shcomp
+cell 4 0 golden/tb.shbench
+cell 5 0 golden/top_tb.shbench
+cell 6 0 nfet.shprim
+cell 7 0 nfet_tb.shbench
+cell 8 0 tb.shbench
+cell 9 0 top.shcomp
+cell 10 0 top_tb.shbench
+cell 11 1 ammeter.shprim
+cell 12 1 bsource.shprim
+cell 13 1 cap.shprim
+cell 14 1 cccs.shprim
+cell 15 1 ccvs.shprim
+cell 16 1 diode.shprim
+cell 17 1 gnd.shprim
+cell 18 1 ind.shprim
+cell 19 1 isource.shprim
+cell 20 1 nmos4.shprim
+cell 21 1 npn.shprim
+cell 22 1 parax_cap.shprim
+cell 23 1 pmos4.shprim
+cell 24 1 pnp.shprim
+cell 25 1 probe.shprim
+cell 26 1 res.shprim
+cell 27 1 switch.shprim
+cell 28 1 tline.shprim
+cell 29 1 vccs.shprim
+cell 30 1 vcvs.shprim
+cell 31 1 vdd.shprim
+cell 32 1 vsource.shprim
+cell 33 1 vswitch.shprim

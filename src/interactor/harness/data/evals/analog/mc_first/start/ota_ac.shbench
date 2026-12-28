@@ -1,0 +1,52 @@
+schemify 1 shbench
+  doc "open loop: gain, unity-gain bandwidth and phase margin"
+  corner tt
+
+inst 0aaaaa ./ota
+  at 0 0 R0
+  name X1
+
+label 0bbbaa -80 0 R0 inp
+label 0bbbab 80 0 R0 inn
+label 0bbbac -80 40 R0 out
+label 0bbbad 80 40 R0 ib
+label 0bbbae -80 80 R0 vdd
+label 0bbbaf 80 80 R0 0
+
+var CL 1p
+  dist gauss 30f
+var IBIAS 10u
+  dist gauss 0.4u
+
+corner ff
+  lib models.lib ff
+corner ss
+  lib models.lib ss
+corner tt
+  lib models.lib tt
+
+montecarlo mc
+  samples 20
+  seed 11
+
+output gain_db "db(at(v(out), 10))"
+  unit dB
+output pm "phase_margin(v(out))"
+  unit deg
+output ugb "cross(db(v(out)), 0, -1)"
+  unit Hz
+
+spec gain_db
+  min 41.6
+spec pm
+  min 60
+spec ugb
+  min 30meg
+
+code ac spice
+  | VS vdd 0 1.8
+  | VIP inp 0 dc 0.9 ac 1
+  | VIN inn 0 dc 0.9
+  | IB vdd ib {IBIAS}
+  | CLOAD out 0 {CL}
+  | .ac dec 20 10 10G

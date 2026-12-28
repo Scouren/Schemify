@@ -1,0 +1,11 @@
+{
+ "prompt": "Size the first stage of the two-stage op-amp in opamp2.shcomp (the input pair M1 and M2, and the tail M5) for opamp2_ac.shbench: at least 60 dB, a 40 MHz unity-gain bandwidth into 2 pF and 60 degrees of phase margin, with at most 170 uA from the supply (opamp2_dc.shbench). Keep the topology and the total gate area under 80 um2.",
+ "judge": "spice",
+ "cell": "opamp2",
+ "area_um2": 80,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["opamp2_ac.shbench", [], 1], ["opamp2_dc.shbench", [], 1]],
+ "mosfets": 8,
+ "fake": [["netlist_read", {"cell": "opamp2.shcomp"}], ["netlist_stage", {"cell": "opamp2.shcomp", "set": ["M1 core:nmos4 d=x g=INN s=tail b=VSS / w=10u l=0.5u", "M2 core:nmos4 d=y g=INP s=tail b=VSS / w=10u l=0.5u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=4u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "opamp2_ac.shbench", "configs": null, "corners": null}]]
+}

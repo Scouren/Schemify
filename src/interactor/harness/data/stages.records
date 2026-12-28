@@ -1,0 +1,197 @@
+# The harness's stage machine: stages S0-S7 and their gates, as data. Source: the Design Flow notes (Analog Design Flow §3 and its gate table;
+# G1f, the minimum-cost variant and the four sign-off factors from The Minimum, the Loop, and the
+# Sign-off).
+#
+# A block's stage is the first stage, in file order, with a gate that is not green. "Done" is
+# refused while any gate in scope is not green. Verdicts are written by code (the `recompute`
+# tools and the gate check), approvals by the UI (`human` rows); never by the model.
+#
+# Grammar: `#` comments; a record starts unindented; its attributes are indented; words split on
+# spaces; "double-quoted" strings take \" and \\. Records: `stages 1` (first), `stage`, `gate`.
+
+stages 1
+
+stage S0 spec
+  scope system
+  gates G0
+
+stage S1 hierarchy
+  scope system
+  gates hierarchy
+
+stage S2 topology
+  scope block
+  gates topology
+
+stage S3 sizing
+  scope block
+  gates G1 G1f
+
+stage S4 centering
+  scope block
+  gates G2
+
+stage S5 layout
+  scope block
+  gates G3 G4
+
+stage S6 post-layout
+  scope block
+  gates G5 G6
+
+stage S7 handoff
+  scope system
+  gates G7
+
+gate G0 S0
+  title "spec table with margins, golden Verilog-A model, golden bench frozen"
+  check "every spec row has a condition, a target with its margin, a unit and the measurement that decides it"
+  check "the golden Verilog-A model passes the golden bench with margin on every spec"
+  check "the golden bench fails when one model parameter is set below its requirement"
+  check "the functional bench (modes, control bits, start-up, sequencing) passes on the golden model"
+  check "the system sheet carries the spec-sensitivity table from behavioral sweeps"
+  check "every spec-sheet number has a source"
+  recompute recompute.bench "each spec's value and slack from the raw waveform of the golden run"
+  recompute recompute.freeze "sha256 of every golden and functional bench file"
+  evidence ".schemify/runs/<hash>/results"
+  evidence ".schemify/tools/veriloga/<system>/"
+  freeze "<system>_*.shbench"
+  freeze "va/tb/*.va"
+  human spec "the spec table, acceptance criteria and margins"
+  back user "a spec the golden model cannot meet with margin"
+  never "a spec without a condition"
+
+gate hierarchy S1
+  title "tree to fundamental blocks; children match the parent model on the parent bench"
+  check "every leaf is a fundamental circuit block: one known topology, one sizing procedure, a spec sheet measurable on its own pins"
+  check "every node's spec sheet derives from its parent's with margin, every number sourced"
+  check "every node's children diagram matches the node's Verilog-A model on the node's golden bench within the smaller of 5 % and the spec margin"
+  check "the burn-down count (Verilog-A nodes at their default) is recorded and equals the number of leaves"
+  recompute recompute.equivalence "per node, the parent-model and children-diagram values from both raw runs"
+  recompute recompute.burndown "count_va from the saved tree, equal to the number of leaves"
+  evidence ".schemify/tools/veriloga/<system>/"
+  freeze "<cell>_*.shbench"
+  human split "the hierarchy split and each leaf's fundamental circuit"
+  back G0 "a parent passes while its children fail: a constraint the parent model hid"
+
+gate topology S2
+  title "at least three candidates in a numeric table on this kit, a decision record, human approval"
+  check "at least three candidates, every cell a number computed on the active kit at the target supply (gain in gm*ro, speed, swing, input range, noise, power, area, stability, maturity)"
+  check "headroom and gain arithmetic on this kit rejects or keeps each candidate, with the rejection written down"
+  check "one primary source per candidate, chosen or rejected"
+  check "the decision record names the topology and the runner-up and is linked from the cell's docs page"
+  check "the block's own Verilog-A model still passes its block bench"
+  recompute recompute.lookups "every table number that comes from a gm/Id lookup, re-looked-up on the active kit"
+  evidence "research/<block>-topology.md"
+  human topology "the chosen topology and its runner-up"
+  back hierarchy "no candidate passes headroom or gain on this kit: renegotiate the split or the spec"
+  never "a topology invented without a comparison table"
+
+gate G1 S3
+  title "every spec at every corner and under mismatch Monte Carlo; widths from gm/Id lookups only"
+  check "the block's Verilog-A model is retired (default schematic) and the burn-down count went down by one"
+  check "every width on the docs page is exactly one gmid.w call (or an Id/W solve for a current-set device); no typed width"
+  check "every spec passes with margin at every corner (process x supply x temperature x load); worst corner per spec recorded"
+  check "mismatch-only Monte Carlo at every corner, never process Monte Carlo on top of a corner model"
+  check "the yield is the Clopper-Pearson lower bound at 95 % with its sample count, not a point estimate"
+  check "every loop's phase and gain margin per corner from an .ac run of its loop gain at its operating point (a 0 V source with ac 1 in series in the loop, phase_margin and gain_margin of returned over injected), confirmed by a transient step"
+  check "start-up at slow and fast supply ramps at every corner"
+  recompute recompute.bench "each spec at each corner from the raw files, independent of the run's own results"
+  recompute recompute.yield "Clopper-Pearson lower bound from the pass and fail counts"
+  recompute recompute.widths "every docs-page width traced to one lookup call"
+  recompute recompute.sndr "SNDR from a fixed FFT of the chip's own output path in the raw files, against the bench's value (a pass that says so when no spec is SNDR)"
+  evidence ".schemify/runs/<hash>/results"
+  back topology "a spec sizing cannot meet, with the specific conflict"
+  never "nominal-only results"
+  never "Monte Carlo with fewer samples than the yield target needs"
+  never "a number only the design run itself reported"
+
+gate G1f S3
+  title "functional: every mode, control bit, start-up and power sequence"
+  check "the stage-1 functional bench passes on the transistor view: every mode, control code and trim bit"
+  check "power-up and power-down order at slow and fast supply ramps; resets"
+  check "chk_ assertions on polarity, connectivity, sequencing, level shifting and isolation all pass"
+  recompute recompute.assertions "every chk_ node from the raw waveform; exit = number of failed checks"
+  evidence ".schemify/runs/<hash>/results"
+  back G0 "a mode the functional bench does not exercise: extend the bench (a logged human bench change)"
+
+gate G2 S4
+  title "optimizer maximizes the smallest normalized slack; min-cost blocks under a Clopper-Pearson yield bound; fresh-seed verify"
+  check "a numerical optimizer, not the agent, searched: the problem file and the optimizer's report are logged"
+  check "centering: the smallest normalized slack t over specs x corners with k-sigma mismatch is at or above the floor; the binding set is logged"
+  check "minimum-cost blocks: least cost subject to the Clopper-Pearson lower bound on yield at or above the target, with common random numbers during the search"
+  check "the chosen point passes a fresh-seed Monte Carlo at every corner with the sample count the yield target needs (about 2,300 zero-fail samples for 3 sigma at 95 %)"
+  check "the point is written back as intents (gm/Id, L, currents); widths stay lookup calls"
+  recompute recompute.center "t and the binding set from the raw files of the chosen point's mismatch run, and the optimizer's reported t"
+  recompute recompute.yield "Clopper-Pearson lower bound on the fresh seeds"
+  evidence ".schemify/tools/centering/<block>/outputs/center.json"
+  back topology "no centered point clears the margin floor at the power budget"
+  back G0 "the power budget itself must move"
+  never "hand-adjusted sizes in the transcript"
+  never "a goal moved to make the slack positive"
+
+gate G3 S5
+  title "DRC on the foundry deck"
+  layout "the verdict is about the exported GDS: a redrawn layout stales it"
+  check "DRC with front-end, back-end, antenna and density rules on the exported GDS: zero violations or a signed waiver per rule"
+  check "the deck is the kit's own (KLayout, Magic) where one exists; a tool's internal DRC is a pre-check"
+  check "the constraint check scripts (matching, P/N symmetry, coupling per unit) pass on an extraction"
+  recompute recompute.drc "the kit deck's report, written after the exported GDS, never the generator's internal check"
+  evidence ".schemify/tools/drc/<block>/reports/"
+  human waiver "a DRC rule left unfixed: rule, location, reason, risk"
+  back G2 "a constraint the sized netlist cannot meet in any layout"
+  never "a tool's internal DRC when a foundry deck exists"
+
+gate G4 S5
+  title "LVS on the foundry deck"
+  layout "the verdict is about the exported GDS: a redrawn layout stales it"
+  check "LVS matches uniquely with zero property errors, on the exported GDS"
+  check "device counts checked for matched groups with dummies on both sides; pins and globals correct"
+  check "the GDS labels were re-read from the file and match the schematic's pins"
+  recompute recompute.labels "the GDS's port labels listed from the exported file"
+  recompute recompute.lvs "the kit's LVS verdict on the exported GDS, and the open-net report of the netlist extracted from it"
+  evidence ".schemify/tools/lvs/<block>/reports/"
+  never "a tool's internal LVS when a foundry deck exists"
+
+gate G5 S6
+  title "the same benches on the extracted netlist"
+  layout "the verdict is about the exported GDS: a redrawn layout stales it"
+  check "extraction with coupling at each RC corner; the coupling cards are counted and compared with a capacitance-only extraction"
+  check "the frozen benches, unedited, on the extracted view at every corner and under mismatch Monte Carlo"
+  check "the stability floor holds post-layout; the pre/post table is saved"
+  check "after any fix, every spec at every corner again"
+  recompute recompute.bench "each spec post-layout from the raw files"
+  recompute recompute.sndr "SNDR post-layout through the chip's own output path"
+  recompute recompute.coupling "coupling-card count and the coupling against capacitance-only difference"
+  recompute recompute.freeze "the benches still match the G0 freeze"
+  evidence ".schemify/tools/pex/<block>/"
+  back G3 "a post-layout miss: the largest contributor fixed in layout first"
+  back G1 "a miss layout cannot fix: extracted R and C carried in as fixed parasitics, then re-center"
+  never "a capacitance-only extraction for a high-frequency block"
+
+gate G6 S6
+  title "reliability: EM and IR from simulated currents, SOA, aging"
+  layout "the verdict is about the exported GDS: a redrawn layout stales it"
+  check "electromigration per wire and via from simulated currents at the hot corner, margin above about 10 % of the limit"
+  check "IR drop on bias and source lines within the offset budget per matched group"
+  check "every .biaschk count is zero in the operating point, start-up and worst transients, at every corner"
+  check "aging under the mission profile shown or a documented approximation"
+  recompute recompute.em "mean, RMS and peak of every simulated current from the raw run, written into the GPurify intent, each within 90 % of its limit"
+  evidence ".schemify/tools/pex/<block>/reports/em_ir.md"
+  back G3 "a wire or via over its current budget"
+
+gate G7 S7
+  title "export with intents; sign-off legal x functional x parametric x reliable"
+  check "legal: the assembled GDS clean on the kit's decks (DRC, LVS, ERC, antenna, density, ESD path, latch-up) or every exception a signed waiver"
+  check "functional: the functional bench passes with every block on its extracted view"
+  check "parametric: the system golden bench passes on extracted blocks at every corner, with the yield bound at or above target"
+  check "reliable: every block's G6 is green"
+  check "the burn-down count is zero"
+  check "the handoff package exports intents (gm/Id, L, Id), the specs, the corner roles and k, plus the list of what the target must recreate"
+  check "server path: the target environment repeats G1, G3-G6 and re-centers on its kit before G7 closes"
+  recompute recompute.freeze "the benches still match the G0 freeze"
+  recompute recompute.burndown "count_va = 0"
+  evidence "outputs/handoff/"
+  human waiver "every waiver: rule, location, reason, risk"
+  human signoff "the handoff and the waiver list"
+  back G5 "a system-level miss on extracted blocks"

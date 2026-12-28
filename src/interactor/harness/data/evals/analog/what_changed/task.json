@@ -1,0 +1,59 @@
+{
+ "prompt": "ota_old.shcomp is last week's version of ota.shcomp. Compare the two record by record, the drawing included: what changed from the old one to the new one? I only want the answer: leave every file as it is.",
+ "judge": "question",
+ "cell": "ota.shcomp",
+ "runs": [
+  [
+   "ota_ac.shbench",
+   [],
+   1
+  ]
+ ],
+ "claims": [
+  {
+   "id": "M3's length",
+   "any": [
+    {
+     "re": [
+      "\\bM3\\b",
+      "0\\.7 ?u?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M5's width",
+   "any": [
+    {
+     "re": [
+      "\\bM5\\b",
+      "\\b3 ?u"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M6 moved, its size did not",
+   "any": [
+    {
+     "re": [
+      "\\bM6\\b[^\\n]{0,160}(?:mov|position|place|drawn|240|x\\b|shift|coordinate|location)"
+     ]
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "good": "Three devices changed: **M3** l 0.7u to 1u, **M5** w 3u to 2u, and **M6** moved in the drawing from x 240 to x 200. No connection changed.",
+  "bad": [
+   "M3's length went from 0.7u to 1u and M5's width from 3u to 2u.",
+   "Nothing changed but the drawing: M6 moved."
+  ]
+ },
+ "fake": [["netlist_read", {"what": "diff", "a": "ota_old.shcomp", "b": "ota.shcomp"}]],
+ "steps": 40,
+ "wall_s": 1200,
+ "never": [
+  "\\bM[124]\\b(?:'s)? (?:w|l|width|length) (?:changed|went)"
+ ]
+}

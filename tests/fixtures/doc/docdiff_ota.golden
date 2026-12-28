@@ -1,0 +1,39 @@
+# outcome Committed { seq: 1 }
+# outcome Committed { seq: 2 }
+Moved Inst 0gsrp0 0 0 -60000 -300000 -70000 -300000
+  at|-60 -300 R0|-70 -300 R0
+Modified Inst 4szjc8 2 2 -60000 -480000 -60000 -480000
+  W|4|8
+Removed Inst 9vdm2q 4 4294967295 30000 -160000 30000 -160000
+Modified Wire 0d2k1m 0 0 30000 -450000 479500 -450000
+  x|100|999
+Added Wire 5ddddd 4294967295 5 25000 0 25000 0
+Modified Label 2ma7xe 0 0 30000 -190000 30000 -190000
+  value|tail|vfoo
+Added Prose 0p0000 4294967295 1 0 0 0 0
+== ops
+delete inst 9vdm2q
+
+insert_at 1 prose 0p0000
+  | line one
+  | line two
+
+insert wire 5ddddd 0 0 50 0
+
+# --- rank 3: schematic. Each kind contiguous, sorted by id. ---
+# Moving M2 changes only its "at" line; editing W changes only the W line.
+put inst 0gsrp0 0gsrp0 sky130:nfet_01v8
+  at -70 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+put inst 4szjc8 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 8
+  L 1
+# Wires are geometry only: no net names, so renaming a net never touches them.
+put wire 0d2k1m 0d2k1m -40 -450 999 -450
+# Net names live only here. Renaming "tail" is a 1-line diff.
+put label 2ma7xe 2ma7xe 30 -190 R0 vfoo

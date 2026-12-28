@@ -1,0 +1,18 @@
+Internal note, never shipped or shown to users.
+
+This directory is a Zig translation of main's crates/model/gds (Schemify main 92a48911),
+itself a trimmed copy of the crate gds 0.4.2, directory libs/gds of the layout framework's
+repository at commit 01d9600f946437d3bc18806a6517e35001b68251 (the repository URL is beside
+the gds entry of main's root Cargo.toml).
+
+Licence: BSD-3-Clause, copyright 2023 Substrate Labs (LICENSE, verbatim from main). The
+shipped third-party notices must reproduce it; keep LICENSE and this file with the code.
+
+Changes in main from upstream (main's README.md): std only (no serde, builders, chrono,
+byteorder, num-derive); a zero-length string record reads as ""; six zero dates read as
+unknown and write back as zeros; no up-front element reservation per structure; an exponent
+past GDSII's range wraps without overflowing; error texts unchanged.
+
+Changes in this port: the tree is tables (SoA) with string, point,
+optional-field and property pools; records borrow the stream bytes; the parser is
+table-driven per element kind; error texts are main's, byte for byte.

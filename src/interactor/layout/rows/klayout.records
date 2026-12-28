@@ -1,0 +1,25 @@
+schemify 1 layout
+# Main's KLayout batch DRC and viewer (crates/model/layout/src/deck.rs at 92a48911).
+name klayout
+display KLayout
+group open
+program klayout klayout
+version -v
+kit drc_deck libs.tech/klayout/drc/{kit}_mr.drc libs.tech/klayout/drc/{kit}.drc libs.tech/klayout/drc/{kit}.lydrc libs.tech/klayout/tech/drc/{kit}_mr.drc libs.tech/klayout/tech/drc/{kit}.drc libs.tech/klayout/tech/drc/{kit}.lydrc libs.tech/klayout/drc/*.{drc,lydrc} libs.tech/klayout/tech/drc/*.{drc,lydrc}
+missing drc_deck "the kit {kit} has no KLayout DRC deck (libs.tech/klayout/drc/)"
+kit lyp libs.tech/klayout/tech/*.lyp
+
+check drc
+needs gds kit.drc_deck
+step klayout
+args -b -r {kit.drc_deck} -rd input={gds} -rd report={out}/{cell}.lyrdb -rd topcell={cell}
+log {work}/{cell}.drc.log
+output {out}/{cell}.lyrdb klayout-lyrdb
+
+check view
+needs gds
+step klayout
+args -e {gds}
+args_if kit.lyp -l {kit.lyp}
+args_if markers -m {markers}
+gui yes

@@ -1,0 +1,19 @@
+%% base @default
+%% plugin plugin0
+set file.save label "Save!"
+remove menu.help
+node tools.count_nets item
+  parent menu.tools
+  label "Count nets"
+  command count_nets.run
+  order -1
+style item
+  pad 9
+key Ctrl+S count_nets.run
+set ghost label x
+node stray item
+  parent nowhere
+%% plugin plugin1
+set file.save label "Save!!"
+%% plugin plugin2
+remove menu.file

@@ -1,0 +1,52 @@
+PRECISION 1000
+LAYOUT CASE YES
+SOURCE CASE YES
+LAYER MAP 64 DATATYPE 20 1
+LAYER nwell 1
+LAYER MAP 65 DATATYPE 20 2
+LAYER diff 2
+LAYER MAP 65 DATATYPE 44 3
+LAYER tap 3
+LAYER MAP 66 DATATYPE 20 4
+LAYER poly 4
+LAYER MAP 66 DATATYPE 44 5
+LAYER licon 5
+LAYER MAP 67 DATATYPE 20 6
+LAYER li1 6
+LAYER MAP 93 DATATYPE 44 7
+LAYER nsdm 7
+LAYER MAP 94 DATATYPE 20 8
+LAYER psdm 8
+LAYER MAP 67 TEXTTYPE 5 9
+LAYER li1lab 9
+LAYER MAP 67 TEXTTYPE 16 10
+LAYER MAP 67 DATATYPE 16 11
+LAYER li1pinshape 11
+LAYER li1pin 10
+TEXT LAYER li1lab li1pin
+ATTACH li1lab li1
+ATTACH li1pin li1
+CONNECT li1 li1pinshape
+PORT LAYER TEXT li1lab li1pin
+gate = poly AND diff
+sd = diff NOT gate
+nsd = sd AND nsdm
+psd = sd AND psdm
+ngate = gate NOT nwell
+pgate = gate AND nwell
+ntap = tap AND nsdm
+ptap = tap AND psdm
+bulk = EXTENT
+psub = bulk NOT nwell
+CONNECT li1 poly BY licon
+CONNECT li1 nsd BY licon
+CONNECT li1 psd BY licon
+CONNECT li1 ntap BY licon
+CONNECT li1 ptap BY licon
+CONNECT ntap nwell
+CONNECT ptap psub
+DEVICE M(sky130_fd_pr__nfet_01v8) ngate poly(G) nsd(S) nsd(D) psub(B)
+DEVICE M(sky130_fd_pr__pfet_01v8) pgate poly(G) psd(S) psd(D) nwell(B)
+LVS POWER NAME vdd
+LVS GROUND NAME vss
+LVS RECOGNIZE GATES NONE

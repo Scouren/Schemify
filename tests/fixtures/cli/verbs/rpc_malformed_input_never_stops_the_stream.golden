@@ -1,0 +1,8 @@
+$ --clean rpc
+code 0
+-- stdout
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"expected `,` or `}` at byte 23"}}
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"a request is one JSON object (no batches)"}}
+{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"unknown method `no.such`"}}
+{"jsonrpc":"2.0","id":3,"result":["check","diff","edit","fmt","netlist","rpc.methods","run"]}
+-- stderr

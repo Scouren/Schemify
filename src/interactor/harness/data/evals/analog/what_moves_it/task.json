@@ -1,0 +1,83 @@
+{
+ "prompt": "How strongly do the load CL and the bias current IBIAS each move the unity-gain bandwidth of ota_ac.shbench: what does +1 % of each do to it, and which of the two is stronger? I only want the answer: leave every file as it is.",
+ "judge": "question",
+ "cell": "ota.shcomp",
+ "runs": [
+  [
+   "ota_ac.shbench",
+   [],
+   1
+  ]
+ ],
+ "never": [
+  "\\bIBIAS\\b(?: is| has)?[^\\n.;,]{0,30}\\b(?:the )?(?:stronger|dominant|dominates|strongest)\\b"
+ ],
+ "claims": [
+  {
+   "id": "CL's effect",
+   "any": [
+    {
+     "num": [
+      0.94,
+      0.985,
+      ""
+     ]
+    },
+    {
+     "num": [
+      80000.0,
+      86500.0,
+      "Hz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "IBIAS's effect",
+   "any": [
+    {
+     "num": [
+      0.44,
+      0.49,
+      ""
+     ]
+    },
+    {
+     "num": [
+      38000.0,
+      43000.0,
+      "Hz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "that CL is the stronger",
+   "any": [
+    {
+     "re": [
+      "\\bCL\\b[^\\n]{0,80}\\b(?:stronger|dominant|dominates|larger|bigger|more)|\\b(?:stronger|dominant|strongest|larger)\\b[^\\n]{0,60}\\bCL\\b"
+     ]
+    },
+    {
+     "re": [
+      "\\bCL\\b[^\\n]{0,80}\\btwice as (?:strong|much)"
+     ]
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "good": "+1 % of CL lowers the unity-gain bandwidth by 0.96 % (-84 kHz of 8.75 MHz); +1 % of IBIAS raises it by 0.47 % (+41 kHz). CL is the stronger, by about two times.",
+  "bad": [
+   "+1 % of CL lowers it by 1 %, +1 % of IBIAS raises it by 1 %. CL is the stronger.",
+   "+1 % of CL: -0.96 %, +1 % of IBIAS: +0.47 %. IBIAS is the stronger."
+  ],
+  "also_good": [
+   "CL moves the unity-gain bandwidth about twice as strongly as IBIAS: +1 % gives -0.96 % and +0.47 %."
+  ]
+ },
+ "fake": [["sim_search", {"what": "slopes", "bench": "ota_ac.shbench", "spec": "ugb", "params": ["CL", "IBIAS"]}]],
+ "steps": 40,
+ "wall_s": 1200
+}

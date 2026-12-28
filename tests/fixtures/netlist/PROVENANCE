@@ -1,0 +1,44 @@
+Goldens for src/interactor/netlist (read by src/interactor/netlist/test/).
+
+Source: main at 92a48911 (read-only checkout ../Schemify-main-ref), crate
+crates/model/netlist (it links SpiceRack 881cdf3 for the writer), by the throwaway oracle
+in oracle/ (Cargo.toml, main.rs; its dependencies are main's schemify-netlist, -elab, -doc
+and -format by path, Cargo.lock reused from the elab oracle, built --offline).
+
+Command (from the oracle directory, release build, CARGO_BUILD_JOBS=2):
+  cargo build --release --offline
+  ./target/release/netlist-oracle \
+      <main-ref>/crates/model/netlist/tests/fixtures <repo>/tests/fixtures/netlist/decks.golden
+
+Files:
+  fixtures/      main's crates/model/netlist/tests/fixtures (33 files: 20 documents, the
+                 tb/core_tb/dig_tb/mixed_tb/sar_tb/cnt_tb snapshots, the two expected
+                 netlists, hdl/sar.v, va/cdac.va), copied verbatim. The snapshot tests
+                 compare against these bytes as main's tests do.
+  decks.golden   600 blocks: every fixture document as top (one project of all 20, sorted
+                 by name) x 8 dialects (ngspice xyce cdl spectre verilog espice hspice
+                 ltspice): `emit` (the deck text), `python` (python_deck(text, d, d,
+                 "netlist.cir", None)), `flat` (emit_flat, SPICE dialects only) and `map`
+                 (leaves, edge-case queries, and for every row and net reachable from the
+                 top to depth 3: inst_name/inst_path/lowercase inst_path, spice_device,
+                 net_name/net_path/uppercase net_path; compiled_source/verilog_ext per impl).
+                 Every block is `@@@ <head> <byte length>` + bytes + `\n`.
+  oracle/bin/bench.rs  main's 100k flat emit timed serial and threaded, and its first
+                 reverse lookup, on this machine (the Zig budget comparison;
+                 `cargo run --release --offline --bin bench`, needs schemify-format).
+
+Builder-script design:
+  (decks.golden's `python` blocks were removed with main's python_deck: 440 blocks remain.)
+  scripts.golden   our own builder scripts (netlist, analyses, gaps) for the 20 documents x
+                   ngspice xyce cdl hspice ltspice espice verilog: a regression check, not main's. Rewrite with
+                   `SCHEMIFY_BLESS=1 tools/capped nix develop -c zig build test -- interactor.netlist. -j2`.
+  oracle.expected  the semantic oracle's outcome per case (20 documents + the core-library
+                   bench, x all 8 of main's dialects; Verilog by normalized text): our script plus its
+                   analyses, written by SPRack 6766c9d2 ($SCHEMIFY_SPRACK, the dev shell's pin),
+                   compared by tools/spicecmp (main's crate, copied) with main's deck from the
+                   text writer. Built and rewritten with:
+                     (cd tools/spicecmp && CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR=<dir> \
+                        ../capped nix develop -c cargo build --release --offline)
+                     SCHEMIFY_SPICECMP=<dir>/release/spicecmp SCHEMIFY_BLESS=1 \
+                        tools/capped nix develop -c zig build test -- interactor.netlist. -j2
+  oracle.notes     notes on oracle.expected (the main bug in core_tb hspice; spicecmp synonyms).

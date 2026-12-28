@@ -1,0 +1,18 @@
+schemify 1 programs
+
+program noisecalc
+  title "Noise calculator"
+  group compiler
+  license MIT
+  release 1.0.0
+  program hello
+  archive linux any https://example.org/hello.tar.gz 0000000000000000000000000000000000000000000000000000000000000000 bytes 1300000 bin hello-1.0.0/bin
+
+program traceview
+  title "Trace viewer"
+  group compiler
+  license "the maker's own terms"
+  home https://example.org/traceview
+  program traceview
+  page linux any https://example.org/traceview/download
+  page macos any https://example.org/traceview/download

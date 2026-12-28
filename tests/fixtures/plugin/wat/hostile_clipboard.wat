@@ -1,0 +1,11 @@
+(module
+(import "schemify" "clipboard_set" (func $c (param i32 i32) (result i32)))
+(memory (export "memory") 4)
+(data (i32.const 65536) "\6c\6f\67\20\69\6e\66\6f\20\63\61\6c\6c\65\64\0a")
+(func (export "schemify_abi") (result i32) (i32.const 1))
+(func (export "schemify_alloc") (param i32) (result i32) (i32.const 1024))
+(func (export "schemify_on_event") (param $p i32) (param $n i32) (result i64)
+  (local $h i32)
+  (if (i32.ne (i32.load8_u (i32.add (local.get $p) (i32.const 6))) (i32.const 108)) (then (return (i64.const 0))))
+  (local.set $h (call $c (i32.const 65536) (i32.const 2)))
+  (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const 16))))

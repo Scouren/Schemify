@@ -1,0 +1,72 @@
+schemify 1 shcomp
+  doc "five-transistor OTA"
+
+pin INP in -80 0
+pin INN in 80 0
+pin outp out -80 40
+pin vb inout 80 40
+pin vdd inout -80 80
+pin vss inout 80 80
+
+param W1 8u
+
+impl sch schematic
+
+inst d00001 core:nmos4
+  at 0 0 R0
+  name M1
+  w 8u
+  l 1u
+inst d00002 core:nmos4
+  at 200 0 R0
+  name M2
+  w 8u
+  l 1u
+inst d00003 core:pmos4
+  at 400 0 R0
+  name M3
+  w 4u
+  l 1u
+inst d00004 core:pmos4
+  at 600 0 R0
+  name M4
+  w 4u
+  l 1u
+inst d00005 core:nmos4
+  at 0 200 R0
+  name M5
+  w 8u
+  l 1u
+inst d00006 core:nmos4
+  at 200 200 R0
+  name M6
+  w 4u
+  l 1u
+
+label n00001 20 -30 R0 x
+label n00003 20 30 R0 tail
+label n00007 220 30 R0 tail
+label n00008 220 0 R0 vss
+label n00009 420 30 R0 x
+label n00010 380 0 R0 x
+label n00012 420 0 R0 vdd
+label n00013 620 30 R0 outp
+label n00014 580 0 R0 x
+label n00015 620 -30 R0 vdd
+label n00016 620 0 R0 vdd
+label n00017 20 170 R0 tail
+label n00019 20 230 R0 vss
+label n00020 20 200 R0 vss
+label n00021 220 170 R0 vb
+label n00022 180 200 R0 vb
+label n00023 220 230 R0 vss
+label n00024 220 200 R0 vss
+
+port p00002 -20 0 R0 INP
+port p00004 20 0 R0 vss
+port p00005 220 -30 R0 outp
+port p00006 180 0 R0 INN
+port p00011 420 -30 R0 vdd
+port p00018 -20 200 R0 vb
+
+var W1 8u

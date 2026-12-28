@@ -1,0 +1,3 @@
+load "hello" -> 1
+frame
+fuel 1 99999940

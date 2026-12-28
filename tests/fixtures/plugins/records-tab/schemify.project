@@ -1,0 +1,5 @@
+schemify 1 project
+
+plugin labtools
+  tab "Lab tools" tab.records
+  programs programs.records

@@ -1,0 +1,10 @@
+%% base
+node status status
+%% live app.state
+set row.y label v1
+node row.y label
+  parent status
+%% patch
+set row.y label v2
+node row.y label
+  parent status

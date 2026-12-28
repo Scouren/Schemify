@@ -1,0 +1,19 @@
+schemify 1 project
+
+plugin sprack path sprack.wasm
+  prefix sprack
+  tools tools.records
+  tab "Simulators" tab.records
+  programs programs.records
+  skill skill.md
+  child python3 plugin.py
+  grant spawn:python3
+  grant read_project
+  grant write_project
+  grant read:PDK_ROOT
+  grant spawn:ngspice
+  grant read:SPRACK_NGSPICE
+  grant read:SPRACK_XYCE
+  grant read:SPRACK_VACASK
+  grant read:SPRACK_SPECTRE
+  grant read:SPRACK_HSPICE

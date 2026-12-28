@@ -1,0 +1,14 @@
+error[E0314]: unknown identifier: `gmm`
+ --> bad2.va:7:20
+  |
+7 |     I(out, vss) <+ gmm*V(inp, vss);
+  |                    ^^^
+  |
+  = note: LRM 6.8
+  = help: did you mean `gm`?
+  |
+7 |     I(out, vss) <+ gm*V(inp, vss);
+  |                    ~~
+  = help: run `vera --explain E0314` for a detailed explanation
+
+error: could not compile due to 1 previous error(s)

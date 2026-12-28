@@ -1,0 +1,164 @@
+== loop_in_module
+-- @file lua/m.lua
+local x = 1
+while true do end
+-- @init
+local a = 1
+require('m')
+== loop_in_nested_module
+-- @file lua/a.lua
+require('b')
+-- @file lua/b.lua
+
+while true do
+end
+-- @init
+require('a')
+== loop_in_init_module_dir
+-- @file lua/pkg/init.lua
+for i = 1, math.maxinteger do end
+-- @init
+print('before')
+require('pkg')
+print('after')
+== loop_pcall_in_module
+-- @file lua/m.lua
+print(pcall(function() while true do end end))
+-- @init
+
+require('m')
+== loop_init_top
+print('x')
+while true do end
+== loop_pcall_init
+print(pcall(function() while true do end end))
+== loop_xpcall_init
+print(xpcall(function() while true do end end, function(m) return m end))
+== pattern_find
+local s = string.rep('a', 40)
+print(string.find(s, string.rep('a?', 40) .. string.rep('a', 40)))
+== pattern_match_in_module
+-- @file lua/m.lua
+local s = string.rep('a', 40)
+return string.match(s, string.rep('a?', 40) .. string.rep('a', 40))
+-- @init
+require('m')
+== pattern_gsub
+local s = string.rep('a', 30) .. 'b'
+local r = string.gsub(s, '(a*)*c', 'x')
+print(r)
+== rep_huge
+local s = string.rep('x', 1 << 30)
+== rep_huge_in_module
+-- @file lua/m.lua
+
+local s = string.rep('ab', 1 << 29)
+-- @init
+require('m')
+== rep_sep_huge
+local s = string.rep('x', 1 << 20, string.rep('y', 1 << 10))
+== table_grow
+local t = {}
+for i = 1, 1e9 do t[i] = i end
+== table_grow_pcall
+print(pcall(function() local t = {} for i = 1, 1e9 do t[i] = {} end end))
+print('state usable')
+== error_in_module
+-- @file lua/m.lua
+local x = 1
+error('boom')
+-- @init
+require('m')
+== error_in_nested_module
+-- @file lua/a.lua
+local b = require('b')
+return b
+-- @file lua/b.lua
+-- line 1
+-- line 2
+error('deep')
+-- @init
+local ok, e = pcall(require, 'a')
+print(ok, e)
+require('a')
+== error_table_in_module
+-- @file lua/m.lua
+error({ code = 1 })
+-- @init
+require('m')
+== error_level0_in_module
+-- @file lua/m.lua
+error('plain', 0)
+-- @init
+require('m')
+== error_level2_in_module
+-- @file lua/m.lua
+local function f() error('up', 2) end
+f()
+-- @init
+require('m')
+== runtime_error_in_module
+-- @file lua/m.lua
+
+local t
+return t.x
+-- @init
+require('m')
+== api_error_in_module
+-- @file lua/m.lua
+schemify.cmd('a b')
+-- @init
+require('m')
+== api_error_in_module_function
+-- @file lua/m.lua
+local M = {}
+function M.go() schemify.opt.nope = 1 end
+return M
+-- @init
+local m = require('m')
+m.go()
+== pack_spec_in_module
+-- @file lua/m.lua
+schemify.pack.add({ 5 })
+-- @init
+require('m')
+== syntax_error_in_module
+-- @file lua/m.lua
+local = 2
+-- @init
+require('m')
+== module_not_found
+-- @file lua/x.lua
+return 1
+-- @init
+require('y')
+== module_loop
+-- @file lua/a.lua
+require('b')
+-- @file lua/b.lua
+require('a')
+-- @init
+require('a')
+== module_cached_after_error
+-- @file lua/m.lua
+n = (n or 0) + 1
+error('fail ' .. n)
+-- @init
+print(pcall(require, 'm'))
+print(pcall(require, 'm'))
+== module_returns_values
+-- @file lua/m.lua
+return nil
+-- @file lua/v.lua
+return 0.5
+-- @init
+print(require('m'), require('v'), require('m'))
+== module_file_chunkname
+-- @file lua/a/b.lua
+error('here')
+-- @init
+require('a.b')
+== loop_after_requests
+schemify.cmd('a.b', 'one')
+print('two')
+while true do end

@@ -1,0 +1,7 @@
+$ --clean rpc
+code 0
+$ --clean diff orig.shcomp a.shcomp
+code 1
+-- stdout
+~ inst 1j446r [attrs: W]
+-- stderr

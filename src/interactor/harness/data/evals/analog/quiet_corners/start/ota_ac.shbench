@@ -1,0 +1,60 @@
+schemify 1 shbench
+  doc "open loop, and the same OTA driven from its supply"
+  corner tt
+
+inst 0aaaaa ./ota
+  at 0 0 R0
+  name X1
+inst 0aaaab ./ota
+  at 400 0 R0
+  name X2
+
+label 0bbbaa -80 0 R0 inp
+label 0bbbab 80 0 R0 inn
+label 0bbbac -80 40 R0 out
+label 0bbbad 80 40 R0 ib
+label 0bbbae -80 80 R0 vdd
+label 0bbbaf 80 80 R0 0
+label 0bbbag 320 0 R0 cm
+label 0bbbah 480 0 R0 cm
+label 0bbbaj 320 40 R0 outs
+label 0bbbak 480 40 R0 ibs
+label 0bbbam 320 80 R0 vdds
+label 0bbban 480 80 R0 0
+
+corner ff
+  lib models.lib ff
+corner ss
+  lib models.lib ss
+corner tt
+  lib models.lib tt
+
+output gain_db "db(at(v(out), 10))"
+  unit dB
+output psrr_db "db(at(v(out), 10)) - db(at(v(outs), 10))"
+  unit dB
+output pm "phase_margin(v(out))"
+  unit deg
+output ugb "cross(db(v(out)), 0, -1)"
+  unit Hz
+
+spec gain_db
+  min 50
+spec pm
+  min 60
+spec psrr_db
+  min 50
+spec ugb
+  min 40meg
+
+code ac spice
+  | VS vdd 0 1.8
+  | VSS vdds 0 dc 1.8 ac 1
+  | VIP inp 0 dc 0.9 ac 1
+  | VIN inn 0 dc 0.9
+  | VCM cm 0 dc 0.9
+  | IB vdd ib 10u
+  | IBS vdds ibs 10u
+  | CLOAD out 0 1p
+  | CLOADS outs 0 1p
+  | .ac dec 20 10 10G

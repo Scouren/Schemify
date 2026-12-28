@@ -1,0 +1,72 @@
+empty unix config err HOME is not set to an absolute path
+empty unix data err HOME is not set to an absolute path
+empty unix state err HOME is not set to an absolute path
+empty unix cache err HOME is not set to an absolute path
+empty windows config err LOCALAPPDATA is not set to an absolute path
+empty windows data err LOCALAPPDATA is not set to an absolute path
+empty windows state err LOCALAPPDATA is not set to an absolute path
+empty windows cache err TEMP is not set to an absolute path
+home unix config ok /home/u/.config/schemify
+home unix data ok /home/u/.local/share/schemify
+home unix state ok /home/u/.local/state/schemify
+home unix cache ok /home/u/.cache/schemify
+home windows config err LOCALAPPDATA is not set to an absolute path
+home windows data err LOCALAPPDATA is not set to an absolute path
+home windows state err LOCALAPPDATA is not set to an absolute path
+home windows cache err TEMP is not set to an absolute path
+xdg unix config ok /cfg/schemify
+xdg unix data ok /h/.local/share/schemify
+xdg unix state ok /st/schemify
+xdg unix cache ok /h/.cache/schemify
+xdg windows config err LOCALAPPDATA is not set to an absolute path
+xdg windows data err LOCALAPPDATA is not set to an absolute path
+xdg windows state err LOCALAPPDATA is not set to an absolute path
+xdg windows cache err TEMP is not set to an absolute path
+app unix config ok /h/.config/schemify-dev
+app unix data ok /h/.local/share/schemify-dev
+app unix state ok /h/.local/state/schemify-dev
+app unix cache ok /h/.cache/schemify-dev
+app windows config err LOCALAPPDATA is not set to an absolute path
+app windows data err LOCALAPPDATA is not set to an absolute path
+app windows state err LOCALAPPDATA is not set to an absolute path
+app windows cache err TEMP is not set to an absolute path
+badapp unix config err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp unix data err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp unix state err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp unix cache err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp windows config err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp windows data err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp windows state err SCHEMIFY_APPNAME `..` is not one plain path segment
+badapp windows cache err SCHEMIFY_APPNAME `..` is not one plain path segment
+emptyapp unix config ok /h/.config/schemify
+emptyapp unix data ok /h/.local/share/schemify
+emptyapp unix state ok /h/.local/state/schemify
+emptyapp unix cache ok /h/.cache/schemify
+emptyapp windows config err LOCALAPPDATA is not set to an absolute path
+emptyapp windows data err LOCALAPPDATA is not set to an absolute path
+emptyapp windows state err LOCALAPPDATA is not set to an absolute path
+emptyapp windows cache err TEMP is not set to an absolute path
+win unix config err HOME is not set to an absolute path
+win unix data err HOME is not set to an absolute path
+win unix state err HOME is not set to an absolute path
+win unix cache err HOME is not set to an absolute path
+win windows config ok C:\L\schemify
+win windows data ok C:\L\schemify-data
+win windows state ok C:\L\schemify-data
+win windows cache ok C:/T\schemify
+winxdg unix config err HOME is not set to an absolute path
+winxdg unix data ok /unix/schemify
+winxdg unix state err HOME is not set to an absolute path
+winxdg unix cache err HOME is not set to an absolute path
+winxdg windows config ok \\srv\c\schemify
+winxdg windows data ok C:\L\schemify-data
+winxdg windows state ok C:\L\schemify-data
+winxdg windows cache err TEMP is not set to an absolute path
+relhome unix config err HOME is not set to an absolute path
+relhome unix data err HOME is not set to an absolute path
+relhome unix state err HOME is not set to an absolute path
+relhome unix cache err HOME is not set to an absolute path
+relhome windows config err LOCALAPPDATA is not set to an absolute path
+relhome windows data err LOCALAPPDATA is not set to an absolute path
+relhome windows state err LOCALAPPDATA is not set to an absolute path
+relhome windows cache err TEMP is not set to an absolute path

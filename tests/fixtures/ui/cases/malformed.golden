@@ -1,0 +1,207 @@
+== base
+edits 80 rejects 96
+reject 1 UnknownKind
+reject 2 OrphanAttr
+reject 4 UnknownProp
+reject 7 BadValue
+reject 8 UnknownRecord
+reject 9 BadValue
+reject 10 Syntax
+reject 11 Syntax
+reject 12 Arity
+reject 14 BadValue
+reject 15 BadValue
+reject 16 BadValue
+reject 17 Syntax
+reject 18 Arity
+reject 20 BadValue
+reject 22 Arity
+reject 23 Arity
+reject 26 BadValue
+reject 27 BadValue
+reject 30 BadValue
+reject 31 Syntax
+reject 34 BadValue
+reject 36 BadValue
+reject 38 BadValue
+reject 40 BadValue
+reject 43 BadValue
+reject 44 BadValue
+reject 45 Arity
+reject 46 Arity
+reject 47 Arity
+reject 50 BadValue
+reject 52 BadValue
+reject 54 BadValue
+reject 56 BadValue
+reject 62 Syntax
+reject 63 Syntax
+reject 64 Arity
+reject 65 Arity
+reject 66 UnknownProp
+reject 68 BadValue
+reject 70 Arity
+reject 73 BadValue
+reject 75 BadValue
+reject 76 BadValue
+reject 77 BadValue
+reject 78 Arity
+reject 80 Arity
+reject 81 UnknownProp
+reject 87 Arity
+reject 92 Arity
+reject 93 Arity
+reject 94 Arity
+reject 95 UnknownKind
+reject 97 Arity
+reject 101 BadValue
+reject 102 UnknownProp
+reject 103 Arity
+reject 104 Arity
+reject 106 Arity
+reject 107 Arity
+reject 108 Arity
+reject 111 Arity
+reject 113 Arity
+reject 115 Arity
+reject 117 Arity
+reject 119 Arity
+reject 121 Arity
+reject 122 UnknownRecord
+reject 123 Arity
+reject 124 Arity
+reject 132 Arity
+reject 133 Syntax
+reject 134 Syntax
+reject 138 Syntax
+reject 139 Syntax
+reject 143 Syntax
+reject 144 Syntax
+reject 145 Syntax
+reject 146 Syntax
+reject 147 Syntax
+reject 148 Syntax
+reject 149 Syntax
+reject 150 Syntax
+reject 151 Syntax
+reject 152 Syntax
+reject 155 Syntax
+reject 156 Syntax
+reject 160 Syntax
+reject 161 Syntax
+reject 162 Syntax
+reject 172 Syntax
+reject 173 Syntax
+reject 180 Arity
+reject 181 Arity
+reject 182 Syntax
+reject 183 Syntax
+e node "b" item
+e set "b" label "ok"
+e pane "pdk" "PDKs" left 300
+e pane "v" "V" left 5
+e pane "t" "T" left 65535
+e token "accent" "3a7bd5"
+e token "pad" "6"
+e styleref "x" bg "accent"
+e token "qhash" "#3a7bd5"
+e token "a8" "11223344"
+e token "upper" "ABCDEF"
+e token "big" "16384"
+e token "plus" "+7"
+e token "zero" "0"
+e token "lead" "0007"
+e style "v" face 3
+e style "v" align 1
+e style "v" dir 1
+e style "v" width 12
+e style "v" min-width 3
+e style "v" grow 1
+e style "v" mark 2
+e style "v" underline 2
+e style "v" stretch 1
+e style "v" hover-bg 16909311
+e node "n" item
+e parent "n" "p"
+e order "n" -2147483648
+e order "n" 4
+e set "n" label "two words"
+e set "n" checked "1"
+e set "n" value "v"
+e set "n" tooltip "t"
+e set "n" disabled "0"
+e set "n" input "in"
+e set "n" icon "M0 0L16 16"
+e set "n" accel "Ctrl+S"
+e set "n" command "c"
+e set "n" style "s"
+e node "n" text_input
+e set "n" label "v"
+e parent "n" "p"
+e order "n" 3
+e remove "n"
+e style "s" bg 255
+e set "n" label "z"
+e remove "n"
+e token "c" "000000"
+e key 00000061 0 "b"
+e pane "q" "Q" left 1
+e node "t1" item
+e set "t1" label "tab-indented"
+e set "t1" label "mixed"
+e node "t2" item
+e node "t3" item
+e node "t4" item
+e node "t5" item
+e set "t5" label "\"q\""
+e set "t5" label "\\"
+e set "t5" label "\x0a\x09"
+e set "t5" label "A"
+e set "t5" label "\x00"
+e set "t5" label "􏿿"
+e set "t5" label ""
+e set "t5" label "#hash"
+e set "t5" label "a#b"
+e set "t5" label "a|b"
+e set "t5" label "tab\x09here"
+e set "t5" label "nbsp x"
+e set "t5" label "Ωmega"
+e set "t5" label "c1q"
+e set "t5" label "emoji😀"
+e node "t8" item
+e set "t8" label "ok"
+e node "t9" item
+e set "t9" label "crq"
+e node "​zw" item
+e node "t10" item
+e node "t11" item
+e set "t11" label "nul\x00in"
+== compose light=false
+strings 69 live 0
+owners ""
+nodes 11
+n 0 "b" item - 1 0 - label="ok"
+n 1 "t1" item - 2 0 - label="mixed"
+n 2 "t2" item - 3 0 -
+n 3 "t3" item - 4 0 -
+n 4 "t4" item - 5 0 -
+n 5 "t5" item - 6 0 - label="emoji😀"
+n 6 "t8" item - 7 0 - label="ok"
+n 7 "t9" item - 8 0 - label="crq"
+n 8 "​zw" item - 9 0 -
+n 9 "t10" item - 10 0 -
+n 10 "t11" item - 11 0 - label="nul\x00in"
+styles 3 default -
+s 0 "x" 00000001 bg=981194239
+s 1 "v" 00fec004 hover-bg=16909311 width=12 min-width=3 grow=1 dir=1 stretch=1 face=3 mark=2 underline=2 align=1
+s 2 "s" 00000001 bg=255
+keys 1
+k 00000061 A 0 "b"
+panes 4
+p "pdk" "PDKs" left 300
+p "v" "V" left 5
+p "t" "T" left 65535
+p "q" "Q" left 1
+health 2
+h UnknownTarget "n" 0 0
+h UnknownTarget "n" 0 0

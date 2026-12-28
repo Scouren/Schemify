@@ -1,0 +1,23 @@
+load "hello" -> 1
+frame
+fuel 1 99782122
+composed
+rec ui "" "node tools.count_nets" 1 "node tools.count_nets item\x0a  parent menu.tools\x0a  label \x22Count nets (4)\x22\x0a  command count_nets.run"
+rec commands "" "command count_nets.run" 1 "command count_nets.run \x22Count nets\x22"
+rec commands "" "command hello.inspect" 1 "command hello.inspect \x22Inspect\x22"
+rec commands "" "command hello.mirror" 1 "command hello.mirror \x22Mirror\x22"
+rec commands "" "command hello.annotate" 1 "command hello.annotate \x22Annotate\x22"
+rec commands "" "command hello.compare" 1 "command hello.compare \x22Compare\x22"
+frame
+fuel 1 99943023
+composed
+rec ui "" "node tools.count_nets" 1 "node tools.count_nets item\x0a  parent menu.tools\x0a  label \x22Count nets (4)\x22\x0a  command count_nets.run"
+rec commands "" "command count_nets.run" 1 "command count_nets.run \x22Count nets\x22"
+rec commands "" "command hello.inspect" 1 "command hello.inspect \x22Inspect\x22"
+rec commands "" "command hello.mirror" 1 "command hello.mirror \x22Mirror\x22"
+rec commands "" "command hello.annotate" 1 "command hello.annotate \x22Annotate\x22"
+rec commands "" "command hello.compare" 1 "command hello.compare \x22Compare\x22"
+rec annotations "blame" "mark m00001" 1 "mark m00001 info \x22alice, 3 days ago: resized\x22\x0a  badge alice\x0a  color 4c8dff"
+frame
+fuel 1 99959345
+compare 1 1 "empty" "schemify 1 shcomp\x0a\x0aimpl sch schematic"

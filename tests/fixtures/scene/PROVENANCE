@@ -1,0 +1,53 @@
+Goldens for src/entity/scene (docs/dev/architecture.md oracle 2).
+
+Fixture projects: inv, ota5t, rc and symbols are copied byte for byte from main 92a48911
+(../Schemify-main-ref/crates/view/app/tests/fixtures/<name>: schemify.project, the top-level
+cell files and dev/). mix/ is written for this port (main's RES test symbol with an hcentered
+{cell} text, an upside-down text and a layered poly; a top schematic with every orientation of
+instance, label, port and text, an unresolved cell, T-junctions, a bus wire, diagonal wires and
+every shape form with width/dash/fill/layer attributes).
+
+scenes.txt   Since 2026-12-02 the ports differ from main's on purpose (the owner asked for smaller,
+             cleaner pins): a port draws by its cell pin's direction, an input pointing at the
+             wire, an output away from it, an inout pointed at both ends, 16 x 8 units, the name 3
+             beyond (src/entity/scene/draw.zig `placed`); regenerated with `SCHEMIFY_BLESS=1 zig
+             build test-scene`. Everything else is still
+             main's `scene::build` (no elab values) of 18 scenes, dumped by a throwaway Rust
+             program `scene-oracle` kept outside both repositories (scratchpad
+             oracles/scene/src/main.rs; path dependencies on main's crates/model/canvas, doc
+             and editor; main's Cargo.lock; Rust 1.95.0 on x86_64-linux):
+
+                 SCHEMIFY_ROOT=<main> CARGO_BUILD_JOBS=4 cargo build --release --offline
+                 scene-oracle tests/fixtures/scene
+
+             Per fixture the project indexes `core` (builtin), the project library (every
+             top-level cell file, sorted by name) and `dev` (dev/*, sorted); the scenes are
+             opened in the listed order (src/entity/scene/test/fixture.zig mirrors the list);
+             a schematic scene refreshes a fresh symbol cache for each distinct cell its
+             instances name (epoch 0, the open document when the cell is open). Per scene:
+             `scene <fixture> <lib>:<path> <schematic|symbol>`, `extent`, then every row in
+             table order: `line|rect x0 y0 x1 y1 layer style owner`, `arc cx cy r start sweep
+             layer style owner`, `polyline|polygon layer style owner n x y ...`, `text x y size
+             layer rot owner len bytes`, `obj Table key g0 g1 g2 g3 seg`, `conn x y owner`,
+             `end` (owner 4294967295 = none).
+
+edits.txt    main's edit and wiring op lists (crates/model/editor/src/edit.rs, wiring.rs and
+             wiring/{cut,join,stretch}.rs, through main's `schemify_editor::{edit, wiring,
+             geometry}`) over 9 fixture documents x 25 cases, applied with main's
+             `doc::apply_edits`; dumped by a throwaway Rust program `scene2-oracle`
+             (scratchpad oracles/scene2/src/main.rs; path dependencies on main's
+             crates/model/doc, crates/model/editor, crates/protocol/format; the scene oracle's
+             Cargo.lock; Rust 1.95.0 on x86_64-linux):
+
+                 SCHEMIFY_ROOT=<main> CARGO_BUILD_JOBS=2 cargo build --release --offline
+                 scene2-oracle tests/fixtures/scene
+
+             Every case reopens the fixture (core, project library, dev) with ids drawn from
+             `IdRng::new(7)`; selections are `schematic_keys` then the pins and graphics by row
+             (`all`), every other one of them (`half`), or the instances; pivots are main's
+             `selection_pivot` with the pointer at the origin and snap 10 000. Per case: `case
+             <fixture> <lib>:<path> <name>`, then `ops <n> committed|rejected` and the
+             canonical document, or `key <Table> <key>` rows for a connected selection; `end`.
+             src/entity/scene/test/edits_test.zig runs the same cases op-level;
+             src/interactor/commands/test/edits_cmd_test.zig runs 16 of them as editor
+             commands through `dispatch` and `apply`.

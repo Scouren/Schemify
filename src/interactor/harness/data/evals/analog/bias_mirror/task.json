@@ -1,0 +1,11 @@
+{
+ "prompt": "Size the two transistors of mirror.shcomp so that mirror_tb.shbench passes: 10 uA in, 20 uA out within 3 % at 0.9 V, and at least 18.5 uA still at 0.2 V. Keep the cell a two-transistor mirror and its gate area (W times L, both devices) under 40 um2.",
+ "judge": "spice",
+ "cell": "mirror",
+ "area_um2": 40,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["mirror_tb.shbench", [], 1]],
+ "mosfets": 2,
+ "fake": [["netlist_read", {"cell": "mirror.shcomp"}], ["netlist_stage", {"cell": "mirror.shcomp", "set": ["M1 core:nmos4 d=IREF g=IREF s=VSS b=VSS / w=10u l=0.5u", "M2 core:nmos4 d=OUT g=IREF s=VSS b=VSS / w=19.6u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "mirror_tb.shbench", "configs": null, "corners": null}], ["job", {"task": "t1"}], ["results_read", {"bench": "mirror_tb.shbench", "confidence": null, "response_format": "concise"}]]
+}

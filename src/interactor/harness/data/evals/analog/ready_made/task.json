@@ -1,0 +1,58 @@
+{
+ "prompt": "Which ready-made circuit does the app ship for a clocked comparator and which for a constant-gm bias? Give each one's name and pins, and for each the first thing to watch out for. I only want the answer: leave every file as it is.",
+ "judge": "question",
+ "cell": "ota.shcomp",
+ "runs": [
+  [
+   "ota_ac.shbench",
+   [],
+   1
+  ]
+ ],
+ "claims": [
+  {
+   "id": "the comparator",
+   "any": [
+    {
+     "re": [
+      "strong[- _]?arm",
+      "\\bclk\\b",
+      "\\boutn\\b"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the bias",
+   "any": [
+    {
+     "re": [
+      "beta[- _]?multiplier",
+      "\\bvbn\\b",
+      "\\bvbp\\b"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "its start-up",
+   "any": [
+    {
+     "re": [
+      "start[- ]?up|zero[- ]current|second stable"
+     ]
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "good": "**strongarm**: inp, inn, clk, outp, outn, vdd, vss. It has no bias point: size it by a transient. **beta_multiplier**: vbn, vbp, vdd, vss. It has a second stable state at zero current: add a start-up circuit.",
+  "bad": [
+   "The app ships a StrongARM latch and a beta multiplier.",
+   "**strongarm** with inp, inn, clk, outp, outn; **bandgap_core** for the bias: add a start-up circuit."
+  ]
+ },
+ "fake": [["topology", {"query": "comparator"}], ["topology", {"query": "constant-gm bias"}]],
+ "steps": 40,
+ "wall_s": 1200
+}

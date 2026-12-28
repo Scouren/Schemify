@@ -1,0 +1,46 @@
+Fixtures and goldens for src/interactor/layout (docs/port/layout.md §8).
+
+dp_synth.gds: copied verbatim from main's crates/model/layout/tests/golden/dp_synth.gds at
+92a48911 (the read-only checkout ../Schemify-main-ref), 9,680 bytes; the layout tests place
+it as a block's GDS.
+
+dp_sky130.gds (10,512 bytes): the diff pair (w 1000 nm, l 150 nm, 2 units, n) the core generator
+drew for sky130A before it was removed (generator.zig at c7809ea); the harness's layout tests place
+it as another block's GDS.
+
+Goldens from main's schemify-layout (with schemify-config and schemify-gds) at 92a48911,
+written by a throwaway crate depending on those path crates alone: oracle.rs.txt
+(src/main.rs; it includes a src/deck.rs, removed with the deck goldens) and
+oracle.Cargo.toml.txt (Cargo.toml). Command, from the oracle's directory, offline (the
+registry cache only), with this directory and a scratch directory as arguments:
+
+  CARGO_BUILD_JOBS=2 tools/capped cargo build --offline --release
+  ./target/release/layout-oracle <this dir> <scratch dir>
+
+Inputs written by hand (read by both the oracle and the Zig tests):
+- corpus.txt: the report-reader corpus: cases of project files with set modification
+  times, and the reader calls over them.
+
+Outputs (`<key>\t<value>`, `\n` in a value is a newline):
+- nolabels.gds: a one-boundary stream with no TEXT (fixture of corpus.txt).
+- lyrdb.txt (golden 5): lyrdb::write for negative, fractional and escaped boxes.
+- reports.txt (golden 6): report::labels over corpus.txt: the verdict, the reasons, then the
+  result. The rows of drc, erc, lvs and coupling were dropped on 2026-11-30: those readers read
+  the check plugin's result (evidence.zig), not main's report files.
+- text.txt: report::{mismatched, lvs_counts, net_caps_of} over report texts (f64 as Rust
+  `{:e}`).
+
+rla_pair.gds (366 bytes): four met1 rectangles on sky130's GDS layer 68/20 drawn by rla's core
+from rla_pair.py (Secular 10fb3d1, `python3 rla_pair.py` with the app's Python bundle on
+PYTHONPATH): one at minimum space (clean), one 100 nm away (m1.2), one 100 nm wide (m1.1, m1.6).
+The KLayout plugin's real sky130A DRC test runs the kit's own runset on it.
+
+foundry_over.gds, foundry_clear.gds: written for layout/foundry.zig: a cell `stdinv` (a diffusion
+and a poly on sky130's layers, no kit's cell) placed at (10, 0) um in `dp`, whose own poly lies
+over it or 20 um beside it, with the six pin labels of the harness's `dp`. Synthetic, no kit data.
+
+placed.gds, placed.txt, foundry_over.txt: written with placed.py (`klayout -b -r placed.py -rd src=... -rd out=...`) by KLayout 0.30.13 (nixpkgs) on 2026-12-03 from a
+made-up cell (an L, a label, a bent path with flush ends and one with a 45 degree bend) placed mirrored,
+turned, in a 3 x 2 array, mirrored at twice the size, and at 45 degrees. The .txt files are its
+`begin_shapes_rec` over the whole hierarchy: each polygon's bounding box and area, each label's place,
+in database units. No kit data.

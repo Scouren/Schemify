@@ -1,0 +1,99 @@
+# Distribution packages of the Linux release binary: one config, three formats:
+# `nfpm package --packager deb|rpm|archlinux`, after
+# substituting ${SCHEMIFY_DIR}, ${SCHEMIFY_VERSION} and ${SCHEMIFY_LICENSE} (tools/release; nfpm
+# expands no variables in `contents`). $SCHEMIFY_DIR is the unpacked release archive: `schemify`,
+# LICENSE, `schemify-interop` (Interoperate's CLI: PDK installs, xschem/Virtuoso import and
+# export; the app finds it on PATH only, so it goes to /usr/bin beside `schemify`) and `python/`
+# (sprack, cktimg, gmidw, rla: zig build install's share/schemify/python).
+# The binary is built for x86_64-linux-gnu.2.28 (flake.nix `zigTarget`): glibc 2.28 or newer.
+#
+# One binary: the window and the headless mode. The X11 shell speaks
+# the wire protocol itself and LCGF draws in software, so no windowing, GPU or font library is
+# loaded: the binary needs libc only. The simulator is an external program: ESpice (the
+# default when installed) is not a distribution package, so it is not listed; ngspice is
+# suggested, and so are VACASK and openvaf (no distribution package: github.com/Scouren/SPRack).
+# Python 3.10+ with venv and pip is a runtime dependency: `schemify-interop ciel` builds its
+# private virtual environment on first use (network needed).
+# The Zig line (0.x) is its own package beside main's `schemify` 1.x (owner decision,
+# 2026-11-29), so a package manager never orders 0.1.0 below an installed 1.0.1.
+name: schemify-zig
+provides:
+  - schemify
+conflicts:
+  - schemify
+arch: amd64
+platform: linux
+version: ${SCHEMIFY_VERSION}
+version_schema: semver
+release: 1
+section: electronics
+priority: optional
+maintainer: Scouren <contact@scouren.com>
+description: |
+  Schematic capture for analog/mixed-signal IC design.
+  Schemify draws, checks and netlists schematics, runs SPICE simulations and shows their
+  waveforms. `schemify` opens the editor; `schemify --headless` and its verbs (check, fmt,
+  diff, merge, pack, licence) run without a window. Simulation runs an external simulator:
+  ESpice by default, or ngspice, Xyce, LTspice or Spectre.
+vendor: Schemify
+homepage: https://github.com/Scouren/Schemify-Releases
+license: ${SCHEMIFY_LICENSE}
+
+contents:
+  - src: ${SCHEMIFY_DIR}/schemify
+    dst: /usr/bin/schemify
+    file_info:
+      mode: 0755
+  - src: ${SCHEMIFY_DIR}/schemify-interop
+    dst: /usr/bin/schemify-interop
+    file_info:
+      mode: 0755
+  - src: ${SCHEMIFY_DIR}/LICENSE
+    dst: /usr/share/licenses/schemify/LICENSE
+  # The Python packages (SPRack for every simulation's deck.py, plus cktimg, gmidw and rla); the binary finds them beside
+  # /usr/bin as ../share/schemify/python (src/view/cli/run_cmd.zig). Python 3.10+ runs it.
+  - src: ${SCHEMIFY_DIR}/python
+    dst: /usr/share/schemify/python
+    type: tree
+
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.28)
+      - python3 (>= 3.10)
+      - python3-venv
+      - python3-pip
+    suggests:
+      - git
+      - curl
+      - ngspice
+  rpm:
+    depends:
+      - glibc >= 2.28
+      - python3 >= 3.10
+      - python3-pip
+    suggests:
+      - git
+      - curl
+      - ngspice
+  archlinux:
+    depends:
+      - glibc
+      - python
+      - python-pip
+    # nfpm writes these as optdepends (no description); the AUR PKGBUILD says what each is for.
+    suggests:
+      - ngspice
+      - git
+      - curl
+
+deb:
+  fields:
+    Bugs: https://github.com/Scouren/Schemify-Releases/issues
+rpm:
+  # The header's build host is otherwise this computer's name: a person's.
+  buildhost: schemify
+  group: Applications/Engineering
+  summary: Schematic capture for analog/mixed-signal IC design
+archlinux:
+  packager: Scouren <contact@scouren.com>

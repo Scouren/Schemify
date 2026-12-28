@@ -1,0 +1,180 @@
+@@@ body verilog 54
+module m (input a, output [3:0] d, inout c);
+endmodule
+@@@ result 23
+a:in d[3:0]:out c:inout
+@@@ body veriloga 54
+module m (input a, output [3:0] d, inout c);
+endmodule
+@@@ result 23
+a:in d[3:0]:out c:inout
+@@@ body spice 54
+module m (input a, output [3:0] d, inout c);
+endmodule
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 54
+module m (input a, output [3:0] d, inout c);
+endmodule
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 47
+.subckt inv in out
++ vdd vss params: w=1u
+.ends
+@@@ result 23
+error line 1: no module
+@@@ body veriloga 47
+.subckt inv in out
++ vdd vss params: w=1u
+.ends
+@@@ result 23
+error line 1: no module
+@@@ body spice 47
+.subckt inv in out
++ vdd vss params: w=1u
+.ends
+@@@ result 38
+in:inout out:inout vdd:inout vss:inout
+@@@ body schematic 47
+.subckt inv in out
++ vdd vss params: w=1u
+.ends
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 57
+module m(a, b, c);
+  input a;
+  output [1:0] b;
+endmodule
+@@@ result 23
+a:in b[1:0]:out c:inout
+@@@ body veriloga 57
+module m(a, b, c);
+  input a;
+  output [1:0] b;
+endmodule
+@@@ result 23
+a:in b[1:0]:out c:inout
+@@@ body spice 57
+module m(a, b, c);
+  input a;
+  output [1:0] b;
+endmodule
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 57
+module m(a, b, c);
+  input a;
+  output [1:0] b;
+endmodule
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 41
+module \esc (a, \b$ ); input a; endmodule
+@@@ result 14
+a:in \b$:inout
+@@@ body veriloga 41
+module \esc (a, \b$ ); input a; endmodule
+@@@ result 14
+a:in \b$:inout
+@@@ body spice 41
+module \esc (a, \b$ ); input a; endmodule
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 41
+module \esc (a, \b$ ); input a; endmodule
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 14
+module m (a, b
+@@@ result 36
+error line 1: unterminated port list
+@@@ body veriloga 14
+module m (a, b
+@@@ result 36
+error line 1: unterminated port list
+@@@ body spice 14
+module m (a, b
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 14
+module m (a, b
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 17
+  = ~A;
+moduodu-e
+@@@ result 23
+error line 1: no module
+@@@ body veriloga 17
+  = ~A;
+moduodu-e
+@@@ result 23
+error line 1: no module
+@@@ body spice 17
+  = ~A;
+moduodu-e
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 17
+  = ~A;
+moduodu-e
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 31
+m+odule tput ;
+  ailog model (e
+@@@ result 23
+error line 1: no module
+@@@ body veriloga 31
+m+odule tput ;
+  ailog model (e
+@@@ result 23
+error line 1: no module
+@@@ body spice 31
+m+odule tput ;
+  ailog model (e
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 31
+m+odule tput ;
+  ailog model (e
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 12
+  = ~A;
+modu
+@@@ result 23
+error line 1: no module
+@@@ body veriloga 12
+  = ~A;
+modu
+@@@ result 23
+error line 1: no module
+@@@ body spice 12
+  = ~A;
+modu
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 12
+  = ~A;
+modu
+@@@ result 48
+error line 1: a schematic impl declares no ports
+@@@ body verilog 0
+
+@@@ result 23
+error line 1: no module
+@@@ body veriloga 0
+
+@@@ result 23
+error line 1: no module
+@@@ body spice 0
+
+@@@ result 29
+error line 1: no .subckt line
+@@@ body schematic 0
+
+@@@ result 48
+error line 1: a schematic impl declares no ports

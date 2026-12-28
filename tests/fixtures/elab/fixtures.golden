@@ -1,0 +1,1802 @@
+@@@ elab buffer.shcomp ngspice 1491
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab buffer.shcomp xyce 1491
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab buffer.shcomp cdl 1474
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab buffer.shcomp spectre 568
+top buffer
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+bench vars []
+viol E013 cap - - spice | impl `spice` (spice) has no format for spectre
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+
+@@@ elab buffer.shcomp verilog 568
+top buffer
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+bench vars []
+viol E013 cap - - spice | impl `spice` (spice) has no format for verilog
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+
+@@@ elab buffer.shcomp espice 1491
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab buffer.shcomp hspice 1491
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab buffer.shcomp ltspice 1491
+top buffer
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ state buffer.shcomp 491
+node 0 owner=- i:1 unv=false
+node 1 owner=0 i:2 unv=false
+node 2 owner=0 i:4 unv=false
+node 3 owner=0 n:0.5 unv=false
+node 4 owner=0 n:1e-12 unv=false
+net 0 IN w1 g0 p2 [0]
+net 1 OUT w1 g0 p1 [1]
+net 2 OUT w1 g0 p2 [1]
+net 3 IB w1 g0 p2 [2]
+bit 0 IN g0 c2
+bit 1 OUT g0 c3
+bit 2 IB g0 c2
+by_name IN 0
+by_name OUT 1
+by_name IB 2
+wire_net []
+label_net [1]
+port_net [0, 2, 3]
+inst 0x0001 pins [0, 1, 2, 3] elems [X1] ignore=No
+conns [0, 1, 1, 2]
+inh_bits []
+port IN [0]
+port OUT [1]
+port IB [2]
+
+@@@ elab bus_tb.shbench ngspice 1543
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench xyce 1543
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench cdl 1526
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench spectre 1286
+top bus_tb
+globals 
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+bench vars []
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench verilog 1286
+top bus_tb
+globals 
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+bench vars []
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench espice 1543
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench hspice 1543
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab bus_tb.shbench ltspice 1543
+top bus_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def bus_tb cell=bus_tb used=true body=- params [] ports [] inh [] code []
+  X[0] def:inv__bfta96 ignore=No [din[0] dout[3]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[1] def:inv__bfta96 ignore=No [din[1] dout[2]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[2] def:inv__bfta96 ignore=No [din[2] dout[1]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+  X[3] def:inv__bfta96 ignore=No [din[3] dout[0]] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ state bus_tb.shbench 1151
+node 0 owner=0 n:0.5 unv=false
+node 1 owner=0 i:2 unv=false
+node 2 owner=0 n:0.15 unv=false
+net 0 din[3:0] w4 g0 p1 [0 1 2 3]
+net 1 dout[0:3] w4 g0 p1 [4 5 6 7]
+bit 0 din[3] g0 c1
+bit 1 din[2] g0 c1
+bit 2 din[1] g0 c1
+bit 3 din[0] g0 c1
+bit 4 dout[0] g0 c1
+bit 5 dout[1] g0 c1
+bit 6 dout[2] g0 c1
+bit 7 dout[3] g0 c1
+by_name din[3] 0
+by_name din[2] 1
+by_name din[1] 2
+by_name din[0] 3
+by_name dout[0] 4
+by_name dout[1] 5
+by_name dout[2] 6
+by_name dout[3] 7
+wire_net [0, 1]
+label_net [0, 1]
+port_net []
+inst 0x0001 pins [0, 1] elems [X[3] X[2] X[1] X[0]] ignore=No
+conns [0, 4, 1, 5, 2, 6, 3, 7]
+inh_bits []
+viol W016 bus_tb - - din[0] | net `din[0]` has a single connection
+viol W016 bus_tb - - din[1] | net `din[1]` has a single connection
+viol W016 bus_tb - - din[2] | net `din[2]` has a single connection
+viol W016 bus_tb - - din[3] | net `din[3]` has a single connection
+viol W016 bus_tb - - dout[0] | net `dout[0]` has a single connection
+viol W016 bus_tb - - dout[1] | net `dout[1]` has a single connection
+viol W016 bus_tb - - dout[2] | net `dout[2]` has a single connection
+viol W016 bus_tb - - dout[3] | net `dout[3]` has a single connection
+
+@@@ elab cap.shprim ngspice 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim xyce 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim cdl 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim spectre 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim verilog 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim espice 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim hspice 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ elab cap.shprim ltspice 334
+top cap
+globals 
+needs_open 0
+def cap cell=cap used=true body=- params [C=1e-12] ports [P N] inh [] code []
+bench vars []
+viol E012 cap - - N | interface pin `N` has no port
+viol E012 cap - - P | interface pin `P` has no port
+viol W016 cap - - N | net `N` has a single connection
+viol W016 cap - - P | net `P` has a single connection
+
+@@@ state cap.shprim 165
+node 0 owner=- n:1e-12 unv=false
+bit 0 P g0 c1
+bit 1 N g0 c1
+by_name P 0
+by_name N 1
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+port P [0]
+port N [1]
+
+@@@ elab inv.shcomp ngspice 530
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ elab inv.shcomp xyce 530
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ elab inv.shcomp cdl 513
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ elab inv.shcomp spectre 279
+top inv
+globals 
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+bench vars []
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+
+@@@ elab inv.shcomp verilog 279
+top inv
+globals 
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+bench vars []
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+
+@@@ elab inv.shcomp espice 530
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ elab inv.shcomp hspice 530
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ elab inv.shcomp ltspice 530
+top inv
+globals 0 vdd!
+needs_open 0
+def inv cell=inv used=true body=- params [l=0.15 wn=1 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=1/i:1/6 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.29/n:0.29/3}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+bench vars []
+
+@@@ state inv.shcomp 808
+node 0 owner=- i:1 unv=false
+node 1 owner=- i:2 unv=false
+node 2 owner=- n:0.15 unv=false
+node 3 owner=0 i:1 unv=false
+node 4 owner=0 n:0.15 unv=false
+node 5 owner=0 i:1 unv=false
+node 6 owner=0 s:nfet unv=false
+node 7 owner=0 n:0.29 unv=false
+node 8 owner=1 i:2 unv=false
+node 9 owner=1 n:0.15 unv=false
+node 10 owner=1 s:pfet unv=false
+net 0 Y w1 g0 p3 [0]
+net 1 A w1 g0 p3 [1]
+net 2 0 w1 g1 p1 [2]
+net 3 0 w1 g1 p1 [2]
+net 4 vdd! w1 g1 p1 [3]
+net 5 vdd! w1 g1 p1 [3]
+bit 0 Y g0 c3
+bit 1 A g0 c3
+bit 2 0 g1 c2
+bit 3 vdd! g1 c2
+by_name A 1
+by_name Y 0
+by_name vdd! 3
+by_name 0 2
+wire_net [0, 0, 1, 1]
+label_net [4, 5, 2, 3]
+port_net [1, 0]
+inst 0mn001 pins [0, 1, 2, 3] elems [MN] ignore=No
+inst 0mp001 pins [4, 1, 0, 5] elems [MP] ignore=No
+conns [0, 1, 2, 2, 3, 1, 0, 3]
+inh_bits []
+port A [1]
+port Y [0]
+
+@@@ elab inv_tb.shbench ngspice 1098
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+code tran spice [.tran 1p 1n]
+
+@@@ elab inv_tb.shbench xyce 1098
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+code tran spice [.tran 1p 1n]
+
+@@@ elab inv_tb.shbench cdl 1051
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+
+@@@ elab inv_tb.shbench spectre 679
+top inv_tb
+globals 
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+viol E013 cap - - spice | impl `spice` (spice) has no format for spectre
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 vsource - - spice | impl `spice` (spice) has no format for spectre
+
+@@@ elab inv_tb.shbench verilog 679
+top inv_tb
+globals 
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+viol E013 cap - - spice | impl `spice` (spice) has no format for verilog
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 vsource - - spice | impl `spice` (spice) has no format for verilog
+
+@@@ elab inv_tb.shbench espice 1098
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+code tran spice [.tran 1p 1n]
+
+@@@ elab inv_tb.shbench hspice 1098
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+code tran spice [.tran 1p 1n]
+
+@@@ elab inv_tb.shbench ltspice 1098
+top inv_tb
+globals 0 vdd!
+needs_open 0
+def inv__bfta96 cell=inv used=true body=- params [l=0.15 wn=0.5 wp=2] ports [A Y] inh [] code []
+  MN leaf:0 ignore=No [Y A 0 0] {W=0.5/n:0.5/4 L=0.15/n:0.15/6 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.145/n:0.145/1}
+  MP leaf:1 ignore=No [vdd! A Y vdd!] {W=2/i:2/6 L=0.15/n:0.15/6 model=pfet/s:pfet/2}
+def inv_tb cell=inv_tb used=true body=- params [] ports [] inh [] code []
+  CL leaf:3 ignore=No [out 0] {C=1e-14/n:1e-14/4}
+  VDD leaf:2 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:2 ignore=No [in 0] {dc=0.9/n:0.9/4}
+  X1 def:inv__bfta96 ignore=No [in out] {wn=0.5/n:0.5/4 wp=2/i:2/2 l=0.15/n:0.15/2}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+impl 3 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars [vdd=1.8]
+corner Lib [models.lib tt] project=false
+corner Temp [27] project=false
+code tran spice [.tran 1p 1n]
+
+@@@ state inv_tb.shbench 773
+node 0 owner=- n:1.8 unv=false
+node 1 owner=0 n:0.5 unv=false
+node 2 owner=0 i:2 unv=false
+node 3 owner=0 n:0.15 unv=false
+node 4 owner=1 n:1.8 unv=false
+node 5 owner=2 n:0.9 unv=false
+node 6 owner=3 n:1e-14 unv=false
+net 0 out w1 g0 p2 [0]
+net 1 in w1 g0 p1 [1]
+net 2 vdd! w1 g1 p1 [2]
+net 3 0 w1 g1 p1 [3]
+net 4 in w1 g0 p1 [1]
+net 5 0 w1 g1 p1 [3]
+net 6 0 w1 g1 p1 [3]
+bit 0 out g0 c2
+bit 1 in g0 c2
+bit 2 vdd! g1 c1
+bit 3 0 g1 c3
+by_name vdd! 2
+by_name 0 3
+by_name in 1
+by_name out 0
+wire_net [0, 0]
+label_net [2, 3, 4, 5, 1, 0, 6]
+port_net []
+inst 0x0001 pins [1, 0] elems [X1] ignore=No
+inst 0x0002 pins [2, 3] elems [VDD] ignore=No
+inst 0x0003 pins [4, 5] elems [VIN] ignore=No
+inst 0x0004 pins [0, 6] elems [CL] ignore=No
+conns [1, 0, 2, 3, 1, 3, 0, 3]
+inh_bits []
+
+@@@ elab nmos.shprim ngspice 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim xyce 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim cdl 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim spectre 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim verilog 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim espice 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim hspice 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ elab nmos.shprim ltspice 580
+top nmos
+globals 
+needs_open 0
+def nmos cell=nmos used=true body=- params [L=0.15 W=1 model=nfet nf=1] ports [D G S B] inh [] code []
+bench vars []
+viol E012 nmos - - B | interface pin `B` has no port
+viol E012 nmos - - D | interface pin `D` has no port
+viol E012 nmos - - G | interface pin `G` has no port
+viol E012 nmos - - S | interface pin `S` has no port
+viol W016 nmos - - B | net `B` has a single connection
+viol W016 nmos - - D | net `D` has a single connection
+viol W016 nmos - - G | net `G` has a single connection
+viol W016 nmos - - S | net `S` has a single connection
+
+@@@ state nmos.shprim 360
+node 0 owner=- i:1 unv=false
+node 1 owner=- n:0.15 unv=false
+node 2 owner=- i:1 unv=false
+node 3 owner=- s:nfet unv=false
+node 4 owner=- n:0.29 unv=false
+bit 0 D g0 c1
+bit 1 G g0 c1
+bit 2 S g0 c1
+bit 3 B g0 c1
+by_name D 0
+by_name G 1
+by_name S 2
+by_name B 3
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+port D [0]
+port G [1]
+port S [2]
+port B [3]
+
+@@@ elab opamp.shcomp ngspice 1303
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab opamp.shcomp xyce 1303
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab opamp.shcomp cdl 1286
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab opamp.shcomp spectre 380
+top opamp
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+bench vars []
+viol E013 cap - - spice | impl `spice` (spice) has no format for spectre
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+
+@@@ elab opamp.shcomp verilog 380
+top opamp
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+bench vars []
+viol E013 cap - - spice | impl `spice` (spice) has no format for verilog
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+
+@@@ elab opamp.shcomp espice 1303
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab opamp.shcomp hspice 1303
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ elab opamp.shcomp ltspice 1303
+top opamp
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+bench vars []
+
+@@@ state opamp.shcomp 3077
+node 0 owner=- i:2 unv=false
+node 1 owner=- i:4 unv=false
+node 2 owner=- n:0.5 unv=false
+node 3 owner=- n:1e-12 unv=false
+node 4 owner=0 i:2 unv=false
+node 5 owner=0 n:0.5 unv=false
+node 6 owner=0 i:1 unv=false
+node 7 owner=0 s:nfet unv=false
+node 8 owner=0 n:0.58 unv=false
+node 9 owner=1 i:2 unv=false
+node 10 owner=1 n:0.5 unv=false
+node 11 owner=1 i:1 unv=false
+node 12 owner=1 s:nfet unv=false
+node 13 owner=1 n:0.58 unv=false
+node 14 owner=2 i:4 unv=false
+node 15 owner=2 n:0.5 unv=false
+node 16 owner=2 s:pfet unv=false
+node 17 owner=3 i:4 unv=false
+node 18 owner=3 n:0.5 unv=false
+node 19 owner=3 s:pfet unv=false
+node 20 owner=4 i:4 unv=false
+node 21 owner=4 n:0.5 unv=false
+node 22 owner=4 i:1 unv=false
+node 23 owner=4 s:nfet unv=false
+node 24 owner=4 n:1.16 unv=false
+node 25 owner=5 i:16 unv=false
+node 26 owner=5 n:0.5 unv=false
+node 27 owner=5 s:pfet unv=false
+node 28 owner=6 i:4 unv=false
+node 29 owner=6 n:0.5 unv=false
+node 30 owner=6 i:1 unv=false
+node 31 owner=6 s:nfet unv=false
+node 32 owner=6 n:1.16 unv=false
+node 33 owner=7 i:2 unv=false
+node 34 owner=7 n:0.5 unv=false
+node 35 owner=7 i:1 unv=false
+node 36 owner=7 s:nfet unv=false
+node 37 owner=7 n:0.58 unv=false
+node 38 owner=8 n:1e-12 unv=false
+net 0 tail w1 g0 p2 [0]
+net 1 n1 w1 g0 p1 [1]
+net 2 INP w1 g0 p2 [2]
+net 3 0 w1 g1 p1 [3]
+net 4 n2 w1 g0 p1 [4]
+net 5 INN w1 g0 p2 [5]
+net 6 0 w1 g1 p1 [3]
+net 7 vdd! w1 g1 p1 [6]
+net 8 n1 w1 g0 p1 [1]
+net 9 n1 w1 g0 p1 [1]
+net 10 vdd! w1 g1 p1 [6]
+net 11 vdd! w1 g1 p1 [6]
+net 12 n1 w1 g0 p1 [1]
+net 13 n2 w1 g0 p1 [4]
+net 14 vdd! w1 g1 p1 [6]
+net 15 tail w1 g0 p1 [0]
+net 16 IBIAS w1 g0 p1 [7]
+net 17 0 w1 g1 p1 [3]
+net 18 0 w1 g1 p1 [3]
+net 19 vdd! w1 g1 p1 [6]
+net 20 n2 w1 g0 p1 [4]
+net 21 OUT w1 g0 p2 [8]
+net 22 vdd! w1 g1 p1 [6]
+net 23 OUT w1 g0 p1 [8]
+net 24 IBIAS w1 g0 p1 [7]
+net 25 0 w1 g1 p1 [3]
+net 26 0 w1 g1 p1 [3]
+net 27 IBIAS w1 g0 p2 [7]
+net 28 IBIAS w1 g0 p1 [7]
+net 29 0 w1 g1 p1 [3]
+net 30 0 w1 g1 p1 [3]
+net 31 n2 w1 g0 p1 [4]
+net 32 OUT w1 g0 p1 [8]
+bit 0 tail g0 c3
+bit 1 n1 g0 c4
+bit 2 INP g0 c2
+bit 3 0 g1 c8
+bit 4 n2 g0 c4
+bit 5 INN g0 c2
+bit 6 vdd! g1 c6
+bit 7 IBIAS g0 c5
+bit 8 OUT g0 c4
+by_name INP 2
+by_name INN 5
+by_name OUT 8
+by_name IBIAS 7
+by_name n1 1
+by_name 0 3
+by_name n2 4
+by_name tail 0
+by_name vdd! 6
+wire_net [0]
+label_net [1, 3, 4, 6, 0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32]
+port_net [2, 5, 21, 27]
+inst 0m0001 pins [1, 2, 0, 3] elems [M1] ignore=No
+inst 0m0002 pins [4, 5, 0, 6] elems [M2] ignore=No
+inst 0m0003 pins [7, 8, 9, 10] elems [M3] ignore=No
+inst 0m0004 pins [11, 12, 13, 14] elems [M4] ignore=No
+inst 0m0005 pins [15, 16, 17, 18] elems [M5] ignore=No
+inst 0m0006 pins [19, 20, 21, 22] elems [M6] ignore=No
+inst 0m0007 pins [23, 24, 25, 26] elems [M7] ignore=No
+inst 0m0008 pins [27, 28, 29, 30] elems [M8] ignore=No
+inst 0c0001 pins [31, 32] elems [CC] ignore=No
+conns [1, 2, 0, 3, 4, 5, 0, 3, 6, 1, 1, 6, 6, 1, 4, 6, 0, 7, 3, 3, 6, 4, 8, 6, 8, 7, 3, 3, 7, 7, 3, 3, 4, 8]
+inh_bits []
+port INP [2]
+port INN [5]
+port OUT [8]
+port IBIAS [7]
+
+@@@ elab opamp_tb.shbench ngspice 3316
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench xyce 3316
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench cdl 3299
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench spectre 1427
+top opamp_tb
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+bench vars []
+corner Temp [27] project=false
+viol E013 cap - - spice | impl `spice` (spice) has no format for spectre
+viol E013 nmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 pmos - - spice | impl `spice` (spice) has no format for spectre
+viol E013 vsource - - spice | impl `spice` (spice) has no format for spectre
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench verilog 1427
+top opamp_tb
+globals 
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+bench vars []
+corner Temp [27] project=false
+viol E013 cap - - spice | impl `spice` (spice) has no format for verilog
+viol E013 nmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 pmos - - spice | impl `spice` (spice) has no format for verilog
+viol E013 vsource - - spice | impl `spice` (spice) has no format for verilog
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench espice 3316
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench hspice 3316
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab opamp_tb.shbench ltspice 3316
+top opamp_tb
+globals 0 vdd!
+needs_open 0
+def opamp cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=2 wp=4] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=4/i:4/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=16/i:16/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=2/i:2/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=0.58/n:0.58/1}
+def buffer cell=buffer used=true body=- params [size=1] ports [IN OUT IB] inh [] code []
+  X1 def:opamp ignore=No [IN OUT OUT IB] {wn=2/i:2/6 wp=4/i:4/6 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp__ezhew2 cell=opamp used=true body=- params [cc=1e-12 l=0.5 wn=4 wp=8] ports [INP INN OUT IBIAS] inh [] code []
+  CC leaf:2 ignore=No [n2 OUT] {C=1e-12/n:1e-12/6}
+  M1 leaf:0 ignore=No [n1 INP tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M2 leaf:0 ignore=No [n2 INN tail 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+  M3 leaf:1 ignore=No [vdd! n1 n1 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M4 leaf:1 ignore=No [vdd! n1 n2 vdd!] {W=8/i:8/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M5 leaf:0 ignore=No [tail IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M6 leaf:1 ignore=No [vdd! n2 OUT vdd!] {W=32/i:32/4 L=0.5/n:0.5/4 model=pfet/s:pfet/2}
+  M7 leaf:0 ignore=No [OUT IBIAS 0 0] {W=8/i:8/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=2.32/n:2.32/1}
+  M8 leaf:0 ignore=No [IBIAS IBIAS 0 0] {W=4/i:4/4 L=0.5/n:0.5/4 nf=1/i:1/2 model=nfet/s:nfet/2 ad=1.16/n:1.16/1}
+def buffer__h4shwd cell=buffer used=true body=- params [size=2] ports [IN OUT IB] inh [] code []
+  X1 def:opamp__ezhew2 ignore=No [IN OUT OUT IB] {wn=4/i:4/4 wp=8/i:8/4 l=0.5/n:0.5/2 cc=1e-12/n:1e-12/2}
+def opamp_tb cell=opamp_tb used=true body=- params [] ports [] inh [] code []
+  B1 def:buffer ignore=No [in o1 ib] {size=1/i:1/2}
+  B2 def:buffer__h4shwd ignore=No [in o2 ib] {size=2/i:2/4}
+  B3 def:buffer ignore=No [in o3 ib] {size=1/i:1/6}
+  VDD leaf:3 ignore=No [vdd! 0] {dc=1.8/n:1.8/4}
+  VIN leaf:3 ignore=No [in 0] {dc=0.9/n:0.9/4}
+impl 0 cell=nmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u nf={nf} ad={ad}p body []
+impl 1 cell=pmos impl=spice template=M{name} {D} {G} {S} {B} {model} W={W}u L={L}u body []
+impl 2 cell=cap impl=spice template=C{name} {P} {N} {C} body []
+impl 3 cell=vsource impl=spice template=V{name} {P} {N} dc {dc} body []
+bench vars []
+corner Temp [27] project=false
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ state opamp_tb.shbench 1193
+node 0 owner=0 i:1 unv=false
+node 1 owner=1 i:2 unv=false
+node 2 owner=2 i:1 unv=false
+node 3 owner=3 n:1.8 unv=false
+node 4 owner=4 n:0.9 unv=false
+net 0 in w1 g0 p1 [0]
+net 1 o1 w1 g0 p1 [1]
+net 2 ib w1 g0 p1 [2]
+net 3 in w1 g0 p1 [0]
+net 4 o2 w1 g0 p1 [3]
+net 5 ib w1 g0 p1 [2]
+net 6 in w1 g0 p1 [0]
+net 7 o3 w1 g0 p1 [4]
+net 8 ib w1 g0 p1 [2]
+net 9 vdd! w1 g1 p1 [5]
+net 10 0 w1 g1 p1 [6]
+net 11 in w1 g0 p1 [0]
+net 12 0 w1 g1 p1 [6]
+bit 0 in g0 c4
+bit 1 o1 g0 c1
+bit 2 ib g0 c3
+bit 3 o2 g0 c1
+bit 4 o3 g0 c1
+bit 5 vdd! g1 c1
+bit 6 0 g1 c2
+by_name vdd! 5
+by_name 0 6
+by_name in 0
+by_name o1 1
+by_name o2 3
+by_name o3 4
+by_name ib 2
+wire_net []
+label_net [9, 10, 11, 12, 0, 3, 6, 1, 4, 7, 2, 5, 8]
+port_net []
+inst 0b0001 pins [0, 1, 2] elems [B1] ignore=No
+inst 0b0002 pins [3, 4, 5] elems [B2] ignore=No
+inst 0b0003 pins [6, 7, 8] elems [B3] ignore=No
+inst 0v0001 pins [9, 10] elems [VDD] ignore=No
+inst 0v0002 pins [11, 12] elems [VIN] ignore=No
+conns [0, 1, 2, 0, 3, 2, 0, 4, 2, 5, 6, 0, 6]
+inh_bits []
+viol W016 opamp_tb - - o1 | net `o1` has a single connection
+viol W016 opamp_tb - - o2 | net `o2` has a single connection
+viol W016 opamp_tb - - o3 | net `o3` has a single connection
+
+@@@ elab pmos.shprim ngspice 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim xyce 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim cdl 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim spectre 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim verilog 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim espice 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim hspice 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ elab pmos.shprim ltspice 575
+top pmos
+globals 
+needs_open 0
+def pmos cell=pmos used=true body=- params [L=0.15 W=2 model=pfet] ports [S G D B] inh [] code []
+bench vars []
+viol E012 pmos - - B | interface pin `B` has no port
+viol E012 pmos - - D | interface pin `D` has no port
+viol E012 pmos - - G | interface pin `G` has no port
+viol E012 pmos - - S | interface pin `S` has no port
+viol W016 pmos - - B | net `B` has a single connection
+viol W016 pmos - - D | net `D` has a single connection
+viol W016 pmos - - G | net `G` has a single connection
+viol W016 pmos - - S | net `S` has a single connection
+
+@@@ state pmos.shprim 299
+node 0 owner=- i:2 unv=false
+node 1 owner=- n:0.15 unv=false
+node 2 owner=- s:pfet unv=false
+bit 0 S g0 c1
+bit 1 G g0 c1
+bit 2 D g0 c1
+bit 3 B g0 c1
+by_name S 0
+by_name G 1
+by_name D 2
+by_name B 3
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+port S [0]
+port G [1]
+port D [2]
+port B [3]
+
+@@@ elab vsource.shprim ngspice 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim xyce 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim cdl 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim spectre 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim verilog 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim espice 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim hspice 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ elab vsource.shprim ltspice 359
+top vsource
+globals 
+needs_open 0
+def vsource cell=vsource used=true body=- params [dc=0] ports [P N] inh [] code []
+bench vars []
+viol E012 vsource - - N | interface pin `N` has no port
+viol E012 vsource - - P | interface pin `P` has no port
+viol W016 vsource - - N | net `N` has a single connection
+viol W016 vsource - - P | net `P` has a single connection
+
+@@@ state vsource.shprim 161
+node 0 owner=- i:0 unv=false
+bit 0 P g0 c1
+bit 1 N g0 c1
+by_name P 0
+by_name N 1
+wire_net []
+label_net []
+port_net []
+conns []
+inh_bits []
+port P [0]
+port N [1]
+

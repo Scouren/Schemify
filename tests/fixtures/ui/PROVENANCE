@@ -1,0 +1,48 @@
+Goldens of main's UI-as-data reader and composer (crates/model/ui: records.rs, strings.rs,
+compose.rs, tables.rs, panes.rs, kinds.rs, keys.rs) at main revision 92a48911
+(../Schemify-main-ref, read-only), for the Zig port in src/entity/ui/
+(test/golden_test.zig reads every file here).
+
+Made by a throwaway Rust crate in the session scratchpad (oracles/ui/; its source is copied
+here as oracle.rs.txt and oracle.Cargo.toml.txt). It compiles main's seven source files
+verbatim through #[path] modules and depends on nothing else (no egui, no workspace build);
+its dump code reads the crate-private columns directly.
+
+  cases/<name>.golden   ui-oracle case cases/<name>.ui > cases/<name>.golden
+  spacer.golden         ui-oracle spacer > spacer.golden
+  built with            CARGO_BUILD_JOBS=2 tools/capped cargo build --release  (rustc 1.95.0)
+
+Case files (cases/*.ui) are inputs written for the port: parts headed `%% base`,
+`%% plugin <name>`, `%% live <name>`, `%% patch`, `%% light`, with `@default` (main's
+DEFAULT_UI: ui.records then keymap.records), `@ui`, `@keymap`, `@modern` naming the records
+files. The oracle read them from main's ui/default-plugin and ui/themes/modern; the Zig tests
+read builtin/default-ui/{default-plugin,themes/modern}, byte-identical to main's copies at
+92a48911 (checked with cmp when the goldens were made).
+
+  default, modern, modern_light, layered_light   the default UI alone, with the modern theme
+                                                 as a plugin, with `.light` variants laid on
+  plugins, keymap_layers                         main's compose.rs/keymap.rs test layers
+  compose_edge, light_edge, panes_cap            re-declarations, cycles, orphans, removed
+                                                 subtrees, tokens, `.light`, the 64-pane cap
+  live_patch, live_patch2                        parse_live + patch_last (refused patches
+                                                 recompose, as main's shell does)
+  malformed, line_endings, no_final_newline,     every reject reason (printed as main's
+  empty                                          RejectReason names), escapes, controls,
+                                                 CR LF, a bare final CR
+
+Main reads `&str`, so no case holds invalid UTF-8; the Zig port rejects such a line as
+Syntax (records_test.zig, not a golden).
+
+2026-12-02. The Zig UI case runner regenerated default, modern, modern_light, layered_light
+and plugins with SCHEMIFY_BLESS=1 from the current bundled records. Each case includes the
+edit.review_saved menu item and seven styles for the chat header and history drawer.
+The layered_light case also supplies the expected output for composeSets.
+
+2026-12-02. The Zig UI case runner regenerated default, modern, modern_light, layered_light
+and plugins with SCHEMIFY_BLESS=1 for the agent chat's new look: the `chat-*` classes live in ui.records alone, written with the `chat-*` tokens, and
+the Modern theme gives the tokens dark values and names no class. With row numbers read as names,
+only `chat-*` rows differ, and the counts of edits, strings, styles and health rows.
+
+2026-12-03. The Zig UI case runner regenerated default, modern, modern_light, layered_light
+and plugins with SCHEMIFY_BLESS=1 for the properties form (the `props-*` classes of ui.records and
+modern.records). With numbers read as names, only `props-*` rows differ, and the counts.

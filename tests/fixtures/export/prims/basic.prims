@@ -1,0 +1,8 @@
+# main's svg_writes_one_element_per_primitive drawing
+bounds 0 0 10000 10000
+line 0 0 10000 0 1
+rect 0 0 5000 5000 4
+arc 0 0 3000 0 360000 4
+arc 0 0 3000 0 90000 4
+polygon 4 1 0 0 0 1000 1000 2000 0
+text 0 0 10000 3 0 a<b

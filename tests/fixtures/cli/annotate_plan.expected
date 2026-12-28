@@ -1,0 +1,63 @@
+plan dp format=None wrapper=None
+  | .subckt dp a b
+  | R1 a b 1k
+  | .ends dp
+plan dp format=Some("X{name} {pins} dp__pex_") wrapper=Some("dp__pex_")
+  | * schemify annotate: dp's pins in pin order, onto .subckt dp
+  | .subckt dp__pex_ a b
+  | X1 b a dp
+  | .ends dp__pex_
+  | .subckt dp b a
+  | R1 a b 1k
+  | .ends dp
+plan dp format=None wrapper=Some("dp")
+  | * schemify annotate: dp's pins in pin order, onto .subckt core
+  | .subckt dp a b
+  | X1 a b core
+  | .ends dp
+  | .subckt core a b
+  | .ends
+plan dp format=None wrapper=Some("dp")
+  | * schemify annotate: dp's pins in pin order, onto .subckt dp_layout
+  | .subckt dp inp inn out
+  | X1 out inn inp dp_layout
+  | .ends dp
+  | * $${HOME} $$$
+  | .subckt dp_layout OUT inn INP
+  | .ends
+plan c format=None wrapper=None
+plan c format=None wrapper=None
+  | .subckt C p
+  | .ends
+match ok
+match err missing vss; extra VSUBS
+match err missing vss
+match err two pins named a up to case
+match err two ports named b up to case
+match err extra x y
+match err missing a b c
+absolute /a/b/../c = /a/c
+absolute /../a = /../a
+absolute /a/./b = /a/b
+absolute /a//b/ = /a/b
+absolute /.. = /..
+absolute /a/../.. = /..
+absolute /a/b/../../.. = /..
+absolute / = /
+absolute /a/.. = /
+normal /a/./b/../c/../../d = /d
+normal ../x/../y = ../y
+normal ./a = a
+normal a/.. = 
+normal a/../.. = ..
+normal  = 
+normal /.. = /..
+normal a//b/ = a/b
+normal /a/b/.. = /a
+rel /a /a/b/c = Some("b/c")
+rel /a /a = None
+rel /a /ab/c = None
+rel /a/ /a/b = Some("b")
+rel /a /b = None
+rel /a /a//b/./c = Some("b/c")
+rel a a/b = Some("b")

@@ -1,0 +1,5 @@
+device nfet_01v8
+  lut nfet_01v8.glut
+
+device pfet_01v8
+  lut pfet_01v8.glut

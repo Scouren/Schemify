@@ -1,0 +1,11 @@
+schemify 1 project
+
+# `path pyshim.wasm`: the app's own module, which starts `child` and passes its calls on.
+# `prefix`: the namespace of the functions and tools. A `grant` is a permission the person is
+# asked for: `grant read_project`, `grant write_project`, `grant network`, `grant spawn:ngspice`,
+# `grant read:PDK_ROOT` (an environment variable).
+plugin hello path pyshim.wasm
+  prefix hello
+  tools tools.records
+  child python3 plugin.py
+  grant spawn:python3

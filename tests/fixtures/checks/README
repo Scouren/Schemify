@@ -1,0 +1,9 @@
+Small Calibre decks for the checks plugin's tests, written for Schemify (no PDK on this machine or
+on the licensed host ships a sky130 or ASAP7 Calibre deck): m1.svrf checks sky130 met1 (68/20)
+width and spacing at 0.14 um; mos.lvs extracts sky130 n and p MOS (diff 65/20, poly 66/20, licon
+66/44, li1 67/20 with its labels 67/5 and pins 67/16, nwell, taps, nsdm/psdm) for LVS against a
+netlist of M cards. They exercise the transport and the report readers, not a kit's sign-off.
+
+fp15_m1.gds (top cell "inv", from fp15_m1.py with rla's core): two M1 lines on FreePDK15's M1A
+layer (15) 12 nm apart and a 10 nm stub, for a run of a kit's own Calibre DRC deck on the host
+(the deck's path comes from SCHEMIFY_TEST_CALIBRE_KIT; no kit file is in this repository).

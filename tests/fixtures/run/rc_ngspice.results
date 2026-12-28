@@ -1,0 +1,64 @@
+schemify 1 results
+  design 5d831cdb18bf264157494273abea3b87b7c81c49bd20d5068478ea49c03d6920
+
+output tau
+output v1m
+
+spec v1m
+
+var R
+var C
+
+job 0 done
+  corner ff
+  set R 1k
+  var R 1000
+  var C 5e-7
+  value tau 0.0004999998764660387
+  value v1m 0.8646647952814727
+  pass v1m pass
+
+job 1 done
+  corner ff
+  set R 2k
+  var R 2000
+  var C 5e-7
+  value tau 0.0009999999381239385
+  value v1m 0.632120581581021
+  pass v1m pass
+
+job 2 done
+  corner ff
+  set R 3k
+  var R 3000
+  var C 5e-7
+  value tau 0.0014999999587251422
+  value v1m 0.4865828887521294
+  pass v1m pass
+
+job 3 done
+  corner tt
+  set R 1k
+  var R 1000
+  var C 1e-6
+  value tau 0.0009999999381239385
+  value v1m 0.632120581581021
+  pass v1m pass
+
+job 4 done
+  corner tt
+  set R 2k
+  var R 2000
+  var C 1e-6
+  value tau 0.0019999999690356496
+  value v1m 0.39346934335783235
+  pass v1m pass
+
+job 5 done
+  corner tt
+  set R 3k
+  var R 3000
+  var C 1e-6
+  value tau 0.0029999999793514933
+  value v1m 0.2834686899344463
+  pass v1m fail

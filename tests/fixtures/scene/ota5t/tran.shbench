@@ -1,0 +1,6 @@
+schemify 1 shbench
+  doc "ota5t tran bench"
+
+inst x00001 ./ota
+  at 0 0 R0
+  name x1

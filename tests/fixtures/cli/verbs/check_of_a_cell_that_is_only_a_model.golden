@@ -1,0 +1,19 @@
+$ check $DIR/p/opamp_beh.shprim
+code 0
+-- stdout
+-- stderr
+$ netlist $DIR/p/opamp_beh.shprim
+code 1
+-- stdout
+-- stderr
+E012 opamp_beh inn: interface pin `inn` has no port
+E012 opamp_beh inp: interface pin `inp` has no port
+E012 opamp_beh out: interface pin `out` has no port
+E012 opamp_beh vdd: interface pin `vdd` has no port
+E012 opamp_beh vss: interface pin `vss` has no port
+W016 opamp_beh inn: net `inn` has a single connection
+W016 opamp_beh inp: net `inp` has a single connection
+W016 opamp_beh out: net `out` has a single connection
+W016 opamp_beh vdd: net `vdd` has a single connection
+W016 opamp_beh vss: net `vss` has a single connection
+not netlisted: fix the errors above or pass --allow-errors

@@ -1,0 +1,33 @@
+schemify 1 shbench
+  doc "The two models of amp side by side (configs low and high), and both in one netlist (both)"
+
+inst a1 ./amp
+  at 0 0 R0
+  name XA
+inst a2 ./amp
+  at 0 100 R0
+  name XB
+inst a3 ./vin
+  at -120 0 R0
+  name VIN
+
+label b1 -40 0 R0 in
+label b2 40 0 R0 a
+label b3 -40 100 R0 in
+label b4 40 100 R0 b
+label b5 -120 -30 R0 in
+label b6 -120 30 R0 0
+
+config both
+  inst /XA low
+  inst /XB high
+config high
+  cell ./amp high
+config low
+  cell ./amp low
+
+output A "mag(at(v(a), 1k))"
+output B "mag(at(v(b), 1k))"
+
+code ac spice
+  | .ac dec 1 1k 10k

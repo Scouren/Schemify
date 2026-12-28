@@ -1,0 +1,69 @@
+$ -u init.lua netlist tb.shbench
+code 0
+-- stdout
+* tb (schemify espice)
+X1 a 0 amp
+V1 a 0 1
+.op
+.subckt amp IN OUT
+RR1 IN OUT 1k
+.ends amp
+.end
+-- stderr
+W016 tb a: net `a` has a single connection
+$ -u init.lua netlist tb.shbench --dialect ngspice
+code 0
+-- stdout
+* tb (schemify ngspice)
+X1 a 0 amp
+V1 a 0 1
+.op
+.subckt amp IN OUT
+RR1 IN OUT 1k
+.ends amp
+.end
+-- stderr
+W016 tb a: net `a` has a single connection
+$ -u init.lua netlist tb.shbench
+code 0
+-- stdout
+* tb (schemify xyce)
+X1 a 0 amp
+V1 a 0 1
+.op
+.subckt amp IN OUT
+RR1 IN OUT 1k
+.ends amp
+.end
+-- stderr
+W016 tb a: net `a` has a single connection
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit pins simulator xyce, which is not installed (name its program with schemify.sim)
+$ -u init.lua netlist tb.shbench
+code 0
+-- stdout
+* tb (schemify hspice)
+X1 a 0 amp
+V1 a 0 1
+.op
+.subckt amp IN OUT
+RR1 IN OUT 1k
+.ends amp
+.end
+-- stderr
+W016 tb a: net `a` has a single connection
+$ -u init.lua run tb.shbench
+code 1
+-- stdout
+-- stderr
+warning: schemify.sim("xyce"): /nonexistent/Xyce does not exist; running `Xyce` from PATH
+run: kit pins simulator hspice, which is not installed (name its program with schemify.sim)
+$ -u init.lua netlist tb.shbench
+code 1
+-- stdout
+-- stderr
+kit pins simulator `vacask`, which is not a simulator (ngspice espice xyce ltspice spectre hspice)

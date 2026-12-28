@@ -1,0 +1,6 @@
+cell.mag: DRC on the delivered layout
+m1.s    metal1 space 90 between (0,400)-(1200,600) and (0,690)-(1000,1000)
+m2.w    metal2 width 100 near (1000,0)-(1100,600)
+m2.w    metal2 width 100 near (1500,1000)-(1600,1700)
+v1.m1   metal1 encloses via1 by 0 at (1060,440)-(1200,580)
+v1.m2   metal2 encloses via1 by 0 at (1060,440)-(1200,580)

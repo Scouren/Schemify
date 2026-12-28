@@ -1,0 +1,55 @@
+== order_and_once
+schemify.on('doc_opened', function(ev) print('a', ev.event, ev.id, ev.match) end)
+schemify.api.create_autocmd('doc_opened', { callback = function(ev) print('b once', ev.id) end, once = true })
+schemify.on('doc_opened', function(ev) print('c', ev.doc) end)
+-- @view 1 1=inv 2=ünïcødé_cell
+-- @fire doc_opened 1
+-- @fire doc_opened -
+-- @fire doc_opened 2
+== once_deletes_later
+local later
+schemify.api.create_autocmd('saved', { callback = function(ev) print('first deletes', later); schemify.api.del_autocmd(later) end, once = true })
+later = schemify.on('saved', function(ev) print('never') end)
+schemify.on('saved', function(ev) print('third', ev.id) end)
+-- @view 1 1=top
+-- @fire saved -
+-- @fire saved -
+== once_deletes_self_twice
+local id
+id = schemify.api.create_autocmd({ 'saved', 'doc_changed' }, { callback = function(ev) print('once', ev.event, ev.id) end, once = true })
+schemify.on('saved', function(ev) print('del', pcall(schemify.api.del_autocmd, id)) end)
+-- @view 1 1=x
+-- @fire saved -
+-- @fire doc_changed -
+-- @fire saved -
+== patterns_utf8
+schemify.api.create_autocmd('doc_opened', { pattern = 'ün*', callback = function(ev) print('star', ev.match) end })
+schemify.api.create_autocmd('doc_opened', { pattern = { '?nïcødé_cell', 'x' }, callback = function(ev) print('qmark', ev.match) end })
+schemify.api.create_autocmd('doc_opened', { pattern = 'µ?', callback = function(ev) print('mu', ev.match) end })
+schemify.api.create_autocmd('doc_opened', { pattern = '*', callback = function(ev) print('any', ev.match) end })
+schemify.on('doc_opened', function(ev) print('none', tostring(ev.match)) end)
+-- @view 3 1=ünïcødé_cell 2=µA 3=
+-- @fire doc_opened 1
+-- @fire doc_opened 2
+-- @fire doc_opened 3
+-- @fire doc_opened 9
+== hook_adds_hook
+schemify.on('load', function(ev) print('outer', ev.id); schemify.on('load', function(e) print('inner', e.id) end) end)
+-- @view -
+-- @fire load -
+-- @fire load -
+== hook_errors_continue
+schemify.on('run_done', function(ev) error('first fails') end)
+schemify.on('run_done', function(ev) print('second runs', ev.job) end)
+schemify.on('run_done', function(ev) while true do end end)
+schemify.on('run_done', function(ev) print('fourth runs') end)
+-- @view -
+-- @fire run_done -
+== groups_clear
+local g = schemify.api.create_augroup('G')
+schemify.api.create_autocmd('saved', { group = g, callback = function() print('in group'); schemify.api.create_augroup('G') end })
+schemify.api.create_autocmd('saved', { group = 'G', callback = function() print('also in group') end })
+schemify.on('saved', function() print('outside') end)
+-- @view -
+-- @fire saved -
+-- @fire saved -

@@ -1,0 +1,39 @@
+Fixtures and goldens for src/entity/wave and src/presenter/waves (docs/dev/architecture.md
+oracles 1-2; docs/port/wave.md §8).
+
+Fixtures (the 26 files in this directory, *.cir decks and simulator outputs): copied
+unchanged from main at 92a48911 (../Schemify-main-ref/crates/model/wave/tests/fixtures/):
+ngspice-44.2 and Xyce 7.10 outputs (binary and ASCII of the same runs) and HSPICE ASCII
+outputs, their banner text blanked, of the decks beside them.
+
+golden/: generated from main at 92a48911 by a throwaway Rust program, `wave-oracle`
+(golden/oracle.rs, golden/oracle.Cargo.toml: a Cargo package with a path dependency on
+main's crates/model/wave only; main's expr oracle's Cargo.lock copied in), built with
+rustc 1.99.1 (58cf8f9c3 2026-10-13) from this repository's `nix develop` shell,
+`CARGO_BUILD_JOBS=2 cargo build --release --offline`, on x86_64-linux, and run as
+
+    wave-oracle tests/fixtures/wave tests/fixtures/wave/golden
+
+It is deterministic (re-running it reproduces every file byte for byte).
+
+- raw.txt: every data fixture through `parse_raw` (plot names, flags, points, variables
+  with kinds, steps, FNV-1a 64 of every column's re and im f64 bits), the same grouped by
+  `group_datasets` (plots, points:steps), and every file of golden/cases/ (inputs the
+  oracle wrote: LTspice row-major mixed / one variable / all-f64 / fastaccess, big-endian
+  complex nutbin, all-zero binary, UTF-16 with BOM, HSPICE with \r\n and with a second
+  count b != 0, complex blocks that group, and 20 malformed headers) with main's
+  `RawError` display text.
+- mutations.txt: 2000 mutated fixtures (xorshift64 seed 0x0dd5eed5; the generator is
+  mirrored in src/entity/wave/test/golden.zig), each `ok` digest or `err` text.
+- decimate.txt: `decimate` and `logic_runs` (threshold at mid-range) over every column of
+  every step of every data fixture, x full / middle 30 % / log, 37 / 300 / 1000 columns:
+  vertex count, FNV-1a of the f32 bits, run count, FNV-1a of the runs. Bit exact.
+- view.txt: 8 sequences of 200 random `Request`s (4 dataset sets × 2 seeds, generator
+  mirrored in golden.zig) then a `reload`: after each request the outcome text (`done`,
+  `trace n`, `value …`, `err <ViewError display>`) and every table and readout as text
+  (axes and cursors as f64 bits, pane props, `closest_step`, per trace its source, colour,
+  style, bus bits, magnitude, own axis, an FNV-1a of its x/y columns as f32, steps, shown
+  steps, `value_at`, `logic_at`, histogram). The Zig test compares outcomes and integers
+  exactly and axis ends / readouts within 64 ulps: main's axes call the platform's
+  `log10`/`powf`/`hypot` (glibc), the port calls expr's ported libm (D32), and log-axis
+  zooms differ in the last bits (483 f64 tokens drift, all within 64 ulps).

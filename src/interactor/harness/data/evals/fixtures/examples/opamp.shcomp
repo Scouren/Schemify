@@ -1,0 +1,7 @@
+schemify 1 shcomp
+
+pin OUT out 0 0
+
+impl sch schematic
+
+port p00001 0 0 R0 OUT

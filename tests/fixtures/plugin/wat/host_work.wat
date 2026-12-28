@@ -1,0 +1,12 @@
+(module 
+        (import "schemify" "read_column" (func $col (param i32 i32 i32 i32 i32 i32) (result i32)))
+        (memory (export "memory") 16)
+        (data (i32.const 2048) "log info done\n")
+        (func $nop)
+        (func (export "schemify_abi") (result i32) i32.const 1)
+        (func (export "schemify_alloc") (param i32) (result i32) i32.const 1024)
+        (func (export "schemify_on_event") (param i32 i32) (result i64)
+            (drop (call $col (i32.const 4) (i32.const 3) (i32.const 0) (i32.const 100000)
+                             (i32.const 65536) (i32.const 400000)))
+            (call $nop)
+            (i64.or (i64.shl (i64.const 2048) (i64.const 32)) (i64.const 14))))

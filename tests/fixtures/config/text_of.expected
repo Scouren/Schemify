@@ -1,0 +1,248 @@
+== snap_min
+I 0.001
+O snap 0.001
+== snap_max
+I 1000000.0
+O snap 1000000
+== snap_below
+E init.lua:1: option `snap`: bad value (number)
+== snap_above
+E init.lua:1: option `snap`: bad value (number)
+== snap_frac1
+I 0.005
+O snap 0.005
+== snap_frac2
+I 1.25
+O snap 1.25
+== snap_frac3
+I 0.013
+O snap 0.013
+== snap_frac4
+I 0.003
+O snap 0.003
+== snap_frac5
+I 123.456
+O snap 123.456
+== snap_frac6
+I 0.1
+O snap 0.1
+== snap_frac7
+I 0.3
+O snap 0.3
+== grid_min
+I 0.001
+O grid 0.001
+== grid_max
+I 1000000.0
+O grid 1000000
+== grid_below
+E init.lua:1: option `grid`: bad value (number)
+== grid_above
+E init.lua:1: option `grid`: bad value (number)
+== grid_frac1
+I 0.01
+O grid 0.01
+== grid_frac2
+I 0.1
+O grid 0.1
+== grid_frac3
+I 0.2
+O grid 0.2
+== grid_frac4
+I 0.3
+O grid 0.3
+== grid_frac5
+I 10.0
+O grid 10
+== grid_frac6
+I 1000.0
+O grid 1000
+== grid_frac7
+I 0.002
+O grid 0.002
+== ui_zoom_min
+I 0.5
+O ui_zoom 0.5
+== ui_zoom_max
+I 3.0
+O ui_zoom 3
+== ui_zoom_below
+E init.lua:1: option `ui_zoom`: bad value (number)
+== ui_zoom_above
+E init.lua:1: option `ui_zoom`: bad value (number)
+== ui_zoom_frac1
+I 1.25
+O ui_zoom 1.25
+== ui_zoom_frac2
+I 0.75
+O ui_zoom 0.75
+== ui_zoom_frac3
+I 1.1
+O ui_zoom 1.1
+== ui_zoom_frac4
+I 3.0
+O ui_zoom 3
+== dim_min
+I 0.0
+O dim 0
+== dim_max
+I 1.0
+O dim 1
+== dim_below
+E init.lua:1: option `dim`: bad value (number)
+== dim_above
+E init.lua:1: option `dim`: bad value (number)
+== dim_frac1
+I 0.25
+O dim 0.25
+== dim_frac2
+I 0.33
+O dim 0.33
+== dim_frac3
+I 0.07
+O dim 0.07
+== dim_frac4
+I 0.1
+O dim 0.1
+== dim_frac5
+I 0.3
+O dim 0.3
+== dim_frac6
+I 0.29
+O dim 0.29
+== dim_frac7
+I 0.57
+O dim 0.57
+== line_width_min
+I 0.1
+O line_width 0.1
+== line_width_max
+I 10.0
+O line_width 10
+== line_width_below
+E init.lua:1: option `line_width`: bad value (number)
+== line_width_above
+E init.lua:1: option `line_width`: bad value (number)
+== line_width_frac1
+I 1.5
+O line_width 1.5
+== line_width_frac2
+I 0.3
+O line_width 0.3
+== line_width_frac3
+I 0.7
+O line_width 0.7
+== line_width_frac4
+I 2.2
+O line_width 2.2
+== layer_min
+I 0.0
+O layer 0
+== layer_max
+I 21.0
+O layer 21
+== layer_below
+E init.lua:1: option `layer`: bad value (number)
+== layer_above
+E init.lua:1: option `layer`: bad value (number)
+== layer_frac1
+I 3.0
+O layer 3
+== layer_frac2
+I 4.0
+O layer 4
+== layer_frac3
+I 21.0
+O layer 21
+== hidden_min
+I 0.0
+O hidden 0
+== hidden_max
+I 4194303.0
+O hidden 4194303
+== hidden_below
+E init.lua:1: option `hidden`: bad value (number)
+== hidden_above
+E init.lua:1: option `hidden`: bad value (number)
+== hidden_frac1
+I 2.0
+O hidden 2
+== hidden_frac2
+I 1024.0
+O hidden 1024
+== crosshair_px_min
+I 0.0
+O crosshair_px 0
+== crosshair_px_max
+I 10000.0
+O crosshair_px 10000
+== crosshair_px_below
+E init.lua:1: option `crosshair_px`: bad value (number)
+== crosshair_px_above
+E init.lua:1: option `crosshair_px`: bad value (number)
+== crosshair_px_frac1
+I 1.0
+O crosshair_px 1
+== crosshair_px_frac2
+I 3.0
+O crosshair_px 3
+== symbol_width_min
+I 10.0
+O symbol_width 10
+== symbol_width_max
+I 10000.0
+O symbol_width 10000
+== symbol_width_below
+E init.lua:1: option `symbol_width`: bad value (number)
+== symbol_width_above
+E init.lua:1: option `symbol_width`: bad value (number)
+== symbol_width_frac1
+I 150.0
+O symbol_width 150
+== symbol_width_frac2
+I 12.345
+O symbol_width 12.345
+== symbol_width_frac3
+I 10.001
+O symbol_width 10.001
+== symbol_width_frac4
+I 100.0
+O symbol_width 100
+== png_scale_min
+I 0.1
+O png_scale 0.1
+== png_scale_max
+I 16.0
+O png_scale 16
+== png_scale_below
+E init.lua:1: option `png_scale`: bad value (number)
+== png_scale_above
+E init.lua:1: option `png_scale`: bad value (number)
+== png_scale_frac1
+I 0.1
+O png_scale 0.1
+== png_scale_frac2
+I 1.15
+O png_scale 1.15
+== png_scale_frac3
+I 3.33
+O png_scale 3.33
+== png_scale_frac4
+I 0.29
+O png_scale 0.29
+== png_scale_frac5
+I 15.99
+O png_scale 15.99
+== all_defaults_unset
+I 10.0\t20.0\t1.0\t0.0\t1.0\t4.0\t0.0\t0.0\t150.0\t1.0
+== int_vs_float_literal
+I 3.0
+I 2.0
+O ui_zoom 2
+O layer 3
+== string_number_refused
+E init.lua:1: option `dim`: bad value (string)
+== huge_refused
+E init.lua:1: option `grid`: bad value (number)
+== nan_refused
+E init.lua:1: option `grid`: bad value (number)

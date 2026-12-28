@@ -1,0 +1,27 @@
+All 60 samples now pass. The Monte Carlo run before the fix failed at ss only.
+
+**Before the fix** (Monte Carlo, 20 samples at each of ff, ss and tt):
+
+| Corner | Failing samples | Detail |
+|---|---|---|
+| ff | 0 of 20 | |
+| tt | 0 of 20 | |
+| ss | 10 of 20 | |
+
+The 10 ss failures split by spec, with no sample failing both:
+- **Gain:** 7 of 20 samples were below 41.6 dB, worst 41.34 dB.
+- **Bandwidth:** 3 of 20 samples were below 30 MHz, worst 27.5 MHz.
+- **Phase margin:** it passed in all 60 samples, worst about 85.5°.
+
+The nominal run passes at tt, ss and ff. The ss corner has almost no margin, so device mismatch pushed about half the samples under the limits.
+
+**The fix:** in `ota.shcomp` I widened the input pair M1 and M2 from 8 µm to 15 µm, with L unchanged at 1 µm. The topology is the same. A wider pair raises gm at the same bias current, which lifts both gain and bandwidth.
+
+**After the fix:**
+- **Gain:** worst 44.04 dB (ss), against a minimum of 41.6 dB.
+- **Bandwidth:** worst 37.3 MHz (ss), against a minimum of 30 MHz.
+- **Phase margin:** worst 83.6° (ff), against a minimum of 60°.
+- **Supply current** (`ota_dc.shbench`, tt): 29.6 µA, against a maximum of 32 µA.
+- **Gate area:** 54 µm², under the 60 µm² limit. This is my calculation from W×L of the six devices, not a tool result.
+
+The 29.6 µA comes from the tt run only, because `ota_dc.shbench` defines only that corner.

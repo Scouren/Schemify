@@ -1,0 +1,93 @@
+== plain/a.shcomp
+root <F>/load/plain
+ok lib=0 rel=a.shcomp kind=Shcomp
+open a.shcomp
+== plain/sub/r.shprim
+root <F>/load/plain
+ok lib=0 rel=sub/r.shprim kind=Shprim
+v E012 sub/r a: interface pin `a` has no port
+v E012 sub/r b: interface pin `b` has no port
+v W016 sub/r a: net `a` has a single connection
+v W016 sub/r b: net `b` has a single connection
+open sub/r.shprim
+== plain/tb.shbench
+root <F>/load/plain
+ok lib=0 rel=tb.shbench kind=Shbench
+open tb.shbench
+== plain/notes.txt
+root <F>/load/plain
+design cannot open: Parse(ParseError { diagnostics: [Diagnostic { code: E028, line: 1, col: 1, record: 4294967295, detail: "line 1 must be `schemify <version> <kind>`" }] })
+== plain/missing.shcomp
+root <F>/load/plain
+io <F>/load/plain/missing.shcomp: No such file or directory (os error 2)
+== plain/sub/UP.SHCOMP
+root <F>/load/plain
+ok unindexed kind=Shcomp
+open 
+== nest/cells/vendor/cells/v.shprim
+root <F>/load/nest
+note lib far: git sources are not fetched yet
+note lib tar: url sources are not fetched yet
+note lib tech: <F>/load/nest/.schemify/tech.map: No such file or directory (os error 2)
+ok lib=2 rel=v.shprim kind=Shprim
+v E012 vendor:v a: interface pin `a` has no port
+v E012 vendor:v b: interface pin `b` has no port
+v W016 vendor:v a: net `a` has a single connection
+v W016 vendor:v b: net `b` has a single connection
+open v.shprim
+== nest/cells/inner/leaf.shprim
+root <F>/load/nest
+note lib far: git sources are not fetched yet
+note lib tar: url sources are not fetched yet
+note lib tech: <F>/load/nest/.schemify/tech.map: No such file or directory (os error 2)
+ok lib=3 rel=leaf.shprim kind=Shprim
+v E012 inner:leaf a: interface pin `a` has no port
+v E012 inner:leaf b: interface pin `b` has no port
+v W016 inner:leaf a: net `a` has a single connection
+v W016 inner:leaf b: net `b` has a single connection
+open leaf.shprim
+== nest/.schemify/dev/d.shprim
+root <F>/load/nest
+note lib far: git sources are not fetched yet
+note lib tar: url sources are not fetched yet
+note lib tech: <F>/load/nest/.schemify/tech.map: No such file or directory (os error 2)
+ok lib=1 rel=d.shprim kind=Shprim
+v E012 dev:d a: interface pin `a` has no port
+v E012 dev:d b: interface pin `b` has no port
+v W016 dev:d a: net `a` has a single connection
+v W016 dev:d b: net `b` has a single connection
+open d.shprim
+== nest/elsewhere.shcomp
+root <F>/load/nest
+io outside every library of the project at <F>/load/nest
+== nest/cells/top.shcomp
+root <F>/load/nest
+note lib far: git sources are not fetched yet
+note lib tar: url sources are not fetched yet
+note lib tech: <F>/load/nest/.schemify/tech.map: No such file or directory (os error 2)
+ok lib=0 rel=top.shcomp kind=Shcomp
+open top.shcomp
+== badcell/z.shcomp
+root <F>/load/badcell
+design cannot open: Parse(ParseError { diagnostics: [Diagnostic { code: E025, line: 1, col: 1, record: 0, detail: ".shcomp needs exactly one schematic impl" }] })
+== inv/top.shcomp
+root <F>/load/inv
+ok lib=0 rel=top.shcomp kind=Shcomp
+open inv.shcomp top.shcomp nmos.shprim pmos.shprim
+== use/x/top.shcomp
+root <F>/load/use
+ok lib=0 rel=x/top.shcomp kind=Shcomp
+v E001 x/top: cannot resolve `./nope`
+v E002 x/mid sch: schematic impl `sch` ports differ from the symbol pins
+v E012 x/mid a: interface pin `a` has no port
+v W004 x/mid a: pin `a` is unconnected
+v W004 x/mid b: pin `b` is unconnected
+v W004 x/top a: pin `a` is unconnected
+v W016 x/mid a: net `a` has a single connection
+v W016 x/mid net_x00001_0: net `net_x00001_0` has a single connection
+v W016 x/mid net_x00001_1: net `net_x00001_1` has a single connection
+v W016 x/top net_x00001_0: net `net_x00001_0` has a single connection
+open x/mid.shcomp x/r.shprim x/top.shcomp
+== badman/a.shcomp
+root <F>/load/badman
+io schemify.project: Some(Diagnostic { code: E025, line: 1, col: 1, record: 0, detail: ".shcomp needs exactly one schematic impl" })

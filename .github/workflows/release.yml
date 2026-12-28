@@ -1,0 +1,77 @@
+# The Zig line's release build (tools/release; its header says what it makes). Runs only when
+# the owner starts it: no tag or push trigger. It builds and uploads the archive and the
+# rendered packaging as workflow artifacts and publishes nothing: the owner signs the update
+# manifest offline and runs `tools/release publish` on their own machine (the signing key never
+# enters CI).
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # schemify-interop at the revision flake.lock pins, built in manylinux_2_28 (AlmaLinux 8,
+  # glibc 2.28) so it runs wherever the Zig binary does; the Nix build links the Nix store.
+  interop:
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux_2_28_x86_64
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0" # Interoperate's rust-toolchain.toml
+      - name: build at the pinned revision
+        run: |
+          rev="$(python3 -c "import json; print(json.load(open('flake.lock'))['nodes']['interop']['locked']['rev'])")"
+          git clone https://github.com/Scouren/Interoperate interop-src
+          git -C interop-src checkout "$rev"
+          cargo build --release --locked --features cli --bin schemify-interop --manifest-path interop-src/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schemify-interop
+          path: interop-src/target/release/schemify-interop
+
+  build:
+    needs: interop
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - uses: cachix/install-nix-action@v31
+      # tools/capped needs `systemd-run --user` (as zig.yml).
+      - name: user systemd for tools/capped
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          for _ in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          XDG_RUNTIME_DIR="/run/user/$(id -u)" systemd-run --user --scope -q true
+      - uses: actions/download-artifact@v4
+        with:
+          name: schemify-interop
+          path: interop
+      - run: chmod +x interop/schemify-interop
+      - run: tools/release build --out dist --interop interop/schemify-interop
+        env:
+          SLOTS: "1"
+          CAP: "6G"
+      # Each package installs and runs on its distribution (main's publish.yaml does the same).
+      - name: smoke (Debian, Fedora, Arch)
+        run: |
+          docker run --rm -v "$PWD/dist/pkg:/pkg" debian:stable sh -c \
+            'apt-get update -qq && apt-get install -y -qq /pkg/*.deb >/dev/null && schemify --version && schemify-interop --help 2>&1 | grep -q ^usage'
+          docker run --rm -v "$PWD/dist/pkg:/pkg" fedora:latest sh -c \
+            'dnf install -y -q /pkg/*.rpm && schemify --version && schemify-interop --help 2>&1 | grep -q ^usage'
+          docker run --rm -v "$PWD/dist/pkg:/pkg" archlinux:latest sh -c \
+            'pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm /pkg/*.pkg.tar.zst >/dev/null && schemify --version && schemify-interop --help 2>&1 | grep -q ^usage'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+            dist/pkg/*

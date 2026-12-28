@@ -1,0 +1,7 @@
+schemify 1 simulator
+name minisim
+grammar mini.spgrammar
+program minisim
+args {netlist} {raw}
+raw out.raw
+raw_format spice3

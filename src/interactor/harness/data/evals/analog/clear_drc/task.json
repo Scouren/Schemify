@@ -1,0 +1,11 @@
+{
+ "prompt": "cell.mag (a Magic layout, 1 unit = 1 nm) fails DRC: rules.txt has the rules and drc.rpt the report. Change the rectangles of cell.mag so every rule passes. Keep every label where it is, what each label connects to, and the 10 nm grid.",
+ "judge": "mag",
+ "cell": "cell",
+ "steps": 20,
+ "wall_s": 600,
+ "rules": {"m1": 140, "m2": 140, "via1": 140, "enclose": 20},
+ "grid": 10,
+ "nets": [[["metal1", 100, 500], ["metal2", 1500, 100]], [["metal1", 100, 900]], [["metal2", 1500, 1600], ["metal1", 1550, 1150]]],
+ "fake": [["edit_stage", {"what": "file", "path": "cell.mag", "text": "magic\ntech generic\nmagscale 1 1\n<< metal1 >>\nrect 0 400 1200 600\nrect 0 740 1000 1000\nrect 1400 1000 1700 1300\n<< via1 >>\nrect 1020 430 1160 570\nrect 1480 1080 1620 1220\n<< metal2 >>\nrect 1000 400 1240 600\nrect 1000 0 1140 600\nrect 1000 0 2000 200\nrect 1400 1000 1700 1300\nrect 1480 1000 1620 1700\n<< labels >>\nrlabel metal1 100 500 100 500 0 A\nrlabel metal1 100 900 100 900 0 B\nrlabel metal2 1500 1600 1500 1600 0 C\nrlabel metal2 1500 100 1500 100 0 A\n<< end >>\n", "label": "clear the DRC"}]]
+}

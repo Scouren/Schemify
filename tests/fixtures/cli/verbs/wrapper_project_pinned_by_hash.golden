@@ -1,0 +1,28 @@
+$ run tb.shbench --dialect espice
+code 1
+-- stdout
+-- stderr
+note: the project's wrappers stay off until it is trusted (run --trust)
+run: no simulator package for espice: install its wrapper and grant it run_python (it runs Python for its decks)
+$ run tb.shbench --dialect espice --trust
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ run tb.shbench --dialect espice
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ run tb.shbench --dialect espice
+code 1
+-- stdout
+-- stderr
+warning: espice: content 892506d67296 differs from the project lock 9633322e6dfc
+run: no simulator package for espice: install its wrapper and grant it run_python (it runs Python for its decks)

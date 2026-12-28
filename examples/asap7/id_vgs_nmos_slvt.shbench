@@ -1,0 +1,41 @@
+schemify 1 shbench
+  doc "asap7 nmos_slvt: Id-Vgs, one fin, |Vds| = 0.7 V; ion at |Vgs| = 0.7 V, ioff at Vgs = 0"
+  corner tt
+
+inst 00000q asap7:nmos_slvt
+  at 0 0 R0
+  name M1
+  nfin 1
+inst 00000w core:vsource
+  at 100 0 R0
+  name VD
+  value 0.7
+inst 00000z core:vsource
+  at -100 0 R0
+  name VG
+  value 0
+
+label 10000r 20 -30 R0 d
+label 10000s -20 0 R0 g
+label 10000t 20 30 R0 0
+label 10000v 20 0 R0 0
+label 10000x 100 -30 R0 d
+label 10000y 100 30 R0 0
+label 100010 -100 -30 R0 g
+label 100011 -100 30 R0 0
+
+corner ff
+  lib ${PDK_MODELS} ff
+corner ss
+  lib ${PDK_MODELS} ss
+corner tt
+  lib ${PDK_MODELS} tt
+
+output ioff "abs(at(i(vd), 0))"
+  unit A
+output ion "abs(at(i(vd), 0.7))"
+  unit A
+output ratio "abs(at(i(vd), 0.7)) / abs(at(i(vd), 0))"
+
+code dc spice
+  | .dc VG 0 0.7 0.01

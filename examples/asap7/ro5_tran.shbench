@@ -1,0 +1,33 @@
+schemify 1 shbench
+  doc "asap7 five-stage RVT ring oscillator at VDD = 0.7 V: frequency and stage delay"
+  corner tt
+
+inst 0r0001 ./ro5
+  at 0 0 R0
+  name XRO
+inst 0r0002 core:vsource
+  at -200 0 R0
+  name VDD
+  value 0.7
+
+label 1r0001 60 0 R0 out
+label 1r0002 0 -40 R0 vdd
+label 1r0003 0 40 R0 0
+label 1r0004 -200 -30 R0 vdd
+label 1r0005 -200 30 R0 0
+
+corner ff
+  lib ${PDK_MODELS} ff
+corner ss
+  lib ${PDK_MODELS} ss
+corner tt
+  lib ${PDK_MODELS} tt
+
+output freq "1 / (cross(v(out), 0.35, 1, 3) - cross(v(out), 0.35, 1, 2))"
+  unit Hz
+output tpd "(cross(v(out), 0.35, 1, 3) - cross(v(out), 0.35, 1, 2)) / 10"
+  unit s
+
+code tran spice
+  | .ic v(out)=0
+  | .tran 0.1p 200p

@@ -1,0 +1,13 @@
+== base
+edits 2 rejects 0
+e node "a" item
+e set "a" label "last"
+== compose light=false
+strings 3 live 0
+owners ""
+nodes 1
+n 0 "a" item - 1 0 - label="last"
+styles 0 default -
+keys 0
+panes 0
+health 0

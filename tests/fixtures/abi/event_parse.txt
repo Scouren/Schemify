@@ -1,0 +1,6 @@
+"event command \x22x.run\x22" -> Ok(Command { name: "x.run", args: "" })
+"event command \x22x.run\x22 a" -> Ok(Command { name: "x.run", args: "a" })
+"event timer +1" -> Ok(Timer { id: 1 })
+"event timer 01" -> Ok(Timer { id: 1 })
+"event doc_changed 1 +2" -> Ok(DocChanged { doc: 1, epoch: 2 })
+"event pointer down left -0 +0 0" -> Ok(Pointer { phase: "down", button: "left", x: 0, y: 0, mods: 0 })

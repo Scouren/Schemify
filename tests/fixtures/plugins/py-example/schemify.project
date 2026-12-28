@@ -1,0 +1,7 @@
+schemify 1 project
+
+plugin mysize path pyshim.wasm
+  prefix mysize
+  tools tools.records
+  child python3 plugin.py
+  grant spawn:python3

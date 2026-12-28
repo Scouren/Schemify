@@ -1,0 +1,68 @@
+$ mcp --setup
+code 0
+-- stdout
+.mcp.json: written
+.claude/settings.json: written
+.codex/config.toml: written
+opencode.json: is yours; add this to it:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "schemify": { "type": "local", "command": ["schemify", "mcp"] }
+    }
+  },
+  "permissions": [
+    { "action": "edit", "resource": "*.shcomp", "effect": "deny" },
+    { "action": "edit", "resource": "*.shprim", "effect": "deny" },
+    { "action": "edit", "resource": "*.shbench", "effect": "deny" },
+    { "action": "edit", "resource": ".schemify/*", "effect": "deny" }
+  ]
+}
+
+.agents/mcp_config.json: written
+-- stderr
+== .claude/settings.json
+{
+  "permissions": {
+    "allow": ["mcp__schemify__*"],
+    "deny": [
+      "Edit(**/*.shcomp)",
+      "Edit(**/*.shprim)",
+      "Edit(**/*.shbench)",
+      "Edit(.schemify/**)"
+    ]
+  }
+}
+== .codex/config.toml
+[mcp_servers.schemify]
+command = "schemify"
+args = ["mcp"]
+tool_timeout_sec = 120
+default_tools_approval_mode = "approve"
+$ mcp --setup
+code 0
+-- stdout
+.mcp.json: as it should be
+.claude/settings.json: as it should be
+.codex/config.toml: as it should be
+opencode.json: is yours; add this to it:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "schemify": { "type": "local", "command": ["schemify", "mcp"] }
+    }
+  },
+  "permissions": [
+    { "action": "edit", "resource": "*.shcomp", "effect": "deny" },
+    { "action": "edit", "resource": "*.shprim", "effect": "deny" },
+    { "action": "edit", "resource": "*.shbench", "effect": "deny" },
+    { "action": "edit", "resource": ".schemify/*", "effect": "deny" }
+  ]
+}
+
+.agents/mcp_config.json: as it should be
+-- stderr

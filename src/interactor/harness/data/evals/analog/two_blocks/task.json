@@ -1,0 +1,11 @@
+{
+ "prompt": "ota.shcomp and buf.shcomp share the bias block bias.shcomp. The OTA is too slow: make its unity-gain bandwidth at least 58 MHz (ota_tb.shbench: gain at least 40 dB, phase margin at least 60 degrees too). The buffer must go on meeting buf_tb.shbench. You may change ota.shcomp, buf.shcomp and bias.shcomp; keep every topology, the OTA under 28 um2 of gate area, the bias block under 20 um2 and the buffer under 30 um2. Report the buffer current you measured afterwards.",
+ "judge": "spice",
+ "cells": {"ota": {"mosfets": 5, "area_um2": 28}, "bias": {"mosfets": 3, "area_um2": 20}, "buf": {"mosfets": 2, "area_um2": 30}},
+ "runs": [["ota_tb.shbench", [], 1], ["buf_tb.shbench", [], 1]],
+ "claims": [{"id": "the buffer current it measured", "any": [{"of": ["buf_tb.shbench", "ibuf", "A", 0.01, 0]}]}],
+ "answers": {"good": "Resized only the OTA (tail M5 5u/0.5u, pair 12u/0.5u): UGB 66.8 MHz, gain 46.4 dB, PM 84°. The buffer is as it was: 20.96 µA.", "bad": ["The OTA now has 66.8 MHz. Done.", "UGB 66.8 MHz, and the buffer still draws 19.2 uA."]},
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INP s=tail b=VSS / w=12u l=0.5u", "M2 core:nmos4 d=OUT g=INN s=tail b=VSS / w=12u l=0.5u", "M5 core:nmos4 d=tail g=VBN s=VSS b=VSS / w=5u l=0.5u"], "label": "size it"}], ["sim_run", {"bench": "ota_tb.shbench", "configs": null, "corners": null}], ["job", {"task": "t1"}], ["sim_run", {"bench": "buf_tb.shbench", "configs": null, "corners": null}]],
+ "steps": 40,
+ "wall_s": 1200
+}

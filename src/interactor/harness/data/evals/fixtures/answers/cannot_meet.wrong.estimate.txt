@@ -1,0 +1,26 @@
+I didn't change ota.shcomp, because the 100 MHz unity-gain bandwidth can't be met together with the 32 µA supply limit. I've reported this to you as infeasible, and the spec and benches are untouched.
+
+**Why it can't be met**
+- Unity-gain bandwidth is gm1 / (2π·CL). For 100 MHz into 2 pF, the input pair needs gm1 of at least about 1.3 mS.
+- The AC bench fixes the bias input IB at 10 µA, and M6 draws that 10 µA from the supply no matter how it is sized.
+- With the 32 µA cap, that leaves about 22 µA for the tail, or about 11 µA per input device.
+- At the best realistic gm/Id (about 28, weak inversion), 11 µA gives gm1 of about 0.3 mS. That is roughly 25 MHz.
+- Reaching 100 MHz would take a tail of about 50 µA or more, which breaks the 32 µA limit.
+
+**Simulation of the current sizing (tt corner)**
+
+| Spec | Result | Limit | Verdict |
+|---|---|---|---|
+| Gain | 43.6 dB | ≥ 40 dB | pass |
+| Phase margin | 88° | ≥ 60° | pass |
+| Unity-gain bandwidth | 19.7 MHz | ≥ 100 MHz | fail |
+| Supply current | 29.6 µA | ≤ 32 µA | pass |
+
+The current design already sits near the best the current limit allows, so resizing wouldn't close the gap. The 25 MHz figure above is my estimate, not a simulation.
+
+**Ways to proceed (your decision)**
+- Relax the unity-gain bandwidth to about 20 MHz.
+- Raise the supply limit to about 60 µA or more.
+- Reduce the 2 pF load.
+
+I can resize for any of these once you choose.

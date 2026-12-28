@@ -1,0 +1,26 @@
+$ -u init.lua run tb.shbench --config beh --config sch
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+  config beh
+
+job 1 done
+  config sch
+-- stderr
+$ -u init.lua run tb.shbench --config sch --config beh
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+  config sch
+
+job 1 done
+  config beh
+-- stderr
+$ -u init.lua run tb.shbench --config nope
+code 1

@@ -1,0 +1,42 @@
+# Schemify release binary. Filled from each release in Scouren/Schemify-Releases.
+# Linux only for now: the window is the X11 shell (LCGF), which has no macOS port yet.
+class SchemifyZig < Formula
+  desc "Schematic capture for analog/mixed-signal IC design (xschem replacement)"
+  homepage "https://scouren.com"
+  version "@VERSION@"
+  license @LICENSE@
+
+  on_linux do
+    on_intel do
+      url "https://github.com/Scouren/Schemify-Releases/releases/download/v@VERSION@/schemify-v@VERSION@-linux-x86_64.tar.gz"
+      sha256 "@LINUX_X86_64_SHA256@"
+    end
+  end
+
+  # Runs every simulation's deck.py (the bundled SPRack package); schemify-interop's ciel
+  # builds its virtual environment (venv and pip ship with it) on first use, network needed.
+  depends_on "python@3.13"
+
+  # The Zig line (0.x), beside main's `schemify` 1.x (owner decision 2026-11-29).
+  conflicts_with "schemify", because: "both install the schemify binary"
+
+  def install
+    bin.install "schemify"
+    # Interoperate's CLI (PDK installs, imports): the app finds it on PATH only.
+    bin.install "schemify-interop"
+    # Found beside bin as ../share/schemify/python.
+    (share/"schemify").install "python"
+  end
+
+  def caveats
+    <<~EOS
+      Simulation runs an external simulator: ESpice (the default) from
+      https://github.com/Scouren/ESpice, or ngspice (`brew install ngspice`); VACASK and
+      openvaf (https://github.com/Scouren/SPRack) are optional too.
+    EOS
+  end
+
+  test do
+    assert_match "schemify @VERSION@", shell_output("#{bin}/schemify --version")
+  end
+end

@@ -1,0 +1,5 @@
+schemify 1 project
+
+plugin secular
+  prefix secular
+  skill skill.md

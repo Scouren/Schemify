@@ -1,0 +1,4 @@
+none call labels dp dp da	verdict:open\nno exported GDS (.schemify/tools/layout/dp/dp.gds)\n=> none
+gds_junk call labels dp dp da	verdict:fail\n.schemify/tools/layout/dp/dp.gds: GDS: RecordLen(28271)\n=> none
+gds_other_name call labels dp dp DA,s,missing	verdict:fail\npin missing has no label in .schemify/tools/layout/dp/old.gds\n=> gds=.schemify/tools/layout/dp/old.gds labels=[0:da:7:1:-300:2350,0:db:7:1:-300:2850,0:s:7:1:-300:3350,0:b:7:1:-300:3850,0:ga:7:1:-300:-950,0:gb:7:1:-300:-1450]
+labels_none call labels dp dp p,n	verdict:fail\npin p has no label in .schemify/tools/layout/dp/dp.gds\npin n has no label in .schemify/tools/layout/dp/dp.gds\n.schemify/tools/layout/dp/dp.gds has no labels in its top structure\n=> gds=.schemify/tools/layout/dp/dp.gds labels=[]

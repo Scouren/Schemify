@@ -1,0 +1,361 @@
+== refusals
+-- dp.shcomp dp.missing.spice => 1
+err| dp.missing.spice: .subckt dp does not match dp's pins: missing tail; extra VSUBS
+-- dp.shcomp dp_layout.spice => 1
+err| dp_layout.spice: no .subckt dp (it defines dp_layout; name one with --subckt)
+-- tb.shbench dp.magic.spice => 2
+err| tb.shbench: a bench has no pins to annotate
+-- dp.shcomp nowhere.spice => 2
+err| nowhere.spice: No such file or directory (os error 2)
+-- dp.shcomp => 2
+err| usage: schemify annotate <cell> <extracted.spice> [--impl NAME] [--subckt NAME] [--config NAME] [--dry-run]
+-- dp.shcomp dp.magic.spice --impl a b => 2
+err| usage: schemify annotate <cell> <extracted.spice> [--impl NAME] [--subckt NAME] [--config NAME] [--dry-run]
+-- dp.shcomp dp.magic.spice --impl sch => 1
+err| dp.shcomp: impl sch is a schematic impl; annotate replaces only spice impls (pass --impl)
+== magic
+-- dp.shcomp dp.magic.spice --dry-run => 0
+out| == dp.shcomp
+out| set_attr schemify 0 default sch
+out| 
+out| insert impl pex spice
+out|   format spice "X{name} {pins} dp__pex"
+out| insert body pex
+out|   | * schemify annotate: dp's pins in pin order, onto .subckt dp
+out|   | .subckt dp__pex inp inn outp outn tail vss
+out|   | X1 outn outp inp inn tail vss dp
+out|   | .ends dp__pex
+out|   | * NGSPICE file created from dp.ext - technology: sky130A
+out|   |
+out|   | .subckt dp outn outp inp inn tail VSS
+out|   | X0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | R0 a_n140_n60# outp 18.2
+out|   | C0 outp outn 0.21f
+out|   | C1 inp a_n140_n60# 0.35f
+out|   | C2 inn outn 0.35f
+out|   | C3 outp VSS 1.24f $ **FLOATING
+out|   | C4 outn VSS 1.19f $ **FLOATING
+out|   | C5 tail VSS 2.07f $ **FLOATING
+out|   | .ends
+out| == tb.shbench
+out| insert config post
+out|   cell ./dp pex
+out| == top_tb.shbench
+out| insert config post
+out|   cell ./dp pex
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+-- dp.shcomp dp.magic.spice => 0
+out| dp.shcomp: impl pex added from dp.magic.spice (.subckt dp, ports reordered by the wrapper dp__pex)
+out| tb.shbench: config post: cell ./dp pex
+out| top_tb.shbench: config post: cell ./dp pex
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+file dp.shcomp
+schemify 1 shcomp
+  doc "sky130 differential pair (annotate fixture)"
+  prefix X
+  default sch
+
+pin inp in -40 -20
+pin inn in -40 20
+pin outp out 40 -20
+pin outn out 40 20
+pin tail inout 0 40
+pin vss inout 0 -40
+
+impl sch schematic
+impl pex spice
+  format spice "X{name} {pins} dp__pex"
+
+rect -30 -30 30 30
+
+inst m00001 ./nfet
+  at 0 0 R0
+  name M1
+  W 2
+inst m00002 ./nfet
+  at 200 0 R0
+  name M2
+  W 2
+
+label n00001 220 30 R0 tail
+label n00002 220 0 R0 vss
+
+port p00001 -20 0 R0 inp
+port p00002 20 -30 R0 outp
+port p00003 20 30 R0 tail
+port p00004 20 0 R0 vss
+port p00005 180 0 R0 inn
+port p00006 220 -30 R0 outn
+
+body pex
+  | * schemify annotate: dp's pins in pin order, onto .subckt dp
+  | .subckt dp__pex inp inn outp outn tail vss
+  | X1 outn outp inp inn tail vss dp
+  | .ends dp__pex
+  | * NGSPICE file created from dp.ext - technology: sky130A
+  |
+  | .subckt dp outn outp inp inn tail VSS
+  | X0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  | X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  | R0 a_n140_n60# outp 18.2
+  | C0 outp outn 0.21f
+  | C1 inp a_n140_n60# 0.35f
+  | C2 inn outn 0.35f
+  | C3 outp VSS 1.24f $ **FLOATING
+  | C4 outn VSS 1.19f $ **FLOATING
+  | C5 tail VSS 2.07f $ **FLOATING
+  | .ends
+
+file tb.shbench
+schemify 1 shbench
+  doc "AC gain of the differential pair: differential (od) and single-ended (outp) at 1 kHz"
+  corner tt
+
+inst 0x0001 ./dp
+  at 0 0 R0
+  name X1
+
+label 0n0001 -40 -20 R0 inp
+label 0n0002 -40 20 R0 inn
+label 0n0003 40 -20 R0 outp
+label 0n0004 40 20 R0 outn
+label 0n0005 0 40 R0 tail
+label 0n0006 0 -40 R0 0
+
+corner tt
+  lib ${PDK_MODELS} tt
+
+config current
+  order sch
+config post
+  cell ./dp pex
+
+output gdiff "db(at(v(od), 1000))"
+output gse "db(at(v(outp), 1000))"
+
+code ac spice
+  | VDD vdd 0 1.8
+  | VCM cm 0 0.9
+  | Vinp inp cm dc 0 ac 0.5
+  | Vinn inn cm dc 0 ac -0.5
+  | RL1 vdd outp 10k
+  | RL2 vdd outn 10k
+  | Itail tail 0 100u
+  | Ediff od 0 outp outn 1
+  | .ac dec 10 1k 10g
+
+file top_tb.shbench
+schemify 1 shbench
+  doc "reaches dp one level down (annotate fixture)"
+
+inst 0x0001 ./top
+  at 0 0 R0
+  name X1
+
+label 0n0001 -40 -20 R0 inp
+label 0n0002 -40 20 R0 inn
+label 0n0003 40 -20 R0 outp
+label 0n0004 40 20 R0 outn
+label 0n0005 0 40 R0 tail
+label 0n0006 0 -40 R0 0
+
+config post
+  cell ./dp pex
+
+-- dp.shcomp dp.gpurify.spice --dry-run => 0
+out| == dp.shcomp
+out| put impl pex pex spice
+out| put body pex pex
+out|   | * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal
+out|   | .subckt dp inp inn outp outn tail vss
+out|   | XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | R1 outp outp#1 18.2
+out|   | R2 outn outn#1 17.9
+out|   | R3 inp inp#1 31.4
+out|   | R4 inn inn#1 30.8
+out|   | R5 tail tail#1 4.7
+out|   | R6 tail tail#2 4.9
+out|   | C1 outp#1 0 1.24f
+out|   | C2 outn#1 0 1.19f
+out|   | C3 tail 0 2.07f
+out|   | C4 outp#1 outn#1 0.21f
+out|   | C5 inp#1 outp#1 0.35f
+out|   | C6 inn#1 outn#1 0.35f
+out|   | .ends dp
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+-- dp.shcomp dp.magic.spice --dry-run => 0
+out| == dp.shcomp
+out| put impl pex pex spice
+out|   format spice "X{name} {pins} dp__pex"
+out| put body pex pex
+out|   | * schemify annotate: dp's pins in pin order, onto .subckt dp
+out|   | .subckt dp__pex inp inn outp outn tail vss
+out|   | X1 outn outp inp inn tail vss dp
+out|   | .ends dp__pex
+out|   | * NGSPICE file created from dp.ext - technology: sky130A
+out|   |
+out|   | .subckt dp outn outp inp inn tail VSS
+out|   | X0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | R0 a_n140_n60# outp 18.2
+out|   | C0 outp outn 0.21f
+out|   | C1 inp a_n140_n60# 0.35f
+out|   | C2 inn outn 0.35f
+out|   | C3 outp VSS 1.24f $ **FLOATING
+out|   | C4 outn VSS 1.19f $ **FLOATING
+out|   | C5 tail VSS 2.07f $ **FLOATING
+out|   | .ends
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+== gpurify
+-- dp.shcomp dp.gpurify.spice --dry-run => 0
+out| == dp.shcomp
+out| set_attr schemify 0 default sch
+out| 
+out| insert impl pex spice
+out| insert body pex
+out|   | * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal
+out|   | .subckt dp inp inn outp outn tail vss
+out|   | XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | R1 outp outp#1 18.2
+out|   | R2 outn outn#1 17.9
+out|   | R3 inp inp#1 31.4
+out|   | R4 inn inn#1 30.8
+out|   | R5 tail tail#1 4.7
+out|   | R6 tail tail#2 4.9
+out|   | C1 outp#1 0 1.24f
+out|   | C2 outn#1 0 1.19f
+out|   | C3 tail 0 2.07f
+out|   | C4 outp#1 outn#1 0.21f
+out|   | C5 inp#1 outp#1 0.35f
+out|   | C6 inn#1 outn#1 0.35f
+out|   | .ends dp
+out| == tb.shbench
+out| insert config post
+out|   cell ./dp pex
+out| == top_tb.shbench
+out| insert config post
+out|   cell ./dp pex
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+== layout
+-- dp.shcomp dp_layout.spice --subckt dp_layout --dry-run --config lay --impl lx => 0
+out| == dp.shcomp
+out| set_attr schemify 0 default sch
+out| 
+out| insert impl lx spice
+out| insert body lx
+out|   | * schemify annotate: dp's pins in pin order, onto .subckt dp_layout
+out|   | .subckt dp inp inn outp outn tail vss
+out|   | X1 inp inn outp outn tail vss dp_layout
+out|   | .ends dp
+out|   | * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal
+out|   | .subckt dp_layout inp inn outp outn tail vss
+out|   | XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+out|   | R1 outp outp#1 18.2
+out|   | R2 outn outn#1 17.9
+out|   | R3 inp inp#1 31.4
+out|   | R4 inn inn#1 30.8
+out|   | R5 tail tail#1 4.7
+out|   | R6 tail tail#2 4.9
+out|   | C1 outp#1 0 1.24f
+out|   | C2 outn#1 0 1.19f
+out|   | C3 tail 0 2.07f
+out|   | C4 outp#1 outn#1 0.21f
+out|   | C5 inp#1 outp#1 0.35f
+out|   | C6 inn#1 outn#1 0.35f
+out|   | .ends dp_layout
+out| == tb.shbench
+out| insert config lay
+out|   cell ./dp lx
+out| == top_tb.shbench
+out| insert config lay
+out|   cell ./dp lx
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+== kit
+-- dp.shcomp dp.hvt.spice --dry-run => 0
+out| == dp.shcomp
+out| set_attr schemify 0 default sch
+out| 
+out| insert impl pex spice
+out|   format spice "X{name} {pins} dp__pex"
+out| insert body pex
+out|   | * schemify annotate: dp's pins in pin order, onto .subckt dp
+out|   | .subckt dp__pex inp inn outp outn tail vss
+out|   | X1 outn outp inp inn tail vss dp
+out|   | .ends dp__pex
+out|   | * NGSPICE file created from dp.ext - technology: sky130A
+out|   |
+out|   | .subckt dp outn outp inp inn tail VSS
+out|   | X0 tail inp a_n140_n60# VSS sky130_fd_pr__pfet_01v8_hvt ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | R0 a_n140_n60# outp 18.2
+out|   | C0 outp outn 0.21f
+out|   | C1 inp a_n140_n60# 0.35f
+out|   | C2 inn outn 0.35f
+out|   | C3 outp VSS 1.24f $ **FLOATING
+out|   | C4 outn VSS 1.19f $ **FLOATING
+out|   | C5 tail VSS 2.07f $ **FLOATING
+out|   | .ends
+out| == tb.shbench
+out| insert config post
+out|   cell ./dp pex
+out| == top_tb.shbench
+out| insert config post
+out|   cell ./dp pex
+err| warning: tb.shbench: corner tt: sky130_fd_pr__pfet_01v8_hvt not defined by the extracted netlist or the corner's model files
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+-- dp.shcomp dp.hvt.spice --dry-run => 0
+out| == dp.shcomp
+out| set_attr schemify 0 default sch
+out| 
+out| insert impl pex spice
+out|   format spice "X{name} {pins} dp__pex"
+out| insert body pex
+out|   | * schemify annotate: dp's pins in pin order, onto .subckt dp
+out|   | .subckt dp__pex inp inn outp outn tail vss
+out|   | X1 outn outp inp inn tail vss dp
+out|   | .ends dp__pex
+out|   | * NGSPICE file created from dp.ext - technology: sky130A
+out|   |
+out|   | .subckt dp outn outp inp inn tail VSS
+out|   | X0 tail inp a_n140_n60# VSS sky130_fd_pr__pfet_01v8_hvt ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+out|   | R0 a_n140_n60# outp 18.2
+out|   | C0 outp outn 0.21f
+out|   | C1 inp a_n140_n60# 0.35f
+out|   | C2 inn outn 0.35f
+out|   | C3 outp VSS 1.24f $ **FLOATING
+out|   | C4 outn VSS 1.19f $ **FLOATING
+out|   | C5 tail VSS 2.07f $ **FLOATING
+out|   | .ends
+out| == tb.shbench
+out| insert config post
+out|   cell ./dp pex
+out| == top_tb.shbench
+out| insert config post
+out|   cell ./dp pex
+err| warning: tb.shbench: corner tt: devices not checked: <P>/kit/none.lib.spice: No such file or directory (os error 2)
+err| note: top_tb.shbench: no corner loads model files: devices not checked
+== bus
+-- reg.shprim reg.pex.spice --dry-run => 0
+out| == reg.shprim
+out| set_attr schemify 0 default beh
+out| 
+out| insert impl pex spice
+out|   format spice "X{name} {pins} reg__pex"
+out| insert body pex
+out|   | * schemify annotate: reg's pins in pin order, onto .subckt reg
+out|   | .subckt reg__pex d[1] d[0] q vdd
+out|   | X1 vdd q d[0] d[1] reg
+out|   | .ends reg__pex
+out|   | .subckt reg VDD q d[0] d[1]
+out|   | R1 d[0] q 1k
+out|   | R2 d[1] q 1k
+out|   | R3 VDD q 1k
+out|   | .ends reg
+out| == reg_tb.shbench
+out| insert config post
+out|   cell ./reg pex

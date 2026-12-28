@@ -1,0 +1,19 @@
+schemify 1 tools
+tool mysize.echo
+  effect read
+  runs plugin
+  field text str required "Text to echo."
+  doc
+    | Echo the arguments back and write them to echo.txt in the plugin's operation directory.
+  example
+    | {"text":"hi"}
+
+tool mysize.count
+  effect read
+  runs plugin
+  long
+  field n num required "How far to count."
+  doc
+    | Count to n with a progress line per step; the plugin's cached answers are stale after.
+  example
+    | {"n":3}

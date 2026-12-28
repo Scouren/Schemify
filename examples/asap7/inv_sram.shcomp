@@ -1,0 +1,48 @@
+schemify 1 shcomp
+  doc "asap7 inverter, sram devices, 3 fins each"
+  category logic
+
+pin A in -60 0
+pin Y out 60 0
+pin VDD inout 0 -40
+pin VSS inout 0 40
+
+impl sch schematic
+
+poly -30 -25 25 0 -30 25 -30 -25
+  closed true
+
+circle 30 0 5
+
+line -60 0 -30 0
+line 35 0 60 0
+line 0 -40 0 -12.5
+line 0 40 0 12.5
+
+stext -28 -38 R0 {name}
+  size 0.14
+stext -20 -5 R0 sram
+  size 0.12
+
+inst 000043 asap7:pmos_sram
+  at 0 -100 R0
+  name MP
+  nfin 3
+inst 000048 asap7:nmos_sram
+  at 0 100 R0
+  name MN
+  nfin 3
+
+label 100044 20 -70 R0 Y
+label 100045 -20 -100 R0 A
+label 100046 20 -130 R0 VDD
+label 100047 20 -100 R0 VDD
+label 100049 20 70 R0 Y
+label 10004a -20 100 R0 A
+label 10004b 20 130 R0 VSS
+label 10004c 20 100 R0 VSS
+
+port 20004d -160 0 R0 A
+port 20004e 160 0 R0 Y
+port 20004f -160 -160 R0 VDD
+port 20004g -160 160 R0 VSS

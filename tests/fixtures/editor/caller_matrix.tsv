@@ -1,0 +1,1153 @@
+name	kind	user	config	stream	plugin	agent
+agent.cancel	shcomp	run	run	run	run	run
+agent.cancel	shprim	run	run	run	run	run
+agent.cancel	shbench	run	run	run	run	run
+agent.context	shcomp	run	run	run	run	run
+agent.context	shprim	run	run	run	run	run
+agent.context	shbench	run	run	run	run	run
+agent.copy	shcomp	run	run	run	run	run
+agent.copy	shprim	run	run	run	run	run
+agent.copy	shbench	run	run	run	run	run
+agent.draft	shcomp	run	agent.draft: needs you (a click or a key), not a Lua call	agent.draft: needs you (a click or a key), not the command stream	agent.draft: needs you (a click or a key), not a plugin	agent.draft: needs you (a click or a key), not the agent
+agent.draft	shprim	run	agent.draft: needs you (a click or a key), not a Lua call	agent.draft: needs you (a click or a key), not the command stream	agent.draft: needs you (a click or a key), not a plugin	agent.draft: needs you (a click or a key), not the agent
+agent.draft	shbench	run	agent.draft: needs you (a click or a key), not a Lua call	agent.draft: needs you (a click or a key), not the command stream	agent.draft: needs you (a click or a key), not a plugin	agent.draft: needs you (a click or a key), not the agent
+agent.drop	shcomp	run	agent.drop: needs you (a click or a key), not a Lua call	agent.drop: needs you (a click or a key), not the command stream	agent.drop: needs you (a click or a key), not a plugin	agent.drop: needs you (a click or a key), not the agent
+agent.drop	shprim	run	agent.drop: needs you (a click or a key), not a Lua call	agent.drop: needs you (a click or a key), not the command stream	agent.drop: needs you (a click or a key), not a plugin	agent.drop: needs you (a click or a key), not the agent
+agent.drop	shbench	run	agent.drop: needs you (a click or a key), not a Lua call	agent.drop: needs you (a click or a key), not the command stream	agent.drop: needs you (a click or a key), not a plugin	agent.drop: needs you (a click or a key), not the agent
+agent.edit	shcomp	run	agent.edit: needs you (a click or a key), not a Lua call	agent.edit: needs you (a click or a key), not the command stream	agent.edit: needs you (a click or a key), not a plugin	agent.edit: needs you (a click or a key), not the agent
+agent.edit	shprim	run	agent.edit: needs you (a click or a key), not a Lua call	agent.edit: needs you (a click or a key), not the command stream	agent.edit: needs you (a click or a key), not a plugin	agent.edit: needs you (a click or a key), not the agent
+agent.edit	shbench	run	agent.edit: needs you (a click or a key), not a Lua call	agent.edit: needs you (a click or a key), not the command stream	agent.edit: needs you (a click or a key), not a plugin	agent.edit: needs you (a click or a key), not the agent
+agent.history	shcomp	run	agent.history: needs you (a click or a key), not a Lua call	agent.history: needs you (a click or a key), not the command stream	agent.history: needs you (a click or a key), not a plugin	agent.history: needs you (a click or a key), not the agent
+agent.history	shprim	run	agent.history: needs you (a click or a key), not a Lua call	agent.history: needs you (a click or a key), not the command stream	agent.history: needs you (a click or a key), not a plugin	agent.history: needs you (a click or a key), not the agent
+agent.history	shbench	run	agent.history: needs you (a click or a key), not a Lua call	agent.history: needs you (a click or a key), not the command stream	agent.history: needs you (a click or a key), not a plugin	agent.history: needs you (a click or a key), not the agent
+agent.image	shcomp	run	agent.image: needs you (a click or a key), not a Lua call	agent.image: needs you (a click or a key), not the command stream	agent.image: needs you (a click or a key), not a plugin	agent.image: needs you (a click or a key), not the agent
+agent.image	shprim	run	agent.image: needs you (a click or a key), not a Lua call	agent.image: needs you (a click or a key), not the command stream	agent.image: needs you (a click or a key), not a plugin	agent.image: needs you (a click or a key), not the agent
+agent.image	shbench	run	agent.image: needs you (a click or a key), not a Lua call	agent.image: needs you (a click or a key), not the command stream	agent.image: needs you (a click or a key), not a plugin	agent.image: needs you (a click or a key), not the agent
+agent.mode	shcomp	run	agent.mode: needs you (a click or a key), not a Lua call	agent.mode: needs you (a click or a key), not the command stream	agent.mode: needs you (a click or a key), not a plugin	agent.mode: needs you (a click or a key), not the agent
+agent.mode	shprim	run	agent.mode: needs you (a click or a key), not a Lua call	agent.mode: needs you (a click or a key), not the command stream	agent.mode: needs you (a click or a key), not a plugin	agent.mode: needs you (a click or a key), not the agent
+agent.mode	shbench	run	agent.mode: needs you (a click or a key), not a Lua call	agent.mode: needs you (a click or a key), not the command stream	agent.mode: needs you (a click or a key), not a plugin	agent.mode: needs you (a click or a key), not the agent
+agent.model	shcomp	run	agent.model: needs you (a click or a key), not a Lua call	agent.model: needs you (a click or a key), not the command stream	agent.model: needs you (a click or a key), not a plugin	agent.model: needs you (a click or a key), not the agent
+agent.model	shprim	run	agent.model: needs you (a click or a key), not a Lua call	agent.model: needs you (a click or a key), not the command stream	agent.model: needs you (a click or a key), not a plugin	agent.model: needs you (a click or a key), not the agent
+agent.model	shbench	run	agent.model: needs you (a click or a key), not a Lua call	agent.model: needs you (a click or a key), not the command stream	agent.model: needs you (a click or a key), not a plugin	agent.model: needs you (a click or a key), not the agent
+agent.new	shcomp	run	agent.new: needs you (a click or a key), not a Lua call	agent.new: needs you (a click or a key), not the command stream	agent.new: needs you (a click or a key), not a plugin	agent.new: needs you (a click or a key), not the agent
+agent.new	shprim	run	agent.new: needs you (a click or a key), not a Lua call	agent.new: needs you (a click or a key), not the command stream	agent.new: needs you (a click or a key), not a plugin	agent.new: needs you (a click or a key), not the agent
+agent.new	shbench	run	agent.new: needs you (a click or a key), not a Lua call	agent.new: needs you (a click or a key), not the command stream	agent.new: needs you (a click or a key), not a plugin	agent.new: needs you (a click or a key), not the agent
+agent.pick	shcomp	run	agent.pick: needs you (a click or a key), not a Lua call	agent.pick: needs you (a click or a key), not the command stream	agent.pick: needs you (a click or a key), not a plugin	agent.pick: needs you (a click or a key), not the agent
+agent.pick	shprim	run	agent.pick: needs you (a click or a key), not a Lua call	agent.pick: needs you (a click or a key), not the command stream	agent.pick: needs you (a click or a key), not a plugin	agent.pick: needs you (a click or a key), not the agent
+agent.pick	shbench	run	agent.pick: needs you (a click or a key), not a Lua call	agent.pick: needs you (a click or a key), not the command stream	agent.pick: needs you (a click or a key), not a plugin	agent.pick: needs you (a click or a key), not the agent
+agent.prompt	shcomp	run	agent.prompt: needs you (a click or a key), not a Lua call	agent.prompt: needs you (a click or a key), not the command stream	agent.prompt: needs you (a click or a key), not a plugin	agent.prompt: needs you (a click or a key), not the agent
+agent.prompt	shprim	run	agent.prompt: needs you (a click or a key), not a Lua call	agent.prompt: needs you (a click or a key), not the command stream	agent.prompt: needs you (a click or a key), not a plugin	agent.prompt: needs you (a click or a key), not the agent
+agent.prompt	shbench	run	agent.prompt: needs you (a click or a key), not a Lua call	agent.prompt: needs you (a click or a key), not the command stream	agent.prompt: needs you (a click or a key), not a plugin	agent.prompt: needs you (a click or a key), not the agent
+agent.send	shcomp	run	agent.send: needs you (a click or a key), not a Lua call	agent.send: needs you (a click or a key), not the command stream	agent.send: needs you (a click or a key), not a plugin	agent.send: needs you (a click or a key), not the agent
+agent.send	shprim	run	agent.send: needs you (a click or a key), not a Lua call	agent.send: needs you (a click or a key), not the command stream	agent.send: needs you (a click or a key), not a plugin	agent.send: needs you (a click or a key), not the agent
+agent.send	shbench	run	agent.send: needs you (a click or a key), not a Lua call	agent.send: needs you (a click or a key), not the command stream	agent.send: needs you (a click or a key), not a plugin	agent.send: needs you (a click or a key), not the agent
+agent.toggle	shcomp	run	run	run	run	run
+agent.toggle	shprim	run	run	run	run	run
+agent.toggle	shbench	run	run	run	run	run
+cell.add_bench	shcomp	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)
+cell.add_bench	shprim	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)
+cell.add_bench	shbench	run	run	run	run	run
+cell.add_impl	shcomp	run	run	run	run	run
+cell.add_impl	shprim	run	run	run	run	run
+cell.add_impl	shbench	run	run	run	run	run
+cell.add_param	shcomp	run	run	run	run	run
+cell.add_param	shprim	run	run	run	run	run
+cell.add_param	shbench	run	run	run	run	run
+cell.delete	shcomp	run	run	run	run	run
+cell.delete	shprim	run	run	run	run	run
+cell.delete	shbench	run	run	run	run	run
+cell.pin_down	shcomp	run	run	run	run	run
+cell.pin_down	shprim	run	run	run	run	run
+cell.pin_down	shbench	run	run	run	run	run
+cell.pin_up	shcomp	run	run	run	run	run
+cell.pin_up	shprim	run	run	run	run	run
+cell.pin_up	shbench	run	run	run	run	run
+cell.set	shcomp	run	run	run	run	run
+cell.set	shprim	run	run	run	run	run
+cell.set	shbench	run	run	run	run	run
+cell.symbol_from_ports	shcomp	run	run	run	run	run
+cell.symbol_from_ports	shprim	run	run	run	run	run
+cell.symbol_from_ports	shbench	run	run	run	run	run
+cell.sync_apply	shcomp	run	run	run	run	run
+cell.sync_apply	shprim	run	run	run	run	run
+cell.sync_apply	shbench	run	run	run	run	run
+cell.sync_cancel	shcomp	run	run	run	run	run
+cell.sync_cancel	shprim	run	run	run	run	run
+cell.sync_cancel	shbench	run	run	run	run	run
+cell.sync_ports	shcomp	run	run	run	run	run
+cell.sync_ports	shprim	run	run	run	run	run
+cell.sync_ports	shbench	run	run	run	run	run
+checks.pick	shcomp	run	run	run	run	run
+checks.pick	shprim	run	run	run	run	run
+checks.pick	shbench	run	run	run	run	run
+choose.filter	shcomp	run	run	run	run	run
+choose.filter	shprim	run	run	run	run	run
+choose.filter	shbench	run	run	run	run	run
+choose.pick	shcomp	run	run	run	run	run
+choose.pick	shprim	run	run	run	run	run
+choose.pick	shbench	run	run	run	run	run
+core.agent.accept_all	shcomp	core.agent.accept_all: answers only its own button	core.agent.accept_all: needs you (a click or a key), not a Lua call	core.agent.accept_all: needs you (a click or a key), not the command stream	core.agent.accept_all: not for plugins	core.agent.accept_all: needs you (a click or a key), not the agent
+core.agent.accept_all	shprim	core.agent.accept_all: answers only its own button	core.agent.accept_all: needs you (a click or a key), not a Lua call	core.agent.accept_all: needs you (a click or a key), not the command stream	core.agent.accept_all: not for plugins	core.agent.accept_all: needs you (a click or a key), not the agent
+core.agent.accept_all	shbench	core.agent.accept_all: answers only its own button	core.agent.accept_all: needs you (a click or a key), not a Lua call	core.agent.accept_all: needs you (a click or a key), not the command stream	core.agent.accept_all: not for plugins	core.agent.accept_all: needs you (a click or a key), not the agent
+core.agent.allow	shcomp	core.agent.allow: answers only its own button	core.agent.allow: needs you (a click or a key), not a Lua call	core.agent.allow: needs you (a click or a key), not the command stream	core.agent.allow: not for plugins	core.agent.allow: needs you (a click or a key), not the agent
+core.agent.allow	shprim	core.agent.allow: answers only its own button	core.agent.allow: needs you (a click or a key), not a Lua call	core.agent.allow: needs you (a click or a key), not the command stream	core.agent.allow: not for plugins	core.agent.allow: needs you (a click or a key), not the agent
+core.agent.allow	shbench	core.agent.allow: answers only its own button	core.agent.allow: needs you (a click or a key), not a Lua call	core.agent.allow: needs you (a click or a key), not the command stream	core.agent.allow: not for plugins	core.agent.allow: needs you (a click or a key), not the agent
+core.agent.approve	shcomp	core.agent.approve: answers only its own button	core.agent.approve: needs you (a click or a key), not a Lua call	core.agent.approve: needs you (a click or a key), not the command stream	core.agent.approve: not for plugins	core.agent.approve: needs you (a click or a key), not the agent
+core.agent.approve	shprim	core.agent.approve: answers only its own button	core.agent.approve: needs you (a click or a key), not a Lua call	core.agent.approve: needs you (a click or a key), not the command stream	core.agent.approve: not for plugins	core.agent.approve: needs you (a click or a key), not the agent
+core.agent.approve	shbench	core.agent.approve: answers only its own button	core.agent.approve: needs you (a click or a key), not a Lua call	core.agent.approve: needs you (a click or a key), not the command stream	core.agent.approve: not for plugins	core.agent.approve: needs you (a click or a key), not the agent
+core.agent.deny	shcomp	core.agent.deny: answers only its own button	core.agent.deny: needs you (a click or a key), not a Lua call	core.agent.deny: needs you (a click or a key), not the command stream	core.agent.deny: not for plugins	core.agent.deny: needs you (a click or a key), not the agent
+core.agent.deny	shprim	core.agent.deny: answers only its own button	core.agent.deny: needs you (a click or a key), not a Lua call	core.agent.deny: needs you (a click or a key), not the command stream	core.agent.deny: not for plugins	core.agent.deny: needs you (a click or a key), not the agent
+core.agent.deny	shbench	core.agent.deny: answers only its own button	core.agent.deny: needs you (a click or a key), not a Lua call	core.agent.deny: needs you (a click or a key), not the command stream	core.agent.deny: not for plugins	core.agent.deny: needs you (a click or a key), not the agent
+core.agent.reject_all	shcomp	core.agent.reject_all: answers only its own button	core.agent.reject_all: needs you (a click or a key), not a Lua call	core.agent.reject_all: needs you (a click or a key), not the command stream	core.agent.reject_all: not for plugins	core.agent.reject_all: needs you (a click or a key), not the agent
+core.agent.reject_all	shprim	core.agent.reject_all: answers only its own button	core.agent.reject_all: needs you (a click or a key), not a Lua call	core.agent.reject_all: needs you (a click or a key), not the command stream	core.agent.reject_all: not for plugins	core.agent.reject_all: needs you (a click or a key), not the agent
+core.agent.reject_all	shbench	core.agent.reject_all: answers only its own button	core.agent.reject_all: needs you (a click or a key), not a Lua call	core.agent.reject_all: needs you (a click or a key), not the command stream	core.agent.reject_all: not for plugins	core.agent.reject_all: needs you (a click or a key), not the agent
+core.agent.restore	shcomp	core.agent.restore: answers only its own button	core.agent.restore: needs you (a click or a key), not a Lua call	core.agent.restore: needs you (a click or a key), not the command stream	core.agent.restore: not for plugins	core.agent.restore: needs you (a click or a key), not the agent
+core.agent.restore	shprim	core.agent.restore: answers only its own button	core.agent.restore: needs you (a click or a key), not a Lua call	core.agent.restore: needs you (a click or a key), not the command stream	core.agent.restore: not for plugins	core.agent.restore: needs you (a click or a key), not the agent
+core.agent.restore	shbench	core.agent.restore: answers only its own button	core.agent.restore: needs you (a click or a key), not a Lua call	core.agent.restore: needs you (a click or a key), not the command stream	core.agent.restore: not for plugins	core.agent.restore: needs you (a click or a key), not the agent
+core.grants.cancel	shcomp	run	core.grants.cancel: needs you (a click or a key), not a Lua call	core.grants.cancel: needs you (a click or a key), not the command stream	core.grants.cancel: not for plugins	core.grants.cancel: needs you (a click or a key), not the agent
+core.grants.cancel	shprim	run	core.grants.cancel: needs you (a click or a key), not a Lua call	core.grants.cancel: needs you (a click or a key), not the command stream	core.grants.cancel: not for plugins	core.grants.cancel: needs you (a click or a key), not the agent
+core.grants.cancel	shbench	run	core.grants.cancel: needs you (a click or a key), not a Lua call	core.grants.cancel: needs you (a click or a key), not the command stream	core.grants.cancel: not for plugins	core.grants.cancel: needs you (a click or a key), not the agent
+core.grants.ok	shcomp	run	core.grants.ok: needs you (a click or a key), not a Lua call	core.grants.ok: needs you (a click or a key), not the command stream	core.grants.ok: not for plugins	core.grants.ok: needs you (a click or a key), not the agent
+core.grants.ok	shprim	run	core.grants.ok: needs you (a click or a key), not a Lua call	core.grants.ok: needs you (a click or a key), not the command stream	core.grants.ok: not for plugins	core.grants.ok: needs you (a click or a key), not the agent
+core.grants.ok	shbench	run	core.grants.ok: needs you (a click or a key), not a Lua call	core.grants.ok: needs you (a click or a key), not the command stream	core.grants.ok: not for plugins	core.grants.ok: needs you (a click or a key), not the agent
+core.program.cancel	shcomp	run	core.program.cancel: needs you (a click or a key), not a Lua call	core.program.cancel: needs you (a click or a key), not the command stream	core.program.cancel: not for plugins	core.program.cancel: needs you (a click or a key), not the agent
+core.program.cancel	shprim	run	core.program.cancel: needs you (a click or a key), not a Lua call	core.program.cancel: needs you (a click or a key), not the command stream	core.program.cancel: not for plugins	core.program.cancel: needs you (a click or a key), not the agent
+core.program.cancel	shbench	run	core.program.cancel: needs you (a click or a key), not a Lua call	core.program.cancel: needs you (a click or a key), not the command stream	core.program.cancel: not for plugins	core.program.cancel: needs you (a click or a key), not the agent
+core.program.install	shcomp	run	core.program.install: needs you (a click or a key), not a Lua call	core.program.install: needs you (a click or a key), not the command stream	core.program.install: not for plugins	core.program.install: needs you (a click or a key), not the agent
+core.program.install	shprim	run	core.program.install: needs you (a click or a key), not a Lua call	core.program.install: needs you (a click or a key), not the command stream	core.program.install: not for plugins	core.program.install: needs you (a click or a key), not the agent
+core.program.install	shbench	run	core.program.install: needs you (a click or a key), not a Lua call	core.program.install: needs you (a click or a key), not the command stream	core.program.install: not for plugins	core.program.install: needs you (a click or a key), not the agent
+core.program.log	shcomp	run	core.program.log: needs you (a click or a key), not a Lua call	core.program.log: needs you (a click or a key), not the command stream	core.program.log: not for plugins	core.program.log: needs you (a click or a key), not the agent
+core.program.log	shprim	run	core.program.log: needs you (a click or a key), not a Lua call	core.program.log: needs you (a click or a key), not the command stream	core.program.log: not for plugins	core.program.log: needs you (a click or a key), not the agent
+core.program.log	shbench	run	core.program.log: needs you (a click or a key), not a Lua call	core.program.log: needs you (a click or a key), not the command stream	core.program.log: not for plugins	core.program.log: needs you (a click or a key), not the agent
+core.program.page	shcomp	run	core.program.page: needs you (a click or a key), not a Lua call	core.program.page: needs you (a click or a key), not the command stream	core.program.page: not for plugins	core.program.page: needs you (a click or a key), not the agent
+core.program.page	shprim	run	core.program.page: needs you (a click or a key), not a Lua call	core.program.page: needs you (a click or a key), not the command stream	core.program.page: not for plugins	core.program.page: needs you (a click or a key), not the agent
+core.program.page	shbench	run	core.program.page: needs you (a click or a key), not a Lua call	core.program.page: needs you (a click or a key), not the command stream	core.program.page: not for plugins	core.program.page: needs you (a click or a key), not the agent
+core.program.remove	shcomp	run	core.program.remove: needs you (a click or a key), not a Lua call	core.program.remove: needs you (a click or a key), not the command stream	core.program.remove: not for plugins	core.program.remove: needs you (a click or a key), not the agent
+core.program.remove	shprim	run	core.program.remove: needs you (a click or a key), not a Lua call	core.program.remove: needs you (a click or a key), not the command stream	core.program.remove: not for plugins	core.program.remove: needs you (a click or a key), not the agent
+core.program.remove	shbench	run	core.program.remove: needs you (a click or a key), not a Lua call	core.program.remove: needs you (a click or a key), not the command stream	core.program.remove: not for plugins	core.program.remove: needs you (a click or a key), not the agent
+core.program.use	shcomp	run	core.program.use: needs you (a click or a key), not a Lua call	core.program.use: needs you (a click or a key), not the command stream	core.program.use: not for plugins	core.program.use: needs you (a click or a key), not the agent
+core.program.use	shprim	run	core.program.use: needs you (a click or a key), not a Lua call	core.program.use: needs you (a click or a key), not the command stream	core.program.use: not for plugins	core.program.use: needs you (a click or a key), not the agent
+core.program.use	shbench	run	core.program.use: needs you (a click or a key), not a Lua call	core.program.use: needs you (a click or a key), not the command stream	core.program.use: not for plugins	core.program.use: needs you (a click or a key), not the agent
+core.store.bundle	shcomp	run	core.store.bundle: needs you (a click or a key), not a Lua call	core.store.bundle: needs you (a click or a key), not the command stream	core.store.bundle: not for plugins	core.store.bundle: needs you (a click or a key), not the agent
+core.store.bundle	shprim	run	core.store.bundle: needs you (a click or a key), not a Lua call	core.store.bundle: needs you (a click or a key), not the command stream	core.store.bundle: not for plugins	core.store.bundle: needs you (a click or a key), not the agent
+core.store.bundle	shbench	run	core.store.bundle: needs you (a click or a key), not a Lua call	core.store.bundle: needs you (a click or a key), not the command stream	core.store.bundle: not for plugins	core.store.bundle: needs you (a click or a key), not the agent
+core.store.bundle_update	shcomp	run	core.store.bundle_update: needs you (a click or a key), not a Lua call	core.store.bundle_update: needs you (a click or a key), not the command stream	core.store.bundle_update: not for plugins	core.store.bundle_update: needs you (a click or a key), not the agent
+core.store.bundle_update	shprim	run	core.store.bundle_update: needs you (a click or a key), not a Lua call	core.store.bundle_update: needs you (a click or a key), not the command stream	core.store.bundle_update: not for plugins	core.store.bundle_update: needs you (a click or a key), not the agent
+core.store.bundle_update	shbench	run	core.store.bundle_update: needs you (a click or a key), not a Lua call	core.store.bundle_update: needs you (a click or a key), not the command stream	core.store.bundle_update: not for plugins	core.store.bundle_update: needs you (a click or a key), not the agent
+core.store.disable	shcomp	run	core.store.disable: needs you (a click or a key), not a Lua call	core.store.disable: needs you (a click or a key), not the command stream	core.store.disable: not for plugins	core.store.disable: needs you (a click or a key), not the agent
+core.store.disable	shprim	run	core.store.disable: needs you (a click or a key), not a Lua call	core.store.disable: needs you (a click or a key), not the command stream	core.store.disable: not for plugins	core.store.disable: needs you (a click or a key), not the agent
+core.store.disable	shbench	run	core.store.disable: needs you (a click or a key), not a Lua call	core.store.disable: needs you (a click or a key), not the command stream	core.store.disable: not for plugins	core.store.disable: needs you (a click or a key), not the agent
+core.store.enable	shcomp	run	core.store.enable: needs you (a click or a key), not a Lua call	core.store.enable: needs you (a click or a key), not the command stream	core.store.enable: not for plugins	core.store.enable: needs you (a click or a key), not the agent
+core.store.enable	shprim	run	core.store.enable: needs you (a click or a key), not a Lua call	core.store.enable: needs you (a click or a key), not the command stream	core.store.enable: not for plugins	core.store.enable: needs you (a click or a key), not the agent
+core.store.enable	shbench	run	core.store.enable: needs you (a click or a key), not a Lua call	core.store.enable: needs you (a click or a key), not the command stream	core.store.enable: not for plugins	core.store.enable: needs you (a click or a key), not the agent
+core.store.file	shcomp	run	core.store.file: needs you (a click or a key), not a Lua call	core.store.file: needs you (a click or a key), not the command stream	core.store.file: not for plugins	core.store.file: needs you (a click or a key), not the agent
+core.store.file	shprim	run	core.store.file: needs you (a click or a key), not a Lua call	core.store.file: needs you (a click or a key), not the command stream	core.store.file: not for plugins	core.store.file: needs you (a click or a key), not the agent
+core.store.file	shbench	run	core.store.file: needs you (a click or a key), not a Lua call	core.store.file: needs you (a click or a key), not the command stream	core.store.file: not for plugins	core.store.file: needs you (a click or a key), not the agent
+core.store.git	shcomp	run	core.store.git: needs you (a click or a key), not a Lua call	core.store.git: needs you (a click or a key), not the command stream	core.store.git: not for plugins	core.store.git: needs you (a click or a key), not the agent
+core.store.git	shprim	run	core.store.git: needs you (a click or a key), not a Lua call	core.store.git: needs you (a click or a key), not the command stream	core.store.git: not for plugins	core.store.git: needs you (a click or a key), not the agent
+core.store.git	shbench	run	core.store.git: needs you (a click or a key), not a Lua call	core.store.git: needs you (a click or a key), not the command stream	core.store.git: not for plugins	core.store.git: needs you (a click or a key), not the agent
+core.store.install	shcomp	run	core.store.install: needs you (a click or a key), not a Lua call	core.store.install: needs you (a click or a key), not the command stream	core.store.install: not for plugins	core.store.install: needs you (a click or a key), not the agent
+core.store.install	shprim	run	core.store.install: needs you (a click or a key), not a Lua call	core.store.install: needs you (a click or a key), not the command stream	core.store.install: not for plugins	core.store.install: needs you (a click or a key), not the agent
+core.store.install	shbench	run	core.store.install: needs you (a click or a key), not a Lua call	core.store.install: needs you (a click or a key), not the command stream	core.store.install: not for plugins	core.store.install: needs you (a click or a key), not the agent
+core.store.provide	shcomp	run	core.store.provide: needs you (a click or a key), not a Lua call	core.store.provide: needs you (a click or a key), not the command stream	core.store.provide: not for plugins	core.store.provide: needs you (a click or a key), not the agent
+core.store.provide	shprim	run	core.store.provide: needs you (a click or a key), not a Lua call	core.store.provide: needs you (a click or a key), not the command stream	core.store.provide: not for plugins	core.store.provide: needs you (a click or a key), not the agent
+core.store.provide	shbench	run	core.store.provide: needs you (a click or a key), not a Lua call	core.store.provide: needs you (a click or a key), not the command stream	core.store.provide: not for plugins	core.store.provide: needs you (a click or a key), not the agent
+core.store.rollback	shcomp	run	core.store.rollback: needs you (a click or a key), not a Lua call	core.store.rollback: needs you (a click or a key), not the command stream	core.store.rollback: not for plugins	core.store.rollback: needs you (a click or a key), not the agent
+core.store.rollback	shprim	run	core.store.rollback: needs you (a click or a key), not a Lua call	core.store.rollback: needs you (a click or a key), not the command stream	core.store.rollback: not for plugins	core.store.rollback: needs you (a click or a key), not the agent
+core.store.rollback	shbench	run	core.store.rollback: needs you (a click or a key), not a Lua call	core.store.rollback: needs you (a click or a key), not the command stream	core.store.rollback: not for plugins	core.store.rollback: needs you (a click or a key), not the agent
+core.store.uninstall	shcomp	run	core.store.uninstall: needs you (a click or a key), not a Lua call	core.store.uninstall: needs you (a click or a key), not the command stream	core.store.uninstall: not for plugins	core.store.uninstall: needs you (a click or a key), not the agent
+core.store.uninstall	shprim	run	core.store.uninstall: needs you (a click or a key), not a Lua call	core.store.uninstall: needs you (a click or a key), not the command stream	core.store.uninstall: not for plugins	core.store.uninstall: needs you (a click or a key), not the agent
+core.store.uninstall	shbench	run	core.store.uninstall: needs you (a click or a key), not a Lua call	core.store.uninstall: needs you (a click or a key), not the command stream	core.store.uninstall: not for plugins	core.store.uninstall: needs you (a click or a key), not the agent
+core.store.update	shcomp	run	core.store.update: needs you (a click or a key), not a Lua call	core.store.update: needs you (a click or a key), not the command stream	core.store.update: not for plugins	core.store.update: needs you (a click or a key), not the agent
+core.store.update	shprim	run	core.store.update: needs you (a click or a key), not a Lua call	core.store.update: needs you (a click or a key), not the command stream	core.store.update: not for plugins	core.store.update: needs you (a click or a key), not the agent
+core.store.update	shbench	run	core.store.update: needs you (a click or a key), not a Lua call	core.store.update: needs you (a click or a key), not the command stream	core.store.update: not for plugins	core.store.update: needs you (a click or a key), not the agent
+core.tab.disable	shcomp	run	core.tab.disable: needs you (a click or a key), not a Lua call	core.tab.disable: needs you (a click or a key), not the command stream	core.tab.disable: not for plugins	core.tab.disable: needs you (a click or a key), not the agent
+core.tab.disable	shprim	run	core.tab.disable: needs you (a click or a key), not a Lua call	core.tab.disable: needs you (a click or a key), not the command stream	core.tab.disable: not for plugins	core.tab.disable: needs you (a click or a key), not the agent
+core.tab.disable	shbench	run	core.tab.disable: needs you (a click or a key), not a Lua call	core.tab.disable: needs you (a click or a key), not the command stream	core.tab.disable: not for plugins	core.tab.disable: needs you (a click or a key), not the agent
+core.tab.restart	shcomp	run	core.tab.restart: needs you (a click or a key), not a Lua call	core.tab.restart: needs you (a click or a key), not the command stream	core.tab.restart: not for plugins	core.tab.restart: needs you (a click or a key), not the agent
+core.tab.restart	shprim	run	core.tab.restart: needs you (a click or a key), not a Lua call	core.tab.restart: needs you (a click or a key), not the command stream	core.tab.restart: not for plugins	core.tab.restart: needs you (a click or a key), not the agent
+core.tab.restart	shbench	run	core.tab.restart: needs you (a click or a key), not a Lua call	core.tab.restart: needs you (a click or a key), not the command stream	core.tab.restart: not for plugins	core.tab.restart: needs you (a click or a key), not the agent
+core.trust.ok	shcomp	core.trust.ok: answers only its dialog's button	core.trust.ok: needs you (a click or a key), not a Lua call	core.trust.ok: needs you (a click or a key), not the command stream	core.trust.ok: not for plugins	core.trust.ok: needs you (a click or a key), not the agent
+core.trust.ok	shprim	core.trust.ok: answers only its dialog's button	core.trust.ok: needs you (a click or a key), not a Lua call	core.trust.ok: needs you (a click or a key), not the command stream	core.trust.ok: not for plugins	core.trust.ok: needs you (a click or a key), not the agent
+core.trust.ok	shbench	core.trust.ok: answers only its dialog's button	core.trust.ok: needs you (a click or a key), not a Lua call	core.trust.ok: needs you (a click or a key), not the command stream	core.trust.ok: not for plugins	core.trust.ok: needs you (a click or a key), not the agent
+core.trust.skip	shcomp	core.trust.skip: answers only its dialog's button	core.trust.skip: needs you (a click or a key), not a Lua call	core.trust.skip: needs you (a click or a key), not the command stream	core.trust.skip: not for plugins	core.trust.skip: needs you (a click or a key), not the agent
+core.trust.skip	shprim	core.trust.skip: answers only its dialog's button	core.trust.skip: needs you (a click or a key), not a Lua call	core.trust.skip: needs you (a click or a key), not the command stream	core.trust.skip: not for plugins	core.trust.skip: needs you (a click or a key), not the agent
+core.trust.skip	shbench	core.trust.skip: answers only its dialog's button	core.trust.skip: needs you (a click or a key), not a Lua call	core.trust.skip: needs you (a click or a key), not the command stream	core.trust.skip: not for plugins	core.trust.skip: needs you (a click or a key), not the agent
+ctx.menu	shcomp	run	run	run	run	run
+ctx.menu	shprim	run	run	run	run	run
+ctx.menu	shbench	run	run	run	run	run
+dialog.close	shcomp	run	run	run	run	run
+dialog.close	shprim	run	run	run	run	run
+dialog.close	shbench	run	run	run	run	run
+dialog.edit_file.ok	shcomp	run	run	run	run	run
+dialog.edit_file.ok	shprim	run	run	run	run	run
+dialog.edit_file.ok	shbench	run	run	run	run	run
+dialog.enter_text.ok	shcomp	run	run	run	run	run
+dialog.enter_text.ok	shprim	run	run	run	run	run
+dialog.enter_text.ok	shbench	run	run	run	run	run
+dialog.recover.discard	shcomp	run	run	run	run	run
+dialog.recover.discard	shprim	run	run	run	run	run
+dialog.recover.discard	shbench	run	run	run	run	run
+dialog.recover.ok	shcomp	run	run	run	run	run
+dialog.recover.ok	shprim	run	run	run	run	run
+dialog.recover.ok	shbench	run	run	run	run	run
+diff.jump	shcomp	run	run	run	run	run
+diff.jump	shprim	run	run	run	run	run
+diff.jump	shbench	run	run	run	run	run
+diff.list	shcomp	run	run	run	run	run
+diff.list	shprim	run	run	run	run	run
+diff.list	shbench	run	run	run	run	run
+docs.add_prose	shcomp	run	run	run	run	run
+docs.add_prose	shprim	run	run	run	run	run
+docs.add_prose	shbench	run	run	run	run	run
+docs.add_var	shcomp	run	run	run	run	run
+docs.add_var	shprim	run	run	run	run	run
+docs.add_var	shbench	run	run	run	run	run
+docs.delete_block	shcomp	run	run	run	run	run
+docs.delete_block	shprim	run	run	run	run	run
+docs.delete_block	shbench	run	run	run	run	run
+docs.edit	shcomp	run	run	run	run	run
+docs.edit	shprim	run	run	run	run	run
+docs.edit	shbench	run	run	run	run	run
+docs.move_down	shcomp	run	run	run	run	run
+docs.move_down	shprim	run	run	run	run	run
+docs.move_down	shbench	run	run	run	run	run
+docs.move_up	shcomp	run	run	run	run	run
+docs.move_up	shprim	run	run	run	run	run
+docs.move_up	shbench	run	run	run	run	run
+docs.prose_ok	shcomp	run	run	run	run	run
+docs.prose_ok	shprim	run	run	run	run	run
+docs.prose_ok	shbench	run	run	run	run	run
+docs.select	shcomp	run	run	run	run	run
+docs.select	shprim	run	run	run	run	run
+docs.select	shbench	run	run	run	run	run
+docs.source	shcomp	run	run	run	run	run
+docs.source	shprim	run	run	run	run	run
+docs.source	shbench	run	run	run	run	run
+docs.var_ok	shcomp	run	run	run	run	run
+docs.var_ok	shprim	run	run	run	run	run
+docs.var_ok	shbench	run	run	run	run	run
+edit.accept_change	shcomp	run	edit.accept_change: needs you (a click or a key), not a Lua call	edit.accept_change: needs you (a click or a key), not the command stream	edit.accept_change: needs you (a click or a key), not a plugin	edit.accept_change: needs you (a click or a key), not the agent
+edit.accept_change	shprim	run	edit.accept_change: needs you (a click or a key), not a Lua call	edit.accept_change: needs you (a click or a key), not the command stream	edit.accept_change: needs you (a click or a key), not a plugin	edit.accept_change: needs you (a click or a key), not the agent
+edit.accept_change	shbench	run	edit.accept_change: needs you (a click or a key), not a Lua call	edit.accept_change: needs you (a click or a key), not the command stream	edit.accept_change: needs you (a click or a key), not a plugin	edit.accept_change: needs you (a click or a key), not the agent
+edit.accept_staged	shcomp	run	edit.accept_staged: needs you (a click or a key), not a Lua call	edit.accept_staged: needs you (a click or a key), not the command stream	edit.accept_staged: needs you (a click or a key), not a plugin	edit.accept_staged: needs you (a click or a key), not the agent
+edit.accept_staged	shprim	run	edit.accept_staged: needs you (a click or a key), not a Lua call	edit.accept_staged: needs you (a click or a key), not the command stream	edit.accept_staged: needs you (a click or a key), not a plugin	edit.accept_staged: needs you (a click or a key), not the agent
+edit.accept_staged	shbench	run	edit.accept_staged: needs you (a click or a key), not a Lua call	edit.accept_staged: needs you (a click or a key), not the command stream	edit.accept_staged: needs you (a click or a key), not a plugin	edit.accept_staged: needs you (a click or a key), not the agent
+edit.constrained_horizontal_move	shcomp	run	run	run	run	run
+edit.constrained_horizontal_move	shprim	run	run	run	run	run
+edit.constrained_horizontal_move	shbench	run	run	run	run	run
+edit.constrained_vertical_move	shcomp	run	run	run	run	run
+edit.constrained_vertical_move	shprim	run	run	run	run	run
+edit.constrained_vertical_move	shbench	run	run	run	run	run
+edit.copy	shcomp	run	run	run	run	run
+edit.copy	shprim	run	run	run	run	run
+edit.copy	shbench	run	run	run	run	run
+edit.cut	shcomp	run	run	run	run	run
+edit.cut	shprim	run	run	run	run	run
+edit.cut	shbench	run	run	run	run	run
+edit.delete	shcomp	run	run	run	run	run
+edit.delete	shprim	run	run	run	run	run
+edit.delete	shbench	run	run	run	run	run
+edit.duplicate_objects	shcomp	run	run	run	run	run
+edit.duplicate_objects	shprim	run	run	run	run	run
+edit.duplicate_objects	shbench	run	run	run	run	run
+edit.horizontal_flip_in_place_selected_object	shcomp	run	run	run	run	run
+edit.horizontal_flip_in_place_selected_object	shprim	run	run	run	run	run
+edit.horizontal_flip_in_place_selected_object	shbench	run	run	run	run	run
+edit.horizontal_flip_selected_objects	shcomp	run	run	run	run	run
+edit.horizontal_flip_selected_objects	shprim	run	run	run	run	run
+edit.horizontal_flip_selected_objects	shbench	run	run	run	run	run
+edit.move_objects	shcomp	run	run	run	run	run
+edit.move_objects	shprim	run	run	run	run	run
+edit.move_objects	shbench	run	run	run	run	run
+edit.move_objects_adding_wires_to_connected_p	shcomp	run	run	run	run	run
+edit.move_objects_adding_wires_to_connected_p	shprim	run	run	run	run	run
+edit.move_objects_adding_wires_to_connected_p	shbench	run	run	run	run	run
+edit.move_objects_stretching_attached_wires	shcomp	run	run	run	run	run
+edit.move_objects_stretching_attached_wires	shprim	run	run	run	run	run
+edit.move_objects_stretching_attached_wires	shbench	run	run	run	run	run
+edit.open_sub_schematic_tab	shcomp	run	run	run	run	run
+edit.open_sub_schematic_tab	shprim	run	run	run	run	run
+edit.open_sub_schematic_tab	shbench	run	run	run	run	run
+edit.open_symbol_tab	shcomp	run	run	run	run	run
+edit.open_symbol_tab	shprim	run	run	run	run	run
+edit.open_symbol_tab	shbench	run	run	run	run	run
+edit.paste	shcomp	run	run	run	run	run
+edit.paste	shprim	run	run	run	run	run
+edit.paste	shbench	run	run	run	run	run
+edit.pop	shcomp	run	run	run	run	run
+edit.pop	shprim	run	run	run	run	run
+edit.pop	shbench	run	run	run	run	run
+edit.push_schematic	shcomp	run	run	run	run	run
+edit.push_schematic	shprim	run	run	run	run	run
+edit.push_schematic	shbench	run	run	run	run	run
+edit.push_symbol	shcomp	run	run	run	run	run
+edit.push_symbol	shprim	run	run	run	run	run
+edit.push_symbol	shbench	run	run	run	run	run
+edit.redo	shcomp	run	run	run	run	run
+edit.redo	shprim	run	run	run	run	run
+edit.redo	shbench	run	run	run	run	run
+edit.reject_change	shcomp	run	edit.reject_change: needs you (a click or a key), not a Lua call	edit.reject_change: needs you (a click or a key), not the command stream	edit.reject_change: needs you (a click or a key), not a plugin	edit.reject_change: needs you (a click or a key), not the agent
+edit.reject_change	shprim	run	edit.reject_change: needs you (a click or a key), not a Lua call	edit.reject_change: needs you (a click or a key), not the command stream	edit.reject_change: needs you (a click or a key), not a plugin	edit.reject_change: needs you (a click or a key), not the agent
+edit.reject_change	shbench	run	edit.reject_change: needs you (a click or a key), not a Lua call	edit.reject_change: needs you (a click or a key), not the command stream	edit.reject_change: needs you (a click or a key), not a plugin	edit.reject_change: needs you (a click or a key), not the agent
+edit.reject_staged	shcomp	run	edit.reject_staged: needs you (a click or a key), not a Lua call	edit.reject_staged: needs you (a click or a key), not the command stream	edit.reject_staged: needs you (a click or a key), not a plugin	edit.reject_staged: needs you (a click or a key), not the agent
+edit.reject_staged	shprim	run	edit.reject_staged: needs you (a click or a key), not a Lua call	edit.reject_staged: needs you (a click or a key), not the command stream	edit.reject_staged: needs you (a click or a key), not a plugin	edit.reject_staged: needs you (a click or a key), not the agent
+edit.reject_staged	shbench	run	edit.reject_staged: needs you (a click or a key), not a Lua call	edit.reject_staged: needs you (a click or a key), not the command stream	edit.reject_staged: needs you (a click or a key), not a plugin	edit.reject_staged: needs you (a click or a key), not the agent
+edit.review_saved	shcomp	run	run	run	run	run
+edit.review_saved	shprim	run	run	run	run	run
+edit.review_saved	shbench	run	run	run	run	run
+edit.rotate_in_place_selected_objects	shcomp	run	run	run	run	run
+edit.rotate_in_place_selected_objects	shprim	run	run	run	run	run
+edit.rotate_in_place_selected_objects	shbench	run	run	run	run	run
+edit.rotate_selected_objects	shcomp	run	run	run	run	run
+edit.rotate_selected_objects	shprim	run	run	run	run	run
+edit.rotate_selected_objects	shbench	run	run	run	run	run
+edit.select_all	shcomp	run	run	run	run	run
+edit.select_all	shprim	run	run	run	run	run
+edit.select_all	shbench	run	run	run	run	run
+edit.show_staged	shcomp	run	run	run	run	run
+edit.show_staged	shprim	run	run	run	run	run
+edit.show_staged	shbench	run	run	run	run	run
+edit.unconstrained_move	shcomp	run	run	run	run	run
+edit.unconstrained_move	shprim	run	run	run	run	run
+edit.unconstrained_move	shbench	run	run	run	run	run
+edit.undo	shcomp	run	run	run	run	run
+edit.undo	shprim	run	run	run	run	run
+edit.undo	shbench	run	run	run	run	run
+edit.unselect_area	shcomp	run	run	run	run	run
+edit.unselect_area	shprim	run	run	run	run	run
+edit.unselect_area	shbench	run	run	run	run	run
+edit.unselect_under_mouse	shcomp	run	run	run	run	run
+edit.unselect_under_mouse	shprim	run	run	run	run	run
+edit.unselect_under_mouse	shbench	run	run	run	run	run
+edit.vertical_flip_in_place_selected_objects	shcomp	run	run	run	run	run
+edit.vertical_flip_in_place_selected_objects	shprim	run	run	run	run	run
+edit.vertical_flip_in_place_selected_objects	shbench	run	run	run	run	run
+edit.vertical_flip_selected_objects	shcomp	run	run	run	run	run
+edit.vertical_flip_selected_objects	shprim	run	run	run	run	run
+edit.vertical_flip_selected_objects	shbench	run	run	run	run	run
+explorer.file	shcomp	run	run	run	run	run
+explorer.file	shprim	run	run	run	run	run
+explorer.file	shbench	run	run	run	run	run
+explorer.pick	shcomp	run	run	run	run	run
+explorer.pick	shprim	run	run	run	run	run
+explorer.pick	shbench	run	run	run	run	run
+explorer.toggle	shcomp	run	run	run	run	run
+explorer.toggle	shprim	run	run	run	run	run
+explorer.toggle	shbench	run	run	run	run	run
+field.typed	shcomp	run	run	run	run	run
+field.typed	shprim	run	run	run	run	run
+field.typed	shbench	run	run	run	run	run
+file.clear_schematic	shcomp	run	run	run	run	run
+file.clear_schematic	shprim	run	run	run	run	run
+file.clear_schematic	shbench	run	run	run	run	run
+file.clear_symbol	shcomp	run	run	run	run	run
+file.clear_symbol	shprim	run	run	run	run	run
+file.clear_symbol	shbench	run	run	run	run	run
+file.close_schematic	shcomp	run	run	run	run	run
+file.close_schematic	shprim	run	run	run	run	run
+file.close_schematic	shbench	run	run	run	run	run
+file.component_browser	shcomp	run	run	run	run	run
+file.component_browser	shprim	run	run	run	run	run
+file.component_browser	shbench	run	run	run	run	run
+file.create_new_window_tab	shcomp	run	run	run	run	run
+file.create_new_window_tab	shprim	run	run	run	run	run
+file.create_new_window_tab	shbench	run	run	run	run	run
+file.delete_files	shcomp	run	file.delete_files: needs you (a click or a key), not a Lua call	file.delete_files: needs you (a click or a key), not the command stream	file.delete_files: needs you (a click or a key), not a plugin	file.delete_files: needs you (a click or a key), not the agent
+file.delete_files	shprim	run	file.delete_files: needs you (a click or a key), not a Lua call	file.delete_files: needs you (a click or a key), not the command stream	file.delete_files: needs you (a click or a key), not a plugin	file.delete_files: needs you (a click or a key), not the agent
+file.delete_files	shbench	run	file.delete_files: needs you (a click or a key), not a Lua call	file.delete_files: needs you (a click or a key), not the command stream	file.delete_files: needs you (a click or a key), not a plugin	file.delete_files: needs you (a click or a key), not the agent
+file.export_cdl	shcomp	run	run	run	run	run
+file.export_cdl	shprim	run	run	run	run	run
+file.export_cdl	shbench	run	run	run	run	run
+file.export_project	shcomp	run	run	run	run	run
+file.export_project	shprim	run	run	run	run	run
+file.export_project	shbench	run	run	run	run	run
+file.image_export.eps_selection_export	shcomp	run	run	run	run	run
+file.image_export.eps_selection_export	shprim	run	run	run	run	run
+file.image_export.eps_selection_export	shbench	run	run	run	run	run
+file.image_export.hierarchical_pdf_ps_export	shcomp	run	run	run	run	run
+file.image_export.hierarchical_pdf_ps_export	shprim	run	run	run	run	run
+file.image_export.hierarchical_pdf_ps_export	shbench	run	run	run	run	run
+file.image_export.pdf_ps_export	shcomp	run	run	run	run	run
+file.image_export.pdf_ps_export	shprim	run	run	run	run	run
+file.image_export.pdf_ps_export	shbench	run	run	run	run	run
+file.image_export.pdf_ps_export_full	shcomp	run	run	run	run	run
+file.image_export.pdf_ps_export_full	shprim	run	run	run	run	run
+file.image_export.pdf_ps_export_full	shbench	run	run	run	run	run
+file.image_export.png_export	shcomp	run	run	run	run	run
+file.image_export.png_export	shprim	run	run	run	run	run
+file.image_export.png_export	shbench	run	run	run	run	run
+file.image_export.png_export_full	shcomp	run	run	run	run	run
+file.image_export.png_export_full	shprim	run	run	run	run	run
+file.image_export.png_export_full	shbench	run	run	run	run	run
+file.image_export.svg_export	shcomp	run	run	run	run	run
+file.image_export.svg_export	shprim	run	run	run	run	run
+file.image_export.svg_export	shbench	run	run	run	run	run
+file.merge	shcomp	run	run	run	run	run
+file.merge	shprim	run	run	run	run	run
+file.merge	shbench	run	run	run	run	run
+file.open	shcomp	run	run	run	run	run
+file.open	shprim	run	run	run	run	run
+file.open	shbench	run	run	run	run	run
+file.open_most_recent	shcomp	run	run	run	run	run
+file.open_most_recent	shprim	run	run	run	run	run
+file.open_most_recent	shbench	run	run	run	run	run
+file.open_recent	shcomp	run	run	run	run	run
+file.open_recent	shprim	run	run	run	run	run
+file.open_recent	shbench	run	run	run	run	run
+file.quit	shcomp	run	run	run	run	run
+file.quit	shprim	run	run	run	run	run
+file.quit	shbench	run	run	run	run	run
+file.reload	shcomp	run	run	run	run	run
+file.reload	shprim	run	run	run	run	run
+file.reload	shbench	run	run	run	run	run
+file.save	shcomp	run	run	run	run	run
+file.save	shprim	run	run	run	run	run
+file.save	shbench	run	run	run	run	run
+file.save_as	shcomp	run	run	run	run	run
+file.save_as	shprim	run	run	run	run	run
+file.save_as	shbench	run	run	run	run	run
+file.save_as_symbol	shcomp	run	run	run	run	run
+file.save_as_symbol	shprim	run	run	run	run	run
+file.save_as_symbol	shbench	run	run	run	run	run
+gate.add_block	shcomp	run	gate.add_block: needs you (a click or a key), not a Lua call	gate.add_block: needs you (a click or a key), not the command stream	gate.add_block: needs you (a click or a key), not a plugin	gate.add_block: needs you (a click or a key), not the agent
+gate.add_block	shprim	run	gate.add_block: needs you (a click or a key), not a Lua call	gate.add_block: needs you (a click or a key), not the command stream	gate.add_block: needs you (a click or a key), not a plugin	gate.add_block: needs you (a click or a key), not the agent
+gate.add_block	shbench	run	gate.add_block: needs you (a click or a key), not a Lua call	gate.add_block: needs you (a click or a key), not the command stream	gate.add_block: needs you (a click or a key), not a plugin	gate.add_block: needs you (a click or a key), not the agent
+help.about	shcomp	run	run	run	run	run
+help.about	shprim	run	run	run	run	run
+help.about	shbench	run	run	run	run	run
+help.check_updates	shcomp	run	run	run	run	run
+help.check_updates	shprim	run	run	run	run	run
+help.check_updates	shbench	run	run	run	run	run
+help.guide	shcomp	run	run	run	run	run
+help.guide	shprim	run	run	run	run	run
+help.guide	shbench	run	run	run	run	run
+help.help	shcomp	run	run	run	run	run
+help.help	shprim	run	run	run	run	run
+help.help	shbench	run	run	run	run	run
+highlight.auto_highlight_net_pins	shcomp	run	run	run	run	run
+highlight.auto_highlight_net_pins	shprim	run	run	run	run	run
+highlight.auto_highlight_net_pins	shbench	run	run	run	run	run
+highlight.compare_schematics	shcomp	run	run	run	run	run
+highlight.compare_schematics	shprim	run	run	run	run	run
+highlight.compare_schematics	shbench	run	run	run	run	run
+highlight.enable_highlight_connected_instances	shcomp	run	run	run	run	run
+highlight.enable_highlight_connected_instances	shprim	run	run	run	run	run
+highlight.enable_highlight_connected_instances	shbench	run	run	run	run	run
+highlight.highlight_duplicate_instance_names	shcomp	run	run	run	run	run
+highlight.highlight_duplicate_instance_names	shprim	run	run	run	run	run
+highlight.highlight_duplicate_instance_names	shbench	run	run	run	run	run
+highlight.highlight_net_pin_mismatches_on_sel_inst	shcomp	run	run	run	run	run
+highlight.highlight_net_pin_mismatches_on_sel_inst	shprim	run	run	run	run	run
+highlight.highlight_net_pin_mismatches_on_sel_inst	shbench	run	run	run	run	run
+highlight.highlight_selected_net_pins	shcomp	run	run	run	run	run
+highlight.highlight_selected_net_pins	shprim	run	run	run	run	run
+highlight.highlight_selected_net_pins	shbench	run	run	run	run	run
+highlight.increment_hilight_color	shcomp	run	run	run	run	run
+highlight.increment_hilight_color	shprim	run	run	run	run	run
+highlight.increment_hilight_color	shbench	run	run	run	run	run
+highlight.rename_duplicate_instance_names	shcomp	run	run	run	run	run
+highlight.rename_duplicate_instance_names	shprim	run	run	run	run	run
+highlight.rename_duplicate_instance_names	shbench	run	run	run	run	run
+highlight.select_hilight_nets_pins	shcomp	run	run	run	run	run
+highlight.select_hilight_nets_pins	shprim	run	run	run	run	run
+highlight.select_hilight_nets_pins	shbench	run	run	run	run	run
+highlight.select_overlapped_instances	shcomp	run	run	run	run	run
+highlight.select_overlapped_instances	shprim	run	run	run	run	run
+highlight.select_overlapped_instances	shbench	run	run	run	run	run
+highlight.send_selected_net_pins_to_viewer	shcomp	run	run	run	run	run
+highlight.send_selected_net_pins_to_viewer	shprim	run	run	run	run	run
+highlight.send_selected_net_pins_to_viewer	shbench	run	run	run	run	run
+highlight.set_schematic_to_compare_and_compare_wit	shcomp	run	run	run	run	run
+highlight.set_schematic_to_compare_and_compare_wit	shprim	run	run	run	run	run
+highlight.set_schematic_to_compare_and_compare_wit	shbench	run	run	run	run	run
+highlight.swap_compare_schematics	shcomp	run	run	run	run	run
+highlight.swap_compare_schematics	shprim	run	run	run	run	run
+highlight.swap_compare_schematics	shbench	run	run	run	run	run
+highlight.un_highlight_all_net_pins	shcomp	run	run	run	run	run
+highlight.un_highlight_all_net_pins	shprim	run	run	run	run	run
+highlight.un_highlight_all_net_pins	shbench	run	run	run	run	run
+highlight.un_highlight_selected_net_pins	shcomp	run	run	run	run	run
+highlight.un_highlight_selected_net_pins	shprim	run	run	run	run	run
+highlight.un_highlight_selected_net_pins	shbench	run	run	run	run	run
+highlight.view_only_probes	shcomp	run	run	run	run	run
+highlight.view_only_probes	shprim	run	run	run	run	run
+highlight.view_only_probes	shbench	run	run	run	run	run
+layers.draw_all_layers	shcomp	run	run	run	run	run
+layers.draw_all_layers	shprim	run	run	run	run	run
+layers.draw_all_layers	shbench	run	run	run	run	run
+layers.draw_current_layer_only	shcomp	run	run	run	run	run
+layers.draw_current_layer_only	shprim	run	run	run	run	run
+layers.draw_current_layer_only	shbench	run	run	run	run	run
+layers.set_current	shcomp	run	run	run	run	run
+layers.set_current	shprim	run	run	run	run	run
+layers.set_current	shbench	run	run	run	run	run
+layers.toggle	shcomp	run	run	run	run	run
+layers.toggle	shprim	run	run	run	run	run
+layers.toggle	shbench	run	run	run	run	run
+layout.annotate	shcomp	run	run	run	run	run
+layout.annotate	shprim	run	run	run	run	run
+layout.annotate	shbench	run	run	run	run	run
+layout.drc	shcomp	run	run	run	run	run
+layout.drc	shprim	run	run	run	run	run
+layout.drc	shbench	run	run	run	run	run
+layout.erc	shcomp	run	run	run	run	run
+layout.erc	shprim	run	run	run	run	run
+layout.erc	shbench	run	run	run	run	run
+layout.field	shcomp	run	run	run	run	run
+layout.field	shprim	run	run	run	run	run
+layout.field	shbench	run	run	run	run	run
+layout.lvs	shcomp	run	run	run	run	run
+layout.lvs	shprim	run	run	run	run	run
+layout.lvs	shbench	run	run	run	run	run
+layout.mismatches	shcomp	run	run	run	run	run
+layout.mismatches	shprim	run	run	run	run	run
+layout.mismatches	shbench	run	run	run	run	run
+layout.open	shcomp	run	run	run	run	run
+layout.open	shprim	run	run	run	run	run
+layout.open	shbench	run	run	run	run	run
+layout.pex	shcomp	run	run	run	run	run
+layout.pex	shprim	run	run	run	run	run
+layout.pex	shbench	run	run	run	run	run
+layout.pick	shcomp	run	run	run	run	run
+layout.pick	shprim	run	run	run	run	run
+layout.pick	shbench	run	run	run	run	run
+options.auto_join_trim_wires	shcomp	run	run	run	run	run
+options.auto_join_trim_wires	shprim	run	run	run	run	run
+options.auto_join_trim_wires	shbench	run	run	run	run	run
+options.color_postscript_svg	shcomp	run	run	run	run	run
+options.color_postscript_svg	shprim	run	run	run	run	run
+options.color_postscript_svg	shbench	run	run	run	run	run
+options.crosshair.crosshair_size	shcomp	run	run	run	run	run
+options.crosshair.crosshair_size	shprim	run	run	run	run	run
+options.crosshair.crosshair_size	shbench	run	run	run	run	run
+options.crosshair.draw_crosshair	shcomp	run	run	run	run	run
+options.crosshair.draw_crosshair	shprim	run	run	run	run	run
+options.crosshair.draw_crosshair	shbench	run	run	run	run	run
+options.crosshair.draw_snap_cursor	shcomp	run	run	run	run	run
+options.crosshair.draw_snap_cursor	shprim	run	run	run	run	run
+options.crosshair.draw_snap_cursor	shbench	run	run	run	run	run
+options.cycle_netlist_format	shcomp	run	run	run	run	run
+options.cycle_netlist_format	shprim	run	run	run	run	run
+options.cycle_netlist_format	shbench	run	run	run	run	run
+options.double_snap_threshold	shcomp	run	run	run	run	run
+options.double_snap_threshold	shprim	run	run	run	run	run
+options.double_snap_threshold	shbench	run	run	run	run	run
+options.draw_grid	shcomp	run	run	run	run	run
+options.draw_grid	shprim	run	run	run	run	run
+options.draw_grid	shbench	run	run	run	run	run
+options.enable_orthogonal_wiring	shcomp	run	run	run	run	run
+options.enable_orthogonal_wiring	shprim	run	run	run	run	run
+options.enable_orthogonal_wiring	shbench	run	run	run	run	run
+options.enable_stretch	shcomp	run	run	run	run	run
+options.enable_stretch	shprim	run	run	run	run	run
+options.enable_stretch	shbench	run	run	run	run	run
+options.export_page_size	shcomp	run	run	run	run	run
+options.export_page_size	shprim	run	run	run	run	run
+options.export_page_size	shbench	run	run	run	run	run
+options.half_snap_threshold	shcomp	run	run	run	run	run
+options.half_snap_threshold	shprim	run	run	run	run	run
+options.half_snap_threshold	shbench	run	run	run	run	run
+options.netlist_format_symbol_mode.flat_netlist	shcomp	run	run	run	run	run
+options.netlist_format_symbol_mode.flat_netlist	shprim	run	run	run	run	run
+options.netlist_format_symbol_mode.flat_netlist	shbench	run	run	run	run	run
+options.persistent_wire_line_place_command	shcomp	run	run	run	run	run
+options.persistent_wire_line_place_command	shprim	run	run	run	run	run
+options.persistent_wire_line_place_command	shbench	run	run	run	run	run
+options.png_export_scale	shcomp	run	run	run	run	run
+options.png_export_scale	shprim	run	run	run	run	run
+options.png_export_scale	shbench	run	run	run	run	run
+options.transparent_svg_background	shcomp	run	run	run	run	run
+options.transparent_svg_background	shprim	run	run	run	run	run
+options.transparent_svg_background	shbench	run	run	run	run	run
+palette.run	shcomp	run	palette.run: needs you (a click or a key), not a Lua call	palette.run: needs you (a click or a key), not the command stream	palette.run: needs you (a click or a key), not a plugin	palette.run: needs you (a click or a key), not the agent
+palette.run	shprim	run	palette.run: needs you (a click or a key), not a Lua call	palette.run: needs you (a click or a key), not the command stream	palette.run: needs you (a click or a key), not a plugin	palette.run: needs you (a click or a key), not the agent
+palette.run	shbench	run	palette.run: needs you (a click or a key), not a Lua call	palette.run: needs you (a click or a key), not the command stream	palette.run: needs you (a click or a key), not a plugin	palette.run: needs you (a click or a key), not the agent
+palette.search	shcomp	run	run	run	run	run
+palette.search	shprim	run	run	run	run	run
+palette.search	shbench	run	run	run	run	run
+pdk.export	shcomp	run	run	run	run	run
+pdk.export	shprim	run	run	run	run	run
+pdk.export	shbench	run	run	run	run	run
+pdk.install	shcomp	run	run	run	run	run
+pdk.install	shprim	run	run	run	run	run
+pdk.install	shbench	run	run	run	run	run
+pdk.list_remote	shcomp	run	run	run	run	run
+pdk.list_remote	shprim	run	run	run	run	run
+pdk.list_remote	shbench	run	run	run	run	run
+pdk.local.add	shcomp	run	pdk.local.add: needs you (a click or a key), not a Lua call	pdk.local.add: needs you (a click or a key), not the command stream	pdk.local.add: needs you (a click or a key), not a plugin	pdk.local.add: needs you (a click or a key), not the agent
+pdk.local.add	shprim	run	pdk.local.add: needs you (a click or a key), not a Lua call	pdk.local.add: needs you (a click or a key), not the command stream	pdk.local.add: needs you (a click or a key), not a plugin	pdk.local.add: needs you (a click or a key), not the agent
+pdk.local.add	shbench	run	pdk.local.add: needs you (a click or a key), not a Lua call	pdk.local.add: needs you (a click or a key), not the command stream	pdk.local.add: needs you (a click or a key), not a plugin	pdk.local.add: needs you (a click or a key), not the agent
+pdk.local.field	shcomp	run	run	run	run	run
+pdk.local.field	shprim	run	run	run	run	run
+pdk.local.field	shbench	run	run	run	run	run
+pdk.panel	shcomp	run	run	run	run	run
+pdk.panel	shprim	run	run	run	run	run
+pdk.panel	shbench	run	run	run	run	run
+pdk.prune	shcomp	run	run	run	run	run
+pdk.prune	shprim	run	run	run	run	run
+pdk.prune	shbench	run	run	run	run	run
+pdk.remote.add	shcomp	run	run	run	run	run
+pdk.remote.add	shprim	run	run	run	run	run
+pdk.remote.add	shbench	run	run	run	run	run
+pdk.remote.forget	shcomp	run	run	run	run	run
+pdk.remote.forget	shprim	run	run	run	run	run
+pdk.remote.forget	shbench	run	run	run	run	run
+pdk.remote.refresh	shcomp	run	run	run	run	run
+pdk.remote.refresh	shprim	run	run	run	run	run
+pdk.remote.refresh	shbench	run	run	run	run	run
+pdk.remote.sync	shcomp	run	pdk.remote.sync: needs you (a click or a key), not a Lua call	pdk.remote.sync: needs you (a click or a key), not the command stream	pdk.remote.sync: needs you (a click or a key), not a plugin	pdk.remote.sync: needs you (a click or a key), not the agent
+pdk.remote.sync	shprim	run	pdk.remote.sync: needs you (a click or a key), not a Lua call	pdk.remote.sync: needs you (a click or a key), not the command stream	pdk.remote.sync: needs you (a click or a key), not a plugin	pdk.remote.sync: needs you (a click or a key), not the agent
+pdk.remote.sync	shbench	run	pdk.remote.sync: needs you (a click or a key), not a Lua call	pdk.remote.sync: needs you (a click or a key), not the command stream	pdk.remote.sync: needs you (a click or a key), not a plugin	pdk.remote.sync: needs you (a click or a key), not the agent
+pdk.remote.trust	shcomp	run	pdk.remote.trust: needs you (a click or a key), not a Lua call	pdk.remote.trust: needs you (a click or a key), not the command stream	pdk.remote.trust: needs you (a click or a key), not a plugin	pdk.remote.trust: needs you (a click or a key), not the agent
+pdk.remote.trust	shprim	run	pdk.remote.trust: needs you (a click or a key), not a Lua call	pdk.remote.trust: needs you (a click or a key), not the command stream	pdk.remote.trust: needs you (a click or a key), not a plugin	pdk.remote.trust: needs you (a click or a key), not the agent
+pdk.remote.trust	shbench	run	pdk.remote.trust: needs you (a click or a key), not a Lua call	pdk.remote.trust: needs you (a click or a key), not the command stream	pdk.remote.trust: needs you (a click or a key), not a plugin	pdk.remote.trust: needs you (a click or a key), not the agent
+pdk.remove	shcomp	run	run	run	run	run
+pdk.remove	shprim	run	run	run	run	run
+pdk.remove	shbench	run	run	run	run	run
+pdk.use	shcomp	run	run	run	run	run
+pdk.use	shprim	run	run	run	run	run
+pdk.use	shbench	run	run	run	run	run
+pkg.check	shcomp	run	run	run	run	run
+pkg.check	shprim	run	run	run	run	run
+pkg.check	shbench	run	run	run	run	run
+pkg.lua	shcomp	run	pkg.lua: needs you (a click or a key), not a Lua call	pkg.lua: needs you (a click or a key), not the command stream	pkg.lua: needs you (a click or a key), not a plugin	pkg.lua: needs you (a click or a key), not the agent
+pkg.lua	shprim	run	pkg.lua: needs you (a click or a key), not a Lua call	pkg.lua: needs you (a click or a key), not the command stream	pkg.lua: needs you (a click or a key), not a plugin	pkg.lua: needs you (a click or a key), not the agent
+pkg.lua	shbench	run	pkg.lua: needs you (a click or a key), not a Lua call	pkg.lua: needs you (a click or a key), not the command stream	pkg.lua: needs you (a click or a key), not a plugin	pkg.lua: needs you (a click or a key), not the agent
+pkg.pick	shcomp	run	run	run	run	run
+pkg.pick	shprim	run	run	run	run	run
+pkg.pick	shbench	run	run	run	run	run
+pkg.use_sim	shcomp	run	pkg.use_sim: settings change only from the settings editor	run	pkg.use_sim: settings change only from the settings editor	pkg.use_sim: settings change only from the settings editor
+pkg.use_sim	shprim	run	pkg.use_sim: settings change only from the settings editor	run	pkg.use_sim: settings change only from the settings editor	pkg.use_sim: settings change only from the settings editor
+pkg.use_sim	shbench	run	pkg.use_sim: settings change only from the settings editor	run	pkg.use_sim: settings change only from the settings editor	pkg.use_sim: settings change only from the settings editor
+pkg.way	shcomp	run	run	run	run	run
+pkg.way	shprim	run	run	run	run	run
+pkg.way	shbench	run	run	run	run	run
+project.reload	shcomp	run	run	run	run	run
+project.reload	shprim	run	run	run	run	run
+project.reload	shbench	run	run	run	run	run
+properties.edit	shcomp	run	run	run	run	run
+properties.edit	shprim	run	run	run	run	run
+properties.edit	shbench	run	run	run	run	run
+properties.edit_file_danger	shcomp	run	run	run	run	run
+properties.edit_file_danger	shprim	run	run	run	run	run
+properties.edit_file_danger	shbench	run	run	run	run	run
+properties.edit_header_license_text	shcomp	run	run	run	run	run
+properties.edit_header_license_text	shprim	run	run	run	run	run
+properties.edit_header_license_text	shbench	run	run	run	run	run
+properties.edit_with_editor	shcomp	run	run	run	run	run
+properties.edit_with_editor	shprim	run	run	run	run	run
+properties.edit_with_editor	shbench	run	run	run	run	run
+properties.toggle_ignore_attribute_on_selected_inst	shcomp	run	run	run	run	run
+properties.toggle_ignore_attribute_on_selected_inst	shprim	run	run	run	run	run
+properties.toggle_ignore_attribute_on_selected_inst	shbench	run	run	run	run	run
+properties.view	shcomp	run	run	run	run	run
+properties.view	shprim	run	run	run	run	run
+properties.view	shbench	run	run	run	run	run
+props.apply	shcomp	run	props.apply: needs you (a click or a key), not a Lua call	props.apply: needs you (a click or a key), not the command stream	props.apply: needs you (a click or a key), not a plugin	props.apply: needs you (a click or a key), not the agent
+props.apply	shprim	run	props.apply: needs you (a click or a key), not a Lua call	props.apply: needs you (a click or a key), not the command stream	props.apply: needs you (a click or a key), not a plugin	props.apply: needs you (a click or a key), not the agent
+props.apply	shbench	run	props.apply: needs you (a click or a key), not a Lua call	props.apply: needs you (a click or a key), not the command stream	props.apply: needs you (a click or a key), not a plugin	props.apply: needs you (a click or a key), not the agent
+props.close	shcomp	run	run	run	run	run
+props.close	shprim	run	run	run	run	run
+props.close	shbench	run	run	run	run	run
+props.field	shcomp	run	run	run	run	run
+props.field	shprim	run	run	run	run	run
+props.field	shbench	run	run	run	run	run
+props.ok	shcomp	run	run	run	run	run
+props.ok	shprim	run	run	run	run	run
+props.ok	shbench	run	run	run	run	run
+props.pick	shcomp	run	run	run	run	run
+props.pick	shprim	run	run	run	run	run
+props.pick	shbench	run	run	run	run	run
+props.scope	shcomp	run	run	run	run	run
+props.scope	shprim	run	run	run	run	run
+props.scope	shbench	run	run	run	run	run
+props.step	shcomp	run	props.step: needs you (a click or a key), not a Lua call	props.step: needs you (a click or a key), not the command stream	props.step: needs you (a click or a key), not a plugin	props.step: needs you (a click or a key), not the agent
+props.step	shprim	run	props.step: needs you (a click or a key), not a Lua call	props.step: needs you (a click or a key), not the command stream	props.step: needs you (a click or a key), not a plugin	props.step: needs you (a click or a key), not the agent
+props.step	shbench	run	props.step: needs you (a click or a key), not a Lua call	props.step: needs you (a click or a key), not the command stream	props.step: needs you (a click or a key), not a plugin	props.step: needs you (a click or a key), not the agent
+results.filter	shcomp	run	run	run	run	run
+results.filter	shprim	run	run	run	run	run
+results.filter	shbench	run	run	run	run	run
+results.history	shcomp	run	run	run	run	run
+results.history	shprim	run	run	run	run	run
+results.history	shbench	run	run	run	run	run
+results.log	shcomp	run	run	run	run	run
+results.log	shprim	run	run	run	run	run
+results.log	shbench	run	run	run	run	run
+results.pick	shcomp	run	run	run	run	run
+results.pick	shprim	run	run	run	run	run
+results.pick	shbench	run	run	run	run	run
+results.sort	shcomp	run	run	run	run	run
+results.sort	shprim	run	run	run	run	run
+results.sort	shbench	run	run	run	run	run
+results.waves	shcomp	run	run	run	run	run
+results.waves	shprim	run	run	run	run	run
+results.waves	shbench	run	run	run	run	run
+script.edit	shcomp	run	run	run	run	run
+script.edit	shprim	run	run	run	run	run
+script.edit	shbench	run	run	run	run	run
+script.run	shcomp	run	run	run	run	run
+script.run	shprim	run	run	run	run	run
+script.run	shbench	run	run	run	run	run
+search.query	shcomp	run	run	run	run	run
+search.query	shprim	run	run	run	run	run
+search.query	shbench	run	run	run	run	run
+settings.cancel	shcomp	run	run	run	run	run
+settings.cancel	shprim	run	run	run	run	run
+settings.cancel	shbench	run	run	run	run	run
+settings.color	shcomp	run	settings.color: settings change only from the settings editor	run	settings.color: settings change only from the settings editor	settings.color: settings change only from the settings editor
+settings.color	shprim	run	settings.color: settings change only from the settings editor	run	settings.color: settings change only from the settings editor	settings.color: settings change only from the settings editor
+settings.color	shbench	run	settings.color: settings change only from the settings editor	run	settings.color: settings change only from the settings editor	settings.color: settings change only from the settings editor
+settings.done	shcomp	run	settings.done: settings change only from the settings editor	run	settings.done: settings change only from the settings editor	settings.done: settings change only from the settings editor
+settings.done	shprim	run	settings.done: settings change only from the settings editor	run	settings.done: settings change only from the settings editor	settings.done: settings change only from the settings editor
+settings.done	shbench	run	settings.done: settings change only from the settings editor	run	settings.done: settings change only from the settings editor	settings.done: settings change only from the settings editor
+settings.group	shcomp	run	run	run	run	run
+settings.group	shprim	run	run	run	run	run
+settings.group	shbench	run	run	run	run	run
+settings.pick	shcomp	run	settings.pick: settings change only from the settings editor	run	settings.pick: settings change only from the settings editor	settings.pick: settings change only from the settings editor
+settings.pick	shprim	run	settings.pick: settings change only from the settings editor	run	settings.pick: settings change only from the settings editor	settings.pick: settings change only from the settings editor
+settings.pick	shbench	run	settings.pick: settings change only from the settings editor	run	settings.pick: settings change only from the settings editor	settings.pick: settings change only from the settings editor
+settings.reset	shcomp	run	settings.reset: settings change only from the settings editor	run	settings.reset: settings change only from the settings editor	settings.reset: settings change only from the settings editor
+settings.reset	shprim	run	settings.reset: settings change only from the settings editor	run	settings.reset: settings change only from the settings editor	settings.reset: settings change only from the settings editor
+settings.reset	shbench	run	settings.reset: settings change only from the settings editor	run	settings.reset: settings change only from the settings editor	settings.reset: settings change only from the settings editor
+settings.scope	shcomp	run	run	run	run	run
+settings.scope	shprim	run	run	run	run	run
+settings.scope	shbench	run	run	run	run	run
+settings.search	shcomp	run	run	run	run	run
+settings.search	shprim	run	run	run	run	run
+settings.search	shbench	run	run	run	run	run
+settings.set	shcomp	run	settings.set: settings change only from the settings editor	run	settings.set: settings change only from the settings editor	settings.set: settings change only from the settings editor
+settings.set	shprim	run	settings.set: settings change only from the settings editor	run	settings.set: settings change only from the settings editor	settings.set: settings change only from the settings editor
+settings.set	shbench	run	settings.set: settings change only from the settings editor	run	settings.set: settings change only from the settings editor	settings.set: settings change only from the settings editor
+settings.sim	shcomp	run	settings.sim: settings change only from the settings editor	run	settings.sim: settings change only from the settings editor	settings.sim: settings change only from the settings editor
+settings.sim	shprim	run	settings.sim: settings change only from the settings editor	run	settings.sim: settings change only from the settings editor	settings.sim: settings change only from the settings editor
+settings.sim	shbench	run	settings.sim: settings change only from the settings editor	run	settings.sim: settings change only from the settings editor	settings.sim: settings change only from the settings editor
+settings.step	shcomp	run	settings.step: settings change only from the settings editor	run	settings.step: settings change only from the settings editor	settings.step: settings change only from the settings editor
+settings.step	shprim	run	settings.step: settings change only from the settings editor	run	settings.step: settings change only from the settings editor	settings.step: settings change only from the settings editor
+settings.step	shbench	run	settings.step: settings change only from the settings editor	run	settings.step: settings change only from the settings editor	settings.step: settings change only from the settings editor
+settings.theme	shcomp	run	run	run	run	run
+settings.theme	shprim	run	run	run	run	run
+settings.theme	shbench	run	run	run	run	run
+settings.toggle	shcomp	run	settings.toggle: settings change only from the settings editor	run	settings.toggle: settings change only from the settings editor	settings.toggle: settings change only from the settings editor
+settings.toggle	shprim	run	settings.toggle: settings change only from the settings editor	run	settings.toggle: settings change only from the settings editor	settings.toggle: settings change only from the settings editor
+settings.toggle	shbench	run	settings.toggle: settings change only from the settings editor	run	settings.toggle: settings change only from the settings editor	settings.toggle: settings change only from the settings editor
+sim.cancel	shcomp	run	run	run	run	run
+sim.cancel	shprim	run	run	run	run	run
+sim.cancel	shbench	run	run	run	run	run
+sim.dialect	shcomp	run	run	run	run	run
+sim.dialect	shprim	run	run	run	run	run
+sim.dialect	shbench	run	run	run	run	run
+sim.forget	shcomp	run	sim.forget: needs you (a click or a key), not a Lua call	sim.forget: needs you (a click or a key), not the command stream	sim.forget: needs you (a click or a key), not a plugin	sim.forget: needs you (a click or a key), not the agent
+sim.forget	shprim	run	sim.forget: needs you (a click or a key), not a Lua call	sim.forget: needs you (a click or a key), not the command stream	sim.forget: needs you (a click or a key), not a plugin	sim.forget: needs you (a click or a key), not the agent
+sim.forget	shbench	run	sim.forget: needs you (a click or a key), not a Lua call	sim.forget: needs you (a click or a key), not the command stream	sim.forget: needs you (a click or a key), not a plugin	sim.forget: needs you (a click or a key), not the agent
+sim.form	shcomp	run	run	run	run	run
+sim.form	shprim	run	run	run	run	run
+sim.form	shbench	run	run	run	run	run
+sim.install	shcomp	run	sim.install: needs you (a click or a key), not a Lua call	sim.install: needs you (a click or a key), not the command stream	sim.install: needs you (a click or a key), not a plugin	sim.install: needs you (a click or a key), not the agent
+sim.install	shprim	run	sim.install: needs you (a click or a key), not a Lua call	sim.install: needs you (a click or a key), not the command stream	sim.install: needs you (a click or a key), not a plugin	sim.install: needs you (a click or a key), not the agent
+sim.install	shbench	run	sim.install: needs you (a click or a key), not a Lua call	sim.install: needs you (a click or a key), not the command stream	sim.install: needs you (a click or a key), not a plugin	sim.install: needs you (a click or a key), not the agent
+sim.netlist	shcomp	run	run	run	run	run
+sim.netlist	shprim	run	run	run	run	run
+sim.netlist	shbench	run	run	run	run	run
+sim.netlist_top_only	shcomp	run	run	run	run	run
+sim.netlist_top_only	shprim	run	run	run	run	run
+sim.netlist_top_only	shbench	run	run	run	run	run
+sim.new_bench	shcomp	run	run	run	run	run
+sim.new_bench	shprim	run	run	run	run	run
+sim.new_bench	shbench	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)
+sim.optimize	shcomp	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)
+sim.optimize	shprim	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)
+sim.optimize	shbench	run	run	run	run	run
+sim.probe	shcomp	run	sim.probe: needs you (a click or a key), not a Lua call	sim.probe: needs you (a click or a key), not the command stream	sim.probe: needs you (a click or a key), not a plugin	sim.probe: needs you (a click or a key), not the agent
+sim.probe	shprim	run	sim.probe: needs you (a click or a key), not a Lua call	sim.probe: needs you (a click or a key), not the command stream	sim.probe: needs you (a click or a key), not a plugin	sim.probe: needs you (a click or a key), not the agent
+sim.probe	shbench	run	sim.probe: needs you (a click or a key), not a Lua call	sim.probe: needs you (a click or a key), not the command stream	sim.probe: needs you (a click or a key), not a plugin	sim.probe: needs you (a click or a key), not the agent
+sim.save	shcomp	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
+sim.save	shprim	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
+sim.save	shbench	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
+sim.simulate	shcomp	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)
+sim.simulate	shprim	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)
+sim.simulate	shbench	run	run	run	run	run
+sim.use	shcomp	run	sim.use: needs you (a click or a key), not a Lua call	sim.use: needs you (a click or a key), not the command stream	sim.use: needs you (a click or a key), not a plugin	sim.use: needs you (a click or a key), not the agent
+sim.use	shprim	run	sim.use: needs you (a click or a key), not a Lua call	sim.use: needs you (a click or a key), not the command stream	sim.use: needs you (a click or a key), not a plugin	sim.use: needs you (a click or a key), not the agent
+sim.use	shbench	run	sim.use: needs you (a click or a key), not a Lua call	sim.use: needs you (a click or a key), not the command stream	sim.use: needs you (a click or a key), not a plugin	sim.use: needs you (a click or a key), not the agent
+simulation.changelog_from_current_hierarchy	shcomp	run	run	run	run	run
+simulation.changelog_from_current_hierarchy	shprim	run	run	run	run	run
+simulation.changelog_from_current_hierarchy	shbench	run	run	run	run	run
+simulation.edit_netlist	shcomp	run	run	run	run	run
+simulation.edit_netlist	shprim	run	run	run	run	run
+simulation.edit_netlist	shbench	run	run	run	run	run
+simulation.graphs.add_waveform_graph	shcomp	run	run	run	run	run
+simulation.graphs.add_waveform_graph	shprim	run	run	run	run	run
+simulation.graphs.add_waveform_graph	shbench	run	run	run	run	run
+simulation.graphs.annotate_operating_point_into_schematic	shcomp	run	run	run	run	run
+simulation.graphs.annotate_operating_point_into_schematic	shprim	run	run	run	run	run
+simulation.graphs.annotate_operating_point_into_schematic	shbench	run	run	run	run	run
+simulation.graphs.auto_highlight_plotted_nets	shcomp	run	run	run	run	run
+simulation.graphs.auto_highlight_plotted_nets	shprim	run	run	run	run	run
+simulation.graphs.auto_highlight_plotted_nets	shbench	run	run	run	run	run
+simulation.list_running_sub_processes	shcomp	run	run	run	run	run
+simulation.list_running_sub_processes	shprim	run	run	run	run	run
+simulation.list_running_sub_processes	shbench	run	run	run	run	run
+simulation.send_highlighted_nets_to_viewer	shcomp	run	run	run	run	run
+simulation.send_highlighted_nets_to_viewer	shprim	run	run	run	run	run
+simulation.send_highlighted_nets_to_viewer	shbench	run	run	run	run	run
+simulation.show_netlist_after_netlist_command	shcomp	run	run	run	run	run
+simulation.show_netlist_after_netlist_command	shprim	run	run	run	run	run
+simulation.show_netlist_after_netlist_command	shbench	run	run	run	run	run
+simulation.view_last_job_data	shcomp	run	run	run	run	run
+simulation.view_last_job_data	shprim	run	run	run	run	run
+simulation.view_last_job_data	shbench	run	run	run	run	run
+simulation.view_last_job_errors	shcomp	run	run	run	run	run
+simulation.view_last_job_errors	shprim	run	run	run	run	run
+simulation.view_last_job_errors	shbench	run	run	run	run	run
+store.category	shcomp	run	run	run	run	run
+store.category	shprim	run	run	run	run	run
+store.category	shbench	run	run	run	run	run
+store.close	shcomp	run	run	run	run	run
+store.close	shprim	run	run	run	run	run
+store.close	shbench	run	run	run	run	run
+store.from	shcomp	run	run	run	run	run
+store.from	shprim	run	run	run	run	run
+store.from	shbench	run	run	run	run	run
+store.page	shcomp	run	run	run	run	run
+store.page	shprim	run	run	run	run	run
+store.page	shbench	run	run	run	run	run
+store.pick	shcomp	run	run	run	run	run
+store.pick	shprim	run	run	run	run	run
+store.pick	shbench	run	run	run	run	run
+store.preview	shcomp	run	run	run	run	run
+store.preview	shprim	run	run	run	run	run
+store.preview	shbench	run	run	run	run	run
+store.search	shcomp	run	run	run	run	run
+store.search	shprim	run	run	run	run	run
+store.search	shbench	run	run	run	run	run
+store.sort	shcomp	run	run	run	run	run
+store.sort	shprim	run	run	run	run	run
+store.sort	shbench	run	run	run	run	run
+store.tab	shcomp	run	run	run	run	run
+store.tab	shprim	run	run	run	run	run
+store.tab	shbench	run	run	run	run	run
+symbol.attach_net_labels_to_component_instance	shcomp	run	run	run	run	run
+symbol.attach_net_labels_to_component_instance	shprim	run	run	run	run	run
+symbol.attach_net_labels_to_component_instance	shbench	run	run	run	run	run
+symbol.create_symbol_pins_from_selected_schemat	shcomp	run	run	run	run	run
+symbol.create_symbol_pins_from_selected_schemat	shprim	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)
+symbol.create_symbol_pins_from_selected_schemat	shbench	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)
+symbol.list_of_nets.create_labels_from_highlight_nets	shcomp	run	run	run	run	run
+symbol.list_of_nets.create_labels_from_highlight_nets	shprim	run	run	run	run	run
+symbol.list_of_nets.create_labels_from_highlight_nets	shbench	run	run	run	run	run
+symbol.list_of_nets.create_labels_from_highlight_nets_with_i	shcomp	run	run	run	run	run
+symbol.list_of_nets.create_labels_from_highlight_nets_with_i	shprim	run	run	run	run	run
+symbol.list_of_nets.create_labels_from_highlight_nets_with_i	shbench	run	run	run	run	run
+symbol.list_of_nets.create_pins_from_highlight_nets	shcomp	run	run	run	run	run
+symbol.list_of_nets.create_pins_from_highlight_nets	shprim	run	run	run	run	run
+symbol.list_of_nets.create_pins_from_highlight_nets	shbench	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets	shcomp	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets	shprim	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets	shbench	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shcomp	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shprim	run	run	run	run	run
+symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shbench	run	run	run	run	run
+symbol.make_schematic_and_symbol_from_selected	shcomp	run	run	run	run	run
+symbol.make_schematic_and_symbol_from_selected	shprim	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)
+symbol.make_schematic_and_symbol_from_selected	shbench	run	run	run	run	run
+symbol.make_schematic_from_symbol	shcomp	run	run	run	run	run
+symbol.make_schematic_from_symbol	shprim	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)
+symbol.make_schematic_from_symbol	shbench	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)
+symbol.make_symbol_from_schematic	shcomp	run	run	run	run	run
+symbol.make_symbol_from_schematic	shprim	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)
+symbol.make_symbol_from_schematic	shbench	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)
+symbol.place_net_pin_label	shcomp	run	run	run	run	run
+symbol.place_net_pin_label	shprim	run	run	run	run	run
+symbol.place_net_pin_label	shbench	run	run	run	run	run
+symbol.place_net_wire_label	shcomp	run	run	run	run	run
+symbol.place_net_wire_label	shprim	run	run	run	run	run
+symbol.place_net_wire_label	shbench	run	run	run	run	run
+symbol.place_schematic_input_port	shcomp	run	run	run	run	run
+symbol.place_schematic_input_port	shprim	run	run	run	run	run
+symbol.place_schematic_input_port	shbench	run	run	run	run	run
+symbol.place_schematic_output_port	shcomp	run	run	run	run	run
+symbol.place_schematic_output_port	shprim	run	run	run	run	run
+symbol.place_schematic_output_port	shbench	run	run	run	run	run
+symbol.place_symbol_pin	shcomp	run	run	run	run	run
+symbol.place_symbol_pin	shprim	run	run	run	run	run
+symbol.place_symbol_pin	shbench	run	run	run	run	run
+symbol.set_symbol_width	shcomp	run	run	run	run	run
+symbol.set_symbol_width	shprim	run	run	run	run	run
+symbol.set_symbol_width	shbench	run	run	run	run	run
+symbol.show_symbols.cycle	shcomp	run	run	run	run	run
+symbol.show_symbols.cycle	shprim	run	run	run	run	run
+symbol.show_symbols.cycle	shbench	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	shcomp	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	shprim	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	shbench	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	shcomp	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	shprim	run	run	run	run	run
+symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	shbench	run	run	run	run	run
+symbol.show_symbols.show_symbol_details	shcomp	run	run	run	run	run
+symbol.show_symbols.show_symbol_details	shprim	run	run	run	run	run
+symbol.show_symbols.show_symbol_details	shbench	run	run	run	run	run
+tab.new	shcomp	run	run	run	run	run
+tab.new	shprim	run	run	run	run	run
+tab.new	shbench	run	run	run	run	run
+tab.next	shcomp	run	run	run	run	run
+tab.next	shprim	run	run	run	run	run
+tab.next	shbench	run	run	run	run	run
+tab.prev	shcomp	run	run	run	run	run
+tab.prev	shprim	run	run	run	run	run
+tab.prev	shbench	run	run	run	run	run
+tab.select	shcomp	run	run	run	run	run
+tab.select	shprim	run	run	run	run	run
+tab.select	shbench	run	run	run	run	run
+text.find	shcomp	run	run	run	run	run
+text.find	shprim	run	run	run	run	run
+text.find	shbench	run	run	run	run	run
+tools.align_to_grid	shcomp	run	run	run	run	run
+tools.align_to_grid	shprim	run	run	run	run	run
+tools.align_to_grid	shbench	run	run	run	run	run
+tools.break_wires_at_mouse_position	shcomp	run	run	run	run	run
+tools.break_wires_at_mouse_position	shprim	run	run	run	run	run
+tools.break_wires_at_mouse_position	shbench	run	run	run	run	run
+tools.break_wires_at_mouse_position_align_cut	shcomp	run	run	run	run	run
+tools.break_wires_at_mouse_position_align_cut	shprim	run	run	run	run	run
+tools.break_wires_at_mouse_position_align_cut	shbench	run	run	run	run	run
+tools.break_wires_at_selected_instance_pins	shcomp	run	run	run	run	run
+tools.break_wires_at_selected_instance_pins	shprim	run	run	run	run	run
+tools.break_wires_at_selected_instance_pins	shbench	run	run	run	run	run
+tools.close_polygon	shcomp	run	run	run	run	run
+tools.close_polygon	shprim	run	run	run	run	run
+tools.close_polygon	shbench	run	run	run	run	run
+tools.cycle_manhattan	shcomp	run	run	run	run	run
+tools.cycle_manhattan	shprim	run	run	run	run	run
+tools.cycle_manhattan	shbench	run	run	run	run	run
+tools.insert_arc	shcomp	run	run	run	run	run
+tools.insert_arc	shprim	run	run	run	run	run
+tools.insert_arc	shbench	run	run	run	run	run
+tools.insert_circle	shcomp	run	run	run	run	run
+tools.insert_circle	shprim	run	run	run	run	run
+tools.insert_circle	shbench	run	run	run	run	run
+tools.insert_line	shcomp	run	run	run	run	run
+tools.insert_line	shprim	run	run	run	run	run
+tools.insert_line	shbench	run	run	run	run	run
+tools.insert_polygon	shcomp	run	run	run	run	run
+tools.insert_polygon	shprim	run	run	run	run	run
+tools.insert_polygon	shbench	run	run	run	run	run
+tools.insert_rect	shcomp	run	run	run	run	run
+tools.insert_rect	shprim	run	run	run	run	run
+tools.insert_rect	shbench	run	run	run	run	run
+tools.insert_snap_wire	shcomp	run	run	run	run	run
+tools.insert_snap_wire	shprim	run	run	run	run	run
+tools.insert_snap_wire	shbench	run	run	run	run	run
+tools.insert_symbol	shcomp	run	run	run	run	run
+tools.insert_symbol	shprim	run	run	run	run	run
+tools.insert_symbol	shbench	run	run	run	run	run
+tools.insert_text	shcomp	run	run	run	run	run
+tools.insert_text	shprim	run	run	run	run	run
+tools.insert_text	shbench	run	run	run	run	run
+tools.insert_wire	shcomp	run	run	run	run	run
+tools.insert_wire	shprim	run	run	run	run	run
+tools.insert_wire	shbench	run	run	run	run	run
+tools.join_trim_wires	shcomp	run	run	run	run	run
+tools.join_trim_wires	shprim	run	run	run	run	run
+tools.join_trim_wires	shbench	run	run	run	run	run
+tools.package_status	shcomp	run	run	run	run	run
+tools.package_status	shprim	run	run	run	run	run
+tools.package_status	shbench	run	run	run	run	run
+tools.remove_wires_running_through_selected_in	shcomp	run	run	run	run	run
+tools.remove_wires_running_through_selected_in	shprim	run	run	run	run	run
+tools.remove_wires_running_through_selected_in	shbench	run	run	run	run	run
+tools.search	shcomp	run	run	run	run	run
+tools.search	shprim	run	run	run	run	run
+tools.search	shbench	run	run	run	run	run
+tools.select_all_connected_wires_labels_pins	shcomp	run	run	run	run	run
+tools.select_all_connected_wires_labels_pins	shprim	run	run	run	run	run
+tools.select_all_connected_wires_labels_pins	shbench	run	run	run	run	run
+tools.select_conn_wires_stop_at_junctions	shcomp	run	run	run	run	run
+tools.select_conn_wires_stop_at_junctions	shprim	run	run	run	run	run
+tools.select_conn_wires_stop_at_junctions	shbench	run	run	run	run	run
+view.cell	shcomp	run	run	run	run	run
+view.cell	shprim	run	run	run	run	run
+view.cell	shbench	run	run	run	run	run
+view.change_current_layer_color	shcomp	run	run	run	run	run
+view.change_current_layer_color	shprim	run	run	run	run	run
+view.change_current_layer_color	shbench	run	run	run	run	run
+view.checks	shcomp	run	run	run	run	run
+view.checks	shprim	run	run	run	run	run
+view.checks	shbench	run	run	run	run	run
+view.diff	shcomp	run	run	run	run	run
+view.diff	shprim	run	run	run	run	run
+view.diff	shbench	run	run	run	run	run
+view.dim_colors	shcomp	run	run	run	run	run
+view.dim_colors	shprim	run	run	run	run	run
+view.dim_colors	shbench	run	run	run	run	run
+view.docs	shcomp	run	run	run	run	run
+view.docs	shprim	run	run	run	run	run
+view.docs	shbench	run	run	run	run	run
+view.fullscreen	shcomp	run	run	run	run	run
+view.fullscreen	shprim	run	run	run	run	run
+view.fullscreen	shbench	run	run	run	run	run
+view.layout	shcomp	run	run	run	run	run
+view.layout	shprim	run	run	run	run	run
+view.layout	shbench	run	run	run	run	run
+view.layout_save	shcomp	run	run	run	run	run
+view.layout_save	shprim	run	run	run	run	run
+view.layout_save	shbench	run	run	run	run	run
+view.line_width_decrease	shcomp	run	run	run	run	run
+view.line_width_decrease	shprim	run	run	run	run	run
+view.line_width_decrease	shbench	run	run	run	run	run
+view.line_width_increase	shcomp	run	run	run	run	run
+view.line_width_increase	shprim	run	run	run	run	run
+view.line_width_increase	shbench	run	run	run	run	run
+view.open	shcomp	run	run	run	run	run
+view.open	shprim	run	run	run	run	run
+view.open	shbench	run	run	run	run	run
+view.open_menu	shcomp	run	run	run	run	run
+view.open_menu	shprim	run	run	run	run	run
+view.open_menu	shbench	run	run	run	run	run
+view.palette	shcomp	run	run	run	run	run
+view.palette	shprim	run	run	run	run	run
+view.palette	shbench	run	run	run	run	run
+view.pan_center	shcomp	run	run	run	run	run
+view.pan_center	shprim	run	run	run	run	run
+view.pan_center	shbench	run	run	run	run	run
+view.pan_down	shcomp	run	run	run	run	run
+view.pan_down	shprim	run	run	run	run	run
+view.pan_down	shbench	run	run	run	run	run
+view.pan_left	shcomp	run	run	run	run	run
+view.pan_left	shprim	run	run	run	run	run
+view.pan_left	shbench	run	run	run	run	run
+view.pan_right	shcomp	run	run	run	run	run
+view.pan_right	shprim	run	run	run	run	run
+view.pan_right	shbench	run	run	run	run	run
+view.pan_up	shcomp	run	run	run	run	run
+view.pan_up	shprim	run	run	run	run	run
+view.pan_up	shbench	run	run	run	run	run
+view.pane	shcomp	run	run	run	run	run
+view.pane	shprim	run	run	run	run	run
+view.pane	shbench	run	run	run	run	run
+view.pane_bottom	shcomp	run	run	run	run	run
+view.pane_bottom	shprim	run	run	run	run	run
+view.pane_bottom	shbench	run	run	run	run	run
+view.pane_left	shcomp	run	run	run	run	run
+view.pane_left	shprim	run	run	run	run	run
+view.pane_left	shbench	run	run	run	run	run
+view.pane_menu	shcomp	run	run	run	run	run
+view.pane_menu	shprim	run	run	run	run	run
+view.pane_menu	shbench	run	run	run	run	run
+view.pane_right	shcomp	run	run	run	run	run
+view.pane_right	shprim	run	run	run	run	run
+view.pane_right	shbench	run	run	run	run	run
+view.redraw	shcomp	run	run	run	run	run
+view.redraw	shprim	run	run	run	run	run
+view.redraw	shbench	run	run	run	run	run
+view.reset_all_colors_to_default	shcomp	run	run	run	run	run
+view.reset_all_colors_to_default	shprim	run	run	run	run	run
+view.reset_all_colors_to_default	shbench	run	run	run	run	run
+view.results	shcomp	run	run	run	run	run
+view.results	shprim	run	run	run	run	run
+view.results	shbench	run	run	run	run	run
+view.schematic	shcomp	run	run	run	run	run
+view.schematic	shprim	run	run	run	run	run
+view.schematic	shbench	run	run	run	run	run
+view.set_grid	shcomp	run	run	run	run	run
+view.set_grid	shprim	run	run	run	run	run
+view.set_grid	shbench	run	run	run	run	run
+view.set_grid_spacing	shcomp	run	run	run	run	run
+view.set_grid_spacing	shprim	run	run	run	run	run
+view.set_grid_spacing	shbench	run	run	run	run	run
+view.set_line_width	shcomp	run	run	run	run	run
+view.set_line_width	shprim	run	run	run	run	run
+view.set_line_width	shbench	run	run	run	run	run
+view.set_snap	shcomp	run	run	run	run	run
+view.set_snap	shprim	run	run	run	run	run
+view.set_snap	shbench	run	run	run	run	run
+view.set_snap_value	shcomp	run	run	run	run	run
+view.set_snap_value	shprim	run	run	run	run	run
+view.set_snap_value	shbench	run	run	run	run	run
+view.settings	shcomp	run	run	run	run	run
+view.settings	shprim	run	run	run	run	run
+view.settings	shbench	run	run	run	run	run
+view.show_hide.draw_grid_axes	shcomp	run	run	run	run	run
+view.show_hide.draw_grid_axes	shprim	run	run	run	run	run
+view.show_hide.draw_grid_axes	shbench	run	run	run	run	run
+view.show_hide.show_erc_info_window	shcomp	run	run	run	run	run
+view.show_hide.show_erc_info_window	shprim	run	run	run	run	run
+view.show_hide.show_erc_info_window	shbench	run	run	run	run	run
+view.show_hide.show_toolbar	shcomp	run	run	run	run	run
+view.show_hide.show_toolbar	shprim	run	run	run	run	run
+view.show_hide.show_toolbar	shbench	run	run	run	run	run
+view.show_hide.symbol_text	shcomp	run	run	run	run	run
+view.show_hide.symbol_text	shprim	run	run	run	run	run
+view.show_hide.symbol_text	shbench	run	run	run	run	run
+view.show_hide.visible_layers	shcomp	run	run	run	run	run
+view.show_hide.visible_layers	shprim	run	run	run	run	run
+view.show_hide.visible_layers	shbench	run	run	run	run	run
+view.split	shcomp	run	run	run	run	run
+view.split	shprim	run	run	run	run	run
+view.split	shbench	run	run	run	run	run
+view.store	shcomp	run	run	run	run	run
+view.store	shprim	run	run	run	run	run
+view.store	shbench	run	run	run	run	run
+view.symbol	shcomp	run	run	run	run	run
+view.symbol	shprim	run	run	run	run	run
+view.symbol	shbench	run	run	run	run	run
+view.theme	shcomp	run	run	run	run	run
+view.theme	shprim	run	run	run	run	run
+view.theme	shbench	run	run	run	run	run
+view.toggle_bottom	shcomp	run	run	run	run	run
+view.toggle_bottom	shprim	run	run	run	run	run
+view.toggle_bottom	shbench	run	run	run	run	run
+view.toggle_colorscheme	shcomp	run	run	run	run	run
+view.toggle_colorscheme	shprim	run	run	run	run	run
+view.toggle_colorscheme	shbench	run	run	run	run	run
+view.toggle_fill_pattern	shcomp	run	run	run	run	run
+view.toggle_fill_pattern	shprim	run	run	run	run	run
+view.toggle_fill_pattern	shbench	run	run	run	run	run
+view.toggle_left	shcomp	run	run	run	run	run
+view.toggle_left	shprim	run	run	run	run	run
+view.toggle_left	shbench	run	run	run	run	run
+view.toggle_right	shcomp	run	run	run	run	run
+view.toggle_right	shprim	run	run	run	run	run
+view.toggle_right	shbench	run	run	run	run	run
+view.toggle_variable_line_width	shcomp	run	run	run	run	run
+view.toggle_variable_line_width	shprim	run	run	run	run	run
+view.toggle_variable_line_width	shbench	run	run	run	run	run
+view.ui_zoom_in	shcomp	run	run	run	run	run
+view.ui_zoom_in	shprim	run	run	run	run	run
+view.ui_zoom_in	shbench	run	run	run	run	run
+view.ui_zoom_out	shcomp	run	run	run	run	run
+view.ui_zoom_out	shprim	run	run	run	run	run
+view.ui_zoom_out	shbench	run	run	run	run	run
+view.ui_zoom_reset	shcomp	run	run	run	run	run
+view.ui_zoom_reset	shprim	run	run	run	run	run
+view.ui_zoom_reset	shbench	run	run	run	run	run
+view.zen	shcomp	run	run	run	run	run
+view.zen	shprim	run	run	run	run	run
+view.zen	shbench	run	run	run	run	run
+view.zoom_box	shcomp	run	run	run	run	run
+view.zoom_box	shprim	run	run	run	run	run
+view.zoom_box	shbench	run	run	run	run	run
+view.zoom_full	shcomp	run	run	run	run	run
+view.zoom_full	shprim	run	run	run	run	run
+view.zoom_full	shbench	run	run	run	run	run
+view.zoom_in	shcomp	run	run	run	run	run
+view.zoom_in	shprim	run	run	run	run	run
+view.zoom_in	shbench	run	run	run	run	run
+view.zoom_out	shcomp	run	run	run	run	run
+view.zoom_out	shprim	run	run	run	run	run
+view.zoom_out	shbench	run	run	run	run	run
+view.zoom_selection	shcomp	run	run	run	run	run
+view.zoom_selection	shprim	run	run	run	run	run
+view.zoom_selection	shbench	run	run	run	run	run
+waves.clear	shcomp	run	run	run	run	run
+waves.clear	shprim	run	run	run	run	run
+waves.clear	shbench	run	run	run	run	run
+waves.external_viewer	shcomp	run	run	run	run	run
+waves.external_viewer	shprim	run	run	run	run	run
+waves.external_viewer	shbench	run	run	run	run	run
+waves.load	shcomp	run	run	run	run	run
+waves.load	shprim	run	run	run	run	run
+waves.load	shbench	run	run	run	run	run
+waves.op_annotate	shcomp	run	run	run	run	run
+waves.op_annotate	shprim	run	run	run	run	run
+waves.op_annotate	shbench	run	run	run	run	run

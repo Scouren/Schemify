@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": ["mcp__schemify__*"],
+    "deny": [
+      "Edit(**/*.shcomp)",
+      "Edit(**/*.shprim)",
+      "Edit(**/*.shbench)",
+      "Edit(.schemify/**)"
+    ]
+  }
+}

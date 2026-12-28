@@ -1,0 +1,45 @@
+%% base
+key a core.a
+key b core.b
+key c core.c
+%% plugin layer1
+key a ui.a
+key b ui.b
+key d ui.d
+%% plugin layer2
+key b -
+key d plugin.d
+key e plugin.e when tool.wire
+%% plugin layer3
+key d -
+key e -
+%% plugin layer4
+key b user.b
+key e - when tool.wire
+key c - when canvas
+%% plugin layer5
+key w global.w
+key w canvas.w when canvas
+key w wire.w when tool.wire
+key w dlg.w when dialog
+key Enter field.enter when text-input
+key a b when nowhere
+key a b if canvas
+key a b when
+key a - when dialog
+key a - when dialog
+key Shift+A shifted.a
+key shift+% percent
+key % percent2
+key Ctrl+Shift+p palette
+key ctrl+shift+P palette2
+key F1 help
+key F25 nope
+key "Ctrl+S" quoted.save
+key Alt+- alt.minus
+key Super+Space sup
+key x
+key x y z w v
+key Ctrl+Alt+Shift+Super+Delete all.mods
+key Mouse_Middle mm
+key - dash

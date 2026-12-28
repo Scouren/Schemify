@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "schemify": { "type": "local", "command": ["schemify", "mcp"] }
+    }
+  },
+  "permissions": [
+    { "action": "edit", "resource": "*.shcomp", "effect": "deny" },
+    { "action": "edit", "resource": "*.shprim", "effect": "deny" },
+    { "action": "edit", "resource": "*.shbench", "effect": "deny" },
+    { "action": "edit", "resource": ".schemify/*", "effect": "deny" }
+  ]
+}

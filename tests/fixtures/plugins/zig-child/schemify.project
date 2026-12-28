@@ -1,0 +1,6 @@
+schemify 1 project
+
+plugin zc path zc.wasm
+  prefix zc
+  child python3 plugin.py
+  grant spawn:python3

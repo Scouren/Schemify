@@ -1,0 +1,310 @@
+== opt_read_unknown
+local _ = schemify.opt.nope
+== opt_read_table_key
+local _ = schemify.opt[{}]
+== opt_read_empty
+local _ = schemify.opt['']
+== opt_write_unknown
+schemify.opt.nope = 1
+== opt_bool_bad
+schemify.opt.show_grid = 1
+== opt_bool_nil
+schemify.opt.show_grid = nil
+== opt_number_string
+schemify.opt.dim = '0.5'
+== opt_number_bool
+schemify.opt.dim = true
+== opt_number_range
+schemify.opt.dim = 2
+== opt_word_bad
+schemify.opt.theme_mode = 'blue'
+== opt_word_number
+schemify.opt.export_page = 1
+== opt_word_nil_notunset
+schemify.opt.theme_mode = nil
+== opt_word_nil_unset
+schemify.opt.simulator = 'vacask'
+print(schemify.opt.simulator)
+== opt_name_bad
+schemify.opt.theme = 'a b'
+== opt_name_long
+schemify.opt.theme = string.rep('a', 65)
+== opt_name_number
+schemify.opt.theme = 5
+== opt_url_http
+schemify.opt.store_index = 'http://example.com'
+== opt_url_bare_prefix
+schemify.opt.store_index = 'https://'
+== opt_url_quote
+schemify.opt.store_index = 'https://a"b'
+== opt_url_empty
+schemify.opt.store_index = ''
+print(schemify.opt.store_index == '')
+== opt_colors_bad_key
+schemify.opt.layer_colors = { [22] = 'ffffff' }
+== opt_colors_bad_value
+schemify.opt.layer_colors = { [0] = 'fffff' }
+== opt_colors_string
+schemify.opt.layer_colors = 'ffffff'
+== opt_colors_ok
+schemify.opt.layer_colors = { [0] = '#ABCDEF', [21] = '000001' }
+local c = schemify.opt.layer_colors
+print(c[0], c[21], c[1])
+c[0] = 'ffffff'
+print(schemify.opt.layer_colors[0])
+== opt_plugin_function
+schemify.opt['p.k'] = function() end
+== opt_plugin_control
+schemify.opt['p.k'] = 'a\nb'
+== opt_plugin_long
+schemify.opt['p.k'] = string.rep('a', 4097)
+== opt_plugin_inf
+schemify.opt['p.k'] = math.huge
+== opt_plugin_read_unset
+print(schemify.opt['p.k'])
+== keymap_chord_table
+schemify.keymap.set({}, 'a.b')
+== keymap_chord_space
+schemify.keymap.set('a b', 'a.b')
+== keymap_chord_long
+schemify.keymap.set(string.rep('k', 65), 'a.b')
+== keymap_target_space
+schemify.keymap.set('k', 'a b')
+== keymap_target_long
+schemify.keymap.set('k', string.rep('c', 129))
+== keymap_target_bool
+schemify.keymap.set('k', true)
+== keymap_target_nil
+schemify.keymap.set('k')
+== keymap_when_bad
+schemify.keymap.set('k', 'a.b', { when = 'nowhere' })
+== keymap_when_fn_kept_first
+schemify.keymap.set('k', function() end, { when = 'nowhere' })
+schemify.keymap.set('j', function() end)
+print(#schemify.api.list_docs == nil)
+== keymap_opts_nontable
+schemify.keymap.set('k', 'a.b', 'ignored')
+schemify.keymap.set('k', 'a.b', { desc = {} })
+== keymap_del_table
+schemify.keymap.del({})
+== keymap_del_space
+schemify.keymap.del('a b')
+== keymap_del_when
+schemify.keymap.del('k', { when = 'x' })
+== layout_name_table
+schemify.layout.define({}, {})
+== layout_spec_string
+schemify.layout.define('L', 'x')
+== layout_dock_table
+schemify.layout.define('L', { left = {} })
+== layout_dock_true
+schemify.layout.define('L', { right = true })
+== layout_sizes_string
+schemify.layout.define('L', { sizes = 'x' })
+== layout_size_float
+schemify.layout.define('L', { sizes = { bottom = 240.5 } })
+== layout_bad_name
+schemify.layout.define('a b', {})
+== layout_bad_pane
+schemify.layout.define('L', { left = 'a.b' })
+== layout_size_range
+schemify.layout.define('L', { sizes = { left = 5000 } })
+== layout_size_zero
+schemify.layout.define('L', { sizes = { left = 0 } })
+== layout_size_u16_overflow
+schemify.layout.define('L', { sizes = { left = 70000 } })
+== cmd_name_nil
+schemify.cmd()
+== cmd_name_space
+schemify.cmd('a b')
+== cmd_name_long
+schemify.cmd(string.rep('c', 129))
+== cmd_args_table
+schemify.cmd('a.b', {})
+== cmd_overflow
+for i = 1, 257 do schemify.cmd('a.b', tostring(i)) end
+== cmd_overflow_pcall
+for i = 1, 256 do schemify.cmd('a.b') end
+print(pcall(schemify.cmd, 'a.b'))
+== on_event_table
+schemify.on({ 'load' }, function() end)
+== on_fn_missing
+schemify.on('load')
+== on_unknown_event
+schemify.on('nope', function() end)
+== on_unknown_and_nofn
+schemify.on('nope', 1)
+== augroup_name_table
+schemify.api.create_augroup({})
+== augroup_name_space
+schemify.api.create_augroup('a b')
+== augroup_opt_unknown
+schemify.api.create_augroup('g', { wipe = true })
+== augroup_opts_string
+schemify.api.create_augroup('g', 'x')
+== augroup_overflow
+for i = 1, 257 do schemify.api.create_augroup('g' .. i) end
+== autocmd_event_bool
+schemify.api.create_autocmd(true, { callback = function() end })
+== autocmd_event_empty_list
+schemify.api.create_autocmd({}, { callback = function() end })
+== autocmd_event_eight
+schemify.api.create_autocmd({ 'load', 'load', 'load', 'load', 'load', 'load', 'load', 'load' }, { callback = function() end })
+== autocmd_event_unknown
+schemify.api.create_autocmd({ 'load', 'nope' }, { callback = function() end })
+== autocmd_opts_missing
+schemify.api.create_autocmd('load')
+== autocmd_opt_unknown
+schemify.api.create_autocmd('load', { callback = function() end, buffer = 1 })
+== autocmd_callback_bad
+schemify.api.create_autocmd('load', { callback = 'x' })
+== autocmd_group_missing
+schemify.api.create_autocmd('load', { callback = function() end, group = 'g' })
+== autocmd_group_zero
+schemify.api.create_autocmd('load', { callback = function() end, group = 0 })
+== autocmd_pattern_empty
+schemify.api.create_autocmd('load', { callback = function() end, pattern = '' })
+== autocmd_pattern_table_bad
+schemify.api.create_autocmd('load', { callback = function() end, pattern = { {} } })
+== autocmd_pattern_long
+schemify.api.create_autocmd('load', { callback = function() end, pattern = string.rep('p', 257) })
+== autocmd_once_bad
+schemify.api.create_autocmd('load', { callback = function() end, once = 1 })
+== autocmd_overflow
+for i = 1, 1025 do schemify.on('load', function() end) end
+== del_autocmd_string
+schemify.api.del_autocmd('1')
+== del_autocmd_unknown
+schemify.api.del_autocmd(99)
+== usercmd_lower
+schemify.api.create_user_command('lower', function() end)
+== usercmd_number_name
+schemify.api.create_user_command(5, function() end)
+== usercmd_fn_bad
+schemify.api.create_user_command('Aa', 'x')
+== usercmd_opt_unknown
+schemify.api.create_user_command('Aa', function() end, { bang = true })
+== usercmd_nargs_bad
+schemify.api.create_user_command('Aa', function() end, { nargs = '2' })
+== usercmd_opts_string
+schemify.api.create_user_command('Aa', function() end, 'x')
+== usercmd_exists
+schemify.api.create_user_command('Aa', function() end)
+schemify.api.create_user_command('Aa', function() end, { force = false })
+== del_usercmd_unknown
+schemify.api.del_user_command('Zz')
+== api_read_list_docs
+schemify.api.list_docs()
+== api_read_current
+schemify.api.get_current_doc()
+== api_read_selection
+schemify.api.get_selection()
+== api_read_info
+schemify.api.doc_get_info(1)
+== api_read_objects
+schemify.api.doc_get_objects()
+== sim_unknown
+schemify.sim('nope', {})
+== sim_name_table
+schemify.sim({}, {})
+== sim_spec_string
+schemify.sim('ngspice', 'x')
+== sim_host_local
+schemify.sim('git', { host = 'box' })
+== sim_host_bad
+schemify.sim('ngspice', { host = 'a b' })
+== sim_path_missing
+schemify.sim('ngspice', {})
+== sim_args_bad
+schemify.sim('ngspice', { path = 'ng', args = 'x' })
+== sim_env_bad
+schemify.sim('ngspice', { path = 'ng', env = { ['A=B'] = 'x' } })
+== sim_grammar_bad
+schemify.sim('ngspice', { path = 'ng', grammar = 'x.txt' })
+== sim_grammar_not_sim
+schemify.sim('git', { path = 'git', grammar = 'x.spgrammar' })
+== sim_host_control
+schemify.sim('ngspice', { host = 'box', path = 'a\tb' })
+== sim_in_hook_refused
+schemify.keymap.set('k', function() schemify.sim('ngspice', { path = 'ng' }) end)
+local ok, e = pcall(schemify.sim, 'nope', 1)
+print(ok, e)
+== pdk_root_string
+schemify.pdk_root('x')
+== pdk_root_bad_kv
+schemify.pdk_root({ sky130 = {} })
+== pdk_root_bad_family
+schemify.pdk_root({ ['a b'] = '/p' })
+== pdk_root_empty_path
+schemify.pdk_root({ sky130 = '' })
+== tool_spec_string
+schemify.tool('t', 'x')
+== tool_name_table
+schemify.tool({}, { path = 'x', roles = { 'drc' }, drc = 'd' })
+== tool_field_bad
+schemify.tool('t', { path = 'x', nope = 'y' })
+== tool_roles_string
+schemify.tool('t', { path = 'x', roles = 'drc' })
+== tool_role_unknown
+schemify.tool('t', { path = 'x', roles = { 'fly' } })
+== tool_builtin_name
+schemify.tool('ngspice', { path = 'x', roles = { 'drc' }, drc = 'd' })
+== tool_no_roles
+schemify.tool('t', { path = 'x' })
+== tool_no_template
+schemify.tool('t', { path = 'x', roles = { 'drc' } })
+== tool_value_table_bad
+schemify.tool('t', { path = { {} } })
+== step_role_table
+schemify.step({}, {})
+== step_role_unknown
+schemify.step('fly', {})
+== step_field_bad
+schemify.step('drc', { nope = 'x' })
+== step_tool_unknown
+schemify.step('drc', { tool = 'Bad Name' })
+== step_tool_lacks_role
+schemify.step('drc', { tool = 'ngspice' })
+== notify_table
+schemify.notify({})
+== notify_level_bad
+schemify.notify('x', 'loud')
+== notify_levels
+schemify.notify('a')
+schemify.notify('b', 'info')
+schemify.notify('c', 'warn')
+schemify.notify('d', 'error')
+== pack_add_string
+schemify.pack.add('x')
+== pack_add_mixed
+schemify.pack.add({ 5, { src = 1 }, { nope = 1 }, { [1] = 'x' }, { url = 'https://a/b.wasm' }, { builtin = 'a b' }, { enabled = false }, { builtin = 'x', enabled = false, name = 'y' }, { enabled = 2, builtin = 'x' } })
+== pack_add_index
+schemify.pack.add({ { index = 'i', sku = 'x' }, { index = 'i' }, { index = 'i', version = '1.2' }, { index = 'i', version = '1.2.3', src = 's', rev = 'main' }, { index = 'i', version = '1.2.3' } })
+== pack_add_file
+schemify.pack.add({ { file = 'a', src = 'b' }, { file = 'a', rev = 'r' }, { file = 'a' }, { file = 'a', sha256 = 'AB' }, { src = 's', rev = 'r', version = '1' } })
+== pack_add_fields
+schemify.pack.add({ { src = 's', grant = 'x' }, { src = 's', grant = { 'a b' } }, { src = 's', fuel = 1.5e6 }, { src = 's', fuel = 10 }, { src = 's', lazy = 1 }, { src = 's', lazy = {} }, { src = 's', lazy = { event = 'nope' } }, { src = 's', lazy = { cmd = { 'a b' } } }, { src = '/', name = '..' }, { bundle = 'a b', src = 's' } })
+== require_bad_name
+require('a/b')
+== require_no_root
+require('m')
+== pcall_no_args
+pcall()
+== xpcall_one_arg
+xpcall(function() end)
+== xpcall_handler_bad
+xpcall(function() end, 1)
+== pcall_non_function
+print(pcall(5))
+print(xpcall(nil, function(m) return 'h:' .. m end))
+== pcall_error_first_line
+print(pcall(error, 'line1\nline2'))
+print(xpcall(function() error('boom') end, function(m) return 'h:' .. m end))
+== pcall_memory
+print(pcall(string.rep, 'x', 1 << 30))
+print('after')
+== uncaught_runtime_error
+local t = nil
+print(t.x)
+== syntax_error
+local = 1

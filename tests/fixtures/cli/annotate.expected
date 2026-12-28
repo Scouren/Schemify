@@ -1,0 +1,1426 @@
+ok dp@75:2 needs=sky130_fd_pr__nfet_01v8
+  pick DP = dp@75:2
+  pick nope err no .subckt nope (it defines dp; name one with --subckt)
+  L 75:2 .subckt dp inp inn outp outn tail vss
+  L 113:3 XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 213:4 XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 313:5 R1 outp outp#1 18.2
+  L 333:6 R2 outn outn#1 17.9
+  L 353:7 R3 inp inp#1 31.4
+  L 371:8 R4 inn inn#1 30.8
+  L 389:9 R5 tail tail#1 4.7
+  L 408:10 R6 tail tail#2 4.9
+  L 427:11 C1 outp#1 0 1.24f
+  L 445:12 C2 outn#1 0 1.19f
+  L 463:13 C3 tail 0 2.07f
+  L 479:14 C4 outp#1 outn#1 0.21f
+  L 502:15 C5 inp#1 outp#1 0.35f
+  L 524:16 C6 inn#1 outn#1 0.35f
+  L 546:17 .ends dp
+  E * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp inp inn outp outn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp
+ok dp@58:3 needs=sky130_fd_pr__nfet_01v8
+  pick DP = dp@58:3
+  pick nope err no .subckt nope (it defines dp; name one with --subckt)
+  L 58:3 .subckt dp outn outp inp inn tail VSS
+  L 96:4 X0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  L 191:5 X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  L 279:6 R0 a_n140_n60# outp 18.2
+  L 304:7 C0 outp outn 0.21f
+  L 323:8 C1 inp a_n140_n60# 0.35f
+  L 348:9 C2 inn outn 0.35f
+  L 366:10 C3 outp VSS 1.24f
+  L 397:11 C4 outn VSS 1.19f
+  L 428:12 C5 tail VSS 2.07f
+  L 459:13 .ends
+  E * NGSPICE file created from dp.ext - technology: sky130A\n\n.subckt dp outn outp inp inn tail VSS\nX0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nX1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nR0 a_n140_n60# outp 18.2\nC0 outp outn 0.21f\nC1 inp a_n140_n60# 0.35f\nC2 inn outn 0.35f\nC3 outp VSS 1.24f $ **FLOATING\nC4 outn VSS 1.19f $ **FLOATING\nC5 tail VSS 2.07f $ **FLOATING\n.ends
+ok dp@58:3 needs=sky130_fd_pr__nfet_01v8
+  pick DP = dp@58:3
+  pick nope err no .subckt nope (it defines dp; name one with --subckt)
+  L 58:3 .subckt dp outn outp inp inn VSS VSUBS
+  L 97:4 X0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  L 192:5 X1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15
+  L 280:6 R0 a_n140_n60# outp 18.2
+  L 305:7 C0 outp outn 0.21f
+  L 324:8 C1 inp a_n140_n60# 0.35f
+  L 349:9 C2 inn outn 0.35f
+  L 367:10 C3 outp VSS 1.24f
+  L 398:11 C4 outn VSS 1.19f
+  L 429:12 C5 tail VSS 2.07f
+  L 460:13 .ends
+  E * NGSPICE file created from dp.ext - technology: sky130A\n\n.subckt dp outn outp inp inn VSS VSUBS\nX0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nX1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nR0 a_n140_n60# outp 18.2\nC0 outp outn 0.21f\nC1 inp a_n140_n60# 0.35f\nC2 inn outn 0.35f\nC3 outp VSS 1.24f $ **FLOATING\nC4 outn VSS 1.19f $ **FLOATING\nC5 tail VSS 2.07f $ **FLOATING\n.ends
+ok dp@75:2 needs=sky130_fd_pr__nfet_01v8
+  pick DP = dp@75:2
+  pick nope err no .subckt nope (it defines dp; name one with --subckt)
+  L 75:2 .subckt dp inp outn outp inn tail vss
+  L 113:3 XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 213:4 XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 313:5 R1 outp outp#1 18.2
+  L 333:6 R2 outn outn#1 17.9
+  L 353:7 R3 inp inp#1 31.4
+  L 371:8 R4 inn inn#1 30.8
+  L 389:9 R5 tail tail#1 4.7
+  L 408:10 R6 tail tail#2 4.9
+  L 427:11 C1 outp#1 0 1.24f
+  L 445:12 C2 outn#1 0 1.19f
+  L 463:13 C3 tail 0 2.07f
+  L 479:14 C4 outp#1 outn#1 0.21f
+  L 502:15 C5 inp#1 outp#1 0.35f
+  L 524:16 C6 inn#1 outn#1 0.35f
+  L 546:17 .ends dp
+  E * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp inp outn outp inn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp
+ok dp_layout@75:2 needs=sky130_fd_pr__nfet_01v8
+  pick DP_LAYOUT = dp_layout@75:2
+  pick nope err no .subckt nope (it defines dp_layout; name one with --subckt)
+  L 75:2 .subckt dp_layout inp inn outp outn tail vss
+  L 120:3 XM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 220:4 XM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58
+  L 320:5 R1 outp outp#1 18.2
+  L 340:6 R2 outn outn#1 17.9
+  L 360:7 R3 inp inp#1 31.4
+  L 378:8 R4 inn inn#1 30.8
+  L 396:9 R5 tail tail#1 4.7
+  L 415:10 R6 tail tail#2 4.9
+  L 434:11 C1 outp#1 0 1.24f
+  L 452:12 C2 outn#1 0 1.19f
+  L 470:13 C3 tail 0 2.07f
+  L 486:14 C4 outp#1 outn#1 0.21f
+  L 509:15 C5 inp#1 outp#1 0.35f
+  L 531:16 C6 inn#1 outn#1 0.35f
+  L 553:17 .ends dp_layout
+  E * GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp_layout inp inn outp outn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp_layout
+ok sky130_fd_pr__nfet_01v8@0:1 needs=
+  pick SKY130_FD_PR__NFET_01V8 = sky130_fd_pr__nfet_01v8@0:1
+  pick nope err no .subckt nope (it defines sky130_fd_pr__nfet_01v8; name one with --subckt)
+  L 0:1 .subckt sky130_fd_pr__nfet_01v8 d g s b
+  L 40:2 .ends sky130_fd_pr__nfet_01v8
+  E .subckt sky130_fd_pr__nfet_01v8 d g s b\n.ends sky130_fd_pr__nfet_01v8
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 157:3 .lib tt
+  L 165:4 .include "nfet.spice"
+  L 187:5 .endl tt
+  E * Stand-in for the sky130 model library (the device names and the section layout only):\n* the annotate tests that simulate point PDK_MODELS at the real one.\n.lib tt\n.include "nfet.spice"\n.endl tt
+ok inner@9:2,Top@44:6 needs=nch,sky130_fd_pr__nfet_01v8
+  pick INNER = inner@9:2
+  pick nope err no .subckt nope (it defines inner, Top; name one with --subckt)
+  L 9:2 .subckt inner a b
+  L 27:3 R1 a b 1k
+  L 37:4 .ends
+  L 44:6 .SUBCKT Top x  y
+  L 62:8 X0 x y inner
+  L 75:9 X1 x y sky130_fd_pr__nfet_01v8 w=1 l=0.15
+  L 117:10 M2 x y 0 0 nch w=1
+  L 136:11 C1 x 0 1f
+  L 159:12 .ends Top
+  E * header\n.subckt inner a b\nR1 a b 1k\n.ends\n\n.SUBCKT Top x\n+ y\nX0 x y inner\nX1 x y sky130_fd_pr__nfet_01v8 w=1 l=0.15\nM2 x y 0 0 nch w=1\nC1 x 0 1f $ **FLOATING\n.ends Top
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1 a b 1k
+  E R1 a b 1k
+err line 3: .end would end the bench's netlist
+  L 0:1 .subckt a x
+  L 12:2 .ends
+  L 18:3 .end
+  E .subckt a x\n.ends\n.end
+err line 1: .subckt without .ends
+  L 0:1 .subckt a x
+  L 12:2 R1 x 0 1
+  E .subckt a x\nR1 x 0 1
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  E .ends
+err line 2: .subckt without a name
+  L 1:2 .subckt
+  E \n.subckt
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + x
+  E + x
+ok a@0:1 needs=
+  pick A = a@0:1
+  pick nope err no .subckt nope (it defines a; name one with --subckt)
+  L 0:1 .subckt a 
+  L 12:3 .ends
+  E .subckt a\n+\n.ends
+ok a@0:1 needs=b,m
+  pick A = a@0:1
+  pick nope err no .subckt nope (it defines a; name one with --subckt)
+  L 0:1 .subckt a b
+  L 16:2 X1 a
+  L 25:3 Xq a b w=1
+  L 36:4 M1 a b c d
+  L 47:5 M2 a b c d e=1
+  L 62:6 M3 a b c d m f
+  L 77:7 .ends
+  E .subckt a b ; c\nX1 a ; b\nXq a b w=1\nM1 a b c d\nM2 a b c d e=1\nM3 a b c d m f\n.ends
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \n
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E *only
+ok a@0:1 needs=c
+  pick A = a@0:1
+  pick nope err no .subckt nope (it defines a; name one with --subckt)
+  L 0:1 .subckt a
+  L 11:2 X1 b c
+  L 19:3 .ends
+  E .subckt a\nX1 b c\n.ends
+ok sp@0:1 needs=
+  pick SP = sp@0:1
+  pick nope err no .subckt nope (it defines sp; name one with --subckt)
+  L 0:1 .Subckt  sp  a\t b
+  L 20:2 .MODEL nch nmos
+  L 36:3 X1 a b NCH
+  L 47:4 .ends
+  E   .Subckt  sp  a\t b\n.MODEL nch nmos\nX1 a b NCH\n.ends
+err line 1: .subckt without .ends
+  L 0:1 .subckt a
+  L 10:2 .subckt b
+  L 20:3 .ends
+  E .subckt a\n.subckt b\n.ends
+ok a@0:1 needs=
+  pick A = a@0:1
+  pick nope err no .subckt nope (it defines a; name one with --subckt)
+  L 0:1 .subckt a
+  L 10:2 .param x=1
+  L 21:3 .ends
+  L 27:4 .include foo
+  E .subckt a\n.param x=1\n.ends\n.include foo
+ok a@0:1,A@18:3 needs=
+  pick A err .subckt A is defined 2 times (lines 1, 3)
+  pick nope err no .subckt nope (it defines a, A; name one with --subckt)
+  L 0:1 .subckt a x
+  L 12:2 .ends
+  L 18:3 .subckt A x
+  L 30:4 .ends
+  E .subckt a x\n.ends\n.subckt A x\n.ends
+ok dp_layout@0:1,core@26:3 needs=
+  pick DP_LAYOUT = dp_layout@0:1
+  pick nope err no .subckt nope (it defines dp_layout, core; name one with --subckt)
+  L 0:1 .subckt dp_layout a
+  L 20:2 .ends
+  L 26:3 .subckt core a
+  L 41:4 .ends
+  E .subckt dp_layout a\n.ends\n.subckt core a\n.ends
+err line 2: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .ends.lib .ends .end.model =
+  L 30:2 =
+  L 34:3 .endsx2 .liba
+  E .ends.lib .ends .end.model = \n = \n .endsx2 .liba; w=1  \n 
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2
+  E x2
+err line 1: `nch+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch+  x2nch
+  L 21:3 Top
+  L 26:4 .lib X1 nch .model X1 X1
+  L 53:5 R1
+  L 60:7 .lib .subckt
+  E \tnch+  x2nch; w=1 \n \nTop \n .lib X1 nch .model X1 X1 \n R1 \n$\n .lib .subckt 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E *\n 
+err line 2: `b` is outside every .subckt, so it would join the bench's top level
+  L 39:2 b
+  L 43:3 Top = a .subckt R1 R1
+  E $ b\rM1 \r  $ .modelcell .ends \rX1a ; ; \n b \n Top = a .subckt R1 R1 
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2 \r .model\r Top .end 
+  E x2 \r .model\r Top .end ; .ends +.subckt nch *Top\r \r .ends \t\n + 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1
+  L 4:2 .lib X1
+  L 14:3 cell  X1 .ends X1
+  L 47:4 b .subcktb x2 nch
+  E w=1\n .lib X1 \n   cell  X1 .ends X1 ; * .model \n b .subcktb x2 nch 
+err line 1: `m.subckt=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m.subckt=
+  L 16:3 b.ends =m
+  E m.subckt=\n $ $ \n \r b.ends =m \n$= $ .model $ M1 X1 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  E m
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \n$ \r.ends .ends$ a b.ends X1 nch .modelm .model  \n 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  E m     ;   = .end
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1  \r Top
+  L 13:3 .model
+  E M1 \n+ \r Top \n.model 
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a  M1Top M1Top Top .model.lib nch M1.model a
+  E a  M1Top M1Top Top .model.lib nch M1.model a 
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 5:2 x2 .subckt X1 * *.ends= X1 .lib R1 X1 X1
+  E ; * \n x2 .subckt X1 * *.ends= X1 .lib R1 X1 X1$ $ .subcktM1 m b aM1 +.model 
+err line 2: `M1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 M1 *.modelcell X1 cell
+  L 36:3 a .subcktTop cell a.end
+  E \n M1 *.modelcell X1 cell\t $ .end $ \n a .subcktTop cell a.end ; +*
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 R1 +cell =+ X1 cell M1.ends * \r Top  w=1 a .model
+  L 55:2 Top w=1M1 nch =
+  E   X1 R1 +cell =+ X1 cell M1.ends * \r Top  w=1 a .model\nTop w=1M1 nch = \n  $ Top 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top .ends M1\tcell
+  L 22:2 .model cellR1 .end .model.end
+  L 53:3 M1*a.endbM1
+  E  \t Top .ends M1\tcell \n.model cellR1 .end .model.end \n M1*a.endbM1 \n$  
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1
+  L 5:2 w=1.ends  m nch
+  E w=1 \n \t w=1.ends  m nch
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 nch M1
+  E X1 nch M1
+err line 1: `Top.model` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top.model
+  E Top.model
+err line 2: `Top` is outside every .subckt, so it would join the bench's top level
+  L 1:2 Top cell \r cell m
+  E \n Top cell \r cell m 
+err line 5: `cell` is outside every .subckt, so it would join the bench's top level
+  L 21:3 .modelX1 a .lib
+  L 46:5 cell b cell    =
+  E $ m $ *m.ends cell \n\n .modelX1 a .lib    ; \n \ncell b cell    =$ Top 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 .ends \t cell M1 M1\r Top Top\t x2 M1 M1 =.end
+  L 50:2 .subcktb
+  L 61:3 .model nch x2
+  E M1 .ends \t cell M1 M1\r Top Top\t x2 M1 M1 =.end \r \n .subcktb \n  .model nch x2 
+err line 4: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .lib
+  L 37:4 X1
+  E .lib; aX1M1m .model * \r\r.lib .end;\n\n\nX1 
+err line 3: `M1` is outside every .subckt, so it would join the bench's top level
+  L 48:3 M1 \t a
+  L 57:4 .lib
+  E \n* Top +nch* R1.ends M1   ; nch cell x2 .lib   \n M1 \t a \n .lib
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top b =.end w=1 nch+
+  E Top b =.end w=1 nch+ 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top \rcell b
+  L 13:2 x2 .lib.ends
+  E Top \rcell b \n x2 .lib.ends ; .model* 
+err line 2: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .model *
+  L 10:2 =
+  E .model * \n =$ \r 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 cell.lib =
+  E X1 cell.lib =
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell m x2Top .lib
+  L 21:2 m\r .model
+  L 46:3 M1 .subckt .ends a =R1 m .ends
+  E cell m x2Top .lib \t \n\r m\r .model ;a .model = \nM1 .subckt .ends a =R1 m .ends 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b\r   Top .end
+  L 15:2 .subckt
+  E b\r   Top .end \n.subckt $ .lib ; ; nch x2 +M1 \r   cell .ends   .lib.subcktM1 
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .lib TopR1cell.end
+  L 28:2 x2 nchb  *
+  L 45:4 = \r  Top
+  E .lib TopR1cell.end$.subckt \n \r x2 nchb  * \n \n = \r  Top;
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top M1
+  L 39:2 w=1
+  L 51:4 x2 aR1
+  E Top M1$; M1 = X1.subckt + Top .ends \t \n w=1   \n\r  \nx2 aR1 ;
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =
+  L 5:2 X1 cell R1 +   M1  M1*
+  E =   \n  X1 cell R1 +   M1  M1* 
+err line 2: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .lib =  \t* M1R1
+  L 16:2 w=1 + *.lib .subckt
+  L 40:3 X1w=1cell nch *
+  L 58:4 .model
+  E .lib =  \t* M1R1\n \t w=1 + *.lib .subckt \n X1w=1cell nch * \n .model 
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 1:2 x2 .subckt   X1 w=1 bw=1 .ends
+  L 36:3 .ends + cell .model cellb .subckt.ends  X1 .subckt .end
+  L 94:4 b X1
+  E \n \t x2 .subckt   X1 w=1 bw=1 .ends \n .ends + cell .model cellb .subckt.ends  X1 .subckt .end \n b X1 
+err line 3: `nch` is outside every .subckt, so it would join the bench's top level
+  L 18:3 nch nchR1 bR1
+  E \n*.lib =+ .model \nnch nchR1 bR1$ 
+err line 1: `bTop` is outside every .subckt, so it would join the bench's top level
+  L 0:1 bTop R1.model .subckt.ends M1M1 + a x2 M1
+  L 43:2 Top .end.lib \t m .model   X1
+  E bTop R1.model .subckt.ends M1M1 + a x2 M1 \n Top .end.lib \t m .model   X1 \t 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top
+  L 9:3 .ends
+  E Top \n   \n .ends $ \t .ends \r X1 = .model \rnch\t \t.model
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E $x2 R1 M1aa 
+err line 2: `X1` is outside every .subckt, so it would join the bench's top level
+  L 6:2 X1 .end +M1R1\t cell .subckt X1
+  L 39:3 a   \ta   X1a = .subckt
+  E \t  \t \n X1 .end +M1R1\t cell .subckt X1 \n \r a   \ta   X1a = .subckt \t \n 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 8:2 .lib nch
+  E *  m   \n.lib nch 
+err line 1: `M1x2.end` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1x2.end x2
+  L 36:3 .model .endsb Top X1
+  E M1x2.end x2\r \r \n ; w=1   X1 x2 cell\n.model .endsb Top X1 $ .subckt** = * R1 .model   .end
+err line 2: .end would end the bench's netlist
+  L 0:1 .model \t .libcell   \rM1 \r Top
+  L 63:2 .end\t TopX1
+  E .model \t .libcell   \rM1 \r Top ;x2 nch     x2 Top.model\t  b \rX1\n.end\t TopX1 $ 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b \r * w=1M1.lib
+  L 17:2 nch = b \r Top
+  L 33:3 .subckt   .model .model Top .endsTop .lib .libm* M1 x2   \tTop
+  E b \r * w=1M1.lib \n nch = b \r Top \n .subckt   .model .model Top .endsTop .lib .libm* M1 x2   \tTop 
+err line 2: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .model R1 w=1.subckt =Topx2 cell
+  L 35:2 nch \r M1.lib.ends
+  L 57:4 x2 .subckt .lib m
+  E  .model R1 w=1.subckt =Topx2 cell \n nch \r M1.lib.ends \n \n x2 .subckt .lib m$a X1   
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a
+  L 2:2 .model=+
+  L 13:3 .endsTop R1
+  L 27:4 a
+  E a\n .model=+ \n .endsTop R1 \na ; a   .lib 
+err line 1: `M1M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1M1   .ends.lib .endcell = X1  .lib
+  E   M1M1   .ends.lib .endcell = X1 \n  + .lib\n \n$ .ends.model .subckt
+err line 3: `a` is outside every .subckt, so it would join the bench's top level
+  L 36:3 a  = R1w=1 b m   +
+  L 63:5 X1
+  E \n ; M1 m .endcell \tX1   .ends .end \n a \n \t + = R1w=1 b m   +  \n X1 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m * R1 .model .end
+  E m * R1 .model .end
+err line 3: .subckt without .ends
+  L 17:3 .subckt  nch.ends .model
+  L 51:5 .model *
+  E \n ; + .subcktM1 \n .subckt  nch.ends .model \t   \n$ \n .model * 
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =   = +  .subckt \t.end .lib X1R1 M1 X1w=1 R1\r X1 =
+  E =   = +  .subckt \t.end .lib X1R1 M1 X1w=1 R1\r X1 = $ .subckt\t M1 x2 x2 .model 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 +
+  L 5:3 .end
+  E + \n \n .end
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 29:2 .lib w=1 m
+  E ; .lib .end Top nch M1 * M1 \n.lib w=1 m
+err line 1: .end would end the bench's netlist
+  L 0:1 .end = \t b x2
+  L 31:2 a   .lib
+  E .end = \t b x2 $ ab w=1 + + == \na   .lib\n 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell
+  E cell 
+err line 2: `M1` is outside every .subckt, so it would join the bench's top level
+  L 39:2 M1 .lib*   +
+  E *+   M1 x2 cell nch .endsX1R1 .ends \tm\n M1 .lib*   + 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 Topw=1 .end R1w=1
+  L 22:2 Top x2
+  E M1 Topw=1 .end R1w=1 \n Top x2 $ .lib\t =nch=a .lib .subckt \tb R1w=1 .ends Top;.lib.subckt.model m 
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2 cellM1 cell
+  E x2 cellM1 cell \t \n$ nch cellx2 $ \n ; .lib X1 a w=1 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E   * .lib 
+err line 2: `b` is outside every .subckt, so it would join the bench's top level
+  L 3:2 b
+  L 9:3 =  .ends  = .end.model
+  E   \n b $ \n = \n + .ends  = .end.model 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E *   = $ R1 a \r m ;.lib * Top $ .subckt .model = cell .lib\t mTop \t X1x2 cell   x2.libM1 
+err line 2: `+nch` is outside every .subckt, so it would join the bench's top level
+  L 3:2 +nch .lib
+  E $ \n+nch .lib\r
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m nch
+  L 10:2 X1
+  E   \r m nch\nX1
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a .lib
+  L 10:2 M1
+  L 13:3 .lib X1= .model X1
+  L 35:5 M1 * nch \r   .ends.end
+  E a .lib \t \nM1\n .lib X1= .model X1\n \n M1 * nch \r   .ends.end\t\n; \r a \r ;M1 
+err line 2: `R1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 R1 .lib \r.ends w=1 Top Top
+  E \n R1 .lib \r.ends w=1 Top Top ;= a .end.lib $
+err line 1: `x2.ends` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2.ends
+  L 32:4 .model .ends R1 \r .subckt
+  E x2.ends;.libcell nch * a ; $\n \n\n.model .ends R1 \r .subckt ; R1ba cell .endsnchX1 a
+err line 1: .subckt without .ends
+  L 0:1 .subckt a .ends  a + \r R1 b M1\rM1 m Top X1.endsTop   *R1.lib +
+  E .subckt a .ends  a + \r R1 b M1\rM1 m Top X1.endsTop   *R1.lib + ;X1x2 nch  = M1 
+err line 3: `+.ends` is outside every .subckt, so it would join the bench's top level
+  L 3:3 +.ends
+  L 10:4 w=1 Topx2 .ends .ends .subckt .model m = M1 nch
+  L 59:5 .lib *
+  E \n \n+.ends\n w=1 Topx2 .ends .ends .subckt .model m = M1 nch\n.lib * 
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2 * + Top
+  L 12:2 .ends
+  E x2 * + Top \n   .ends
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 3:2 .lib x2
+  E ; \n .lib x2 
+err line 2: `Top` is outside every .subckt, so it would join the bench's top level
+  L 22:2 Top 
+  E ; R1 w=1 + =M1=R1 =b \nTop\t \n+
+err line 1: .end would end the bench's netlist
+  L 0:1 .end w=1m \r m =.end .subckt
+  L 28:2 .subcktcell * * .ends
+  E .end w=1m \r m =.end .subckt\n .subcktcell * * .ends 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E $ .subckt   R1 
+err line 1: `b.endsx2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b.endsx2 bM1 R1
+  E   b.endsx2 bM1 R1 
+err line 2: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .endscellm
+  L 12:2 b  +
+  E .endscellm \n b  + $ nch 
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch Top nch M1.lib \r = *R1
+  L 32:3 m
+  E   nch Top nch M1.lib \r = *R1 \n \n\t m 
+err line 2: `=` is outside every .subckt, so it would join the bench's top level
+  L 4:2 = = m .endsa +
+  L 21:3 R1.model \r .model
+  E  \r \n = = m .endsa + \n R1.model \r .model 
+err line 3: `+` is outside every .subckt, so it would join the bench's top level
+  L 8:3 + m w=1 \r= b*\r +* + +  w=1.end b.subckt
+  E \t $\n*a \n + m w=1 \r= b*\r +* + + \n   + w=1.end b.subckt 
+err line 1: `aw=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 aw=1
+  L 14:3 .subckta * cell
+  E aw=1  \n   *  \n .subckta * cell;
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E ; m .model .subckt .ends bR1  w=1 R1 + Top 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b   cell .lib Top
+  L 20:2 x2=.ends*  .subckt .lib Top
+  L 68:3 b .subckt
+  E  b   cell .lib Top \nx2=.ends*  .subckt .lib Top   ;.subckt = + w=1 \n b .subckt 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E $ R1; 
+err line 2: `X1` is outside every .subckt, so it would join the bench's top level
+  L 16:2 X1
+  L 20:3 .end
+  E * cell Top\r M1 \nX1 \n .end 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell X1 +
+  E cell X1 +$ cell .model +.subcktcell 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 b .modelX1 cell  x2
+  E X1 b .modelX1 cell  x2 \r $ nch  +   .model .subcktw=1.lib
+err line 1: `Topb` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Topb
+  L 5:2 x2
+  L 12:4 x2m\rnch
+  L 21:5 R1
+  L 25:6 X1
+  L 30:7 .lib  w=1
+  L 41:8 =+
+  E Topb\n x2 \n \nx2m\rnch \nR1 \n X1 \n .lib  w=1\n =+ ;+$ R1 X1 =
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2
+  L 3:2 Top w=1\t \r .lib .model M1.end
+  L 52:3 w=1
+  L 58:4 Top b w=1
+  L 70:5 X1 .subckt
+  E x2\n Top w=1\t \r .lib .model M1.end;m M1 + aTop $ M1 \n w=1 \n Top b w=1 \n X1 .subckt
+err line 1: .end would end the bench's netlist
+  L 0:1 .end
+  L 6:2 w=1\r .end = nch X1 =
+  L 28:3 a=
+  L 48:4 .subckt  .lib
+  E .end \n w=1\r .end = nch X1 =\n a=  ;M1 =.ends x2 \n.subckt\n+ .lib$.end Top 
+err line 1: `mb` is outside every .subckt, so it would join the bench's top level
+  L 0:1 mb .lib b M1 nch
+  L 18:2 a
+  E mb .lib b M1 nch \n a \t 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E $ R1 bnch  .ends.model  ;cell \r *  *\r ;.lib .endsm .endM1 X1 x2 X1 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top
+  E Top;  + \r + \t .lib  \r= R1 cell \r  Top R1.subckt * .model ; M1=.model R1 .model   .lib 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell   .end
+  L 13:2 m
+  E cell   .end \nm  ; \t a
+err line 2: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .endTop
+  L 8:2 a cell b \t X1 R1M1 b
+  E .endTop\n   \r a cell b \t X1 R1M1 b 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1
+  E w=1 $
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 X1
+  E M1 X1 ; .lib 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .lib   x2 .end \t  .subckt +
+  E .lib   x2 .end \t  .subckt + \n 
+err line 1: `ax2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 ax2 M1 X1 .end  .ends
+  E   ax2 M1 X1 .end  .ends ;; x2x2 X1$ cell = .subckt 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell\t cell
+  E cell\t cell 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + +.ends
+  E + +.ends 
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  E .ends ;.lib .model m \t cell 
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1\r+ bm
+  E R1\r+ bm;   X1w=1bcellX1 m =\r .ends M1x2 + .ends w=1$
+err line 1: `bx2x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 bx2x2 * x2
+  E   bx2x2 * x2$ 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .model
+  E .model 
+err line 1: .ends without .subckt
+  L 0:1 .ends \r w=1 + \t .ends w=1
+  L 28:2 .ends
+  L 36:3 .lib nch
+  E \r.ends \r w=1 + \t .ends w=1 \n\r .ends\n.lib nch; ; \t .model  
+err line 1: .ends without .subckt
+  L 0:1 .ends aM1 .subckt .subckt M1
+  E .ends aM1 .subckt .subckt M1
+err line 2: .subckt without a name
+  L 3:2 .subckt
+  L 39:4 b .end
+  L 47:5 .end.ends
+  E   \n  .subckt $ a M1 .endsnch.model \n \t\nb .end \n.end.ends\n 
+err line 2: `nchm` is outside every .subckt, so it would join the bench's top level
+  L 1:2 nchm
+  E \n nchm \n \r 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + =
+  L 4:2 = .subckt=
+  E + =\n = .subckt= 
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =
+  L 3:2 .ends
+  L 30:4 X1*w=1
+  L 40:5 mmb
+  E = \n .ends ;nch R1 m   w=1\n \t \n X1*w=1  \n \t\r mmb ;
+err line 4: `Top` is outside every .subckt, so it would join the bench's top level
+  L 24:4 Top\t .lib * X1 b R1
+  E \n\r\t   * \n $ M1 cell a =\nTop\t .lib * X1 b R1 ; m   
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2
+  L 4:2 .subckt .libR1
+  L 27:3 =
+  E x2 \n .subckt .libR1 ; \tnch\n =$ 
+err line 2: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .model
+  L 8:2 Top Top nch nch b Top=+
+  L 51:3 b R1 Top=
+  E .model \n Top Top nch nch b Top=+;cell .subckt * \r \nb R1 Top= 
+err line 3: `aX1` is outside every .subckt, so it would join the bench's top level
+  L 33:3 aX1 nch
+  L 43:4 M1
+  E \n $mcell .subcktx2  +; \r =   ; =\n aX1 nch \n M1 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b
+  L 2:2 .end   + cella *
+  E b\n \r.end   + cella * 
+err line 1: `x2=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2=\t + \tR1
+  L 18:2 x2 b
+  E x2=\t + \tR1 $ w=1 \n x2 b $ R1.end Top\n * Top cell cellnch .model 
+err line 1: `=nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =nch
+  L 7:3 x2 .ends =R1 Top b
+  L 27:4 nch
+  E =nch\n \n x2 .ends =R1 Top b\n nch 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 .ends =\t X1 w=1 M1 + Top*
+  L 34:3 .ends.model
+  E M1 .ends =\t X1 w=1 M1 + Top* \n \r \n   .ends.model$
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a
+  L 10:3 .lib .end R1
+  E \t a \n*   \n .lib .end R1 ; .lib\n \n 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell
+  L 7:2 =\t M1M1w=1m x2
+  L 48:3 cell
+  L 53:4 X1
+  E cell  \n =\t M1M1w=1m x2; .libnch w=1 * cell$b = \ncell\nX1   
+err line 1: `M1.ends` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1.ends
+  L 13:2 .lib * b M1 + R1  bR1.subckt .model Top * Top
+  E M1.ends;Top \n .lib * b M1 + R1  bR1.subckt .model Top * Top 
+err line 2: `x2=` is outside every .subckt, so it would join the bench's top level
+  L 3:2 x2= .end
+  L 20:3 .ends .lib
+  L 45:4 .subckt \t * b
+  E $ \n x2= .end $   $ \n.ends .lib; m cell .ends\n .subckt \t * b; \t ; * x2$ 
+err line 3: .ends without .subckt
+  L 23:3 .ends cell .model .modelw=1.end
+  E \n $ ;\t+ w=1 .ends.end \n.ends cell .model .modelw=1.end \t 
+err line 2: `X1` is outside every .subckt, so it would join the bench's top level
+  L 7:2 X1 a
+  L 15:4 R1
+  L 38:5 w=1 *
+  E * w=1 \nX1 a \n \nR1 $ Top a  x2 X1 = m+\nw=1 *;
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  E m \r 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .model.subckt  w=1 =
+  L 21:2 .model
+  E .model.subckt  w=1 =\n .model \n 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m =     cell *R1 M1 .lib
+  L 28:3 R1
+  E m =     cell *R1 M1 .lib \n \nR1 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .end.end
+  E   .end.end 
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1 .lib
+  L 9:2 Top R1 R1 \r X1 \t Topnch .end*
+  L 42:3 X1X1 X1   w=1
+  E R1 .lib \n   Top R1 R1 \r X1 \t Topnch .end*\n X1X1 X1   w=1\t ; a 
+err line 1: .end would end the bench's netlist
+  L 0:1 .end \t+ cell + w=1 cell * .endX1
+  E .end \t+ cell + w=1 cell * .endX1
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .subcktcell
+  E .subcktcell ; b nch \t$ x2 + \t \r cell M1 R1 .end + .subckt
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .ends*  +m
+  E .ends* $ \n\n \n+ +m \t\t
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E *.model 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1
+  L 3:2 w=1.ends Top R1  nch M1 Top M1 M1a
+  E M1\n w=1.ends Top R1  nch M1 Top M1 M1a
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell .end
+  L 12:2 M1 R1
+  L 58:4 .ends  .lib
+  E cell .end \nM1 R1 \r ; aTop Top.subckt .enda ; nch x2 = \n \n\t \t .ends  .lib
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch X1 .endnch =
+  E nch X1 .endnch =\r  $ mM1 .ends 
+err line 3: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 .model
+  L 10:3 w=1
+  L 16:4 .end .lib w=1
+  L 50:7 R1
+  E \n .model \n w=1 \n.end .lib w=1\n$.end + bx2 cell \n\n \tR1 $ 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m R1
+  E m R1 \r  
+err line 3: .ends without .subckt
+  L 8:3 .ends cell
+  L 22:4 R1.lib
+  E \n; .end\n .ends cell  \nR1.lib \r 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b R1
+  E \t b R1 
+err line 1: `+=+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 +=+ + b x2R1 M1 =
+  L 34:2 a=Topm M1
+  E +=+ + b x2R1 M1 = $ R1 .subckt R1\na=Topm M1   
+err line 1: `w=1.end` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1.end\t \r m nch.model.model
+  E w=1.end\t \r m nch.model.model 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 x2
+  L 12:2 .ends w=1 Top .subckt
+  L 35:3 R1.ends cell R1 a .lib .ends
+  L 78:7 cell
+  E   M1 x2 \r $\n.ends w=1 Top .subckt \nR1.ends cell R1 a .lib\n+.ends\n \n \r   *w=1 \ncell 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 \t b
+  L 77:2 x2 .subckt
+  E w=1 \t b $ * nch m ;;.model+ cell  .lib.subckt b.ends m\r M1w=1 X1 \t\t * .ends \n x2 .subckt
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a nch.subckt
+  L 15:2 cell
+  L 33:3 = Top .endsm X1
+  E a nch.subckt  \n cell $ x2.lib a \n = Top .endsm X1   ; w=1 
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 = R1w=1 .ends .end
+  E = R1w=1 \n +.ends .end
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .model R1
+  E .model R1 
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch
+  E nch; \t\n  
+err line 2: `+` is outside every .subckt, so it would join the bench's top level
+  L 3:2 +
+  L 7:3 M1 nchcell.endM1.model .model
+  L 47:7 = +
+  E ; \n + \n M1 nchcell.endM1.model .model \n \n \r \n \n= +; ; nch .modelTop \n $ 
+err line 1: `x2+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2+
+  L 5:2 R1
+  E x2+ \nR1 ;   .subckt    a .subckt *.model   \r
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+err line 4: `R1` is outside every .subckt, so it would join the bench's top level
+  L 44:4 R1  X1 \t w=1 a
+  E \t $ X1 cell .model .ends \n$ .subcktnch ;a\n \nR1  X1 \t w=1 a 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .ends* =
+  E .ends* = ; \n   
+err line 1: .subckt without a name
+  L 0:1 .subckt
+  E .subckt 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .endm   nch  R1 X1 w=1+  nch.lib R1\t M1
+  E .endm   nch  R1 X1 w=1+  nch.lib R1\t M1 \r   ; x2 = ; .end .ends M1
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1
+  L 4:2 a .ends
+  L 15:3 M1 w=1 b
+  E R1 \n a .ends$ \n M1 w=1 b 
+err line 1: `mcell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 mcell
+  L 10:2 R1 M1
+  L 24:3 X1 w=1 nch Top  a
+  L 49:6 .end \t   w=1
+  E \tmcell   \n R1 M1 ;.end \nX1 w=1 nch Top \n\r + a \n \n .end \t   w=1 
+err line 2: `=` is outside every .subckt, so it would join the bench's top level
+  L 1:2 =
+  E \n=
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .lib x2.end x2 M1
+  L 19:2 x2 nch.lib\r Top
+  E .lib x2.end x2 M1 \n x2 nch.lib\r Top
+err line 2: `M1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 M1   X1 +*m.subckt x2 =   cell + R1*Top\t .model cell
+  E \nM1   X1 +*m.subckt x2 =   cell + R1*Top\t .model cell; 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 .lib x2
+  E X1 .lib x2$ 
+err line 1: .ends without .subckt
+  L 0:1 .ends nch \ta\r = M1 b X1 \r M1 nch
+  E .ends nch \ta\r = M1 b X1 \r M1 nch 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1
+  L 5:2 R1b  .ends*=   R1
+  E M1  \n R1b  .ends*=   R1 
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  L 46:2 .endscell.model * .lib cell Top x2=
+  E .ends; .end\r \t \r x2 Top \t = ; $ +\t cellm   $ \n .endscell.model * .lib cell Top x2=  
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2   R1 a + m
+  E x2   R1 a + m $ b .ends * .subckt = b \n * $ + nch 
+err line 2: `R1*` is outside every .subckt, so it would join the bench's top level
+  L 2:2 R1* a  = .endsw=1
+  E *\n R1* a  = .endsw=1; 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell .model  .subckt M1
+  L 27:2 Top x2
+  L 50:4 M1 .model
+  E \r cell .model  .subckt M1 \n   Top x2\n$.subcktw=1 \nM1 .model \n ;  .lib .model ;x2  
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 1:2 x2
+  L 5:3 x2m= .subcktcell cell
+  L 29:4 X1 b X1nch
+  E \n x2\n x2m= .subcktcell cell \nX1 b X1nch $ .end X1 R1 R1 .end.model.model   x2 .subcktm M1
+err line 1: `cellTop` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cellTop m +  + .ends.end x2*.end
+  L 33:2 .subckt *.subcktM1 x2 R1 \r *
+  E cellTop m +  + .ends.end x2*.end\n \r .subckt *.subcktM1 x2 R1 \r *\n 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .ends.end =
+  E .ends.end = 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b M1 .ends.ends .lib
+  L 54:4 R1 mnch + .modelx2
+  E b M1 .ends.ends .lib \n   \n * a X1 *w=1 M1    .endTop \n R1 mnch + .modelx2 
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch .ends w=1 X1+ .end * m .lib
+  L 32:2 .end * a
+  L 47:3 nch M1cell x2
+  E nch .ends w=1 X1+ .end * m .lib\n .end * a \r   \nnch M1cell x2 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell .end\r w=1 Top b *
+  L 27:3 .subcktx2 .model nch
+  E \t cell .end\r w=1 Top b * \n\n .subcktx2 .model nch $ .end nch  nch .ends \n 
+err line 1: .subckt without .ends
+  L 0:1 .subckt X1   Top \t = x2 x2.model .end
+  L 61:2 a R1 .model
+  E .subckt X1   Top \t = x2 x2.model .end; X1 ax2 .ends m   + = \na R1 .model
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 b M1
+  L 10:2 .subckt .subckt .subckt .end
+  L 41:3 .end .end M1 M1.lib
+  E w=1 b M1 \n .subckt .subckt .subckt .end \n .end .end M1 M1.lib 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 R1 * = cell * a .model * cell  \tcell.ends +  \t Top.end
+  E M1 R1 * = cell * a .model * cell  \tcell.ends +  \t Top.end; b \n 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + cell w=1
+  L 14:2 w=1   nch .subckt Top
+  L 36:3 .end x2 X1   x2 * = Top ab cell.end w=1 cell b
+  E + cell w=1   \nw=1   nch .subckt Top\n .end x2 X1   x2 * = Top ab cell.end w=1 cell b
+err line 2: `M1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 M1 .lib \rX1 a  w=1 .endsX1M1.ends    X1
+  E \n \tM1 .lib \rX1 a  w=1 .endsX1M1.ends    X1
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top M1b .end.model
+  L 30:4 cell
+  L 41:6 .subcktcell m M1
+  L 67:7 .lib
+  E Top M1b .end.model$ \r+ \n   \n \ncell \t \n  \n.subcktcell m M1 $ $ w=1 \n.lib 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 x2 =
+  L 48:3 .libcell
+  L 62:5 a.model m Top
+  E X1 x2 =\n ; X1nch X1 M1 +\r Top Top \t = nchcellR1\n   .libcell\n \n a.model m Top 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \n ;.modelanch M1  x2 .model \t * 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top
+  E Top 
+err line 1: `x2.lib` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2.lib
+  E x2.lib 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E * .endsTopw=1
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 24:4 .model
+  E $ cell m \tw=1 w=1b \n \n \n .model \t$ \n$cellTop \t b;   \t \n\n   
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1 .lib .subckt+  Top
+  L 30:2 .model w=1
+  E R1 .lib .subckt+  Top ;.lib ;\n .model w=1
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  L 9:2 Top  .end
+  L 24:3 .subckt .ends x2 X1
+  E .ends $ \n Top  .end ;\t \n.subckt .ends x2 X1 
+err line 1: `M1.subckt` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1.subckt
+  L 11:2 m R1
+  E M1.subckt \n m R1 ; .model  a ; .end nch cell  x2 =
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 20:2 .lib X1 a .end
+  L 36:3 .model \r \r \t aaTop .model M1 a cell
+  E $ .model a .lib   *\n.lib X1 a .end \n.model \r \r \t aaTop .model M1 a cell   
+err line 2: .subckt without .ends
+  L 8:2 .subckt .end * + R1cell
+  L 34:3 .model .subckt
+  E $ X1$ \t\n .subckt .end * + R1cell \n .model .subckt 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top \r b
+  L 9:2 R1 X1Top
+  E Top \r b \n R1 X1Top 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b \r *\r .end.end + a + cell x2
+  E b \r *\r .end.end + a + cell x2 ; cell M1.subckt ab ; .subckt.subckt .subckt w=1w=1nch a
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =
+  E \r =; \t.ends cell nch ;=.ends* b 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell   X1
+  L 10:2 .model \t   a
+  E cell   X1\n.model \t   a \n
+err line 1: .end would end the bench's netlist
+  L 0:1 .end X1.subckt X1 w=1 + m b
+  E .end X1.subckt X1 w=1 + m b $m   .ends 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1
+  L 5:2 .model w=1 cell *.model   .libR1nchcell X1
+  L 50:3 nch\r  Top .subckt
+  L 72:4 X1
+  E \tX1 \n .model w=1 cell *.model   .libR1nchcell X1 \n nch\r  Top .subckt   \n   X1
+err line 3: .subckt without .ends
+  L 51:3 .subckt nch Top .lib.model   b
+  E \n * M1 .subckt x2w=1$   * mw=1 a +   M1 a * X1cell\n .subckt nch Top .lib.model   b $ a
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m w=1
+  E m w=1 \t 
+err line 1: `Topcell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Topcell M1 *.end .subckt Top Top X1 .model a nch .end .endsx2 .model
+  L 73:2 cell
+  E     Topcell M1 *.end .subckt Top Top X1 .model a nch .end .endsx2 .model\n \r cell   
+err line 2: `+.ends` is outside every .subckt, so it would join the bench's top level
+  L 1:2 +.ends \t \t + cell
+  E \n +.ends \t \t + cell \r \t   
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .lib m.lib
+  L 34:2 .lib a   *\r nchX1
+  E .lib m.lib ; M1 \r \t  .end .lib \t \n \t.lib a   *\r nchX1 
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch
+  E nch\n \n $nch R1 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell\rx2X1
+  L 26:2 m M1
+  L 33:3 X1
+  L 39:4 X1
+  E cell\rx2X1  $\t R1.subckta \n m M1 \n X1 $\n X1  
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1
+  L 4:2 X1 .lib.end
+  L 32:3 b X1
+  E X1 \n X1 .lib.end $X1  .ends $ ;\n  b X1 
+err line 2: `b.ends` is outside every .subckt, so it would join the bench's top level
+  L 1:2 b.ends Top a M1 w=1 .model
+  E \n b.ends Top a M1 w=1 .model; .lib* $ w=1 * 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  L 16:3 .ends+.modelw=1
+  L 36:4 nch
+  E m \n \r $ .end$ ;\n.ends+.modelw=1 $ =\n nch
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \r
+err line 2: `a.ends.endm` is outside every .subckt, so it would join the bench's top level
+  L 1:2 a.ends.endm R1 =
+  L 19:3 cella\r .subckt
+  E \na.ends.endm R1 = \ncella\r .subckt 
+err line 1: .ends without .subckt
+  L 0:1 .ends M1 .lib +
+  L 18:3 nch cell * m.lib .libm   + +
+  E .ends M1 .lib +\n \nnch cell * m.lib .libm   + +$.model$ .ends w=1cell.subckt \t \rnch; 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + R1
+  E + R1 \n $
+err line 1: .end would end the bench's netlist
+  L 0:1 .end .subckt
+  L 15:2 aa .lib  nchaTop .model w=1    a+ Top
+  E  .end .subckt \n aa .lib  nchaTop .model w=1    a+ Top \n;*R1 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b a +
+  L 6:2 =
+  L 10:3 .endsx2 .subckt
+  L 27:4 a \r \t * .ends R1
+  E b a +\n=; \n .endsx2 .subckt\na \r \t * .ends R1 \n \n 
+err line 2: `R1` is outside every .subckt, so it would join the bench's top level
+  L 18:2 R1 X1 M1m .libm .libTop
+  L 66:3 mR1
+  E ; R1.model .ends \n R1 X1 M1m .libm .libTop ; \rnch m aM1; cell b \n mR1 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 X1 m.ends R1   * \t   *++   .subckt
+  E w=1 X1 m.ends R1   * \t   *++   .subckt 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + bR1b  Top
+  L 19:2 m.endw=1 .ends .model =
+  L 45:3 .endsa .ends
+  E + bR1b  Top ; Top \n m.endw=1 .ends .model = \n .endsa .ends 
+err line 1: `R1*` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1*
+  E R1* 
+err line 2: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 .model
+  L 8:2 w=1 .subckt
+  E .model \n\t w=1 .subckt $ 
+err line 4: `x2` is outside every .subckt, so it would join the bench's top level
+  L 11:4 x2
+  E $ \n   \n \r \n \r x2 
+err line 2: `Top` is outside every .subckt, so it would join the bench's top level
+  L 2:2 Top m X1R1 R1  x2X1 m R1   Topw=1 nch
+  E \t\n Top m X1R1 R1  x2X1 m R1   Topw=1 nch $ cell a nchx2 $ 
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  L 3:2 nchb
+  L 9:3 .subcktx2 X1
+  E m \nnchb \n.subcktx2 X1
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1
+  L 3:2 Top
+  L 8:3 .model .model nch
+  E X1\nTop \n.model .model nch $ a nch X1 ; .end .model .ends .model x2R1 + M1\t   x2 
+err line 2: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 w=1 m
+  L 42:3 nch
+  E \n w=1 m  $ + M1 = b m = nch x2   M1 x2R1 \nnch\n 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \n ;+\r $ 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E $ m  $ x2 =.model.end nch \t   R1 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E ; \r .end nchX1 = 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1
+  L 3:2 cell x2   Top w=1
+  L 21:3 w=1 \r w=1
+  E M1\ncell x2   Top w=1\n w=1 \r w=1 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 = m .ends
+  L 14:3 R1 \rx2Top .subckt
+  E X1 = m .ends\n\nR1 \rx2Top .subckt $   $nchM1X1 M1 m cell 
+err line 1: `a.ends` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a.ends w=1 cellcell R1 nch M1
+  L 31:2 .subckt    =
+  L 45:3 x2a Top *w=1.lib
+  E a.ends w=1 cellcell R1 nch M1 \n .subckt    =\n\r x2a Top *w=1.lib 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top x2 m
+  L 12:3 nch
+  L 17:4 .end   cell \t .model .model b  X1
+  L 53:5 .lib
+  E Top x2 m \n \n nch\n .end   cell \t .model .model b  X1 \n.lib; + .subckt +nch= 
+err line 1: `R1.libcell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1.libcell M1TopX1.end = mcell .end *w=1 cell x2M1 nch M1
+  E R1.libcell M1TopX1.end = mcell .end *w=1 cell x2M1 nch M1\n \n$ m cell.subckt 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top M1  =
+  L 13:2 x2 nchM1cell =b nchcell x2 \t cell
+  E \t Top M1  = \n x2 nchM1cell =b nchcell x2 \t cell\t
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b
+  E b
+err line 1: `=.subckt` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =.subckt b
+  E   =.subckt b; nch$ X1 mM1 b a\t .model .end nch 
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch + .subckt .ends
+  E nch + .subckt .ends
+err line 2: `b` is outside every .subckt, so it would join the bench's top level
+  L 44:2 b x2
+  E    *.model m \r x2 \t .end ;\r + $m\t nch m\t R1\nb x2
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2 =
+  E \t x2 =   ;nch b nch\t$ .ends.model 
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1
+  L 3:2 m
+  L 7:3 a \t.subckt Topnch a
+  L 29:4 m .model b
+  L 41:5 b nch a
+  E R1\n m \n a \t.subckt Topnch a \n m .model b\n b nch a  
+err line 2: `+` is outside every .subckt, so it would join the bench's top level
+  L 1:2 +
+  E \n +$ ;nch.end cellnch 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .lib\t M1 w=1
+  E .lib\t M1 w=1 \n * $x2X1 R1   .ends
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 * X1   .model a
+  E X1 * X1   .model a ; 
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a .ends cell
+  L 14:2 cell .subckt X1 + +x2 \ra * nch + Top .subckt X1
+  E  a .ends cell\ncell .subckt X1 + +x2 \ra * nch + Top .subckt X1\n ; *.subckt = 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + * =
+  E + * = 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 \t   m a
+  E w=1 \t   m a
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 a m nch.model .ends = R1
+  L 31:2 M1
+  E w=1 a m nch.model .ends = R1 \t\n M1 ;   Top w=1 = x2 X1   .lib 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1 Top w=1w=1 cell X1 = .model   cell
+  E w=1 Top w=1w=1 cell X1 = .model   cell
+err line 1: `Top.libX1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top.libX1   .lib X1 *.lib \t.modelcell nch = cell   x2cell
+  L 61:2 m .ends.enda
+  L 76:3 w=1
+  E   Top.libX1   .lib X1 *.lib \t.modelcell nch = cell   x2cell \n  m .ends.enda\n w=1  
+err line 1: `TopTopcellX1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 TopTopcellX1
+  L 25:2 Top   * .end nch + a  .model nch
+  E \t TopTopcellX1; b nch$\t \n Top   * .end nch + a  .model nch 
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1
+  E X1 
+err line 2: `x2` is outside every .subckt, so it would join the bench's top level
+  L 21:2 x2   .modelb R1 R1 nch x2= .subckt
+  E $nch x2 .end a * *\t;\nx2   .modelb R1 R1 nch x2= .subckt 
+err line 2: `X1` is outside every .subckt, so it would join the bench's top level
+  L 47:2 X1 b .end x2 .ends + cell w=1 .libw=1 mb
+  E   $.endb .model m R1 m w=1 X1   .lib m.subckt \n X1 b .end x2 .ends + cell w=1 .libw=1 mb
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b a .end m \rM1 M1 + m 
+  E b a .end m \rM1 M1 + m; .subckt ;w=1Top \n +
+err line 1: `nch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch \r M1 .model .end
+  E \rnch \r M1 .model .end ;M1x2 m X1\r\rTop x2 
+err line 1: `+` is outside every .subckt, so it would join the bench's top level
+  L 0:1 + .end
+  E \r + .end 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1
+  E M1 $ M1 .end $ Top =R1 \t ;  
+err line 1: `X1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 X1 x2 .lib  *a .lib   bb .subckt
+  L 34:2 .end
+  E \tX1 x2 .lib  *a .lib   bb .subckt\n .end
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 0:1 .model
+  E .model $b 
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top .model .subckt.subckt R1 .model.ends
+  L 44:3 nch    a  .model   .subckt
+  E Top .model .subckt.subckt R1 .model.ends \n \nnch    a  .model   .subckt$ .lib .lib a X1b\t $ .model
+err line 3: `x2` is outside every .subckt, so it would join the bench's top level
+  L 2:3 x2
+  E \n\n x2 
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  E .ends; \n \t $ .subckt Top + x2 = = 
+err line 2: `nch` is outside every .subckt, so it would join the bench's top level
+  L 1:2 nch
+  L 32:5 R1
+  E \nnch\n   $ X1 = \r.subckt .lib \n \n R1
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1
+  L 7:3 X1.lib +
+  L 18:4 nch
+  L 30:5 =nch = \t + +
+  E R1 \n\r \n X1.lib + \nnch$.model \n=nch = \t + + ; X1; \n* w=1 
+err line 1: `a` is outside every .subckt, so it would join the bench's top level
+  L 0:1 a x2 M1\r.model   \t\rX1= \r .end
+  L 31:2 .lib
+  L 39:3 aa
+  E a x2 M1\r.model   \t\rX1= \r .end \n.lib   \n aa$.subckt R1X1 *nch   
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b .subckt
+  L 11:2 M1 R1
+  L 18:3 b
+  L 22:4 .lib X1 *
+  L 33:5 .subckt M1Top .ends .subckt
+  E b .subckt \n M1 R1\n b \n .lib X1 *\n.subckt M1Top .ends .subckt  \n \n * M1 *+ x2
+err line 2: `R1` is outside every .subckt, so it would join the bench's top level
+  L 1:2 R1 .endscell  b.end .ends
+  E \nR1 .endscell  b.end .ends $ \tx2 b R1 .lib 
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2
+  E x2 $ w=1 
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 = X1 X1
+  L 9:2 R1
+  L 15:3 .lib \t .end
+  E  = X1 X1\nR1 ; \n\r \t.lib \t .end\t 
+err line 3: .ends without .subckt
+  L 5:2 .lib  \r nch
+  L 18:3 .ends
+  E $ +\n .lib  \r nch\n .ends ;.subckt w=1   .end  a 
+err line 2: `m` is outside every .subckt, so it would join the bench's top level
+  L 3:2 m   nch
+  L 70:3 b w=1 .model
+  E \t \n m   nch $ m Top .end\r nchX1 .modelnch.subckt + ;\r nch b .model \r \n b w=1 .model
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =   .subckt + \r * m a x2 .lib m *+ cell R1 +
+  L 48:2 =
+  E =   .subckt + \r * m a x2 .lib m *+ cell R1 +   \n=\t$ x2 M1x2
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m = nch .modelw=1 Top
+  L 23:2 =  nch nch w=1 .subckt  *b
+  E m = nch .modelw=1 Top \n =  nch nch w=1 .subckt  *b 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b X1\t =.ends a
+  L 16:2 a \r nch cell b cell +R1   .ends\r .ends .subckt  R1
+  E b X1\t =.ends a \n a \r nch cell b cell +R1   .ends\r .ends .subckt  R1
+err line 1: `=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 =   * +cell .ends = \r .model \tw=1b.model nch \r R1 mX1
+  E =   * +cell .ends = \r .model \tw=1b.model nch \r R1 mX1 
+err line 1: `M1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 M1 X1.lib .lib R1
+  E M1 X1.lib .lib R1
+err line 1: `x2` is outside every .subckt, so it would join the bench's top level
+  L 0:1 x2 * M1.lib  bb X1
+  E \r \t x2 * M1.lib  bb X1; ma* b .end ;.lib * + .ends\r m a M1   b .subckt
+err line 1: `cellR1w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cellR1w=1 X1 mTop .ends cell.model.end
+  L 59:2 = \rcell  R1 = R1 .subckt .modelm
+  E cellR1w=1 X1 mTop .ends cell.model.end $.subckt .model= a \n = \rcell  R1 = R1 .subckt .modelm
+err line 1: `w=1.lib.model` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1.lib.model
+  E w=1.lib.model $.ends nch $ \n \n \n 
+err line 2: .ends without .subckt
+  L 12:2 .ends
+  E ;m .model  \n\t .ends ;\r \t .ends.end .end
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 1:2 .subckt+Topx2a
+  E \n.subckt+Topx2a$w=1 .model .end   m;
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E ; mnch R1* \n 
+err line 1: `nch.end.endsnch` is outside every .subckt, so it would join the bench's top level
+  L 0:1 nch.end.endsnch
+  L 18:2 .end
+  L 25:3 a.end X1 * Top
+  E nch.end.endsnch  \n .end \na.end X1 * Top$X1 
+err line 2: .end would end the bench's netlist
+  L 1:2 .end x2
+  L 11:3 .subckt
+  L 20:4 x2.endM1 .end .end = w=1 .ends
+  L 52:5 .subckt
+  E \n .end x2 \n .subckt\nx2.endM1 .end .end = w=1 .ends \n.subckt \n 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  E \n* \t + cellM1 .ends=Top .subcktx2Topa ; $ 
+err line 2: .ends without .subckt
+  L 0:1 .libw=1R1w=1
+  L 19:2 .ends \t a cell .end = .ends\tX1 \t R1 *
+  L 59:3 .subckt \t   nch x2+ Top
+  E .libw=1R1w=1 ; =  \n .ends \t a cell .end = .ends\tX1 \t R1 * \n .subckt \t   nch x2+ Top; 
+err line 1: `R1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 R1  *X1 R1* X1 w=1 .model .endaM1 .ends
+  L 41:2 a \t a cell
+  L 58:4 X1R1  .subckt
+  E R1  *X1 R1* X1 w=1 .model .endaM1 .ends \n a \t a cell\t $\n \n X1R1  .subckt 
+err line 1: `b` is outside every .subckt, so it would join the bench's top level
+  L 0:1 b
+  E b \n 
+err line 1: `w=1` is outside every .subckt, so it would join the bench's top level
+  L 0:1 w=1
+  L 7:2 .endsR1.modelx2
+  L 28:4 .subckt .lib
+  E w=1 $ \n.endsR1.modelx2\n $ +\n.subckt .lib\n ;*  .model \n $ \r$ x2 b   = .subckt 
+err line 1: `ax2=` is outside every .subckt, so it would join the bench's top level
+  L 0:1 ax2=
+  E  ax2=     
+err line 1: `Top.lib` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top.lib \t cell
+  E Top.lib \t cell $ \t   \r nch .end =  + = =
+err line 1: `m` is outside every .subckt, so it would join the bench's top level
+  L 0:1 m
+  L 59:2 .model
+  L 68:4 .end
+  L 75:5 .lib
+  E m;$\t+ w=1 X1 $ \t cell = .model .model+ .subckt* nch \t M1 \t\n .model\n\n .end \n .lib 
+err line 2: `cell` is outside every .subckt, so it would join the bench's top level
+  L 1:2 cell +.subckt
+  E \ncell +.subckt; 
+err line 1: `cell` is outside every .subckt, so it would join the bench's top level
+  L 0:1 cell m .subckt .lib x2
+  E cell m .subckt .lib x2 $ .subckt  .model nchb* ax2 Top nch bw=1 ; .subckt \t .ends
+err line 1: `Top` is outside every .subckt, so it would join the bench's top level
+  L 0:1 Top   .subcktw=1 R1.lib
+  L 25:2 M1
+  E Top   .subcktw=1 R1.lib \nM1 
+err line 1: .ends without .subckt
+  L 0:1 .ends
+  L 6:2 .model \r .lib.end
+  E .ends\n.model \r .lib.end;* X1=\t .lib + \r 
+ok  needs=
+  pick x err no .subckt
+  pick nope err no .subckt
+  L 29:2 .model w=1
+  E $X1 R1 = .lib .end ; *nch a \n  .model w=1 

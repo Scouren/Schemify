@@ -1,0 +1,179 @@
+== cmd_int3
+schemify.cmd('x', 3)
+schemify.notify(3)
+schemify.opt['p.k'] = 3
+== cmd_float3
+schemify.cmd('x', 3.0)
+schemify.notify(3.0)
+schemify.opt['p.k'] = 3.0
+== cmd_tenth
+schemify.cmd('x', 0.1)
+schemify.notify(0.1)
+schemify.opt['p.k'] = 0.1
+== cmd_e21
+schemify.cmd('x', 1e21)
+schemify.notify(1e21)
+schemify.opt['p.k'] = 1e21
+== cmd_e20
+schemify.cmd('x', 1e20)
+schemify.notify(1e20)
+schemify.opt['p.k'] = 1e20
+== cmd_negzero
+schemify.cmd('x', -0.0)
+schemify.notify(-0.0)
+schemify.opt['p.k'] = -0.0
+== cmd_third
+schemify.cmd('x', 1/3)
+schemify.notify(1/3)
+schemify.opt['p.k'] = 1/3
+== cmd_p53
+schemify.cmd('x', 2^53)
+schemify.notify(2^53)
+schemify.opt['p.k'] = 2^53
+== cmd_p63
+schemify.cmd('x', 2^63)
+schemify.notify(2^63)
+schemify.opt['p.k'] = 2^63
+== cmd_negsmall
+schemify.cmd('x', -1e-7)
+schemify.notify(-1e-7)
+schemify.opt['p.k'] = -1e-7
+== cmd_e300
+schemify.cmd('x', 1e300)
+schemify.notify(1e300)
+schemify.opt['p.k'] = 1e300
+== cmd_huge
+schemify.cmd('x', math.huge)
+schemify.notify(math.huge)
+schemify.opt['p.k'] = math.huge
+== cmd_neghuge
+schemify.cmd('x', -math.huge)
+schemify.notify(-math.huge)
+schemify.opt['p.k'] = -math.huge
+== cmd_nan
+schemify.cmd('x', 0/0)
+schemify.notify(0/0)
+schemify.opt['p.k'] = 0/0
+== cmd_maxint
+schemify.cmd('x', math.maxinteger)
+schemify.notify(math.maxinteger)
+schemify.opt['p.k'] = math.maxinteger
+== cmd_minint
+schemify.cmd('x', math.mininteger)
+schemify.notify(math.mininteger)
+schemify.opt['p.k'] = math.mininteger
+== cmd_half
+schemify.cmd('x', 0.5)
+schemify.notify(0.5)
+schemify.opt['p.k'] = 0.5
+== cmd_e16
+schemify.cmd('x', 1e16)
+schemify.notify(1e16)
+schemify.opt['p.k'] = 1e16
+== cmd_e15
+schemify.cmd('x', 123456789012345.0)
+schemify.notify(123456789012345.0)
+schemify.opt['p.k'] = 123456789012345.0
+== cmd_tiny
+schemify.cmd('x', 5e-324)
+schemify.notify(5e-324)
+schemify.opt['p.k'] = 5e-324
+== cmd_e_neg5
+schemify.cmd('x', 0.00001)
+schemify.notify(0.00001)
+schemify.opt['p.k'] = 0.00001
+== cmd_big_frac
+schemify.cmd('x', 1234567.891)
+schemify.notify(1234567.891)
+schemify.opt['p.k'] = 1234567.891
+== cmd_max_float
+schemify.cmd('x', 1.7976931348623157e308)
+schemify.notify(1.7976931348623157e308)
+schemify.opt['p.k'] = 1.7976931348623157e308
+== cmd_negint
+schemify.cmd('x', -42)
+schemify.notify(-42)
+schemify.opt['p.k'] = -42
+== cmd_intfloat_div
+schemify.cmd('x', 7//2)
+schemify.notify(7//2)
+schemify.opt['p.k'] = 7//2
+== cmd_floatdiv
+schemify.cmd('x', 7/2)
+schemify.notify(7/2)
+schemify.opt['p.k'] = 7/2
+== cmd_p53plus1
+schemify.cmd('x', 2^53+1)
+schemify.notify(2^53+1)
+schemify.opt['p.k'] = 2^53+1
+== print_mix
+print(3.0, 1e21, 0.1, -0.0, 2^63, 1/3)
+== print_ints
+print(math.maxinteger, math.mininteger, 0, -1, 2^53, 1e100, 0/0, math.huge, -math.huge)
+== print_concat
+schemify.notify('v=' .. 3.0 .. ' ' .. 1e21 .. ' ' .. 0.1)
+== tostring_api
+schemify.cmd('x', tostring(3.0))
+schemify.cmd('y', string.format('%g', 0.1))
+== notify_level_num
+schemify.notify(3.5, 'warn')
+== cmd_name_num
+schemify.cmd(3.0)
+schemify.cmd(7)
+== opt_bool_str
+schemify.opt['p.a'] = true
+schemify.opt['p.b'] = false
+schemify.opt['p.c'] = 'it\'s "q" \\ \t tab'
+schemify.opt['p.d'] = ''
+== opt_replace
+schemify.opt['p.k'] = 1
+schemify.opt['p.k'] = 2.5
+schemify.opt['q.k'] = -0.0
+== opt_readback
+schemify.opt['p.k'] = 3.0
+print(schemify.opt['p.k'], math.type(schemify.opt['p.k']))
+schemify.opt['p.f'] = 0.1
+print(schemify.opt['p.f'])
+schemify.opt['p.s'] = 'x'
+print(schemify.opt['p.s'])
+== opt_key_num
+schemify.opt[3.0] = 1
+== keymap_num_chord
+schemify.keymap.set(3.5, 'a.b')
+schemify.keymap.set(7, 'a.c', { desc = 2.0 })
+schemify.keymap.set('x', 'a.d', { desc = 1e21 })
+print(#schemify.opt.layer_colors)
+== keymap_num_target
+schemify.keymap.set('z', 3.0)
+== layout_num
+schemify.layout.define(1.0, { left = 2.0 })
+== layout_num2
+schemify.layout.define('L', { left = 2.0, sizes = { left = 240.0 } })
+== core_number_opts
+schemify.opt.dim = 0.25
+schemify.opt.line_width = 1.55
+schemify.opt.ui_zoom = 1.005
+print(schemify.opt.dim, schemify.opt.line_width, schemify.opt.ui_zoom, schemify.opt.layer)
+== core_round_half
+schemify.opt.dim = 0.005
+schemify.opt.png_scale = 0.125
+print(schemify.opt.dim, schemify.opt.png_scale)
+== on_event_num
+schemify.on(3.0, function() end)
+== user_cmd_nargs_num
+schemify.api.create_user_command('Aa', function() end, { nargs = 1.0 })
+schemify.api.create_user_command('Bb', function() end, { nargs = 0 })
+schemify.api.create_user_command('Cc', function() end, { nargs = 2 })
+== augroup_num
+print(schemify.api.create_augroup(5.0))
+print(schemify.api.create_augroup(5))
+== del_autocmd_float
+schemify.api.del_autocmd(1.0)
+== del_autocmd_in_hook
+local id = schemify.on('load', function() end)
+print(id, math.type(id))
+schemify.api.del_autocmd(id)
+schemify.api.del_autocmd(id)
+== autocmd_pattern_num
+print(schemify.api.create_autocmd('load', { callback = function() end, pattern = 1.5 }))
+print(schemify.api.create_autocmd('load', { callback = function() end, pattern = { 2, 3.0 } }))

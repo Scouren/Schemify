@@ -1,0 +1,325 @@
+* GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp inp inn outp outn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp\n
+* NGSPICE file created from dp.ext - technology: sky130A\n\n.subckt dp outn outp inp inn tail VSS\nX0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nX1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nR0 a_n140_n60# outp 18.2\nC0 outp outn 0.21f\nC1 inp a_n140_n60# 0.35f\nC2 inn outn 0.35f\nC3 outp VSS 1.24f $ **FLOATING\nC4 outn VSS 1.19f $ **FLOATING\nC5 tail VSS 2.07f $ **FLOATING\n.ends\n
+* NGSPICE file created from dp.ext - technology: sky130A\n\n.subckt dp outn outp inp inn VSS VSUBS\nX0 tail inp a_n140_n60# VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nX1 outn inn tail VSS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.15\nR0 a_n140_n60# outp 18.2\nC0 outp outn 0.21f\nC1 inp a_n140_n60# 0.35f\nC2 inn outn 0.35f\nC3 outp VSS 1.24f $ **FLOATING\nC4 outn VSS 1.19f $ **FLOATING\nC5 tail VSS 2.07f $ **FLOATING\n.ends\n
+* GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp inp outn outp inn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp\n
+* GPurify 2.0 pex: dp.gds, deck sky130, reference dp.spice, corner nominal\n.subckt dp_layout inp inn outp outn tail vss\nXM1 outp#1 inp#1 tail#1 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nXM2 outn#1 inn#1 tail#2 vss sky130_fd_pr__nfet_01v8 w=2 l=0.15 nf=1 ad=0.58 as=0.58 pd=4.58 ps=4.58\nR1 outp outp#1 18.2\nR2 outn outn#1 17.9\nR3 inp inp#1 31.4\nR4 inn inn#1 30.8\nR5 tail tail#1 4.7\nR6 tail tail#2 4.9\nC1 outp#1 0 1.24f\nC2 outn#1 0 1.19f\nC3 tail 0 2.07f\nC4 outp#1 outn#1 0.21f\nC5 inp#1 outp#1 0.35f\nC6 inn#1 outn#1 0.35f\n.ends dp_layout\n
+.subckt sky130_fd_pr__nfet_01v8 d g s b\n.ends sky130_fd_pr__nfet_01v8\n
+* Stand-in for the sky130 model library (the device names and the section layout only):\n* the annotate tests that simulate point PDK_MODELS at the real one.\n.lib tt\n.include "nfet.spice"\n.endl tt\n
+* header\n.subckt inner a b\nR1 a b 1k\n.ends\n\n.SUBCKT Top x\n+ y\nX0 x y inner\nX1 x y sky130_fd_pr__nfet_01v8 w=1 l=0.15\nM2 x y 0 0 nch w=1\nC1 x 0 1f $ **FLOATING\n.ends Top\n
+R1 a b 1k\n
+.subckt a x\n.ends\n.end\n
+.subckt a x\nR1 x 0 1\n
+.ends\n
+\n.subckt\n
++ x\n
+.subckt a\n+\n.ends\n
+.subckt a b ; c\nX1 a ; b\nXq a b w=1\nM1 a b c d\nM2 a b c d e=1\nM3 a b c d m f\n.ends\n
+
+\n\n
+*only\n
+.subckt a\r\nX1 b c\r\n.ends\r\n
+  .Subckt  sp  a\t b\n.MODEL nch nmos\nX1 a b NCH\n.ends
+.subckt a\n.subckt b\n.ends\n
+.subckt a\n.param x=1\n.ends\n.include foo\n
+.subckt a x\n.ends\n.subckt A x\n.ends\n
+.subckt dp_layout a\n.ends\n.subckt core a\n.ends\n
+.ends.lib .ends .end.model = \n = \n .endsx2 .liba; w=1  \n 
+x2
+\tnch+  x2nch; w=1 \n \nTop \n .lib X1 nch .model X1 X1 \n R1 \n$\n .lib .subckt 
+*\n 
+$ b\rM1 \r  $ .modelcell .ends \rX1a ; ; \n b \n Top = a .subckt R1 R1 
+x2 \r .model\r Top .end ; .ends +.subckt nch *Top\r \r .ends \t\n + 
+w=1\n .lib X1 \n   cell  X1 .ends X1 ; * .model \n b .subcktb x2 nch 
+m.subckt=\n $ $ \n \r b.ends =m \n$= $ .model $ M1 X1 
+m\n
+\n$ \r.ends .ends$ a b.ends X1 nch .modelm .model  \n \n
+m     ;   = .end
+M1 \n+ \r Top \n.model 
+a  M1Top M1Top Top .model.lib nch M1.model a 
+; * \n x2 .subckt X1 * *.ends= X1 .lib R1 X1 X1$ $ .subcktM1 m b aM1 +.model 
+\n M1 *.modelcell X1 cell\t $ .end $ \n a .subcktTop cell a.end ; +*
+  X1 R1 +cell =+ X1 cell M1.ends * \r Top  w=1 a .model\nTop w=1M1 nch = \n  $ Top 
+ \t Top .ends M1\tcell \n.model cellR1 .end .model.end \n M1*a.endbM1 \n$  
+w=1 \n \t w=1.ends  m nch
+X1 nch M1
+Top.model
+\n Top cell \r cell m 
+$ m $ *m.ends cell \n\n .modelX1 a .lib    ; \n \ncell b cell    =$ Top 
+M1 .ends \t cell M1 M1\r Top Top\t x2 M1 M1 =.end \r \n .subcktb \n  .model nch x2 
+.lib; aX1M1m .model * \r\r.lib .end;\n\n\nX1 
+\n* Top +nch* R1.ends M1   ; nch cell x2 .lib   \n M1 \t a \n .lib
+Top b =.end w=1 nch+ 
+Top \rcell b \n x2 .lib.ends ; .model* 
+.model * \n =$ \r 
+X1 cell.lib =
+cell m x2Top .lib \t \n\r m\r .model ;a .model = \nM1 .subckt .ends a =R1 m .ends 
+b\r   Top .end \n.subckt $ .lib ; ; nch x2 +M1 \r   cell .ends   .lib.subcktM1 
+.lib TopR1cell.end$.subckt \n \r x2 nchb  * \n \n = \r  Top;
+Top M1$; M1 = X1.subckt + Top .ends \t \n w=1   \n\r  \nx2 aR1 ;
+=   \n  X1 cell R1 +   M1  M1* 
+.lib =  \t* M1R1\n \t w=1 + *.lib .subckt \n X1w=1cell nch * \n .model 
+\n \t x2 .subckt   X1 w=1 bw=1 .ends \n .ends + cell .model cellb .subckt.ends  X1 .subckt .end \n b X1 
+\n*.lib =+ .model \nnch nchR1 bR1$ 
+bTop R1.model .subckt.ends M1M1 + a x2 M1 \n Top .end.lib \t m .model   X1 \t 
+Top \n   \n .ends $ \t .ends \r X1 = .model \rnch\t \t.model
+$x2 R1 M1aa 
+\t  \t \n X1 .end +M1R1\t cell .subckt X1 \n \r a   \ta   X1a = .subckt \t \n 
+*  m   \n.lib nch 
+M1x2.end x2\r \r \n ; w=1   X1 x2 cell\n.model .endsb Top X1 $ .subckt** = * R1 .model   .end
+.model \t .libcell   \rM1 \r Top ;x2 nch     x2 Top.model\t  b \rX1\n.end\t TopX1 $ 
+b \r * w=1M1.lib \n nch = b \r Top \n .subckt   .model .model Top .endsTop .lib .libm* M1 x2   \tTop 
+ .model R1 w=1.subckt =Topx2 cell \n nch \r M1.lib.ends \n \n x2 .subckt .lib m$a X1   
+a\n .model=+ \n .endsTop R1 \na ; a   .lib 
+  M1M1   .ends.lib .endcell = X1 \n  + .lib\n \n$ .ends.model .subckt
+\n ; M1 m .endcell \tX1   .ends .end \n a \n \t + = R1w=1 b m   +  \n X1 
+m * R1 .model .end
+\n ; + .subcktM1 \n .subckt  nch.ends .model \t   \n$ \n .model * 
+=   = +  .subckt \t.end .lib X1R1 M1 X1w=1 R1\r X1 = $ .subckt\t M1 x2 x2 .model 
++ \n \n .end
+; .lib .end Top nch M1 * M1 \n.lib w=1 m
+.end = \t b x2 $ ab w=1 + + == \na   .lib\n 
+cell 
+*+   M1 x2 cell nch .endsX1R1 .ends \tm\n M1 .lib*   + 
+M1 Topw=1 .end R1w=1 \n Top x2 $ .lib\t =nch=a .lib .subckt \tb R1w=1 .ends Top;.lib.subckt.model m 
+x2 cellM1 cell \t \n$ nch cellx2 $ \n ; .lib X1 a w=1 
+  * .lib 
+  \n b $ \n = \n + .ends  = .end.model 
+*   = $ R1 a \r m ;.lib * Top $ .subckt .model = cell .lib\t mTop \t X1x2 cell   x2.libM1 
+$ \n+nch .lib\r
+  \r m nch\nX1
+a .lib \t \nM1\n .lib X1= .model X1\n \n M1 * nch \r   .ends.end\t\n; \r a \r ;M1 
+\n R1 .lib \r.ends w=1 Top Top ;= a .end.lib $
+x2.ends;.libcell nch * a ; $\n \n\n.model .ends R1 \r .subckt ; R1ba cell .endsnchX1 a\n
+.subckt a .ends  a + \r R1 b M1\rM1 m Top X1.endsTop   *R1.lib + ;X1x2 nch  = M1 
+\n \n+.ends\n w=1 Topx2 .ends .ends .subckt .model m = M1 nch\n.lib * 
+x2 * + Top \n   .ends
+; \n .lib x2 
+; R1 w=1 + =M1=R1 =b \nTop\t \n+
+.end w=1m \r m =.end .subckt\n .subcktcell * * .ends 
+$ .subckt   R1 
+  b.endsx2 bM1 R1 
+.endscellm \n b  + $ nch 
+  nch Top nch M1.lib \r = *R1 \n \n\t m 
+ \r \n = = m .endsa + \n R1.model \r .model 
+\t $\n*a \n + m w=1 \r= b*\r +* + + \n   + w=1.end b.subckt 
+aw=1  \n   *  \n .subckta * cell;
+; m .model .subckt .ends bR1  w=1 R1 + Top 
+\n
+ b   cell .lib Top \nx2=.ends*  .subckt .lib Top   ;.subckt = + w=1 \n b .subckt 
+$ R1; 
+* cell Top\r M1 \nX1 \n .end 
+cell X1 +$ cell .model +.subcktcell 
+X1 b .modelX1 cell  x2 \r $ nch  +   .model .subcktw=1.lib
+Topb\n x2 \n \nx2m\rnch \nR1 \n X1 \n .lib  w=1\n =+ ;+$ R1 X1 =
+x2\n Top w=1\t \r .lib .model M1.end;m M1 + aTop $ M1 \n w=1 \n Top b w=1 \n X1 .subckt
+.end \n w=1\r .end = nch X1 =\n a=  ;M1 =.ends x2 \n.subckt\n+ .lib$.end Top 
+mb .lib b M1 nch \n a \t 
+$ R1 bnch  .ends.model  ;cell \r *  *\r ;.lib .endsm .endM1 X1 x2 X1 
+Top;  + \r + \t .lib  \r= R1 cell \r  Top R1.subckt * .model ; M1=.model R1 .model   .lib 
+cell   .end \nm  ; \t a
+.endTop\n   \r a cell b \t X1 R1M1 b 
+w=1 $
+M1 X1 ; .lib 
+.lib   x2 .end \t  .subckt + \n 
+  ax2 M1 X1 .end  .ends ;; x2x2 X1$ cell = .subckt 
+cell\t cell 
++ +.ends 
+.ends ;.lib .model m \t cell \n
+R1\r+ bm;   X1w=1bcellX1 m =\r .ends M1x2 + .ends w=1$
+  bx2x2 * x2$ 
+.model 
+\r.ends \r w=1 + \t .ends w=1 \n\r .ends\n.lib nch; ; \t .model  
+.ends aM1 .subckt .subckt M1
+  \n  .subckt $ a M1 .endsnch.model \n \t\nb .end \n.end.ends\n 
+\n nchm \n \r 
++ =\n = .subckt= 
+= \n .ends ;nch R1 m   w=1\n \t \n X1*w=1  \n \t\r mmb ;
+\n\r\t   * \n $ M1 cell a =\nTop\t .lib * X1 b R1 ; m   
+x2 \n .subckt .libR1 ; \tnch\n =$ 
+.model \n Top Top nch nch b Top=+;cell .subckt * \r \nb R1 Top= 
+\n $mcell .subcktx2  +; \r =   ; =\n aX1 nch \n M1 
+
+b\n \r.end   + cella * 
+x2=\t + \tR1 $ w=1 \n x2 b $ R1.end Top\n * Top cell cellnch .model 
+=nch\n \n x2 .ends =R1 Top b\n nch 
+M1 .ends =\t X1 w=1 M1 + Top* \n \r \n   .ends.model$
+\t a \n*   \n .lib .end R1 ; .lib\n \n 
+cell  \n =\t M1M1w=1m x2; .libnch w=1 * cell$b = \ncell\nX1   
+M1.ends;Top \n .lib * b M1 + R1  bR1.subckt .model Top * Top 
+$ \n x2= .end $   $ \n.ends .lib; m cell .ends\n .subckt \t * b; \t ; * x2$ 
+\n $ ;\t+ w=1 .ends.end \n.ends cell .model .modelw=1.end \t 
+* w=1 \nX1 a \n \nR1 $ Top a  x2 X1 = m+\nw=1 *;
+m \r 
+.model.subckt  w=1 =\n .model \n 
+m =     cell *R1 M1 .lib \n \nR1 
+  .end.end 
+R1 .lib \n   Top R1 R1 \r X1 \t Topnch .end*\n X1X1 X1   w=1\t ; a 
+.end \t+ cell + w=1 cell * .endX1
+.subcktcell ; b nch \t$ x2 + \t \r cell M1 R1 .end + .subckt
+.ends* $ \n\n \r\n+ +m \t\t
+*.model 
+M1\n w=1.ends Top R1  nch M1 Top M1 M1a
+
+cell .end \r\nM1 R1 \r ; aTop Top.subckt .enda ; nch x2 = \n \n\t \t .ends  .lib
+nch X1 .endnch =\r  $ mM1 .ends 
+\n .model \n w=1 \n.end .lib w=1\n$.end + bx2 cell \n\r\n \tR1 $ 
+m R1 \r  
+\n; .end\n .ends cell  \nR1.lib \r 
+\t b R1 
++=+ + b x2R1 M1 = $ R1 .subckt R1\na=Topm M1   
+w=1.end\t \r m nch.model.model 
+  M1 x2 \r $\n.ends w=1 Top .subckt \nR1.ends cell R1 a .lib\n+.ends\n \n \r   *w=1 \ncell 
+w=1 \t b $ * nch m ;;.model+ cell  .lib.subckt b.ends m\r M1w=1 X1 \t\t * .ends \n x2 .subckt
+a nch.subckt  \n cell $ x2.lib a \n = Top .endsm X1   ; w=1 \n
+= R1w=1 \n +.ends .end
+.model R1 
+nch; \t\n  
+; \n + \n M1 nchcell.endM1.model .model \n \n \r \n \n= +; ; nch .modelTop \n $ 
+x2+ \nR1 ;   .subckt    a .subckt *.model   \r
+
+\t $ X1 cell .model .ends \n$ .subcktnch ;a\n \nR1  X1 \t w=1 a 
+.ends* = ; \n   
+.subckt 
+.endm   nch  R1 X1 w=1+  nch.lib R1\t M1 \r   ; x2 = ; .end .ends M1
+R1 \n a .ends$ \n M1 w=1 b 
+\tmcell   \n R1 M1 ;.end \nX1 w=1 nch Top \n\r + a \n \n .end \t   w=1 
+\n=
+.lib x2.end x2 M1 \n x2 nch.lib\r Top
+\nM1   X1 +*m.subckt x2 =   cell + R1*Top\t .model cell; 
+X1 .lib x2$ 
+.ends nch \ta\r = M1 b X1 \r M1 nch 
+M1  \n R1b  .ends*=   R1 
+.ends; .end\r \t \r x2 Top \t = ; $ +\t cellm   $ \n .endscell.model * .lib cell Top x2=  
+x2   R1 a + m $ b .ends * .subckt = b \n * $ + nch 
+*\n R1* a  = .endsw=1; 
+\r cell .model  .subckt M1 \n   Top x2\n$.subcktw=1 \nM1 .model \n ;  .lib .model ;x2  
+\n x2\n x2m= .subcktcell cell \nX1 b X1nch $ .end X1 R1 R1 .end.model.model   x2 .subcktm M1
+cellTop m +  + .ends.end x2*.end\n \r .subckt *.subcktM1 x2 R1 \r *\n 
+.ends.end = 
+b M1 .ends.ends .lib \n   \n * a X1 *w=1 M1    .endTop \n R1 mnch + .modelx2 
+nch .ends w=1 X1+ .end * m .lib\n .end * a \r   \nnch M1cell x2 
+\t cell .end\r w=1 Top b * \n\n .subcktx2 .model nch $ .end nch  nch .ends \n 
+.subckt X1   Top \t = x2 x2.model .end; X1 ax2 .ends m   + = \na R1 .model
+w=1 b M1 \n .subckt .subckt .subckt .end \n .end .end M1 M1.lib 
+M1 R1 * = cell * a .model * cell  \tcell.ends +  \t Top.end; b \n 
++ cell w=1   \nw=1   nch .subckt Top\n .end x2 X1   x2 * = Top ab cell.end w=1 cell b
+\n \tM1 .lib \rX1 a  w=1 .endsX1M1.ends    X1
+Top M1b .end.model$ \r+ \n   \n \ncell \t \n  \n.subcktcell m M1 $ $ w=1 \n.lib 
+X1 x2 =\n ; X1nch X1 M1 +\r Top Top \t = nchcellR1\n   .libcell\n \n a.model m Top 
+\n ;.modelanch M1  x2 .model \t * 
+Top 
+x2.lib 
+* .endsTopw=1
+$ cell m \tw=1 w=1b \n \n \n .model \t$ \n$cellTop \t b;   \t \n\n   
+R1 .lib .subckt+  Top ;.lib ;\n .model w=1
+.ends $ \n Top  .end ;\t \n.subckt .ends x2 X1 
+M1.subckt \n m R1 ; .model  a ; .end nch cell  x2 =
+$ .model a .lib   *\n.lib X1 a .end \n.model \r \r \t aaTop .model M1 a cell   
+$ X1$ \t\n .subckt .end * + R1cell \n .model .subckt 
+Top \r b \n R1 X1Top 
+b \r *\r .end.end + a + cell x2 ; cell M1.subckt ab ; .subckt.subckt .subckt w=1w=1nch a
+\r =; \t.ends cell nch ;=.ends* b 
+cell   X1\n.model \t   a \n\n
+.end X1.subckt X1 w=1 + m b $m   .ends 
+\tX1 \n .model w=1 cell *.model   .libR1nchcell X1 \n nch\r  Top .subckt   \n   X1
+\n * M1 .subckt x2w=1$   * mw=1 a +   M1 a * X1cell\n .subckt nch Top .lib.model   b $ a
+m w=1 \t 
+    Topcell M1 *.end .subckt Top Top X1 .model a nch .end .endsx2 .model\n \r cell   
+\n +.ends \t \t + cell \r \t   
+.lib m.lib ; M1 \r \t  .end .lib \t \n \t.lib a   *\r nchX1 
+nch\n \n $nch R1 
+cell\rx2X1  $\t R1.subckta \n m M1 \n X1 $\n X1  
+X1 \n X1 .lib.end $X1  .ends $ ;\n  b X1 
+\n b.ends Top a M1 w=1 .model; .lib* $ w=1 * 
+m \n \r $ .end$ ;\n.ends+.modelw=1 $ =\n nch
+\r
+\na.ends.endm R1 = \ncella\r .subckt 
+.ends M1 .lib +\n \nnch cell * m.lib .libm   + +$.model$ .ends w=1cell.subckt \t \rnch; \n
++ R1 \n $
+ .end .subckt \n aa .lib  nchaTop .model w=1    a+ Top \n;*R1 
+b a +\n=; \n .endsx2 .subckt\na \r \t * .ends R1 \n \n 
+; R1.model .ends \n R1 X1 M1m .libm .libTop ; \rnch m aM1; cell b \r\n mR1 
+w=1 X1 m.ends R1   * \t   *++   .subckt 
++ bR1b  Top ; Top \n m.endw=1 .ends .model = \n .endsa .ends 
+R1* 
+.model \n\t w=1 .subckt $ 
+$ \n   \n \r \n \r x2 
+\t\n Top m X1R1 R1  x2X1 m R1   Topw=1 nch $ cell a nchx2 $ 
+m \nnchb \n.subcktx2 X1
+X1\nTop \n.model .model nch $ a nch X1 ; .end .model .ends .model x2R1 + M1\t   x2 
+\n w=1 m  $ + M1 = b m = nch x2   M1 x2R1 \nnch\n 
+\n ;+\r $ 
+
+$ m  $ x2 =.model.end nch \t   R1 
+
+; \r .end nchX1 = 
+
+M1\ncell x2   Top w=1\n w=1 \r w=1 
+X1 = m .ends\n\nR1 \rx2Top .subckt $   $nchM1X1 M1 m cell 
+a.ends w=1 cellcell R1 nch M1 \n .subckt    =\n\r x2a Top *w=1.lib 
+Top x2 m \n \n nch\n .end   cell \t .model .model b  X1 \n.lib; + .subckt +nch= 
+R1.libcell M1TopX1.end = mcell .end *w=1 cell x2M1 nch M1\n \n$ m cell.subckt 
+\t Top M1  = \n x2 nchM1cell =b nchcell x2 \t cell\t
+b
+  =.subckt b; nch$ X1 mM1 b a\t .model .end nch 
+nch + .subckt .ends
+   *.model m \r x2 \t .end ;\r + $m\t nch m\t R1\nb x2
+\t x2 =   ;nch b nch\t$ .ends.model 
+R1\n m \n a \t.subckt Topnch a \n m .model b\n b nch a  
+\n +$ ;nch.end cellnch 
+.lib\t M1 w=1 \n * $x2X1 R1   .ends
+X1 * X1   .model a ; 
+ a .ends cell\ncell .subckt X1 + +x2 \ra * nch + Top .subckt X1\n ; *.subckt = 
++ * = 
+w=1 \t   m a
+w=1 a m nch.model .ends = R1 \t\n M1 ;   Top w=1 = x2 X1   .lib 
+w=1 Top w=1w=1 cell X1 = .model   cell
+  Top.libX1   .lib X1 *.lib \t.modelcell nch = cell   x2cell \n  m .ends.enda\n w=1  
+\t TopTopcellX1; b nch$\t \n Top   * .end nch + a  .model nch 
+X1 
+$nch x2 .end a * *\t;\nx2   .modelb R1 R1 nch x2= .subckt 
+  $.endb .model m R1 m w=1 X1   .lib m.subckt \n X1 b .end x2 .ends + cell w=1 .libw=1 mb
+b a .end m \rM1 M1 + m; .subckt ;w=1Top \n +
+\rnch \r M1 .model .end ;M1x2 m X1\r\rTop x2 \n
+\r + .end 
+M1 $ M1 .end $ Top =R1 \t ;  
+\tX1 x2 .lib  *a .lib   bb .subckt\n .end
+.model $b 
+Top .model .subckt.subckt R1 .model.ends \n \nnch    a  .model   .subckt$ .lib .lib a X1b\t $ .model
+\n\n x2 
+.ends; \n \t $ .subckt Top + x2 = = 
+\nnch\n   $ X1 = \r.subckt .lib \n \n R1
+R1 \n\r \n X1.lib + \nnch$.model \n=nch = \t + + ; X1; \n* w=1 
+a x2 M1\r.model   \t\rX1= \r .end \n.lib   \n aa$.subckt R1X1 *nch   
+b .subckt \n M1 R1\n b \n .lib X1 *\n.subckt M1Top .ends .subckt  \n \n * M1 *+ x2
+\nR1 .endscell  b.end .ends $ \tx2 b R1 .lib \n
+x2 $ w=1 
+ = X1 X1\nR1 ; \n\r \t.lib \t .end\t \n
+$ +\r\n .lib  \r nch\n .ends ;.subckt w=1   .end  a 
+\t \n m   nch $ m Top .end\r nchX1 .modelnch.subckt + ;\r nch b .model \r \n b w=1 .model
+=   .subckt + \r * m a x2 .lib m *+ cell R1 +   \n=\t$ x2 M1x2
+m = nch .modelw=1 Top \n =  nch nch w=1 .subckt  *b 
+b X1\t =.ends a \n a \r nch cell b cell +R1   .ends\r .ends .subckt  R1
+=   * +cell .ends = \r .model \tw=1b.model nch \r R1 mX1 
+M1 X1.lib .lib R1
+\r \t x2 * M1.lib  bb X1; ma* b .end ;.lib * + .ends\r m a M1   b .subckt
+cellR1w=1 X1 mTop .ends cell.model.end $.subckt .model= a \n = \rcell  R1 = R1 .subckt .modelm
+w=1.lib.model $.ends nch $ \n \n \n 
+;m .model  \n\t .ends ;\r \t .ends.end .end
+\n.subckt+Topx2a$w=1 .model .end   m;
+; mnch R1* \n 
+nch.end.endsnch  \n .end \na.end X1 * Top$X1 
+\n .end x2 \n .subckt\nx2.endM1 .end .end = w=1 .ends \n.subckt \n 
+\n* \t + cellM1 .ends=Top .subcktx2Topa ; $ 
+.libw=1R1w=1 ; =  \n .ends \t a cell .end = .ends\tX1 \t R1 * \n .subckt \t   nch x2+ Top; 
+R1  *X1 R1* X1 w=1 .model .endaM1 .ends \n a \t a cell\t $\n \n X1R1  .subckt 
+b \n 
+w=1 $ \n.endsR1.modelx2\n $ +\n.subckt .lib\n ;*  .model \n $ \r$ x2 b   = .subckt \n
+ ax2=     
+Top.lib \t cell $ \t   \r nch .end =  + = =
+m;$\t+ w=1 X1 $ \t cell = .model .model+ .subckt* nch \t M1 \t\n .model\n\n .end \n .lib 
+\ncell +.subckt; 
+cell m .subckt .lib x2 $ .subckt  .model nchb* ax2 Top nch bw=1 ; .subckt \t .ends
+Top   .subcktw=1 R1.lib \nM1 \n
+.ends\n.model \r .lib.end;* X1=\t .lib + \r 
+$X1 R1 = .lib .end ; *nch a \n  .model w=1 

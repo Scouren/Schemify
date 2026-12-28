@@ -1,0 +1,7 @@
+"edit 1 commit l\x0a  | \xe3\x80\x80" -> Err(Parse)
+"edit 1 commit l\x0a  | \xc2\xa0" -> Err(Parse)
+"edit 1 commit l\x0a  | \xc2\x85" -> Err(Parse)
+"edit 1 commit l\x0a  | \xe1\x9a\x80" -> Err(Parse)
+"edit 1 commit l\x0a  | \xe2\x80\x8b" -> Ok(Edit { doc: 1, mode: Commit, label: "l", ops: "\u{200b}" })
+"edit 1 commit l\x0a  | \xef\xbb\xbf" -> Ok(Edit { doc: 1, mode: Commit, label: "l", ops: "\u{feff}" })
+"edit 1 commit l\x0a  | x" -> Ok(Edit { doc: 1, mode: Commit, label: "l", ops: "x" })

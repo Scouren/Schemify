@@ -1,0 +1,15 @@
+[submodule "builtin/gmidw"]
+	path = builtin/gmidw
+	url = https://github.com/Scouren/GmIdW.git
+[submodule "builtin/cktimg"]
+	path = builtin/cktimg
+	url = https://github.com/Scouren/cktImg.git
+[submodule "builtin/sprack"]
+	path = builtin/sprack
+	url = https://github.com/Scouren/SPRack.git
+[submodule "builtin/secular"]
+	path = builtin/secular
+	url = https://github.com/Scouren/Secular.git
+[submodule "public"]
+	path = public
+	url = https://github.com/Scouren/Schemify-Plugins.git

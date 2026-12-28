@@ -1,0 +1,25 @@
+[package]
+name = "wasmi_shim"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Not part of any workspace: built by src/interactor/plugin/build.zig.
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+
+# wasmi pinned to main's Cargo.lock (2.0.0) with main's features: fuel totals are the oracle.
+[dependencies]
+wasmi = { version = "=2.0.0", default-features = false, features = ["std", "validate", "auto-dispatch", "deterministic"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+strip = true

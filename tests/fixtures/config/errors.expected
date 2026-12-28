@@ -1,0 +1,836 @@
+== opt_read_unknown
+E init.lua:1: unknown option `nope`
+== opt_read_table_key
+E init.lua:1: unknown option ``
+== opt_read_empty
+E init.lua:1: unknown option ``
+== opt_write_unknown
+E init.lua:1: unknown option `nope`
+== opt_bool_bad
+E init.lua:1: option `show_grid`: bad value (number)
+== opt_bool_nil
+E init.lua:1: option `show_grid`: bad value (nil)
+== opt_number_string
+E init.lua:1: option `dim`: bad value (string)
+== opt_number_bool
+E init.lua:1: option `dim`: bad value (boolean)
+== opt_number_range
+E init.lua:1: option `dim`: bad value (number)
+== opt_word_bad
+E init.lua:1: option `theme_mode`: bad value (string)
+== opt_word_number
+E init.lua:1: option `export_page`: bad value (number)
+== opt_word_nil_notunset
+E init.lua:1: option `theme_mode`: bad value (nil)
+== opt_word_nil_unset
+I vacask
+O simulator vacask
+== opt_name_bad
+E init.lua:1: option `theme`: bad value (string)
+== opt_name_long
+E init.lua:1: option `theme`: bad value (string)
+== opt_name_number
+E init.lua:1: option `theme`: bad value (number)
+== opt_url_http
+E init.lua:1: option `store_index`: bad value (string)
+== opt_url_bare_prefix
+E init.lua:1: option `store_index`: bad value (string)
+== opt_url_quote
+E init.lua:1: option `store_index`: bad value (string)
+== opt_url_empty
+I true
+O store_index 
+== opt_colors_bad_key
+E init.lua:1: option `layer_colors`: bad value (table)
+== opt_colors_bad_value
+E init.lua:1: option `layer_colors`: bad value (table)
+== opt_colors_string
+E init.lua:1: option `layer_colors`: bad value (string)
+== opt_colors_ok
+I abcdef\t000001\tnil
+I abcdef
+O layer_colors {}
+== opt_plugin_function
+E init.lua:1: option `p.k`: bad value (function)
+== opt_plugin_control
+E init.lua:1: option `p.k`: bad value (string)
+== opt_plugin_long
+E init.lua:1: option `p.k`: bad value (string)
+== opt_plugin_inf
+E init.lua:1: option `p.k`: bad value (number)
+== opt_plugin_read_unset
+I nil
+== keymap_chord_table
+E init.lua:1: bad argument #1 to 'set' (string expected, got table)
+== keymap_chord_space
+E init.lua:1: bad chord `a b`
+== keymap_chord_long
+E init.lua:1: bad chord `kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk`
+== keymap_target_space
+E init.lua:1: bad command name `a b`
+== keymap_target_long
+E init.lua:1: bad command name `ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+== keymap_target_bool
+E init.lua:1: keymap target must be a command name or a function, not boolean
+== keymap_target_nil
+E init.lua:1: keymap target must be a command name or a function, not nil
+== keymap_when_bad
+E init.lua:1: keymap: `when` must be one of canvas, tool.select, tool.move, tool.wire, tool.shape, tool.place, tool.vertex, tool.zoom, tool.plugin, dialog, text-input
+== keymap_when_fn_kept_first
+E init.lua:1: keymap: `when` must be one of canvas, tool.select, tool.move, tool.wire, tool.shape, tool.place, tool.vertex, tool.zoom, tool.plugin, dialog, text-input
+== keymap_opts_nontable
+== keymap_del_table
+E init.lua:1: bad argument #1 to 'del' (string expected, got table)
+== keymap_del_space
+E init.lua:1: bad chord `a b`
+== keymap_del_when
+E init.lua:1: keymap: `when` must be one of canvas, tool.select, tool.move, tool.wire, tool.shape, tool.place, tool.vertex, tool.zoom, tool.plugin, dialog, text-input
+== layout_name_table
+E init.lua:1: bad argument #1 to 'define' (string expected, got table)
+== layout_spec_string
+E init.lua:1: bad argument #2 to 'define' (table expected, got string)
+== layout_dock_table
+E init.lua:1: layout: `left` must be a pane id
+== layout_dock_true
+E init.lua:1: layout: `right` must be a pane id
+== layout_sizes_string
+E init.lua:1: bad argument #2 to 'define' (sizes table expected, got string)
+== layout_size_float
+E init.lua:1: layout: sizes.bottom must be an integer
+== layout_bad_name
+E init.lua:1: layout: bad name `a b` (one word of A-Z a-z 0-9 _ -)
+== layout_bad_pane
+E init.lua:1: layout: bad pane id `a.b` for `left`
+== layout_size_range
+E init.lua:1: layout: sizes.left = 5000 is outside [1, 4096]
+== layout_size_zero
+E init.lua:1: layout: sizes.left = 0 is outside [1, 4096]
+== layout_size_u16_overflow
+E init.lua:1: layout: sizes.left = 0 is outside [1, 4096]
+== cmd_name_nil
+E init.lua:1: bad argument #1 to 'cmd' (string expected, got nil)
+== cmd_name_space
+E init.lua:1: bad command name `a b`
+== cmd_name_long
+E init.lua:1: bad command name `ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc`
+== cmd_args_table
+E init.lua:1: bad argument #2 to 'cmd' (string expected, got table)
+== cmd_overflow
+C a.b	1
+C a.b	2
+C a.b	3
+C a.b	4
+C a.b	5
+C a.b	6
+C a.b	7
+C a.b	8
+C a.b	9
+C a.b	10
+C a.b	11
+C a.b	12
+C a.b	13
+C a.b	14
+C a.b	15
+C a.b	16
+C a.b	17
+C a.b	18
+C a.b	19
+C a.b	20
+C a.b	21
+C a.b	22
+C a.b	23
+C a.b	24
+C a.b	25
+C a.b	26
+C a.b	27
+C a.b	28
+C a.b	29
+C a.b	30
+C a.b	31
+C a.b	32
+C a.b	33
+C a.b	34
+C a.b	35
+C a.b	36
+C a.b	37
+C a.b	38
+C a.b	39
+C a.b	40
+C a.b	41
+C a.b	42
+C a.b	43
+C a.b	44
+C a.b	45
+C a.b	46
+C a.b	47
+C a.b	48
+C a.b	49
+C a.b	50
+C a.b	51
+C a.b	52
+C a.b	53
+C a.b	54
+C a.b	55
+C a.b	56
+C a.b	57
+C a.b	58
+C a.b	59
+C a.b	60
+C a.b	61
+C a.b	62
+C a.b	63
+C a.b	64
+C a.b	65
+C a.b	66
+C a.b	67
+C a.b	68
+C a.b	69
+C a.b	70
+C a.b	71
+C a.b	72
+C a.b	73
+C a.b	74
+C a.b	75
+C a.b	76
+C a.b	77
+C a.b	78
+C a.b	79
+C a.b	80
+C a.b	81
+C a.b	82
+C a.b	83
+C a.b	84
+C a.b	85
+C a.b	86
+C a.b	87
+C a.b	88
+C a.b	89
+C a.b	90
+C a.b	91
+C a.b	92
+C a.b	93
+C a.b	94
+C a.b	95
+C a.b	96
+C a.b	97
+C a.b	98
+C a.b	99
+C a.b	100
+C a.b	101
+C a.b	102
+C a.b	103
+C a.b	104
+C a.b	105
+C a.b	106
+C a.b	107
+C a.b	108
+C a.b	109
+C a.b	110
+C a.b	111
+C a.b	112
+C a.b	113
+C a.b	114
+C a.b	115
+C a.b	116
+C a.b	117
+C a.b	118
+C a.b	119
+C a.b	120
+C a.b	121
+C a.b	122
+C a.b	123
+C a.b	124
+C a.b	125
+C a.b	126
+C a.b	127
+C a.b	128
+C a.b	129
+C a.b	130
+C a.b	131
+C a.b	132
+C a.b	133
+C a.b	134
+C a.b	135
+C a.b	136
+C a.b	137
+C a.b	138
+C a.b	139
+C a.b	140
+C a.b	141
+C a.b	142
+C a.b	143
+C a.b	144
+C a.b	145
+C a.b	146
+C a.b	147
+C a.b	148
+C a.b	149
+C a.b	150
+C a.b	151
+C a.b	152
+C a.b	153
+C a.b	154
+C a.b	155
+C a.b	156
+C a.b	157
+C a.b	158
+C a.b	159
+C a.b	160
+C a.b	161
+C a.b	162
+C a.b	163
+C a.b	164
+C a.b	165
+C a.b	166
+C a.b	167
+C a.b	168
+C a.b	169
+C a.b	170
+C a.b	171
+C a.b	172
+C a.b	173
+C a.b	174
+C a.b	175
+C a.b	176
+C a.b	177
+C a.b	178
+C a.b	179
+C a.b	180
+C a.b	181
+C a.b	182
+C a.b	183
+C a.b	184
+C a.b	185
+C a.b	186
+C a.b	187
+C a.b	188
+C a.b	189
+C a.b	190
+C a.b	191
+C a.b	192
+C a.b	193
+C a.b	194
+C a.b	195
+C a.b	196
+C a.b	197
+C a.b	198
+C a.b	199
+C a.b	200
+C a.b	201
+C a.b	202
+C a.b	203
+C a.b	204
+C a.b	205
+C a.b	206
+C a.b	207
+C a.b	208
+C a.b	209
+C a.b	210
+C a.b	211
+C a.b	212
+C a.b	213
+C a.b	214
+C a.b	215
+C a.b	216
+C a.b	217
+C a.b	218
+C a.b	219
+C a.b	220
+C a.b	221
+C a.b	222
+C a.b	223
+C a.b	224
+C a.b	225
+C a.b	226
+C a.b	227
+C a.b	228
+C a.b	229
+C a.b	230
+C a.b	231
+C a.b	232
+C a.b	233
+C a.b	234
+C a.b	235
+C a.b	236
+C a.b	237
+C a.b	238
+C a.b	239
+C a.b	240
+C a.b	241
+C a.b	242
+C a.b	243
+C a.b	244
+C a.b	245
+C a.b	246
+C a.b	247
+C a.b	248
+C a.b	249
+C a.b	250
+C a.b	251
+C a.b	252
+C a.b	253
+C a.b	254
+C a.b	255
+C a.b	256
+E init.lua:1: more than 256 requests in one call
+== cmd_overflow_pcall
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+C a.b	
+E init.lua:2: more than 256 requests in one call
+== on_event_table
+E init.lua:1: bad argument #1 to 'on' (string expected, got table)
+== on_fn_missing
+E init.lua:1: bad argument #2 to 'on' (function expected, got nil)
+== on_unknown_event
+E init.lua:1: unknown event `nope`
+== on_unknown_and_nofn
+E init.lua:1: bad argument #2 to 'on' (function expected, got number)
+== augroup_name_table
+E init.lua:1: bad argument #1 to 'create_augroup' (group name expected, got table)
+== augroup_name_space
+E init.lua:1: bad argument #1 to 'create_augroup' (group name expected, got string)
+== augroup_opt_unknown
+E init.lua:1: create_augroup: unknown option `wipe` (clear)
+== augroup_opts_string
+E init.lua:1: bad argument #2 to 'create_augroup' (table expected, got string)
+== augroup_overflow
+E init.lua:1: more than 256 autocommand groups
+== autocmd_event_bool
+E init.lua:1: bad argument #1 to 'create_autocmd' (event or list of events expected, got boolean)
+== autocmd_event_empty_list
+E init.lua:1: bad argument #1 to 'create_autocmd' (event or list of events expected, got table)
+== autocmd_event_eight
+E init.lua:1: bad argument #1 to 'create_autocmd' (event or list of events expected, got table)
+== autocmd_event_unknown
+E init.lua:1: unknown event `nope`
+== autocmd_opts_missing
+E init.lua:1: bad argument #2 to 'create_autocmd' (table expected, got nil)
+== autocmd_opt_unknown
+E init.lua:1: create_autocmd: unknown option `buffer` (callback, group, pattern, once, desc)
+== autocmd_callback_bad
+E init.lua:1: create_autocmd: `callback` must be a function
+== autocmd_group_missing
+E init.lua:1: create_autocmd: no such group (create_augroup first)
+== autocmd_group_zero
+E init.lua:1: create_autocmd: no such group (create_augroup first)
+== autocmd_pattern_empty
+E init.lua:1: create_autocmd: `pattern` must be a cell-name glob or a list of at most 64
+== autocmd_pattern_table_bad
+E init.lua:1: create_autocmd: `pattern` must be a cell-name glob or a list of at most 64
+== autocmd_pattern_long
+E init.lua:1: create_autocmd: `pattern` must be a cell-name glob or a list of at most 64
+== autocmd_once_bad
+E init.lua:1: bad argument #2 to 'create_autocmd' (boolean `once` expected, got number)
+== autocmd_overflow
+E init.lua:1: more than 1024 hooks
+== del_autocmd_string
+E init.lua:1: bad argument #1 to 'del_autocmd' (autocommand id expected, got string)
+== del_autocmd_unknown
+E init.lua:1: del_autocmd: invalid autocommand id 99
+== usercmd_lower
+E init.lua:1: create_user_command: bad name `lower` (an uppercase letter, then letters, digits or `_`; lowercase `menu.action` names are the core's and plugins')
+== usercmd_number_name
+E init.lua:1: create_user_command: bad name `5` (an uppercase letter, then letters, digits or `_`; lowercase `menu.action` names are the core's and plugins')
+== usercmd_fn_bad
+E init.lua:1: bad argument #2 to 'create_user_command' (function expected, got string)
+== usercmd_opt_unknown
+E init.lua:1: create_user_command: unknown option `bang` (desc, nargs, force)
+== usercmd_nargs_bad
+E init.lua:1: create_user_command: `nargs` is 0, 1, "?", "*" or "+"
+== usercmd_opts_string
+E init.lua:1: bad argument #3 to 'create_user_command' (table expected, got string)
+== usercmd_exists
+E init.lua:2: create_user_command: `Aa` exists (pass force = true to replace it)
+== del_usercmd_unknown
+E init.lua:1: del_user_command: no user command `Zz`
+== api_read_list_docs
+E init.lua:1: schemify.api.list_docs: the editor is readable only inside a hook, a keymap function or a user command
+== api_read_current
+E init.lua:1: schemify.api.get_current_doc: the editor is readable only inside a hook, a keymap function or a user command
+== api_read_selection
+E init.lua:1: schemify.api.get_selection: the editor is readable only inside a hook, a keymap function or a user command
+== api_read_info
+E init.lua:1: schemify.api.doc_get_info: the editor is readable only inside a hook, a keymap function or a user command
+== api_read_objects
+E init.lua:1: schemify.api.doc_get_objects: the editor is readable only inside a hook, a keymap function or a user command
+== sim_unknown
+E init.lua:1: sim `nope`: `path` is required
+== sim_name_table
+E init.lua:1: bad argument #1 to 'sim' (string expected, got table)
+== sim_spec_string
+E init.lua:1: bad argument #2 to 'sim' (table expected, got string)
+== sim_host_local
+E init.lua:1: sim `git`: it runs here (no `host`)
+== sim_host_bad
+E init.lua:1: sim `ngspice`: `host` must be an ssh destination `[user@]host` (a name or ~/.ssh/config alias; no port or options)
+== sim_path_missing
+E init.lua:1: sim `ngspice`: `path` is required
+== sim_args_bad
+E init.lua:1: sim `ngspice`: `args` must be a list of strings
+== sim_env_bad
+E init.lua:1: sim `ngspice`: `env` must map at most 64 names to strings
+== sim_grammar_bad
+E init.lua:1: sim `ngspice`: `grammar` is the path of a simulator's `.spgrammar` file
+== sim_grammar_not_sim
+E init.lua:1: sim `git`: `grammar` is the path of a simulator's `.spgrammar` file
+== sim_host_control
+E init.lua:1: sim `ngspice` on box: no control characters in `path`, `args` or `env`
+== sim_in_hook_refused
+I false\tbad argument #2 to 'sim' (table expected, got number)
+== pdk_root_string
+E init.lua:1: bad argument #1 to 'pdk_root' (table expected, got string)
+== pdk_root_bad_kv
+E init.lua:1: pdk_root: `{ family = "path" }` strings only
+== pdk_root_bad_family
+E init.lua:1: pdk_root: `a b`: not a PDK family
+== pdk_root_empty_path
+E init.lua:1: pdk_root: `sky130`: the path must be 1 to 1024 bytes of text
+== tool_spec_string
+E init.lua:1: bad argument #2 to 'tool' (table expected, got string)
+== tool_name_table
+E init.lua:1: bad argument #1 to 'tool' (string expected, got table)
+== tool_field_bad
+E init.lua:1: tool: `nope`: not a tool field
+== tool_roles_string
+E init.lua:1: tool: `roles`: not a tool field
+== tool_role_unknown
+E init.lua:1: tool: `fly`: not a role
+== tool_builtin_name
+E init.lua:1: tool: `ngspice`: a tool name is a-z 0-9 _ -, not a built-in's
+== tool_no_roles
+E init.lua:1: tool: `t`: name at least one role
+== tool_no_template
+E init.lua:1: tool: `t`: one `drc` template per check role
+== tool_value_table_bad
+E init.lua:1: tool: `path` is a string or a list of strings
+== step_role_table
+E init.lua:1: bad argument #1 to 'step' (string expected, got table)
+== step_role_unknown
+E init.lua:1: step: `fly`: not a check
+== step_field_bad
+E init.lua:1: step: `nope`: not a step field
+== step_tool_unknown
+E init.lua:1: step: `Bad Name`: not a tool
+== step_tool_lacks_role
+E init.lua:1: step: `ngspice` does not run drc
+== notify_table
+E init.lua:1: bad argument #1 to 'notify' (string expected, got table)
+== notify_level_bad
+E init.lua:1: unknown level `loud`
+== notify_levels
+I a
+I b
+W c
+E d
+== pack_add_string
+E init.lua:1: bad argument #1 to 'add' (table expected, got string)
+== pack_add_mixed
+E init.lua:1: pack spec: a spec is a table, not number
+E init.lua:1: pack spec: `src` must be a string
+E init.lua:1: pack spec: unknown field nope
+E init.lua:1: pack spec: unknown field 1
+E init.lua:1: pack spec: a `url` source needs `sha256`
+E init.lua:1: pack spec: bad built-in name `a b`
+E init.lua:1: pack spec: `enabled = false` turns off a `builtin` only
+E init.lua:1: pack spec: `enabled = false` takes `builtin` and nothing else
+E init.lua:1: pack spec: `enabled` must be true or false
+== pack_add_index
+E init.lua:1: pack spec: unknown field sku
+E init.lua:1: pack spec: an `index` spec needs `version`
+E init.lua:1: pack spec: `version` of an `index` spec is x.y.z
+E init.lua:1: pack spec: an `index` spec's `src` needs a 40-hex commit `rev`
+E init.lua:1: pack spec: an `index` spec pins `url` + `sha256` or `src` + `rev`
+== pack_add_file
+E init.lua:1: pack spec: give exactly one of `src`, `url`, `path`, `file`, `builtin`
+E init.lua:1: pack spec: `rev`/`version` apply to `src` (git) only
+E init.lua:1: pack spec: a `file` source needs `sha256`
+E init.lua:1: pack spec: `sha256` must be 64 lowercase hex digits
+E init.lua:1: pack spec: give `rev` or `version`, not both
+== pack_add_fields
+E init.lua:1: pack spec: `grant` must be a list of strings
+E init.lua:1: pack spec: bad grant `a b`
+E init.lua:1: pack spec: `fuel` must be a whole number in [10^6, 10^11]
+E init.lua:1: pack spec: `fuel` must be a whole number in [10^6, 10^11]
+E init.lua:1: pack spec: `lazy` must be a table
+E init.lua:1: pack spec: `lazy` needs `cmd` or `event`
+E init.lua:1: pack spec: unknown event `nope`
+E init.lua:1: pack spec: `lazy.cmd` must be a word or a list of words
+E init.lua:1: pack spec: bad package name `..` (give `name`)
+E init.lua:1: pack spec: `bundle` is a bundle name
+== require_bad_name
+E init.lua:1: bad module name `a/b`
+== require_no_root
+E init.lua:1: module `m`: no config directory
+== pcall_no_args
+E init.lua:1: bad argument #1 to 'pcall' (value expected)
+== xpcall_one_arg
+E init.lua:1: bad argument #2 to 'xpcall' (value expected)
+== xpcall_handler_bad
+E init.lua:1: bad argument #2 to 'xpcall' (function expected, got number)
+== pcall_non_function
+I false\tattempt to call a number value
+I false\th:attempt to call a nil value
+== pcall_error_first_line
+I false\tline1
+I false\th:init.lua:2: boom
+== pcall_memory
+I false\tnot enough memory (64 MiB cap)
+I after
+== uncaught_runtime_error
+E init.lua:2: attempt to index a nil value (local 't')
+== syntax_error
+E init.lua:1: <name> expected near '='

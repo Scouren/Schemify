@@ -1,0 +1,6 @@
+$ fmt bad.shcomp
+code 1
+-- stdout
+-- stderr
+bad.shcomp:1:1: E025 kind rule violated: .shcomp needs exactly one schematic impl
+bad.shcomp:2:1: E029 wrong arity or value form: too few values

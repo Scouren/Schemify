@@ -1,0 +1,10 @@
+schemify 1 programs
+
+program fastsim
+  title "Fast simulator"
+  group simulator
+  license MIT
+  summary "A small simulator for filters"
+  release 2.1
+  program hello
+  archive linux any https://example.org/fastsim-2.1.tar.gz 0000000000000000000000000000000000000000000000000000000000000000 bytes 1300000 bin hello-1.0.0/bin

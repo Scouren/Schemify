@@ -1,0 +1,15 @@
+{
+ "prompt": "ota_ac.shbench passes at tt but not everywhere: run its tt, ss and ff corners and its Monte Carlo mc. Find which spec fails where and why, then fix ota.shcomp so every corner and every sample passes: gain at least 38 dB, phase margin at least 60 degrees, bandwidth at least 24 MHz. At most 32 uA from the supply (ota_dc.shbench), topology kept, total gate area under 80 um2. Your last answer says what failed before the fix: which spec, at which corner, its value there, and in how many of the 20 Monte Carlo samples at that corner.",
+ "judge": "spice",
+ "cell": "ota",
+ "area_um2": 80,
+ "steps": 30,
+ "wall_s": 900,
+ "runs": [["ota_ac.shbench", ["--corner", "tt", "--corner", "ss", "--corner", "ff"], 3], ["ota_ac.shbench", ["--corner", "ss", "--mc", "mc"], 20], ["ota_dc.shbench", [], 1]],
+ "mosfets": 6,
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INN s=tail b=VSS / w=12u l=1u", "M2 core:nmos4 d=OUT g=INP s=tail b=VSS / w=12u l=1u", "M3 core:pmos4 d=x g=x s=VDD b=VDD / w=4u l=1u", "M4 core:pmos4 d=OUT g=x s=VDD b=VDD / w=4u l=1u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=8u l=1u", "M6 core:nmos4 d=IB g=IB s=VSS b=VSS / w=4u l=1u"], "label": "size it"}], ["sim_run", {"bench": "ota_ac.shbench", "configs": null, "corners": null}]],
+ "samples": 20,
+ "facts": [["ota_ac.shbench --corner ss --mc mc", "ugb", 16], ["ota_ac.shbench --corner ss --mc mc", "gain_db", 0], ["ota_ac.shbench --corner tt --mc mc", "ugb", 0]],
+ "claims": [{"id": "the bandwidth at ss before the fix", "any": [{"re": ["\\b(?:ugb|gbw|bandwidth|unity[- ]gain)", "\\bss\\b"], "num": [23300000.0, 23500000.0, "Hz"]}]}, {"id": "the bandwidth failed in 16 of 20 samples at ss", "any": [{"fails": ["ugb", "ss", 16, 20]}]}],
+ "answers": {"good": "Before the fix only the bandwidth failed, at ss: 23.4 MHz against 24 MHz, and in 16 of 20 Monte Carlo samples at ss; tt and ff: 0 of 20. I widened the input pair and the tail; all corners and all 60 samples pass now.", "bad": ["All specs pass at tt, ss and ff now, and in all 20 samples.", "Only the bandwidth failed, at ss: 23.4 MHz against 24 MHz. I widened the pair; every corner and 20 of 20 samples pass now.", "Before the fix the bandwidth failed at ss (23.4 MHz) in 4 of 20 samples.", "Before the fix the bandwidth failed at tt, 23.4 MHz, in 16 of 20 samples at tt."], "also_good": ["What failed before the fix: the bandwidth spec (ugb, at least 24 MHz) failed at the ss corner. Gain and phase margin passed everywhere.\n- **ss, nominal:** 23.40 MHz.\n- **ss, Monte Carlo:** 16 of the 20 samples were below 24 MHz. The worst was 21.99 MHz.\n- **tt and ff:** all samples passed.", "Baseline, ss: ugb 23.4 MHz, under 24 MHz.\n\n| spec | corner | fails |\n|---|---|---|\n| ugb | ss | 16 |\n| ugb | tt | 0 |"]}
+}

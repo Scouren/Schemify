@@ -1,0 +1,18 @@
+[0m[1m[31merror[0m[1m: unexpected token 'end'; expected ';'[0m
+  [0m[1m[38;5;14m-->[0m /p/bad.va:9:3
+  [0m[1m[38;5;14m|[0m
+[0m[1m[38;5;14m8[0m [0m[1m[38;5;14m|[0m     V(out) <+ 1.0
+  [0m[1m[38;5;14m|[0m                  [0m[1m[36m-[0m [0m[1m[36mexpected ';'[0m
+[0m[1m[38;5;14m9[0m [0m[1m[38;5;14m|[0m   [0m[1m[31mend[0m
+  [0m[1m[38;5;14m|[0m   [0m[1m[31m^^^[0m [0m[1m[31munexpected token[0m
+  [0m[1m[38;5;14m|[0m
+  [0m[1m[38;5;14m=[0m you might be missing a 'begin' delimiter
+
+[0m[1m[31merror[0m[1m: 'gmm' was not found in the current scope[0m
+  [0m[1m[38;5;14m-->[0m /p/bad.va:7:20
+  [0m[1m[38;5;14m|[0m
+[0m[1m[38;5;14m7[0m [0m[1m[38;5;14m|[0m     I(out, vss) <+ [0m[1m[31mgmm[0m*V(inp, vss);
+  [0m[1m[38;5;14m|[0m                    [0m[1m[31m^^^[0m [0m[1m[31mnot found[0m
+
+[0m[1m[31merror[0m[1m: could not compile `bad.va` due to 2 previous errors[0m
+

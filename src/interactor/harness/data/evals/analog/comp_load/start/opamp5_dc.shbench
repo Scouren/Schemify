@@ -1,0 +1,30 @@
+schemify 1 shbench
+  doc "supply current, both inputs at 0.9 V"
+  corner tt
+
+inst 0aaaaa ./opamp5
+  at 0 0 R0
+  name X1
+
+label 0bbbba -80 0 R0 inp
+label 0bbbbb 80 0 R0 inn
+label 0bbbbc -80 40 R0 out
+label 0bbbbd 80 40 R0 ib
+label 0bbbbe -80 80 R0 vdd
+label 0bbbbf 80 80 R0 0
+
+corner tt
+  lib models.lib tt
+
+output idd "-at(i(vs), 1.8)"
+  unit A
+
+spec idd
+  max 170u
+
+code dc spice
+  | VS vdd 0 1.8
+  | VIP inp 0 0.9
+  | VIN inn 0 0.9
+  | IB vdd ib 10u
+  | .dc VS 1.7 1.9 0.1

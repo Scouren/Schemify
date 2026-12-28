@@ -1,0 +1,84 @@
+# One task for each essential tool the tool center added to main's 47. The scripted model makes the call over the fixture
+# project (fixtures/proj); every call must reach its executor ("not available in this build yet" and
+# "no tool named" fail the task), and the grades say what it must answer. Same grammar as tasks.records.
+
+task new-tools.list
+  prompt "exercise tools.list"
+  call tools.list "{\"group\":\"waves\",\"source\":null}"
+  grade ok tools.list "waves.list"
+
+task new-tools.call
+  prompt "exercise tools.call"
+  call tools.call "{\"name\":\"waves.list\",\"args\":{\"bench\":\"tb.shbench\"}}"
+  grade fails tools.call "no saved run"
+
+task new-doc.list
+  prompt "exercise doc.list"
+  call doc.list "{\"lib\":null,\"kind\":null,\"query\":\"res\",\"limit\":20}"
+  grade ok doc.list
+
+task new-doc.find
+  prompt "exercise doc.find"
+  call doc.find "{\"path\":\"amp.shcomp\",\"query\":\"M1\",\"kind\":\"inst\",\"net\":null,\"limit\":20}"
+  grade ok doc.find "M1"
+
+task new-netlist.read
+  prompt "exercise netlist.read"
+  call netlist.read "{\"cell\":\"amp.shcomp\"}"
+  grade ok netlist.read "M1"
+
+task new-netlist.stage
+  prompt "exercise netlist.stage"
+  call netlist.stage "{\"cell\":\"amp.shcomp\",\"set\":[\"M1 core:nmos4 d=OUT g=IN s=0 b=0 / w=2u l=0.5u\"],\"label\":\"size M1\"}"
+  grade ok netlist.stage
+
+task new-select.get
+  prompt "exercise select.get"
+  call select.get "{}"
+  grade fails select.get "needs the editor"
+
+task new-sim.log
+  prompt "exercise sim.log"
+  call sim.log "{\"bench\":\"tb.shbench\",\"job\":null,\"file\":\"errors\",\"offset\":null,\"limit\":null}"
+  grade fails sim.log "no saved run"
+
+task new-waves.read
+  prompt "exercise waves.read"
+  call waves.read "{\"bench\":\"tb.shbench\",\"job\":null,\"vectors\":[\"v(out)\"],\"from\":0,\"to\":1e-6,\"points\":200}"
+  grade fails waves.read "no saved run"
+
+task new-waves.measure
+  prompt "exercise waves.measure"
+  call waves.measure "{\"bench\":\"tb.shbench\",\"job\":null,\"expr\":\"rise(v(out), 0.1, 0.9)\"}"
+  grade fails waves.measure "no saved run"
+
+task new-waves.op
+  prompt "exercise waves.op"
+  call waves.op "{\"bench\":\"tb.shbench\",\"job\":null,\"devices\":[\"R1\"]}"
+  grade fails waves.op "no saved run"
+
+task new-store.info
+  prompt "exercise store.info"
+  call store.info "{\"kind\":\"plugin\",\"name\":\"netlist-import\"}"
+  grade ok store.info
+
+task new-file.list
+  prompt "exercise file.list"
+  call file.list "{\"dir\":\"ota\",\"glob\":\"*.sp\",\"limit\":50}"
+  grade ok file.list "ota.sp"
+
+task new-file.search
+  prompt "exercise file.search"
+  call file.search "{\"query\":\".include\",\"glob\":\"*.sp\",\"limit\":20}"
+  grade ok file.search "ota.sp"
+
+task new-file.stage
+  prompt "exercise file.stage"
+  call file.stage "{\"path\":\"models/vco.va\",\"text\":\"`include \\\"disciplines.vams\\\"\\n\",\"label\":\"VCO model\"}"
+  grade ok file.stage
+
+task new-task.list
+  prompt "exercise task.list"
+  call task.list "{}"
+  grade ok task.list "tasks"
+

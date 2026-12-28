@@ -1,0 +1,85 @@
+== base
+edits 3 rejects 0
+e key 00000061 0 "core.a"
+e key 00000062 0 "core.b"
+e key 00000063 0 "core.c"
+== plugin layer1
+edits 3 rejects 0
+e key 00000061 0 "ui.a"
+e key 00000062 0 "ui.b"
+e key 00000064 0 "ui.d"
+== plugin layer2
+edits 3 rejects 0
+e key 00000062 0 ""
+e key 00000064 0 "plugin.d"
+e key 00000065 4 "plugin.e"
+== plugin layer3
+edits 2 rejects 0
+e key 00000064 0 ""
+e key 00000065 0 ""
+== plugin layer4
+edits 3 rejects 0
+e key 00000062 0 "user.b"
+e key 00000065 4 ""
+e key 00000063 1 ""
+== plugin layer5
+edits 18 rejects 7
+reject 6 BadValue
+reject 7 Syntax
+reject 8 Arity
+reject 17 BadValue
+reject 21 Arity
+reject 22 Arity
+reject 24 BadValue
+e key 00000077 0 "global.w"
+e key 00000077 1 "canvas.w"
+e key 00000077 4 "wire.w"
+e key 00000077 10 "dlg.w"
+e key 00110001 11 "field.enter"
+e key 00000061 10 ""
+e key 00000061 10 ""
+e key 02000061 0 "shifted.a"
+e key 00000025 0 "percent"
+e key 00000025 0 "percent2"
+e key 03000070 0 "palette"
+e key 03000070 0 "palette2"
+e key 00110101 0 "help"
+e key 01000073 0 "quoted.save"
+e key 0400002d 0 "alt.minus"
+e key 08000020 0 "sup"
+e key 0f110004 0 "all.mods"
+e key 0000002d 0 "dash"
+== compose light=false
+strings 31 live 0
+owners "" "layer1" "layer2" "layer3" "layer4" "layer5"
+nodes 0
+styles 0 default -
+keys 20
+k 00000025 % 0 "percent2"
+k 0000002d - 0 "dash"
+k 00000061 A 0 "ui.a"
+k 00000061 A 10 ""
+k 00000062 B 0 "user.b"
+k 00000063 C 0 "core.c"
+k 00000063 C 1 ""
+k 00000065 E 4 ""
+k 00000077 W 0 "global.w"
+k 00000077 W 1 "canvas.w"
+k 00000077 W 4 "wire.w"
+k 00000077 W 10 "dlg.w"
+k 00110001 Enter 11 "field.enter"
+k 00110101 F1 0 "help"
+k 01000073 Ctrl+S 0 "quoted.save"
+k 02000061 Shift+A 0 "shifted.a"
+k 03000070 Ctrl+Shift+P 0 "palette2"
+k 0400002d Alt+- 0 "alt.minus"
+k 08000020 Super+Space 0 "sup"
+k 0f110004 Ctrl+Shift+Alt+Super+Del 0 "all.mods"
+panes 0
+health 6
+h KeyOverridden "core.a" 1 0
+h KeyOverridden "core.b" 1 0
+h KeyOverridden "ui.b" 2 1
+h KeyOverridden "ui.d" 2 1
+h KeyOverridden "plugin.d" 3 2
+h KeyOverridden "plugin.e" 4 2

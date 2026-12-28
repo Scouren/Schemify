@@ -1,0 +1,34 @@
+schemify 1 shbench
+  doc "supply current, both inputs at 0.9 V"
+  corner tt
+
+inst 0aaaaa ./ota
+  at 0 0 R0
+  name X1
+
+label 0bbbaa -80 0 R0 inp
+label 0bbbab 80 0 R0 inn
+label 0bbbac -80 40 R0 out
+label 0bbbad 80 40 R0 ib
+label 0bbbae -80 80 R0 vdd
+label 0bbbaf 80 80 R0 0
+
+corner ff
+  lib models.lib ff
+corner ss
+  lib models.lib ss
+corner tt
+  lib models.lib tt
+
+output idd "-at(i(vs), 1.8)"
+  unit A
+
+spec idd
+  max 32u
+
+code dc spice
+  | VS vdd 0 1.8
+  | VIP inp 0 0.9
+  | VIN inn 0 0.9
+  | IB vdd ib 10u
+  | .dc VS 1.7 1.9 0.1

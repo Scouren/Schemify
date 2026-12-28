@@ -1,0 +1,10 @@
+schemify 1 config
+set dock.left explorer
+set dock.left.shown 1
+set dock.left.size 300
+set dock.bottom checks
+set dock.bottom.shown 0
+set dock.bottom.size 180
+set pane.checks right
+set split.work 412
+set split.waves 0.123456

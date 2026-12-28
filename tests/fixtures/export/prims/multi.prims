@@ -1,0 +1,8 @@
+# two pages (PDF), letter portrait; SVG and EPS take the first
+page letter portrait
+line 0 0 10000 0 1
+text 0 0 5000 3 0 (x)
+bounds 0 0 10000 10000
+---
+line 0 0 1000 1000 1
+bounds 0 0 1 1

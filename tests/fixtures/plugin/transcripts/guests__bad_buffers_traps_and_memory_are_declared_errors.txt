@@ -1,0 +1,28 @@
+load "bad" -> 1
+frame
+fuel 1 99913747
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+frame
+fuel 1 99985473
+fault 1 E_RANGE "bad: command bad.garbage_ptr: aborted (Range), outputs discarded"
+frame
+fuel 1 99986538
+fault 1 E_RANGE "bad: command bad.null_ptr: aborted (Range), outputs discarded"
+frame
+fuel 1 99985703
+fault 1 E_SPACE "bad: command bad.huge_output: aborted (Space), outputs discarded"
+frame
+fuel 1 99985950
+fault 1 E_TRAP "bad: command bad.oom: aborted (Trap), outputs discarded"
+frame
+fuel 1 99956829
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99985814
+frame
+fuel 1 99999939
+fault 1 E_RANGE "bad: command bad.anything: aborted (Range), outputs discarded"
+frame
+fuel 1 99957809
+log 1 info "grow -1 true"

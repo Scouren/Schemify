@@ -1,0 +1,89 @@
+load "bad" -> 1
+frame
+fuel 1 99913747
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+load "trap" -> 2
+frame
+fuel 1 99913747
+fuel 2 99999948
+fault 2 E_TRAP "trap: load: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fuel 2 99999997
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+frame
+fuel 1 99913747
+fault 2 E_TRAP "trap: timer 1: aborted (Trap), outputs discarded"
+fault 2 E_GONE "trap quarantined: 8 aborted calls in a row, the last Trap"
+frame
+fuel 1 99913747
+fault 2 E_GONE "event for a plugin that is not loaded"
+frame
+fuel 1 99956584
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957224
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957619
+log 1 info "grow -1 true"
+frame
+fuel 1 99957224
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99957368
+fault 1 E_TRAP "bad: command bad.recurse: aborted (Trap), outputs discarded"
+frame
+fuel 1 99982686
+log 1 info "grow -1 true"

@@ -1,0 +1,5062 @@
+# Schemify default UI: the window, its menus, toolbar, docks and dialogs, and the light look of each.
+# Its keys are in keymap.records. A plugin or a theme overrides any element with `set`, `remove` or
+# `style` records; the last one wins. A menu item names no key: the app shows the one its command has.
+
+# --- theme: one row per selector; class (`style` prop) > kind > `*` -----------------------------
+
+style *
+  fg 000000
+  font 13
+  accel-fg 000000
+  hover-bg ececec
+  active-bg c3c3c3
+  border-color 808080
+
+style window
+  bg 000000
+  dir column
+
+style menubar
+  bg d9d9d9
+  dir row
+  height 27
+  pad 2
+
+style menu-title
+  pad 7
+  height 23
+  hover-bg ececec
+  active-bg ececec
+
+style menubar-dash
+  fg 6d6d6d
+  pad 7
+
+style menubar-button
+  bg a3a3a3
+  hover-bg b8b8b8
+  pad 6
+  height 23
+
+style menu
+  bg d9d9d9
+  border 1
+  border-color 8c8c8c
+  pad-y 2
+  min-width 140
+
+style item
+  pad 6
+  height 22
+  gap 28
+  hover-bg ececec
+
+style radio
+  radius 6
+
+style separator
+  height 9
+  fg a3a3a3
+
+style toolbar
+  bg ffffff
+  dir row
+  height 30
+  pad 3
+  gap 2
+
+# The theme colours a package's page may name (`bg @surface`), as the classic look has them; a
+# theme gives its own.
+color surface ffffff
+color raised f3f3f3
+color hover ededed
+color line e5e5e5
+color text 303030
+color bright 1f1f1f
+color muted 707070
+color acc 005fb8
+color ok 3f7a28
+color bad c62828
+
+style button
+  pad 5
+  height 24
+  font 12
+  hover-bg dcdcdc
+  radius 3
+
+style spacer
+  grow 1
+
+style tabs
+  bg c3c3c3
+  dir row
+  height 23
+  pad 1
+  gap 2
+
+style tab
+  bg d9d9d9
+  pad 5
+  height 20
+  border 1
+  active-bg 90ee90
+
+style tab-new
+  bg d9d9d9
+  pad 4
+  height 18
+  border 1
+
+style canvas
+  grow 1
+  bg 000000
+
+style work
+  dir row
+  hover-bg 3874d8
+  grow 1
+  stretch 1
+
+# The same with its halves above each other.
+style work-stack
+  dir column
+  hover-bg 3874d8
+  grow 1
+  stretch 1
+
+style docs-pane
+  bg ffffff
+  dir column
+  width 560
+  border 1
+  border-color a0a0a0
+
+style docs-bar
+  bg e8e8e8
+  dir row
+  height 28
+  pad 3
+  gap 2
+
+style docs-title
+  pad 6
+
+style docs-page
+  grow 1
+  dir column
+  pad 16
+  pad-y 12
+  gap 4
+
+style docs-block
+  dir column
+  pad 4
+  pad-y 2
+
+style docs-block-sel
+  dir column
+  pad 4
+  pad-y 2
+  bg e8f0ff
+
+style prose
+  font 15
+  fg 202020
+
+style docs-var
+  dir row
+  gap 6
+  pad 4
+  pad-y 3
+  bg f4f4f4
+
+style docs-var-name
+  fg 1a3a8a
+  font 14
+
+style docs-expr
+  bg ffffff
+  border 1
+  border-color d0d0d0
+  width 200
+  grow 1
+
+style docs-value
+  fg 006000
+  font 14
+
+style docs-value-bad
+  fg c00000
+  font 14
+
+style docs-unverified
+  fg b06000
+  font 11
+
+style docs-hint
+  fg 707070
+  font 12
+
+style docs-plot
+  bg 101010
+  fg c0c0c0
+  dir column
+  height 110
+  pad 8
+  pad-y 6
+  gap 4
+
+style docs-toggle
+  border 1
+  border-color b0b0b0
+
+style docs-toggle-on
+  bg c3c3c3
+  hover-bg c3c3c3
+  border 1
+  border-color 808080
+
+style docs-preview-cap
+  fg 707070
+  font 11
+  pad-y 2
+
+style docs-preview
+  bg fbfbfb
+  border 1
+  border-color d8d8d8
+  pad 8
+  pad-y 6
+
+style docs-source
+  font 14
+  border 1
+  border-color d0d0d0
+  pad 4
+  pad-y 2
+
+# --- docks (customization.md, Layout): the left icon bar, and the left, right and bottom docks
+# around the canvas. The app shows a pane's content (`<id>.pane`, class dock-pane) in its dock
+# under a header (dock-bar, dock-title, dock-button) and removes a hidden dock.
+
+style body
+  dir row
+  grow 1
+  stretch 1
+
+style activity
+  bg d9d9d9
+  dir column
+  width 44
+  pad 0
+  pad-y 4
+  gap 0
+
+style activity-button
+  pad 12
+  height 40
+  width 44
+  hover-bg ececec
+  active-bg c3c3c3
+  radius 0
+  mark 2
+
+style dock-hsplit
+  bg a0a0a0
+  hover-bg 3874d8
+  dir row
+  grow 1
+  stretch 1
+
+style dock-vsplit
+  bg a0a0a0
+  hover-bg 3874d8
+  dir column
+  grow 1
+
+style center
+  dir column
+  grow 1
+
+style dock
+  bg f4f4f4
+  dir column
+
+style dock-bar
+  bg e0e0e0
+  dir row
+  height 26
+  pad 3
+  gap 4
+
+style dock-title
+  pad 4
+  font 12
+
+style dock-button
+  pad 5
+  height 20
+  hover-bg cfcfcf
+  radius 3
+
+style dock-pane
+  bg f4f4f4
+  dir column
+  grow 1
+
+style dock-note
+  fg 555555
+  pad 8
+  pad-y 8
+
+# ui-shell (area A): the bottom dock's tabs, and the rows of the Explorer, Search, Source
+# control and Account panes (a tree row, a dim row, a right-hand marker, a section header).
+style dock-tab
+  pad 6
+  height 20
+  font 12
+  hover-bg cfcfcf
+  active-bg f4f4f4
+
+style tree-row
+  pad 6
+  height 23
+  hover-bg ececec
+  active-bg c3c3c3
+
+style tree-line
+  dir row
+  gap 0
+
+style tree-fill
+  pad 6
+  height 23
+  grow 1
+  hover-bg ececec
+  active-bg c3c3c3
+
+style search-input
+  width 216
+
+style tree-indent
+  width 14
+  height 23
+
+style tree-head
+  fg 555555
+  font 11
+  pad 6
+  height 28
+  grow 1
+  hover-fg 000000
+  hover-bg f4f4f4
+
+style tree-scroll
+  dir column
+  grow 1
+
+style tree-cell
+  dir column
+  height 250
+
+style tree-cell-shut
+  dir column
+
+style tree-rule
+  fg d0d0d0
+  height 13
+
+style tree-arrow
+  pad 0
+  width 16
+  height 23
+
+style tree-mark
+  fg 555555
+  font 11
+  pad 16
+  height 23
+
+# --- end ui-shell dock rows ---
+# ===== ui-chat: the agent chat (the `agent` pane) =======
+# Every size and colour of the chat: a theme gives the `chat-*` tokens other values and names no
+# class. The light values are here, the dark ones in the Modern theme. Each text token reads at
+# 4.5:1 or more on `chat-bg` and `chat-card` (`presenter/chat/looks.zig` has the test). The consent
+# buttons inside are core-owned (`core.chat*`, `src/core_layer.records`).
+color chat-bg f8f8f8
+color chat-drawer f3f3f3
+color chat-card fafafa
+color chat-card-line ececec
+color chat-line e5e5e5
+color chat-hover efefef
+color chat-raised ededed
+color chat-on e0e0e0
+color chat-fg 3b3b3b
+color chat-fg2 6a6a6a
+color chat-muted 6e6e6e
+color chat-primary 005fb8
+color chat-code a31515
+color chat-link 005fb8
+color chat-ok 3f7a28
+color chat-bad c62828
+color chat-warn 9a5b00
+color chat-add-bg e3f4e5
+color chat-del-bg fbe4e4
+
+# The pane and its head.
+style chat-pane
+  bg @chat-bg
+  dir column
+  grow 1
+
+style chat-head
+  dir row
+  height 48
+  pad 8
+
+style chat-head-right
+  dir row
+  gap 4
+
+style chat-title
+  fg @chat-fg
+  face bold
+  font 14
+  pad 8
+
+style chat-thread-title
+  grow 1
+  fg @chat-fg2
+  font 14
+  pad 10
+
+style chat-icon
+  fg @chat-fg2
+  hover-fg @chat-fg
+  hover-bg @chat-raised
+  active-fg @chat-fg
+  active-bg @chat-raised
+  radius 8
+  width 28
+  height 28
+
+style chat-icon-sm
+  fg @chat-fg2
+  hover-fg @chat-fg
+  hover-bg @chat-raised
+  active-fg @chat-fg
+  active-bg @chat-raised
+  radius 6
+  width 24
+  height 24
+
+style chat-popup
+  bg @chat-card
+  fg @chat-fg
+  border 1
+  border-color @chat-on
+  radius 8
+  pad 4
+  pad-y 4
+
+style chat-sep
+  fg @chat-on
+  height 9
+
+style chat-item
+  fg @chat-fg
+  accel-fg @chat-muted
+  hover-bg @chat-raised
+  active-bg @chat-raised
+  radius 6
+  pad 8
+  height 28
+  min-width 260
+
+style chat-focus
+  border-color @chat-primary
+
+# The drawers: past conversations at the left, agents and tasks at the right.
+style chat-history-drawer
+  dir column
+  width 258
+  pad 8
+  pad-y 1
+  gap 4
+  radius 0
+  bg @chat-drawer
+  border 1
+  border-color @chat-line
+  active-bg 00000057
+
+style chat-activity-drawer
+  dir column
+  width 16384
+  pad 16
+  pad-y 12
+  gap 4
+  radius 0
+  bg @chat-bg
+  border 1
+  border-color @chat-line
+  active-bg 00000057
+
+style chat-history-head
+  dir row
+  height 30
+
+style chat-drawer-gap
+  height 9
+
+style chat-drawer-end
+  height 1
+
+style chat-activity-head
+  dir row
+  height 32
+  gap 8
+
+style chat-history-action
+  height 32
+  pad 8
+  gap 6
+  border 1
+  border-color @chat-card-line
+  bg @chat-card
+  hover-bg @chat-raised
+  fg @chat-fg
+  font 14
+  radius 8
+
+style chat-nav
+  dir row
+  height 36
+  gap 8
+  pad 8
+  radius 8
+  hover-bg @chat-raised
+
+style chat-nav-text
+  fg @chat-fg2
+  font 14
+  gap 7
+
+style chat-nav-top
+  dir column
+  height 39
+  pad 8
+  pad-y 20
+
+style chat-nav-note
+  fg @chat-muted
+  font 12
+  height 16
+
+style chat-work-top
+  dir row
+  height 40
+  gap 6
+  pad 12
+
+style chat-work-row
+  dir row
+  height 33
+  gap 5
+  pad 12
+  radius 8
+  hover-bg @chat-raised
+
+style chat-work-on
+  dir row
+  height 33
+  gap 5
+  pad 12
+  radius 8
+  bg @chat-on
+
+style chat-work-note
+  fg @chat-muted
+  font 12
+  height 20
+  pad 33
+
+style chat-work-all
+  fg @chat-muted
+  hover-fg @chat-fg
+  hover-bg 00000000
+  font 12
+  height 27
+  pad 12
+
+style chat-search
+  dir row
+  height 32
+  gap 8
+  pad 10
+  bg @chat-bg
+  border 1
+  border-color @chat-line
+  radius 8
+
+style chat-search-wide
+  dir row
+  height 32
+  gap 8
+  pad 10
+  grow 1
+  bg @chat-bg
+  border 1
+  border-color @chat-line
+  radius 8
+
+style chat-search-text
+  width 0
+  height 22
+  grow 1
+  pad 0
+  pad-y 2
+  border 0
+  bg 00000000
+  fg @chat-fg
+  accel-fg @chat-muted
+  font 14
+
+style chat-history-list
+  dir column
+  grow 1
+
+style chat-history-rows
+  dir column
+  gap 0
+
+style chat-past-row
+  dir column
+  height 48
+  gap 2
+  pad 8
+  pad-y 6
+  radius 8
+  hover-bg @chat-raised
+
+style chat-past-on
+  dir column
+  height 48
+  gap 2
+  pad 8
+  pad-y 6
+  radius 8
+  bg @chat-on
+
+style chat-past-line
+  dir row
+  gap 8
+
+style chat-past-title
+  fg @chat-fg2
+  font 14
+  grow 1
+
+style chat-past-title-on
+  fg @chat-fg
+  font 14
+  grow 1
+
+style chat-past-sub
+  fg @chat-muted
+  font 12
+  gap 4
+
+style chat-past-sub-on
+  fg @chat-fg2
+  font 12
+  gap 4
+
+style chat-past-when
+  fg @chat-muted
+  font 12
+
+style chat-menu-row
+  fg @chat-fg2
+  accel-fg @chat-muted
+  hover-bg @chat-raised
+  hover-fg @chat-fg
+  radius 8
+  pad 8
+  gap 8
+  height 32
+  font 14
+
+style chat-menu-on
+  fg @chat-fg
+  bg @chat-on
+  accel-fg @chat-muted
+  hover-bg @chat-on
+  hover-fg @chat-fg
+  radius 8
+  pad 8
+  gap 8
+  height 32
+  font 14
+
+style chat-badge
+  fg @chat-fg2
+  bg @chat-raised
+  radius 8
+  font 10
+  pad 6
+  height 16
+
+# The log: what was said, and what a turn did.
+style chat-log
+  dir column
+  gap 4
+  pad 16
+  pad-y 8
+  grow 1
+
+style chat-off
+  fg @chat-fg
+  font 14
+
+style chat-said
+  dir column
+  gap 2
+  pad 0
+  pad-y 0
+
+style chat-said-top
+  height 18
+
+style chat-said-row
+  dir row
+
+style chat-said-more
+  fg @chat-muted
+  hover-fg @chat-fg
+  hover-bg 00000000
+  font 12
+  pad 0
+  height 20
+
+style chat-user
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 12
+  dir column
+  pad 8
+  pad-y 8
+  max-share 80
+
+style chat-user-text
+  fg @chat-fg
+  font 14
+
+style chat-acts
+  dir row
+  height 24
+  gap 2
+  reveal 1
+
+style chat-time
+  fg @chat-muted
+  font 12
+  height 24
+  pad 4
+
+style chat-turn
+  dir row
+  height 36
+  gap 3
+  pad 8
+  radius 8
+  hover-bg @chat-hover
+
+style chat-turn-text
+  fg @chat-muted
+  font 14
+
+style chat-turn-on
+  fg @chat-fg2
+  font 14
+
+style chat-chev
+  fg @chat-muted
+  width 16
+  height 16
+
+style chat-ring
+  fg @chat-fg2
+  width 16
+  height 16
+
+style chat-chip-steps
+  dir row
+  height 28
+  gap 4
+  pad 2
+  radius 8
+  hover-bg @chat-raised
+
+style chat-plan
+  dir column
+  gap 8
+  pad 12
+  pad-y 8
+  bg @chat-bg
+  border 1
+  border-color @chat-line
+  radius 12
+
+style chat-plan-row
+  dir row
+  height 20
+  gap 12
+
+style chat-plan-on
+  fg @chat-fg
+  font 14
+  grow 1
+
+style chat-plan-done
+  fg @chat-muted
+  font 14
+  grow 1
+
+style chat-text
+  fg @chat-fg
+  font 14
+  pad 8
+  pad-y 4
+
+style chat-code
+  fg @chat-code
+
+style chat-link
+  fg @chat-link
+
+style chat-answer-bar
+  dir row
+  height 28
+  gap 2
+  pad 4
+
+style chat-thought-line
+  fg @chat-muted
+  font 14
+  height 32
+  pad 8
+  gap 6
+
+style chat-steps
+  dir column
+  gap 2
+  bg 00000000
+  border 0
+  radius 0
+  pad 0
+  pad-y 0
+
+style chat-step
+  dir row
+  height 32
+  gap 4
+  pad 8
+  radius 8
+  hover-bg @chat-hover
+
+style chat-step-open
+  dir row
+  height 32
+  gap 4
+  pad 8
+  radius 8
+  hover-bg @chat-hover
+
+style chat-step-verb
+  fg @chat-muted
+  font 14
+  pad 0
+
+style chat-step-name
+  fg @chat-muted
+  font 14
+  pad 0
+  max-share 100
+
+style chat-step-metric
+  fg @chat-muted
+  font 12
+  pad 0
+
+style chat-step-ok
+  fg @chat-ok
+  font 12
+  pad 0
+
+style chat-step-bad
+  fg @chat-bad
+  font 12
+  pad 0
+
+style chat-step-why
+  fg @chat-bad
+  font 12
+  pad 8
+  height 20
+
+style chat-step-act
+  fg @chat-fg2
+  hover-fg @chat-fg
+  bg @chat-bg
+  hover-bg @chat-raised
+  border 1
+  border-color @chat-card-line
+  radius 6
+  font 12
+  pad 6
+  height 22
+
+style chat-detail
+  dir column
+  gap 4
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 8
+  pad 10
+  pad-y 8
+
+style chat-detail-top
+  dir row
+  gap 8
+
+style chat-detail-tool
+  fg @chat-fg
+  face mono
+  font 12
+  pad 0
+
+style chat-detail-head
+  fg @chat-muted
+  font 11
+  pad 0
+
+style chat-detail-code
+  fg @chat-fg
+  font 11
+
+style chat-note
+  fg @chat-muted
+  font 14
+  pad 8
+
+style chat-note-warn
+  fg @chat-warn
+  font 14
+  pad 8
+
+style chat-note-bad
+  fg @chat-bad
+  font 14
+  pad 8
+
+# The confirm of going back to a message.
+style chat-confirm
+  dir column
+  gap 8
+  pad 12
+  pad-y 12
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 12
+
+style chat-confirm-title
+  fg @chat-fg
+  font 14
+
+style chat-confirm-text
+  fg @chat-fg2
+  font 12
+
+style chat-confirm-choice
+  fg @chat-fg
+  font 12
+
+style chat-confirm-row
+  dir row
+  height 24
+  gap 8
+
+style chat-check
+  fg @chat-fg
+  bg 00000000
+  hover-bg @chat-raised
+  border 1
+  border-color @chat-muted
+  radius 4
+  width 16
+  height 16
+
+style chat-check-on
+  fg ffffff
+  bg @chat-primary
+  hover-bg @chat-primary
+  border 1
+  border-color @chat-primary
+  radius 4
+  width 16
+  height 16
+
+# The cards: a staged change, a file, a plan, a lesson.
+style chat-card
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 12
+  dir column
+  gap 0
+  pad 1
+  pad-y 1
+
+style chat-card-head
+  dir row
+  height 36
+  gap 8
+  pad 10
+  pad-y 6
+
+style chat-card-buttons
+  dir row
+  height 36
+  gap 4
+  pad 10
+  pad-y 6
+
+style chat-card-title
+  fg @chat-fg
+  font 12
+  gap 6
+  max-share 100
+
+style chat-card-body
+  fg @chat-fg
+  font 12
+  pad 10
+  pad-y 6
+
+style chat-card-state
+  fg @chat-muted
+  font 11
+
+style chat-card-label
+  fg @chat-muted
+  font 11
+  height 18
+  pad 0
+  grow 1
+
+style chat-change
+  dir column
+  pad 6
+  pad-y 4
+
+style chat-plus
+  height 18
+  fg @chat-ok
+  face mono
+  font 12
+
+style chat-minus
+  height 18
+  fg @chat-bad
+  face mono
+  font 12
+
+style chat-diff
+  height 18
+  fg @chat-fg
+  hover-bg @chat-raised
+  face mono
+  font 12
+  pad 10
+
+style chat-diff-add
+  height 18
+  fg @chat-fg
+  bg @chat-add-bg
+  face mono
+  font 12
+  pad 10
+
+style chat-diff-del
+  height 18
+  fg @chat-fg
+  bg @chat-del-bg
+  face mono
+  font 12
+  pad 10
+
+# Under the log: what runs, then the cards over the composer and the composer.
+style chat-foot
+  dir column
+  gap 0
+  pad 16
+  pad-y 0
+
+style chat-task
+  fg @chat-fg2
+  font 11
+
+style chat-working
+  fg @chat-muted
+  font 14
+  height 32
+  pad 8
+  gap 0
+
+style chat-running
+  fg @chat-muted
+  hover-fg @chat-fg
+  hover-bg 00000000
+  font 14
+  height 32
+  pad 8
+
+style chat-stop
+  fg @chat-fg2
+  hover-fg @chat-fg
+  hover-bg @chat-raised
+  border 0
+  radius 6
+  pad 8
+  height 24
+  font 12
+
+style chat-dock-wrap
+  dir column
+  gap 8
+  pad 16
+  pad-y 8
+
+style chat-dock
+  bg 00000000
+  border 0
+  radius 0
+  dir column
+  gap 8
+
+style chat-danger
+  dir row
+  height 38
+  gap 8
+  pad 8
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 8
+
+style chat-queue
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 16
+  dir column
+  gap 2
+  pad 12
+  pad-y 10
+
+style chat-queue-head
+  dir row
+  height 20
+  gap 6
+
+style chat-queue-title
+  fg @chat-fg
+  font 12
+
+style chat-queue-says
+  fg @chat-muted
+  font 12
+  height 18
+  pad 2
+  grow 1
+
+style chat-queue-row
+  dir row
+  height 28
+  gap 6
+
+style chat-queue-text
+  fg @chat-fg
+  font 14
+  height 20
+  pad 0
+  grow 1
+
+style chat-changes
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 8
+  dir column
+  pad 8
+  pad-y 4
+
+style chat-changes-head
+  dir row
+  height 28
+  gap 6
+
+style chat-changes-fold
+  dir row
+  height 24
+  gap 4
+  pad 4
+  radius 6
+  hover-bg @chat-raised
+  grow 1
+
+style chat-changes-text
+  fg @chat-fg
+  font 12
+  gap 6
+  max-share 100
+
+style chat-changes-row
+  dir row
+  height 24
+  gap 8
+  pad 4
+  radius 6
+  hover-bg @chat-hover
+
+style chat-changes-name
+  fg @chat-fg
+  font 12
+  max-share 100
+
+style chat-changes-dir
+  fg @chat-muted
+  font 12
+  height 18
+  pad 4
+  grow 1
+
+style chat-box
+  bg @chat-card
+  border 1
+  border-color @chat-card-line
+  radius 16
+  dir column
+  gap 4
+  pad 6
+  pad-y 6
+
+style chat-input
+  border 0
+  fg @chat-fg
+  bg @chat-card
+  accel-fg @chat-muted
+  font 14
+  height 40
+  pad 6
+  pad-y 8
+
+style chat-bar
+  dir row
+  height 28
+  gap 2
+
+style chat-pill
+  fg @chat-fg2
+  hover-fg @chat-fg
+  accel-fg @chat-muted
+  bg 00000000
+  hover-bg @chat-raised
+  active-bg @chat-raised
+  radius 14
+  pad 8
+  height 28
+  font 12
+  gap 4
+
+style chat-pill-model
+  fg @chat-fg2
+  hover-fg @chat-fg
+  accel-fg @chat-muted
+  bg 00000000
+  hover-bg @chat-raised
+  active-bg @chat-raised
+  radius 14
+  pad 8
+  height 28
+  font 12
+  gap 4
+  max-share 100
+
+style chat-pill-bad
+  fg @chat-bad
+  hover-fg @chat-bad
+  accel-fg @chat-muted
+  bg 00000000
+  hover-bg @chat-raised
+  active-bg @chat-raised
+  radius 14
+  pad 8
+  height 28
+  font 12
+  gap 4
+
+style chat-send
+  fg ffffff
+  hover-fg ffffff
+  bg @chat-primary
+  hover-bg @chat-primary
+  radius 14
+  width 28
+  height 28
+
+style chat-send-off
+  fg @chat-muted
+  hover-fg @chat-muted
+  bg @chat-raised
+  hover-bg @chat-raised
+  radius 14
+  width 28
+  height 28
+
+style chat-stopping
+  fg @chat-bad
+  hover-fg @chat-bad
+  bg @chat-raised
+  hover-bg @chat-on
+  radius 14
+  width 28
+  height 28
+
+style chat-jump
+  fg @chat-fg
+  bg @chat-card
+  hover-bg @chat-raised
+  border 1
+  border-color @chat-card-line
+  radius 16
+  width 32
+  height 32
+
+style chat-jump-n
+  fg ffffff
+  bg @chat-primary
+  radius 8
+  font 10
+  pad 4
+  height 16
+
+style chat-find
+  fg @chat-fg
+  bg @chat-card
+  accel-fg @chat-muted
+  border 1
+  border-color @chat-card-line
+  radius 8
+  font 12
+  pad 8
+  pad-y 5
+  height 28
+  grow 1
+
+style chat-find-bar
+  dir row
+  height 40
+  gap 4
+  pad 16
+
+# An empty conversation, and the sign-in screen.
+style chat-empty
+  dir column
+  gap 8
+  pad 16
+  pad-y 16
+  grow 1
+
+style chat-empty-mark
+  fg @chat-link
+  height 24
+  align center
+
+style chat-empty-title
+  fg @chat-fg
+  font 18
+  height 28
+  align center
+
+style chat-empty-sub
+  fg @chat-muted
+  font 12
+  height 20
+  align center
+
+style chat-suggest
+  fg @chat-fg2
+  hover-fg @chat-fg
+  bg @chat-card
+  hover-bg @chat-raised
+  border 1
+  border-color @chat-card-line
+  radius 12
+  pad 12
+  height 34
+  font 12
+
+style chat-login-note
+  fg @chat-muted
+  font 12
+
+style bottom-bar
+  bg e0e0e0
+  dir row
+  height 26
+  pad 3
+  gap 4
+
+style bottom-title
+  grow 1
+  pad 4
+
+style bottom-list
+  grow 1
+  dir column
+  pad 6
+  pad-y 4
+  gap 1
+
+style check-error
+  fg b00000
+  height 18
+  hover-bg ffe0e0
+
+style check-warning
+  fg 905000
+  height 18
+  hover-bg fff0d0
+
+style check-info
+  fg 305080
+  height 18
+
+style results-row
+  dir row
+  gap 2
+  height 18
+
+style results-key
+  width 50
+  fg 404040
+
+style results-wide
+  width 260
+  fg 202020
+
+style results-cell
+  width 90
+
+style results-pass
+  width 90
+  fg 007000
+
+style results-fail
+  width 90
+  fg c00000
+
+style results-dim
+  width 90
+  fg 909090
+
+style results-code
+  fg 303030
+  font 12
+  face mono
+
+style results-tab
+  height 16
+  pad 6
+  bg e8e8e8
+
+style results-tab-on
+  height 16
+  pad 6
+  bg 90ee90
+
+style results-tools
+  dir row
+  gap 6
+  pad 3
+  height 26
+
+style results-filter
+  width 220
+
+style results-dock
+  height 200
+
+style results-logerr
+  fg c00000
+  font 12
+  face mono
+
+style results-yield
+  fg 1a3a8a
+
+style results-pick
+  width 50
+  height 16
+  pad 2
+  bg e8e8e8
+
+style results-pick-sel
+  width 50
+  height 16
+  pad 2
+  bg 90ee90
+
+style text-pane
+  grow 1
+  dir column
+  bg ffffff
+
+style text-view
+  grow 1
+  dir column
+  bg ffffff
+  pad 12
+  pad-y 8
+
+style text-view-body
+  font 13
+  fg 202020
+
+style text_area
+  bg ffffff
+  border 1
+  pad 6
+  pad-y 6
+  font 13
+
+style status
+  bg d9d9d9
+  dir row
+  height 26
+  pad 4
+  gap 6
+
+style status-field
+  bg 98fb98
+  width 52
+  pad 4
+  pad-y 1
+  border 1
+
+style status-msg
+  grow 0
+
+style status-staged
+  fg 107010
+
+style status-right
+  fg 404040
+  pad 4
+
+style text_input
+  bg ffffff
+  pad 4
+  pad-y 2
+  border 1
+  width 120
+
+style dialog
+  bg d9d9d9
+  dir column
+  pad 12
+  pad-y 12
+  gap 10
+  border 1
+  border-color 404040
+
+style dialog-input
+  width 320
+
+style dialog-button
+  bg e4e4e4
+  pad 14
+  border 1
+  radius 2
+
+style dialog-buttons
+  dir row
+  gap 8
+
+# Cell settings panel (`view.cell`): the app adds sections, blocks and key/value rows under
+# `cell.page`.
+style cell-pane
+  bg ffffff
+  dir column
+  width 380
+  border 1
+  border-color a0a0a0
+
+style cell-page
+  grow 1
+  dir column
+  pad 10
+  pad-y 8
+  gap 4
+
+style cell-section
+  font 14
+  pad-y 6
+  fg 1a3a8a
+
+style cell-block
+  dir column
+  gap 2
+  pad 6
+  pad-y 4
+  bg f4f4f4
+
+style cell-row
+  dir row
+  gap 6
+  height 24
+
+style cell-key
+  width 110
+  font 12
+  fg 404040
+
+style cell-input
+  bg ffffff
+  border 1
+  border-color d0d0d0
+  grow 1
+  pad 4
+
+style cell-title
+  font 13
+  pad-y 2
+
+style cell-bar
+  dir row
+  gap 4
+
+style cell-body
+  bg ffffff
+  border 1
+  border-color d0d0d0
+  font 12
+  height 120
+
+# View switcher: the app moves it to the half it belongs to, floating over a canvas or in the row
+# above a page, and writes a second one for the other half. It sets each button's style to viewsw-on
+# (shown, with the keyboard), viewsw-rest (shown), viewsw (available) or viewsw-off (the file kind
+# lacks it, disabled). A button's `input` is its right click: the menu of the sides to open at.
+style view-switch
+  bg d9d9d9
+  dir row
+  pad 2
+  pad-y 2
+  gap 2
+  border 1
+  border-color 808080
+  radius 4
+
+style viewsw
+  bg d9d9d9
+  pad 10
+  height 22
+  font 12
+  hover-bg f4f4f4
+  radius 3
+
+style viewsw-on
+  bg ffffff
+  pad 10
+  height 22
+  font 12
+  hover-bg ffffff
+  radius 3
+
+# The view shown in the half without the keyboard.
+style viewsw-rest
+  bg c3c3c3
+  pad 10
+  height 22
+  font 12
+  hover-bg f4f4f4
+  radius 3
+
+# The row above a page (docs, cell settings) with the switcher in its middle.
+style view-head
+  bg e8e8e8
+  dir row
+  pad 4
+  pad-y 8
+
+style viewsw-off
+  fg 9a9a9a
+  pad 10
+  height 22
+  font 12
+  hover-bg d9d9d9
+  radius 3
+
+# --- window ---------------------------------------------------------------------------------------
+
+node window window
+
+node menubar menubar
+  parent window
+
+# --- menus (generated once from xschem 3.4.7's live menu tree, then hand-maintained) ----------------
+
+node menu.file menu
+  parent menubar
+  label File
+node file.clear_schematic item
+  parent menu.file
+  label "New schematic"
+  command file.clear_schematic
+node file.clear_symbol item
+  parent menu.file
+  label "New symbol"
+  command file.clear_symbol
+node file.create_new_window_tab item
+  parent menu.file
+  label "New tab"
+  command file.create_new_window_tab
+node menu.file.sep1 separator
+  parent menu.file
+node file.open item
+  parent menu.file
+  label "Open…"
+  command file.open
+node file.open_most_recent item
+  parent menu.file
+  label "Open the last one"
+  command file.open_most_recent
+node menu.file.open_recent menu
+  parent menu.file
+  label "Open recent"
+node menu.file.sep2 separator
+  parent menu.file
+node file.save item
+  parent menu.file
+  label "Save"
+  command file.save
+node file.save_as item
+  parent menu.file
+  label "Save as…"
+  command file.save_as
+node file.save_as_symbol item
+  parent menu.file
+  label "Save as symbol…"
+  command file.save_as_symbol
+node file.reload item
+  parent menu.file
+  label "Reload from disk"
+  command file.reload
+node menu.file.sep3 separator
+  parent menu.file
+node file.merge item
+  parent menu.file
+  label "Merge in a schematic…"
+  command file.merge
+node menu.file.image_export menu
+  parent menu.file
+  label "Export image"
+node file.image_export.png_export item
+  parent menu.file.image_export
+  label "PNG"
+  command file.image_export.png_export
+node file.image_export.svg_export item
+  parent menu.file.image_export
+  label "SVG"
+  command file.image_export.svg_export
+node file.image_export.pdf_ps_export item
+  parent menu.file.image_export
+  label "PDF or PostScript"
+  command file.image_export.pdf_ps_export
+node file.image_export.pdf_ps_export_full item
+  parent menu.file.image_export
+  label "PDF or PostScript, whole drawing"
+  command file.image_export.pdf_ps_export_full
+node file.image_export.hierarchical_pdf_ps_export item
+  parent menu.file.image_export
+  label "PDF or PostScript, every cell below"
+  command file.image_export.hierarchical_pdf_ps_export
+node file.image_export.eps_selection_export item
+  parent menu.file.image_export
+  label "EPS of the selection"
+  command file.image_export.eps_selection_export
+node file.export_cdl item
+  parent menu.file
+  label "Export CDL netlist…"
+  command file.export_cdl
+  tooltip "Write the cell's CDL netlist to .schemify/netlist/ (the simulator dialect stays)"
+node file.export_project item
+  parent menu.file
+  label "Export project (zip)"
+  command file.export_project
+node menu.file.sep4 separator
+  parent menu.file
+node file.delete_files item
+  parent menu.file
+  label "Delete a cell file…"
+  command file.delete_files
+node menu.file.sep5 separator
+  parent menu.file
+node file.close_schematic item
+  parent menu.file
+  label "Close"
+  command file.close_schematic
+node file.quit item
+  parent menu.file
+  label "Quit"
+  command file.quit
+node menu.edit menu
+  parent menubar
+  label Edit
+node edit.undo item
+  parent menu.edit
+  label "Undo"
+  command edit.undo
+node edit.redo item
+  parent menu.edit
+  label "Redo"
+  command edit.redo
+node menu.edit.sep6 separator
+  parent menu.edit
+node edit.cut item
+  parent menu.edit
+  label "Cut"
+  command edit.cut
+node edit.copy item
+  parent menu.edit
+  label "Copy"
+  command edit.copy
+node edit.paste item
+  parent menu.edit
+  label "Paste"
+  command edit.paste
+node edit.delete item
+  parent menu.edit
+  label "Delete"
+  command edit.delete
+node edit.select_all item
+  parent menu.edit
+  label "Select all"
+  command edit.select_all
+node menu.edit.sep7 separator
+  parent menu.edit
+node edit.duplicate_objects item
+  parent menu.edit
+  label "Duplicate"
+  command edit.duplicate_objects
+node edit.move_objects item
+  parent menu.edit
+  label "Move"
+  command edit.move_objects
+node edit.move_objects_stretching_attached_wires item
+  parent menu.edit
+  label "Move and stretch its wires"
+  command edit.move_objects_stretching_attached_wires
+node edit.move_objects_adding_wires_to_connected_p item
+  parent menu.edit
+  label "Move and wire its pins"
+  command edit.move_objects_adding_wires_to_connected_p
+node menu.edit.sep8 separator
+  parent menu.edit
+node edit.rotate_selected_objects item
+  parent menu.edit
+  label "Rotate"
+  command edit.rotate_selected_objects
+node edit.horizontal_flip_selected_objects item
+  parent menu.edit
+  label "Flip left to right"
+  command edit.horizontal_flip_selected_objects
+node edit.vertical_flip_selected_objects item
+  parent menu.edit
+  label "Flip top to bottom"
+  command edit.vertical_flip_selected_objects
+node edit.rotate_in_place_selected_objects item
+  parent menu.edit
+  label "Rotate each in place"
+  command edit.rotate_in_place_selected_objects
+node edit.horizontal_flip_in_place_selected_object item
+  parent menu.edit
+  label "Flip each left to right"
+  command edit.horizontal_flip_in_place_selected_object
+node edit.vertical_flip_in_place_selected_objects item
+  parent menu.edit
+  label "Flip each top to bottom"
+  command edit.vertical_flip_in_place_selected_objects
+node menu.edit.sep9 separator
+  parent menu.edit
+node edit.unconstrained_move item
+  parent menu.edit
+  label "Move any way"
+  command edit.unconstrained_move
+  checked 0
+  style radio
+node edit.constrained_horizontal_move item
+  parent menu.edit
+  label "Move sideways only"
+  command edit.constrained_horizontal_move
+  checked 0
+  style radio
+node edit.constrained_vertical_move item
+  parent menu.edit
+  label "Move up and down only"
+  command edit.constrained_vertical_move
+  checked 0
+  style radio
+node menu.edit.sep10 separator
+  parent menu.edit
+node edit.push_schematic item
+  parent menu.edit
+  label "Go into the schematic"
+  command edit.push_schematic
+node edit.push_symbol item
+  parent menu.edit
+  label "Go into the symbol"
+  command edit.push_symbol
+node edit.pop item
+  parent menu.edit
+  label "Go back up"
+  command edit.pop
+node file.open_schematic_in_new_window_tab item
+  parent menu.edit
+  label "Schematic in a new tab"
+  command edit.open_sub_schematic_tab
+node file.open_symbol_in_new_window_tab item
+  parent menu.edit
+  label "Symbol in a new tab"
+  command edit.open_symbol_tab
+node menu.edit.sep11 separator
+  parent menu.edit
+node edit.review_saved item
+  parent menu.edit
+  label "Review changes since save"
+  command edit.review_saved
+node edit.accept_staged item
+  parent menu.edit
+  label "Accept the staged edit"
+  command edit.accept_staged
+node edit.reject_staged item
+  parent menu.edit
+  label "Reject the staged edit"
+  command edit.reject_staged
+node menu.options menu
+  parent menubar
+  label Options
+node options.settings item
+  parent menu.options
+  label "Settings…"
+  command view.settings
+node options.store item
+  parent menu.options
+  label "Marketplace…"
+  command view.store
+node menu.options.sep12 separator
+  parent menu.options
+node options.enable_stretch item
+  parent menu.options
+  label "Stretch wires on a move"
+  command options.enable_stretch
+  checked 0
+node options.enable_orthogonal_wiring item
+  parent menu.options
+  label "Right-angled wires"
+  command options.enable_orthogonal_wiring
+  checked 0
+node options.auto_join_trim_wires item
+  parent menu.options
+  label "Join and trim wires as you draw"
+  command options.auto_join_trim_wires
+  checked 0
+node options.persistent_wire_line_place_command item
+  parent menu.options
+  label "Keep the drawing tool after use"
+  command options.persistent_wire_line_place_command
+  checked 0
+node menu.options.sep13 separator
+  parent menu.options
+node options.draw_grid item
+  parent menu.options
+  label "Show the grid"
+  command options.draw_grid
+  checked 0
+node menu.options.crosshair menu
+  parent menu.options
+  label "Crosshair"
+node options.crosshair.draw_crosshair item
+  parent menu.options.crosshair
+  label "Crosshair at the pointer"
+  command options.crosshair.draw_crosshair
+  checked 0
+node options.crosshair.draw_snap_cursor item
+  parent menu.options.crosshair
+  label "Mark the nearest pin or wire"
+  command options.crosshair.draw_snap_cursor
+  checked 0
+node options.crosshair.crosshair_size item
+  parent menu.options.crosshair
+  label "Crosshair size…"
+  command options.crosshair.crosshair_size
+node options.half_snap_threshold item
+  parent menu.options
+  label "Halve the snap step"
+  command options.half_snap_threshold
+node options.double_snap_threshold item
+  parent menu.options
+  label "Double the snap step"
+  command options.double_snap_threshold
+node menu.options.sep14 separator
+  parent menu.options
+node options.color_postscript_svg item
+  parent menu.options
+  label "Colour in PDF, PostScript and SVG"
+  command options.color_postscript_svg
+  checked 0
+node options.transparent_svg_background item
+  parent menu.options
+  label "No background in SVG"
+  command options.transparent_svg_background
+  checked 0
+node menu.options.netlist_format_symbol_mode menu
+  parent menu.options
+  label "Netlist"
+node options.netlist_format_symbol_mode.flat_netlist item
+  parent menu.options.netlist_format_symbol_mode
+  label "Flat, no subcircuits"
+  command options.netlist_format_symbol_mode.flat_netlist
+  checked 0
+node menu.view menu
+  parent menubar
+  label View
+node view.palette item
+  parent menu.view
+  label "Find a command…"
+  command view.palette
+node menu.view.sep15 separator
+  parent menu.view
+node view.toggle_left item
+  parent menu.view
+  label "Left sidebar"
+  command view.toggle_left
+node view.toggle_right item
+  parent menu.view
+  label "Agent"
+  command view.toggle_right
+node view.toggle_bottom item
+  parent menu.view
+  label "Bottom panel"
+  command view.toggle_bottom
+node view.fullscreen item
+  parent menu.view
+  label "Full screen"
+  command view.fullscreen
+node view.zen item
+  parent menu.view
+  label "Drawing only"
+  command view.zen
+node view.layout_save item
+  parent menu.view
+  label "Save this layout as…"
+  command view.layout_save
+node menu.view.sep16 separator
+  parent menu.view
+node view.zoom_full item
+  parent menu.view
+  label "Zoom to fit"
+  command view.zoom_full
+node view.zoom_in item
+  parent menu.view
+  label "Zoom in"
+  command view.zoom_in
+node view.zoom_out item
+  parent menu.view
+  label "Zoom out"
+  command view.zoom_out
+node view.zoom_box item
+  parent menu.view
+  label "Zoom to a box"
+  command view.zoom_box
+node view.redraw item
+  parent menu.view
+  label "Redraw"
+  command view.redraw
+node menu.view.sep17 separator
+  parent menu.view
+node view.docs item
+  parent menu.view
+  label "Docs"
+  command view.docs
+node view.cell item
+  parent menu.view
+  label "Cell settings"
+  command view.cell
+node menu.view.sep18 separator
+  parent menu.view
+node view.set_snap_value item
+  parent menu.view
+  label "Snap step…"
+  command view.set_snap_value
+node view.set_grid_spacing item
+  parent menu.view
+  label "Grid step…"
+  command view.set_grid_spacing
+node menu.view.sep19 separator
+  parent menu.view
+node view.toggle_colorscheme item
+  parent menu.view
+  label "Light or dark canvas"
+  command view.toggle_colorscheme
+node view.theme.xschem item
+  parent menu.view
+  label "Classic theme"
+  command view.theme.xschem
+  checked 0
+node view.store.theme item
+  parent menu.view
+  label "More themes…"
+  command view.store.theme
+node view.ui_zoom_in item
+  parent menu.view
+  label "Larger interface"
+  command view.ui_zoom_in
+node view.ui_zoom_out item
+  parent menu.view
+  label "Smaller interface"
+  command view.ui_zoom_out
+node view.ui_zoom_reset item
+  parent menu.view
+  label "Normal interface size"
+  command view.ui_zoom_reset
+node menu.view.sep20 separator
+  parent menu.view
+node view.dim_colors item
+  parent menu.view
+  label "Dim the colours"
+  command view.dim_colors
+node view.change_current_layer_color item
+  parent menu.view
+  label "Colour of the current layer…"
+  command view.change_current_layer_color
+node view.reset_all_colors_to_default item
+  parent menu.view
+  label "Reset the colours"
+  command view.reset_all_colors_to_default
+node view.toggle_variable_line_width item
+  parent menu.view
+  label "Line width follows the zoom"
+  command view.toggle_variable_line_width
+  checked 0
+node view.set_line_width item
+  parent menu.view
+  label "Line width…"
+  command view.set_line_width
+node menu.view.show_hide menu
+  parent menu.view
+  label "Show"
+node view.show_hide.visible_layers item
+  parent menu.view.show_hide
+  label "Layers…"
+  command view.show_hide.visible_layers
+node view.show_hide.symbol_text item
+  parent menu.view.show_hide
+  label "Text in symbols"
+  command view.show_hide.symbol_text
+  checked 0
+node view.show_hide.draw_grid_axes item
+  parent menu.view.show_hide
+  label "Axes"
+  command view.show_hide.draw_grid_axes
+  checked 0
+node view.show_hide.show_toolbar item
+  parent menu.view.show_hide
+  label "Toolbar"
+  command view.show_hide.show_toolbar
+  checked 0
+node view.show_hide.show_erc_info_window item
+  parent menu.view.show_hide
+  label "Checks"
+  command view.show_hide.show_erc_info_window
+  checked 0
+node menu.properties menu
+  parent menubar
+  label Properties
+node properties.edit item
+  parent menu.properties
+  label "Edit…"
+  command properties.edit
+node properties.edit_with_editor item
+  parent menu.properties
+  label "Edit in your text editor"
+  command properties.edit_with_editor
+node properties.view item
+  parent menu.properties
+  label "Show as text"
+  command properties.view
+node menu.properties.sep21 separator
+  parent menu.properties
+node properties.toggle_ignore_attribute_on_selected_inst item
+  parent menu.properties
+  label "Leave out of the netlist, or put back"
+  command properties.toggle_ignore_attribute_on_selected_inst
+node properties.edit_header_license_text item
+  parent menu.properties
+  label "Header and licence…"
+  command properties.edit_header_license_text
+node menu.properties.sep22 separator
+  parent menu.properties
+node properties.edit_file_danger item
+  parent menu.properties
+  label "Edit the file as text…"
+  command properties.edit_file_danger
+node menu.layers menu
+  parent menubar
+  label Layers
+node layers.0_bg item
+  parent menu.layers
+  label "0  Background"
+  command layers.set_current.0
+node layers.1_wire item
+  parent menu.layers
+  label "1  Wires"
+  command layers.set_current.1
+node layers.2_grid item
+  parent menu.layers
+  label "2  Grid"
+  command layers.set_current.2
+node layers.3_text item
+  parent menu.layers
+  label "3  Text"
+  command layers.set_current.3
+node layers.4 item
+  parent menu.layers
+  label "4  Symbols"
+  command layers.set_current.4
+node layers.5_pin item
+  parent menu.layers
+  label "5  Pins"
+  command layers.set_current.5
+node layers.6 item
+  parent menu.layers
+  label "6"
+  command layers.set_current.6
+node layers.7 item
+  parent menu.layers
+  label "7"
+  command layers.set_current.7
+node layers.8 item
+  parent menu.layers
+  label "8"
+  command layers.set_current.8
+node layers.9 item
+  parent menu.layers
+  label "9"
+  command layers.set_current.9
+node layers.10 item
+  parent menu.layers
+  label "10"
+  command layers.set_current.10
+node layers.11 item
+  parent menu.layers
+  label "11"
+  command layers.set_current.11
+node layers.12 item
+  parent menu.layers
+  label "12"
+  command layers.set_current.12
+node layers.13 item
+  parent menu.layers
+  label "13"
+  command layers.set_current.13
+node layers.14 item
+  parent menu.layers
+  label "14"
+  command layers.set_current.14
+node layers.15 item
+  parent menu.layers
+  label "15"
+  command layers.set_current.15
+node layers.16 item
+  parent menu.layers
+  label "16"
+  command layers.set_current.16
+node layers.17 item
+  parent menu.layers
+  label "17"
+  command layers.set_current.17
+node layers.18 item
+  parent menu.layers
+  label "18"
+  command layers.set_current.18
+node layers.19 item
+  parent menu.layers
+  label "19"
+  command layers.set_current.19
+node layers.20 item
+  parent menu.layers
+  label "20"
+  command layers.set_current.20
+node layers.21 item
+  parent menu.layers
+  label "21"
+  command layers.set_current.21
+node menu.tools menu
+  parent menubar
+  label Tools
+node tools.insert_symbol item
+  parent menu.tools
+  label "Insert a part…"
+  command tools.insert_symbol
+node tools.insert_wire item
+  parent menu.tools
+  label "Draw a wire"
+  command tools.insert_wire
+node tools.insert_snap_wire item
+  parent menu.tools
+  label "Draw a wire from the nearest pin"
+  command tools.insert_snap_wire
+node tools.insert_text item
+  parent menu.tools
+  label "Text…"
+  command tools.insert_text
+node menu.tools.sep23 separator
+  parent menu.tools
+node tools.insert_line item
+  parent menu.tools
+  label "Line"
+  command tools.insert_line
+node tools.insert_rect item
+  parent menu.tools
+  label "Rectangle"
+  command tools.insert_rect
+node tools.insert_polygon item
+  parent menu.tools
+  label "Polygon"
+  command tools.insert_polygon
+node tools.insert_arc item
+  parent menu.tools
+  label "Arc"
+  command tools.insert_arc
+node tools.insert_circle item
+  parent menu.tools
+  label "Circle"
+  command tools.insert_circle
+node menu.tools.sep24 separator
+  parent menu.tools
+node tools.search item
+  parent menu.tools
+  label "Find…"
+  command tools.search
+node tools.select_all_connected_wires_labels_pins item
+  parent menu.tools
+  label "Select the whole net"
+  command tools.select_all_connected_wires_labels_pins
+  accel "Shift+Right click"
+node tools.select_conn_wires_stop_at_junctions item
+  parent menu.tools
+  label "Select the net up to its junctions"
+  command tools.select_conn_wires_stop_at_junctions
+  accel "Ctrl+Right click"
+node menu.tools.sep25 separator
+  parent menu.tools
+node tools.align_to_grid item
+  parent menu.tools
+  label "Align to the grid"
+  command tools.align_to_grid
+node tools.join_trim_wires item
+  parent menu.tools
+  label "Join and trim wires"
+  command tools.join_trim_wires
+node tools.break_wires_at_selected_instance_pins item
+  parent menu.tools
+  label "Break wires at the selected pins"
+  command tools.break_wires_at_selected_instance_pins
+node tools.remove_wires_running_through_selected_in item
+  parent menu.tools
+  label "Remove wires across the selected parts"
+  command tools.remove_wires_running_through_selected_in
+node tools.break_wires_at_mouse_position item
+  parent menu.tools
+  label "Break the wire at the pointer"
+  command tools.break_wires_at_mouse_position
+  accel "Alt+Shift+Right click"
+node tools.break_wires_at_mouse_position_align_cut item
+  parent menu.tools
+  label "Break the wire at the pointer, on the grid"
+  command tools.break_wires_at_mouse_position_align_cut
+  accel "Alt+Right click"
+node menu.symbol menu
+  parent menubar
+  label Symbol
+node symbol.make_symbol_from_schematic item
+  parent menu.symbol
+  label "Make the symbol from the schematic"
+  command symbol.make_symbol_from_schematic
+node symbol.make_schematic_from_symbol item
+  parent menu.symbol
+  label "Make the schematic from the symbol"
+  command symbol.make_schematic_from_symbol
+node symbol.make_schematic_and_symbol_from_selected item
+  parent menu.symbol
+  label "Make a cell from the selection"
+  command symbol.make_schematic_and_symbol_from_selected
+node menu.symbol.sep26 separator
+  parent menu.symbol
+node symbol.place_schematic_input_port item
+  parent menu.symbol
+  label "Input port…"
+  command symbol.place_schematic_input_port
+node symbol.place_schematic_output_port item
+  parent menu.symbol
+  label "Output port…"
+  command symbol.place_schematic_output_port
+node symbol.place_net_pin_label item
+  parent menu.symbol
+  label "Net label…"
+  command symbol.place_net_pin_label
+node symbol.place_net_wire_label item
+  parent menu.symbol
+  label "Net label on a wire…"
+  command symbol.place_net_wire_label
+node symbol.place_symbol_pin item
+  parent menu.symbol
+  label "Symbol pin…"
+  command symbol.place_symbol_pin
+node menu.symbol.sep27 separator
+  parent menu.symbol
+node symbol.attach_net_labels_to_component_instance item
+  parent menu.symbol
+  label "Label the pins of the selected parts"
+  command symbol.attach_net_labels_to_component_instance
+node symbol.create_symbol_pins_from_selected_schemat item
+  parent menu.symbol
+  label "Symbol pins from the selected ports"
+  command symbol.create_symbol_pins_from_selected_schemat
+node menu.symbol.list_of_nets menu
+  parent menu.symbol
+  label "Highlighted nets"
+node symbol.list_of_nets.print_list_of_highlight_nets item
+  parent menu.symbol.list_of_nets
+  label "List them"
+  command symbol.list_of_nets.print_list_of_highlight_nets
+node symbol.list_of_nets.print_list_of_highlight_nets_with_buses item
+  parent menu.symbol.list_of_nets
+  label "List them, buses bit by bit"
+  command symbol.list_of_nets.print_list_of_highlight_nets_with_buses
+node symbol.list_of_nets.create_labels_from_highlight_nets item
+  parent menu.symbol.list_of_nets
+  label "Place their labels"
+  command symbol.list_of_nets.create_labels_from_highlight_nets
+node symbol.list_of_nets.create_labels_from_highlight_nets_with_i item
+  parent menu.symbol.list_of_nets
+  label "Place their labels, named i…"
+  command symbol.list_of_nets.create_labels_from_highlight_nets_with_i
+node symbol.list_of_nets.create_pins_from_highlight_nets item
+  parent menu.symbol.list_of_nets
+  label "Place their ports"
+  command symbol.list_of_nets.create_pins_from_highlight_nets
+node menu.symbol.sep28 separator
+  parent menu.symbol
+node menu.symbol.show_symbols menu
+  parent menu.symbol
+  label "Draw symbols as"
+node symbol.show_symbols.show_symbol_details item
+  parent menu.symbol.show_symbols
+  label "Their drawing"
+  command symbol.show_symbols.show_symbol_details
+  checked 0
+  style radio
+node symbol.show_symbols.show_instance_bounding_boxes_for_subcirc item
+  parent menu.symbol.show_symbols
+  label "Boxes for cells with a schematic"
+  command symbol.show_symbols.show_instance_bounding_boxes_for_subcirc
+  checked 0
+  style radio
+node symbol.show_symbols.show_instance_bounding_boxes_for_all_sym item
+  parent menu.symbol.show_symbols
+  label "Boxes for all"
+  command symbol.show_symbols.show_instance_bounding_boxes_for_all_sym
+  checked 0
+  style radio
+node symbol.set_symbol_width item
+  parent menu.symbol
+  label "Symbol width…"
+  command symbol.set_symbol_width
+node menu.highlight menu
+  parent menubar
+  label Highlight
+node highlight.highlight_selected_net_pins item
+  parent menu.highlight
+  label "Highlight the selected nets"
+  command highlight.highlight_selected_net_pins
+node highlight.select_hilight_nets_pins item
+  parent menu.highlight
+  label "Select the highlighted nets"
+  command highlight.select_hilight_nets_pins
+node highlight.un_highlight_selected_net_pins item
+  parent menu.highlight
+  label "Clear the selected ones"
+  command highlight.un_highlight_selected_net_pins
+node highlight.un_highlight_all_net_pins item
+  parent menu.highlight
+  label "Clear all"
+  command highlight.un_highlight_all_net_pins
+node highlight.send_selected_net_pins_to_viewer item
+  parent menu.highlight
+  label "Plot the selected nets"
+  command highlight.send_selected_net_pins_to_viewer
+node menu.highlight.sep29 separator
+  parent menu.highlight
+node highlight.auto_highlight_net_pins item
+  parent menu.highlight
+  label "Highlight what is selected"
+  command highlight.auto_highlight_net_pins
+  checked 0
+node highlight.enable_highlight_connected_instances item
+  parent menu.highlight
+  label "Highlight the parts on a net too"
+  command highlight.enable_highlight_connected_instances
+  checked 0
+node highlight.increment_hilight_color item
+  parent menu.highlight
+  label "A new colour each time"
+  command highlight.increment_hilight_color
+  checked 0
+node menu.highlight.sep30 separator
+  parent menu.highlight
+node highlight.highlight_net_pin_mismatches_on_sel_inst item
+  parent menu.highlight
+  label "Find nets named unlike their pin"
+  command highlight.highlight_net_pin_mismatches_on_sel_inst
+node highlight.highlight_duplicate_instance_names item
+  parent menu.highlight
+  label "Find duplicate names"
+  command highlight.highlight_duplicate_instance_names
+node highlight.rename_duplicate_instance_names item
+  parent menu.highlight
+  label "Rename duplicates"
+  command highlight.rename_duplicate_instance_names
+node highlight.select_overlapped_instances item
+  parent menu.highlight
+  label "Find overlapping parts"
+  command highlight.select_overlapped_instances
+node menu.highlight.sep31 separator
+  parent menu.highlight
+node highlight.set_schematic_to_compare_and_compare_wit item
+  parent menu.highlight
+  label "Compare with a schematic…"
+  command highlight.set_schematic_to_compare_and_compare_wit
+node highlight.compare_schematics item
+  parent menu.highlight
+  label "Show the differences"
+  command highlight.compare_schematics
+  checked 0
+node highlight.swap_compare_schematics item
+  parent menu.highlight
+  label "Swap the two"
+  command highlight.swap_compare_schematics
+node highlight.view_only_probes item
+  parent menu.highlight
+  label "Show probes only"
+  command highlight.view_only_probes
+  checked 0
+node menu.simulation menu
+  parent menubar
+  label Simulation
+node sim.simulate item
+  parent menu.simulation
+  label "Simulate"
+  command sim.simulate
+node sim.cancel item
+  parent menu.simulation
+  label "Stop"
+  command sim.cancel
+node sim.optimize item
+  parent menu.simulation
+  label "Optimize"
+  command sim.optimize
+node sim.new_bench item
+  parent menu.simulation
+  label "New bench for this cell"
+  command sim.new_bench
+node menu.simulation.sep32 separator
+  parent menu.simulation
+node sim.netlist item
+  parent menu.simulation
+  label "Make the netlist"
+  command sim.netlist
+node sim.netlist_top_only item
+  parent menu.simulation
+  label "Make the netlist of this level"
+  command sim.netlist_top_only
+node simulation.edit_netlist item
+  parent menu.simulation
+  label "Edit the netlist"
+  command simulation.edit_netlist
+node simulation.show_netlist_after_netlist_command item
+  parent menu.simulation
+  label "Show the netlist once made"
+  command simulation.show_netlist_after_netlist_command
+  checked 0
+node menu.simulation.sep33 separator
+  parent menu.simulation
+node view.results item
+  parent menu.simulation
+  label "Results"
+  command view.results
+node view.checks item
+  parent menu.simulation
+  label "Checks"
+  command view.checks
+node simulation.view_last_job_data item
+  parent menu.simulation
+  label "Last output"
+  command simulation.view_last_job_data
+node simulation.view_last_job_errors item
+  parent menu.simulation
+  label "Last errors"
+  command simulation.view_last_job_errors
+node simulation.list_running_sub_processes item
+  parent menu.simulation
+  label "Running programs"
+  command simulation.list_running_sub_processes
+node menu.simulation.sep34 separator
+  parent menu.simulation
+node simulation.send_highlighted_nets_to_viewer item
+  parent menu.simulation
+  label "Plot the highlighted nets"
+  command simulation.send_highlighted_nets_to_viewer
+node menu.simulation.graphs menu
+  parent menu.simulation
+  label "Graphs"
+node simulation.graphs.add_waveform_graph item
+  parent menu.simulation.graphs
+  label "Add a graph to the schematic"
+  command simulation.graphs.add_waveform_graph
+node simulation.graphs.annotate_operating_point_into_schematic item
+  parent menu.simulation.graphs
+  label "Write the operating point on the schematic"
+  command simulation.graphs.annotate_operating_point_into_schematic
+node simulation.graphs.auto_highlight_plotted_nets item
+  parent menu.simulation.graphs
+  label "Highlight plotted nets"
+  command simulation.graphs.auto_highlight_plotted_nets
+  checked 0
+node simulation.changelog_from_current_hierarchy item
+  parent menu.simulation
+  label "Changelog of the cells below"
+  command simulation.changelog_from_current_hierarchy
+node menu.waves menu
+  parent menubar
+  label Waves
+  style menubar-button
+node waves.op item
+  parent menu.waves
+  label "Operating point…"
+  command waves.load.op
+node waves.dc item
+  parent menu.waves
+  label "DC sweep…"
+  command waves.load.dc
+node waves.ac item
+  parent menu.waves
+  label "AC…"
+  command waves.load.ac
+node waves.tran item
+  parent menu.waves
+  label "Transient…"
+  command waves.load.tran
+node waves.noise item
+  parent menu.waves
+  label "Noise…"
+  command waves.load.noise
+node waves.sp item
+  parent menu.waves
+  label "S-parameters…"
+  command waves.load.sp
+node waves.spectrum item
+  parent menu.waves
+  label "Spectrum…"
+  command waves.load.spectrum
+node menu.waves.sep35 separator
+  parent menu.waves
+node waves.op_annotate item
+  parent menu.waves
+  label "Show the operating point on the schematic"
+  command waves.op_annotate
+  checked 1
+node waves.external_viewer item
+  parent menu.waves
+  label "Open in your own viewer"
+  command waves.external_viewer
+node menu.waves.sep36 separator
+  parent menu.waves
+node waves.clear item
+  parent menu.waves
+  label "Clear"
+  command waves.clear
+node menu.help menu
+  parent menubar
+  label Help
+node help.help item
+  parent menu.help
+  label "First steps"
+  command help.help
+node help.keys item
+  parent menu.help
+  label "Commands and keys"
+  command view.palette
+node menu.help.sep37 separator
+  parent menu.help
+node help.guide item
+  parent menu.help
+  label "Manual on the web"
+  command help.guide
+  tooltip "Its page on GitHub, in your browser"
+node menu.help.sep38 separator
+  parent menu.help
+node help.check_updates item
+  parent menu.help
+  label "Check for updates"
+  command help.check_updates
+node help.about item
+  parent menu.help
+  label "About Schemify"
+  command help.about
+node menubar.sep label
+  parent menubar
+  label -
+  style menubar-dash
+node menubar.netlist button
+  parent menubar
+  label Netlist
+  command sim.netlist
+  style menubar-button
+node menubar.simulate button
+  parent menubar
+  label Simulate
+  command sim.simulate
+  style menubar-button
+
+# --- toolbar: vector icons (the `icon` prop); labels stay the accessible names ---------------------
+
+node toolbar toolbar
+  parent window
+node tb.save button
+  parent toolbar
+  label Save
+  command file.save
+  icon "M2 2 L12 2 L14 4 L14 14 L2 14 Z M5 2 L5 6 L11 6 L11 2 M5 14 L5 10 L11 10 L11 14"
+node tb.reload button
+  parent toolbar
+  label Reload
+  command file.reload
+  icon "M13.5 8 C13.5 11 11 13.5 8 13.5 C5 13.5 2.5 11 2.5 8 C2.5 5 5 2.5 8 2.5 C10 2.5 11.6 3.5 12.6 5 M13 1.5 L13 5.5 L9 5.5"
+node tb.undo button
+  parent toolbar
+  label Undo
+  command edit.undo
+  icon "M5.5 3 L2 6.5 L5.5 10 M2 6.5 L10 6.5 C12.5 6.5 14 8.3 14 10.5 C14 12.7 12.5 14 10 14 L7 14"
+node tb.redo button
+  parent toolbar
+  label Redo
+  command edit.redo
+  icon "M10.5 3 L14 6.5 L10.5 10 M14 6.5 L6 6.5 C3.5 6.5 2 8.3 2 10.5 C2 12.7 3.5 14 6 14 L9 14"
+node tb.cut button
+  parent toolbar
+  label Cut
+  command edit.cut
+  icon "M6.5 12 C6.5 13.1 5.6 14 4.5 14 C3.4 14 2.5 13.1 2.5 12 C2.5 10.9 3.4 10 4.5 10 C5.6 10 6.5 10.9 6.5 12 Z M13.5 12 C13.5 13.1 12.6 14 11.5 14 C10.4 14 9.5 13.1 9.5 12 C9.5 10.9 10.4 10 11.5 10 C12.6 10 13.5 10.9 13.5 12 Z M5.8 10.4 L12 1.5 M10.2 10.4 L4 1.5"
+node tb.copy button
+  parent toolbar
+  label Copy
+  command edit.copy
+  icon "M5.5 5.5 L14 5.5 L14 14 L5.5 14 Z M10.5 5.5 L10.5 2 L2 2 L2 10.5 L5.5 10.5"
+node tb.paste button
+  parent toolbar
+  label Paste
+  command edit.paste
+  icon "M3 3 L13 3 L13 15 L3 15 Z M6 1.5 L10 1.5 L10 4.5 L6 4.5 Z M5.5 8 L10.5 8 M5.5 11 L10.5 11"
+node tb.delete button
+  parent toolbar
+  label Del
+  command edit.delete
+  icon "M2.5 4 L13.5 4 M6 4 L6 2 L10 2 L10 4 M4 4 L5 14.5 L11 14.5 L12 4 M7 7 L7 12 M9 7 L9 12"
+node tb.descend button
+  parent toolbar
+  label Push
+  command edit.push_schematic
+  icon "M8 1.5 L8 10 M5 7 L8 10 L11 7 M2 9 L2 14.5 L14 14.5 L14 9"
+node tb.ascend button
+  parent toolbar
+  label Pop
+  command edit.pop
+  icon "M8 10 L8 1.5 M5 4.5 L8 1.5 L11 4.5 M2 9 L2 14.5 L14 14.5 L14 9"
+node tb.symbol button
+  parent toolbar
+  label Symbol
+  command tools.insert_symbol
+  icon "M4 2.5 L13 8 L4 13.5 Z M1 5.5 L4 5.5 M1 10.5 L4 10.5 M13 8 L15.25 8"
+node tb.wire button
+  parent toolbar
+  label Wire
+  command tools.insert_wire
+  icon "M2 13 L8 13 L8 3 L14 3; F M0.5 11.5 L3.5 11.5 L3.5 14.5 L0.5 14.5 Z; F M12.5 1.5 L15.5 1.5 L15.5 4.5 L12.5 4.5 Z"
+node tb.line button
+  parent toolbar
+  label Line
+  command tools.insert_line
+  icon "M2 14 L14 2"
+node tb.rect button
+  parent toolbar
+  label Rect
+  command tools.insert_rect
+  icon "M2 4 L14 4 L14 12 L2 12 Z"
+node tb.poly button
+  parent toolbar
+  label Poly
+  command tools.insert_polygon
+  icon "M2 12.5 L5 3 L12 5 L14.5 13 L7.5 10 Z"
+node tb.arc button
+  parent toolbar
+  label Arc
+  command tools.insert_arc
+  icon "M2 14 C2 7 7 2 14 2"
+node tb.circle button
+  parent toolbar
+  label Circle
+  command tools.insert_circle
+  icon "M14 8 C14 11.3 11.3 14 8 14 C4.7 14 2 11.3 2 8 C2 4.7 4.7 2 8 2 C11.3 2 14 4.7 14 8 Z"
+node tb.text button
+  parent toolbar
+  label Text
+  command tools.insert_text
+  icon "M3 3 L13 3 M8 3 L8 14 M6 14 L10 14"
+node tb.zoom_full button
+  parent toolbar
+  label Full
+  command view.zoom_full
+  icon "M2 6 L2 2 L6 2 M10 2 L14 2 L14 6 M14 10 L14 14 L10 14 M6 14 L2 14 L2 10"
+node tb.zoom_in button
+  parent toolbar
+  label In
+  command view.zoom_in
+  icon "M11 6.5 C11 8.98 8.98 11 6.5 11 C4.02 11 2 8.98 2 6.5 C2 4.02 4.02 2 6.5 2 C8.98 2 11 4.02 11 6.5 Z M10 10 L14.5 14.5 M4.5 6.5 L8.5 6.5 M6.5 4.5 L6.5 8.5"
+node tb.zoom_out button
+  parent toolbar
+  label Out
+  command view.zoom_out
+  icon "M11 6.5 C11 8.98 8.98 11 6.5 11 C4.02 11 2 8.98 2 6.5 C2 4.02 4.02 2 6.5 2 C8.98 2 11 4.02 11 6.5 Z M10 10 L14.5 14.5 M4.5 6.5 L8.5 6.5"
+node tb.spacer panel
+  parent toolbar
+  style spacer
+node tb.netlist button
+  parent toolbar
+  label Netlist
+  command sim.netlist
+  icon "M3 1.5 L10 1.5 L13 4.5 L13 14.5 L3 14.5 Z M5.5 6.5 L10.5 6.5 M5.5 9 L10.5 9 M5.5 11.5 L10.5 11.5"
+node tb.simulate button
+  parent toolbar
+  label Simulate
+  command sim.simulate
+  icon "F M4 2 L14 8 L4 14 Z"
+node tb.waves button
+  parent toolbar
+  label Waves
+  command waves.external_viewer
+  icon "M1 8 C2.5 1.5 4.5 1.5 5.5 8 C6.5 14.5 8.5 14.5 10 8 C11.5 1.5 13.5 1.5 15 8"
+
+# --- tabs -------------------------------------------------------------------------------------------
+
+# --- body: the icon bar, then the left dock | (tabs + work over the bottom dock) | right dock -----
+# Each dock is the kept side of its `dock.<side>.split` (the divider drags its size).
+
+node body panel
+  parent window
+  style body
+# ui-shell (area A): the icon bar of the agreed mockup gui-1, top to bottom: Explorer, Search,
+# Source control, Store, Agent; Account and Settings at the bottom. Store is the
+# one button that opens the overlay (on the tab last used). A cell's layout is a view of the cell.
+# Source control is a VCS plugin's (the git built-in declares `activity.scm` at order 30):
+# each button's `order` (tens) leaves that slot, and any plugin icon, a place between them.
+# Icons are the mockup's 24-unit icons at 16/24, inside the 16-unit icon box (ink outside it is
+# cut); Checks and Results are tabs of the bottom dock, Simulators live in Packages.
+node activity panel
+  parent body
+  style activity
+node activity.explorer button
+  parent activity
+  order 10
+  label Explorer
+  command view.pane.explorer
+  tooltip "Explorer: the project's files, the cell's outline and nets"
+  icon "M4 2 L8.67 2 L12 5.33 L12 14 L4 14 Z M8.67 2 L8.67 5.33 L12 5.33"
+  style activity-button
+node activity.search button
+  parent activity
+  order 20
+  label Search
+  command view.pane.search
+  tooltip "Search: cells, instances, nets and text across the project"
+  icon "M7.33 3.34 C9.54 3.34 11.34 5.13 11.34 7.33 C11.34 9.54 9.54 11.34 7.33 11.34 C5.13 11.34 3.34 9.54 3.34 7.33 C3.34 5.13 5.13 3.34 7.33 3.34 M13.33 13.33 L10.33 10.33"
+  style activity-button
+node activity.packages button
+  parent activity
+  order 40
+  label Marketplace
+  command view.store
+  tooltip "Marketplace: plugins, simulators, layout tools, PDKs"
+  icon "M2.67 2.67 L7.33 2.67 L7.33 7.33 L2.67 7.33 Z M8.67 2.67 L13.33 2.67 L13.33 7.33 L8.67 7.33 Z M2.67 8.67 L7.33 8.67 L7.33 13.33 L2.67 13.33 Z M11 8.67 L11 13.33 M8.67 11 L13.33 11"
+  style activity-button
+node activity.agent button
+  parent activity
+  order 70
+  label Agent
+  command view.pane.agent
+  tooltip "Agent (Ctrl+Shift+L)"
+  icon "M8 2 L9.33 5.33 L12.66 6.67 L9.33 8 L8 11.34 L6.67 8 L3.34 6.67 L6.67 5.33 Z"
+  style activity-button
+node activity.spacer panel
+  parent activity
+  order 90
+  style spacer
+# The account button is the core's (`core.account.bar`, order 100: its menu and status badge).
+node activity.settings button
+  parent activity
+  order 110
+  label Settings
+  command view.settings
+  tooltip "Settings (Ctrl+,)"
+  icon "M8 6 C9.1 6 10 6.9 10 8 C10 9.1 9.1 10 8 10 C6.9 10 6 9.1 6 8 C6 6.9 6.9 6 8 6 M8 1.33 L8 3.34 M8 12.66 L8 14.67 M1.33 8 L3.34 8 M12.66 8 L14.67 8 M3.34 3.34 L4.66 4.66 M11.34 11.34 L12.66 12.66 M3.34 12.66 L4.66 11.34 M11.34 4.66 L12.66 3.34"
+  style activity-button
+# --- end ui-shell icon bar ---
+node dock.left.split split
+  parent body
+  style dock-hsplit
+node dock.left panel
+  parent dock.left.split
+  style dock
+node dock.right.split split
+  parent dock.left.split
+  style dock-hsplit
+node dock.bottom.split split
+  parent dock.right.split
+  style dock-vsplit
+node center panel
+  parent dock.bottom.split
+  style center
+
+node tabs tabs
+  parent center
+node tab.0 tab
+  parent tabs
+  label poweramp.sch
+  checked 1
+  command tab.select
+node tab.new button
+  parent tabs
+  label +
+  command tab.new
+  style tab-new
+
+# --- work area: schematic canvas | docs page --------------------------
+# The app fills `docs.page` with one node per doc block and removes `docs.pane` while the active
+# tab's docs are hidden (`view.docs`, Alt+D).
+
+node work split
+  parent center
+  style work
+node canvas canvas
+  parent work
+node view.switch panel
+  parent canvas
+  style view-switch
+node switch.schematic button
+  parent view.switch
+  label Schematic
+  command view.schematic
+  tooltip "Show the cell's schematic"
+  style viewsw
+node switch.symbol button
+  parent view.switch
+  label Symbol
+  command view.symbol
+  tooltip "Show the cell's symbol"
+  style viewsw
+node switch.layout button
+  parent view.switch
+  label Layout
+  command view.open.layout
+  tooltip "Show the cell's layout and its checks"
+  style viewsw
+node switch.docs button
+  parent view.switch
+  label Docs
+  command view.docs
+  tooltip "Docs page (Alt+D)"
+  style viewsw
+node switch.cell button
+  parent view.switch
+  label Settings
+  command view.cell
+  tooltip "Cell settings: header, pins, parameters, implementations"
+  style viewsw
+node docs.pane panel
+  parent work
+  style docs-pane
+node docs.bar toolbar
+  parent docs.pane
+  style docs-bar
+node docs.title label
+  parent docs.bar
+  label Docs
+  style docs-title
+node docs.source button
+  parent docs.bar
+  label Rendered
+  command docs.source
+  tooltip "Show prose as Markdown / LaTeX source, or rendered (toggle)"
+  style docs-toggle
+  checked 0
+node docs.bar.spacer panel
+  parent docs.bar
+  style spacer
+node docs.add_prose button
+  parent docs.bar
+  label "+ Text"
+  command docs.add_prose
+  tooltip "Insert a text block after the selected block"
+node docs.add_var button
+  parent docs.bar
+  label "+ Var"
+  command docs.add_var
+  tooltip "Insert a variable after the selected block"
+node docs.up button
+  parent docs.bar
+  label Up
+  command docs.move_up
+node docs.down button
+  parent docs.bar
+  label Down
+  command docs.move_down
+node docs.delete button
+  parent docs.bar
+  label Del
+  command docs.delete_block
+node docs.close button
+  parent docs.bar
+  label Close
+  command view.docs
+  icon "M4 4 L12 12 M12 4 L4 12"
+  style settings-x
+  tooltip "Hide the docs page (Alt+D)"
+node docs.page scroll
+  parent docs.pane
+  style docs-page
+node cell.pane panel
+  parent work
+  style cell-pane
+node cell.bar toolbar
+  parent cell.pane
+  style docs-bar
+node cell.title label
+  parent cell.bar
+  label "Cell settings"
+  style docs-title
+node cell.bar.spacer panel
+  parent cell.bar
+  style spacer
+node cell.close button
+  parent cell.bar
+  label Close
+  command view.cell
+  icon "M4 4 L12 12 M12 4 L4 12"
+  style settings-x
+  tooltip "Hide the cell settings"
+node cell.page scroll
+  parent cell.pane
+  style cell-page
+
+# The docks the panes open in (`pane` records; the core declares its own panes).
+node dock.bottom panel
+  parent dock.bottom.split
+  style dock
+node dock.right panel
+  parent dock.right.split
+  style dock
+
+# --- status bar (SNAP / GRID / MODE as in xschem) ---------------------------------------------------
+
+node status status
+  parent window
+node status.snap_label label
+  parent status
+  label SNAP:
+node status.snap text_input
+  parent status
+  value 10
+  command view.set_snap
+  style status-field
+node status.grid_label label
+  parent status
+  label GRID:
+node status.grid text_input
+  parent status
+  value 20
+  command view.set_grid
+  style status-field
+node status.mode_label label
+  parent status
+  label MODE:
+node status.mode label
+  parent status
+  label spice
+node status.stretch_label label
+  parent status
+  label Stretch:
+node status.stretch label
+  parent status
+  label 1
+node status.msg label
+  parent status
+  label "selected: 0"
+  style status-msg
+# ui-shell (area A): the mockup's status segments. The core sets their text (staged edits,
+# the active PDK and version, the remote simulator host, a linked KLayout) or removes them.
+node status.staged label
+  parent status
+  style status-staged
+node status.spacer panel
+  parent status
+  style spacer
+node status.pdk label
+  parent status
+  style status-right
+node status.host label
+  parent status
+  style status-right
+node status.klayout label
+  parent status
+  style status-right
+# --- end ui-shell status ---
+
+# --- dialogs (roots; shown by UiState::set_dialog) --------------------------------------------------
+
+node dialog.enter_text dialog
+  label "Enter text"
+node dialog.enter_text.title label
+  parent dialog.enter_text
+  label "Enter text"
+node dialog.enter_text.input text_input
+  parent dialog.enter_text
+  command dialog.enter_text.ok
+  style dialog-input
+node dialog.enter_text.buttons panel
+  parent dialog.enter_text
+  style dialog-buttons
+node dialog.enter_text.ok button
+  parent dialog.enter_text.buttons
+  label OK
+  command dialog.enter_text.ok
+  style dialog-button
+node dialog.enter_text.cancel button
+  parent dialog.enter_text.buttons
+  label Cancel
+  command dialog.close
+  style dialog-button
+
+# --- chooser dialog: insert symbol, open cell, merge, delete, compare, waves file (the app sets the
+# title, the filter value and adds `dialog.choose.row.<i>` items under the scrolling
+# `dialog.choose.list`, command `choose.pick`) -----------------------------------------------------
+
+node dialog.choose dialog
+  label Choose
+  style palette
+node dialog.choose.title label
+  parent dialog.choose
+  label Choose
+node dialog.choose.filter text_input
+  parent dialog.choose
+  command choose.filter
+  style palette-search
+node dialog.choose.box scroll
+  parent dialog.choose
+  style palette-list
+node dialog.choose.list panel
+  parent dialog.choose.box
+  style dialog-list
+node dialog.choose.buttons panel
+  parent dialog.choose
+  style dialog-buttons
+node dialog.choose.cancel button
+  parent dialog.choose.buttons
+  label Cancel
+  command dialog.close
+  style dialog-button
+
+# --- properties dialog (the app adds `dialog.props.row.<i>` panels under `dialog.props.fields`, each
+# a `dialog.props.key.<i>` label and a `dialog.props.val.<i>` text_input, command `props.ok`) ---
+
+node dialog.props dialog
+  label "Edit Properties"
+node dialog.props.title label
+  parent dialog.props
+  label "Edit Properties"
+node dialog.props.fields panel
+  parent dialog.props
+  style dialog-fields
+node dialog.props.buttons panel
+  parent dialog.props
+  style dialog-buttons
+node dialog.props.ok button
+  parent dialog.props.buttons
+  label OK
+  command props.ok
+  style dialog-button
+node dialog.props.cancel button
+  parent dialog.props.buttons
+  label Cancel
+  command dialog.close
+  style dialog-button
+
+# --- context menu (right click on the canvas): the app adds `dialog.ctx.row.<i>` items, one per
+# entry of xschem's menu for the current selection (inventory §1.15); a row runs its command. ---
+
+node dialog.ctx dialog
+  label "Context menu"
+  style ctx-menu
+node dialog.ctx.title label
+  parent dialog.ctx
+  label Options
+  style ctx-title
+
+style ctx-title
+  fg 000000
+  bg c3c3c3
+  face bold
+  font 13
+  pad 6
+  height 24
+  radius 4
+
+style ctx-menu
+  bg d9d9d9
+  dir column
+  min-width 240
+  pad 4
+  pad-y 4
+  gap 0
+  border 1
+  border-color 404040
+  radius 6
+
+# --- visible layers (View -> Show/Hide -> Visible layers): the app adds checkable
+# `dialog.layers.row.<n>` items (command `layers.toggle.<n>`) under `dialog.layers.list`. ------
+
+node dialog.layers dialog
+  label "Visible layers"
+node dialog.layers.title label
+  parent dialog.layers
+  label "Visible layers (click to show / hide)"
+node dialog.layers.list panel
+  parent dialog.layers
+  style dialog-list
+node dialog.layers.buttons panel
+  parent dialog.layers
+  style dialog-buttons
+node dialog.layers.all button
+  parent dialog.layers.buttons
+  label "All"
+  command layers.draw_all_layers
+  style dialog-button
+node dialog.layers.close button
+  parent dialog.layers.buttons
+  label Close
+  command dialog.close
+  style dialog-button
+
+# --- edit file (Properties -> Edit file): the document as text; OK applies it as one edit. ------
+
+node dialog.edit_file dialog
+  label "Edit file"
+node dialog.edit_file.title label
+  parent dialog.edit_file
+  label "Edit the file (Ctrl+Enter or OK applies it as one undoable edit)"
+node dialog.edit_file.text text_area
+  parent dialog.edit_file
+  command dialog.edit_file.ok
+  style edit-file-text
+node dialog.edit_file.buttons panel
+  parent dialog.edit_file
+  style dialog-buttons
+node dialog.edit_file.ok button
+  parent dialog.edit_file.buttons
+  label OK
+  command dialog.edit_file.ok
+  style dialog-button
+node dialog.edit_file.cancel button
+  parent dialog.edit_file.buttons
+  label Cancel
+  command dialog.close
+  style dialog-button
+
+style edit-file-text
+  width 640
+  height 420
+  font 12
+
+# --- crash recovery: a document's journal holds unsaved edits from a crash. -------------
+
+node dialog.recover dialog
+  label "Recover unsaved edits"
+node dialog.recover.title label
+  parent dialog.recover
+  label "Unsaved edits can be recovered"
+node dialog.recover.buttons panel
+  parent dialog.recover
+  style dialog-buttons
+node dialog.recover.ok button
+  parent dialog.recover.buttons
+  label Recover
+  command dialog.recover.ok
+  style dialog-button
+node dialog.recover.discard button
+  parent dialog.recover.buttons
+  label Discard
+  command dialog.recover.discard
+  style dialog-button
+
+# --- update check (`help.check_updates`): the app sets the version, answer and
+# detail lines from the check's result. Notify only: nothing is downloaded. ------------------------
+
+node dialog.updates dialog
+  label "Check for updates"
+node dialog.updates.title label
+  parent dialog.updates
+  label "Check for updates"
+node dialog.updates.version label
+  parent dialog.updates
+  label "This build"
+node dialog.updates.status label
+  parent dialog.updates
+  label "Checking for updates..."
+node dialog.updates.detail label
+  parent dialog.updates
+  label ""
+node dialog.updates.buttons panel
+  parent dialog.updates
+  style dialog-buttons
+node dialog.updates.close button
+  parent dialog.updates.buttons
+  label Close
+  command dialog.close
+  style dialog-button
+
+# --- settings page (`view.settings`, Ctrl+), laid out as VS Code's Settings
+# editor: it covers the area right of the icon bar (`grow`). This UI declares the frame; the app
+# adds the section items under `dialog.settings.nav`, one row per option under
+# `dialog.settings.list` (classes settings-*), and sets the scope tabs, search, count and path. ----
+
+node dialog.settings dialog
+  label Settings
+  style settings
+node dialog.settings.head panel
+  parent dialog.settings
+  style settings-head
+node dialog.settings.tab panel
+  parent dialog.settings.head
+  style settings-tab
+node dialog.settings.title label
+  parent dialog.settings.tab
+  label Settings
+  icon "M8 6 C9.1 6 10 6.9 10 8 C10 9.1 9.1 10 8 10 C6.9 10 6 9.1 6 8 C6 6.9 6.9 6 8 6 M8 1.33 L8 3.34 M8 12.66 L8 14.67 M1.33 8 L3.34 8 M12.66 8 L14.67 8 M3.34 3.34 L4.66 4.66 M11.34 11.34 L12.66 12.66 M3.34 12.66 L4.66 11.34 M11.34 4.66 L12.66 3.34"
+  style settings-title
+node dialog.settings.x button
+  parent dialog.settings.tab
+  label Close
+  command settings.cancel
+  tooltip "Close (Escape)"
+  icon "M4 4 L12 12 M12 4 L4 12"
+  style settings-x
+node dialog.settings.top panel
+  parent dialog.settings
+  style settings-top
+node dialog.settings.search text_input
+  parent dialog.settings.top
+  label "Search settings"
+  input settings.search
+  tooltip "Search settings by name, description or section"
+  style settings-search
+node dialog.settings.bar panel
+  parent dialog.settings.top
+  style settings-scopebar
+node dialog.settings.scope tabs
+  parent dialog.settings.bar
+  style settings-scopes
+node dialog.settings.scope.user tab
+  parent dialog.settings.scope
+  label User
+  command settings.scope.user
+  tooltip "Your settings: lua/settings.lua in the config directory"
+  style settings-scope
+node dialog.settings.scope.project tab
+  parent dialog.settings.scope
+  label Project
+  command settings.scope.project
+  tooltip "This project's settings: lua/settings.lua in the project"
+  style settings-scope
+node dialog.settings.head.spacer panel
+  parent dialog.settings.bar
+  style spacer
+node dialog.settings.count label
+  parent dialog.settings.bar
+  style settings-hint
+node dialog.settings.rule panel
+  parent dialog.settings
+  style settings-rule
+node dialog.settings.body panel
+  parent dialog.settings
+  style settings-body
+node dialog.settings.nav panel
+  parent dialog.settings.body
+  style settings-nav
+node dialog.settings.box panel
+  parent dialog.settings.body
+  style settings-box
+node dialog.settings.list scroll
+  parent dialog.settings.box
+  style settings-list
+node dialog.settings.foot panel
+  parent dialog.settings
+  style settings-foot
+node dialog.settings.path label
+  parent dialog.settings.foot
+  style settings-hint
+node dialog.settings.foot.spacer panel
+  parent dialog.settings.foot
+  style spacer
+
+# --- marketplace (`view.store`, the Packages icon), laid out as VS Code's
+# Extensions view beside an extension page: it covers the area right of the icon bar (`grow`).
+# This UI declares the frame; the app adds the tabs (`core.store.tabs`), the category filter under `dialog.store.cats`, the
+# sections and rows under `dialog.store.list` and the picked package's page under
+# `dialog.store.detail` (classes store-*, colours as generated `store.c.*` styles). The install
+# strip and the permission dialog are the core's (`core.store.*`, `core.grants`). ----
+
+node dialog.store dialog
+  label Marketplace
+  style store
+node dialog.store.side panel
+  parent dialog.store
+  style store-side
+node dialog.store.head panel
+  parent dialog.store.side
+  style store-head
+node dialog.store.title label
+  parent dialog.store.head
+  label MARKETPLACE
+  style store-title
+node dialog.store.head.spacer panel
+  parent dialog.store.head
+  style spacer
+node dialog.store.n.installed label
+  parent dialog.store.head
+  style store-counts
+node dialog.store.n.updates label
+  parent dialog.store.head
+  style store-counts
+node dialog.store.check button
+  parent dialog.store.head
+  label "Check for updates"
+  command pkg.check
+  tooltip "Check for updates: fetch the store index and ask installed packages' sources for newer versions"
+  icon "M13 8 C13 10.76 10.76 13 8 13 C5.24 13 3 10.76 3 8 C3 5.24 5.24 3 8 3 C9.6 3 11 3.7 12 4.8 M12.5 2 L12.5 5.2 L9.3 5.2"
+  style store-check
+node dialog.store.top panel
+  parent dialog.store.side
+  style store-top
+node dialog.store.search text_input
+  parent dialog.store.top
+  label "Search the Marketplace"
+  input store.search
+  tooltip "Search by name, description, publisher or category"
+  style store-search
+node dialog.store.filter panel
+  parent dialog.store.top
+  style store-filter
+node dialog.store.cats panel
+  parent dialog.store.filter
+  style store-cats
+node dialog.store.filter.spacer panel
+  parent dialog.store.filter
+  style spacer
+node dialog.store.sort dropdown
+  parent dialog.store.filter
+  label "Sort: installs"
+  tooltip "Order the list"
+  style store-sort
+node dialog.store.sort.installs item
+  parent dialog.store.sort
+  label installs
+  command store.sort.installs
+node dialog.store.sort.name item
+  parent dialog.store.sort
+  label name
+  command store.sort.name
+node dialog.store.list scroll
+  parent dialog.store.side
+  style store-list
+node dialog.store.note label
+  parent dialog.store.side
+  style store-note
+node dialog.store.edge panel
+  parent dialog.store
+  style store-edge
+node dialog.store.main panel
+  parent dialog.store
+  style store-main
+node dialog.store.strip panel
+  parent dialog.store.main
+  style settings-head
+node dialog.store.doc panel
+  parent dialog.store.strip
+  style settings-tab
+node dialog.store.doc.title label
+  parent dialog.store.doc
+  label Marketplace
+  style settings-title
+node dialog.store.x button
+  parent dialog.store.doc
+  label Close
+  command store.close
+  tooltip "Close (Escape)"
+  icon "M4 4 L12 12 M12 4 L4 12"
+  style settings-x
+node dialog.store.detail scroll
+  parent dialog.store.main
+  style store-detail
+
+# --- command palette (`view.palette`, F1; customization.md P2). This UI declares the frame; the app
+# adds the ranked rows under `dialog.palette.list` as `item` nodes (title, current key as `accel`,
+# command `palette.run.<row>`; classes palette-row, palette-row-top, palette-empty). Enter in the
+# search field runs the first row. ---------------------------------------------------------------
+
+node dialog.palette dialog
+  label "Command palette"
+  style palette
+node dialog.palette.search text_input
+  parent dialog.palette
+  input palette.search
+  command palette.run
+  tooltip "Type to search every command; Enter runs the first"
+  style palette-search
+node dialog.palette.box scroll
+  parent dialog.palette
+  style palette-list
+node dialog.palette.list panel
+  parent dialog.palette.box
+  style dialog-list
+node dialog.palette.count label
+  parent dialog.palette
+  style palette-count
+
+style palette
+  bg ececec
+  dir column
+  pad 8
+  pad-y 8
+  gap 6
+  border 1
+  border-color 404040
+  min-width 620
+
+style palette-search
+  width 604
+  pad 8
+  pad-y 5
+  border 1
+
+style palette-list
+  dir column
+  height 420
+  min-width 604
+
+style palette-row
+  font 12
+  pad 8
+  height 22
+  hover-bg d0d0d0
+  accel-fg 505050
+
+style palette-row-top
+  font 12
+  pad 8
+  height 22
+  bg c3d3f0
+  hover-bg d0d0d0
+  accel-fg 404040
+
+style palette-empty
+  font 12
+  fg 606060
+  pad 8
+
+style palette-count
+  font 11
+  fg 505050
+
+# --- project trust: drawn by the core layer (`core.trust`), never by a plugin (shell `CORE_LAYER`). --
+
+style dialog-list
+  dir column
+  gap 0
+  min-width 320
+
+# The chooser's rows scroll (the wheel over the list) inside a fixed-height box.
+style dialog-list-scroll
+  dir column
+  grow 1
+  gap 0
+
+style list-row
+  pad 6
+  height 20
+  hover-bg ececec
+  active-bg c3c3c3
+
+style dialog-fields
+  dir column
+  gap 4
+
+style dialog-row
+  dir row
+  gap 8
+
+style dialog-key
+  width 160
+
+# Settings page: the area right of the icon bar, a tab strip, the search, sections on the left,
+# rows scrolling on the right.
+style settings
+  pad 0
+  pad-y 0
+  radius 0
+  grow 1
+  bg ffffff
+  dir column
+  gap 0
+  border 0
+
+style settings-head
+  bg f3f3f3
+  dir row
+  height 35
+  gap 0
+
+style settings-tab
+  bg ffffff
+  dir row
+  height 35
+  pad 10
+  gap 6
+
+style settings-title
+  font 13
+  fg 333333
+  gap 6
+
+style settings-x
+  pad 0
+  height 20
+  width 20
+  hover-bg e0e0e0
+  radius 4
+
+style settings-top
+  dir column
+  pad 24
+  pad-y 12
+  gap 6
+
+style settings-search
+  width 0
+  bg ffffff
+  pad 8
+  pad-y 5
+  height 28
+  border 1
+  border-color cecece
+  radius 2
+
+style settings-scopebar
+  dir row
+  height 32
+  gap 8
+
+style settings-scopes
+  bg 00000000
+  pad 0
+  dir row
+  height 32
+  gap 4
+
+style settings-scope
+  pad 8
+  height 30
+  font 13
+  border 0
+  underline 1
+  border-color 424242
+  fg 616161
+  active-fg 333333
+  active-bg 00000000
+  hover-fg 333333
+  bg 00000000
+  hover-bg 00000000
+
+style settings-rule
+  height 1
+  bg e5e5e5
+
+style settings-body
+  dir row
+  stretch 1
+  grow 1
+  gap 0
+
+style settings-nav
+  dir column
+  width 190
+  pad 16
+  pad-y 12
+  gap 0
+
+style settings-nav-item
+  pad 8
+  height 22
+  font 13
+  fg 616161
+  radius 3
+  bg 00000000
+  hover-bg f0f0f0
+  hover-fg 333333
+
+style settings-nav-on
+  pad 8
+  height 22
+  font 13
+  fg 000000
+  radius 3
+  bg e8e8e8
+  active-bg e8e8e8
+  active-fg 000000
+
+style settings-box
+  dir column
+  grow 1
+
+style settings-list
+  dir column
+  grow 1
+  pad 12
+  pad-y 8
+  gap 2
+
+style settings-section
+  face bold
+  font 22
+  fg 1f1f1f
+  pad 14
+  pad-y 8
+  height 48
+
+style settings-row
+  dir row
+  stretch 1
+  gap 12
+  hover-bg f5f5f5
+
+style settings-row-modified
+  dir row
+  stretch 1
+  gap 12
+
+style settings-mod
+  width 2
+  bg 00000000
+
+style settings-mod-on
+  width 2
+  bg 66afe0
+
+style settings-col
+  dir column
+  grow 1
+  pad 0
+  pad-y 9
+  gap 6
+
+style settings-row-head
+  dir row
+  gap 6
+
+style settings-cat
+  font 13
+  fg 616161
+
+style settings-key
+  face bold
+  font 13
+  fg 000000
+
+style settings-mark
+  font 12
+  fg 005fb8
+
+style settings-lock
+  font 12
+  fg 7a5200
+
+style settings-reset
+  pad 4
+  height 18
+  font 12
+  border 0
+  bg 00000000
+  fg 005fb8
+  hover-bg e8e8e8
+  radius 3
+
+style settings-doc
+  font 13
+  fg 505050
+
+style settings-note
+  font 13
+  fg 505050
+  pad 14
+  pad-y 4
+  width 728
+
+style settings-toolrow
+  dir row
+  gap 8
+  pad 14
+  height 22
+
+style settings-hint
+  font 12
+  fg 707070
+
+style settings-free
+  font 13
+  fg 005fb8
+  width 68
+
+style settings-asks
+  font 13
+  fg 7a5200
+  width 68
+
+style settings-says
+  font 13
+  fg 505050
+
+style settings-line
+  dir row
+  gap 8
+
+style settings-checkline
+  dir row
+  stretch 1
+  gap 9
+
+style settings-layer
+  width 200
+  font 13
+
+style settings-input
+  width 200
+  bg ffffff
+  border 1
+  border-color cecece
+  radius 2
+  pad 6
+
+style settings-text
+  width 420
+  bg ffffff
+  border 1
+  border-color cecece
+  radius 2
+  pad 6
+
+style settings-check
+  width 18
+  height 18
+  border 1
+  border-color 919191
+  radius 3
+  bg ffffff
+  hover-bg f0f0f0
+  fg 005fb8
+
+style settings-select
+  width 320
+  height 26
+  pad 8
+  font 13
+  border 1
+  border-color cecece
+  radius 2
+  bg ffffff
+  hover-bg f5f5f5
+
+style settings-choice
+  pad 10
+  height 24
+  font 13
+  border 1
+  border-color cecece
+  radius 2
+  bg f3f3f3
+  hover-bg e8e8e8
+
+style settings-theme
+  font 13
+
+style settings-theme-on
+  font 13
+
+style settings-foot
+  bg f3f3f3
+  dir row
+  height 28
+  pad 12
+  gap 8
+
+style settings-foot-button
+  pad 10
+  height 20
+  font 12
+  radius 2
+  bg 005fb8
+  fg ffffff
+  hover-bg 0a6fcc
+
+style settings-foot-ghost
+  pad 10
+  height 20
+  font 12
+  radius 2
+  border 1
+  border-color cecece
+  bg 00000000
+  hover-bg e8e8e8
+
+# --- properties form (the app adds `props.form` under `canvas`, `value` left or right; its rows have
+# four columns: name, control, unit, what an expression is worth) ---
+
+style props-form
+  bg fafafa
+  border 1
+  border-color 8c8c8c
+  radius 5
+  width 440
+  pad 1
+  pad-y 1
+  dir column
+  gap 0
+
+style props-head
+  bg ececec
+  dir row
+  height 36
+  pad 12
+  gap 8
+
+style props-title
+  face bold
+  font 14
+  fg 1f1f1f
+
+style props-sub
+  grow 1
+  font 12
+  fg 616161
+
+style props-link
+  pad 8
+  height 22
+  font 12
+  radius 3
+  bg 00000000
+  fg 005fb8
+  hover-bg dcdcdc
+
+style props-notice
+  bg fff4d6
+  dir row
+  height 28
+  pad 12
+
+style props-notice-text
+  grow 1
+  font 12
+  fg 6b4a00
+
+style props-scope
+  dir row
+  height 38
+  pad 12
+  gap 8
+
+style props-body
+  dir column
+  pad 12
+  pad-y 8
+  gap 4
+
+style props-section
+  face bold
+  font 11
+  fg 005fb8
+  height 26
+
+style props-row
+  dir row
+  height 26
+  gap 8
+
+style props-key
+  width 112
+  font 13
+  fg 1f1f1f
+
+style props-key-on
+  width 112
+  face bold
+  font 13
+  fg 000000
+
+style props-input
+  grow 1
+  height 24
+  pad 6
+  border 1
+  border-color b8b8b8
+  radius 3
+  bg ffffff
+
+style props-select
+  grow 1
+  height 24
+  pad 6
+  font 13
+  border 1
+  border-color b8b8b8
+  radius 3
+  bg ffffff
+  hover-bg f0f0f0
+  active-bg f0f0f0
+
+style props-flag
+  grow 1
+  dir row
+  gap 8
+
+style props-check
+  width 18
+  height 18
+  border 1
+  border-color 919191
+  radius 3
+  bg ffffff
+  hover-bg f0f0f0
+  fg 005fb8
+
+style props-fixed
+  grow 1
+  pad 6
+  font 13
+  fg 404040
+
+style props-dim
+  font 12
+  fg 616161
+
+style props-unit
+  width 36
+  font 12
+  fg 616161
+
+style props-worth
+  width 72
+  font 12
+  fg 616161
+
+style props-problem
+  dir row
+  stretch 1
+  gap 8
+
+style props-lines
+  grow 1
+  dir column
+
+style props-bad
+  height 16
+  font 12
+  fg b3261e
+
+style props-warn
+  height 16
+  font 12
+  fg 8a5a00
+
+style props-foot
+  bg ececec
+  dir row
+  height 42
+  pad 12
+  gap 8
+
+style props-ok
+  pad 18
+  height 24
+  font 13
+  radius 3
+  bg 005fb8
+  fg ffffff
+  hover-bg 0a6fcc
+  hover-fg ffffff
+
+style props-btn
+  pad 12
+  height 24
+  font 13
+  border 1
+  border-color b8b8b8
+  radius 3
+  bg ffffff
+  hover-bg e4e4e4
+
+style props-step
+  width 24
+  height 24
+  pad 0
+  radius 3
+  border 1
+  border-color b8b8b8
+  bg ffffff
+  hover-bg e4e4e4
+
+style props-fold
+  dir row
+  height 26
+  gap 4
+  radius 3
+  hover-bg ececec
+
+style props-arrow
+  pad 0
+  width 16
+  height 16
+  fg 005fb8
+
+style props-fold-label
+  grow 1
+  face bold
+  font 11
+  fg 005fb8
+
+style props-info
+  dir row
+  height 20
+  gap 8
+
+style props-said-warn
+  grow 1
+  pad 6
+  font 13
+  fg 8a5a00
+
+style props-said
+  grow 1
+  pad 6
+  font 13
+  fg 1f1f1f
+
+style props-op-name
+  width 44
+  font 12
+  fg 616161
+
+style props-op-region
+  grow 1
+  font 13
+  fg 1f1f1f
+
+style props-op-value
+  width 76
+  font 13
+  fg 1f1f1f
+
+style props-op-warn
+  width 76
+  face bold
+  font 13
+  fg 8a5a00
+
+# Marketplace: VS Code's Extensions view (the list, left) beside an extension page (right). These
+# set the shape and the light colours; themes recolour them.
+style store
+  pad 0
+  pad-y 0
+  radius 0
+  grow 1
+  bg ffffff
+  dir row
+  stretch 1
+  gap 0
+  border 0
+
+style store-side
+  bg f3f3f3
+  dir column
+  width 360
+  pad 0
+  gap 0
+
+# BEGIN tab classes (docs/plugins/tabs.md)
+style store-side-page
+  bg ffffff
+  dir column
+  grow 1
+  pad 0
+  gap 0
+
+# The classes a package's own marketplace tab may use beside the styles it declares
+# (docs/plugins/tabs.md): a page made of these looks like the editor in every theme.
+style tab-page
+  dir column
+  pad 28
+  pad-y 18
+  gap 14
+
+style tab-split
+  dir row
+  gap 28
+  stretch 1
+
+style tab-side
+  dir column
+  width 330
+  gap 0
+
+style tab-col
+  dir column
+  grow 1
+  gap 10
+
+style tab-row
+  dir row
+  gap 8
+
+style tab-group
+  font 11
+  face bold
+  fg 707070
+  pad 12
+  pad-y 7
+
+style tab-item
+  dir row
+  pad 12
+  pad-y 6
+  radius 5
+  bg 00000000
+  hover-bg ededed
+
+style tab-item-on
+  dir row
+  pad 12
+  pad-y 6
+  radius 5
+  bg e4e6f1
+  hover-bg e4e6f1
+
+style tab-item-name
+  font 13
+  fg 1f1f1f
+
+style tab-key
+  font 13
+  width 84
+  fg 707070
+
+style tab-tile
+  dir row
+  pad 12
+  pad-y 9
+  gap 10
+  radius 5
+  bg 00000000
+  hover-bg ededed
+
+style tab-tile-on
+  dir row
+  pad 12
+  pad-y 9
+  gap 10
+  radius 5
+  bg e4e6f1
+  hover-bg e4e6f1
+
+style tab-tile-text
+  dir column
+  grow 1
+  gap 2
+
+style tab-card
+  dir column
+  pad 16
+  pad-y 14
+  gap 10
+  border 1
+  radius 6
+  border-color e0e0e0
+  bg fafafa
+
+style tab-h1
+  font 24
+  face bold
+  fg 1f1f1f
+
+style tab-h2
+  font 12
+  face bold
+  fg 616161
+
+style tab-name
+  font 14
+  face bold
+  fg 1f1f1f
+
+style tab-text
+  font 13
+  fg 303030
+
+style tab-muted
+  font 12
+  fg 707070
+
+style tab-prose
+  font 13
+  fg 303030
+
+style tab-chip
+  font 11
+  pad 7
+  height 18
+  radius 9
+  bg e8e8e8
+  fg 505050
+
+style tab-button
+  font 13
+  pad 12
+  height 26
+  radius 4
+  border 1
+  border-color c8c8c8
+  bg f3f3f3
+  fg 1f1f1f
+  hover-bg e5e5e5
+
+style tab-primary
+  font 13
+  pad 12
+  height 26
+  radius 4
+  border 0
+  bg 005fb8
+  fg ffffff
+  hover-bg 00529e
+  hover-fg ffffff
+
+style tab-field
+  font 13
+  width 260
+  height 26
+  pad 8
+  pad-y 4
+  border 1
+  radius 4
+  border-color c8c8c8
+  bg ffffff
+  fg 1f1f1f
+
+style tab-rule
+  height 1
+  bg e5e5e5
+
+# END tab classes
+
+style store-edge
+  width 1
+  bg e5e5e5
+
+style store-main
+  dir column
+  grow 1
+  bg ffffff
+
+style store-head
+  dir row
+  height 35
+  pad 14
+  gap 6
+
+style store-title
+  font 11
+  fg 616161
+
+style store-counts
+  font 11
+  fg 707070
+
+style store-check
+  pad 0
+  width 22
+  height 22
+  radius 4
+  bg 00000000
+  hover-bg e0e0e0
+  fg 424242
+
+style store-top
+  dir column
+  pad 12
+  pad-y 2
+  gap 4
+
+style store-search
+  width 0
+  bg ffffff
+  font 13
+  height 28
+  pad 8
+  pad-y 5
+  border 1
+  border-color cecece
+  radius 2
+
+style store-filter
+  dir row
+  height 26
+  gap 6
+
+style store-cats
+  dir row
+  gap 4
+
+style store-sort
+  font 12
+  fg 616161
+  bg 00000000
+  hover-bg e8e8e8
+  border 0
+  pad 4
+  height 22
+  radius 3
+
+style store-banner
+  font 12
+  pad 14
+  pad-y 5
+  height 26
+  bg fff4d6
+  fg 7a5a00
+
+style store-list
+  dir column
+  grow 1
+  gap 0
+
+style store-twist
+  width 16
+  height 16
+  pad 0
+  fg 424242
+
+style store-secpad
+  width 8
+
+style store-section-row
+  dir row
+  pad 6
+  pad-y 6
+  gap 6
+
+style store-section
+  face bold
+  font 11
+  fg 3b3b3b
+
+style store-badge
+  font 11
+  height 16
+  pad 6
+  radius 8
+  align center
+  bg c4c4c4
+  fg 333333
+
+style store-tile
+  dir row
+  pad 14
+  pad-y 8
+  gap 12
+  bg 00000000
+  hover-bg e8e8e8
+
+style store-tile-on
+  dir row
+  pad 14
+  pad-y 8
+  gap 12
+  bg e4e6f1
+  hover-bg e4e6f1
+
+style store-tile-col
+  dir column
+  grow 1
+  gap 2
+
+style store-line
+  dir row
+  gap 5
+
+style store-name
+  face bold
+  font 14
+  fg 1f1f1f
+
+style store-tag
+  font 11
+  fg 707070
+
+style store-desc
+  font 12
+  fg 505050
+
+style store-meta
+  font 12
+  fg 707070
+
+style store-dl
+  font 12
+  fg 707070
+
+style store-act
+  font 11
+  pad 8
+  height 18
+  radius 2
+  bg 005fb8
+  fg ffffff
+
+style store-act-ghost
+  font 11
+  pad 8
+  height 18
+  radius 2
+  border 0
+  bg e0e0e0
+  fg 505050
+
+style store-rule
+  height 1
+  bg 00000000
+
+style store-note
+  font 11
+  fg 808080
+  pad 14
+  pad-y 5
+  height 22
+
+style store-hint
+  font 13
+  fg 707070
+  pad 26
+  pad-y 20
+
+style store-card
+  dir column
+  pad 14
+  pad-y 8
+  gap 4
+
+style store-form-field
+  width 0
+  grow 1
+  font 12
+  border 1
+  border-color cecece
+  radius 2
+  bg ffffff
+  pad 6
+  height 26
+
+style store-detail
+  dir column
+  grow 1
+  gap 0
+  bg ffffff
+
+style store-d-head
+  dir row
+  pad 28
+  pad-y 20
+  gap 20
+
+style store-d-titles
+  dir column
+  grow 1
+  gap 6
+
+style store-d-name
+  face bold
+  font 26
+  fg 1f1f1f
+
+style store-d-ver
+  font 12
+  fg 616161
+  pad 6
+  height 18
+  radius 2
+  bg e8e8e8
+
+style store-d-metarow
+  dir row
+  gap 10
+
+style store-d-meta
+  font 13
+  fg 505050
+
+style store-d-sep
+  width 1
+  height 14
+  bg cecece
+
+style store-d-verified
+  font 13
+  fg 005fb8
+
+style store-d-vicon
+  width 16
+  height 16
+  pad 0
+  bg 00000000
+  hover-bg 00000000
+  fg 005fb8
+
+style store-d-summary
+  font 13
+  fg 3b3b3b
+
+style store-ptabs
+  dir row
+  pad 28
+  gap 8
+
+style store-ptab
+  pad 8
+  height 34
+  font 13
+  border 0
+  underline 2
+  border-color 005fb8
+  fg 616161
+  active-fg 1f1f1f
+  hover-fg 1f1f1f
+  bg 00000000
+  active-bg 00000000
+  hover-bg 00000000
+
+style store-ptabrule
+  height 1
+  bg e5e5e5
+
+style store-d-body
+  stretch 1
+  dir row
+  pad 28
+  pad-y 16
+  gap 28
+
+style store-d-main
+  dir column
+  grow 1
+  gap 8
+
+style store-d-side
+  dir column
+  width 260
+  gap 6
+
+style store-d-readme
+  font 13
+
+style store-d-end
+  height 12
+
+style store-f-title
+  face bold
+  font 14
+  fg 1f1f1f
+  height 28
+
+style store-f-rule
+  height 1
+  bg e5e5e5
+
+style store-chiprow
+  dir row
+  gap 5
+
+style store-chip-s
+  font 12
+  pad 8
+  height 22
+  radius 2
+  border 1
+  border-color cecece
+  fg 3b3b3b
+
+style store-grant
+  font 12
+  pad 7
+  height 22
+  radius 2
+  bg f3e6c4
+  fg 6a5210
+
+style store-kv
+  dir row
+  gap 10
+
+style store-k
+  width 90
+  font 12
+  fg 707070
+
+style store-v
+  font 12
+
+style store-k-mono
+  width 130
+  font 12
+  fg 707070
+
+style store-v-mono
+  font 12
+
+style store-preview
+  dir column
+  border 1
+  border-color cecece
+  radius 3
+  pad 0
+
+# --- canvas palette: one selector per schematic layer and theme; layer 0 is the background.
+# The app reads `fg` of `canvas.<theme>.<layer>`, `.grid` and `.sel`. Dark = xschem's dark scheme
+# as captured; light = inventory §4A.3 for layers 0-5, the rest read off 60_main_light.png or
+# darkened from the dark list for contrast on white. -----------------------------------------------
+style canvas.dark.0
+  fg 000000
+style canvas.dark.1
+  fg 00ccff
+style canvas.dark.2
+  fg 505050
+style canvas.dark.3
+  fg d0d0d0
+style canvas.dark.4
+  fg 88dd00
+style canvas.dark.5
+  fg bb2200
+style canvas.dark.6
+  fg 00a0ff
+style canvas.dark.7
+  fg ff70ff
+style canvas.dark.8
+  fg ffff00
+style canvas.dark.9
+  fg 00ff80
+style canvas.dark.10
+  fg ff8000
+style canvas.dark.11
+  fg 8080ff
+style canvas.dark.12
+  fg ff4040
+style canvas.dark.13
+  fg 40ffff
+style canvas.dark.14
+  fg c0c000
+style canvas.dark.15
+  fg a040ff
+style canvas.dark.16
+  fg 40a040
+style canvas.dark.17
+  fg ffa0a0
+style canvas.dark.18
+  fg a0a0ff
+style canvas.dark.19
+  fg e0e0e0
+style canvas.dark.20
+  fg 80c0ff
+style canvas.dark.21
+  fg ffc040
+style canvas.dark.grid
+  fg 707070
+style canvas.dark.sel
+  fg e0e0e0
+
+style canvas.light.0
+  fg ffffff
+style canvas.light.1
+  fg 0055ee
+style canvas.light.2
+  fg aaaaaa
+style canvas.light.3
+  fg 222222
+style canvas.light.4
+  fg 229900
+style canvas.light.5
+  fg bb2200
+style canvas.light.6
+  fg 0070c0
+style canvas.light.7
+  fg c000c0
+style canvas.light.8
+  fg 908000
+style canvas.light.9
+  fg 008040
+style canvas.light.10
+  fg c06000
+style canvas.light.11
+  fg 4040c0
+style canvas.light.12
+  fg d02020
+style canvas.light.13
+  fg 008080
+style canvas.light.14
+  fg 707000
+style canvas.light.15
+  fg 7020c0
+style canvas.light.16
+  fg 207020
+style canvas.light.17
+  fg c05050
+style canvas.light.18
+  fg 5050a0
+style canvas.light.19
+  fg 404040
+style canvas.light.20
+  fg 3070b0
+style canvas.light.21
+  fg b07000
+style canvas.light.grid
+  fg 909090
+style canvas.light.sel
+  fg 202020
+
+# === area C (ui-packages-layout): Packages sidebar + detail panel, the Layout view, Ctrl+K bar
+# (mockups gui-2, gui-3). The core writes these nodes (crate `editor`:
+# packages, bridge); here their layout and the classic look, `ui/themes/modern` the dark one.
+
+style pkg-page
+  grow 1
+  dir column
+  pad-y 2
+style pkg-row
+  pad 14
+  height 23
+  gap 12
+  font 13
+  accel-fg 707070
+style pkg-dim
+  font 12
+  fg 707070
+style pkg-ok
+  font 13
+  fg 2e7d32
+style pkg-bad
+  font 13
+  fg c62828
+style lay-ok
+  pad 14
+  height 23
+  font 13
+  fg 2e7d32
+style lay-bad
+  pad 14
+  height 23
+  font 13
+  fg c62828
+# The Layout view: its head, the picture, and the checks' line with the open one's list under it.
+style lay-area
+  bg f4f4f4
+  dir column
+  grow 1
+style lay-review
+  dir column
+style lay-split
+  dir column
+  bg a0a0a0
+  hover-bg 3874d8
+  grow 1
+  stretch 1
+style lay-box
+  bg f4f4f4
+  dir column
+  height 200
+style lay-line
+  bg e0e0e0
+  dir row
+  height 28
+  pad 6
+  pad-y 3
+  gap 4
+style lay-check
+  pad 8
+  height 22
+  font 12
+  hover-bg f4f4f4
+  active-bg ffffff
+  radius 3
+style lay-fold
+  width 22
+  height 22
+  hover-bg f4f4f4
+  radius 3
+# What stands in the picture's place, on its dark ground in every theme.
+# What to do first, over an empty schematic.
+style canvas-start
+  dir column
+  width 260
+  gap 2
+style canvas-start-step
+  font 13
+  pad 10
+  height 28
+  radius 4
+  fg 6a6a6a
+  accel-fg 8a8a8a
+  hover-bg e4e4e4
+style lay-none
+  dir column
+  width 260
+  gap 4
+style lay-none-why
+  font 14
+  fg 303030
+style lay-none-from
+  font 12
+  fg 606060
+# The file and what opens it, floating in the picture's top corners (a row over it, no fill).
+style lay-top
+  dir row
+  gap 8
+style lay-chip
+  bg e0e0e0
+  dir row
+  height 26
+  pad 6
+  pad-y 1
+  gap 8
+  radius 4
+style lay-head
+  bg e0e0e0
+  dir row
+  height 32
+  pad 10
+  pad-y 4
+  gap 10
+# The file's name in the head: it takes the room there is, and is cut when that is less.
+style lay-file
+  font 13
+  grow 1
+style lay-title
+  font 13
+style lay-mono
+  font 12
+  fg 707070
+style lay-net
+  grow 1
+  font 12
+  fg 8a6d00
+style lay-tr
+  dir row
+  pad 10
+  height 22
+style lay-tr-sel
+  dir row
+  pad 10
+  height 22
+  bg c8d6ec
+style lay-th-item
+  width 150
+  font 12
+  fg 707070
+style lay-th
+  width 130
+  font 12
+  fg 707070
+style lay-td-item
+  width 150
+  font 12
+style lay-td
+  width 130
+  font 12
+style lay-td-bad
+  width 130
+  font 12
+  fg c62828
+style lay-why
+  font 12
+  fg 707070
+  pad 10
+style lay-actions
+  dir row
+  gap 6
+  pad 10
+  pad-y 8
+style lay-button
+  pad 8
+  height 24
+  border 1
+  border-color a0a0a0
+  radius 4
+# === end area C

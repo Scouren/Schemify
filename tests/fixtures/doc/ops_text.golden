@@ -1,0 +1,23 @@
+# placed by test
+insert inst 0gsrp0 sky130:nfet_01v8
+  at 0 -12.5 R0
+  name "M 1"
+  W "say \"hi\"\n\\"
+
+insert_at 2 prose 0abc
+  | # Title
+  |
+  | | not a marker
+
+delete wire 0d2k1m
+
+put schemify 0
+  doc "x y"
+
+set_field label 2ma7xe 4 ""
+
+set_attr inst 0gsrp0 at 1 2 MR90
+
+remove_attr inst 0gsrp0 inherit VDD
+
+reorder line 3 0

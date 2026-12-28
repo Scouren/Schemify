@@ -1,0 +1,10 @@
+$ __panic cannot open $DIR/secret/key.txt
+code -1
+== .xdg/state/schemify/crashes/*
+schemify-crash 1
+app schemify $VERSION
+os linux x86_64
+at $ADDR
+message
+  __panic: cannot open <path>
+backtrace

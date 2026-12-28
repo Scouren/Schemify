@@ -1,0 +1,39 @@
+Goldens of the config module (docs/port/config.md §8 "Behaviour with no test").
+
+Source: main at 92a48911 (../Schemify-main-ref, crates/model/config, release features: no
+`dev-cli`), through the throwaway oracle program copied here as `oracle_main.rs.txt`
+(scratchpad oracles/config/src/main.rs; Cargo.toml path-depends on main-ref's
+schemify-config and schemify-abi only).
+
+Command (per file, under a memory cap):
+  cd <scratchpad>/oracles/config && CARGO_BUILD_JOBS=2 cargo build --release --offline
+  CAP=2G tools/capped target/release/config-oracle tests/fixtures/config/<name>.cases \
+      <scratchpad>/oracles/config/roots > tests/fixtures/config/<name>.expected
+Each run twice gave identical output.
+
+Format: `<name>.cases` holds cases headed `== <name>`; inside, optional `-- @file lua/<p>.lua`
+sections then `-- @init` (else the whole body is the init source); `-- @view <cur|-> id=cell…`
+and `-- @fire <event> <doc|->` lines (fire.cases). A case with files runs with
+`Config::from_source(init, Some(tmp))` and the tmp path is printed as `<root>`. Expected
+lines: `E/W/I <text>` notify at error/warn/info, `C <name>\t<args>` a command, then
+`P <key> <literal> <Layer Debug>` per plugin option row, `O <key> <options::text_of>` per
+OPTIONS row whose opts_set bit is set, then `== fire <n>` and that fire's requests.
+Escapes in outputs: `\` -> `\\`, newline -> `\n`, tab -> `\t`.
+
+Files: numbers (number -> string in API arguments, plugin literals, print), text_of
+(Number rows at min/max/fractions), errors (~145 bad schemify.* calls), locations (budget and
+memory trips in modules and C library calls, module errors), fire (once/delete ordering,
+UTF-8 globs). `options.md` is main's docs/spec/config.md option table; `example_init.lua`
+is main's docs/examples/init.lua.
+
+Removed case: `concat_grow` (`s = s .. s` forty times). Main's omnilua samples the memory
+cap at instruction checks, so a doubling concat allocates past several GB before the cap
+trips; the oracle was killed at a 1 GB cap (and took the machine down without one). The Zig
+port now runs C Lua 5.4.7 with an exact allocator cap: that case and three like it are
+src/entity/config/test/sandbox.zig ("a memory bomb is refused at allocation").
+
+Re-blessed for C Lua (docs/port/config.md §10, original note 5; every other line is main's
+output unchanged; number text is Zig's, lua_num.zig, so numbers.expected is main's as is):
+  locations.expected rep_huge       `init.lua:1:` -> `init.lua:`: C Lua runs no message handler
+  locations.expected rep_sep_huge   for a memory error, so the line is lost (same reason)
+  locations.expected table_grow     `init.lua:2:` -> `init.lua:` (same reason)

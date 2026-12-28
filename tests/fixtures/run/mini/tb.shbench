@@ -1,0 +1,25 @@
+schemify 1 shbench
+
+inst 0aaaaa ./res
+  at 0 0 R0
+  name R1
+  R 1k
+inst 0aaaab ./cap
+  at 100 0 R0
+  name C1
+  C 1u
+
+label 0bbbba 0 0 R0 in
+label 0bbbbb 0 20 R0 out
+label 0bbbbc 100 0 R0 out
+label 0bbbbd 100 20 R0 0
+
+output v5m "at(v(out), 5m)"
+
+spec v5m
+  min 0.4
+  max 0.6
+
+code tran spice
+  | V1 in 0 1
+  | .tran 1u 10m

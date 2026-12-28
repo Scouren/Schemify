@@ -1,0 +1,140 @@
+//! A row's label as it fits its room: whole, or cut at a character and ended with an ellipsis. The
+//! window's faces are proportional, so the room is compared with the advances of the face's own
+//! glyphs (no kerning: a fraction of a pixel a letter); the bitmap font the tests and a window with
+//! no text service draw with has one width for all.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const lcgf = @import("lcgf");
+const ui_fonts = @import("ui_fonts");
+
+const Face = lcgf.opentype.Face;
+
+/// Bytes of a cut label (`cut`'s buffer).
+pub const MAX = 256;
+/// Advance of a bitmap glyph, font px (LCGF's `Mono`, which the frames measure with).
+const MONO = 0.6;
+
+/// Whether the window draws text through the text service (real faces, UTF-8): `Screen.layout`
+/// sets it. The bundled bitmap font is a byte to a cell and would draw U+2026 as three cells.
+// ponytail: process-global, one window per process.
+pub var real_text = false;
+
+/// A face and the advances of its ASCII letters, in font sizes: what nearly every label is.
+const Known = struct { face: Face, ascii: [128]f32 };
+/// The regular and the bold one, read the first time either is asked for.
+// ponytail: process-global too; they are the program's own bytes.
+var faces: [2]?Known = .{ null, null };
+
+/// A label's text: its size and whether it is bold.
+pub const Type = struct { px: f32, bold: bool = false };
+
+/// What ends a cut label: `…` (1 glyph) in real faces, else three dots.
+fn ellipsis() []const u8 {
+    return if (real_text) "\u{2026}" else "...";
+}
+
+/// The advance of character `c`, in font sizes; a character of another face counts as a digit.
+fn advance(c: u21, bold: bool) f32 {
+    if (!real_text) return MONO;
+    const known = &faces[@intFromBool(bold)];
+    if (known.* == null) known.* = read(if (bold) ui_fonts.bold else ui_fonts.noto);
+    const k = &known.*.?;
+    return if (c < k.ascii.len) k.ascii[c] else ofFace(&k.face, c);
+}
+
+fn read(bytes: []const u8) Known {
+    assert(bytes.len > 0);
+    // tidy: allow(swallowed-error) the window parsed the same bytes to draw any text at all
+    var out: Known = .{ .face = Face.parse(bytes, 0) catch unreachable, .ascii = undefined };
+    for (&out.ascii, 0..) |*a, c| a.* = ofFace(&out.face, @intCast(c));
+    return out;
+}
+
+fn ofFace(f: *const Face, c: u21) f32 {
+    const g = f.cmap.glyph(c);
+    if (g == 0) return MONO;
+    const units: f32 = @floatFromInt(f.hMetrics(g).advance);
+    return units / @as(f32, @floatFromInt(f.units_per_em));
+}
+
+/// Px `text` takes on one line.
+pub fn extent(text: []const u8, t: Type) f32 {
+    assert(t.px > 0);
+    var sum: f32 = 0;
+    var it = std.unicode.Utf8View.initUnchecked(text).iterator();
+    while (it.nextCodepoint()) |c| sum += advance(c, t.bold);
+    return sum * t.px;
+}
+
+/// `label_utf8` as it fits `width` px: whole, or cut at a character and ended with `ellipsis()` in
+/// `buf`. A fit-sized row is as wide as its label, so only a row narrower than its label (a fixed
+/// or shared width) is cut.
+pub fn cut(label_utf8: []const u8, width: f32, t: Type, buf: *[MAX]u8) []const u8 {
+    assert(t.px > 0);
+    if (!real_text and !isAscii(label_utf8)) return cutCells(label_utf8, width, t.px, buf);
+    if (extent(label_utf8, t) <= width + 0.5) return label_utf8;
+    var room = width - extent(ellipsis(), t);
+    var it = std.unicode.Utf8View.initUnchecked(label_utf8).iterator();
+    var k: usize = 0;
+    while (it.nextCodepointSlice()) |c| {
+        room -= extent(c, t);
+        if (room < 0 or k + c.len + ellipsis().len > buf.len) break;
+        @memcpy(buf[k..][0..c.len], c);
+        k += c.len;
+    }
+    @memcpy(buf[k..][0..ellipsis().len], ellipsis());
+    return buf[0 .. k + ellipsis().len];
+}
+
+/// `cut` for the bitmap font, which is a byte to a cell: UTF-8 (µ, …) goes through `Mono.encode`
+/// first, so a cell is a byte.
+fn cutCells(label_utf8: []const u8, width: f32, px: f32, buf: *[MAX]u8) []const u8 {
+    assert(!real_text);
+    var enc: [MAX]u8 = undefined;
+    const label = lcgf.protocol.Mono.encode(label_utf8, &enc);
+    // Unbounded before the row was laid out: a label has `MAX` cells at most.
+    const room = std.math.clamp(@floor((width + 0.5) / (px * MONO)), 0, MAX);
+    const cells: usize = @intFromFloat(room);
+    if (label.len <= cells) {
+        @memcpy(buf[0..label.len], label);
+        return buf[0..label.len];
+    }
+    const n = @min(cells -| ellipsis().len, buf.len - ellipsis().len);
+    @memcpy(buf[0..n], label[0..n]);
+    @memcpy(buf[n..][0..ellipsis().len], ellipsis());
+    return buf[0 .. n + ellipsis().len];
+}
+
+fn isAscii(s: []const u8) bool {
+    for (s) |c| if (c >= 0x80) return false;
+    return true;
+}
+
+test "a label wider than its room is cut with an ellipsis" {
+    const t = std.testing;
+    var buf: [MAX]u8 = undefined;
+    const ten: Type = .{ .px = 10 };
+    try t.expectEqualStrings("Explorer", cut("Explorer", 1000, ten, &buf));
+    try t.expectEqualStrings("E...", cut("Explorer", 24, ten, &buf)); // 4 glyphs of 6 px
+    try t.expectEqualStrings("...", cut("Explorer", 3, ten, &buf));
+    try t.expectEqualStrings("5\xb5s", cut("5\u{b5}s", 1000, ten, &buf)); // the cell's byte
+    try t.expectEqualStrings("5...", cut("5\u{b5}s\u{b5}s", 24, ten, &buf));
+}
+
+test "in the window's own face a label is cut by what its letters take" {
+    const t = std.testing;
+    real_text = true;
+    defer real_text = false;
+    var buf: [MAX]u8 = undefined;
+    const ten: Type = .{ .px = 10 };
+    // Narrow letters take less than wide ones, and bold more than regular.
+    try t.expect(extent("illi", ten) < 0.5 * extent("mmmm", ten));
+    try t.expect(extent("Agent", .{ .px = 10, .bold = true }) > extent("Agent", ten));
+    const room = extent("Explorer", ten);
+    try t.expectEqualStrings("Explorer", cut("Explorer", room, ten, &buf));
+    const less = cut("Explorer", room - 1, ten, &buf);
+    try t.expect(std.mem.endsWith(u8, less, "\u{2026}") and extent(less, ten) <= room - 1);
+    try t.expect(std.mem.startsWith(u8, less, "Expl"));
+    try t.expectEqualStrings("\u{2026}", cut("Explorer", 3, ten, &buf));
+}

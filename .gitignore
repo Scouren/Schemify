@@ -1,0 +1,8 @@
+.zig-cache/
+zig-out/
+zig-pkg/
+result
+vgcore.*
+__pycache__/
+.local/
+/.schemify/

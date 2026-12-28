@@ -1,0 +1,31 @@
+schemify 1 shbench
+  doc "current mirror: the output current at 0.9 V and at the 0.2 V compliance point"
+  corner tt
+
+inst 0aaaaa ./mirror
+  at 0 0 R0
+  name X1
+
+label 0bbbba -80 0 R0 ref
+label 0bbbbb 80 0 R0 out
+label 0bbbbc -80 40 R0 0
+
+corner tt
+  lib models.lib tt
+
+output iout "-at(i(vo), 0.9)"
+  unit A
+output iout_low "-at(i(vo), 0.2)"
+  unit A
+
+spec iout
+  min 19.4u
+  max 20.6u
+spec iout_low
+  min 18.5u
+
+code dc spice
+  | VS vdd 0 1.8
+  | IREF vdd ref 10u
+  | VO out 0 0.9
+  | .dc VO 0.05 1.5 0.01

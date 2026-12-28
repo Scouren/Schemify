@@ -1,0 +1,62 @@
+dc_param.hspice.sw0	ok 2 | "DC transfer characteristic" false 21 "volts":2 "v(0)":2 "v(a)":2 "v(in)":2 "i(v1)":3 s 0-21 h fe55c60ef3f261dd | "DC transfer characteristic" false 21 "volts":2 "v(0)":2 "v(a)":2 "v(in)":2 "i(v1)":3 s 0-21 h 230120333e2c8b80
+dc_param.hspice.sw0 grouped	1 42:2
+dc_step.ascii.raw	ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 1a690b2127ae417c | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0c5273d398123aa5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 2df92ab46a93172c
+dc_step.ascii.raw grouped	1 165:5
+dc_step.bin.raw	ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 2177e4adafd7a143 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0b8b03484a2922c5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 916804e331103799
+dc_step.bin.raw grouped	1 165:5
+dc_step.hspice.sw0	ok 3 | "DC transfer characteristic" false 41 "volts":2 "v(0)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 h f33af0cdf5c34f87 | "DC transfer characteristic" false 41 "volts":2 "v(0)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 h a5b5c1722d604403 | "DC transfer characteristic" false 41 "volts":2 "v(0)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 h 302119cad3195fb6
+dc_step.hspice.sw0 grouped	1 123:3
+dc_step.xyce.ascii.raw	ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC Sweep: Step 2 of 21 params:  name = V1 value = 0  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h fae58726518a5e69 | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC Sweep: Step 2 of 21 params:  name = V1 value = 0  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 5add11571871b4d7 | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC Sweep: Step 2 of 21 params:  name = V1 value = 0  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 92d2cc1cac6a9895
+dc_step.xyce.ascii.raw grouped	1 63:3
+dc_step.xyce.bin.raw	ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+dc_step.xyce.bin.raw grouped	1 63:3
+rc_tran.ascii.raw	ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h ebb6a245eb093e8d
+rc_tran.ascii.raw grouped	1 446:1
+rc_tran.bin.raw	ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 028a0add9c4c6561
+rc_tran.bin.raw grouped	1 446:1
+rc_tran.hspice.tr0	ok 1 | "Transient Analysis" false 71 "time":0 "v(0)":2 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-71 h 6db5e5c229680f62
+rc_tran.hspice.tr0 grouped	1 71:1
+rc_tran.xyce.ascii.raw	ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h f4538b4d54c618b7
+rc_tran.xyce.ascii.raw grouped	1 340:1
+rc_tran.xyce.bin.raw	ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h 3ac533a7270ddf4f
+rc_tran.xyce.bin.raw grouped	1 340:1
+rlc_ac.ascii.raw	ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h ea275e02248a2238
+rlc_ac.ascii.raw grouped	1 101:1
+rlc_ac.bin.raw	ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h a64490fcb009922a
+rlc_ac.bin.raw grouped	1 101:1
+rlc_ac.hspice.ac0	ok 1 | "AC Analysis" true 101 "hertz":1 "v(0)":2 "v(in)":2 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h cb2400a8a0df1d70
+rlc_ac.hspice.ac0 grouped	1 101:1
+rlc_ac.xyce.ascii.raw	ok 1 | "AC Analysis" true 101 "frequency":1 "IN":2 "L1#branch":3 "MID":2 "OUT":2 "V1#branch":3 s 0-101 h 753cabf07fd77bfc
+rlc_ac.xyce.ascii.raw grouped	1 101:1
+rlc_ac.xyce.bin.raw	ok 1 | "AC Analysis" true 101 "frequency":1 "IN":2 "L1#branch":3 "MID":2 "OUT":2 "V1#branch":3 s 0-101 h a513d8bfd6a1d11e
+rlc_ac.xyce.bin.raw grouped	1 101:1
+cases/ltspice_mixed.raw	ok 1 | "Transient Analysis" false 4 "time":0 "v(n1)":2 "v(n2)":2 s 0-4 h 20c57adb2ce369ea
+cases/ltspice_one.raw	ok 1 | "Transient Analysis" false 3 "time":0 s 0-3 h 372edfc2fa33eeb5
+cases/ltspice_f64.raw	ok 1 | "Transient Analysis" false 3 "time":0 "v(n1)":2 s 0-3 h 5e2e6ebaf75c1e88
+cases/ltspice_fast.raw	ok 1 | "Transient Analysis" false 3 "time":0 "v(n1)":2 "v(n2)":2 s 0-3 h 5d1f477a14a181ed
+cases/nutbin_complex.raw	ok 1 | "AC Analysis" true 3 "frequency":1 "v(o)":2 s 0-3 h 114a1c2c45981111
+cases/zeros.raw	ok 1 | "z" false 2 "time":0 "x":2 s 0-2 h 0c8210784d8af5a5
+cases/utf16_bom.raw	ok 1 | "Transient Analysis" false 2 "time":0 "v(ü)":2 s 0-2 h 4bf82d9aa0def57f
+cases/hspice_crlf.sw0	ok 2 | "DC transfer characteristic" false 21 "volts":2 "v(0)":2 "v(a)":2 "v(in)":2 "i(v1)":3 s 0-21 h fe55c60ef3f261dd | "DC transfer characteristic" false 21 "volts":2 "v(0)":2 "v(a)":2 "v(in)":2 "i(v1)":3 s 0-21 h 230120333e2c8b80
+cases/hspice_b.tr0	ok 1 | "Transient Analysis" false 71 "time":0 "v(0)":2 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-71 h 6db5e5c229680f62
+cases/complex_blocks.raw	ok 2 | "AC Analysis" true 2 "frequency":1 "v(out)":2 s 0-2 h f9b223da5b961038 | "AC Analysis" true 2 "frequency":1 "v(out)":2 s 0-2 h 88629deb9d5488dc
+cases/bad_count.raw	err malformed header: bad variable count: 1_0
+cases/bad_points.raw	err malformed header: bad point count: -3
+cases/vars_first.raw	err malformed header: Variables: before No. Variables:
+cases/eof_vars.raw	err malformed header: end of file in variable list
+cases/mismatch.raw	err malformed header: bad variable line: Values:
+cases/zero.raw	err malformed header: zero points or variables
+cases/bad_var.raw	err malformed header: bad variable line:  0
+cases/eof_header.raw	err malformed header: unexpected end of file in header
+cases/overflow.raw	err malformed header: end of file in variable list
+cases/hspice_noend.tr0	err malformed header: no `$&%#` ending the header
+cases/hspice_counts.tr0	err malformed header: 3 variables, 2 sweep parameters
+cases/hspice_words.tr0	err malformed header: fewer words than 3 variables need
+cases/hspice_types.tr0	err malformed header: type codes `x 1`
+cases/hspice_scale.tr0	err malformed header: scale type 9
+cases/hspice_nodata.tr0	err malformed ascii values at point 0
+cases/hspice_bad.tr0	err malformed ascii values at point 0
+cases/not_ascii.tr0	err malformed header: not ASCII
+cases/nan_values.raw	ok 1 | "" false 2 "t":0 s 0-2 h 34c0fdf4b970949d
+cases/hex_value.raw	err malformed ascii values at point 0
+cases/index_float.raw	ok 1 | "" false 2 "t":0 s 0-2 h 76129ad845b38de5

@@ -1,0 +1,34 @@
+schemify 1 shbench
+  doc "input-referred noise density at 1 MHz"
+  corner tt
+
+inst 0aaaaa ./ota
+  at 0 0 R0
+  name X1
+
+label 0bbbaa -80 0 R0 inp
+label 0bbbab 80 0 R0 inn
+label 0bbbac -80 40 R0 out
+label 0bbbad 80 40 R0 ib
+label 0bbbae -80 80 R0 vdd
+label 0bbbaf 80 80 R0 0
+
+corner ff
+  lib models.lib ff
+corner ss
+  lib models.lib ss
+corner tt
+  lib models.lib tt
+
+output vni "at(v(inoise_spectrum), 1meg)"
+
+spec vni
+  max 6.9n
+
+code noise spice
+  | VS vdd 0 1.8
+  | VIP inp 0 dc 0.9 ac 1
+  | VIN inn 0 dc 0.9
+  | IB vdd ib 10u
+  | CLOAD out 0 1p
+  | .noise out VIP dec 20 10 1G

@@ -1,0 +1,53 @@
+Goldens from main at 92a48911 (../Schemify-main-ref, read-only), made by a throwaway Rust
+program depending only on schemify-run, schemify-doc and schemify-elab by path (its source is
+oracle_main.rs.txt here; Cargo.lock copied from main).
+
+  cd <scratchpad>/oracles/run
+  CARGO_TARGET_DIR=$PWD/target CARGO_BUILD_JOBS=2 tools/capped nix develop <main-ref> -c cargo build --release --offline
+  cd <this repository> && tools/capped nix develop -c <oracle>/target/release/run-oracle tests/fixtures/run tests/fixtures/run
+
+Inputs: rc/ (main's tests/common/mod.rs RES, CAP, RC_BENCH, verbatim), fake.sh (FAKE).
+Outputs:
+  rc.keys             write_key of expand(corners ff tt, sweep rsw) and expand(corner ff, mc),
+                      sim_seed table, design hashes (ngspice; +env X=1; no jobs; xyce)
+  rc_ngspice.results  write_results after main's Runner ran those 6 jobs on the dev shell's
+                      ngspice-45 (main writes netlist.cir itself; the port goes through SPRack)
+
+Part 2 (run2 oracle, same main revision and toolchain; source oracle2_main.rs.txt here):
+
+  cd <scratchpad>/oracles/run2   # schemify-run/doc/elab by path, libm =0.2.16, main's lock
+  CARGO_TARGET_DIR=$PWD/target CARGO_BUILD_JOBS=2 tools/capped nix develop <main-ref> -c cargo build --release --offline
+  run2-oracle cp tests/fixtures/run
+
+  cp.golden           `pass total confidence bits` of clopper_pearson_low over totals
+                      1 2 3 7 10 60 100 400 1000 2200 2300 100000, passes 0 1 2 3 8 12 50 99
+                      990 2199 2299 99999 100000 (≤ total), confidences .5 .9 .95 .975 .99
+                      .999 (main's pass == total branch is std powf; the port's libm pow
+                      gives the same bits on all of them)
+  run2-oracle opt tests/fixtures/run
+
+  optimize.golden     every evaluation of six OptRun loops over synthetic raw files (main's
+                      tests/optimize.rs and tests/centering.rs benches: weights, unit,
+                      random seed 9, configs x corners with failing candidates, maximin,
+                      mincost 120 x 200 samples and its verify): `first_job params : objectives
+                      = score` as f64 bits; the port equals it byte for byte
+  (Cargo.toml of the oracle: oracle2_Cargo.toml.txt; libm goldens: tests/fixtures/expr/lgamma)
+
+Part 3 (2026-11-27): the ustar stream.
+
+  oracle3_main.rs.txt main's run remote.rs `ustar` + `header` copied verbatim (92a48911;
+                      both are private, std only), in a scratch crate with no dependencies
+  cargo run --release -- d ustar.golden, over a directory made with
+    printf '* x\n.end\n' > d/netlist.cir; printf '`define K 1\n' > d/sub/deeper/k.inc
+    m.osdi = bytes i % 256 for i in 0..1300; d/empty empty; d/stdout.log "own\n" (skipped)
+    touch -d @1700000000 on the four sent files
+  ustar.golden        the stream (5.5 KiB); the port's `remote.ustar` writes the same bytes
+
+  op/                 main's tests/op.rs NMOS, XFET, AMP and BENCH constants written out as
+                      cell files (nmos.shprim, xfet.shprim, amp.shcomp, tb.shbench)
+
+va_two/: written by hand (2026-12-03). `amp` has two Verilog-A bodies, both `module amp` (gains 2
+and 5); `ac.shbench` takes one, the other, or both in one netlist (which is refused).
+
+compilers/: what real compilers wrote about broken sources (2026-12-03), for `run/messages.zig`:
+OpenVAF-Reloaded 24.0.2mob (colours and all, its directory made /p), VerA 0.20 `--lint`, Icarus 13.

@@ -1,0 +1,53 @@
+schemify 1 shbench
+  corner tt
+
+inst 0aaaaa ./res
+  at 0 0 R0
+  name R1
+  R R
+inst 0aaaab ./cap
+  at 100 0 R0
+  name C1
+  C C
+
+label 0bbbba 0 0 R0 in
+label 0bbbbb 0 20 R0 out
+label 0bbbbc 100 0 R0 out
+label 0bbbbd 100 20 R0 0
+
+var R 3.3k
+  min 100
+  max 10k
+  dist gauss 50
+var C 1u
+
+corner ff
+  set C 0.5u
+corner tt
+  set C 1u
+
+sweep rsw
+  var R
+  values 1k 2k 3k
+
+montecarlo mc
+  samples 4
+  seed 11
+
+optimize fit
+  algo nelder-mead
+  goal tau target 1m
+  vary R
+  budget 40
+
+output tau "cross(v(out), 0.6321205588285577)"
+output v1m "at(v(out), 1m)"
+
+spec v1m
+  min 0.3
+  max 0.9
+
+code tran spice
+  | V1 in 0 1
+  | .ic v(out)=0
+  | .tran 1u 5m 0 1u uic

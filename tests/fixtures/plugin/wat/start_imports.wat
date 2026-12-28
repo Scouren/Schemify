@@ -1,0 +1,12 @@
+(module 
+        (import "schemify" "table_len" (func $len (param i32) (result i32)))
+        (import "schemify" "read_column" (func $col (param i32 i32 i32 i32 i32 i32) (result i32)))
+        (import "schemify" "fs_read" (func $fs (param i32 i32) (result i32)))
+        (func $s (drop (call $len (i32.const 0)))
+                 (drop (call $col (i32.const 0) (i32.const 0) (i32.const 0) (i32.const 1) (i32.const 0) (i32.const 4)))
+                 (drop (call $fs (i32.const 0) (i32.const 1))))
+        (start $s) 
+    (memory (export "memory") 1)
+    (func (export "schemify_alloc") (param i32) (result i32) i32.const 8)
+    (func (export "schemify_on_event") (param i32 i32) (result i64) i64.const 0)
+ (func (export "schemify_abi") (result i32) i32.const 1))

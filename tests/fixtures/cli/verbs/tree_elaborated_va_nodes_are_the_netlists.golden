@@ -1,0 +1,81 @@
+$ --clean tree opamp2_ac.shbench --json --config children --config current --config diagram --config golden --config xtor --config one
+code 0
+-- stdout
+{"config":"children","roots":[{"path":"/XDUT","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":4,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":true,"va":1,"devices":4,"children":[]}]}],"count_va":4}
+{"config":"current","roots":[{"path":"/XDUT","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+{"config":"diagram","roots":[{"path":"/XDUT","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":4,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":true,"va":1,"devices":4,"children":[]}]}],"count_va":4}
+{"config":"golden","roots":[{"path":"/XDUT","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+{"config":"xtor","roots":[{"path":"/XDUT","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":0,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":true,"elaborated":true,"va":0,"devices":4,"children":[]}]}],"count_va":0}
+{"config":"one","roots":[{"path":"/XDUT","cell":"opamp2","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XDUT/XS2","cell":"cs_stage","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+-- stderr
+W037 opamp2_ac /XDUT/XS1/XDP beh: config `inst` rule `/XDUT/XS1/XDP beh` names no instance (paths are `/`-joined instance names from the bench, e.g. `/X1/X3`)
+$ --clean netlist opamp2_ac.shbench --dialect ngspice --config children
+code 0
+-- stdout
+* opamp2_ac (schemify ngspice)
+CFB fb 0 1 m=1
+CLA oa 0 2p m=1
+LFB oa fb 1G m=1
+VCM cm 0 dc 0.9 ac 1
+VDD vdd 0 1.8
+XDUT cm fb oa vdd 0 opamp2
+.ac dec 50 1 10G
+.subckt opamp2 inp inn out vdd vss
+CC o1 out 1.59p m=1
+NXS1 inn inp o1 vdd vss beh_stage1 gm=0.001 itail=0.0001 rout=100k fp2=1.59g vsat_hi=0.2 vsat_lo=0.5
+NXS2 o1 out vdd vss beh_cs_stage type=-1 gm=5m id=500u vth=0.4 rout=20k vdsat_l=0.2
+.ends opamp2
+.control
+pre_osdi cs_stage.osdi
+.endc
+.control
+pre_osdi ota_beh.osdi
+.endc
+.model beh_cs_stage cs_stage
+.model beh_stage1 ota_beh
+.end
+-- stderr
+$ --clean netlist opamp2_ac.shbench --dialect ngspice --config one
+code 0
+-- stdout
+* opamp2_ac (schemify ngspice)
+CFB fb 0 1 m=1
+CLA oa 0 2p m=1
+LFB oa fb 1G m=1
+NXDUT cm fb oa vdd 0 beh_opamp2 a0=1e4 gbw=100meg fp2=400meg sr=63e6 voh=0.2 vol=0.2
+VCM cm 0 dc 0.9 ac 1
+VDD vdd 0 1.8
+.ac dec 50 1 10G
+.control
+pre_osdi opamp_beh.osdi
+.endc
+.model beh_opamp2 opamp_beh
+.end
+-- stderr
+W037 opamp2_ac /XDUT/XS1/XDP beh: config `inst` rule `/XDUT/XS1/XDP beh` names no instance (paths are `/`-joined instance names from the bench, e.g. `/X1/X3`)
+$ --clean netlist opamp2_ac.shbench --dialect ngspice --config children
+code 0
+-- stdout
+* opamp2_ac (schemify ngspice)
+CFB fb 0 1 m=1
+CLA oa 0 2p m=1
+LFB oa fb 1G m=1
+VCM cm 0 dc 0.9 ac 1
+VDD vdd 0 1.8
+XDUT cm fb oa vdd 0 opamp2
+.ac dec 50 1 10G
+.subckt opamp2 inp inn out vdd vss
+CC o1 out 1.59p m=1
+NXS1 inn inp o1 vdd vss beh_stage1 gm=0.001 itail=0.0001 rout=100k fp2=1.59g vsat_hi=0.2 vsat_lo=0.5
+.ends opamp2
+.control
+pre_osdi ota_beh.osdi
+.endc
+.model beh_stage1 ota_beh
+.end
+-- stderr
+$ --clean tree opamp2_ac.shbench --json --config children
+code 0
+-- stdout
+{"config":"children","roots":[{"path":"/XDUT","cell":"opamp2","impl":"schematic","lang":"schematic","veriloga":false,"fundamental":false,"elaborated":true,"va":3,"devices":1,"children":[{"path":"/XDUT/XS1","cell":"stage1","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":false,"elaborated":true,"va":3,"devices":0,"children":[{"path":"/XDUT/XS1/XDP","cell":"diffpair","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XDUT/XS1/XLD","cell":"mirror","impl":"beh","lang":"veriloga","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]}]}],"count_va":3}
+-- stderr

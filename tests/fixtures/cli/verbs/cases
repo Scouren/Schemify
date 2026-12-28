@@ -1,0 +1,462 @@
+# The headless verbs, case by case (src/view/cli/test_cli.zig reads this file; directives
+# are listed there). The `.golden` beside each case is what the command prints and
+# writes; `zig build test-cli -- --bless` rewrites them.
+
+# ---- cli.rs ----
+
+case fmt_check_and_rewrite
+copy format/ota5t.shcomp a.shcomp
+copy format/ota5t.messy.shcomp b.shcomp
+run fmt --check a.shcomp
+run fmt --check b.shcomp
+run fmt b.shcomp
+show b.shcomp
+run fmt --check b.shcomp
+
+case fmt_reports_parse_errors_with_path
+write bad.shcomp "schemify 1 shcomp\nwire zz 0 0\n"
+run fmt bad.shcomp
+
+case merge_driver
+copy format/ota5t.shcomp O
+copy format/ota5t.shcomp A
+copy format/ota5t.shcomp B
+replace A "  at -60 -300 R0" "  at 999 -300 R0"
+replace B "name M2\n  W Wp" "name M2\n  W 7"
+run merge-driver O A B x.shcomp
+show A
+copy format/ota5t.shcomp A
+replace A "name M2\n  W Wp" "name M2\n  W 3"
+run merge-driver O A B x.shcomp
+show A
+
+case diff_lists_changed_records
+copy format/ota5t.shcomp a.shcomp
+copy format/ota5t.shcomp b.shcomp
+replace b.shcomp "name M2\n  W Wp" "name M2\n  W 7"
+run diff a.shcomp a.shcomp
+run diff a.shcomp b.shcomp
+
+case usage_errors_exit_2
+run frobnicate
+run git-setup
+run merge-driver O
+run diff missing-a missing-b
+run fmt
+run fmt --check
+run rpc --bogus
+run rpc --listen
+run mcp one two
+run check
+run run --jobs 0 tb.shbench
+run netlist a.shcomp b.shcomp
+run netlist a.shcomp --set noequals
+exists site
+run --version
+run help
+
+case netlist_and_check_a_project_cell
+copy cli/verbs/inv inv
+run check $DIR/inv/top.shcomp
+run netlist $DIR/inv/top.shcomp
+run netlist $DIR/inv/top.shcomp --dialect cdl -o top.cdl
+show top.cdl
+run netlist $DIR/inv/top.shcomp
+
+case check_of_a_cell_that_is_only_a_model
+copy run/va_opamp p
+run check $DIR/p/opamp_beh.shprim
+run netlist $DIR/p/opamp_beh.shprim
+
+case check_names_a_model_whose_ports_are_swapped
+copy run/va_opamp p
+run check $DIR/p/ac.shbench
+replace p/opamp_beh.shprim "module opamp_beh(inp, inn," "module opamp_beh(inn, inp,"
+run check $DIR/p/ac.shbench
+
+case a_schemify_lib_path_resolves_beside_the_manifest
+copy cli/verbs/inv inv
+copy cli/verbs/inv/top.shcomp blk/schematics/top.shcomp
+copy cli/verbs/inv/inv.shcomp blk/schematics/inv.shcomp
+copy cli/verbs/inv/dev blk/build/schematic/.schemify/dev
+write blk/build/schematic/schemify.project "schemify 1 project\n  root ../..\n\nlib dev path .schemify/dev\n"
+run netlist $DIR/inv/top.shcomp
+cd blk/build/schematic
+run --project . netlist ../../schematics/top.shcomp
+
+case netlist_through_a_manifest_kept_apart
+copy cli/verbs/inv inv
+copy cli/verbs/inv/top.shcomp blk/schematics/top.shcomp
+copy cli/verbs/inv/inv.shcomp blk/schematics/inv.shcomp
+copy cli/verbs/inv/dev blk/dev
+write blk/build/schematic/schemify.project "schemify 1 project\n  root ../..\n\nlib dev path dev\n"
+run netlist $DIR/inv/top.shcomp
+cd blk/build/schematic
+run --project . netlist ../../schematics/top.shcomp -o top.spice
+show blk/build/schematic/top.spice
+cd .
+run --project $DIR/blk/build/schematic netlist $DIR/blk/schematics/top.shcomp
+cd blk/build/schematic
+run netlist ../../schematics/top.shcomp
+run --project
+run --project ../.. netlist x.shcomp
+
+case netlist_gate_and_usage_errors
+copy cli/verbs/inv inv
+write schemify.project "schemify 1 project\n"
+write bad.shbench "schemify 1 shbench\n\ninst 0aaaaa ./nowhere\n  at 0 0 R0\n  name X1\n"
+run netlist bad.shbench
+run check bad.shbench
+run netlist bad.shbench --allow-errors
+run netlist $DIR/inv/top.shcomp --dialect bogus
+run netlist
+
+case user_config_flags_and_pack_commands
+copy format/ota5t.shcomp a.shcomp
+write bad.lua "schemify.opt.snap = 5\nschemify.opt.nope = 1\n"
+run -u bad.lua fmt --check a.shcomp
+run --clean fmt --check a.shcomp
+run --clean -u x.lua fmt
+write .xdg/config/schemify/init.lua "print('from init')"
+run fmt --check a.shcomp
+write pkg/demo.wasm "demo"
+write .xdg/config/schemify/init.lua "schemify.pack.add { { path = [==[$DIR/pkg]==], name = 'demo' } }"
+run pack status
+run pack sync
+show .xdg/config/schemify/schemify-pack.lock
+run pack status
+run pack
+run pack frobnicate
+run --clean pack status
+
+case version_prints_the_package_version
+run --version
+run -V
+run version
+
+case cdl_leaves_ideal_parts_out
+copy cli/verbs/inv inv
+append inv/top.shcomp "\ninst v00009 core:vsource\n  at 240 30 R0\n  name V9\n  value \"dc 1\"\n"
+run netlist $DIR/inv/top.shcomp
+run netlist $DIR/inv/top.shcomp --dialect cdl
+
+# ---- tree.rs ----
+
+case tree_count_va_burns_down
+copy cli/tree/native .
+write schemify.project "schemify 1 project\n"
+replace opamp2_ac.shbench "config xtor\n" "config one\n  inst /XDUT/XS1/XDP beh\n\nconfig xtor\n"
+run --clean tree opamp2.shcomp --json
+run --clean tree opamp2_ac.shbench --json
+run --clean tree opamp2.shcomp
+replace cs_stage.shcomp "\n  default beh\n" "\n  default schematic\n"
+run --clean tree opamp2.shcomp --json
+run --clean tree opamp2_ac.shbench --json
+run --clean tree opamp2.shcomp
+replace mirror.shcomp "\n  default beh\n" "\n  default schematic\n"
+replace diffpair.shcomp "\n  default beh\n" "\n  default schematic\n"
+replace stage1.shcomp "\n  default beh\n" "\n  default schematic\n"
+replace opamp2.shcomp "\n  default beh\n" "\n  default schematic\n"
+run --clean tree opamp2.shcomp --json
+run --clean tree opamp2_ac.shbench --json
+run --clean tree opamp2.shcomp
+
+case tree_elaborated_va_nodes_are_the_netlists
+copy cli/tree/native .
+write schemify.project "schemify 1 project\n"
+replace opamp2_ac.shbench "config xtor\n" "config one\n  inst /XDUT/XS1/XDP beh\n\nconfig xtor\n"
+run --clean tree opamp2_ac.shbench --json --config children --config current --config diagram --config golden --config xtor --config one
+run --clean netlist opamp2_ac.shbench --dialect ngspice --config children
+run --clean netlist opamp2_ac.shbench --dialect ngspice --config one
+replace opamp2.shcomp "  name XS2\n" "  name XS2\n  ignore true\n"
+run --clean netlist opamp2_ac.shbench --dialect ngspice --config children
+run --clean tree opamp2_ac.shbench --json --config children
+
+case tree_the_hdl_form_is_veriloga
+copy cli/tree/fallback .
+write schemify.project "schemify 1 project\n"
+run --clean tree opamp2.shcomp --json
+
+case tree_usage_and_design_errors
+copy cli/tree/native .
+write schemify.project "schemify 1 project\n"
+code --clean --help
+run --clean tree
+run --clean tree opamp2.shcomp extra.shcomp
+run --clean tree opamp2.shcomp --dialect xyce
+run --clean tree opamp2.shcomp --config
+run --clean tree nowhere.shcomp
+run --clean tree mos.shprim
+run --clean tree opamp2_ac.shbench --config nope
+replace stage1.shcomp "./mirror" "./nowhere"
+replace opamp2.shcomp "\n  default beh\n" "\n  default schematic\n"
+replace stage1.shcomp "\n  default beh\n" "\n  default schematic\n"
+run --clean tree opamp2.shcomp
+
+# ---- rpc.rs ----
+
+case rpc_cli_methods_answer_what_the_cli_does
+write schemify.project "schemify 1 project\n"
+copy format/ota5t.shcomp a.shcomp
+copy format/ota5t.messy.shcomp b.shcomp
+stdin "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"fmt\",\"params\":[\"--check\",\"a.shcomp\"]}\n{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"fmt\",\"params\":[\"--check\",\"b.shcomp\"]}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"diff\",\"params\":[\"a.shcomp\",\"b.shcomp\"]}\n"
+run --clean rpc
+run --clean fmt --check b.shcomp
+run --clean diff a.shcomp b.shcomp
+
+case rpc_edit_applies_ops_and_refuses_bad_ones
+write schemify.project "schemify 1 project\n"
+copy format/ota5t.shcomp a.shcomp
+copy format/ota5t.shcomp orig.shcomp
+stdin "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"edit\",\"params\":{\"file\":\"$DIR/a.shcomp\",\"ops\":\"set_attr inst 1j446r W 7\",\"label\":\"size\"}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"edit\",\"params\":{\"file\":\"$DIR/a.shcomp\",\"ops\":\"set_attr inst zzzzzz W 7\",\"label\":\"size\"}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"edit\",\"params\":{\"file\":\"$DIR/a.shcomp\"}}\n"
+code --clean rpc
+run --clean diff orig.shcomp a.shcomp
+
+case rpc_edit_stays_inside_the_project_root
+write p/schemify.project "schemify 1 project\n"
+write other/schemify.project "schemify 1 project\n"
+copy format/ota5t.shcomp other/victim.shcomp
+cd p
+stdin "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"edit\",\"params\":{\"file\":\"$DIR/other/victim.shcomp\",\"ops\":\"set_attr inst 1j446r W 7\"}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"edit\",\"params\":{\"file\":\"../other/victim.shcomp\",\"ops\":\"set_attr inst 1j446r W 7\"}}\n"
+run --clean rpc
+run --clean diff $DIR/other/victim.shcomp $FIX/format/ota5t.shcomp
+
+case rpc_malformed_input_never_stops_the_stream
+write schemify.project "schemify 1 project\n"
+stdin "{\"jsonrpc\":\"2.0\",\"id\":1\n[1,2]\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"no.such\",\"params\":[]}\n{\"jsonrpc\":\"2.0\",\"method\":\"rpc.methods\"}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"rpc.methods\",\"params\":[]}\n"
+run --clean rpc
+
+case rpc_listens_on_a_unix_socket
+write schemify.project "schemify 1 project\n"
+sock $DIR/s.sock "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"rpc.methods\",\"params\":[]}"
+
+# ---- run.rs (the parts before a simulator starts) ----
+
+case run_refusals_before_a_simulator
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write init.lua "schemify.sim('espice', { path = 'sh', args = { '-c', 'exit 0', 'fake', '{netlist}', '{raw}' } })\nschemify.sim('ngspice', { path = 'sh', args = { '-c', 'exit 0', 'fake', '{netlist}', '{raw}' } })\n"
+run -u init.lua run tb.shbench --dialect cdl
+run -u init.lua run tb.shbench --dialect bogus
+run -u init.lua netlist tb.shbench --dialect espice
+run -u init.lua netlist tb.shbench --config beh
+
+case run_a_pdk_pins_its_simulator
+write schemify.project "schemify 1 project\n\nlib tech map tech.map\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write init.lua "schemify.sim('ngspice', { path = 'sh' })\nschemify.opt.simulator = 'ngspice'\n"
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator espice\n"
+run -u init.lua netlist tb.shbench
+run -u init.lua netlist tb.shbench --dialect ngspice
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n"
+run -u init.lua netlist tb.shbench
+write init.lua "schemify.sim('ngspice', { path = 'sh' })\nschemify.opt.simulator = 'ngspice'\nschemify.sim('xyce', { path = '/nonexistent/Xyce' })\n"
+env PATH ""
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator hspice\n"
+run -u init.lua netlist tb.shbench
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator vacask\n"
+run -u init.lua netlist tb.shbench
+
+# ---- run.rs: the runs (a fake simulator checks the netlist it is handed is a non-empty file,
+# main's text netlist there and SPRack's netlist.cir here, plan decision 2, then writes
+# main's raw file) ----
+
+case run_opens_the_cells_of_every_selected_config
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write init.lua "schemify.sim('ngspice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+run -u init.lua run tb.shbench --config beh --config sch
+run -u init.lua run tb.shbench --config sch --config beh
+code -u init.lua run tb.shbench --config nope
+
+case run_records_the_bench_name_the_editor_looks_for
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write init.lua "schemify.sim('ngspice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+run -u init.lua run tb.shbench
+show .schemify/runs/*/bench
+write rel/schemify.project "schemify 1 project\n\nlib benches path benches\n"
+write rel/benches/amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write rel/benches/res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write rel/benches/tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write rel/init.lua "schemify.sim('ngspice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+cd rel
+run -u init.lua run benches/tb.shbench
+show rel/.schemify/runs/*/bench
+write abs/schemify.project "schemify 1 project\n\nlib benches path benches\n"
+write abs/benches/amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write abs/benches/res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write abs/benches/tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write abs/init.lua "schemify.sim('ngspice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+cd abs
+run -u init.lua run $DIR/abs/benches/tb.shbench
+show abs/.schemify/runs/*/bench
+
+case run_starts_every_simulator
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+append res.shprim "  format spectre \"{name} ({A} {B}) resistor r=1k\"\n"
+write init.lua "schemify.sim('xyce', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\nschemify.sim('spectre', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\nschemify.sim('ltspice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', 'netlist.raw' } })\nschemify.sim('hspice', { path = 'sh', args = { '-c', [==[cp '$FIX/wave/rc_tran.hspice.tr0' out.tr0]==], 'fake', '{netlist}' } })\n"
+run -u init.lua run tb.shbench --dialect xyce
+run -u init.lua run tb.shbench --dialect ltspice
+run -u init.lua run tb.shbench --dialect spectre
+run -u init.lua run tb.shbench --dialect hspice
+run netlist tb.shbench --dialect cdl
+run -u init.lua run tb.shbench --dialect cdl
+
+case a_pdk_runs_on_its_host
+write schemify.project "schemify 1 project\n\nlib tech map tech.map\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+mkdir tmp
+write bin/ssh "#!/bin/sh\nprintf '%s\\n' \"$*\" >> '$DIR/ssh.log'\nwhile [ $# -gt 0 ]; do case \"$1\" in --) shift; break ;; -o) shift 2 ;; -*) shift ;; *) break ;; esac; done\nshift\nTMPDIR='$DIR/tmp' exec sh -c \"$*\"\n"
+write bin/fake "#!/bin/sh\ntest -s \"$1\" || exit 4\nprintf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"\n"
+exec bin/ssh
+exec bin/fake
+write init.lua "schemify.sim('xyce', { path = '/nonexistent/Xyce' })\nschemify.sim('xyce', { host = 'pdk@server', path = '$DIR/bin/fake', args = { '{netlist}', '{raw}' } })\n"
+env PATH "$DIR/bin:$PATH"
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n  host pdk@server\n"
+run -u init.lua run tb.shbench
+show ssh.log
+show .schemify/runs/*/0/command.log
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n  host -oProxyCommand=evil\n"
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n  host \"pdk@server -oProxyCommand=evil\"\n"
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n  host pdk@server;reboot\n"
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n  host other@server\n"
+run -u init.lua run tb.shbench
+write tech.map "schemify 1 techmap\n  pdk kit\n  simulator xyce\n"
+run -u init.lua run tb.shbench
+append init.lua "schemify.sim('xyce', { host = 'me@farm', path = '/x/xyce' })\n"
+run -u init.lua run tb.shbench
+
+# ---- simulator wrappers (not main's: plan decisions 9–11; goldens hand-checked) ----
+
+case wrapper_install_asks_consent
+write wrap/simulator.records "schemify 1 simulator\nname espice\ngrammar ngspice\nprogram espice\nargs -b -r {raw} {netlist}\nraw out.raw\nraw_format spice3\n"
+write .xdg/config/schemify/init.lua "schemify.pack.add { { path = [==[$DIR/wrap]==], name = 'espice' } }\n"
+run pack sync
+run pack status
+show .xdg/config/schemify/schemify-pack.lock
+write .xdg/config/schemify/init.lua "schemify.pack.add { { path = [==[$DIR/wrap]==], name = 'espice', grant = { 'run_python' } } }\n"
+run pack sync
+run pack status
+
+case wrapper_espice_runs_once_consented
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write wrap/simulator.records "schemify 1 simulator\nname espice\ngrammar ngspice\nprogram espice\nargs -b -r {raw} {netlist}\nraw out.raw\nraw_format spice3\n"
+write .xdg/config/schemify/init.lua "schemify.pack.add { { path = [==[$DIR/wrap]==], name = 'espice' } }\nschemify.sim('espice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+run run tb.shbench --dialect espice
+write .xdg/config/schemify/init.lua "schemify.pack.add { { path = [==[$DIR/wrap]==], name = 'espice', grant = { 'run_python' } } }\nschemify.sim('espice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+run run tb.shbench --dialect espice
+show .schemify/runs/*/0/netlist.cir
+
+case wrapper_project_pinned_by_hash
+write schemify.project "schemify 1 project\n"
+write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out 0 20\n\nimpl sch schematic\nimpl beh spice\n  format spice \"R{name} {IN} {OUT} 2k\"\n\ninst 0r0000 ./res\n  at 0 0 R0\n  name R1\n\nport 0p0001 0 0 R0 IN\nport 0p0002 0 20 R0 OUT\n"
+write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
+write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
+write .schemify/pack/espice/simulator.records "schemify 1 simulator\nname espice\ngrammar ngspice\nprogram espice\nargs -b -r {raw} {netlist}\nraw out.raw\nraw_format spice3\n"
+write .xdg/config/schemify/init.lua "schemify.sim('espice', { path = 'sh', args = { '-c', [==[test -s \"$1\" || exit 4; printf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"]==], 'fake', '{netlist}', '{raw}' } })\n"
+write schemify-pack.lock "schemify 1 lock\n\nlocked simulator espice path - 9633322e6dfce8b46880e5bb0e350a7631ca39459c56e18898995f6a86fd782b\n"
+run run tb.shbench --dialect espice
+run run tb.shbench --dialect espice --trust
+run run tb.shbench --dialect espice
+append .schemify/pack/espice/simulator.records "# edited\n"
+run run tb.shbench --dialect espice
+
+# ---- tools (not main's: plan decision 13; the golden is docs/spec/tools.md itself) ----
+
+case tools_markdown_is_the_spec_page
+run --clean tools --markdown
+
+# ---- the panic hook (not main's: a dev-only verb; the golden is hand-checked) ----
+
+case panic_hook_writes_a_scrubbed_report
+env HOME $DIR
+code __panic "cannot open $DIR/secret/key.txt"
+show .xdg/state/schemify/crashes/*
+
+# ---- the ASAP7 example (not main's: examples/asap7, its kit copy under kit/; the golden is
+# hand-checked against an ngspice run of the same benches) ----
+
+case asap7_example_netlists_every_device
+copy ../../examples/asap7/gmid.chars a/gmid.chars
+copy ../../examples/asap7/inv_rvt.shcomp a/inv_rvt.shcomp
+copy ../../examples/asap7/inv_lvt.shcomp a/inv_lvt.shcomp
+copy ../../examples/asap7/inv_slvt.shcomp a/inv_slvt.shcomp
+copy ../../examples/asap7/inv_sram.shcomp a/inv_sram.shcomp
+copy ../../examples/asap7/inv_tech.shcomp a/inv_tech.shcomp
+copy ../../examples/asap7/ro5.shcomp a/ro5.shcomp
+copy ../../examples/asap7/inv_vtc.shbench a/inv_vtc.shbench
+copy ../../examples/asap7/ro5_tran.shbench a/ro5_tran.shbench
+copy ../../examples/asap7/id_vgs_nmos_rvt.shbench a/id_vgs_nmos_rvt.shbench
+copy ../../examples/asap7/id_vgs_nmos_lvt.shbench a/id_vgs_nmos_lvt.shbench
+copy ../../examples/asap7/id_vgs_nmos_slvt.shbench a/id_vgs_nmos_slvt.shbench
+copy ../../examples/asap7/id_vgs_nmos_sram.shbench a/id_vgs_nmos_sram.shbench
+copy ../../examples/asap7/id_vgs_pmos_rvt.shbench a/id_vgs_pmos_rvt.shbench
+copy ../../examples/asap7/id_vgs_pmos_lvt.shbench a/id_vgs_pmos_lvt.shbench
+copy ../../examples/asap7/id_vgs_pmos_slvt.shbench a/id_vgs_pmos_slvt.shbench
+copy ../../examples/asap7/id_vgs_pmos_sram.shbench a/id_vgs_pmos_sram.shbench
+copy ../../examples/asap7/kit a/kit
+copy ../../examples/asap7/ota5t.shcomp a/ota5t.shcomp
+copy ../../examples/asap7/ota5t_ac.shbench a/ota5t_ac.shbench
+copy ../../examples/asap7/ota5t_tran.shbench a/ota5t_tran.shbench
+copy ../../examples/asap7/ota5t_dc.shbench a/ota5t_dc.shbench
+write a/schemify.project "schemify 1 project\n\nlib cells path .\nlib asap7 path kit/lib/asap7\nlib tech map kit/tech.map\n\nset PDK_MODELS kit/models/corners.lib\n"
+run netlist $DIR/a/id_vgs_nmos_rvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_nmos_lvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_nmos_slvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_nmos_sram.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_pmos_rvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_pmos_lvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_pmos_slvt.shbench --dialect ngspice
+run netlist $DIR/a/id_vgs_pmos_sram.shbench --dialect ngspice
+run check $DIR/a/inv_tech.shcomp
+run netlist $DIR/a/inv_vtc.shbench --dialect ngspice
+run netlist $DIR/a/ro5_tran.shbench --dialect ngspice --corner ss
+run netlist $DIR/a/inv_tech.shcomp --dialect cdl
+run netlist $DIR/a/ota5t_ac.shbench --dialect ngspice --config sch
+run netlist $DIR/a/ota5t_tran.shbench --dialect ngspice --config beh
+run check $DIR/a/ota5t_dc.shbench --config pex
+run netlist $DIR/a/ota5t_dc.shbench --dialect ngspice --config pex
+
+case agent_stats_prints_a_chats_table
+write 7.stats.jsonl "{\"t\":\"step\",\"turn\":\"0011223344556677\",\"ms\":100,\"tokens\":50,\"input\":40,\"cache_read\":0,\"cache_write\":0,\"retries\":0,\"stop\":\"tool_use\"}\n{\"t\":\"call\",\"tool\":\"doc.read\",\"class\":\"ok\",\"ms\":1.0}\n{\"t\":\"call\",\"tool\":\"doc.read\",\"class\":\"not_found\",\"ms\":3.0}\n{\"t\":\"step\",\"turn\":\"0011223344556677\",\"ms\":200,\"tokens\":100,\"input\":20,\"cache_read\":60,\"cache_write\":0,\"retries\":1,\"stop\":\"end\"}\n"
+run agent-stats 7.json
+run agent-stats 7.stats.jsonl
+run agent-stats 8.json
+
+# ---- the agent's tools ----
+
+case mcp_without_a_window_says_what_to_do
+write schemify.project "schemify 1 project\n"
+mkdir lib
+stdin "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\"}\n{\"method\":\"notifications/initialized\"}\nno json\n"
+run mcp lib
+
+case mcp_setup_writes_what_is_not_there
+write schemify.project "schemify 1 project\n"
+write opencode.json "{}\n"
+run mcp --setup
+show .claude/settings.json
+show .codex/config.toml
+run mcp --setup

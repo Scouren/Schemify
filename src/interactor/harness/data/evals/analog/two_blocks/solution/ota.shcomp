@@ -1,0 +1,59 @@
+schemify 1 shcomp
+  doc "OTA"
+
+pin INP in -80 0
+pin INN in 80 0
+pin OUT out -80 40
+pin VBN inout 80 40
+pin VDD inout -80 80
+pin VSS inout 80 80
+
+impl sch schematic
+
+inst d00001 core:nmos4
+  at 0 0 R0
+  name M1
+  w 12u
+  l 0.5u
+inst d00002 core:nmos4
+  at 200 0 R0
+  name M2
+  w 12u
+  l 0.5u
+inst d00003 core:pmos4
+  at 400 0 R0
+  name M3
+  w 4u
+  l 1u
+inst d00004 core:pmos4
+  at 600 0 R0
+  name M4
+  w 4u
+  l 1u
+inst d00005 core:nmos4
+  at 0 200 R0
+  name M5
+  w 5u
+  l 0.5u
+
+label n00001 20 -30 R0 x
+label n00003 20 30 R0 tail
+label n00007 220 30 R0 tail
+label n00008 220 0 R0 VSS
+label n00009 420 30 R0 x
+label n00010 380 0 R0 x
+label n00012 420 0 R0 VDD
+label n00013 620 30 R0 OUT
+label n00014 580 0 R0 x
+label n00015 620 -30 R0 VDD
+label n00016 620 0 R0 VDD
+label n00017 20 170 R0 tail
+label n00019 20 230 R0 VSS
+label n00020 20 200 R0 VSS
+
+port p00002 -20 0 R0 INP
+port p00004 20 0 R0 VSS
+port p00005 220 -30 R0 OUT
+port p00006 180 0 R0 INN
+port p00011 420 -30 R0 VDD
+port p00018 -20 200 R0 VBN

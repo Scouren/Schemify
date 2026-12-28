@@ -1,0 +1,965 @@
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 415
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 415
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1794787199 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 415
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1794787200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 66
+err the manifest expired on 2026-11-15 (a stale or held-back copy)
+case manifest 0 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 415
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest -9223372036854775808 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 415
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 9223372036854775807 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 66
+err the manifest expired on 2026-11-15 (a stale or held-back copy)
+case manifest 1793923200 564
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 36
+err line 1: expected schemify-update
+case manifest 1793923200 560
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+extra
+
+want 33
+err line 11: expected end of file
+case manifest 1793923200 552
+schemify-update 1
+channel beta
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 547
+schemify-update 1
+channel
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 40
+err line 2: expected channel stable|beta
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 01.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 34
+err line 3: expected version x.y.z
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0 
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 34
+err line 3: expected version x.y.z
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-16
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 61
+err line 5: expected expires YYYY-MM-DD, not before published
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-01
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 541
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset  linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 574
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset pppppppppppppppppppppppppppppppp https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 66
+err line 7: expected asset platforms in ascending order, once each
+case manifest 1793923200 575
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset ppppppppppppppppppppppppppppppppp https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101 
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 507
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https:// 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 508
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://x 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 1011
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 1012
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 508
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://a.b 01010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 509
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset linux-x86_64 https://a.b 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 66
+err line 7: expected asset platforms in ascending order, once each
+case manifest 1793923200 695
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 66
+err line 8: expected asset platforms in ascending order, once each
+case manifest 1793923200 640
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+asset zz https://a.b 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 1031
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 76
+err the signature does not match: the manifest was changed or is not genuine
+case manifest 1793923200 1032
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 530
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://a b
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 518
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes
+key 1
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 2
+signature 1bf106372045498681ab7e553802b55e5b7c789c127f790720163c3946de9b45e8080b2b54b59c87b23f04313918c16f6242fe713f7e4d08ab4c5fde50925408
+
+want 54
+err signed with key 2, which this build does not trust
+case manifest 1793923200 552
+schemify-update 1
+channel beta
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 102f7265358399382f031807cb253fb5d999099047fc4557e5c2ab38c45c2c8d7657fe7427c307605e8cf179795fa1f702a276c759c8022ef6d9dfc5236db40e
+
+want 39
+err the manifest is for another channel
+case manifest 1793923200 547
+schemify-update 1
+channel
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature b2f13fb6088c155f7c51f274a94b8d47dc0f4e908e063c714810842ed32cc781ae149cfbd253a823fb4e59f4951b264d122d44d5a628e82491a754bf042ef70c
+
+want 40
+err line 2: expected channel stable|beta
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 01.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 161a8923eedb16c17d7dc43b6ed6e60d236ec5bd1f7b44ce100fbe234eed1fc0e007a4ae3df013c0d4404c2c223976f530219074d8ff035a637cdad022b09104
+
+want 34
+err line 3: expected version x.y.z
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0 
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 3c86a59f33ae0ac8372b4ce5e0384540163fd00878ce12402a23d447935578723eb2dd0d8c827dfd2f616c09712822e987ad409fda3ae64d609e32a3b72b8b02
+
+want 34
+err line 3: expected version x.y.z
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-16
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1859321f3ba1736ae5eee6a81e84f3018d66891817b93fd744a207d9aa457e93f67ca7b124e8363cc507fc302b7a2760e8d27492b542692abef574a2cf8a2408
+
+want 61
+err line 5: expected expires YYYY-MM-DD, not before published
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-01
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature cda97ecf8cfab60d0c5a2ac6b19f95c4d00bb9a0056af2f119b414e9000a4e93f20392e3cc60596a05f2607b45a36d6450db8e6c283c59b9d583990e9b7e0003
+
+want 66
+err the manifest expired on 2026-11-01 (a stale or held-back copy)
+case manifest 1793923200 541
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 864f6451f97087b69b11db1636f2bee1abb90318a0e4d39b1920a97d06f0f313972a4e451e55a070ccf0cabc45c1894a2119e221e20c2910e5e831548ab9f509
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset  linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 1b123698a6c042bf08d2efb924c2fa7738d10b44f9a520e53fba0b1d10ffe202d9a4a7b203faaa4469a9dcd006eb39a3cb29abd19467015d1d2d5294e6c51804
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 574
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset pppppppppppppppppppppppppppppppp https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 364bb66642d2b5678bccd20694fb227b83607deff802a92993a02bbac5f581681f2fd72d29a8f418d493a23309e0c539909d5f1092f9ae6a492d93062d626c0b
+
+want 66
+err line 7: expected asset platforms in ascending order, once each
+case manifest 1793923200 575
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset ppppppppppppppppppppppppppppppppp https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 36500d299a7bae5940481a312e444a7ded504ff6ffcbdfe156c4daac9771418a22928728f3c3060819908e42615ab2de9f69e78de21f2ddc7e9da891310e9c05
+
+want 52
+err line 6: expected asset <platform> <url> <sha256>
+case manifest 1793923200 555
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101 
+notes https://example.org/releases/v1.2.0
+key 1
+signature 29a7a3c94a2f7dd60c2f9ade8e036d8cd11b5a1b4c9d219eb29c3f4f50d88dee3e043f83d9d37399b9d229dffb8347fc35e89683e5e1f84c2a2f7ca2a24f500e
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 507
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https:// 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 83acb10a6ada3da2921faebbd852a33301a4197cdd2e01bea6e04312a6c7dca4c2085d6616faf7c1e8ce90650c906fddd5c27d00a675dc7bbbdab46989005f01
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 508
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://x 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 34476f6b807e8675cf56f68bd84cbc627e8fce3663b68639f2e85616869175cafdd5a15597dc6f49f3a514b0c640eb07220e50bd5128e4bb72a2ebd757e3140c
+
+want 369
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://x 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1793923200 1011
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature fec193b7e5d02ae26d3ac685f9342317c3d56b466608147f6b2d5df81aa547307eb4ffc092b0093dbb698b87327d767af34bed7160b8328047f054ae9b05690c
+
+want 872
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1793923200 1012
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 70fd857483464cfefff0ab0ad0eff87d31f6916ad2ed40537f3dcf7450f8a1547de03bba9515b07fa345c630a2a84b8dbea31a9521b12e491a2fe925aba7d909
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 508
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://a.b 01010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 5ea3261de7477ea2060a09efb78cbfe12e7ac069b7d528ba0760ec5580fdd1670463a1b05df4dd0cd6585515cf71a06cba00c6b76cfb838e5127d05804b27409
+
+want 52
+err line 7: expected asset <platform> <url> <sha256>
+case manifest 1793923200 509
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset linux-x86_64 https://a.b 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 0bfa80b36b352c285dd82abdea8bacac27fc528a672c40fd99041f54e30cbf53235f59daec2ee31612f225632b95a6ef4e3f9d3b9e9b29e2ed4fc9272572cc06
+
+want 66
+err line 7: expected asset platforms in ascending order, once each
+case manifest 1793923200 695
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 643c9ec12ac6f1fa2c7280f39c5a23a8a45a6eb74f0541e8b65ed8306b660901b37bca6c45a9ed391c3ab2719506b78bfafacffc5874be86bc753b781f4b070c
+
+want 66
+err line 8: expected asset platforms in ascending order, once each
+case manifest 1793923200 640
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+asset zz https://a.b 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 9c5947ffd1d0b043011112a2ac858ef74861f31acb9f1332cfa3dfa7d22e9f9c2b928743f1b90d4626f352b2700801375c799b4d1dbbff25bc5ec638eee1f800
+
+want 501
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+asset zz https://a.b 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1793923200 1031
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+key 1
+signature 192b20d02e8c9c615971f1c9345e3e0e0bd9aed96631e3597ca84d7d42e84cd969acba3146278adf350bc8a38d800e107a27054025987d6f4ba3a5417f3e0c0c
+
+want 892
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+key 1
+
+case manifest 1793923200 1032
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
+key 1
+signature ed12c4fcb65f288ccfcc4b00c6ccaa8053405379a06ce3799d19b78589a33df28ddac9797b591729584440b2b593c61f3c28bd5e182c491260603feb812e4805
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 530
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://a b
+key 1
+signature 66133e92f50d7e2de9f78158ff4ce5379cb2b3e4ce30b3c41137d775274c846bece45ba833f0d97a45e36e27675e90f17cb4cd91ea4ffc70fbda79c4cb0f2b0d
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 518
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes
+key 1
+signature e51a369c89815ad9ffe55b7c6db09ceb6b9eba5d071b7022612491673a7aba89b7bbf2f7d0802a50507ed9aadca78081303a8f19a25596b664f3c1f04ce1f20c
+
+want 38
+err line 8: expected notes https://…
+case manifest 1793923200 554
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset linux-x86_64 https://example.org/schemify-1.2.0-linux-x86_64.tar.gz abababababababababababababababababababababababababababababababab
+asset macos-aarch64 https://example.org/schemify-1.2.0-macos-aarch64.tar.gz 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 2
+signature e4cb46b63cf81bcdfb5706089417a8ce5f1f7e6b734d2e822cc893beec51df3313bd7b98c82fcc187e17df93570ba057adbe61a9a12904b2d5096b0942e8ea0c
+
+want 54
+err signed with key 2, which this build does not trust
+case manifest 1793923200 1704
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset p00 https://a.b/0 0101010101010101010101010101010101010101010101010101010101010101
+asset p01 https://a.b/1 0101010101010101010101010101010101010101010101010101010101010101
+asset p02 https://a.b/2 0101010101010101010101010101010101010101010101010101010101010101
+asset p03 https://a.b/3 0101010101010101010101010101010101010101010101010101010101010101
+asset p04 https://a.b/4 0101010101010101010101010101010101010101010101010101010101010101
+asset p05 https://a.b/5 0101010101010101010101010101010101010101010101010101010101010101
+asset p06 https://a.b/6 0101010101010101010101010101010101010101010101010101010101010101
+asset p07 https://a.b/7 0101010101010101010101010101010101010101010101010101010101010101
+asset p08 https://a.b/8 0101010101010101010101010101010101010101010101010101010101010101
+asset p09 https://a.b/9 0101010101010101010101010101010101010101010101010101010101010101
+asset p10 https://a.b/10 0101010101010101010101010101010101010101010101010101010101010101
+asset p11 https://a.b/11 0101010101010101010101010101010101010101010101010101010101010101
+asset p12 https://a.b/12 0101010101010101010101010101010101010101010101010101010101010101
+asset p13 https://a.b/13 0101010101010101010101010101010101010101010101010101010101010101
+asset p14 https://a.b/14 0101010101010101010101010101010101010101010101010101010101010101
+asset p15 https://a.b/15 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 4f9be828a208e6692c40c0755c77c5c1f4f53c37895cc4ade0657af3f302a95b875ee8c56e381d554bd33e161df43c7e59b3002858263e548966155017092502
+
+want 1565
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset p00 https://a.b/0 0101010101010101010101010101010101010101010101010101010101010101
+asset p01 https://a.b/1 0101010101010101010101010101010101010101010101010101010101010101
+asset p02 https://a.b/2 0101010101010101010101010101010101010101010101010101010101010101
+asset p03 https://a.b/3 0101010101010101010101010101010101010101010101010101010101010101
+asset p04 https://a.b/4 0101010101010101010101010101010101010101010101010101010101010101
+asset p05 https://a.b/5 0101010101010101010101010101010101010101010101010101010101010101
+asset p06 https://a.b/6 0101010101010101010101010101010101010101010101010101010101010101
+asset p07 https://a.b/7 0101010101010101010101010101010101010101010101010101010101010101
+asset p08 https://a.b/8 0101010101010101010101010101010101010101010101010101010101010101
+asset p09 https://a.b/9 0101010101010101010101010101010101010101010101010101010101010101
+asset p10 https://a.b/10 0101010101010101010101010101010101010101010101010101010101010101
+asset p11 https://a.b/11 0101010101010101010101010101010101010101010101010101010101010101
+asset p12 https://a.b/12 0101010101010101010101010101010101010101010101010101010101010101
+asset p13 https://a.b/13 0101010101010101010101010101010101010101010101010101010101010101
+asset p14 https://a.b/14 0101010101010101010101010101010101010101010101010101010101010101
+asset p15 https://a.b/15 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+
+case manifest 1793923200 1794
+schemify-update 1
+channel stable
+version 1.2.0
+published 2026-11-01
+expires 2026-11-15
+asset p00 https://a.b/0 0101010101010101010101010101010101010101010101010101010101010101
+asset p01 https://a.b/1 0101010101010101010101010101010101010101010101010101010101010101
+asset p02 https://a.b/2 0101010101010101010101010101010101010101010101010101010101010101
+asset p03 https://a.b/3 0101010101010101010101010101010101010101010101010101010101010101
+asset p04 https://a.b/4 0101010101010101010101010101010101010101010101010101010101010101
+asset p05 https://a.b/5 0101010101010101010101010101010101010101010101010101010101010101
+asset p06 https://a.b/6 0101010101010101010101010101010101010101010101010101010101010101
+asset p07 https://a.b/7 0101010101010101010101010101010101010101010101010101010101010101
+asset p08 https://a.b/8 0101010101010101010101010101010101010101010101010101010101010101
+asset p09 https://a.b/9 0101010101010101010101010101010101010101010101010101010101010101
+asset p10 https://a.b/10 0101010101010101010101010101010101010101010101010101010101010101
+asset p11 https://a.b/11 0101010101010101010101010101010101010101010101010101010101010101
+asset p12 https://a.b/12 0101010101010101010101010101010101010101010101010101010101010101
+asset p13 https://a.b/13 0101010101010101010101010101010101010101010101010101010101010101
+asset p14 https://a.b/14 0101010101010101010101010101010101010101010101010101010101010101
+asset p15 https://a.b/15 0101010101010101010101010101010101010101010101010101010101010101
+asset p16 https://a.b/16 0101010101010101010101010101010101010101010101010101010101010101
+notes https://example.org/releases/v1.2.0
+key 1
+signature 806a079851b960588a1aa479de16f0ef02a34db414356e4e8af2b93051d68a657130b728aa4cfe293d8f3f3ffb21ff57fcbf3fa407bcdfa3aff2bc910b320402
+
+want 27
+err line 22: expected notes

@@ -1,0 +1,7 @@
+schemify 1 project
+
+plugin pyscript path pyshim.wasm
+  prefix pyscript
+  tools tools.records
+  child python3 plugin.py
+  grant spawn:python3

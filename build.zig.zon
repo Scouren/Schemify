@@ -1,0 +1,23 @@
+.{
+    .name = .schemify,
+    .version = "0.1.0",
+    .fingerprint = 0xdce2b0a0c05b4969,
+    .minimum_zig_version = "0.18.0-dev.1151+8dfb7a7cc",
+    .dependencies = .{
+        // The agent's Python libraries with a Zig extension; cktimg and gmidw are plain Python,
+        // read from their submodules.
+        .sprack = .{ .path = "builtin/sprack" },
+        .secular = .{ .path = "builtin/secular" },
+        .lcgf = .{
+            .url = "git+https://github.com/OmarSiwy/LCGF#0a907e1bfe481244cfe7e191d51bb7deddca10c5",
+            .hash = "lcgf-0.5.0-ffQ2e3z1kwD4gfIteYG_9a03B0LSMJw5m_QGCMouCKpn",
+        },
+        // PUC-Rio Lua for the config sandbox (src/entity/config/build.zig); the tarball's
+        // sha256 is 9fbf5e28…1e30, nixpkgs lua5_4.src.
+        .lua = .{
+            .url = "https://www.lua.org/ftp/lua-5.4.7.tar.gz",
+            .hash = "N-V-__8AAIMvFABt-Qcpk24RD10ldEN743D8Q2e19Er8x3dJ",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "builtin", "assets", "LICENSE" },
+}

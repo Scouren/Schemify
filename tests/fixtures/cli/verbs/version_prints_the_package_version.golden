@@ -1,0 +1,15 @@
+$ --version
+code 0
+-- stdout
+schemify $VERSION
+-- stderr
+$ -V
+code 0
+-- stdout
+schemify $VERSION
+-- stderr
+$ version
+code 0
+-- stdout
+schemify $VERSION
+-- stderr

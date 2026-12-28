@@ -1,0 +1,29 @@
+schemify 1 shprim
+
+pin A inout 0 -30
+pin B inout 0 30
+
+param R 1k
+
+impl spice spice
+  format spice "R{name} {A} {B} {R}"
+
+line 0 -30 0 -15
+line 0 15 0 30
+rect -5 -15 5 15
+  width 2
+arc 0 0 8 0 90
+circle 10 0 2
+  dash 2
+poly -5 -15 5 -15 0 -20 -5 -15
+  closed true
+poly -8 20 -4 24 -8 28
+  layer 7
+
+stext 8 -10 R0 {name}
+  size 0.2
+stext 8 2 R0 R={R}
+  size 0.15
+stext -8 0 R90 {cell}
+  hcenter
+stext -12 0 R180 up

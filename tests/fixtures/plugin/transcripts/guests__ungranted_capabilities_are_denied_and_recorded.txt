@@ -1,0 +1,12 @@
+load "bad" -> 1
+frame
+fuel 1 99913747
+composed
+rec commands "" "command bad.spin" 1 "command bad.spin \x22Spin\x22"
+frame
+fuel 1 99948776
+fault 1 E_DENIED "Spawn [\x22rm\x22, \x22-rf\x22, \x22/\x22]"
+fault 1 E_DENIED "Fetch [\x22https://example.com\x22]"
+fault 1 E_DENIED "ClipboardGet []"
+fault 1 E_DENIED "FsRead [\x22../secret\x22]"
+log 1 info "deny [-1, -1, -1, -1, -4, -6, -3]"

@@ -1,0 +1,69 @@
+== loop_in_module
+E init.lua:2: instruction budget exhausted (100000000 per call)
+== loop_in_nested_module
+E init.lua:1: instruction budget exhausted (100000000 per call)
+== loop_in_init_module_dir
+I before
+E init.lua:2: instruction budget exhausted (100000000 per call)
+== loop_pcall_in_module
+E init.lua:2: instruction budget exhausted (100000000 per call)
+== loop_init_top
+I x
+E init.lua:2: instruction budget exhausted (100000000 per call)
+== loop_pcall_init
+E init.lua:1: instruction budget exhausted (100000000 per call)
+== loop_xpcall_init
+E init.lua:1: instruction budget exhausted (100000000 per call)
+== pattern_find
+E init.lua:2: instruction budget exhausted (100000000 per call)
+== pattern_match_in_module
+E init.lua:1: instruction budget exhausted (100000000 per call)
+== pattern_gsub
+I aaaaaaaaaaaaaaaaaaaaaaaaaaaaaab
+== rep_huge
+E init.lua: not enough memory (64 MiB cap)
+== rep_huge_in_module
+E init.lua:1: not enough memory (64 MiB cap)
+== rep_sep_huge
+E init.lua: not enough memory (64 MiB cap)
+== table_grow
+E init.lua: not enough memory (64 MiB cap)
+== table_grow_pcall
+I false\tnot enough memory (64 MiB cap)
+I state usable
+== error_in_module
+E lua/m.lua:2: boom
+== error_in_nested_module
+I false\tlua/b.lua:3: deep
+E lua/b.lua:3: deep
+== error_table_in_module
+E init.lua:1: table error
+== error_level0_in_module
+E init.lua:1: plain
+== error_level2_in_module
+E lua/m.lua:2: up
+== runtime_error_in_module
+E lua/m.lua:3: attempt to index a nil value (local 't')
+== api_error_in_module
+E lua/m.lua:1: bad command name `a b`
+== api_error_in_module_function
+E lua/m.lua:2: unknown option `nope`
+== pack_spec_in_module
+E lua/m.lua:1: pack spec: a spec is a table, not number
+== syntax_error_in_module
+E init.lua:1: lua/m.lua:1: <name> expected near '='
+== module_not_found
+E init.lua:1: module `y` not found under <root>/lua
+== module_loop
+E lua/b.lua:1: loop requiring `a`
+== module_cached_after_error
+I false\tlua/m.lua:2: fail 1
+I false\tlua/m.lua:2: fail 2
+== module_returns_values
+I true\t0.5\ttrue
+== module_file_chunkname
+E lua/a/b.lua:1: here
+== loop_after_requests
+C a.b	one
+I two
+E init.lua:3: instruction budget exhausted (100000000 per call)

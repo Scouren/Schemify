@@ -1,0 +1,21 @@
+load "hello" -> 1
+frame
+fuel 1 99782122
+composed
+rec ui "" "node tools.count_nets" 1 "node tools.count_nets item\x0a  parent menu.tools\x0a  label \x22Count nets (4)\x22\x0a  command count_nets.run"
+rec commands "" "command count_nets.run" 1 "command count_nets.run \x22Count nets\x22"
+rec commands "" "command hello.inspect" 1 "command hello.inspect \x22Inspect\x22"
+rec commands "" "command hello.mirror" 1 "command hello.mirror \x22Mirror\x22"
+rec commands "" "command hello.annotate" 1 "command hello.annotate \x22Annotate\x22"
+rec commands "" "command hello.compare" 1 "command hello.compare \x22Compare\x22"
+frame
+fuel 1 99797990
+log 1 debug "inspected"
+log 1 info "names=Ok([\x22n0xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\x22, \x22n1\x22, \x22n2\x22, \x22n3\x22]) wrong_type=Err(Column) past_end=Err(Range)"
+log 1 info "eval=Ok(1) eval_gone=Err(Gone)"
+log 1 info "fs_read=Ok(2)"
+io 1 2 FsRead "lib/r.shprim" data ""
+eval 1 1 1 "w*2"
+frame
+fuel 1 99945076
+log 1 info "io_done 2 0 contents"

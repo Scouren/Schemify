@@ -1,0 +1,18 @@
+schemify 1 shcomp
+
+pin d inout -40 0
+pin g in -40 20
+
+impl sch schematic
+
+inst 0m0001 ./nmos
+  at 0 0 R0
+  name M2
+
+label 0n0001 0 0 R0 d
+label 0n0002 0 20 R0 g
+label 0n0003 0 40 R0 0
+label 0n0004 0 60 R0 0
+
+port 0p0001 -100 0 R0 d
+port 0p0002 -100 20 R0 g

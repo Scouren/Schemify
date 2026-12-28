@@ -1,0 +1,9 @@
+schemify 1 shcomp
+
+pin a inout 0 0
+
+impl sch schematic
+
+inst x00001 ./r
+  at 0 0 R0
+  name R1

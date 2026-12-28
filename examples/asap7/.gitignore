@@ -1,0 +1,4 @@
+# The installed PDK, journals and run results: per machine, never committed.
+.schemify/
+# Links to the ASAP7 PDK and the OpenROAD platform on this machine (README).
+kits/

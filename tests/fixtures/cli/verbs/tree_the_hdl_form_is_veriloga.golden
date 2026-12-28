@@ -1,0 +1,5 @@
+$ --clean tree opamp2.shcomp --json
+code 0
+-- stdout
+{"config":null,"roots":[{"path":"","cell":"opamp2","impl":"beh","lang":"spice","veriloga":true,"fundamental":false,"elaborated":true,"va":5,"devices":1,"children":[{"path":"/XS1","cell":"stage1","impl":"beh","lang":"spice","veriloga":true,"fundamental":false,"elaborated":false,"va":3,"devices":0,"children":[{"path":"/XS1/XDP","cell":"diffpair","impl":"beh","lang":"spice","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":5,"children":[]},{"path":"/XS1/XLD","cell":"mirror","impl":"beh","lang":"spice","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":2,"children":[]}]},{"path":"/XS2","cell":"cs_stage","impl":"beh","lang":"spice","veriloga":true,"fundamental":true,"elaborated":false,"va":1,"devices":4,"children":[]}]}],"count_va":5}
+-- stderr

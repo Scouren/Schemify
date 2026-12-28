@@ -1,0 +1,8 @@
+load "reader" -> 1
+frame
+fuel 1 0
+fault 1 E_FUEL "reader: load: out of fuel (budget 20000), outputs discarded"
+load "reader" -> 1
+frame
+fuel 1 949696
+log 1 info "done"

@@ -1,0 +1,6 @@
+schemify 1 config
+set recent.1 /b.shcomp
+set recent.0 /a.shcomp
+set recent.10 /k.shcomp
+set other.0 /x
+set recent.x /y

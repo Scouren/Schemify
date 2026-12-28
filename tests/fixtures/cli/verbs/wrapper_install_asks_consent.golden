@@ -1,0 +1,24 @@
+$ pack sync
+code 1
+-- stdout
+espice: error: simulator wrapper installed but off: it runs Python for its decks; consent with grant = { 'run_python' } in its schemify.pack.add spec
+-- stderr
+$ pack status
+code 0
+-- stdout
+espice: path $DIR/wrap ok denied: run_python
+-- stderr
+== .xdg/config/schemify/schemify-pack.lock
+schemify 1 lock
+
+locked simulator espice path $DIR/wrap 9633322e6dfce8b46880e5bb0e350a7631ca39459c56e18898995f6a86fd782b
+$ pack sync
+code 0
+-- stdout
+espice: local
+-- stderr
+$ pack status
+code 0
+-- stdout
+espice: path $DIR/wrap ok
+-- stderr

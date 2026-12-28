@@ -1,0 +1,45 @@
+# The merge tier (tools/gate merge) on every push to main and every pull request. The dev shell
+# pins Zig, Python, Rust and ngspice (flake.nix), so CI runs exactly what `tools/gate merge` runs
+# locally.
+name: zig
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: zig-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      # The test builds outgrow a hosted runner's free disk: drop SDKs we never use (~25 GB).
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost && df -h /
+      - uses: cachix/install-nix-action@v31
+      - name: Zig caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/zig-*
+            zig-pkg
+          key: zig-${{ runner.os }}-${{ hashFiles('flake.lock', 'build.zig.zon') }}
+      # tools/capped needs `systemd-run --user`: start the runner user's manager (lingering).
+      # One slot is plenty on a runner of its own.
+      - name: user systemd for tools/capped
+        run: |
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          for _ in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          XDG_RUNTIME_DIR="/run/user/$(id -u)" systemd-run --user --scope -q true
+      - name: tools/gate merge
+        env:
+          SLOTS: "1"
+        run: nix develop -c tools/gate merge

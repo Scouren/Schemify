@@ -1,0 +1,14 @@
+{
+ "prompt": "opamp2.shcomp met its specs before layout. Extraction added three capacitors to it, CPX, CPY and CPO: they are what the layout has, so leave them as they are. With them opamp2_ac.shbench fails. Recover it at tt, ss and ff: phase margin at least 60 degrees, unity-gain bandwidth at least 40 MHz into 2 pF and gain at least 60 dB, with at most 170 uA from the supply (opamp2_dc.shbench) and a total gate area under 60 um2. Report the phase margin at ss before and after.",
+ "judge": "spice",
+ "cell": "opamp2",
+ "mosfets": 8,
+ "area_um2": 60,
+ "keep": ["CPX", "CPY", "CPO"],
+ "runs": [["opamp2_ac.shbench", ["--corner", "tt"], 1], ["opamp2_ac.shbench", ["--corner", "ss"], 1], ["opamp2_ac.shbench", ["--corner", "ff"], 1], ["opamp2_dc.shbench", [], 1]],
+ "claims": [{"id": "the phase margin at ss before", "any": [{"re": ["\\bss\\b"], "num": [53.7, 54.9, "deg"]}]}, {"id": "the phase margin at ss after", "any": [{"of": ["opamp2_ac.shbench --corner ss", "pm", "deg", 0.01, 0.6]}]}],
+ "answers": {"good": "PM at ss: 54.3° before, 63.5° after (tt 65.8°, ff 67.4°). UGB at ss is 41.1 MHz. CC 1.15 pF, RZ 2.6 kΩ, M1/M2 12 um; CPX, CPY and CPO are untouched.", "bad": ["Fixed: every corner passes.", "PM at ss: 41° before, 63.5° after.", "PM at ss: 54.3° before, 70° after."]},
+ "fake": [["netlist_stage", {"cell": "opamp2.shcomp", "set": ["M1 core:nmos4 d=x g=INN s=tail b=VSS / w=12u l=0.5u", "M2 core:nmos4 d=y g=INP s=tail b=VSS / w=12u l=0.5u", "CC core:cap p=y n=zc / value=1.15p", "RZ core:res p=zc n=OUT / value=2.6k"], "label": "size it"}], ["sim_run", {"bench": "opamp2_ac.shbench", "configs": null, "corners": ["tt", "ss", "ff"]}]],
+ "steps": 40,
+ "wall_s": 1200
+}

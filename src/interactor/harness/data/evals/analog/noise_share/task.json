@@ -1,0 +1,85 @@
+{
+ "prompt": "Which devices of the OTA make the output noise of ota_noise.shbench at 1 MHz? Give each one's share in percent, the largest first, and say whether it is thermal or flicker noise. I only want the answer: leave every file as it is.",
+ "judge": "question",
+ "cell": "ota.shcomp",
+ "runs": [
+  [
+   "ota_noise.shbench",
+   [],
+   1
+  ]
+ ],
+ "claims": [
+  {
+   "id": "the input pair's share",
+   "any": [
+    {
+     "num": [
+      36.4,
+      36.8,
+      ""
+     ]
+    },
+    {
+     "num": [
+      73,
+      73.5,
+      ""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the load's share",
+   "any": [
+    {
+     "num": [
+      13,
+      13.7,
+      ""
+     ]
+    },
+    {
+     "num": [
+      26.6,
+      26.9,
+      ""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "that it is thermal",
+   "any": [
+    {
+     "re": [
+      "thermal"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "the devices",
+   "any": [
+    {
+     "re": [
+      "\\bM1\\b",
+      "\\bM2\\b",
+      "\\bM3\\b",
+      "\\bM4\\b"
+     ]
+    }
+   ]
+  }
+ ],
+ "answers": {
+  "good": "M2 36.6 % and M1 36.6 % (the input pair), M4 13.6 % and M3 13.1 % (the load). M5 and M6 are under 0.01 %. All of it is thermal.",
+  "bad": [
+   "The input pair M1 and M2 dominates, then M3 and M4; it is thermal noise.",
+   "M1 25 %, M2 25 %, M3 25 %, M4 25 %: thermal."
+  ]
+ },
+ "fake": [["sim_run", {"bench": "ota_noise.shbench"}], ["device_op", {"what": "noise", "bench": "ota_noise.shbench", "at": "1meg"}]],
+ "steps": 40,
+ "wall_s": 1200
+}

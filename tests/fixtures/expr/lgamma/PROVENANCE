@@ -1,0 +1,16 @@
+Goldens for src/entity/expr/libm/lgamma.zig: Rust `libm = "=0.2.16"` (main's lock) at main
+92a48911, made by the throwaway run2 oracle (outside both repositories; a Cargo package with
+`libm = "=0.2.16"` and path dependencies on main's schemify-run/doc/elab, main's Cargo.lock
+copied in), Rust 1.95.0 via main's dev shell, x86_64-linux:
+
+  CARGO_TARGET_DIR=$PWD/target CARGO_BUILD_JOBS=2 tools/capped nix develop <main-ref> -c \
+      cargo build --release --offline
+  run2-oracle libm <out dir>
+
+lgamma_log1p.bin, little-endian: two blocks (lgamma, then log1p), each `u32 n` then n pairs
+`u64 input bits, u64 output bits`. Inputs: ±0, ±inf, NaN, subnormals, ±max; k/4 for
+|k| ≤ 300 and ±2^e for -80 ≤ e ≤ 70, each ±1 ulp; the libm branch thresholds (high words
+0x3feccccc 0x3FE76944 0x3FCDA661 0x3FFBB4C3 0x3FF3B4C4 0x40200000 0x43900000 0x3fda827a
+0xbfd2bec4 0x3ca00000 0xbff00000 0x40000000 0x3ff00000, low word 0 and all ones) ±1 ulp;
+6000 random bit patterns, 8000 uniform in [-60, 200] (lgamma) or [-1, 4] (log1p), 4000 wide
+magnitudes (splitmix64, seeds 1 and 2). The inputs are in the file, so no generator mirrors.

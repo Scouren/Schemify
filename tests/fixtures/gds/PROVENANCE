@@ -1,0 +1,29 @@
+Fixtures and goldens for src/interactor/gds (docs/port/layout.md §8).
+
+Copied verbatim from main's crates/model/gds/tests/fixtures at 92a48911 (the read-only
+checkout ../Schemify-main-ref): the 22 .gds streams and errors.txt (21 cases), which main's
+tests/upstream.rs and tests/hostile.rs read. Upstream's gds 0.4.2 recorded them (main's
+crates/model/gds/README.md).
+
+Goldens from main's gds crate (package schemify-gds) at 92a48911, written by a throwaway
+crate depending on it alone: oracle.rs.txt (src/main.rs) with oracle.Cargo.toml.txt
+(Cargo.toml), no other dependency. Command, from the oracle's directory, with this
+directory as both arguments:
+
+  CARGO_BUILD_JOBS=2 tools/capped cargo run -q --release -- <fixtures dir> <out dir>
+
+A result is `ok <len> <fnv1a64 hex>` of the bytes main writes back after reading, or
+main's error text (`GdsError` Display).
+
+Files:
+- fixtures.txt: each fixture's result; <name>.rewritten.gds: the bytes main writes back
+  for each fixture that reads (rich, feb29_2000, bc_year).
+- prefixes.txt: the result for every proper prefix rich.gds[..n], n = 0..637.
+- mutations.txt: the result for each of hostile.rs's 20,000 seeded mutations of rich.gds
+  (xorshift64*, seed 0x9e3779b97f4a7c15; the Zig test regenerates the inputs).
+- crafted.txt: hex stream, then result: UTF-8 failures, Rust string Debug escapes, Parse
+  texts naming UNITS, XY, BGNLIB, TAPECODE and others, bytes after ENDLIB.
+- real8.txt: f64 bits, then main's GDSII real8 encoding (via a UNITS record), 10,000 values:
+  powers of 16 and their neighbours, range ends, subnormals, seeded values.
+- writer.txt: name length and point count, then the result of writing a built library
+  (RecordLen for a string or XY past 65,531 payload bytes).

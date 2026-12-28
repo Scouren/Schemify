@@ -1,0 +1,143 @@
+== base
+edits 69 rejects 0
+e pane "p0" "P0" left 0
+e pane "p1" "P1" left 1
+e pane "p2" "P2" left 2
+e pane "p3" "P3" left 3
+e pane "p4" "P4" left 4
+e pane "p5" "P5" left 5
+e pane "p6" "P6" left 6
+e pane "p7" "P7" left 7
+e pane "p8" "P8" left 8
+e pane "p9" "P9" left 9
+e pane "p10" "P10" left 10
+e pane "p11" "P11" left 11
+e pane "p12" "P12" left 12
+e pane "p13" "P13" left 13
+e pane "p14" "P14" left 14
+e pane "p15" "P15" left 15
+e pane "p16" "P16" left 16
+e pane "p17" "P17" left 17
+e pane "p18" "P18" left 18
+e pane "p19" "P19" left 19
+e pane "p20" "P20" left 20
+e pane "p21" "P21" left 21
+e pane "p22" "P22" left 22
+e pane "p23" "P23" left 23
+e pane "p24" "P24" left 24
+e pane "p25" "P25" left 25
+e pane "p26" "P26" left 26
+e pane "p27" "P27" left 27
+e pane "p28" "P28" left 28
+e pane "p29" "P29" left 29
+e pane "p30" "P30" left 30
+e pane "p31" "P31" left 31
+e pane "p32" "P32" left 32
+e pane "p33" "P33" left 33
+e pane "p34" "P34" left 34
+e pane "p35" "P35" left 35
+e pane "p36" "P36" left 36
+e pane "p37" "P37" left 37
+e pane "p38" "P38" left 38
+e pane "p39" "P39" left 39
+e pane "p40" "P40" left 40
+e pane "p41" "P41" left 41
+e pane "p42" "P42" left 42
+e pane "p43" "P43" left 43
+e pane "p44" "P44" left 44
+e pane "p45" "P45" left 45
+e pane "p46" "P46" left 46
+e pane "p47" "P47" left 47
+e pane "p48" "P48" left 48
+e pane "p49" "P49" left 49
+e pane "p50" "P50" left 50
+e pane "p51" "P51" left 51
+e pane "p52" "P52" left 52
+e pane "p53" "P53" left 53
+e pane "p54" "P54" left 54
+e pane "p55" "P55" left 55
+e pane "p56" "P56" left 56
+e pane "p57" "P57" left 57
+e pane "p58" "P58" left 58
+e pane "p59" "P59" left 59
+e pane "p60" "P60" left 60
+e pane "p61" "P61" left 61
+e pane "p62" "P62" left 62
+e pane "p63" "P63" left 63
+e pane "p64" "P64" left 64
+e pane "p65" "P65" left 65
+e pane "p66" "P66" left 66
+e pane "p3" "Again" bottom 999
+e pane "p66" "Again" bottom 999
+== compose light=false
+strings 136 live 0
+owners ""
+nodes 0
+styles 0 default -
+keys 0
+panes 64
+p "p0" "P0" left 0
+p "p1" "P1" left 1
+p "p2" "P2" left 2
+p "p3" "Again" bottom 999
+p "p4" "P4" left 4
+p "p5" "P5" left 5
+p "p6" "P6" left 6
+p "p7" "P7" left 7
+p "p8" "P8" left 8
+p "p9" "P9" left 9
+p "p10" "P10" left 10
+p "p11" "P11" left 11
+p "p12" "P12" left 12
+p "p13" "P13" left 13
+p "p14" "P14" left 14
+p "p15" "P15" left 15
+p "p16" "P16" left 16
+p "p17" "P17" left 17
+p "p18" "P18" left 18
+p "p19" "P19" left 19
+p "p20" "P20" left 20
+p "p21" "P21" left 21
+p "p22" "P22" left 22
+p "p23" "P23" left 23
+p "p24" "P24" left 24
+p "p25" "P25" left 25
+p "p26" "P26" left 26
+p "p27" "P27" left 27
+p "p28" "P28" left 28
+p "p29" "P29" left 29
+p "p30" "P30" left 30
+p "p31" "P31" left 31
+p "p32" "P32" left 32
+p "p33" "P33" left 33
+p "p34" "P34" left 34
+p "p35" "P35" left 35
+p "p36" "P36" left 36
+p "p37" "P37" left 37
+p "p38" "P38" left 38
+p "p39" "P39" left 39
+p "p40" "P40" left 40
+p "p41" "P41" left 41
+p "p42" "P42" left 42
+p "p43" "P43" left 43
+p "p44" "P44" left 44
+p "p45" "P45" left 45
+p "p46" "P46" left 46
+p "p47" "P47" left 47
+p "p48" "P48" left 48
+p "p49" "P49" left 49
+p "p50" "P50" left 50
+p "p51" "P51" left 51
+p "p52" "P52" left 52
+p "p53" "P53" left 53
+p "p54" "P54" left 54
+p "p55" "P55" left 55
+p "p56" "P56" left 56
+p "p57" "P57" left 57
+p "p58" "P58" left 58
+p "p59" "P59" left 59
+p "p60" "P60" left 60
+p "p61" "P61" left 61
+p "p62" "P62" left 62
+p "p63" "P63" left 63
+health 0

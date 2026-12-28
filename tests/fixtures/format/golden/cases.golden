@@ -1,0 +1,743 @@
+#in-o header-conflict 27
+schemify 1 shbench
+  doc d
+
+#in-a header-conflict 27
+schemify 1 shbench
+  doc e
+
+#in-b header-conflict 27
+schemify 1 shbench
+  doc f
+
+#merge header-conflict 92
+1
+<<<<<<< ours
+schemify 1 shbench
+  doc e
+=======
+schemify 1 shbench
+  doc f
+>>>>>>> theirs
+
+#difftext header-conflict 24
+~ schemify [attrs: doc]
+
+#in-o header-version 19
+schemify 1 shbench
+
+#in-a header-version 19
+schemify 2 shbench
+
+#in-b header-version 27
+schemify 1 shbench
+  doc x
+
+#merge header-version 29
+0
+schemify 2 shbench
+  doc x
+
+#difftext header-version 24
+~ schemify [attrs: doc]
+
+#in-o eof-one-empty 43
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+# x
+
+#in-a eof-one-empty 38
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+#in-b eof-one-empty 43
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+# y
+
+#merge eof-one-empty 81
+1
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+<<<<<<< ours
+=======
+# y
+>>>>>>> theirs
+
+#difftext eof-one-empty 0
+
+#in-o dup-id-in-a 19
+schemify 1 shbench
+
+#in-a dup-id-in-a 59
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+label 0abc 0 0 R0 a
+
+#in-b dup-id-in-a 38
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+#merge dup-id-in-a 81
+0
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+wire ecrzvq 0 0 1 0
+
+label 0abc 0 0 R0 a
+
+#difftext dup-id-in-a 12
++ wire 0abc
+
+#in-o dup-id-in-a-2 19
+schemify 1 shbench
+
+#in-a dup-id-in-a-2 59
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+label 0abc 0 0 R0 a
+
+#in-b dup-id-in-a-2 40
+schemify 1 shbench
+
+label 0abc 0 0 R0 a
+
+#merge dup-id-in-a-2 61
+0
+schemify 1 shbench
+
+wire 0abc 0 0 1 0
+
+label 0abc 0 0 R0 a
+
+#difftext dup-id-in-a-2 13
++ label 0abc
+
+#in-o lock-v2-unknown 48
+schemify 2 lock
+
+locked lib a git x 0
+
+future q
+
+#in-a lock-v2-unknown 58
+schemify 2 lock
+
+locked lib a git x 1
+
+future q
+
+future r
+
+#in-b lock-v2-unknown 69
+schemify 2 lock
+
+locked lib b git x 0
+locked lib a git x 0
+
+future q
+
+#merge lock-v2-unknown 80
+0
+schemify 2 lock
+
+locked lib a git x 1
+locked lib b git x 0
+
+future q
+future r
+
+#difftext lock-v2-unknown 15
++ locked lib b
+
+#in-o comment-conflict 42
+schemify 1 shbench
+
+# c
+wire 0abc 0 0 1 0
+
+#in-a comment-conflict 42
+schemify 1 shbench
+
+# d
+wire 0abc 0 0 1 0
+
+#in-b comment-conflict 42
+schemify 1 shbench
+
+# e
+wire 0abc 0 0 1 0
+
+#merge comment-conflict 102
+1
+schemify 1 shbench
+
+<<<<<<< ours
+# d
+wire 0abc 0 0 1 0
+=======
+# e
+wire 0abc 0 0 1 0
+>>>>>>> theirs
+
+#difftext comment-conflict 23
+~ wire 0abc [comments]
+
+#in-o verbatim-merge-conflict-attr 51
+schemify 1 shbench
+
+code c spice
+  | a
+  | b
+  | c
+
+#in-a verbatim-merge-conflict-attr 51
+schemify 1 shbench
+
+code c spice
+  | A
+  | b
+  | c
+
+#in-b verbatim-merge-conflict-attr 53
+schemify 1 shbench
+
+code c ngspice
+  | a
+  | b
+  | C
+
+#merge verbatim-merge-conflict-attr 55
+0
+schemify 1 shbench
+
+code c ngspice
+  | A
+  | b
+  | C
+
+#difftext verbatim-merge-conflict-attr 25
+~ code c [fields] [text]
+
+#in-o rank-conflict-file-order 44
+schemify 1 shbench
+
+var a 1
+var b 2
+var c 3
+
+#in-a rank-conflict-file-order 44
+schemify 1 shbench
+
+var c 3
+var a 1
+var b 2
+
+#in-b rank-conflict-file-order 44
+schemify 1 shbench
+
+var b 2
+var a 1
+var c 3
+
+#merge rank-conflict-file-order 106
+1
+schemify 1 shbench
+
+<<<<<<< ours
+var c 3
+var a 1
+var b 2
+=======
+var b 2
+var a 1
+var c 3
+>>>>>>> theirs
+
+#difftext rank-conflict-file-order 0
+
+#in-a header 27
+schemify 1 shbench
+  doc a
+
+#in-b header 27
+schemify 1 shbench
+  doc b
+
+#difftext header 24
+~ schemify [attrs: doc]
+
+#in-a text-comments 41
+schemify 1 shbench
+
+# c
+prose 0abc
+  | x
+
+#in-b text-comments 50
+schemify 1 shbench
+
+# d
+prose 0abc
+  | y
+
+var W 1
+
+#difftext text-comments 39
+~ prose 0abc [text] [comments]
++ var W
+
+#in-a fields-attrs 67
+schemify 1 shbench
+
+inst 0abc ./a
+  at 0 0 R0
+  name X
+  W 1
+  W 2
+
+#in-b fields-attrs 55
+schemify 1 shbench
+
+inst 0abc ./b
+  at 0 0 R0
+  name Y
+
+#difftext fields-attrs 38
+~ inst 0abc [fields] [attrs: W, name]
+
+#in-a lock 38
+schemify 1 lock
+
+locked lib a git x 0
+
+#in-b lock 62
+schemify 1 lock
+
+locked lib a git x 1
+locked plugin a git x 0
+
+#difftext lock 42
+~ locked lib a [fields]
++ locked plugin a
+
+#in c0-in-quotes 70
+schemify 1 config
+
+set a "xy	z"
+set b "\u{0}\u{d}\u{7F}\u{10FFFF}"
+
+#parse c0-in-quotes 82
+ok
+schemify 1 config
+
+set a "x\u{1}y\u{1f}\tz\u{7f}"
+set b "\u{0}\u{d}\u{7f}Ùèøø"
+
+#prefix0 c0-in-quotes 21
+ok
+schemify 1 config
+
+#prefix1 c0-in-quotes 82
+ok
+schemify 1 config
+
+set a "x\u{1}y\u{1f}\tz\u{7f}"
+set b "\u{0}\u{d}\u{7f}Ùèøø"
+
+#prefix2 c0-in-quotes 82
+ok
+schemify 1 config
+
+set a "x\u{1}y\u{1f}\tz\u{7f}"
+set b "\u{0}\u{d}\u{7f}Ùèøø"
+
+#in lock-v2 71
+schemify 2 lock
+
+locked lib b git x 0
+zzz 1
+locked lib a git x 0
+aaa 2
+
+#parse lock-v2 76
+ok
+schemify 2 lock
+
+locked lib a git x 0
+locked lib b git x 0
+
+zzz 1
+
+aaa 2
+
+#prefix0 lock-v2 19
+ok
+schemify 2 lock
+
+#prefix1 lock-v2 76
+ok
+schemify 2 lock
+
+locked lib a git x 0
+locked lib b git x 0
+
+zzz 1
+
+aaa 2
+
+#prefix2 lock-v2 76
+ok
+schemify 2 lock
+
+locked lib a git x 0
+locked lib b git x 0
+
+zzz 1
+
+aaa 2
+
+#in cols-arena 70
+schemify 1 shbench
+
+wire 0abc 0 0 "1.\u{30}" 0
+wire 1abc 0 0 "x\ty" 0
+
+#parse cols-arena 44
+err
+4 0 2 E029 expected a coordinate number
+
+#prefix0 cols-arena 22
+ok
+schemify 1 shbench
+
+#prefix1 cols-arena 22
+ok
+schemify 1 shbench
+
+#prefix2 cols-arena 22
+ok
+schemify 1 shbench
+
+#in e024-arena 68
+schemify 1 shbench
+
+inst 0abc ./x
+  at 01 0 R0
+  at 1 1 R0
+  name X
+
+#parse e024-arena 37
+err
+5 3 1 E024 attribute given twice
+
+#prefix0 e024-arena 22
+ok
+schemify 1 shbench
+
+#prefix1 e024-arena 22
+ok
+schemify 1 shbench
+
+#prefix2 e024-arena 22
+ok
+schemify 1 shbench
+
+#in journal-v1 48
+schemify 1 journal
+  x 1
+
+schemify 2 2
+pin A in
+
+#parse journal-v1 51
+ok
+schemify 1 journal
+  x 1
+schemify 2 2
+
+pin A in
+
+#prefix0 journal-v1 51
+ok
+schemify 1 journal
+  x 1
+schemify 2 2
+
+pin A in
+
+#prefix1 journal-v1 51
+ok
+schemify 1 journal
+  x 1
+schemify 2 2
+
+pin A in
+
+#prefix2 journal-v1 51
+ok
+schemify 1 journal
+  x 1
+schemify 2 2
+
+pin A in
+
+#in crlf-mix 57
+schemify 1 shbench
+# c 	
+wire 0abc 0 0 1 0
+
+  
+#eof
+#parse crlf-mix 51
+ok
+schemify 1 shbench
+
+# c
+wire 0abc 0 0 1 0
+
+#eof
+
+#prefix0 crlf-mix 27
+ok
+schemify 1 shbench
+
+# c
+
+#prefix1 crlf-mix 27
+ok
+schemify 1 shbench
+
+# c
+
+#prefix2 crlf-mix 27
+ok
+schemify 1 shbench
+
+# c
+
+#in bad-utf8-l3 31
+schemify 1 shbench
+# ok
+  # ‚Ç
+
+#parse bad-utf8-l3 38
+err
+3 5 4294967295 E028 invalid UTF-8
+
+#prefix0 bad-utf8-l3 38
+err
+3 5 4294967295 E028 invalid UTF-8
+
+#prefix1 bad-utf8-l3 38
+err
+3 5 4294967295 E028 invalid UTF-8
+
+#prefix2 bad-utf8-l3 38
+err
+3 5 4294967295 E028 invalid UTF-8
+
+#in overlong 28
+schemify 1 shbench
+var W ¿Ø
+
+#parse overlong 38
+err
+2 7 4294967295 E028 invalid UTF-8
+
+#prefix0 overlong 22
+ok
+schemify 1 shbench
+
+#prefix1 overlong 22
+ok
+schemify 1 shbench
+
+#prefix2 overlong 22
+ok
+schemify 1 shbench
+
+#in surrogate 29
+schemify 1 shbench
+var W Ì†Ä
+
+#parse surrogate 38
+err
+2 7 4294967295 E028 invalid UTF-8
+
+#prefix0 surrogate 22
+ok
+schemify 1 shbench
+
+#prefix1 surrogate 22
+ok
+schemify 1 shbench
+
+#prefix2 surrogate 22
+ok
+schemify 1 shbench
+
+#in too-big 30
+schemify 1 shbench
+var W ÙêÄÄ
+
+#parse too-big 38
+err
+2 7 4294967295 E028 invalid UTF-8
+
+#prefix0 too-big 22
+ok
+schemify 1 shbench
+
+#prefix1 too-big 22
+ok
+schemify 1 shbench
+
+#prefix2 too-big 22
+ok
+schemify 1 shbench
+
+#in truncated4 28
+schemify 1 shbench
+var W üò
+#parse truncated4 38
+err
+2 7 4294967295 E028 invalid UTF-8
+
+#prefix0 truncated4 22
+ok
+schemify 1 shbench
+
+#prefix1 truncated4 22
+ok
+schemify 1 shbench
+
+#prefix2 truncated4 22
+ok
+schemify 1 shbench
+
+#in many-errors-2 139
+schemify 1 shprim
+  default
+  default x y
+pin A sideways 0 0 9
+pin A in 0 0
+line 0 0 1
+  layer x
+  layer 1 2
+impl s schematic
+impl t spice
+
+#parse many-errors-2 494
+err
+1 1 0 E025 .shprim cannot have a schematic impl
+2 3 0 E029 too few values
+3 3 0 E024 attribute given twice
+3 3 0 E029 wrong number of values
+4 1 1 E029 wrong number of values
+5 1 2 E024 name already used by this record kind
+6 1 3 E029 too few values
+7 9 3 E029 expected a number `-?digits(.digits)?`
+8 3 3 E024 attribute given twice
+8 3 3 E029 wrong number of values
+9 1 4 E023 record of a lower rank after a higher-rank record
+10 1 5 E023 record of a lower rank after a higher-rank record
+
+#prefix0 many-errors-2 97
+err
+2 3 0 E029 too few values
+3 3 0 E024 attribute given twice
+3 3 0 E029 wrong number of values
+
+#prefix1 many-errors-2 223
+err
+1 1 0 E025 .shprim needs at least one impl
+2 3 0 E029 too few values
+3 3 0 E024 attribute given twice
+3 3 0 E029 wrong number of values
+4 1 1 E029 wrong number of values
+5 1 2 E024 name already used by this record kind
+
+#prefix2 many-errors-2 494
+err
+1 1 0 E025 .shprim cannot have a schematic impl
+2 3 0 E029 too few values
+3 3 0 E024 attribute given twice
+3 3 0 E029 wrong number of values
+4 1 1 E029 wrong number of values
+5 1 2 E024 name already used by this record kind
+6 1 3 E029 too few values
+7 9 3 E029 expected a number `-?digits(.digits)?`
+8 3 3 E024 attribute given twice
+8 3 3 E029 wrong number of values
+9 1 4 E023 record of a lower rank after a higher-rank record
+10 1 5 E023 record of a lower rank after a higher-rank record
+
+#in many-errors 99
+schemify 1 shbench
+wire 0abc 0 0 0 0
+wire 0abc 1 1 1 1
+var W
+var W 1 2
+foo
+  | x
+wire 0abc 2 2 2 2
+
+#parse many-errors 343
+err
+2 1 1 E026 wire endpoints are equal
+3 1 2 E026 wire endpoints are equal
+4 1 3 E029 too few values
+5 1 4 E024 name already used by this record kind
+5 1 4 E029 wrong number of values
+6 1 4294967295 E027 record word not known for this file kind
+8 1 5 E023 record of a lower rank after a higher-rank record
+8 1 5 E026 wire endpoints are equal
+
+#prefix0 many-errors 22
+ok
+schemify 1 shbench
+
+#prefix1 many-errors 22
+ok
+schemify 1 shbench
+
+#prefix2 many-errors 22
+ok
+schemify 1 shbench
+
+#coords built 136
+[0, 0, -2500, 7, 0] [12000, 0, 0] [0, 0, 0, 0, 0] [0, 0, 0]
+schemify 1 shbench
+
+inst 1abc ./x
+  at 12 4 R0
+
+wire 0abc 0.007 3 1.50 -2.5
+
+#fresh_id draws 297
+fdkvhx mfsjvg fahj00 cf0s4s 
+16q4g4 73vxrj yan4kx b8j54q 
+epne9e 2j7rz5 fsmwqe 4kxfyz 
+dz33gd 9ca3rx 18q158 fejqak 
+ap273h g1chs5 z21q77 y4y7fk 
+ttgkrh rqdes9 7agq68 5aeb0d 
+00rzyp swq3nw 6tbmas gmp1xp 
+qe34kc wgsr3t 2ga2bx beawkk 
+phdasq 10ytq3 1gzcya mdfvx6 
+43r07z 2ktzt3 pd2bb2 03r2kb 
+dr9zqr
+

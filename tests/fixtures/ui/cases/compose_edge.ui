@@ -1,0 +1,109 @@
+%% base
+node window window
+  label Root
+node a panel
+  parent window
+  order 2
+node b panel
+  parent window
+node c panel
+  parent window
+  order -5
+node d panel
+  parent window
+  order 2
+node a.1 label
+  parent a
+  label "A one"
+  style tag
+node a.2 label
+  parent a
+  order 1
+node x panel
+  parent y
+node y panel
+  parent x
+node self panel
+  parent self
+node gone panel
+  parent window
+node gone.kid label
+  parent gone
+node gone.kid.kid label
+  parent gone.kid
+remove gone
+set gone label late
+node again panel
+  parent window
+remove again
+node again label
+  parent b
+  label back
+node dlg dialog
+  label Dialog
+node dlg.ok button
+  parent dlg
+  command dlg.ok
+  checked 1
+  disabled 0
+style *
+  fg 101010
+  font 13
+style panel
+  bg 202020
+  gap 4
+style tag
+  fg @accent
+  pad @pad
+  bg @pad
+  border-color @nosuch
+style label
+  face bold
+  align center
+  dir row
+color accent 3a7bd5
+size pad 6
+pane explorer Explorer dock left size 280
+pane checks Checks dock bottom size 160
+key Ctrl+Q app.quit
+%% plugin p1
+node a.1 button
+  parent b
+  label "Replaced"
+set a.2 order -1
+set a.2 parent c
+set nosuch label x
+remove nosuch
+style panel
+  bg 303030
+  bg 404040
+style tag
+  fg @accent
+color accent 00ff00
+pane explorer Files dock right size 300
+pane results Results dock bottom size 200
+key Ctrl+Q -
+key Ctrl+W p1.close
+node p1.only panel
+  parent window
+node p1.only panel
+  parent window
+  order 9
+style p1.class
+  height 5
+%% plugin p2
+key Ctrl+Q p2.quit
+key Ctrl+W p2.close when canvas
+remove b
+set again label x
+color accent 112233aa
+size wide 16384
+size toowide 16385
+style tag
+  width @wide
+  font @accent
+%% plugin p3
+node orphan.kid label
+  parent p1.only.missing
+remove window
+node window window

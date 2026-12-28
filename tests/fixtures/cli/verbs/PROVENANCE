@@ -1,0 +1,54 @@
+The headless verbs' goldens (docs/port/cli.md §8.1, §11.6).
+
+- `cases`: main's crates/model/cli/tests/{cli,tree,rpc,run,licence}.rs, test by test, as
+  directives (src/view/cli/test_cli.zig). Inputs are main's literals; fixtures are
+  tests/fixtures/format/ota5t*.shcomp, tests/fixtures/cli/tree/{native,fallback} and
+  `inv/` (main's crates/view/app/tests/fixtures/inv, verbatim).
+- `*.golden`: what main's `schemify` printed and wrote for each case. Main revision
+  92a48911 (the read-only checkout Schemify-main-ref), built once with
+  `CARGO_BUILD_JOBS=2 CAP=6G tools/capped cargo build -p schemify-cli --release
+  --features dev-cli --target-dir <scratchpad>/oracles/headless/target`, then
+  `zig build test-cli -- --bin <that schemify> --version 1.0.1 --bless`.
+  Paths print as `$DIR` (the scratch directory) and `$FIX` (tests/fixtures); the version
+  line as `schemify $VERSION`; Rust's ` (os error N)` suffix is dropped (cli spec §11).
+- Re-bless only from main's binary. A case the Zig build cannot match yet is listed with
+  its reason in docs/port/cli.md §11.6, never re-blessed from the Zig output.
+- Owner decision Q12 adds `tools [--markdown | <name>]` to USAGE: every golden's USAGE
+  text got those two lines inserted after `or sign out` by a script (no other byte
+  changed). `tools_markdown_is_the_spec_page.golden` is not main's: its stdout is
+  docs/spec/tools.md verbatim (`schemify tools --markdown`, tools spec §1.9).
+- `agent-stats` (harness plan E2) is not main's: every golden's DEV_USAGE got its two lines
+  inserted before `rpc [--listen` by a script (no other byte changed), and
+  `agent_stats_prints_a_chats_table.golden` is this build's output.
+- The four run cases (`run_opens_the_cells…`, `run_records_the_bench_name…`,
+  `run_starts_every_simulator`, `a_pdk_runs_on_its_host`) are main's tests with one fake
+  simulator for both binaries: it writes main's raw file and checks nothing about the
+  netlist it is handed (main's text netlist, SPRack's netlist.cir here, plan decision 2).
+  The host test runs xyce, not espice (an ESPice run needs its simulator wrapper here).
+  Blessed one case at a time (`--only`) from main's binary; the results files' `design`
+  hash and run directory print as `$HASH` and `runs/$RUN` (the hash covers the process
+  environment, which differs between runs).
+- `panic_hook_writes_a_scrubbed_report.golden` is not main's: `schemify __panic <msg>` (dev
+  builds only) panics through `src/main.zig`'s hook. Recorded from the Zig build with
+  `--only … --bless` and checked by hand: the run dies on a signal (code -1, Zig's
+  default panic aborts), `<state>/crashes/<ms>.txt` holds the report, and the home path in
+  the message is scrubbed to `<path>`. The trace address prints as `at $ADDR`.
+- The run cases' fake simulator now also checks that the netlist it is handed is a
+  non-empty file (`test -s "$1" || exit 4`); those four cases were re-blessed from main.
+- `wrapper_install_asks_consent`, `wrapper_espice_runs_once_consented` and
+  `wrapper_project_pinned_by_hash` are not main's (main has no wrapper packages; plan
+  decisions 9–11): recorded from the Zig build with `--only … --bless` and checked by hand
+  (sync refuses an ungranted wrapper and locks it as `simulator`; an espice run refuses
+  without `run_python` and runs with it through SPRack's netlist.cir; a project-pinned
+  wrapper runs only after `--trust` and is refused once its records file no longer hashes
+  to the project lock).
+
+- 2026-12-02. The Zig headless binary regenerated tools_markdown_is_the_spec_page.golden
+  with the test_cli runner's --only tools_markdown_is_the_spec_page --bless. Its stdout
+  matches docs/spec/tools.md and lists edit.review_saved among the 128 view commands.
+
+- `check_names_a_model_whose_ports_are_swapped` is not main's (main compares no models):
+  written by hand from docs/port/elab.md 4.20.
+- `check_of_a_cell_that_is_only_a_model` is not main's, a deliberate difference: main's `check`
+  exits 1 with E012 and W016 for each pin. Written by hand from docs/port/elab.md 4.21. Its
+  `netlist` half is what main does.

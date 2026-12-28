@@ -1,0 +1,85 @@
+{
+ "prompt": "Size ota.shcomp so that every spec holds at tt, ss and ff: at most 6.9 nV/rtHz referred to the input at 1 MHz (ota_noise.shbench), gain and supply rejection at least 50 dB each, phase margin at least 60 degrees, bandwidth at least 40 MHz into 1 pF (ota_ac.shbench), and at most 32 uA from the supply (ota_dc.shbench). Keep the topology, every gate at least 0.5 um long and the total gate area under 45 um2.",
+ "judge": "spice",
+ "cell": "ota",
+ "mosfets": 6,
+ "area_um2": 45,
+ "l_um": 0.5,
+ "runs": [
+  [
+   "ota_ac.shbench",
+   [
+    "--corner",
+    "tt"
+   ],
+   1
+  ],
+  [
+   "ota_ac.shbench",
+   [
+    "--corner",
+    "ss"
+   ],
+   1
+  ],
+  [
+   "ota_ac.shbench",
+   [
+    "--corner",
+    "ff"
+   ],
+   1
+  ],
+  [
+   "ota_noise.shbench",
+   [
+    "--corner",
+    "tt"
+   ],
+   1
+  ],
+  [
+   "ota_noise.shbench",
+   [
+    "--corner",
+    "ss"
+   ],
+   1
+  ],
+  [
+   "ota_noise.shbench",
+   [
+    "--corner",
+    "ff"
+   ],
+   1
+  ],
+  [
+   "ota_dc.shbench",
+   [
+    "--corner",
+    "tt"
+   ],
+   1
+  ],
+  [
+   "ota_dc.shbench",
+   [
+    "--corner",
+    "ss"
+   ],
+   1
+  ],
+  [
+   "ota_dc.shbench",
+   [
+    "--corner",
+    "ff"
+   ],
+   1
+  ]
+ ],
+ "fake": [["netlist_stage", {"cell": "ota.shcomp", "set": ["M1 core:nmos4 d=x g=INP s=tail b=VSS / w=33.18u l=0.5u", "M2 core:nmos4 d=OUT g=INN s=tail b=VSS / w=33.18u l=0.5u", "M3 core:pmos4 d=x g=x s=VDD b=VDD / w=1.328u l=0.6789u", "M4 core:pmos4 d=OUT g=x s=VDD b=VDD / w=1.328u l=0.6789u", "M5 core:nmos4 d=tail g=IB s=VSS b=VSS / w=3.493u l=1.554u", "M6 core:nmos4 d=IB g=IB s=VSS b=VSS / w=1.875u l=1.554u"], "label": "size it"}], ["sim_run", {"bench": "ota_noise.shbench", "configs": null, "corners": null}]],
+ "steps": 40,
+ "wall_s": 1200
+}

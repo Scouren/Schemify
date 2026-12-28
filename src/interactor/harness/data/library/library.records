@@ -1,0 +1,439 @@
+# The topology and bench library (topology.search, topology.stage):
+# unsized cells and the benches that measure them, as data. Nothing here is a kit's: a width is an
+# intent (a current and a gm/Id or a current density), the device is named when the cell is staged.
+# Each cell was netlisted and simulated with level-1 models (tools/test_library.zig).
+#
+# A record starts unindented; its attributes are indented, one a line; the rest of the line is the
+# value. `cell`: title, tags, ports (name:dir), var (name value), group (name n|p gm/Id L Id Id/W),
+# mos (name group d g s b [key=value]), line (a connectivity line), role, limit, trap.
+# A `ref` names only a page that was opened and read, with its address.
+# `bench`: title, tags, var, inst (name role=net ...), output (name unit expression), code, trap, ref.
+
+cell mirror
+  title NMOS current mirror: copies a reference current
+  tags bias current copy sink source
+  ports iin:in iout:out vss:inout
+  var IREF 10u
+  var N 1
+  group m n 10 1u IREF 4
+  mos M1 m iin iin vss vss
+  mos M2 m iout iin vss vss m=N
+  role M1: diode, sets the gate voltage. M2: copies it N times.
+  limit Output resistance is one ro: the copy moves with V(iout) by lambda*dV.
+  limit Minimum V(iout) is one Vdsat.
+  trap A ratio is made of equal fingers (m=N), never of another W or L.
+  trap Mismatch falls with area and with Vov: long L and strong inversion for a precise copy.
+
+cell cascode_mirror
+  title NMOS cascode current mirror: high output resistance, costs headroom
+  tags bias current copy cascode
+  ports iin:in iout:out vss:inout
+  var IREF 10u
+  var N 1
+  group m n 10 1u IREF 4
+  group c n 12 0.5u IREF 4
+  mos M1 m a a vss vss
+  mos M3 c iin iin a vss
+  mos M2 m b a vss vss m=N
+  mos M4 c iout iin b vss m=N
+  role M1, M2: mirror. M3, M4: cascodes that hold both drains at one voltage.
+  limit Output resistance is about gm4*ro4*ro2.
+  limit Minimum V(iout) is Vth + 2*Vdsat: one threshold is lost. V(iin) is 2*Vgs.
+  trap At a low supply use wide_swing_mirror: this one takes two gate-source drops at iin.
+
+cell wide_swing_mirror
+  title NMOS wide-swing cascode mirror: high output resistance at two Vdsat
+  tags bias current copy cascode low-voltage headroom
+  ports iin:in ib:in iout:out vss:inout
+  var IREF 10u
+  var N 1
+  group m n 10 1u IREF 4
+  group c n 10 1u IREF 4
+  group b n 4 1u IREF 20
+  mos M1 m a iin vss vss
+  mos M3 c iin ib a vss
+  mos M2 m x iin vss vss m=N
+  mos M4 c iout ib x vss m=N
+  mos M5 b ib ib vss vss
+  role M1, M2: mirror. M3, M4: cascodes. M5: makes the cascode gate voltage from a second IREF.
+  limit Minimum V(iout) is 2*Vdsat.
+  trap M5 is about a fifth of M3 (a quarter puts M1 at the edge of saturation): leave margin for the body effect of M3 and M4 and check every corner.
+  trap V(iin) is one Vgs: M3 leaves saturation when Vth is under its Vdsat.
+
+cell diff_pair
+  title NMOS differential pair with its tail source
+  tags amplifier differential input pair tail
+  ports inp:in inn:in outp:out outn:out vb:in vss:inout
+  var IT 20u
+  group in n 15 0.5u IT/2 2
+  group t n 10 1u IT 4
+  mos M1 in outn inp tail vss
+  mos M2 in outp inn tail vss
+  mos M5 t tail vb vss vss
+  role M1, M2: input pair, matched. M5: tail current source.
+  limit The input must stay above Vgs1 + Vdsat5.
+  limit The pair steers all of IT at sqrt(2)*Vov of input in strong inversion.
+  trap Match M1 and M2: common centroid, the same surroundings and current direction.
+  trap The tail node is a common-mode path: its resistance and capacitance set the CMRR.
+
+cell ota5t
+  title Five-transistor OTA, NMOS input: single stage, single-ended
+  tags ota opamp amplifier single-stage mirror load
+  ports inp:in inn:in out:out ib:in vdd:inout vss:inout
+  var IB 10u
+  var NT 2
+  group in n 15 1u NT*IB/2 2
+  group ld p 10 1u NT*IB/2 1.6
+  group t n 10 1u IB 4
+  mos M1 in x inp tail vss
+  mos M2 in out inn tail vss
+  mos M3 ld x x vdd vdd
+  mos M4 ld out x vdd vdd
+  mos M5 t tail ib vss vss m=NT
+  mos M6 t ib ib vss vss
+  role M1, M2: input pair. M3, M4: mirror load. M5, M6: tail mirror, from the current into ib.
+  limit Gain is gm1/(gds2 + gds4): one stage, 30 to 45 dB in most kits at L of 2 to 3 times minimum.
+  limit GBW is gm1/(2*pi*CL). The slew rate is NT*IB/CL.
+  limit Output swing is from V(inp) - Vth1 to VDD - Vdsat4.
+  trap The mirror pole gm3/(2*Cgs3) costs phase: check PM at the smallest load too.
+  trap In unity gain the output equals the input: check M2 and M5 at both ends of the input range.
+
+cell miller2
+  title Two-stage Miller OTA: high gain and a wide output swing
+  tags ota opamp amplifier two-stage miller compensation
+  ports inp:in inn:in out:out ib:in vdd:inout vss:inout
+  var IB 10u
+  var NT 2
+  var N2 8
+  var CC 1p
+  var RZ 1k
+  group in n 15 1u NT*IB/2 2
+  group ld p 10 1u NT*IB/2 1.6
+  group t n 10 1u IB 4
+  mos M1 in x inn tail vss
+  mos M2 in o1 inp tail vss
+  mos M3 ld x x vdd vdd
+  mos M4 ld o1 x vdd vdd
+  mos M5 t tail ib vss vss m=NT
+  mos M6 t ib ib vss vss
+  mos M7 ld out o1 vdd vdd m=2*N2/NT
+  mos M8 t out ib vss vss m=N2
+  line RZ core:res p=o1 n=z / value={RZ}
+  line CC core:cap p=z n=out / value={CC}
+  role M1 to M5: first stage. M7: second stage. M8: its current source. CC, RZ: Miller compensation.
+  limit GBW is gm1/(2*pi*CC). The second pole is near gm7/(2*pi*CL): 60 degrees needs gm7 of about 2.2*gm1*CL/CC.
+  limit Two slew rates: NT*IB/CC inside, N2*IB/(CC + CL) at the output. The lower one counts.
+  trap Systematic offset: M7 is as many fingers of M4 as M8 carries half tails of M5 (m=2*N2/NT).
+  trap RZ of 1/gm7 removes the right-half-plane zero. It does not track gm7 over corners: check PM at each.
+  trap inp is the gate of M2 (the second stage inverts).
+
+cell folded_cascode
+  title Folded-cascode OTA, NMOS input, single-ended
+  tags ota opamp amplifier single-stage cascode folded
+  ports inp:in inn:in out:out ib:in vbp:in vcp:in vcn:in vdd:inout vss:inout
+  var IB 10u
+  var NT 2
+  group in n 15 0.5u NT*IB/2 2
+  group t n 10 1u IB 4
+  group sp p 10 1u NT*IB 1.6
+  group cp p 12 0.5u NT*IB/2 1.6
+  group cn n 12 0.5u NT*IB/2 4
+  group mn n 10 1u NT*IB/2 4
+  mos M1 in y inp tail vss
+  mos M2 in x inn tail vss
+  mos M0 t tail ib vss vss m=NT
+  mos M12 t ib ib vss vss
+  mos M3 sp x vbp vdd vdd
+  mos M4 sp y vbp vdd vdd
+  mos M5 cp out vcp x vdd
+  mos M6 cp o1 vcp y vdd
+  mos M7 cn out vcn u vss
+  mos M8 cn o1 vcn w vss
+  mos M9 mn u o1 vss vss
+  mos M10 mn w o1 vss vss
+  role M1, M2: input pair. M3, M4: folding sources, each carries the half tail and a branch. M5, M6 and M7, M8: cascodes. M9, M10: wide-swing mirror.
+  limit Gain is about gm1*(gm5*ro5*(ro3||ro2) || gm7*ro7*ro9): one stage, 60 to 75 dB.
+  limit The second pole is at the folding nodes x and y, gm5/(2*pi*Cx): short cascodes, long sources.
+  limit Output swing loses two Vdsat at each rail.
+  trap M3 and M4 must carry more than the half tail, or the branches starve in slewing: here twice.
+  trap vbp, vcp and vcn come from a replica bias that tracks: a fixed voltage loses saturation at a corner.
+  trap Noise: M3, M4, M9 and M10 add to the pair. Give them a low gm/Id.
+
+cell telescopic
+  title Telescopic cascode OTA, NMOS input, single-ended
+  tags ota opamp amplifier single-stage cascode telescopic
+  ports inp:in inn:in out:out ib:in vcn:in vcp:in vdd:inout vss:inout
+  var IB 10u
+  var NT 2
+  group in n 15 0.5u NT*IB/2 2
+  group t n 10 1u IB 4
+  group cn n 12 0.5u NT*IB/2 4
+  group cp p 12 0.5u NT*IB/2 1.6
+  group mp p 10 1u NT*IB/2 1.6
+  mos M1 in a inp tail vss
+  mos M2 in b inn tail vss
+  mos M0 t tail ib vss vss m=NT
+  mos M9 t ib ib vss vss
+  mos M3 cn o1 vcn a vss
+  mos M4 cn out vcn b vss
+  mos M5 cp o1 vcp c vdd
+  mos M6 cp out vcp d vdd
+  mos M7 mp c o1 vdd vdd
+  mos M8 mp d o1 vdd vdd
+  role M1, M2: input pair. M3, M4 and M5, M6: cascodes. M7, M8: wide-swing mirror.
+  limit The best gain, noise and speed a current buys in one stage: one branch, no folding sources.
+  limit Five devices are stacked: the swing is VDD less five Vdsat, and input and output ranges hardly overlap.
+  trap It cannot close in unity gain over a useful range: use it where the input and output levels differ.
+  trap vcn must follow the input common mode: V(inp) - Vgs1 + Vgs3 + Vdsat1 and a margin.
+
+cell strongarm
+  title StrongARM latch comparator: clocked, no static current
+  tags comparator latch sense amplifier clocked dynamic
+  ports inp:in inn:in clk:in outp:out outn:out vdd:inout vss:inout
+  var IP 50u
+  group in n 12 0.18u IP 20
+  group t n 8 0.18u 2*IP 40
+  group ln n 8 0.18u IP 20
+  group lp p 8 0.18u IP 8
+  group rs p 8 0.18u IP 16
+  mos M0 t tail clk vss vss
+  mos M1 in a inp tail vss
+  mos M2 in b inn tail vss
+  mos M3 ln outn outp a vss
+  mos M4 ln outp outn b vss
+  mos M5 lp outn outp vdd vdd
+  mos M6 lp outp outn vdd vdd
+  mos M7 rs outn clk vdd vdd
+  mos M8 rs outp clk vdd vdd
+  mos M9 rs a clk vdd vdd
+  mos M10 rs b clk vdd vdd
+  role M0: clocked tail. M1, M2: input pair. M3 to M6: latch. M7 to M10: reset to VDD while clk is low.
+  limit Regenerates with a time constant of about Cout/(gm3 + gm5): a small input takes ln(VDD/Vin) of them.
+  limit Input-referred noise falls with the capacitance at a and b, at the cost of speed and power.
+  trap There is no bias point: size it by a transient, offset by Monte Carlo, noise by transient noise.
+  trap Kickback: the swing of a and b reaches the inputs through Cgd1. Drive it from a low impedance.
+  trap Both outputs are high in reset: follow with a latch that holds the decision.
+  trap Any load difference between outp and outn is offset: match the layout up to the next stage.
+
+cell bandgap_core
+  title Bandgap reference core: PTAT and CTAT summed, amplifier outside
+  tags reference bandgap voltage temperature bias ptat
+  ports va:out vb:out vg:in vref:out vdd:inout vss:inout
+  var IPT 5u
+  var NQ 8
+  var VPT 53.8m
+  var R1 VPT/IPT
+  var R2 11.5*R1
+  group m p 10 2u IPT 1.6
+  mos M1 m va vg vdd vdd
+  mos M2 m vb vg vdd vdd
+  mos M3 m vref vg vdd vdd
+  line Q1 core:pnp c=vss b=vss e=va
+  line R1 core:res p=vb n=e2 / value={R1}
+  line Q2 core:pnp c=vss b=vss e=e2 / m=NQ
+  line R2 core:res p=vref n=e3 / value={R2}
+  line Q3 core:pnp c=vss b=vss e=e3
+  role M1 to M3: equal currents. Q1, Q2 and R1: PTAT current ln(NQ)*kT/(q*R1). R2 and Q3: the sum. An amplifier drives vg so that va equals vb.
+  limit VPT is ln(NQ)*kT/q at 300 K (53.8 mV for 8). R2/R1 of about 11.2 makes dVref/dT zero for Vbe of -2 mV/K: trim it on the kit's own diode.
+  limit The output is near 1.25 V, so VDD is at least 1.25 V + Vdsat.
+  trap A second stable state at zero current: it needs a start-up circuit, proven at every corner from a slow supply ramp.
+  trap The amplifier's offset is multiplied by R2/R1 + 1 at the output: large devices or chopping.
+  trap The loop has two paths, va (negative) and vb (positive): the amplifier's + input is vb, and the negative path must be the stronger.
+
+cell beta_multiplier
+  title Constant-gm bias (beta multiplier): a current set by one resistor
+  tags bias current reference constant-gm ptat self-biased
+  ports vbn:out vbp:out vdd:inout vss:inout
+  var IB 10u
+  var K 4
+  var VOV 0.2
+  var RS VOV*(1-1/sqrt(K))/IB
+  group n n 10 1u IB 4
+  group p p 10 1u IB 1.6
+  mos M1 n vbn vbn vss vss
+  mos M2 n vbp vbn s vss m=K
+  mos M3 p vbn vbp vdd vdd
+  mos M4 p vbp vbp vdd vdd
+  line RS core:res p=s n=vss / value={RS}
+  role M1, M2, RS: a pair K to 1 whose difference in Vgs is across RS. M3, M4: mirror that makes the two currents equal.
+  limit gm1 is 2*(1 - 1/sqrt(K))/RS in strong inversion, whatever the process does.
+  limit Supply rejection is that of plain mirrors: long L, or cascodes.
+  trap A second stable state at zero current: add a start-up circuit and prove it at every corner.
+  trap The body effect of M2 (its source is above vss) changes the current: tie its body to s where the kit has a well for it.
+  trap The loop gain is below one by design. A large capacitor at s makes it ring.
+
+cell switch
+  title Transmission-gate switch
+  tags switch transmission gate sampling multiplexer
+  ports a:inout b:inout en:in enb:in vdd:inout vss:inout
+  var ION 100u
+  group n n 8 0.18u ION 20
+  group p p 8 0.18u ION 8
+  mos M1 n a en b vss
+  mos M2 p a enb b vdd
+  role M1 conducts low levels, M2 high ones.
+  limit Both are in triode when on: the bench declares them so (a code line `*@ triode X1/M1 X1/M2`).
+  limit The resistance peaks where neither has much overdrive: at a low supply there is a dead band in the middle.
+  trap Charge injection and clock feedthrough: a half-size dummy on each side helps only when the two sides see equal impedances.
+  trap Distortion of a sampler comes from the resistance that changes with the signal: bootstrap the gate.
+
+bench ota_ol
+  title OTA open loop: DC gain, unity-gain frequency, phase margin, bandwidth
+  tags ota opamp open loop gain gbw ugf phase margin bandwidth ac
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  inst X1 inp=inp inn=inn out=out vdd=vdd ib=ib vss=0
+  output gain_db dB db(at(v(out), 1))
+  output ugf Hz ugf(v(out))
+  output pm deg phase_margin(v(out))
+  output bw Hz bw3db(v(out))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 dc {VCM} ac 1
+  code IB0 vdd ib {IB}
+  code CL0 out 0 {CL}
+  code LFB out inn 1e9
+  code CFB inn 0 1e9
+  code .ac dec 20 1 10G
+  code .op
+  trap LFB closes the loop at DC and CFB grounds inn at AC: the gain is the amplifier's own, at the operating point of unity gain.
+
+bench ota_step
+  title OTA in unity gain, small step: overshoot and settling
+  tags ota opamp step settling overshoot transient unity gain
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  var VSTEP 20m
+  var TP 1u
+  inst X1 inp=inp inn=out out=out vdd=vdd ib=ib vss=0
+  output overshoot_pct % 100*(ymax(v(out)) - at(v(out), 1.95*TP))/VSTEP
+  output t_settle s settle(v(out), 0.01*VSTEP) - TP
+  output err V at(v(out), 1.95*TP) - at(v(inp), 1.95*TP)
+  output idd A -avg(i(vs))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 pulse({VCM} {VCM+VSTEP} {TP} 1n 1n {2*TP} {8*TP})
+  code IB0 vdd ib {IB}
+  code CL0 out 0 {CL}
+  code .tran {TP/500} {2*TP}
+  trap Small enough to stay linear: VSTEP well under sqrt(2)*Vov of the pair. Slewing is ota_slew's.
+  trap TP must be longer than the settling: err is what is left at its end, offset and gain error included.
+
+bench ota_slew
+  title OTA in unity gain, large step: slew rates
+  tags ota opamp slew rate transient large signal
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var IB 10u
+  var CL 1p
+  var VLO 0.8
+  var VHI 1.2
+  var TP 2u
+  inst X1 inp=inp inn=out out=out vdd=vdd ib=ib vss=0
+  output sr_up V/s ymax(deriv(v(out)))
+  output sr_down V/s -ymin(deriv(v(out)))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 pulse({VLO} {VHI} {TP} 1n 1n {TP} {8*TP})
+  code IB0 vdd ib {IB}
+  code CL0 out 0 {CL}
+  code .tran {TP/2000} {3*TP}
+  trap The steepest point includes the input's feedthrough: keep the step inside the input range and look at the wave.
+
+bench ota_psrr
+  title OTA supply rejection: gain over supply gain
+  tags ota opamp psrr supply rejection ac
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  inst X1 inp=inp inn=n1 out=o1 vdd=vdd ib=b1 vss=0
+  inst X2 inp=cm inn=n2 out=o2 vdd=vdx ib=b2 vss=0
+  output psrr_db dB db(at(v(o1), 10)/at(v(o2), 10))
+  output psrr_100k dB db(at(v(o1), 100k)/at(v(o2), 100k))
+  code VS vdd 0 {VDD}
+  code VX vdx 0 dc {VDD} ac 1
+  code VIP inp 0 dc {VCM} ac 1
+  code VC cm 0 {VCM}
+  code IB1 vdd b1 {IB}
+  code IB2 vdd b2 {IB}
+  code C1 o1 0 {CL}
+  code C2 o2 0 {CL}
+  code L1 o1 n1 1e9
+  code CK1 n1 0 1e9
+  code L2 o2 n2 1e9
+  code CK2 n2 0 1e9
+  code .ac dec 20 1 100meg
+  trap The bias current is ideal here: with a real bias circuit on the same supply, put it in the bench.
+
+bench ota_cmrr
+  title OTA common-mode rejection: gain over common-mode gain
+  tags ota opamp cmrr common mode rejection ac
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  inst X1 inp=inp inn=n1 out=o1 vdd=vdd ib=b1 vss=0
+  inst X2 inp=cm inn=n2 out=o2 vdd=vdd ib=b2 vss=0
+  output cmrr_db dB db(at(v(o1), 10)/at(v(o2), 10))
+  output cmrr_100k dB db(at(v(o1), 100k)/at(v(o2), 100k))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 dc {VCM} ac 1
+  code VC cm 0 dc {VCM} ac 1
+  code IB1 vdd b1 {IB}
+  code IB2 vdd b2 {IB}
+  code C1 o1 0 {CL}
+  code C2 o2 0 {CL}
+  code L1 o1 n1 1e9
+  code CK1 n1 0 1e9
+  code L2 o2 n2 1e9
+  code CK2 n2 cm 1e9
+  code .ac dec 20 1 100meg
+  trap Without mismatch this is the systematic part only: the CMRR of silicon is a Monte Carlo answer.
+
+bench ota_noise
+  title OTA noise in unity gain: input-referred, integrated and at one frequency
+  tags ota opamp noise input referred flicker thermal
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  inst X1 inp=inp inn=out out=out vdd=vdd ib=ib vss=0
+  output vn_in V/sqrt(Hz) at(v(inoise_spectrum), 100k)
+  output vn_out_rms V ymax(v(onoise_total))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 dc {VCM} ac 1
+  code IB0 vdd ib {IB}
+  code CL0 out 0 {CL}
+  code .noise v(out) VIP dec 20 1 1G 1
+  code .op
+  trap The point count that ends .noise makes the simulator keep each source's part: waves.noise ranks them.
+  trap The band is the bench's: raise the upper end until the integral stops growing.
+
+bench ota_loop
+  title OTA loop gain in unity gain, by double injection (sim.stability)
+  tags ota opamp loop gain stability phase margin gain margin
+  roles inp inn out vdd ib
+  var VDD 1.8
+  var VCM 0.9
+  var IB 10u
+  var CL 1p
+  var LGI_fb 0
+  var LGV_fb 0
+  inst X1 inp=inp inn=fb out=out vdd=vdd ib=ib vss=0
+  output vout_mag V mag(at(v(out), 1k))
+  code VS vdd 0 {VDD}
+  code VIP inp 0 dc {VCM} ac 0
+  code IB0 vdd ib {IB}
+  code CL0 out 0 {CL}
+  code VLG_fb out fb dc 0 ac {LGV_fb}
+  code ILG_fb 0 out dc 0 ac {LGI_fb}
+  code .ac dec 20 10 10G
+  trap Run sim.stability on it, not sim.run: with the two injections off every output is zero.
+  ref Tian, Visvanathan, Hantgan, Kundert, Striving for small-signal stability, IEEE Circuits and Devices 17(1), 2001, https://kenkundert.com/docs/cd2001-01.pdf

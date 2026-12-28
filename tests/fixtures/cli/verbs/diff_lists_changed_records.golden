@@ -1,0 +1,9 @@
+$ diff a.shcomp a.shcomp
+code 0
+-- stdout
+-- stderr
+$ diff a.shcomp b.shcomp
+code 1
+-- stdout
+~ inst 1j446r [attrs: W]
+-- stderr

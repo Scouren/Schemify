@@ -1,0 +1,8 @@
+%% base
+node c1 item
+  label one
+
+node c2 item
+  label "two"
+  label "crin"
+node c3 item

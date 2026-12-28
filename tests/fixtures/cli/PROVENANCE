@@ -1,0 +1,119 @@
+Goldens of the cli infrastructure port (docs/port/cli.md §2.6–§2.9, §2.15; json, wire, zip,
+http config, platform dirs).
+
+Source: main at 92a48911 (../Schemify-main-ref). The oracle copies main's files verbatim
+instead of building the cli crate: crates/model/cli/src/rpc/json.rs, rpc/wire.rs, zip.rs,
+http.rs and crates/model/config/src/dirs.rs, plus `oracle_main.rs.txt` (here) as
+src/main.rs; Cargo.toml depends only on miniz_oxide =0.9.1 (main's lock).
+
+Inputs: `gen_cases.py` (here; fixed xorshift64* seed) writes json.cases and numbers.cases.
+Zip inputs, http config cases and dirs environments are spelled in oracle_main.rs.txt and
+again in the Zig tests.
+
+Command:
+  python3 gen_cases.py tests/fixtures/cli
+  cd <scratchpad>/oracles/cli && CARGO_BUILD_JOBS=2 CAP=2G tools/capped \
+      cargo build --release --offline
+  CAP=2G tools/capped target/release/cli-oracle tests/fixtures/cli tests/fixtures/cli
+
+Files:
+- json.cases: one input per line, escaped (`\\ \n \r \t \xHH`); 966 cases: main's RFC
+  accept/reject lists, number forms, depth 63/64/65, 100 000 `[`, 100 KB strings, invalid
+  UTF-8, 400 random byte strings, 400 one-byte mutations, wire requests.
+- json.expected: per case `ok <write(parse)>`, `err <at> <what>`, or `utf8` (not UTF-8:
+  main's parse takes a &str; the Zig parser answers `not_utf8`).
+- wire.expected: per case `ok <id|-> <method> <params>` or `err <reply line>` (decode).
+- envelopes.expected: per decodable case `R` result(7, v), `N` notification("m.x", v),
+  `E` error(v, -32602, msg) lines.
+- numbers.cases / numbers.expected: 5000 f64 bit patterns and main's written form.
+- zip/z0..z4.zip: main's writer bytes for the inputs in oracle_main.rs.txt `zips`.
+- zip/read.expected: write refusals (`name`, `many`), then read of every truncation and
+  every byte ^ 0x5a of z1, then z2 under 8 output caps.
+- http_config.expected: http::config for 4 cases, escaped.
+- dirs.expected: dirs::stdpath for 9 environments x 3 layouts x 4 dirs.
+Each run twice gave identical output.
+
+Part 2 (paths, tree, annotate), main at 92a48911:
+- tree/ladder.{json,txt}: copied verbatim from main's crates/model/cli/tests/fixtures/tree/golden.
+- annotate/*.spice: copied verbatim from main's tests/fixtures/annotate (+ annotate/kit/*.spice).
+- annotate.cases: `python3 gen_annotate.py tests/fixtures/cli` (the .spice fixtures, hand cases,
+  300 random netlists; fixed xorshift seed).
+- annotate.expected, annotate_plan.expected: a second oracle, `oracle2_main.rs.txt` (here) as
+  src/main.rs over a verbatim copy of main's src/annotate/netlist.rs with `port_bits` and its
+  schemify_elab import removed; `normal`, `rel_path`, `absolute` copied from kit.rs/libs.rs.
+  No dependencies. Command:
+    CARGO_BUILD_JOBS=2 CAP=2G tools/capped cargo build --release --offline
+    CAP=2G tools/capped target/release/cli2-oracle tests/fixtures/cli
+  annotate.expected: per case scan (`ok <name@at:line,…> needs=…` or `err …`), picks of the
+  first subckt uppercased and of `nope`, the logical lines (`L at:line text`) and the escaped
+  `lines()` (`E`). annotate_plan.expected: 6 plans, 7 port matches, `absolute` of absolute
+  inputs, `normal`, `rel_path`.
+
+Part 3 (packages, cli3), main at 92a48911:
+- builtin/git.wasm: copied verbatim from main's crates/model/cli/assets/builtin/git/module.wasm
+  (sha256 b3f67d15…63fa1, its `pin`); the one module the built-in tests install.
+- src/interactor/packages/builtin/<name>/{pin,schemify.project}: copied verbatim from main's
+  assets/builtin/<name>/ (no wasm; test_builtin.zig checks the table against them).
+- No Rust oracle program: every package test is a port of a main test (tests/pack.rs,
+  builtin.rs, private.rs), and test_edges.zig pins main's format strings for the §8.4 paths.
+
+Part 3 (load spine, open_in, tree walk, annotate spine), main at 92a48911:
+- load/: hand-written projects (plain, nest, tech, badcell, badman, use) and main's
+  crates/view/app/tests/fixtures/inv verbatim. tree/{native,fallback}: main's
+  crates/model/cli/tests/fixtures/tree/{native,fallback} verbatim. annotate/: the rest of
+  main's tests/fixtures/annotate (cells, benches, manifest, kit/, golden/) verbatim.
+- The oracle is main's crates/model/cli/src/{libs.rs, tree.rs, annotate.rs,
+  annotate/kit.rs, annotate/netlist.rs} and spines.rs, copied with these edits only:
+  spines.rs loses `mod run; mod sim;`, their `pub use` lines, `env_for` and its tests;
+  tree.rs loses `json`, `json_node` and the `rpc::Json` import (`is_veriloga` made pub);
+  in annotate.rs and annotate/kit.rs `eprintln!`/`println!`/`print!` become buffer macros
+  (`errln!`/`outln!`/`outp!`). `oracle3_platform.rs.txt` (here) is the platform shim
+  (main's native `read`, `list`, `write_atomic` verbatim; `seed` 7, `unix_ms` 0) and
+  `oracle3_main.rs.txt` the driver. Cargo.toml depends on schemify-doc and schemify-elab
+  by path into the main checkout. Command (from the repo root):
+    CARGO_BUILD_JOBS=2 CAP=3G tools/capped cargo build --release --offline
+    CAP=2G tools/capped env -i HOME=/home/u PATH=/usr/bin:/bin \
+        target/release/spine-oracle tests/fixtures/cli tests/fixtures/cli <scratch>
+  load.expected: per project the lib_dir rows, notes, library rows and indexed cells.
+  open.expected: per file its project root, open_file's outcome, notes, the opened row,
+  elaborate_all's violation lines (no env, ngspice) and the cells open after it.
+  walk.expected: tree text per view (cell, bench under 7 configs, the .hdl form).
+  annotate_spine.expected: 14 annotate runs on fresh copies (golden/ left out): exit code,
+  stdout (`out|`) and stderr (`err|`) lines, the scratch directory as <P>, and the three
+  files a real Magic run writes.
+
+Part 4 (PDK store, cli spec §2.13, §11.3):
+- pdk/{freepdk45/freepdk45/{nmos,pmos}_vtl,asap7/asap7/{nmos,pmos}_rvt}.shprim: main's
+  crates/model/cli/tests/fixtures/tech/pdk/ copied verbatim (main blesses them from
+  `pdk::install::device_shprim`; its test compares the generator against them). No oracle
+  was built: every other PDK expectation is a literal in main's tests, ported as is.
+- src/interactor/pdk/maps/*.map: main's crates/model/cli/pdk/maps/ copied verbatim.
+
+Part 5 (store index, cli spec §2.14, §11.4):
+- store/index.body and store/entries/*: main's crates/model/cli/tests/fixtures/store/
+  copied verbatim (EXPECT is main's blessed verdict file). No oracle was built: every other
+  expectation is a literal in main's tests/{store,paid,mirror,plugin}.rs, ported as is.
+- src/entity/store/preview.index: main's crates/model/cli/src/store/preview.index verbatim.
+- src/interactor/store/mit.txt: the MIT text of main's plugin/scaffold.rs, escapes undone.
+
+Part 6 (account, credentials, crash, cli spec §2.16, §11.5), main at 92a48911:
+- account/*.expected and account/crash.cases from a throwaway oracle that copies main's
+  crates/model/cli/src/{crash.rs, credentials.rs, account/loopback.rs} with only these
+  edits: the `#[cfg(test)]` modules removed, loopback's `unpct` made pub. `crate::account`
+  is `account/oracle6_account.rs.txt` (here): main's `Grant`, `Signed`, `authorize_url` and
+  `pct` verbatim, `token` a stub (never called). `crate::platform` is
+  `account/oracle6_platform.rs.txt` (here: main's native `write_atomic`, `read`, `remove`).
+  The driver is `account/oracle6_main.rs.txt` as src/main.rs; Cargo.toml has no
+  dependencies and `version = "2.0.0"` (the report's version is update.running: 2.0.0 when generated, rewritten to 0.1.0 for the v0.1.0 release).
+  Command:
+    CARGO_BUILD_JOBS=2 CAP=2G tools/capped cargo build --release --offline
+    CAP=2G tools/capped target/release/cli6-oracle tests/fixtures/cli/account <scratch>
+- crash.cases: 56 inputs, escaped (main's 17-line adversarial text, 35 hand cases, 4 long
+  lines). crash_scrub.expected: per case `scrub` under home `/home/bob`, none and `/`, then
+  the first 17 cases joined. Cases naming a `.zig` file are skipped by the Zig test (the
+  Zig source-location rule, §11.5). crash_report.expected: `report` for 4 panics (linux
+  x86_64: the `os` line is the build machine's).
+- credentials_keep.expected: per token answer, `keep`'s `new`, the credentials file and the
+  entitlement (`-`: none), escaped. credentials_load.expected: 31 file texts and `load`'s
+  answer (`some <fields>` or `none`).
+- account.expected: `U` authorize_url for 3 inputs, `D` unpct of 11 queries.

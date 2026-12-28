@@ -1,0 +1,30 @@
+Every sample at every corner now passes. I widened the input pair M1 and M2 from 8 µm to 14 µm and changed nothing else.
+
+**Before the fix.** I ran the 20-sample Monte Carlo at ff, ss and tt, which is 60 runs. Only ss had failures, and only on gain and bandwidth. Phase margin never failed.
+
+| Spec | Limit | ff | ss | tt | Worst value |
+|---|---|---|---|---|---|
+| Gain | ≥ 41.6 dB | 0 of 20 fail | 7 of 20 fail | 0 of 20 fail | 41.34 dB (ss) |
+| Bandwidth | ≥ 30 MHz | 0 of 20 fail | 3 of 20 fail | 0 of 20 fail | 27.5 MHz (ss) |
+| Phase margin | ≥ 60° | 0 of 20 fail | 0 of 20 fail | 0 of 20 fail | 85.5° |
+
+- **Gain failures (ss):** samples 6, 7, 13, 14, 16, 17 and 18.
+- **Bandwidth failures (ss):** samples 1, 5 and 11.
+- **Totals:** 10 of the 20 ss samples failed at least one spec. 50 of the 60 runs passed everything.
+
+The nominal design had almost no margin at ss, so mismatch pushed samples under the limits.
+
+**The fix.** M1 and M2 went from w=8u to w=14u, with l=1u unchanged. A wider pair raises gm at the same current, which lifts both gain and bandwidth. The topology and the other devices are as before.
+
+**After the fix.** I reran the Monte Carlo at all three corners, 20 samples each, and the supply-current bench.
+
+| Spec | Limit | Worst case | Margin |
+|---|---|---|---|
+| Gain | ≥ 41.6 dB | 43.75 dB (ss) | +2.15 dB |
+| Bandwidth | ≥ 30 MHz | 36.0 MHz (ss) | +6.0 MHz |
+| Phase margin | ≥ 60° | 83.8° (ff) | +23.8° |
+| Supply current | ≤ 32 µA | 29.6 µA (tt) | +2.4 µA |
+
+- **Samples:** 60 of 60 pass on every spec.
+- **Gate area:** about 52 µm², under the 60 µm² limit. I added up W×L by hand from the netlist, with no tool run.
+- **Supply current:** I only ran the supply-current bench at tt, which is the only corner it defines.

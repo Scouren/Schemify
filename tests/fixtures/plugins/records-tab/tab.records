@@ -1,0 +1,64 @@
+schemify 1 tab
+
+# A tab with no code: two files make a page with an Install that works.
+style hero
+  dir column
+  pad 20
+  pad-y 18
+  gap 6
+  radius 8
+  bg @raised
+style tool
+  dir column
+  grow 1
+  gap 8
+  pad 16
+  pad-y 14
+  border 1
+  border-color @line
+  radius 6
+
+style cards
+  dir row
+  gap 14
+  stretch 1
+
+node hero panel
+  style hero
+node title label
+  parent hero
+  label "Lab tools"
+  style tab-h1
+node text prose
+  parent hero
+  style tab-prose
+  value "Programs the group's benches use. Each one comes from its maker; **Schemify** downloads it, checks it and asks you first."
+
+node tools panel
+  style cards
+node calc panel
+  parent tools
+  style tool
+node calc.name label
+  parent calc
+  label "Noise calculator"
+  style tab-name
+node calc.about label
+  parent calc
+  label "Integrates a noise spectrum over a band"
+  style tab-muted
+slot calc.slot program noisecalc
+  parent calc
+node view panel
+  parent tools
+  style tool
+node view.name label
+  parent view
+  label "Trace viewer"
+  style tab-name
+node view.about label
+  parent view
+  label "Opens the instruments' CSV files"
+  style tab-muted
+slot view.slot program traceview
+  parent view

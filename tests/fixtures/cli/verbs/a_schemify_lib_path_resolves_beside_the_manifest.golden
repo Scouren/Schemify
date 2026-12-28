@@ -1,0 +1,32 @@
+$ netlist $DIR/inv/top.shcomp
+code 0
+-- stdout
+* top (schemify ngspice)
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+-- stderr
+$ --project . netlist ../../schematics/top.shcomp
+code 0
+-- stdout
+* schematics/top (schemify ngspice)
+x1 IN mid VDD VSS inv__chxkfr
+x2 mid OUT VDD VSS inv
+.subckt inv A Y VDD VSS
+MM1 Y A VDD VDD pmos W=2u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv
+.subckt inv__chxkfr A Y VDD VSS
+MM1 Y A VDD VDD pmos W=4u L=0.15u
+MM2 Y A VSS VSS nmos W=1u L=0.15u nf=1
+.ends inv__chxkfr
+.end
+-- stderr

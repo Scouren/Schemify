@@ -1,0 +1,22 @@
+magic
+tech generic
+magscale 1 1
+<< metal1 >>
+rect 0 400 1200 600
+rect 0 740 1000 1000
+rect 1400 1000 1700 1300
+<< via1 >>
+rect 1020 430 1160 570
+rect 1480 1080 1620 1220
+<< metal2 >>
+rect 1000 400 1240 600
+rect 1000 0 1140 600
+rect 1000 0 2000 200
+rect 1400 1000 1700 1300
+rect 1480 1000 1620 1700
+<< labels >>
+rlabel metal1 100 500 100 500 0 A
+rlabel metal1 100 900 100 900 0 B
+rlabel metal2 1500 1600 1500 1600 0 C
+rlabel metal2 1500 100 1500 100 0 A
+<< end >>

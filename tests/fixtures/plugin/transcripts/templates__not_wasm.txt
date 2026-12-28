@@ -1,0 +1,2 @@
+load "hello" -> E_MODULE
+fault 1 E_MODULE "load hello: magic header not detected: bad magic number - expected=[\x0a    0x0,\x0a    0x61,\x0a    0x73,\x0a    0x6d,\x0a] actual=[\x0a    0x6e,\x0a    0x6f,\x0a    0x74,\x0a    0x20,\x0a] (at offset 0x0)"

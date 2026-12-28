@@ -1,0 +1,30 @@
+$ -u init.lua run tb.shbench
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+== .schemify/runs/*/bench
+tb
+$ -u init.lua run benches/tb.shbench
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+== rel/.schemify/runs/*/bench
+benches:tb
+$ -u init.lua run $DIR/abs/benches/tb.shbench
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+== abs/.schemify/runs/*/bench
+benches:tb

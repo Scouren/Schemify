@@ -1,0 +1,1684 @@
+@@@ script amp.shprim ngspice 139
+import sprack
+
+c = sprack.Circuit("amp (schemify ngspice)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim xyce 136
+import sprack
+
+c = sprack.Circuit("amp (schemify xyce)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim cdl 174
+import sprack
+
+c = sprack.Circuit("amp (schemify cdl)")
+with c.subckt("amp", "inp", "inn", "out", gain="10", dirs=["in", "in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim hspice 138
+import sprack
+
+c = sprack.Circuit("amp (schemify hspice)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim ltspice 139
+import sprack
+
+c = sprack.Circuit("amp (schemify ltspice)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim espice 138
+import sprack
+
+c = sprack.Circuit("amp (schemify espice)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script amp.shprim verilog 139
+import sprack
+
+c = sprack.Circuit("amp (schemify verilog)")
+c.ports("inp", "inn", "out", dirs=["in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim ngspice 127
+import sprack
+
+c = sprack.Circuit("cap (schemify ngspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim xyce 124
+import sprack
+
+c = sprack.Circuit("cap (schemify xyce)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim cdl 162
+import sprack
+
+c = sprack.Circuit("cap (schemify cdl)")
+with c.subckt("cap", "p", "n", C="1e-12", dirs=["inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim hspice 126
+import sprack
+
+c = sprack.Circuit("cap (schemify hspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim ltspice 127
+import sprack
+
+c = sprack.Circuit("cap (schemify ltspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim espice 126
+import sprack
+
+c = sprack.Circuit("cap (schemify espice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cap.shprim verilog 127
+import sprack
+
+c = sprack.Circuit("cap (schemify verilog)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim ngspice 226
+import sprack
+
+c = sprack.Circuit("cdac (schemify ngspice)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim xyce 223
+import sprack
+
+c = sprack.Circuit("cdac (schemify xyce)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim cdl 263
+import sprack
+
+c = sprack.Circuit("cdac (schemify cdl)")
+with c.subckt("cdac", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", vref="1.8", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim hspice 225
+import sprack
+
+c = sprack.Circuit("cdac (schemify hspice)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim ltspice 226
+import sprack
+
+c = sprack.Circuit("cdac (schemify ltspice)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim espice 225
+import sprack
+
+c = sprack.Circuit("cdac (schemify espice)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cdac.shprim verilog 226
+import sprack
+
+c = sprack.Circuit("cdac (schemify verilog)")
+c.ports("d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "out", dirs=["in", "in", "in", "in", "in", "in", "in", "in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp ngspice 696
+import sprack
+
+c = sprack.Circuit("chain (schemify ngspice)")
+c.global_("vdd!")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp xyce 693
+import sprack
+
+c = sprack.Circuit("chain (schemify xyce)")
+c.global_("vdd!")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp cdl 741
+import sprack
+
+c = sprack.Circuit("chain (schemify cdl)")
+c.global_("vdd!")
+with c.subckt("chain", "IN", "OUT", size="1", dirs=["in", "out"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", wn="1", wp="2", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", wn="2", wp="4", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp hspice 695
+import sprack
+
+c = sprack.Circuit("chain (schemify hspice)")
+c.global_("vdd!")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp ltspice 696
+import sprack
+
+c = sprack.Circuit("chain (schemify ltspice)")
+c.global_("vdd!")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp espice 695
+import sprack
+
+c = sprack.Circuit("chain (schemify espice)")
+c.global_("vdd!")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script chain.shcomp verilog 426
+import sprack
+
+c = sprack.Circuit("chain (schemify verilog)")
+c.ports("IN", "OUT", dirs=["in", "out"])
+c.add("instance", "X1", "IN", "net_0w0001", "vdd!", "inv")
+c.add("instance", "X2", "net_0w0001", "OUT", "vdd!", "inv__8hc2h8")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp ngspice 563
+import sprack
+
+c = sprack.Circuit("cmp (schemify ngspice)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+c.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+c.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+c.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp xyce 560
+import sprack
+
+c = sprack.Circuit("cmp (schemify xyce)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+c.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+c.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+c.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp cdl 577
+import sprack
+
+c = sprack.Circuit("cmp (schemify cdl)")
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u")
+    s.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp hspice 562
+import sprack
+
+c = sprack.Circuit("cmp (schemify hspice)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+c.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+c.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+c.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp ltspice 563
+import sprack
+
+c = sprack.Circuit("cmp (schemify ltspice)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+c.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+c.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+c.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp espice 562
+import sprack
+
+c = sprack.Circuit("cmp (schemify espice)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+c.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+c.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+c.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+c.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+c.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script cmp.shcomp verilog 155
+import sprack
+
+c = sprack.Circuit("cmp (schemify verilog)")
+c.ports("inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim ngspice 157
+import sprack
+
+c = sprack.Circuit("cnt (schemify ngspice)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim xyce 154
+import sprack
+
+c = sprack.Circuit("cnt (schemify xyce)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim cdl 215
+import sprack
+
+c = sprack.Circuit("cnt (schemify cdl)")
+with c.subckt("cnt", "clk", "q[2]", "q[1]", "q[0]", rout="100", vdd="1.8", vth="0.9", dirs=["in", "out", "out", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim hspice 156
+import sprack
+
+c = sprack.Circuit("cnt (schemify hspice)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim ltspice 157
+import sprack
+
+c = sprack.Circuit("cnt (schemify ltspice)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim espice 156
+import sprack
+
+c = sprack.Circuit("cnt (schemify espice)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt.shprim verilog 157
+import sprack
+
+c = sprack.Circuit("cnt (schemify verilog)")
+c.ports("clk", "q[2]", "q[1]", "q[0]", dirs=["in", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script cnt_tb.shbench ngspice 1181
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify ngspice)")
+c.R("RP[0]", "p_0", "0", "100000")
+c.R("RP[1]", "p_1", "0", "100000")
+c.R("RP[2]", "p_2", "0", "100000")
+c.R("RQ[0]", "q_0", "0", "100000")
+c.R("RQ[1]", "q_1", "0", "100000")
+c.R("RQ[2]", "q_2", "0", "100000")
+c.verilog("U1", "clk", "q_2", "q_1", "q_0", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="0.9", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+c.verilog("U2", "clk", "p_2", "p_1", "p_0", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="1.2", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+c.V("CLK", "clk", "0", pulse=("0", "1", "10n", "1n", "1n", "9n", "20n"))
+#--- analyses
+c.tran("0.5n", "170n")
+#--- gaps
+
+@@@ script cnt_tb.shbench xyce 396
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify xyce)")
+c.R("RP[0]", "p[0]", "0", "100000")
+c.R("RP[1]", "p[1]", "0", "100000")
+c.R("RP[2]", "p[2]", "0", "100000")
+c.R("RQ[0]", "q[0]", "0", "100000")
+c.R("RQ[1]", "q[1]", "0", "100000")
+c.R("RQ[2]", "q[2]", "0", "100000")
+c.V("CLK", "clk", "0", pulse=("0", "1", "10n", "1n", "1n", "9n", "20n"))
+#--- analyses
+c.tran("0.5n", "170n")
+#--- gaps
+
+@@@ script cnt_tb.shbench cdl 353
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify cdl)")
+with c.subckt("cnt_tb") as s:
+    s.R("RP[0]", "p[0]", "0", "100000")
+    s.R("RP[1]", "p[1]", "0", "100000")
+    s.R("RP[2]", "p[2]", "0", "100000")
+    s.R("RQ[0]", "q[0]", "0", "100000")
+    s.R("RQ[1]", "q[1]", "0", "100000")
+    s.R("RQ[2]", "q[2]", "0", "100000")
+#--- analyses
+#--- gaps
+
+@@@ script cnt_tb.shbench hspice 398
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify hspice)")
+c.R("RP[0]", "p[0]", "0", "100000")
+c.R("RP[1]", "p[1]", "0", "100000")
+c.R("RP[2]", "p[2]", "0", "100000")
+c.R("RQ[0]", "q[0]", "0", "100000")
+c.R("RQ[1]", "q[1]", "0", "100000")
+c.R("RQ[2]", "q[2]", "0", "100000")
+c.V("CLK", "clk", "0", pulse=("0", "1", "10n", "1n", "1n", "9n", "20n"))
+#--- analyses
+c.tran("0.5n", "170n")
+#--- gaps
+
+@@@ script cnt_tb.shbench ltspice 399
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify ltspice)")
+c.R("RP[0]", "p[0]", "0", "100000")
+c.R("RP[1]", "p[1]", "0", "100000")
+c.R("RP[2]", "p[2]", "0", "100000")
+c.R("RQ[0]", "q[0]", "0", "100000")
+c.R("RQ[1]", "q[1]", "0", "100000")
+c.R("RQ[2]", "q[2]", "0", "100000")
+c.V("CLK", "clk", "0", pulse=("0", "1", "10n", "1n", "1n", "9n", "20n"))
+#--- analyses
+c.tran("0.5n", "170n")
+#--- gaps
+
+@@@ script cnt_tb.shbench espice 1192
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify espice)")
+c.R("RP[0]", "p[0]", "0", "100000")
+c.R("RP[1]", "p[1]", "0", "100000")
+c.R("RP[2]", "p[2]", "0", "100000")
+c.R("RQ[0]", "q[0]", "0", "100000")
+c.R("RQ[1]", "q[1]", "0", "100000")
+c.R("RQ[2]", "q[2]", "0", "100000")
+c.verilog("U1", "clk", "q[2]", "q[1]", "q[0]", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="0.9", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+c.verilog("U2", "clk", "p[2]", "p[1]", "p[0]", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="1.2", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+c.V("CLK", "clk", "0", pulse=("0", "1", "10n", "1n", "1n", "9n", "20n"))
+#--- analyses
+c.tran("0.5n", "170n")
+#--- gaps
+
+@@@ script cnt_tb.shbench verilog 881
+import sprack
+
+c = sprack.Circuit("cnt_tb (schemify verilog)")
+c.verilog("U1", "clk", "q[2]", "q[1]", "q[0]", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="0.9", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+c.verilog("U2", "clk", "p[2]", "p[1]", "p[0]", "cnt", module="cnt", file="cnt.v", pins=["clk", "q[2]", "q[1]", "q[0]"], dirs=["in", "out", "out", "out"], vdd="1.8", vth="1.2", rout="100", code="`timescale 1ns/1ps\n// Counts rising clock edges from 0.\nmodule cnt(clk, q);\n  input clk;\n  output [2:0] q;\n  reg [2:0] q;\n  initial q = 3'd0;\n  always @(posedge clk) q <= q + 3'd1;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp ngspice 485
+import sprack
+
+c = sprack.Circuit("dbuf (schemify ngspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+c.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+c.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp xyce 120
+import sprack
+
+c = sprack.Circuit("dbuf (schemify xyce)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp cdl 148
+import sprack
+
+c = sprack.Circuit("dbuf (schemify cdl)")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp hspice 122
+import sprack
+
+c = sprack.Circuit("dbuf (schemify hspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp ltspice 123
+import sprack
+
+c = sprack.Circuit("dbuf (schemify ltspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp espice 484
+import sprack
+
+c = sprack.Circuit("dbuf (schemify espice)")
+c.ports("A", "Y", dirs=["in", "out"])
+c.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+c.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dbuf.shcomp verilog 485
+import sprack
+
+c = sprack.Circuit("dbuf (schemify verilog)")
+c.ports("A", "Y", dirs=["in", "out"])
+c.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+c.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench ngspice 789
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify ngspice)")
+c.add("instance", "B[0]", "d[0]", "q_0", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+c.verilog("UX", "q_0", "qb", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench xyce 251
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify xyce)")
+c.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench cdl 288
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify cdl)")
+with c.subckt("dig_tb") as s:
+    s.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+    s.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench hspice 253
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify hspice)")
+c.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench ltspice 254
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify ltspice)")
+c.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench espice 790
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify espice)")
+c.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+c.verilog("UX", "q[0]", "qb", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dig_tb.shbench verilog 791
+import sprack
+
+c = sprack.Circuit("dig_tb (schemify verilog)")
+c.add("instance", "B[0]", "d[0]", "q[0]", "dbuf")
+c.add("instance", "B[1]", "d[1]", "q[1]", "dbuf")
+c.verilog("UX", "q[0]", "qb", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim ngspice 123
+import sprack
+
+c = sprack.Circuit("dinv (schemify ngspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim xyce 120
+import sprack
+
+c = sprack.Circuit("dinv (schemify xyce)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim cdl 148
+import sprack
+
+c = sprack.Circuit("dinv (schemify cdl)")
+with c.subckt("dinv", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim hspice 122
+import sprack
+
+c = sprack.Circuit("dinv (schemify hspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim ltspice 123
+import sprack
+
+c = sprack.Circuit("dinv (schemify ltspice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim espice 122
+import sprack
+
+c = sprack.Circuit("dinv (schemify espice)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script dinv.shprim verilog 123
+import sprack
+
+c = sprack.Circuit("dinv (schemify verilog)")
+c.ports("A", "Y", dirs=["in", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp ngspice 265
+import sprack
+
+c = sprack.Circuit("inv (schemify ngspice)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+c.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+c.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp xyce 262
+import sprack
+
+c = sprack.Circuit("inv (schemify xyce)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+c.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+c.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp cdl 293
+import sprack
+
+c = sprack.Circuit("inv (schemify cdl)")
+with c.subckt("inv", "A", "Y", "VDD", wn="1", wp="2", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp hspice 264
+import sprack
+
+c = sprack.Circuit("inv (schemify hspice)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+c.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+c.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp ltspice 265
+import sprack
+
+c = sprack.Circuit("inv (schemify ltspice)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+c.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+c.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp espice 264
+import sprack
+
+c = sprack.Circuit("inv (schemify espice)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+c.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+c.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+#--- analyses
+#--- gaps
+
+@@@ script inv.shcomp verilog 138
+import sprack
+
+c = sprack.Circuit("inv (schemify verilog)")
+c.ports("A", "Y", "VDD", dirs=["in", "out", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script mixed_tb.shbench ngspice 718
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify ngspice)")
+c.N("A1", "in", "0", "a", "ampm")
+c.N("A2", "a", "0", "b", "ampm")
+c.add("instance", "B1", "b", "y", "dbuf")
+c.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+c.hdl("amp.va")
+c.model("ampm", type="amp")
+#--- analyses
+c.tran("1n", "1u")
+#--- gaps
+
+@@@ script mixed_tb.shbench xyce 243
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify xyce)")
+c.add("instance", "B1", "b", "y", "dbuf")
+c.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+c.tran("1n", "1u")
+#--- gaps
+
+@@@ script mixed_tb.shbench cdl 263
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify cdl)")
+with c.subckt("mixed_tb") as s:
+    s.add("instance", "B1", "b", "y", "dbuf")
+    s.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script mixed_tb.shbench hspice 245
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify hspice)")
+c.add("instance", "B1", "b", "y", "dbuf")
+c.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+c.tran("1n", "1u")
+#--- gaps
+
+@@@ script mixed_tb.shbench ltspice 246
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify ltspice)")
+c.add("instance", "B1", "b", "y", "dbuf")
+c.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    pass
+#--- analyses
+c.tran("1n", "1u")
+#--- gaps
+
+@@@ script mixed_tb.shbench espice 728
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify espice)")
+c.N("A1", "in", "0", "a", "ampm")
+c.N("A2", "a", "0", "b", "ampm", gain="20")
+c.add("instance", "B1", "b", "y", "dbuf")
+c.V("VIN", "in", "0", "0.1")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+c.hdl("amp.va")
+c.model("ampm", type="amp")
+#--- analyses
+c.tran("1n", "1u")
+#--- gaps
+
+@@@ script mixed_tb.shbench verilog 559
+import sprack
+
+c = sprack.Circuit("mixed_tb (schemify verilog)")
+c.add("instance", "B1", "b", "y", "dbuf")
+with c.subckt("dbuf", "A", "Y", dirs=["in", "out"]) as s:
+    s.verilog("U1", "A", "net_0w0001", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+    s.verilog("U2", "net_0w0001", "Y", "dinv", module="dinv", file="dinv.v", pins=["A", "Y"], dirs=["in", "out"], code="module dinv(input A, output Y);\n  assign Y = ~A;\nendmodule\n")
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim ngspice 153
+import sprack
+
+c = sprack.Circuit("nmos (schemify ngspice)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim xyce 150
+import sprack
+
+c = sprack.Circuit("nmos (schemify xyce)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim cdl 208
+import sprack
+
+c = sprack.Circuit("nmos (schemify cdl)")
+with c.subckt("nmos", "D", "G", "S", "B", L="0.15", W="1", model="nch", dirs=["inout", "in", "inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim hspice 152
+import sprack
+
+c = sprack.Circuit("nmos (schemify hspice)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim ltspice 153
+import sprack
+
+c = sprack.Circuit("nmos (schemify ltspice)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim espice 152
+import sprack
+
+c = sprack.Circuit("nmos (schemify espice)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script nmos.shprim verilog 153
+import sprack
+
+c = sprack.Circuit("nmos (schemify verilog)")
+c.ports("D", "G", "S", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim ngspice 153
+import sprack
+
+c = sprack.Circuit("pmos (schemify ngspice)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim xyce 150
+import sprack
+
+c = sprack.Circuit("pmos (schemify xyce)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim cdl 208
+import sprack
+
+c = sprack.Circuit("pmos (schemify cdl)")
+with c.subckt("pmos", "S", "G", "D", "B", L="0.15", W="2", model="pch", dirs=["inout", "in", "inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim hspice 152
+import sprack
+
+c = sprack.Circuit("pmos (schemify hspice)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim ltspice 153
+import sprack
+
+c = sprack.Circuit("pmos (schemify ltspice)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim espice 152
+import sprack
+
+c = sprack.Circuit("pmos (schemify espice)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script pmos.shprim verilog 153
+import sprack
+
+c = sprack.Circuit("pmos (schemify verilog)")
+c.ports("S", "G", "D", "B", dirs=["inout", "in", "inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim ngspice 127
+import sprack
+
+c = sprack.Circuit("rcf (schemify ngspice)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim xyce 124
+import sprack
+
+c = sprack.Circuit("rcf (schemify xyce)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim cdl 151
+import sprack
+
+c = sprack.Circuit("rcf (schemify cdl)")
+with c.subckt("rcf", "a", "b", dirs=["inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim hspice 126
+import sprack
+
+c = sprack.Circuit("rcf (schemify hspice)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim ltspice 127
+import sprack
+
+c = sprack.Circuit("rcf (schemify ltspice)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim espice 126
+import sprack
+
+c = sprack.Circuit("rcf (schemify espice)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script rcf.shprim verilog 127
+import sprack
+
+c = sprack.Circuit("rcf (schemify verilog)")
+c.ports("a", "b", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim ngspice 127
+import sprack
+
+c = sprack.Circuit("res (schemify ngspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim xyce 124
+import sprack
+
+c = sprack.Circuit("res (schemify xyce)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim cdl 161
+import sprack
+
+c = sprack.Circuit("res (schemify cdl)")
+with c.subckt("res", "p", "n", R="1000", dirs=["inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim hspice 126
+import sprack
+
+c = sprack.Circuit("res (schemify hspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim ltspice 127
+import sprack
+
+c = sprack.Circuit("res (schemify ltspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim espice 126
+import sprack
+
+c = sprack.Circuit("res (schemify espice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script res.shprim verilog 127
+import sprack
+
+c = sprack.Circuit("res (schemify verilog)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim ngspice 272
+import sprack
+
+c = sprack.Circuit("sar (schemify ngspice)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim xyce 269
+import sprack
+
+c = sprack.Circuit("sar (schemify xyce)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim cdl 382
+import sprack
+
+c = sprack.Circuit("sar (schemify cdl)")
+with c.subckt("sar", "clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", rout="100", tfall="1e-9", trise="1e-9", ttol="2e-11", vdd="1.8", vhys="0", vth="0.9", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim hspice 271
+import sprack
+
+c = sprack.Circuit("sar (schemify hspice)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim ltspice 272
+import sprack
+
+c = sprack.Circuit("sar (schemify ltspice)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim espice 271
+import sprack
+
+c = sprack.Circuit("sar (schemify espice)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar.shprim verilog 272
+import sprack
+
+c = sprack.Circuit("sar (schemify verilog)")
+c.ports("clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"])
+#--- analyses
+#--- gaps
+
+@@@ script sar_tb.shbench ngspice 1603
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify ngspice)")
+c.N("DAC", "d_7", "d_6", "d_5", "d_4", "d_3", "d_2", "d_1", "d_0", "vdac", "cdac_m")
+c.verilog("U1", "clk", "rst", "cmp", "d_7", "d_6", "d_5", "d_4", "d_3", "d_2", "d_1", "d_0", "eoc", "sar_m", module="sar", file="sar.v", pins=["clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc"], dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"], vdd="1.8", vth="0.9", vhys="0", rout="100", trise="1e-9", tfall="1e-9", ttol="2e-11")
+c.V("VDD", "vdd", "0", "1.8")
+c.V("VIN", "vin", "0", "1.290234375")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+c.model("nch", "mos1", "n", vto="0.5", kp="200u", **{"lambda": "0.02"})
+c.model("pch", "mos1", "p", vto="-0.5", kp="100u", **{"lambda": "0.02"})
+c.V("CLK", "clk", "0", pulse=("0", "1.8", "50n", "1n", "1n", "49n", "100n"))
+c.V("RST", "rst", "0", pulse=("0", "1.8", "5n", "1n", "1n", "10n", "10"))
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+    s.R("T", "tail", "0", "10000")
+c.hdl("cdac.va")
+c.model("cdac_m", type="cdac")
+#--- analyses
+c.tran("0.5n", "950n")
+#--- gaps
+
+@@@ script sar_tb.shbench xyce 1057
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify xyce)")
+c.V("VDD", "vdd", "0", "1.8")
+c.V("VIN", "vin", "0", "1.290234375")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+c.model("nch", "mos1", "n", vto="0.5", kp="200u", **{"lambda": "0.02"})
+c.model("pch", "mos1", "p", vto="-0.5", kp="100u", **{"lambda": "0.02"})
+c.V("CLK", "clk", "0", pulse=("0", "1.8", "50n", "1n", "1n", "49n", "100n"))
+c.V("RST", "rst", "0", pulse=("0", "1.8", "5n", "1n", "1n", "10n", "10"))
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+    s.R("T", "tail", "0", "10000")
+#--- analyses
+c.tran("0.5n", "950n")
+#--- gaps
+
+@@@ script sar_tb.shbench cdl 750
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify cdl)")
+with c.subckt("sar_tb") as s:
+    s.V("VDD", "vdd", "0", "1.8")
+    s.V("VIN", "vin", "0", "1.290234375")
+    s.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u")
+    s.R("T", "tail", "0", "10000")
+#--- analyses
+#--- gaps
+
+@@@ script sar_tb.shbench hspice 1059
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify hspice)")
+c.V("VDD", "vdd", "0", "1.8")
+c.V("VIN", "vin", "0", "1.290234375")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+c.model("nch", "mos1", "n", vto="0.5", kp="200u", **{"lambda": "0.02"})
+c.model("pch", "mos1", "p", vto="-0.5", kp="100u", **{"lambda": "0.02"})
+c.V("CLK", "clk", "0", pulse=("0", "1.8", "50n", "1n", "1n", "49n", "100n"))
+c.V("RST", "rst", "0", pulse=("0", "1.8", "5n", "1n", "1n", "10n", "10"))
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+    s.R("T", "tail", "0", "10000")
+#--- analyses
+c.tran("0.5n", "950n")
+#--- gaps
+
+@@@ script sar_tb.shbench ltspice 1060
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify ltspice)")
+c.V("VDD", "vdd", "0", "1.8")
+c.V("VIN", "vin", "0", "1.290234375")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+c.model("nch", "mos1", "n", vto="0.5", kp="200u", **{"lambda": "0.02"})
+c.model("pch", "mos1", "p", vto="-0.5", kp="100u", **{"lambda": "0.02"})
+c.V("CLK", "clk", "0", pulse=("0", "1.8", "50n", "1n", "1n", "49n", "100n"))
+c.V("RST", "rst", "0", pulse=("0", "1.8", "5n", "1n", "1n", "10n", "10"))
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+    s.R("T", "tail", "0", "10000")
+#--- analyses
+c.tran("0.5n", "950n")
+#--- gaps
+
+@@@ script sar_tb.shbench espice 1618
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify espice)")
+c.N("DAC", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "vdac", "cdac_m")
+c.verilog("U1", "clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", "sar_m", module="sar", file="sar.v", pins=["clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc"], dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"], vdd="1.8", vth="0.9", vhys="0", rout="100", trise="1e-9", tfall="1e-9", ttol="2e-11")
+c.V("VDD", "vdd", "0", "1.8")
+c.V("VIN", "vin", "0", "1.290234375")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+c.model("nch", "mos1", "n", vto="0.5", kp="200u", **{"lambda": "0.02"})
+c.model("pch", "mos1", "p", vto="-0.5", kp="100u", **{"lambda": "0.02"})
+c.V("CLK", "clk", "0", pulse=("0", "1.8", "50n", "1n", "1n", "49n", "100n"))
+c.V("RST", "rst", "0", pulse=("0", "1.8", "5n", "1n", "1n", "10n", "10"))
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    s.M("M1", "x", "inn", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M2", "o", "inp", "tail", "0", "nch", W="10u", L="1u", ad="3p")
+    s.M("M3", "x", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M4", "o", "x", "vdd", "vdd", "pch", W="10u", L="1u")
+    s.M("M5", "out", "o", "vdd", "vdd", "pch", W="4u", L="1u")
+    s.M("M6", "out", "o", "0", "0", "nch", W="2u", L="1u", ad="0.6p")
+    s.R("T", "tail", "0", "10000")
+c.hdl("cdac.va")
+c.model("cdac_m", type="cdac")
+#--- analyses
+c.tran("0.5n", "950n")
+#--- gaps
+
+@@@ script sar_tb.shbench verilog 664
+import sprack
+
+c = sprack.Circuit("sar_tb (schemify verilog)")
+c.verilog("U1", "clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc", "sar_m", module="sar", file="sar.v", pins=["clk", "rst", "cmp", "d[7]", "d[6]", "d[5]", "d[4]", "d[3]", "d[2]", "d[1]", "d[0]", "eoc"], dirs=["in", "in", "in", "out", "out", "out", "out", "out", "out", "out", "out", "out"], vdd="1.8", vth="0.9", vhys="0", rout="100", trise="1e-9", tfall="1e-9", ttol="2e-11")
+c.add("instance", "X1", "vin", "vdac", "cmp", "vdd", "cmp")
+with c.subckt("cmp", "inp", "inn", "out", "vdd", dirs=["in", "in", "out", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script tb.shbench ngspice 1974
+import sprack
+
+c = sprack.Circuit("tb (schemify ngspice)")
+c.global_("vdd!")
+c.param(tstop="2e-9")
+c.param(vdd="1.8")
+c.lib("models.lib", "tt")
+c.include("extra.inc")
+c.temp("27")
+c.C("COUT", "out2", "0", "1e-14")
+c.C("C[0]", "ld[0]", "0", "1e-14")
+c.C("C[1]", "ld[1]", "0", "1e-14")
+c.X("F1", "out", "filt", "rcfilt")
+c.V("VDD", "vdd!", "0", "1.8")
+c.V("VIN", "in", "0", "0.9")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u", ad="1.2p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+with c.script() as s:
+    s.simctl("run")
+c.tran("1p", "2n")
+#--- gaps
+
+@@@ script tb.shbench xyce 1929
+import sprack
+
+c = sprack.Circuit("tb (schemify xyce)")
+c.global_("vdd!")
+c.param(tstop="2e-9")
+c.param(vdd="1.8")
+c.lib("models.lib", "tt")
+c.include("extra.inc")
+c.temp("27")
+c.C("COUT", "out2", "0", "1e-14")
+c.C("C[0]", "ld[0]", "0", "1e-14")
+c.C("C[1]", "ld[1]", "0", "1e-14")
+c.X("F1", "out", "filt", "rcfilt")
+c.V("VDD", "vdd!", "0", "1.8")
+c.V("VIN", "in", "0", "0.9")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u", ad="1.2p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+c.tran("1p", "2n")
+#--- gaps
+
+@@@ script tb.shbench cdl 1904
+import sprack
+
+c = sprack.Circuit("tb (schemify cdl)")
+c.global_("vdd!")
+with c.subckt("tb") as s:
+    s.C("COUT", "out2", "0", "1e-14")
+    s.C("C[0]", "ld[0]", "0", "1e-14")
+    s.C("C[1]", "ld[1]", "0", "1e-14")
+    s.X("F1", "out", "filt", "rcfilt")
+    s.V("VDD", "vdd!", "0", "1.8")
+    s.V("VIN", "in", "0", "0.9")
+    s.add("instance", "X1", "in", "out", "vdd!", "chain")
+    s.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", size="1", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", size="2", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", wn="1", wp="2", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", wn="2", wp="4", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", wn="2", wp="2", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", wn="4", wp="8", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+#--- gaps
+
+@@@ script tb.shbench hspice 1931
+import sprack
+
+c = sprack.Circuit("tb (schemify hspice)")
+c.global_("vdd!")
+c.param(tstop="2e-9")
+c.param(vdd="1.8")
+c.lib("models.lib", "tt")
+c.include("extra.inc")
+c.temp("27")
+c.C("COUT", "out2", "0", "1e-14")
+c.C("C[0]", "ld[0]", "0", "1e-14")
+c.C("C[1]", "ld[1]", "0", "1e-14")
+c.X("F1", "out", "filt", "rcfilt")
+c.V("VDD", "vdd!", "0", "1.8")
+c.V("VIN", "in", "0", "0.9")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u", ad="1.2p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+c.tran("1p", "2n")
+#--- gaps
+
+@@@ script tb.shbench ltspice 1932
+import sprack
+
+c = sprack.Circuit("tb (schemify ltspice)")
+c.global_("vdd!")
+c.param(tstop="2e-9")
+c.param(vdd="1.8")
+c.lib("models.lib", "tt")
+c.include("extra.inc")
+c.temp("27")
+c.C("COUT", "out2", "0", "1e-14")
+c.C("C[0]", "ld[0]", "0", "1e-14")
+c.C("C[1]", "ld[1]", "0", "1e-14")
+c.X("F1", "out", "filt", "rcfilt")
+c.V("VDD", "vdd!", "0", "1.8")
+c.V("VIN", "in", "0", "0.9")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u", ad="1.2p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+c.tran("1p", "2n")
+#--- gaps
+
+@@@ script tb.shbench espice 1973
+import sprack
+
+c = sprack.Circuit("tb (schemify espice)")
+c.global_("vdd!")
+c.param(tstop="2e-9")
+c.param(vdd="1.8")
+c.lib("models.lib", "tt")
+c.include("extra.inc")
+c.temp("27")
+c.C("COUT", "out2", "0", "1e-14")
+c.C("C[0]", "ld[0]", "0", "1e-14")
+c.C("C[1]", "ld[1]", "0", "1e-14")
+c.X("F1", "out", "filt", "rcfilt")
+c.V("VDD", "vdd!", "0", "1.8")
+c.V("VIN", "in", "0", "0.9")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="1u", L="0.15u", ad="0.3p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="4u", L="0.15u")
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="2u", L="0.15u", ad="0.6p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="2u", L="0.15u")
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.M("MN", "Y", "A", "0", "0", "nch", W="4u", L="0.15u", ad="1.2p")
+    s.M("MP", "Y", "A", "VDD", "VDD", "pch", W="8u", L="0.15u")
+with c.subckt("rcfilt", "a", "b") as s:
+    s.R("1", "a", "b", "1k")
+    s.C("1", "b", "0", "1p")
+#--- analyses
+with c.script() as s:
+    s.simctl("run")
+c.tran("1p", "2n")
+#--- gaps
+
+@@@ script tb.shbench verilog 991
+import sprack
+
+c = sprack.Circuit("tb (schemify verilog)")
+c.add("instance", "X1", "in", "out", "vdd!", "chain")
+c.add("instance", "X2", "out", "out2", "vdd!", "chain__h4shwd")
+with c.subckt("chain", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__8hc2h8")
+with c.subckt("chain__h4shwd", "IN", "OUT", "VDD", dirs=["in", "out", "inout"]) as s:
+    s.add("instance", "X1", "IN", "net_0w0001", "VDD", "inv__8hc2x8")
+    s.add("instance", "X2", "net_0w0001", "OUT", "VDD", "inv__sty8mw")
+with c.subckt("inv", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+with c.subckt("inv__8hc2h8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+with c.subckt("inv__8hc2x8", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+with c.subckt("inv__sty8mw", "A", "Y", "VDD", dirs=["in", "out", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim ngspice 128
+import sprack
+
+c = sprack.Circuit("vsrc (schemify ngspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim xyce 125
+import sprack
+
+c = sprack.Circuit("vsrc (schemify xyce)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim cdl 161
+import sprack
+
+c = sprack.Circuit("vsrc (schemify cdl)")
+with c.subckt("vsrc", "p", "n", dc="0", dirs=["inout", "inout"]) as s:
+    pass
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim hspice 127
+import sprack
+
+c = sprack.Circuit("vsrc (schemify hspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim ltspice 128
+import sprack
+
+c = sprack.Circuit("vsrc (schemify ltspice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim espice 127
+import sprack
+
+c = sprack.Circuit("vsrc (schemify espice)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+
+@@@ script vsrc.shprim verilog 128
+import sprack
+
+c = sprack.Circuit("vsrc (schemify verilog)")
+c.ports("p", "n", dirs=["inout", "inout"])
+#--- analyses
+#--- gaps
+

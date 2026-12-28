@@ -1,0 +1,74 @@
+Goldens for builtin/gmidw/schemify (GmIdW's own gm/Id process plugin package): src/interactor/plugin/bridge/test_gmid_plugin.zig
+checks the plugin child against them (every point, every miss, the 90 calls).
+
+Oracle: GmIdW python/lut.py (builtin/gmidw, revision cd1630f6cf4e2157b8af33074043827180fc7d51,
+the pure-Python `gmidw` package; lut.py's point() is unchanged through v0.2.1, ddc27c2), run over the two sky130 sample tables.
+Tables: nfet_01v8.glut, pfet_01v8.glut = builtin/gmidw/tests/fixtures/schemify/ota/gmid/ (copied
+unchanged; sky130 tt, 27 C, ngspice 44.2).
+
+points.tsv  Lut.point(key=x, l=, vds=) over keys gm_id/jd/gm_w, 12 L (on the grid, between, outside),
+            4 VDS (nominal, 0.6, 1.5, 3.0 = off the axis), both tables; Python repr floats.
+            Columns: table key x l vds ok|miss vgs gm_id jd gm_w gds_w cgg_w | miss kind.
+calls.tsv   the gmid.* expression functions at 3 biases per table (gm = gm_id*id, gds = gm/gain,
+            w via Lut.w); columns: name table key l extra vds value.
+
+Regenerate (scratchpad script outside the repository; run with python3 -I, cwd outside the checkout):
+  python3 -I gen_gmid.py <repo>/builtin/gmidw <repo>/tests/fixtures/gmid
+The generator is reproduced below.
+"""Writes tests/fixtures/gmid/{points,calls}.tsv from GmIdW's lut.py (the oracle).
+usage: python3 -I gen_gmid.py <GmIdW checkout> <out dir>"""
+import importlib.util, pathlib, sys
+
+gm = pathlib.Path(sys.argv[1]).resolve() / "python"
+spec = importlib.util.spec_from_file_location("gmidw", gm / "__init__.py", submodule_search_locations=[str(gm)])
+mod = importlib.util.module_from_spec(spec); sys.modules["gmidw"] = mod; spec.loader.exec_module(mod)
+from gmidw import Lut, Miss
+
+out = pathlib.Path(sys.argv[2])
+tabs = {n: Lut.load(out / f"{n}.glut") for n in ("nfet_01v8", "pfet_01v8")}
+XS = {"gm_id": [0.5, 1, 2, 5, 8, 12, 15, 18, 20, 25, 30, 40],
+      "jd": [1e-3, 1e-2, 0.1, 1, 2.5, 5, 10, 50, 100, 1000],
+      "gm_w": [1, 5, 10, 20, 38.6, 60, 100, 200, 500]}
+LS = [1.5e-7, 1.6e-7, 1.8e-7, 3e-7, 5e-7, 7.5e-7, 1e-6, 2e-6, 3e-6, 8e-6, 9e-6, 1e-7]
+VDS = [None, 0.6, 1.5, 3.0]
+KIND = {"l": "L", "vds": "Vds", "gm_id": "GmId", "jd": "Jd", "gm_w": "GmW"}
+r = repr
+with open(out / "points.tsv", "w") as f:
+    f.write("# table key x l vds(nom|v) ok|miss vgs gm_id jd gm_w gds_w cgg_w | miss kind\n")
+    for tn, t in tabs.items():
+        for key, xs in XS.items():
+            for x in xs:
+                for l in LS:
+                    for v in VDS:
+                        head = [tn, key, r(x), r(l), "nom" if v is None else r(v)]
+                        try:
+                            p = t.point(**{key: x}, l=l, vds=v)
+                            f.write("\t".join(head + ["ok"] + [r(a) for a in p]) + "\n")
+                        except Miss as e:
+                            f.write("\t".join(head + ["miss", KIND[e.kind]]) + "\n")
+# calls: name, table, args..., value | miss
+calls = []
+for tn, t in tabs.items():
+    for gm_id, l, i in [(15, 0.5e-6, 10e-6), (8, 1e-6, 25e-6), (22, 3e-7, 5e-6)]:
+        p = t.point(gm_id=gm_id, l=l)
+        gmv = gm_id * i
+        calls += [(f"gmid.vgs", tn, gm_id, l, None, None, p.vgs), ("gmid.jd", tn, gm_id, l, None, None, p.jd),
+                  ("gmid.gain", tn, gm_id, l, None, None, p.gain), ("gmid.ft", tn, gm_id, l, None, None, p.ft),
+                  ("gmid.w", tn, gm_id, l, i, None, t.w(gm_id=gm_id, l=l, id=i)),
+                  ("gmid.gm", tn, gm_id, l, i, None, gmv), ("gmid.gds", tn, gm_id, l, i, None, gmv / p.gain)]
+        pv = t.point(gm_id=gm_id, l=l, vds=0.6)
+        calls += [("gmid.gain_at", tn, gm_id, l, None, 0.6, pv.gain),
+                  ("gmid.w_at", tn, gm_id, l, i, 0.6, t.w(gm_id=gm_id, l=l, id=i, vds=0.6))]
+        pj = t.point(jd=p.jd, l=l)
+        calls += [("gmid.vgs_jd", tn, p.jd, l, None, None, pj.vgs),
+                  ("gmid.w_jd", tn, p.jd, l, i, None, t.w(jd=p.jd, l=l, id=i)),
+                  ("gmid.gm_id_jd", tn, p.jd, l, None, None, pj.gm_id)]
+        pg = t.point(gm_w=p.gm_w, l=l)
+        calls += [("gmid.vgs_gmw", tn, p.gm_w, l, None, None, pg.vgs),
+                  ("gmid.w_gmw", tn, p.gm_w, l, gmv, None, t.w(gm_w=p.gm_w, l=l, gm=gmv)),
+                  ("gmid.id_gmw", tn, p.gm_w, l, gmv, None, gmv / pg.gm_id)]
+with open(out / "calls.tsv", "w") as f:
+    f.write("# name table key l extra(-|v) vds(-|v) value\n")
+    for n, tn, k, l, e, v, val in calls:
+        f.write("\t".join([n, tn, r(float(k)), r(l), "-" if e is None else r(e), "-" if v is None else r(v), r(val)]) + "\n")
+print(len(calls), "calls")

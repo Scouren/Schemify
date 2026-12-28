@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# The local test tiers, one command each:
+#
+#   tools/gate pre-commit   on the working tree: zig fmt and check_style.py (perf_tidy included,
+#                           with the debt of tools/style_debt.tsv) on the changed .zig files, then the
+#                           changed folders' tests in Debug (`zig build test -- <folder>`)
+#   tools/gate merge        on a clean worktree of HEAD: the Python self-tests, zig fmt (no debt),
+#                           check_style.py over the tree (its perf_tidy rows are `zig build
+#                           lint` with a ratchet), every test and test-cli
+#                           in Debug and ReleaseSafe, and the ReleaseFast perf tests of the
+#                           modules that state a budget
+#   tools/gate nightly      merge, then binary sizes (ReleaseSmall, printed), the
+#                           fuzz targets (`--fuzz`, SCHEMIFY_FUZZ_LIMIT inputs each, default 100K),
+#                           the netlist oracle with SCHEMIFY_SPICECMP and the run e2e
+#                           on ngspice with SCHEMIFY_REQUIRE_SIMULATORS=1
+#
+# Runs itself inside `nix develop` when not already in it. merge and nightly hold the
+# machine-wide gate lock (SCHEMIFY_GATE_LOCK), then run in a worktree of SCHEMIFY_GATE_REV
+# (default HEAD) under ~/.cache/schemify-verify/ (removed after; not /tmp, which every confined
+# plugin may read, so the sandbox's tests would fail there), sharing this checkout's zig-pkg and
+# .zig-cache. Every build goes through tools/capped (a build
+# slot, free memory, a 10 GB cap: docs/dev/architecture.md) with -j2 and
+# CARGO_BUILD_JOBS=2. Exits non-zero on the first failing step; SCHEMIFY_GATE_KEEP_GOING=1 runs
+# every step and fails at the end. Each step prints its time.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+tier=${1:-}
+case "$tier" in
+  pre-commit | merge | nightly) ;;
+  *) echo "usage: tools/gate pre-commit|merge|nightly" >&2; exit 2 ;;
+esac
+
+if [[ -z "${IN_NIX_SHELL:-}" ]] && command -v nix >/dev/null; then
+  exec nix develop -c "$0" "$@"
+fi
+lock=${SCHEMIFY_GATE_LOCK:-/tmp/claude-$(id -u)/schemify-zig-gate.lock}
+if [[ "$tier" != pre-commit && -z "${SCHEMIFY_GATE_LOCKED:-}" ]]; then
+  mkdir -p "$(dirname "$lock")"
+  echo "gate: waiting for $lock" >&2
+  SCHEMIFY_GATE_LOCKED=1 exec flock "$lock" "$0" "$@"
+fi
+if [[ "$tier" != pre-commit && -z "${SCHEMIFY_GATE_WORKTREE:-}" ]]; then
+  rev=$(git rev-parse "${SCHEMIFY_GATE_REV:-HEAD}")
+  verify=${XDG_CACHE_HOME:-$HOME/.cache}/schemify-verify
+  mkdir -p "$verify"
+  wt=$(mktemp -d "$verify/gateXXXXXX")
+  trap 'git worktree remove --force "$wt"; rm -rf "$wt"' EXIT
+  git worktree add --detach -q "$wt" "$rev"
+  # A worktree has no submodules of its own: the commits this one pins, from their clones here.
+  wt="$wt" git submodule foreach --quiet \
+    'mkdir -p "$wt/$sm_path" && git archive "$sha1" | tar -x -C "$wt/$sm_path"'
+  [[ -d zig-pkg ]] && ln -s "$PWD/zig-pkg" "$wt/zig-pkg"
+  echo "gate: $tier on $rev in $wt" >&2
+  status=0
+  SCHEMIFY_GATE_WORKTREE=1 SCHEMIFY_ZIG_CACHE="$PWD/.zig-cache" "$wt/tools/gate" "$tier" || status=$?
+  exit $status
+fi
+
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2}
+failed=()
+step() {
+  local t=$SECONDS
+  echo "gate: $*" >&2
+  if "$@" >&2; then  # stdout too, so a step's output stays next to its gate: line
+    echo "gate: ok $((SECONDS - t))s: $*" >&2
+  else
+    echo "gate: FAILED $((SECONDS - t))s: $*" >&2
+    local what="$*"
+    failed+=("${what:0:120}")
+    [[ -n "${SCHEMIFY_GATE_KEEP_GOING:-}" ]] || exit 1
+  fi
+}
+# An optimised test binary takes the compiler 8 GB.
+zb() { CAP="${CAP:-10G}" tools/capped zig build -j2 --cache-dir "${SCHEMIFY_ZIG_CACHE:-.zig-cache}" "$@"; }
+# The texts that pick the tests of the folders holding the files on stdin.
+test_texts() { xargs -r python3 tools/check_style.py --tests; }
+
+pre_commit() {
+  # Changed against HEAD, staged or not, plus untracked; deleted files drop out.
+  local files=() f
+  while IFS= read -r f; do [[ -f "$f" ]] && files+=("$f"); done < <(
+    { git diff --name-only HEAD -- '*.zig'; git ls-files --others --exclude-standard -- '*.zig'; } |
+      grep -v -e '^public/' -e '^tools/perf_tidy_fixtures/' | sort -u
+  )
+  ((${#files[@]})) || { echo "gate: no changed .zig files" >&2; return; }
+  step zig fmt --check "${files[@]}"
+  step python3 tools/check_style.py "${files[@]}"
+  local texts
+  mapfile -t texts < <(printf '%s\n' "${files[@]}" | test_texts)
+  if ((${#texts[@]})); then step zb test -- "${texts[@]}"; fi
+}
+
+merge() {
+  step python3 tools/check_style.py --self-test
+  step python3 tools/test_perf_tidy.py
+  step python3 -I builtin/checks-plugin/test_plugin.py
+  step python3 src/interactor/harness/data/evals/run.py --selftest
+  step zig fmt --check src build.zig
+  step python3 tools/check_style.py
+  step zb test test-cli
+  # Apart, so one of the two big compiles runs at a time.
+  step zb test --release=safe -Ddev-cli=true
+  step zb test-cli --release=safe -Ddev-cli=true
+  # The tests that time a stated budget, one after the other (other modes skip them).
+  step zb test --release=fast -Dshards=1 -- .perf
+}
+
+nightly() {
+  merge
+  step zb install --release=small -p zig-out/size
+  # Informational: the aim is 2 MB for the core and 10 MB for the editor.
+  ls -l zig-out/size/bin >&2
+  step zb fuzz --fuzz="${SCHEMIFY_FUZZ_LIMIT:-100K}"
+  step tools/capped cargo build --release --locked --manifest-path tools/spicecmp/Cargo.toml
+  SCHEMIFY_SPICECMP="$PWD/tools/spicecmp/target/release/spicecmp" step zb test -- interactor.netlist.
+  SCHEMIFY_REQUIRE_SIMULATORS=1 step zb test -- interactor.run.
+}
+
+# A test binary is ~850 MB with its debug information, and the cache keeps one per build: all but
+# the newest four of them and of `schemify` go.
+trim() {
+  local cache=${SCHEMIFY_ZIG_CACHE:-.zig-cache}
+  find "$cache/o" -maxdepth 2 -type f \( -name test -o -name schemify \) -size +50M \
+    -printf '%T@ %h\n' 2>/dev/null | sort -rn | tail -n +5 | cut -d' ' -f2- | sort -u |
+    xargs -r -d '\n' rm -rf
+}
+trap trim EXIT
+
+"${tier//-/_}"
+if ((${#failed[@]})); then
+  printf 'gate: failed: %s\n' "${failed[@]}" >&2
+  exit 1
+fi
+echo "gate: $tier passed" >&2

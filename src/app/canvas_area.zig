@@ -1,0 +1,229 @@
+//! The canvas area's presenters: the canvas model from the editor's scene and the gesture in
+//! progress, the waves dock and the layout preview at the size their nodes had last frame, where
+//! the canvas was laid out, and the window's last frame drawn again for `ui.screenshot`.
+
+const std = @import("std");
+const lcgf = @import("lcgf");
+const lcgf_app = @import("lcgf_app");
+const ui = @import("../entity/ui/ui.zig");
+const editor = @import("../interactor/commands/editor.zig");
+const wave = @import("../entity/wave/wave.zig");
+const presenter_canvas = @import("../presenter/canvas/canvas.zig");
+const presenter_editor = @import("../presenter/editor/contribution.zig");
+const canvas = @import("../entity/canvas/canvas.zig");
+const gui = @import("../view/gui/gui.zig");
+const raster = @import("../presenter/raster/raster.zig");
+const gesture_preview = @import("../gesture_preview.zig");
+
+const view = struct {
+    const ui = gui.ui;
+};
+const Frame = lcgf.frame.Frame;
+const Screen = @import("../app.zig").Screen;
+
+/// `Ports.ui`'s grab: the window's last frame (`ui.screenshot`), drawn again offscreen in
+/// software from the list the window showed (a GPU window has no pixels to read).
+pub fn grabFrame(ctx: *anyopaque) ?raster.Pixels {
+    const s: *Screen = @ptrCast(@alignCast(ctx));
+    const list = s.shown orelse return null;
+    const w: u32 = @intFromFloat(@round(s.shown_size[0] * s.shown_scale));
+    const h: u32 = @intFromFloat(@round(s.shown_size[1] * s.shown_scale));
+    if (w == 0 or h == 0) return null;
+    const sw = lcgf.render_sw;
+    s.shot.resize(s.gpa, sw.Framebuffer.len(w, h)) catch return null;
+    var fb: sw.Framebuffer = .init(s.shot.items, w, h, .rgba8);
+    const images = s.pictures.images(&s.images, s.icons.image());
+    raster.paint(s.gpa, &fb, list, images, s.shown_scale, .rgb(0, 0, 0)) catch return null;
+    return .{ .data = fb.pixels, .width = w, .height = h, .stride = fb.stride, .bgra = false };
+}
+
+/// How many canvas shape sets `list` draws from. A GPU window holds `SETS_MAX` of them.
+pub fn shapeSets(list: *const lcgf.draw_list.DrawList) u32 {
+    var seen: [16]*const lcgf.canvas.Instances = undefined;
+    var n: u32 = 0;
+    for (0..list.cmd_len) |i| {
+        const k = switch (list.command(@intCast(i))) {
+            .canvas => |k| k,
+            else => continue,
+        };
+        const set = list.canvases[k].instances;
+        if (std.mem.indexOfScalar(*const lcgf.canvas.Instances, seen[0..n], set) != null) continue;
+        std.debug.assert(n < seen.len);
+        seen[n] = set;
+        n += 1;
+    }
+    return n;
+}
+
+/// The sets a GPU window holds in a frame: LCGF's `canvas_batches`, which `lcgf_app` does not
+/// let the app raise. One more draws nothing.
+pub const SETS_MAX = 4;
+
+/// Presents the canvas from the editor's scene (late canvas present: after interact,
+/// so the renderer draws this frame's edits).
+pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
+    const sc = &s.ed.scene;
+    if (sc.built == null or s.ed.canvas.x1 <= s.ed.canvas.x0) return;
+    std.debug.assert(s.ed.canvas.y1 >= s.ed.canvas.y0);
+    sc.prims.stamp(&s.epochs);
+    s.ed.hl.marks.stamp(&s.epochs); // the highlighted nets' wires (`highlight_cmd.zig`)
+    s.ed.visual.tint.stamp(&s.epochs); // the visual diff's tint (`visual_draw.zig`)
+    try s.sel.refresh(&s.ed, s.pal.color[canvas.layer.SEL], &s.epochs);
+    try presenter_canvas.present(&s.cm, s.gpa, .{
+        .prims = &sc.prims,
+        .marks = &s.ed.hl.marks,
+        .tint = &s.ed.visual.tint,
+        .sel = if (s.sel.ready) &s.sel.marks else null,
+        .palette = &s.pal,
+        .cam = s.ed.camera(),
+        .view = s.ed.canvas,
+        .labels = labels,
+        .move = switch (s.ed.g.tool) {
+            .move => |mv| if (gesture_preview.turned(&s.ed)) null else .{
+                @floatFromInt(@as(i64, mv.to[0]) - mv.from[0]),
+                @floatFromInt(@as(i64, mv.to[1]) - mv.from[1]),
+            },
+            else => null,
+        },
+    });
+    try s.cm.overlays.present(s.gpa, try overlayInput(s));
+}
+
+/// The grid and the gesture in progress, for the canvas overlays.
+fn overlayInput(s: *Screen) !presenter_canvas.overlay.Input {
+    const e = &s.ed;
+    std.debug.assert(e.canvas.x1 > e.canvas.x0); // presentCanvas has checked the viewport
+    const sel = s.pal.color[canvas.layer.SEL];
+    var in: presenter_canvas.overlay.Input = .{
+        .cam = e.camera(),
+        .view = e.canvas,
+        .grid = if (e.opts.show_grid) e.opts.grid else 0,
+        // The grid colour faded so the drawing stays in front.
+        .grid_color = (s.pal.grid & 0xffffff00) | 0x90,
+        .band_color = sel,
+        .path_color = sel,
+        .segs = try gesture_preview.segments(s.arena.allocator(), &s.ed),
+        .seg_color = sel,
+    };
+    switch (e.g.tool) {
+        .box => |b| in.band = .{ b.from, b.to },
+        .zoom => |z| in.band = .{ z.from, z.to },
+        .wire => |w| {
+            const pts = try s.arena.allocator().alloc([2]i32, 3);
+            const n = editor.finish.manhattanPoints(e, w.from, w.to, pts[0..3]);
+            in.path = pts[0..n];
+            in.path_color = s.pal.color[canvas.layer.WIRE];
+        },
+        .shape => |sh| if (sh.form == .line or sh.form == .poly) {
+            const pts = try s.arena.allocator().alloc([2]i32, sh.pts.len + 1);
+            @memcpy(pts[0..sh.pts.len], sh.pts);
+            pts[sh.pts.len] = sh.to;
+            in.path = pts;
+        },
+        else => {},
+    }
+    return in;
+}
+
+/// The waves dock for the Results pane's plot, at the size its node had last frame and
+/// the cursor the view left; a frame is owed while the dock lags the pointer or the size.
+pub fn presentWaves(s: *Screen, f: *Frame) !void {
+    const sim = &s.ed.sim;
+    const plot = shownPlot(sim) orelse return s.wd.clear();
+    const r = nodeRect(s, f, "results.dock") orelse return s.wd.clear();
+    const size = [2]f32{ r.x1 - r.x0, r.y1 - r.y0 };
+    _ = try s.wd.present(s.gpa, sim.epoch, .{
+        .plot = plot,
+        .shown = sim.shown.items,
+        .size = size,
+        .cursor = s.chrome.wave.cursor(),
+    });
+    const stale = size[0] == 0 or !std.meta.eql(s.wd.key.?.cursor, s.chrome.wave.cursor());
+    if (stale) _ = lcgf.scheduler.timer(f, .from("sfy.waves"), 0.01, .once);
+}
+
+/// The layout's picture, at the size its node had last frame; a frame is owed while it lags.
+pub fn presentLayout(s: *Screen, f: *Frame) !void {
+    const b = &s.ed.layout.b;
+    const review = s.ed.layout.review != null;
+    const flat = if (s.ed.layout.review) |*x|
+        &x.flat
+    else if (b.preview.flat) |*x| x else return s.lv.clear();
+    const r = nodeRect(s, f, gui.canvas.LAYOUT) orelse return s.lv.clear();
+    const size = [2]f32{ r.x1 - r.x0, r.y1 - r.y0 };
+    var top = r.y0;
+    for ([_][]const u8{ "view.switch", "view.switch.2", "layout.head", "layout.tools" }) |n| {
+        const over = nodeRect(s, f, n) orelse continue;
+        const inside = over.x0 >= r.x0 and over.x1 <= r.x1 and over.y0 >= r.y0 and over.y1 < r.y1;
+        if (inside) top = @max(top, over.y1);
+    }
+    const packed_now = try s.lv.present(s.gpa, flat, .{
+        .top = top - r.y0 + 10,
+        .net = if (review) "" else b.net.get(),
+        .size = size,
+        .epoch = b.epoch,
+        .review = review,
+    });
+    // It was packed for where the node lay last frame, which may have moved in this one.
+    const lags = size[0] == 0 or packed_now;
+    if (lags) _ = lcgf.scheduler.timer(f, .from("sfy.layout"), 0.01, .once);
+}
+
+/// Where node `name` was laid out last frame; null when the composed tables lack it.
+fn nodeRect(s: *const Screen, f: *Frame, name: []const u8) ?lcgf.types.Rect {
+    const sym = s.strings.find(name) orelse return null;
+    const i = s.tables.nodes.find(sym) orelse return null;
+    return f.lastRect(view.ui.idOf(&s.tables, i));
+}
+
+/// Where the canvas cell was laid out last frame: the camera's view.
+pub fn trackCanvas(s: *Screen, f: *Frame) void {
+    const r = nodeRect(s, f, "canvas") orelse return;
+    editor.canvas_ops.resize(&s.ed, .{ .x0 = r.x0, .y0 = r.y0, .x1 = r.x1, .y1 = r.y1 });
+}
+
+/// Where the main area was laid out last frame, the pointer, and the half it was pressed in,
+/// which takes the keyboard. The halves' divider starts in the middle when they turn.
+pub fn trackWork(s: *Screen, f: *Frame) void {
+    const e = &s.ed;
+    const in = f.in;
+    std.debug.assert(std.math.isFinite(in.pointer[0]));
+    std.debug.assert(std.math.isFinite(in.pointer[1]));
+    e.window_at = in.pointer;
+    const panes = editor.work_cmd.seen(e) orelse return;
+    if (nodeRect(s, f, "work")) |r| {
+        e.area = .{ .x0 = r.x0, .y0 = r.y0, .x1 = r.x1, .y1 = r.y1 };
+        // One more or one less half has room now: the panes are written again.
+        const now = editor.work_cmd.seen(e).?;
+        if (now.ptr != panes.ptr or now.len != panes.len) e.flags.ui_stale = true;
+    }
+    const tight = presenter_editor.work.tight(e);
+    var least: f64 = std.math.inf(f64);
+    for (panes) |p| {
+        const r = nodeRect(s, f, presenter_editor.work.nodeOf(p)) orelse continue;
+        if (r.x1 > r.x0) least = @min(least, r.x1 - r.x0);
+    }
+    if (std.math.isFinite(least)) e.narrowest = least;
+    if (presenter_editor.work.tight(e) != tight) e.flags.ui_stale = true;
+    const tab = e.session.tabs.area().?;
+    const ch = &s.chrome;
+    if (tab.two and @intFromBool(tab.stacked) != ch.stacked) {
+        if (s.strings.find("work")) |id| ch.keep(id, 0);
+        ch.resized = true;
+        ch.stacked = @intFromBool(tab.stacked);
+    }
+    if (!ch.ptr.down() or e.dialogs.modal() or ch.menus_was > 0) return;
+    for (panes) |p| {
+        const r = nodeRect(s, f, presenter_editor.work.nodeOf(p)) orelse continue;
+        const x, const y = in.pointer;
+        if (x < r.x0 or x >= r.x1 or y < r.y0 or y >= r.y1) continue;
+        return editor.work_cmd.press(e, p);
+    }
+}
+
+/// The plot the Results pane's dock draws: the opened raw file's shown plot, when it read.
+fn shownPlot(sim: *const editor.sim_state.Sim) ?*const wave.RawPlot {
+    if (sim.waves_job == null or sim.waves_note.items.len > 0) return null;
+    if (sim.plots.items.len == 0) return null;
+    return &sim.plots.items[@min(sim.plot, sim.plots.items.len - 1)];
+}

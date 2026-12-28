@@ -1,0 +1,48 @@
+schemify 1 shcomp
+  doc "asap7 inverter, slvt devices, 3 fins each"
+  category logic
+
+pin A in -60 0
+pin Y out 60 0
+pin VDD inout 0 -40
+pin VSS inout 0 40
+
+impl sch schematic
+
+poly -30 -25 25 0 -30 25 -30 -25
+  closed true
+
+circle 30 0 5
+
+line -60 0 -30 0
+line 35 0 60 0
+line 0 -40 0 -12.5
+line 0 40 0 12.5
+
+stext -28 -38 R0 {name}
+  size 0.14
+stext -20 -5 R0 slvt
+  size 0.12
+
+inst 00003n asap7:pmos_slvt
+  at 0 -100 R0
+  name MP
+  nfin 3
+inst 00003t asap7:nmos_slvt
+  at 0 100 R0
+  name MN
+  nfin 3
+
+label 10003p 20 -70 R0 Y
+label 10003q -20 -100 R0 A
+label 10003r 20 -130 R0 VDD
+label 10003s 20 -100 R0 VDD
+label 10003v 20 70 R0 Y
+label 10003w -20 100 R0 A
+label 10003x 20 130 R0 VSS
+label 10003y 20 100 R0 VSS
+
+port 20003z -160 0 R0 A
+port 200040 160 0 R0 Y
+port 200041 -160 -160 R0 VDD
+port 200042 -160 160 R0 VSS

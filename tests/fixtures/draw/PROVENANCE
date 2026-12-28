@@ -1,0 +1,7 @@
+core.sp: hand-written for the draw round trip (src/interactor/netlist/draw/test/draw_test.zig):
+one card per core cell with two or more pins, each given its Schemify class by `*@ class`.
+Test input only; product code never writes deck text (SPRack does, plan.md decision 2).
+ota.sp: hand-written five-transistor OTA (core nmos4, pmos4, cap, res) for the pinned redraw
+test: placed once, then placed again with one capacitor added and every first device pinned.
+proj/: a one-cell project (amp.shcomp, a common-source stage of core cells) for the
+netlist.read and netlist.stage executor tests (src/interactor/harness/tools/test_netlist.zig).

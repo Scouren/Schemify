@@ -1,0 +1,24 @@
+LCGF `sw` goldens of the canvas presenter (src/presenter/canvas/test/golden_test.zig).
+
+mix_top.png  800 x 600 RGBA: the scene of tests/fixtures/scene/mix/top.shcomp (built as
+             tests/fixtures/scene/PROVENANCE says), packed by src/presenter/canvas, drawn by
+             `Frame.canvas` through LCGF's example host (`host.Smoke`, sw back end) at LCGF
+             6d59bec2 (re-blessed 2026-11-29: shapes unchanged, only the label glyphs differ, the pin moved from b05fe702), camera fitted to the extent padded by 20 units, palette xschem dark.
+             Written by the test itself when missing (delete the file to re-bless); compared
+             at 0 channels off by more than 2.
+
+Pixels differ from main's lavapipe goldens by decision (LCGF's canvas shader draws them).
+Known: labels draw as solid boxes until LCGF's example host gives canvas glyphs the font
+atlas (reported to the LCGF session); re-bless once it does.
+
+look_test.zig goldens (guiparity agent, 2026-11-29), 800 x 600 RGBA, written by the test when
+missing, compared at 0 channels off by more than 2. Palettes: xschem dark, and the Modern
+theme's canvas tokens (`builtin/default-ui/themes/modern/modern.records`). Each is the state of
+one of main's goldens (crates/view/app/tests/golden), see docs/verification/gui-parity-v0.3.0.md.
+inv_top_xschem_dark_sel.png   inverter buffer (tests/fixtures/scene/inv), x1 selected (editor_dark)
+inv_top_modern_dark.png       the same in Modern dark (editor_modern_dark)
+inv_top_modern_light_sel.png  the same, Modern light, x1 selected (editor_modern_light_selection)
+rc_res_symbol_modern.png      res.shprim symbol view (primitive_modern)
+symbols_sheet_modern.png      the core symbol sheet (core_symbols_dark)
+
+symbols_sheet_modern.png re-blessed 2026-11-30 after the LCGF v0.3.0 merge (45 px of label text changed; shapes identical; checked by eye).

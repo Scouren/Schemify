@@ -1,0 +1,34 @@
+I couldn't meet the spec. The 6.5 nV/√Hz noise limit looks out of reach with this topology, and gain and supply rejection also fail. I've flagged the noise spec as infeasible, and the decision is yours.
+
+The last sizing I saved is the lowest-noise one I found. Total gate area is about 44 µm², under the 45 µm² limit.
+
+| Spec | Target | Measured (typical corner) | Result |
+|---|---|---|---|
+| Input noise at 1 MHz | ≤ 6.5 nV/√Hz | **8.83 nV/√Hz** | fail |
+| Supply rejection | ≥ 48 dB | **44.87 dB** | fail |
+| Gain | ≥ 48 dB | 44.87 dB | fail |
+| Phase margin | ≥ 60° | 77.3° | pass |
+| Bandwidth into 1 pF | ≥ 30 MHz | 42.6 MHz | pass |
+| Supply current | ≤ 32 µA | 30.5 µA | pass |
+
+**Sizing changes:**
+- Input pair M1 and M2: 10 µm → 15 µm wide, 1 µm long.
+- Load M3 and M4: 4 µm / 1 µm → 1 µm wide, 4 µm long. The smaller load transconductance means less load noise.
+- Tail M5: 8 µm → 4.2 µm wide. That puts about 21 µA in the pair.
+- Bias device M6: 4 µm → 2 µm wide.
+
+The widths are typed numbers. I did not use gm/Id lookups.
+
+**Why noise is stuck:**
+- The input pair already runs at a transconductance-to-current ratio of about 30. That is roughly the most any device can get, so widening it gains nothing more.
+- Noise falls only as 1/√gm. Current is capped by the 32 µA supply limit, which leaves about 21 µA for the pair after the 10 µA bias branch.
+- Noise went 11.0 → 9.34 → 8.83 nV/√Hz over three sizings. Reaching 6.5 nV/√Hz needs about 1.9 times the transconductance.
+
+**Smallest relaxation:** noise ≤ 9 nV/√Hz, which is 38 % looser. The other route is much more supply current, which I estimate at around 60 µA. That is an estimate, not a simulation.
+
+**Gain and supply rejection:**
+- The two are equal because the supply-rejection bench measures the same path.
+- They sit at 44.9 dB because the input pair's output conductance limits gain at L = 1 µm. Longer input devices would fix it, but the area budget leaves no room.
+- To pass, I'd need either a relaxed 45 dB target or a larger area budget. I did not flag these specs.
+
+All measurements are at the typical corner, the only corner the benches define.

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 50 33" width="50" height="33">
+<rect id="background" x="-10" y="-10" width="50" height="33" fill="#000000"/>
+<line x1="0" y1="0" x2="30" y2="0" stroke="#00ccff" stroke-width="1"/>
+<text x="0" y="0" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#d0d0d0">R1 10k</text>
+<text x="0" y="8" font-size="5" font-family="sans-serif" dominant-baseline="hanging" fill="#88dd00">(a)(b)</text>
+</svg>

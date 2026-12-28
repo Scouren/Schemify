@@ -1,0 +1,15 @@
+schemify 1 shprim
+  doc "The bench's AC stimulus: a voltage source with the DC level and the unit AC magnitude"
+  prefix V
+  category source
+
+pin p inout 0 -30
+pin n inout 0 30
+
+param value "dc 0.9 ac 1"
+  kind string
+
+impl spice spice
+  format spice "{name} {p} {n} {value}"
+
+rect -10 -30 10 30

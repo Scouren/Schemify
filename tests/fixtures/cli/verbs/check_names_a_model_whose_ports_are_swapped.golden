@@ -1,0 +1,9 @@
+$ check $DIR/p/ac.shbench
+code 0
+-- stdout
+-- stderr
+$ check $DIR/p/ac.shbench
+code 0
+-- stdout
+-- stderr
+W040 opamp_beh beh: model `beh`: line 3: port `inn` stands where the instance line passes `inp`

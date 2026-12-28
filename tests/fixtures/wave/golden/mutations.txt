@@ -1,0 +1,2000 @@
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 3815
+err malformed ascii values at point 34
+err data truncated: expected 10880 bytes, found 10878
+err malformed ascii values at point 7
+err malformed ascii values at point 70
+err malformed ascii values at point 60
+err data truncated: expected 14272 bytes, found 1147
+err malformed ascii values at point 73
+err malformed ascii values at point 13
+err malformed ascii values at point 44
+err malformed ascii values at point 7
+err data truncated: expected 3568 bytes, found 1114
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 4322
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 49
+err data truncated: expected 10880 bytes, found 5925
+err data truncated: expected 1818 bytes, found 822
+err data truncated: expected 14272 bytes, found 14224
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 7249
+err data truncated: expected 9696 bytes, found 2928
+err malformed ascii values at point 44
+err data truncated: expected 9696 bytes, found 4804
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 4285
+err malformed ascii values at point 33
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 5241
+err data truncated: expected 10880 bytes, found 5765
+err malformed ascii values at point 9
+err malformed ascii values at point 78
+err malformed ascii values at point 6
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer chara-9�S-cteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-10 10-21 h 6336048ffa08906e | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h dca3cd0db64c3768
+err malformed ascii values at point 2
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristi�" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 9696 bytes, found 9635
+err malformed ascii values at point 141
+err malformed ascii values at point 87
+err malformed ascii values at point 51
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 6
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 2b7632212dc500da
+err data truncated: expected 9696 bytes, found 6212
+err data truncated: expected 14272 bytes, found 14181
+err malformed ascii values at point 65
+err data truncated: expected 9696 bytes, found 8147
+err malformed ascii values at point 12
+err malformed ascii values at point 7
+err data truncated: expected 9696 bytes, found 9661
+err malformed ascii values at point 50
+err malformed header: not ASCII
+err malformed ascii values at point 0
+err malformed ascii values at point 217
+err data truncated: expected 9696 bytes, found 5448
+err malformed ascii values at point 5
+err malformed ascii values at point 34
+err malformed header: unexpected end of file in header
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 40841e64293c1340
+err malformed ascii values at point 33
+err malformed ascii values at point 26
+err malformed ascii values at point 227
+err malformed header: type codes `1 1 1 1 8 8 VOLTS`
+err malformed ascii values at point 22
+err data truncated: expected 10880 bytes, found 10501
+err malformed ascii values at point 11
+err data truncated: expected 14272 bytes, found 7620
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 290
+err malformed ascii values at point 361
+err malformed ascii values at point 332
+err malformed ascii values at point 11
+err malformed ascii values at point 22
+err malformed ascii values at point 16
+err malformed header: unexpected end of file in header
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h f500e0d83b27595f
+err malformed ascii values at point 7
+err data truncated: expected 672 bytes, found 583
+err malformed header: not ASCII
+err malformed ascii values at point 10
+err malformed header: not ASCII
+err malformed ascii values at point 16
+err data truncated: expected 1818 bytes, found 1560
+err malformed ascii values at point 37
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 3861
+err malformed ascii values at point 16
+err malformed ascii values at point 397
+err data truncated: expected 3568 bytes, found 3121
+err malformed ascii values at point 14
+err data truncated: expected 672 bytes, found 621
+err malformed ascii values at point 12
+err malformed ascii values at point 21
+err malformed ascii values at point 30
+err data truncated: expected 3568 bytes, found 3192
+err data truncated: expected 9696 bytes, found 9654
+err malformed ascii values at point 9
+err data truncated: expected 1818 bytes, found 133
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer charalags: real" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 25
+err data truncated: expected 9696 bytes, found 3646
+err malformed ascii values at point 85
+err malformed ascii values at point 19
+err data truncated: expected 9696 bytes, found 3838
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-11 11-13 13-15 15-17 17-19 19-21 h ca65c6ebc83b1380 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: not ASCII
+err malformed ascii values at point 5
+err malformed ascii values at point 45
+err malformed ascii values at point 11
+err data truncated: expected 9696 bytes, found 9650
+err malformed ascii values at point 53
+err malformed ascii values at point 30
+err malformed ascii values at point 17
+err malformed ascii values at point 43
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 23
+err data truncated: expected 9696 bytes, found 9620
+err data truncated: expected 672 bytes, found 519
+err malformed header: not ASCII
+err malformed ascii values at point 34
+err malformed ascii values at point 110
+err malformed header: not ASCII
+err data truncated: expected 672 bytes, found 656
+err malformed ascii values at point 16
+err malformed ascii values at point 16
+err data truncated: expected 9696 bytes, found 84
+err malformed header: not ASCII
+err malformed ascii values at point 49
+err malformed ascii values at point 47
+err data truncated: expected 10880 bytes, found 5951
+err data truncated: expected 10880 bytes, found 1169
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-4 4-6 6-8 8-10 10-12 12-14 14-17 17-19 19-21 h 03ed2178cb736d34 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h f90d59e8acc3f3b4 | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 357
+err data truncated: expected 672 bytes, found 655
+err malformed ascii values at point 85
+err data truncated: expected 9696 bytes, found 2070
+err malformed ascii values at point 19
+err malformed ascii values at point 114
+err data truncated: expected 10880 bytes, found 6999
+err malformed header: not ASCII
+err malformed header: zero points or variables
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 052319ea81a984dd
+err malformed ascii values at point 69
+err data truncated: expected 9696 bytes, found 9672
+err malformed ascii values at point 96
+err malformed ascii values at point 14
+err malformed ascii values at point 32
+err malformed ascii values at point 1
+err malformed ascii values at point 89
+err malformed header: unexpected end of file in header
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h ed3a725b29a5d332
+err malformed ascii values at point 3
+err data truncated: expected 672 bytes, found 601
+err malformed ascii values at point 7
+err malformed ascii values at point 34
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h b5b81b51021a440a
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h a8ad0f303bf5d7dd
+err malformed ascii values at point 2
+err malformed ascii values at point 18
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 35
+err malformed ascii values at point 16
+err data truncated: expected 1818 bytes, found 553
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14251
+err malformed ascii values at point 91
+err data truncated: expected 14272 bytes, found 14242
+err malformed header: bad point count: 21        �
+err data truncated: expected 9696 bytes, found 7977
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 54
+err data truncated: expected 9696 bytes, found 1363
+err malformed ascii values at point 27
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":4 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 01f62184c9ddbba1 | "Step Analysis: Step 3 of 3 params:  name = R1 value = 40r characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 76
+err malformed ascii values at point 39
+err data truncated: expected 10880 bytes, found 10843
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 6
+err malformed header: not ASCII
+err malformed ascii values at point 30
+err data truncated: expected 14272 bytes, found 14133
+err data truncated: expected 10880 bytes, found 5337
+err data truncated: expected 3568 bytes, found 987
+err malformed ascii values at point 16
+err data truncated: expected 9696 bytes, found 9686
+err malformed ascii values at point 7
+err data truncated: expected 10880 bytes, found 1546
+err data truncated: expected 10880 bytes, found 10835
+err malformed ascii values at point 6
+err data truncated: expected 9696 bytes, found 9642
+err malformed ascii values at point 414
+err data truncated: expected 14272 bytes, found 14211
+err malformed ascii values at point 27
+err malformed ascii values at point 13
+err data truncated: expected 672 bytes, found 653
+err malformed ascii values at point 49
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 1
+err malformed ascii values at point 33
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 17
+err malformed ascii values at point 30
+err malformed ascii values at point 368
+err malformed ascii values at point 2
+err malformed header: not ASCII
+err malformed ascii values at point 94
+err malformed ascii values at point 49
+err malformed ascii values at point 34
+err malformed ascii values at point 37
+err malformed ascii values at point 10
+err data truncated: expected 9696 bytes, found 9664
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 93
+err malformed ascii values at point 115
+err malformed ascii values at point 50
+err malformed ascii values at point 19
+err data truncated: expected 10880 bytes, found 2016
+err malformed ascii values at point 3
+err data truncated: expected 14272 bytes, found 2631
+err data truncated: expected 672 bytes, found 251
+ok 3 | "Step Analysis: Step 1 of 3 params�  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 19
+err data truncated: expected 9696 bytes, found 700
+err data truncated: expected 10880 bytes, found 4085
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 4e47d25c2a994305
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 7780
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 27
+err data truncated: expected 9696 bytes, found 9675
+err malformed ascii values at point 0
+err malformed ascii values at point 2
+err malformed ascii values at point 36
+err malformed ascii values at point 29
+err data truncated: expected 672 bytes, found 345
+err data truncated: expected 9696 bytes, found 9678
+err malformed ascii values at point 28
+err data truncated: expected 14272 bytes, found 7211
+err malformed ascii values at point 16
+err malformed ascii values at point 48
+err data truncated: expected 9696 bytes, found 5900
+err malformed header: zero points or variables
+err malformed ascii values at point 18
+err malformed ascii values at point 57
+err malformed ascii values at point 20
+err malformed ascii values at point 227
+err malformed ascii values at point 6
+err malformed ascii values at point 3
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 4
+err malformed ascii values at point 1
+err malformed ascii values at point 66
+err data truncated: expected 9696 bytes, found 1955
+err malformed ascii values at point 64
+err malformed ascii values at point 89
+err data truncated: expected 9696 bytes, found 9691
+err data truncated: expected 14272 bytes, found 5977
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 12
+err malformed ascii values at point 71
+err data truncated: expected 14272 bytes, found 11842
+err data truncated: expected 9696 bytes, found 3121
+err malformed ascii values at point 38
+err malformed ascii values at point 25
+err data truncated: expected 9696 bytes, found 1383
+err malformed ascii values at point 17
+err data truncated: expected 9696 bytes, found 2417
+err malformed header: bad variable line: e�-�-�n�ltage
+err malformed ascii values at point 115
+err data truncated: expected 14272 bytes, found 11206
+err malformed header: Variables: before No. Variables:
+err malformed header: no `$&%#` ending the header
+err malformed header: not ASCII
+err data truncated: expected 3568 bytes, found 3558
+err malformed ascii values at point 29
+err malformed ascii values at point 47
+err malformed header: not ASCII
+err malformed ascii values at point 34
+err malformed header: not ASCII
+err malformed ascii values at point 5
+err malformed ascii values at point 28
+err malformed ascii values at point 32
+err malformed ascii values at point 65
+err malformed ascii values at point 216
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 2499
+err data truncated: expected 9696 bytes, found 3516
+err malformed ascii values at point 12
+err data truncated: expected 9696 bytes, found 6769
+err malformed ascii values at point 27
+err data truncated: expected 9696 bytes, found 9350
+err data truncated: expected 9696 bytes, found 8324
+err malformed ascii values at point 425
+err data truncated: expected 14272 bytes, found 14196
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10866
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 7ee00f7db56fc7dd
+err data truncated: expected 9696 bytes, found 6293
+err data truncated: expected 10880 bytes, found 7038
+err data truncated: expected 10880 bytes, found 4275
+err malformed ascii values at point 7
+err malformed ascii values at point 15
+err malformed header: bad variable count: 
+err malformed header: unexpected end of file in header
+err malformed header: bad variable line: Values:
+err malformed ascii values at point 11
+err data truncated: expected 9696 bytes, found 9579
+err data truncated: expected 9696 bytes, found 9595
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 9378
+err malformed ascii values at point 49
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 672 bytes, found 655
+err malformed ascii values at point 15
+err malformed ascii values at point 3
+err malformed ascii values at point 10
+err malformed ascii values at point 0
+err data truncated: expected 10880 bytes, found 2770
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-180 180-340 h f34128f22be47c8f
+err malformed ascii values at point 21
+err malformed ascii values at point 52
+err data truncated: expected 672 bytes, found 425
+err data truncated: expected 10880 bytes, found 10825
+err malformed ascii values at point 61
+err malformed ascii values at point 32
+err data truncated: expected 672 bytes, found 128
+err data truncated: expected 14272 bytes, found 803
+err data truncated: expected 14272 bytes, found 7259
+err data truncated: expected 14272 bytes, found 14237
+err data truncated: expected 14272 bytes, found 14212
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 107
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-177 177-179 179-190 190-192 192-199 199-245 245-249 249-251 251-255 255-340 h c132555a8fbfc570
+err data truncated: expected 14272 bytes, found 13084
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 80
+err malformed ascii values at point 12
+err malformed ascii values at point 41
+err malformed header: type codes `1 1 1 1 8 HERTZ`
+err data truncated: expected 10880 bytes, found 10847
+err data truncated: expected 9696 bytes, found 9610
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 6b9cc896b16bd679
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 14219
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 310
+err malformed ascii values at point 93
+err malformed ascii values at point 2
+err data truncated: expected 9696 bytes, found 1173
+err data truncated: expected 10880 bytes, found 6204
+err malformed ascii values at point 4
+err malformed ascii values at point 47
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 13
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 1274
+err malformed ascii values at point 20
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 8
+err data truncated: expected 10880 bytes, found 8426
+err data truncated: expected 10880 bytes, found 10828
+err malformed ascii values at point 4
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 44
+err malformed header: not ASCII
+err malformed ascii values at point 33
+err malformed header: not ASCII
+err malformed ascii values at point 16
+err data truncated: expected 1818 bytes, found 1815
+err data truncated: expected 9696 bytes, found 2735
+err malformed ascii values at point 59
+err malformed header: not ASCII
+err malformed ascii values at point 26
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 29
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 34
+err malformed header: variable count mismatch: declared 4, listed 0
+err malformed header: not ASCII
+err malformed ascii values at point 17
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 967
+err malformed ascii values at point 95
+err malformed header: not ASCII
+err malformed ascii values at point 78
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h 696aaa2311c80d84
+err data truncated: expected 10880 bytes, found 9295
+err data truncated: expected 672 bytes, found 496
+err malformed header: Variables: before No. Variables:
+err data truncated: expected 672 bytes, found 334
+err malformed ascii values at point 20
+err data truncated: expected 672 bytes, found 651
+err data truncated: expected 10880 bytes, found 10828
+err malformed ascii values at point 15
+err data truncated: expected 9696 bytes, found 2376
+err malformed ascii values at point 81
+err malformed ascii values at point 83
+err malformed ascii values at point 30
+err malformed header: bad variable line: 	7.323378444748195e-29
+err data truncated: expected 10880 bytes, found 6913
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-9 9-11 11-13 13-16 16-18 18-20 20-21 h 982a7b0a04fc1a91 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h b3ee0d3bbbf31498
+err malformed ascii values at point 26
+err data truncated: expected 14272 bytes, found 248
+err malformed ascii values at point 9
+err data truncated: expected 9696 bytes, found 9652
+err data truncated: expected 672 bytes, found 473
+err malformed ascii values at point 18
+err malformed ascii values at point 88
+err malformed ascii values at point 49
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 246
+err data truncated: expected 14272 bytes, found 14256
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 09880b98633a0c14 | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step<3 of 3 params�  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 14272 bytes, found 5248
+err malformed ascii values at point 23
+err data truncated: expected 14272 bytes, found 73
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9636
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h 547b55d360089366
+err malformed ascii values at point 8
+err data truncated: expected 9696 bytes, found 9552
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 73b019ec1f338f87
+err malformed ascii values at point 11
+err data truncated: expected 14272 bytes, found 14252
+err data truncated: expected 672 bytes, found 161
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 5816
+err data truncated: expected 10880 bytes, found 10391
+err malformed ascii values at point 85
+err data truncated: expected 9696 bytes, found 4953
+err data truncated: expected 672 bytes, found 276
+err malformed ascii values at point 28
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 7
+err malformed ascii values at point 45
+err malformed ascii values at point 274
+err data truncated: expected 672 bytes, found 115
+err malformed ascii values at point 56
+err malformed ascii values at point 5
+err data truncated: expected 672 bytes, found 55
+err data truncated: expected 3568 bytes, found 1294
+err malformed ascii values at point 26
+err data truncated: expected 9696 bytes, found 9664
+err malformed ascii values at point 40
+err data truncated: expected 9696 bytes, found 9621
+err data truncated: expected 3568 bytes, found 1237
+err data truncated: expected 1818 bytes, found 266
+err malformed ascii values at point 25
+err malformed header: not ASCII
+err malformed ascii values at point 16
+err malformed ascii values at point 15
+err malformed ascii values at point 4
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 5
+err malformed ascii values at point 370
+err data truncated: expected 10880 bytes, found 4424
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 23d8f38b4a492b19
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h f2c0723161340aff
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 2808
+err malformed ascii values at point 69
+err malformed ascii values at point 8
+err data truncated: expected 10880 bytes, found 2399
+err malformed header: not ASCII
+err malformed ascii values at point 76
+err malformed ascii values at point 244
+err data truncated: expected 14272 bytes, found 14194
+err data truncated: expected 3568 bytes, found 882
+err malformed header: variable count mismatch: declared 4, listed 0
+err malformed ascii values at point 51
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 4d07a6f598dd3064 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 63
+err malformed ascii values at point 11
+err malformed header: not ASCII
+err data truncated: expected 3568 bytes, found 2461
+err malformed header: not ASCII
+err malformed ascii values at point 236
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10854
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 412
+err data truncated: expected 14272 bytes, found 14265
+err malformed ascii values at point 93
+err data truncated: expected 672 bytes, found 662
+err data truncated: expected 672 bytes, found 523
+err data truncated: expected 14272 bytes, found 2078
+err malformed header: not ASCII
+err malformed ascii values at point 16
+err malformed ascii values at point 143
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 23
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 80
+err malformed ascii values at point 50
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 7188
+err data truncated: expected 9696 bytes, found 1300
+err data truncated: expected 9696 bytes, found 2285
+err data truncated: expected 9696 bytes, found 9679
+err malformed ascii values at point 2
+err malformed ascii values at point 12
+err malformed ascii values at point 19
+err data truncated: expected 9696 bytes, found 1195
+err malformed ascii values at point 93
+err malformed ascii values at point 62
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 14
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 71
+err malformed header: not ASCII
+err malformed ascii values at point 16
+err malformed ascii values at point 42
+err malformed ascii values at point 211
+err malformed header: not ASCII
+err malformed ascii values at point 0
+err malformed ascii values at point 341
+err data truncated: expected 10880 bytes, found 8920
+err data truncated: expected 1818 bytes, found 1442
+err malformed ascii values at point 66
+err malformed header: zero points or variables
+err malformed ascii values at point 1
+err malformed ascii values at point 10
+err malformed header: not ASCII
+err malformed ascii values at point 255
+err malformed ascii values at point 36
+err data truncated: expected 1476 bytes, found 363
+err malformed header: Variables: before No. Variables:
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":4 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 13
+err data truncated: expected 672 bytes, found 345
+err data truncated: expected 14272 bytes, found 14201
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 0
+err data truncated: expected 1476 bytes, found 1054
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 5
+err malformed ascii values at point 112
+err data truncated: expected 9696 bytes, found 9673
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 7119
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h a1c87b40465a432f
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9687
+err malformed ascii values at point 150
+err data truncated: expected 672 bytes, found 548
+err malformed ascii values at point 114
+err data truncated: expected 1818 bytes, found 1688
+err data truncated: expected 14272 bytes, found 8293
+err malformed header: not ASCII
+err data truncated: expected 672 bytes, found 412
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10877
+err data truncated: expected 9696 bytes, found 2343
+err malformed ascii values at point 30
+err malformed ascii values at point 101
+err malformed header: not ASCII
+err malformed ascii values at point 73
+err malformed ascii values at point 87
+err malformed header: zero points or variables
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 1284
+err data truncated: expected 672 bytes, found 87
+err malformed header: not ASCII
+err malformed ascii values at point 77
+err malformed ascii values at point 0
+err malformed ascii values at point 128
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 62
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 9007
+err malformed ascii values at point 42
+err malformed ascii values at point 50
+err malformed ascii values at point 32
+err data truncated: expected 10880 bytes, found 645
+err malformed ascii values at point 81
+err malformed header: not ASCII
+err malformed ascii values at point 7
+err malformed ascii values at point 0
+err malformed ascii values at point 6
+err malformed ascii values at point 72
+err malformed ascii values at point 70
+err data truncated: expected 10880 bytes, found 1184
+err data truncated: expected 14272 bytes, found 10556
+err malformed ascii values at point 47
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 7997
+err malformed ascii values at point 88
+err malformed header: end of file in variable list
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14258
+err data truncated: expected 10880 bytes, found 10857
+err malformed ascii values at point 28
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 2844bd5e389dc060
+err malformed ascii values at point 3
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 63
+err data truncated: expected 14272 bytes, found 10861
+err malformed header: not ASCII
+err malformed header: bad variable line: Binary:
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 636
+err data truncated: expected 10880 bytes, found 10832
+err malformed ascii values at point 19
+err malformed ascii values at point 5
+err malformed ascii values at point 1
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10813
+err malformed ascii values at point 96
+err data truncated: expected 9696 bytes, found 4524
+err data truncated: expected 9696 bytes, found 9658
+err malformed ascii values at point 8
+err data truncated: expected 14272 bytes, found 2574
+err data truncated: expected 9696 bytes, found 3136
+err data truncated: expected 14272 bytes, found 8084
+err malformed ascii values at point 48
+err malformed ascii values at point 21
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 1818 bytes, found 601
+err malformed ascii values at point 22
+err data truncated: expected 14272 bytes, found 14247
+err data truncated: expected 14272 bytes, found 11493
+err data truncated: expected 14272 bytes, found 14213
+err malformed ascii values at point 5
+err malformed ascii values at point 101
+err data truncated: expected 10880 bytes, found 6144
+err data truncated: expected 14272 bytes, found 1077
+err malformed ascii values at point 14
+err malformed ascii values at point 78
+err data truncated: expected 672 bytes, found 396
+err malformed ascii values at point 3
+err malformed ascii values at point 35
+err malformed header: zero points or variables
+err data truncated: expected 10880 bytes, found 9108
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 123
+err malformed ascii values at point 38
+err malformed ascii values at point 11
+err data truncated: expected 14272 bytes, found 8796
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 6248d4acb43e6458 | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 4790
+err malformed ascii values at point 5
+err malformed ascii values at point 48
+err data truncated: expected 672 bytes, found 207
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 1678
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 805
+err malformed ascii values at point 23
+err data truncated: expected 9696 bytes, found 4764
+err data truncated: expected 1818 bytes, found 417
+err data truncated: expected 14272 bytes, found 2609
+err data truncated: expected 672 bytes, found 503
+err malformed ascii values at point 391
+err data truncated: expected 14272 bytes, found 14247
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h c46d2967a4d961a7
+err data truncated: expected 14272 bytes, found 14249
+err malformed ascii values at point 127
+err malformed ascii values at point 94
+err data truncated: expected 14272 bytes, found 14225
+err data truncated: expected 10880 bytes, found 10844
+err data truncated: expected 9696 bytes, found 4473
+err malformed ascii values at point 86
+err data truncated: expected 14272 bytes, found 7368
+err malformed ascii values at point 12
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 40
+err data truncated: expected 10880 bytes, found 7587
+err data truncated: expected 10880 bytes, found 3168
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9637
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h e4b1d33f09c7759c | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h c922715797905e4e
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10796
+err data truncated: expected 10880 bytes, found 4849
+err malformed ascii values at point 6
+err malformed ascii values at point 29
+err malformed ascii values at point 46
+err data truncated: expected 10880 bytes, found 1003
+err malformed ascii values at point 5
+err malformed ascii values at point 18
+err data truncated: expected 3568 bytes, found 2261
+err data truncated: expected 14272 bytes, found 3847
+err malformed ascii values at point 65
+err malformed ascii values at point 8
+err malformed ascii values at point 38
+err data truncated: expected 9696 bytes, found 9677
+err malformed header: not ASCII
+err malformed ascii values at point 21
+err data truncated: expected 9696 bytes, found 8819
+err malformed ascii values at point 85
+err data truncated: expected 672 bytes, found 515
+err data truncated: expected 9696 bytes, found 9600
+err data truncated: expected 9696 bytes, found 1400
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 0c5e243d15fc2e51
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed header: bad point count: 21  G    ,,�
+err malformed ascii values at point 33
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 7482
+err malformed ascii values at point 5
+err malformed ascii values at point 21
+err malformed ascii values at point 20
+err malformed ascii values at point 59
+err data truncated: expected 3568 bytes, found 501
+err malformed ascii values at point 31
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 622c5322f50d8b56
+err malformed header: bad variable line: ,�
+err data truncated: expected 14272 bytes, found 6533
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 2348
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10843
+err malformed ascii values at point 50
+err malformed ascii values at point 66
+err data truncated: expected 10880 bytes, found 7359
+err malformed header: type codes `1 1 1 1 8 8 VOLTS`
+err malformed ascii values at point 48
+err data truncated: expected 672 bytes, found 670
+err data truncated: expected 672 bytes, found 236
+err malformed ascii values at point 66
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 8092a2d143d914f4
+err data truncated: expected 3568 bytes, found 2147
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 14209
+err malformed ascii values at point 0
+err malformed header: end of file in variable list
+err malformed ascii values at point 69
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h e58b978c2e3ed0cd
+err malformed ascii values at point 142
+err malformed header: bad variable line: 	-9
+err malformed header: not ASCII
+err malformed ascii values at point 14
+err data truncated: expected 9696 bytes, found 935
+err data truncated: expected 14272 bytes, found 14237
+err malformed ascii values at point 56
+err malformed ascii values at point 0
+err data truncated: expected 9696 bytes, found 1264
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 4520
+err malformed ascii values at point 41
+err malformed ascii values at point 27
+err malformed ascii values at point 35
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 1623
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h f336ff2c35b163ea | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 1818 bytes, found 1022
+err malformed ascii values at point 31
+err malformed header: bad point count: 21Qe9ۈ,ې
+err malformed header: bad point count: 340              
+err malformed ascii values at point 5
+err malformed header: not ASCII
+err malformed ascii values at point 53
+err malformed ascii values at point 12
+err data truncated: expected 9696 bytes, found 1628
+err data truncated: expected 672 bytes, found 285
+err malformed ascii values at point 70
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 11
+err malformed ascii values at point 16
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 4044
+err malformed ascii values at point 291
+err malformed ascii values at point 34
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h db795db776b93fea
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14256
+err malformed ascii values at point 38
+err data truncated: expected 14272 bytes, found 9500
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-3 3-5 5-7 7-9 9-11 11-13 13-15 15-17 17-21 h c569edc2ad118ed5 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 32041dc2f9ebbaef | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 9696 bytes, found 160
+err malformed ascii values at point 118
+err malformed header: bad point count: 
+err malformed ascii values at point 38
+err malformed ascii values at point 10
+err malformed ascii values at point 25
+err malformed ascii values at point 43
+err data truncated: expected 672 bytes, found 392
+err malformed header: bad variable line: 
+err data truncated: expected 9696 bytes, found 2292
+err data truncated: expected 9696 bytes, found 4025
+err malformed ascii values at point 38
+err malformed ascii values at point 16
+err data truncated: expected 10880 bytes, found 10848
+err malformed ascii values at point 2
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-2 2-4 4-7 7-10 10-13 13-15 15-18 18-20 20-21 h 8fcfd7ab05d148a6 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 0
+err malformed ascii values at point 31
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9643
+err data truncated: expected 14272 bytes, found 6631
+err malformed header: bad variable line: Binary:
+err data truncated: expected 9696 bytes, found 9656
+err malformed ascii values at point 18
+err malformed ascii values at point 123
+err malformed ascii values at point 98
+err data truncated: expected 9696 bytes, found 700
+err data truncated: expected 10880 bytes, found 10821
+err data truncated: expected 9696 bytes, found 9652
+err malformed ascii values at point 40
+err malformed ascii values at point 91
+err malformed ascii values at point 23
+err malformed header: bad variable line: Values:
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h d5bdb3a30883bfc6
+ok 1 | "AC Analysis" true 101 "frequency":1 "IN":2 "L1#branch":3 "MID":2 "OUT":2 "V1#branch":3 s 0-64 64-101 h 3a4f8b8da433ed0c
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 3261
+err data truncated: expected 1818 bytes, found 1557
+err malformed ascii values at point 18
+err malformed ascii values at point 94
+err data truncated: expected 14272 bytes, found 14230
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10760
+err data truncated: expected 9696 bytes, found 4910
+err malformed ascii values at point 414
+err malformed ascii values at point 5
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 8ce17ab417abf124
+err malformed ascii values at point 73
+err malformed ascii values at point 66
+err data truncated: expected 14272 bytes, found 14220
+err data truncated: expected 14272 bytes, found 14262
+err data truncated: expected 10880 bytes, found 10834
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 3033
+err malformed ascii values at point 241
+err malformed ascii values at point 30
+err malformed ascii values at point 24
+err data truncated: expected 1818 bytes, found 395
+err data truncated: expected 14272 bytes, found 2843
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 382
+err malformed ascii values at point 1
+err malformed ascii values at point 244
+err data truncated: expected 14272 bytes, found 3016
+err malformed header: zero points or variables
+err malformed ascii values at point 6
+err malformed ascii values at point 50
+err data truncated: expected 672 bytes, found 95
+err malformed ascii values at point 11
+err malformed ascii values at point 33
+err data truncated: expected 14272 bytes, found 9990
+err data truncated: expected 9696 bytes, found 3648
+err data truncated: expected 10880 bytes, found 10876
+err malformed ascii values at point 12
+err malformed ascii values at point 17
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 407
+err malformed ascii values at point 86
+err data truncated: expected 672 bytes, found 446
+err data truncated: expected 14272 bytes, found 14219
+err malformed ascii values at point 267
+err data truncated: expected 9696 bytes, found 9634
+err malformed ascii values at point 41
+err malformed ascii values at point 48
+err malformed ascii values at point 39
+err data truncated: expected 9696 bytes, found 6741
+err malformed ascii values at point 32
+err data truncated: expected 14272 bytes, found 2963
+err malformed ascii values at point 93
+err malformed ascii values at point 0
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 39
+err malformed ascii values at point 23
+err data truncated: expected 14272 bytes, found 8811
+err malformed header: unexpected end of file in header
+err data truncated: expected 1818 bytes, found 138
+err malformed header: not ASCII
+err malformed ascii values at point 47
+err data truncated: expected 672 bytes, found 171
+err data truncated: expected 14272 bytes, found 6541
+err malformed ascii values at point 68
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 104
+err malformed ascii values at point 127
+err data truncated: expected 9696 bytes, found 8304
+err data truncated: expected 9696 bytes, found 4517
+err data truncated: expected 3568 bytes, found 695
+err malformed ascii values at point 1
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 10620
+err malformed ascii values at point 11
+ok 3 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 3568 bytes, found 543
+err malformed ascii values at point 68
+err data truncated: expected 3568 bytes, found 1247
+err malformed ascii values at point 27
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 55
+err malformed ascii values at point 44
+err malformed ascii values at point 88
+err data truncated: expected 14272 bytes, found 1338
+err malformed ascii values at point 4
+err data truncated: expected 9696 bytes, found 9661
+err data truncated: expected 9696 bytes, found 2208
+err data truncated: expected 9696 bytes, found 5380
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 1d1fd6e3c34d5a07
+err data truncated: expected 9696 bytes, found 9660
+err malformed ascii values at point 81
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 9
+err malformed ascii values at point 19
+err data truncated: expected 9696 bytes, found 3553
+err malformed ascii values at point 137
+err malformed ascii values at point 45
+err malformed ascii values at point 177
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 23
+err malformed ascii values at point 61
+err data truncated: expected 9696 bytes, found 9667
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 59
+err malformed ascii values at point 416
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":4 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 10880 bytes, found 7160
+err malformed ascii values at point 28
+err malformed header: not ASCII
+err malformed header: bad point count: 21   ��Pw
+err data truncated: expected 10880 bytes, found 10877
+err malformed ascii values at point 317
+err malformed header: bad variable line: Values:
+err malformed ascii values at point 49
+err malformed header: zero points or variables
+err malformed ascii values at point 246
+err data truncated: expected 9696 bytes, found 9016
+err malformed ascii values at point 28
+err malformed ascii values at point 93
+err malformed ascii values at point 137
+err malformed ascii values at point 5
+err malformed ascii values at point 43
+err malformed header: unexpected end of file in header
+err data truncated: expected 672 bytes, found 140
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 0
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 16
+err malformed header: not ASCII
+err malformed ascii values at point 12
+err malformed ascii values at point 15
+err malformed ascii values at point 13
+err malformed header: not ASCII
+err malformed ascii values at point 205
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 40
+err malformed header: Variables: before No. Variables:
+err data truncated: expected 10880 bytes, found 10821
+err data truncated: expected 672 bytes, found 88
+err data truncated: expected 14272 bytes, found 7983
+err data truncated: expected 1818 bytes, found 159
+err data truncated: expected 9696 bytes, found 9657
+err malformed ascii values at point 41
+err data truncated: expected 14272 bytes, found 14231
+err malformed header: not ASCII
+err malformed header: bad variable line: 	1
+err malformed ascii values at point 28
+err malformed ascii values at point 29
+err data truncated: expected 9696 bytes, found 6299
+err malformed ascii values at point 23
+err data truncated: expected 14272 bytes, found 7319
+err data truncated: expected 10880 bytes, found 9333
+err malformed ascii values at point 94
+err data truncated: expected 10880 bytes, found 10828
+err malformed ascii values at point 28
+err data truncated: expected 14272 bytes, found 9221
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 14236
+err malformed ascii values at point 8
+err malformed ascii values at point 70
+err malformed header: not ASCII
+err malformed ascii values at point 32
+err data truncated: expected 10880 bytes, found 744
+err malformed header: Variables: before No. Variables:
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10864
+err data truncated: expected 672 bytes, found 639
+err malformed ascii values at point 27
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 6777
+err malformed ascii values at point 69
+err data truncated: expected 9696 bytes, found 9685
+err malformed ascii values at point 10
+err malformed ascii values at point 88
+err malformed ascii values at point 28
+err malformed ascii values at point 17
+err malformed ascii values at point 411
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 3
+err data truncated: expected 14272 bytes, found 14262
+err malformed header: not ASCII
+err malformed ascii values at point 77
+err malformed header: unexpected end of file in header
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 8c0ee4236c94c3fd
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 047633fe4d293b08
+err data truncated: expected 9696 bytes, found 9691
+err data truncated: expected 9696 bytes, found 9623
+err malformed ascii values at point 14
+err malformed ascii values at point 78
+err data truncated: expected 14272 bytes, found 1646
+err data truncated: expected 14272 bytes, found 14228
+err malformed header: bad variable line: 		current
+err data truncated: expected 10880 bytes, found 10864
+err malformed ascii values at point 28
+err malformed ascii values at point 84
+err data truncated: expected 9696 bytes, found 2040
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 1376
+err malformed header: not ASCII
+err malformed ascii values at point 37
+ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 1a690b2127ae417c | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0c5273d398123aa5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 2df92ab46a93172c
+err malformed ascii values at point 22
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 24
+err malformed header: not ASCII
+err malformed ascii values at point 6
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 6103
+err data truncated: expected 14272 bytes, found 14234
+err malformed ascii values at point 5
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 38
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1\u{18}branch":3 s 0-8 8-10 10-12 12-14 14-16 16-18 18-20 20-21 h d67786028bb2e11d | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-3 3-5 5-8 8-10 10-12 12-14 14-16 16-18 18-21 h a04f689fdf6c9bb5 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 5
+err malformed header: not ASCII
+err malformed ascii values at point 69
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 2208
+err data truncated: expected 10880 bytes, found 7839
+err malformed ascii values at point 9
+err data truncated: expected 9696 bytes, found 4274
+err data truncated: expected 672 bytes, found 321
+err data truncated: expected 10880 bytes, found 7850
+err malformed ascii values at point 68
+err data truncated: expected 672 bytes, found 648
+err malformed ascii values at point 5
+err malformed ascii values at point 185
+err malformed ascii values at point 19
+err malformed ascii values at point 72
+err data truncated: expected 9696 bytes, found 1401
+err malformed ascii values at point 17
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10838
+err malformed ascii values at point 14
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 6831
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14236
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 1400
+err data truncated: expected 672 bytes, found 109
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h e9e069bdd0295af8
+err data truncated: expected 14272 bytes, found 5360
+err data truncated: expected 10880 bytes, found 10786
+err malformed header: not ASCII
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-8 8-10 10-12 12-14 14-17 17-19 19-21 h 88eb527590d5c37a | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 6a8a5f5cf6845787
+err malformed ascii values at point 3
+err malformed ascii values at point 83
+err data truncated: expected 672 bytes, found 652
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 83
+err data truncated: expected 10880 bytes, found 7352
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 5
+err malformed ascii values at point 288
+err malformed header: not ASCII
+err malformed ascii values at point 353
+err malformed ascii values at point 103
+err malformed header: not ASCII
+err malformed header: type codes `1 1 1 1 8 8 VOLTS`
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 1380
+err malformed ascii values at point 87
+err malformed ascii values at point 37
+err data truncated: expected 14272 bytes, found 7538
+err malformed ascii values at point 11
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3c5215fa663f7cfb
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 3
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 26db1e963fd40734 | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 13
+err data truncated: expected 10880 bytes, found 10849
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h 9753d86ae993a291
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 55
+err malformed ascii values at point 43
+err malformed ascii values at point 1
+err data truncated: expected 9696 bytes, found 5128
+err malformed ascii values at point 26
+err data truncated: expected 14272 bytes, found 14243
+err malformed header: not ASCII
+err data truncated: expected 3568 bytes, found 1069
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 14
+err malformed header: not ASCII
+err data truncated: expected 3568 bytes, found 1135
+err malformed header: variable count mismatch: declared 4, listed 0
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 7009
+err malformed ascii values at point 21
+err malformed ascii values at point 28
+err malformed ascii values at point 237
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 19
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 10740
+err malformed ascii values at point 13
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 7975
+err data truncated: expected 9696 bytes, found 9668
+err malformed ascii values at point 14
+err malformed ascii values at point 14
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 300
+err data truncated: expected 10880 bytes, found 509
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 50
+err data truncated: expected 10880 bytes, found 641
+err data truncated: expected 672 bytes, found 75
+err malformed header: unexpected end of file in header
+err malformed header: zero points or variables
+err data truncated: expected 3568 bytes, found 290
+err data truncated: expected 10880 bytes, found 10853
+err malformed ascii values at point 52
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 26a3449697fc798d
+err malformed header: not ASCII
+err malformed ascii values at point 45
+err data truncated: expected 14272 bytes, found 6485
+err data truncated: expected 10880 bytes, found 691
+err malformed ascii values at point 13
+err malformed header: not ASCII
+err malformed header: bad point count: �40
+err malformed ascii values at point 42
+err data truncated: expected 10880 bytes, found 3060
+err malformed ascii values at point 13
+err data truncated: expected 14272 bytes, found 9450
+err malformed ascii values at point 26
+err malformed ascii values at point 47
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10877
+err malformed ascii values at point 60
+err data truncated: expected 9696 bytes, found 1543
+err malformed ascii values at point 141
+err malformed ascii values at point 13
+err malformed header: end of file in variable list
+err malformed header: not ASCII
+err malformed ascii values at point 7
+err data truncated: expected 9696 bytes, found 959
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 14
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 2
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-65 65-101 h 5794a228636db8f3
+err malformed ascii values at point 53
+err data truncated: expected 14272 bytes, found 1069
+err malformed ascii values at point 430
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 11
+err data truncated: expected 9696 bytes, found 7692
+err data truncated: expected 9696 bytes, found 1637
+err malformed header: not ASCII
+err malformed ascii values at point 67
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 221b1e5b0f67bbf6
+err malformed header: not ASCII
+err data truncated: expected 1476 bytes, found 114
+err malformed ascii values at point 10
+err malformed ascii values at point 37
+err malformed ascii values at point 8
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 29
+err malformed ascii values at point 43
+err data truncated: expected 9696 bytes, found 9689
+err malformed header: not ASCII
+err malformed ascii values at point 8
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 21
+err malformed header: not ASCII
+err malformed ascii values at point 4
+err malformed ascii values at point 49
+err malformed ascii values at point 3
+err malformed ascii values at point 14
+err data truncated: expected 9696 bytes, found 3569
+err data truncated: expected 1818 bytes, found 929
+err data truncated: expected 1818 bytes, found 1503
+err malformed ascii values at point 303
+err malformed header: bad point count: 21  voltage
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h caff8575caf0f926
+err malformed ascii values at point 5
+err malformed ascii values at point 20
+err malformed ascii values at point 11
+err malformed ascii values at point 2
+err data truncated: expected 672 bytes, found 359
+err malformed header: unexpected end of file in header
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "I�":2 "V1#branch":3 s 0-3 3-9 9-11 11-13 13-15 15-17 17-20 20-21 h b9eca6fb3915245b | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 14272 bytes, found 14229
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-3 3-5 5-8 8-10 10-12 12-14 14-16 16-18 18-21 h bc9cd9177ce93cb6 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 3518
+ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 1a690b2127ae417c | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0c5273d398123aa5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 2df92ab46a93172c
+err malformed ascii values at point 53
+err malformed header: bad variable line: ee
+err data truncated: expected 9696 bytes, found 4791
+err malformed ascii values at point 5
+err data truncated: expected 10880 bytes, found 10843
+err malformed ascii values at point 422
+err malformed ascii values at point 38
+err malformed header: no `$&%#` ending the header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 1231
+err malformed ascii values at point 36
+err malformed ascii values at point 75
+err data truncated: expected 14272 bytes, found 14265
+err malformed ascii values at point 39
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 79
+err malformed ascii values at point 12
+err malformed header: not ASCII
+err malformed ascii values at point 55
+err data truncated: expected 14272 bytes, found 4881
+err malformed ascii values at point 1
+err malformed ascii values at point 215
+err data truncated: expected 10880 bytes, found 933
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-196 196-446 h 24a51de51b6fa946
+err malformed ascii values at point 4
+err malformed header: bad variable line: 	1.000000000000000e+00,0.000000000000
+err malformed ascii values at point 10
+err malformed ascii values at point 13
+err malformed ascii values at point 23
+err data truncated: expected 672 bytes, found 236
+err data truncated: expected 672 bytes, found 454
+err data truncated: expected 10880 bytes, found 3879
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9683
+err malformed ascii values at point 39
+err data truncated: expected 14272 bytes, found 535
+err malformed ascii values at point 32
+err data truncated: expected 9696 bytes, found 1591
+err malformed header: not ASCII
+err malformed ascii values at point 200
+err data truncated: expected 10880 bytes, found 7089
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10845
+err malformed ascii values at point 35
+err malformed ascii values at point 4
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h db36c26a9cc96a9b
+err malformed ascii values at point 16
+err malformed header: not ASCII
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 4ac5d10451c06b57
+err data truncated: expected 1818 bytes, found 241
+err data truncated: expected 10880 bytes, found 8346
+err data truncated: expected 672 bytes, found 626
+err data truncated: expected 14272 bytes, found 3970
+err malformed ascii values at point 8
+err malformed ascii values at point 58
+err malformed ascii values at point 46
+err malformed ascii values at point 18
+err malformed ascii values at point 9
+err data truncated: expected 672 bytes, found 660
+err data truncated: expected 10880 bytes, found 10850
+err malformed ascii values at point 96
+err malformed header: Variables: before No. Variables:
+err malformed header: bad variable count: �K4
+err malformed ascii values at point 63
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h aeaa268c40cedebc
+err data truncated: expected 10880 bytes, found 3792
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 5971
+err malformed header: not ASCII
+err malformed ascii values at point 11
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 0
+err data truncated: expected 14272 bytes, found 4225
+err malformed ascii values at point 0
+err data truncated: expected 14272 bytes, found 14199
+err malformed ascii values at point 193
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 7157
+err malformed ascii values at point 73
+err malformed ascii values at point 54
+err malformed ascii values at point 25
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 70
+err malformed ascii values at point 32
+err malformed ascii values at point 3
+err data truncated: expected 14272 bytes, found 7788
+err malformed ascii values at point 0
+err malformed ascii values at point 22
+err data truncated: expected 9696 bytes, found 8855
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14234
+err data truncated: expected 10880 bytes, found 10852
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 7292
+err malformed ascii values at point 15
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 7
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 55
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 9637
+err malformed ascii values at point 24
+err malformed ascii values at point 4
+err data truncated: expected 9696 bytes, found 5623
+err data truncated: expected 14272 bytes, found 14253
+err malformed ascii values at point 15
+err data truncated: expected 14272 bytes, found 7504
+err malformed ascii values at point 0
+err data truncated: expected 14272 bytes, found 11683
+err data truncated: expected 9696 bytes, found 4209
+err malformed ascii values at point 42
+err malformed ascii values at point 48
+err malformed ascii values at point 19
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9587
+err malformed ascii values at point 19
+err malformed ascii values at point 1
+err data truncated: expected 672 bytes, found 661
+err malformed header: not ASCII
+err malformed ascii values at point 4
+err malformed ascii values at point 251
+err data truncated: expected 14272 bytes, found 7666
+err data truncated: expected 14272 bytes, found 5240
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 94
+err malformed header: zero points or variables
+err malformed ascii values at point 92
+err data truncated: expected 10880 bytes, found 2476
+err data truncated: expected 1476 bytes, found 58
+err data truncated: expected 10880 bytes, found 1325
+err data truncated: expected 10880 bytes, found 3751
+err malformed ascii values at point 0
+err malformed ascii values at point 265
+err malformed ascii values at point 13
+err malformed ascii values at point 40
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 23
+err malformed ascii values at point 85
+err empty file
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 62
+err malformed ascii values at point 2
+err malformed ascii values at point 133
+err data truncated: expected 10880 bytes, found 10875
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 21
+err malformed ascii values at point 3
+err malformed ascii values at point 20
+err malformed ascii values at point 26
+err malformed ascii values at point 31
+err malformed ascii values at point 44
+err malformed ascii values at point 31
+err malformed ascii values at point 109
+err malformed ascii values at point 39
+err malformed ascii values at point 83
+err malformed ascii values at point 40
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 13
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 204
+err malformed ascii values at point 47
+err malformed ascii values at point 7
+err malformed ascii values at point 28
+err malformed ascii values at point 60
+err malformed ascii values at point 5
+err malformed ascii values at point 3
+err data truncated: expected 14272 bytes, found 2057
+err data truncated: expected 14272 bytes, found 14209
+err malformed ascii values at point 37
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 25
+err malformed ascii values at point 28
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 1661
+err malformed ascii values at point 19
+err malformed ascii values at point 19
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 9634
+err malformed ascii values at point 22
+err malformed ascii values at point 23
+err malformed ascii values at point 3
+err data truncated: expected 14272 bytes, found 14257
+err data truncated: expected 9696 bytes, found 9656
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 50
+err data truncated: expected 14272 bytes, found 5182
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 4484
+err malformed ascii values at point 7
+err malformed ascii values at point 10
+err malformed ascii values at point 93
+err malformed header: not ASCII
+err malformed ascii values at point 18
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 4384
+err data truncated: expected 672 bytes, found 225
+err malformed header: not ASCII
+err malformed ascii values at point 7
+err malformed ascii values at point 47
+err data truncated: expected 10880 bytes, found 10827
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 vC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-17 17-20 20-21 h c86cc703438387a2 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 p�rams:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 9696 bytes, found 781
+err malformed ascii values at point 7
+err malformed ascii values at point 6
+err malformed ascii values at point 3
+err malformed ascii values at point 4
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10843
+err malformed ascii values at point 2
+err malformed ascii values at point 12
+err data truncated: expected 1476 bytes, found 1064
+ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 1a690b2127ae417c | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0c5273d398123aa5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 2df92ab46a93172c
+err malformed ascii values at point 18
+err data truncated: expected 9696 bytes, found 3009
+err malformed ascii values at point 56
+err malformed header: not ASCII
+err malformed ascii values at point 363
+err malformed ascii values at point 10
+err malformed ascii values at point 10
+err malformed ascii values at point 46
+err malformed ascii values at point 34
+err data truncated: expected 672 bytes, found 531
+err malformed ascii values at point 15
+err malformed ascii values at point 72
+ok 1 | "�Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h bdd026c028e08320
+err malformed ascii values at point 7
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: no `$&%#` ending the header
+err data truncated: expected 14272 bytes, found 12520
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 69
+err malformed ascii values at point 78
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h e298f102f0790e7c
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 3739
+err malformed ascii values at point 60
+err malformed ascii values at point 18
+err malformed ascii values at point 14
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 5779
+err malformed ascii values at point 40
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 64
+err malformed ascii values at point 34
+err malformed header: end of file in variable list
+err malformed ascii values at point 28
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 56
+err data truncated: expected 672 bytes, found 188
+err malformed ascii values at point 260
+err data truncated: expected 9696 bytes, found 370
+err malformed header: unexpected end of file in header
+err data truncated: expected 672 bytes, found 46
+err data truncated: expected 9696 bytes, found 3099
+err data truncated: expected 9696 bytes, found 3576
+err malformed ascii values at point 52
+err data truncated: expected 9696 bytes, found 9673
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 51
+err malformed ascii values at point 54
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 24f0976a0d4065ca
+err malformed ascii values at point 130
+err data truncated: expected 672 bytes, found 442
+err data truncated: expected 10880 bytes, found 434
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 675
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 70
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 451
+err malformed ascii values at point 52
+err malformed ascii values at point 0
+err malformed ascii values at point 71
+err malformed header: no `$&%#` ending the header
+err data truncated: expected 14272 bytes, found 14177
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 57
+err data truncated: expected 14272 bytes, found 4203
+err malformed ascii values at point 83
+err data truncated: expected 9696 bytes, found 6256
+err malformed header: not ASCII
+err malformed ascii values at point 40
+err malformed ascii values at point 50
+err data truncated: expected 10880 bytes, found 10607
+err malformed ascii values at point 119
+err malformed ascii values at point 41
+err data truncated: expected 9696 bytes, found 9657
+err malformed ascii values at point 80
+err data truncated: expected 10880 bytes, found 877
+err data truncated: expected 9696 bytes, found 7975
+err malformed ascii values at point 87
+err malformed ascii values at point 8
+err malformed header: not ASCII
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 17
+err data truncated: expected 10880 bytes, found 2884
+err data truncated: expected 14272 bytes, found 3259
+err malformed header: not ASCII
+err malformed ascii values at point 10
+err data truncated: expected 14272 bytes, found 4395
+err malformed ascii values at point 39
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 46
+err data truncated: expected 14272 bytes, found 1111
+err malformed header: not ASCII
+err malformed ascii values at point 6
+err malformed header: not ASCII
+err malformed ascii values at point 44
+err malformed ascii values at point 62
+err data truncated: expected 10880 bytes, found 10820
+err malformed ascii values at point 41
+err data truncated: expected 10880 bytes, found 5909
+err malformed ascii values at point 21
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 10880 bytes, found 560
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 10
+err malformed header: Variables: before No. Variables:
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 10878
+err data truncated: expected 9696 bytes, found 1364
+err data truncated: expected 672 bytes, found 128
+err malformed ascii values at point 256
+err malformed ascii values at point 10
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 45
+err malformed header: zero points or variables
+err data truncated: expected 10880 bytes, found 10852
+err malformed header: not ASCII
+err data truncated: expected 672 bytes, found 496
+err malformed ascii values at point 5
+err malformed ascii values at point 71
+err data truncated: expected 14272 bytes, found 14242
+err data truncated: expected 3568 bytes, found 2532
+err data truncated: expected 672 bytes, found 602
+err malformed ascii values at point 45
+err malformed header: not ASCII
+err malformed ascii values at point 8
+err data truncated: expected 1818 bytes, found 690
+err malformed ascii values at point 45
+err data truncated: expected 9696 bytes, found 9067
+err data truncated: expected 14272 bytes, found 441
+err malformed ascii values at point 20
+err malformed header: not ASCII
+err malformed ascii values at point 43
+err malformed ascii values at point 4
+err data truncated: expected 9696 bytes, found 9689
+err data truncated: expected 672 bytes, found 662
+err malformed ascii values at point 76
+err data truncated: expected 14272 bytes, found 14249
+err data truncated: expected 672 bytes, found 485
+err data truncated: expected 9696 bytes, found 9683
+err data truncated: expected 10880 bytes, found 1146
+err malformed ascii values at point 326
+err data truncated: expected 14272 bytes, found 1780
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-15 15-17 17-19 19-21 h cab2741121d373a4 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 10880 bytes, found 10861
+err malformed header: not ASCII
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-340 h c951990ef14d6a34
+err data truncated: expected 672 bytes, found 611
+err malformed ascii values at point 22
+err malformed ascii values at point 1
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 8eaa5a3dc6a7e408
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 1dd8594e65ba72de
+err malformed ascii values at point 128
+err malformed ascii values at point 342
+err malformed ascii values at point 13
+err malformed ascii values at point 45
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 4633
+err malformed ascii values at point 356
+err malformed ascii values at point 12
+err malformed ascii values at point 70
+err malformed ascii values at point 2
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 19
+err malformed ascii values at point 50
+err malformed header: end of file in variable list
+err data truncated: expected 9696 bytes, found 9670
+err data truncated: expected 672 bytes, found 403
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 10
+err data truncated: expected 10880 bytes, found 7010
+err malformed ascii values at point 10
+err malformed ascii values at point 35
+err malformed ascii values at point 50
+err malformed ascii values at point 90
+err data truncated: expected 672 bytes, found 375
+err data truncated: expected 672 bytes, found 197
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 10505
+err malformed ascii values at point 260
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed header: not ASCII
+err data truncated: expected 14272 bytes, found 13529
+err malformed ascii values at point 76
+err malformed ascii values at point 22
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 52
+err malformed ascii values at point 22
+err malformed ascii values at point 17
+err malformed ascii values at point 218
+err data truncated: expected 10880 bytes, found 787
+err malformed ascii values at point 12
+err data truncated: expected 14272 bytes, found 5852
+err malformed ascii values at point 70
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i�v1)":3 s 0-101 h 8b0104c14c7fa179
+err malformed header: bad point count: voltage
+err malformed ascii values at point 41
+err malformed ascii values at point 38
+err malformed ascii values at point 72
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 22
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed ascii values at point 2
+err malformed ascii values at point 13
+err data truncated: expected 9696 bytes, found 5400
+err malformed ascii values at point 40
+err data truncated: expected 9696 bytes, found 3669
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 29
+err data truncated: expected 1476 bytes, found 1234
+err malformed header: not ASCII
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h 74013b19b6368d5f
+ok 1 | "Transient Analysis" false 340 "time":0 "IN":2 "OUT":2 "V1#branch":3 s 0-17 17-340 h 4687128137a9542a
+err data truncated: expected 10880 bytes, found 8757
+err malformed ascii values at point 8
+err malformed ascii values at point 40
+err malformed ascii values at point 54
+err malformed ascii values at point 75
+err malformed ascii values at point 87
+err malformed ascii values at point 5
+err data truncated: expected 10880 bytes, found 451
+err malformed ascii values at point 4
+err data truncated: expected 14272 bytes, found 4299
+err data truncated: expected 9696 bytes, found 2832
+err data truncated: expected 14272 bytes, found 12927
+err malformed ascii values at point 7
+err malformed ascii values at point 1
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14238
+err data truncated: expected 672 bytes, found 389
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14175
+err data truncated: expected 14272 bytes, found 3926
+err malformed header: not ASCII
+err malformed header: bad variable line: Binary:
+err malformed ascii values at point 42
+err data truncated: expected 14272 bytes, found 808
+err malformed ascii values at point 4
+err data truncated: expected 14272 bytes, found 3785
+err malformed ascii values at point 10
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 8
+err malformed ascii values at point 169
+err malformed ascii values at point 21
+err malformed header: bad point count: 21             �e8�-
+err malformed ascii values at point 20
+err malformed ascii values at point 36
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 15
+err malformed ascii values at point 31
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 883d60e9f4d13548 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 14
+err malformed header: not ASCII
+err malformed ascii values at point 3
+err malformed header: not ASCII
+err malformed header: zero points or variables
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 217
+err malformed ascii values at point 0
+err malformed header: unexpected end of file in header
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h b1917aeed84af5d5
+err data truncated: expected 10880 bytes, found 8935
+err data truncated: expected 10880 bytes, found 10822
+err malformed ascii values at point 26
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 17
+err data truncated: expected 672 bytes, found 122
+err data truncated: expected 14272 bytes, found 6835
+err empty file
+err data truncated: expected 14272 bytes, found 1788
+err malformed ascii values at point 47
+err data truncated: expected 14272 bytes, found 673
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 8398
+err malformed ascii values at point 23
+err malformed ascii values at point 34
+err data truncated: expected 9696 bytes, found 4026
+err malformed ascii values at point 83
+err malformed ascii values at point 6
+err malformed header: no `$&%#` ending the header
+err malformed header: Variables: before No. Variables:
+err data truncated: expected 14272 bytes, found 1843
+err malformed ascii values at point 32
+err data truncated: expected 10880 bytes, found 465
+err malformed ascii values at point 81
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-3 3-5 5-8 8-10 10-12 12-14 14-17 17-19 19-21 h a8407e2b65048f4e | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer cBaracteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 10880 bytes, found 3800
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 25
+err data truncated: expected 9696 bytes, found 4860
+err data truncated: expected 10880 bytes, found 6859
+err malformed ascii values at point 111
+err malformed ascii values at point 118
+err malformed header: not ASCII
+err malformed ascii values at point 321
+err malformed ascii values at point 9
+err malformed ascii values at point 24
+err data truncated: expected 10880 bytes, found 10829
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 17
+err malformed header: not ASCII
+err malformed ascii values at point 80
+err malformed header: type codes `v2's st 3 3 1 1 1`
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 3635
+err data truncated: expected 9696 bytes, found 1072
+err data truncated: expected 10880 bytes, found 10752
+err malformed header: bad point count: OUT	voltage
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 24
+err malformed ascii values at point 268
+err malformed ascii values at point 2
+err malformed ascii values at point 1
+err malformed header: not ASCII
+err malformed header: type codes `st 3 3 1 1 1 1`
+err malformed ascii values at point 16
+err malformed ascii values at point 3
+err malformed ascii values at point 50
+err malformed ascii values at point 44
+err malformed ascii values at point 87
+err data truncated: expected 14272 bytes, found 1133
+err malformed ascii values at point 4
+err malformed ascii values at point 86
+err malformed ascii values at point 30
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 1581
+err malformed header: unexpected end of file in header
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 1
+err data truncated: expected 9696 bytes, found 252
+err malformed ascii values at point 11
+err data truncated: expected 10880 bytes, found 1810
+err data truncated: expected 9696 bytes, found 544
+err malformed header: type codes `v1 swept inside v2's st 3 3`
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 1097
+err malformed header: unexpected end of file in header
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h 8473941cf2fb13e4
+err malformed header: type codes `v2's st 3 3 1 1 1`
+err malformed header: not ASCII
+err malformed ascii values at point 19
+err malformed ascii values at point 70
+err malformed ascii values at point 44
+err malformed ascii values at point 31
+err malformed ascii values at point 216
+ok 1 | "AC Analysis" true 101 "frequency":1 "v(in)":2 "i(l1)":3 "v(mid)":2 "v(out)":2 "i(v1)":3 s 0-101 h d9b2a6a28a78c35a
+err data truncated: expected 14272 bytes, found 14226
+err malformed ascii values at point 12
+err malformed header: not ASCII
+err malformed header: Variables: before No. Variables:
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 29
+err data truncated: expected 14272 bytes, found 9872
+err malformed header: not ASCII
+err malformed ascii values at point 44
+err data truncated: expected 3568 bytes, found 143
+err malformed header: no `$&%#` ending the header
+err malformed ascii values at point 4
+err malformed ascii values at point 50
+err malformed ascii values at point 37
+err malformed header: bad variable line: 	
+err malformed header: unexpected end of file in header
+err data truncated: expected 9696 bytes, found 9604
+err data truncated: expected 14272 bytes, found 12836
+err data truncated: expected 9696 bytes, found 9143
+err malformed header: not ASCII
+err malformed ascii values at point 30
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 30
+err malformed header: not ASCII
+err malformed ascii values at point 10
+err malformed ascii values at point 51
+err malformed header: not ASCII
+err malformed ascii values at point 81
+err malformed ascii values at point 15
+err malformed ascii values at point 19
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-12 12-14 14-16 16-18 18-20 20-21 h fc8ffb3cd2273790 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 88fd30103a8970f3 | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err data truncated: expected 9696 bytes, found 7795
+err data truncated: expected 252 bytes, found 203
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 2
+err data truncated: expected 10880 bytes, found 10858
+err malformed ascii values at point 89
+err malformed ascii values at point 8
+err malformed ascii values at point 42
+err malformed ascii values at point 80
+err data truncated: expected 10880 bytes, found 549
+err malformed ascii values at point 38
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h d258c50c17d9fda0
+err malformed header: not ASCII
+err malformed header: not ASCII
+err malformed ascii values at point 74
+err malformed ascii values at point 39
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 1
+err malformed ascii values at point 37
+err malformed ascii values at point 54
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err data truncated: expected 9696 bytes, found 196
+err malformed ascii values at point 3
+err malformed header: Variables: before No. Variables:
+err malformed ascii values at point 61
+err malformed ascii values at point 9
+err malformed ascii values at point 7
+err data truncated: expected 672 bytes, found 644
+err malformed header: not ASCII
+err malformed ascii values at point 122
+err data truncated: expected 10880 bytes, found 2
+err malformed ascii values at point 10
+err data truncated: expected 10880 bytes, found 10876
+err malformed ascii values at point 110
+err data truncated: expected 14272 bytes, found 5030
+err malformed ascii values at point 4
+err data truncated: expected 14272 bytes, found 2953
+err data truncated: expected 10880 bytes, found 9127
+err malformed ascii values at point 34
+err data truncated: expected 9696 bytes, found 754
+err data truncated: expected 672 bytes, found 596
+err data truncated: expected 14272 bytes, found 755
+err malformed ascii values at point 18
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 0d7c78a4a077d114 | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 3f0343f79c41dcdf | "Step Analysis: Step 3 of 3 params:  name = R1 value = 4000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 23
+err data truncated: expected 1818 bytes, found 882
+err data truncated: expected 10880 bytes, found 9069
+err data truncated: expected 1476 bytes, found 1093
+err malformed ascii values at point 43
+err malformed ascii values at point 23
+err data truncated: expected 672 bytes, found 658
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 14
+err malformed ascii values at point 11
+err malformed header: unexpected end of file in header
+err data truncated: expected 1818 bytes, found 1602
+err malformed header: not ASCII
+err malformed ascii values at point 1
+err malformed header: Variables: before No. Variables:
+err malformed header: not ASCII
+err malformed ascii values at point 187
+err malformed header: not ASCII
+err malformed ascii values at point 46
+err malformed ascii values at point 30
+err data truncated: expected 672 bytes, found 154
+err malformed ascii values at point 82
+err malformed ascii values at point 81
+ok 1 | "Transient Analysis" false 446 "time":0 "v(in)":2 "v(out)":2 "i(v1)":3 s 0-446 h ab090dbb12eb9d5a
+err malformed ascii values at point 30
+err malformed header: end of file in variable list
+err malformed ascii values at point 31
+err data truncated: expected 9696 bytes, found 4815
+err malformed ascii values at point 0
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 161
+err malformed ascii values at point 166
+ok 3 | "Step Analysis: Step 1 of 3 params:  name = R1 value = 1000  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h 11b51bc62141354a | "Step Analysis: Step 2 of 3 params:  name = R1 value = 2500  DC transfer characteristic" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-3 3-5 5-10 10-12 12-14 14-16 16-18 18-21 h 58feecc6fc956426 | "" false 21 "sweep":2 "A":2 "IN":2 "V1#branch":3 s 0-21 h ea8e0d4a5ef2be6e
+err malformed ascii values at point 19
+err malformed ascii values at point 4
+err data truncated: expected 10880 bytes, found 10871
+err data truncated: expected 9696 bytes, found 9674
+ok 3 | "DC transfer characteristic" false 123 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-41 41-82 82-123 h 1a690b2127ae417c | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 0c5273d398123aa5 | "DC transfer characteristic" false 21 "v(v-sweep)":2 "v(a)":2 "v(b)":2 "v(in)":2 "i(v1)":3 "i(v2)":3 s 0-21 h 2df92ab46a93172c
+err malformed ascii values at point 4
+err data truncated: expected 672 bytes, found 265
+err data truncated: expected 14272 bytes, found 4194
+err malformed ascii values at point 167
+err malformed header: unexpected end of file in header
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err data truncated: expected 14272 bytes, found 14260
+err malformed header: not ASCII
+err malformed ascii values at point 22
+err data truncated: expected 14272 bytes, found 869
+err malformed ascii values at point 48
+err malformed ascii values at point 5
+err malformed header: not ASCII
+err malformed ascii values at point 4
+err malformed ascii values at point 51
+err data truncated: expected 14272 bytes, found 3379
+err data truncated: expected 14272 bytes, found 14240
+err malformed header: not ASCII
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 100
+err malformed ascii values at point 16
+err data truncated: expected 9696 bytes, found 9667
+err malformed ascii values at point 14
+err malformed ascii values at point 5
+err data truncated: expected 672 bytes, found 120
+err malformed ascii values at point 8
+err data truncated: expected 10880 bytes, found 5462
+err malformed ascii values at point 38
+err malformed ascii values at point 22
+err malformed header: unexpected end of file in header
+err malformed ascii values at point 1
+err malformed ascii values at point 4
+err malformed ascii values at point 0
+err data truncated: expected 10880 bytes, found 10823
+err malformed header: not ASCII
+err malformed ascii values at point 35
+err malformed ascii values at point 24
+err malformed ascii values at point 18
+err data truncated: expected 1818 bytes, found 142
+err malformed ascii values at point 0
+err malformed header: bad point count: �,�340
+err malformed ascii values at point 85
+err data truncated: expected 9696 bytes, found 389
+err data truncated: expected 672 bytes, found 195
+err malformed ascii values at point 25
+err malformed header: unexpected end of file in header
+err data truncated: expected 10880 bytes, found 3840

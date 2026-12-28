@@ -1,0 +1,13 @@
+* asap7: model corners as .lib sections (pdk spec §7)
+
+.lib tt
+.include "7nm_TT_160803.pm"
+.endl tt
+
+.lib ff
+.include "7nm_FF_160803.pm"
+.endl ff
+
+.lib ss
+.include "7nm_SS_160803.pm"
+.endl ss

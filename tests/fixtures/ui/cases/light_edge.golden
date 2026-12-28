@@ -1,0 +1,36 @@
+== base
+edits 12 rejects 0
+e node "w" window
+e set "w" style "bar"
+e node "w.l" label
+e parent "w.l" "w"
+e style "bar" bg 286331391
+e style "bar" fg 572662527
+e style "bar.light" bg 4008636159
+e style "bar.light" pad 3
+e style "ghost.light" bg 305420031
+e style "label.light" fg 2882400255
+e style "nosuchbase.light" fg 255
+e style "item.light" fg 2576980479
+== plugin theme
+edits 2 rejects 0
+e style "bar.light" fg 3722305023
+e style "*.light" font 11
+== light
+== compose light=true
+strings 11 live 0
+owners "" "theme"
+nodes 2
+n 0 "w" window - 2 0 0 style="bar"
+n 1 "w.l" label 0 2 0 -
+styles 7 default -
+s 0 "bar" 00000803 bg=4008636159 fg=3722305023 pad=3
+s 1 "bar.light" 00000803 bg=4008636159 fg=3722305023 pad=3
+s 2 "ghost.light" 00000001 bg=305420031
+s 3 "label.light" 00000002 fg=2882400255
+s 4 "nosuchbase.light" 00000002 fg=255
+s 5 "item.light" 00000002 fg=2576980479
+s 6 "*.light" 00000400 font=11
+keys 0
+panes 0
+health 0

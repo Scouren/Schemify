@@ -1,0 +1,65 @@
+schemify 1 shcomp
+
+impl sch schematic
+
+inst aaaaaa ./res
+  at 0 0 R90
+  name R1
+inst aaaaab ./res
+  at 100 0 MR0
+  name R2
+inst aaaaac ./res
+  at 200 0 R180
+  name R3
+  R 2k
+inst aaaaad ./res
+  at 300 0 MR270
+  name R4
+inst aaaaae ./missing
+  at 400 0 R0
+  name X1
+
+wire bbbbba 0 -100 200 -100
+wire bbbbbb 100 -100 100 -200
+wire bbbbbc 0 -100 0 -200
+wire bbbbbd 0 -200 100 -300
+wire bbbbbe 100 -300 200 -400
+  bus true
+wire bbbbbf 0 -100 0 -30
+wire bbbbbg 0 -100 -60 -100
+wire bbbbbh 50 -250 150 -350
+
+label ccccca 200 -100 R0 n1
+label cccccb 100 -200 R90 n2
+label cccccc -60 -100 R180 VDD
+label cccccd 200 -400 R270 bus[3:0]
+
+port dddddq 500 -100 R0 IN
+port dddddb 500 -200 R90 OUT
+port dddddc 500 -300 R180 x
+port dddddd 500 -400 R270 longer_name
+
+noconn eeeeea 600 0
+noconn eeeeeb 600 -50
+
+text fffffa -100 100 R0 "a note"
+text fffffb -100 200 R90 turned
+  size 0.6
+text fffffc -100 300 R180 "upside"
+  layer 7
+text fffffd -100 400 R270 three
+text fffffe -100 500 MR90 mirrored
+
+shape gggggq line 0 600 100 600
+  width 3
+shape gggggb rect 200 600 300 650
+  fill true
+  layer 6
+shape gggggc circle 400 600 30
+  dash 2
+shape gggggd arc 500 600 30 45 180
+shape gggggr poly 600 600 650 650 600 700 550 650
+  closed true
+shape gggggf poly 700 600 750 650 800 600
+  dash 4
+  width 2

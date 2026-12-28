@@ -1,0 +1,1309 @@
+== header_only
+ERR 1:1: .shcomp needs exactly one schematic impl
+== hello
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== nothing_drawable
+ERR the clipboard holds no schematic objects
+== prim_frag
+ERR 1:1: .shprim needs at least one impl
+== wire_pin_inst
+schemify 1 shcomp
+
+pin A in 0 0
+
+impl clipboard schematic
+
+inst 1abcde core:res
+  at 0 0 R0
+  name R1
+  R 1k
+
+wire 0abcde 0 0 10 0
+== ota5t.shcomp
+schemify 1 shcomp
+
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+impl clipboard schematic
+
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+== ota5t.messy.shcomp
+schemify 1 shcomp
+
+pin INP in -80 -20
+pin INN in -80 20
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+impl clipboard schematic
+
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+inst 0gsrp0 sky130:nfet_01v8
+  at -60 -300 R0
+  name M1
+  W Wp
+  L Lp
+  nf 2
+inst 1j446r sky130:nfet_01v8
+  at 120 -300 MR0
+  name M2
+  W Wp
+  L Lp
+  nf 2
+inst 4szjc8 sky130:pfet_01v8
+  at -60 -480 R0
+  name M3
+  W 4
+  L 1
+inst 4tyd1p sky130:pfet_01v8
+  at 120 -480 MR0
+  name M4
+  W 4
+  L 1
+inst 9vdm2q sky130:nfet_01v8
+  at 30 -160 R0
+  name M5
+  W 4
+  L 1
+
+wire 0d2k1m -40 -450 100 -450
+wire 3fk2a1 -40 -270 -40 -190
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+
+port 5c0d2r -120 -300 R0 INP
+port 8tj4wh 200 -300 R0 INN
+port c7rm1e 140 -380 R0 OUT
+port fa3k0q -60 -160 R0 IBIAS
+port mx0k2p 30 -560 R90 VDD
+port qz81ty 30 -100 R270 VSS
+
+text r0m2ve -150 -620 R0 "Gm stage: keep M1/M2 common-centroid"
+  size 0.4
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-centroid
+== nfet_01v8.shprim
+schemify 1 shcomp
+
+pin D inout 20 -30
+pin G in -20 0
+pin S inout 20 30
+pin B in 20 0
+
+impl clipboard schematic
+
+line 20 -30 20 -15
+line 20 15 20 30
+line 4 -15 4 15
+line -20 0 4 0
+
+stext 25 -25 R0 {name}
+  size 0.2
+== ota_ac.shbench
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 2kq9vd ./ota5t
+  at 0 0 R0
+  name X1
+  Wp 4
+inst 6pz0rt core:vsource
+  at -300 100 R0
+  name V1
+  dc vdd
+
+wire 5mhv0q -300 -60 -300 60
+
+label 0zx2fh 80 0 R0 out
+== 001df88790d88068a801280620f31dd0de3b2bdb
+schemify 1 shcomp
+
+pin INP in -43 -20
+pin INN in -40 20
+pin OUT out 40 0
+pin IBIAS in 0 40
+
+impl clipboard schematic
+
+inst 0c0001 ./cap
+  at 800 0 R0
+  name CC
+  C cc
+inst 0c0001 ./cap
+  at 800 0 R0
+  name CC
+  C cc
+inst 0m0005 ./nmos
+  at 400 0 R0
+  name M5
+  W wn*2
+  L l
+inst 0m0005 ./nmos
+  at 400 0 R0
+  name M5
+  W wn*2
+  L l
+inst 0m0006 ./pmos
+  at 500 0 R0
+  name M6
+  W wp*4
+  L l
+inst 0m0006 ./pmos
+  at 500 0 R0
+  name M6
+  W wp*4
+  L l
+inst 0m0007 ./nmos
+  at 0 0 R0
+  name M7
+  W wn*2
+  L l
+inst 0m0007 ./nmos
+  at 0 0 R0
+  name M7
+  W wn*2
+  L l
+inst 0m0008 ./nmos
+  at 700 0 R0
+  name M8
+  W wn
+  L l
+inst 0m0008 ./nmos
+  at 700 0 R0
+  name M8
+  W wn
+  L l
+
+wire 0w0001 20 30 120 30
+wire 0w0001 20 30 120 30
+
+label 0n0001 20 -30 R0 n1
+label 0n0001 20 -30 R0 n1
+label 0n0002 20 0 R0 0
+label 0n0002 20 0 R0 0
+label 0n0003 120 -30 R0 n2
+label 0n0003 120 -30 R0 n2
+label 0n0004 120 0 R0 0
+label 0n0004 120 0 R0 0
+label 0n0007 180 0 R0 n1
+label 0n0007 180 0 R0 n1
+label 0n0009 220 0 R0 vdd!
+label 0n0009 220 0 R0 vdd!
+label 0n0010 320 -30 R0 vdd!
+label 0n0010 320 -30 R0 vdd!
+label 0n0011 280 0 R0 n1
+label 0n0011 280 0 R0 n1
+label 0n0012 220 -30 R0 vdd!
+label 0n0012 320 30 R0 n2
+label 0n0012 220 -30 R0 vdd!
+label 0n0012 320 30 R0 n2
+label 0n0013 320 0 R0 vdd!
+label 0n0013 320 0 R0 vdd!
+label 0n0014 420 -30 R0 tail
+label 0n0014 420 -30 R0 tail
+label 0n0015 380 0 R0 IBIAS
+label 0n0015 380 0 R0 IBIAS
+label 0n0016 220 30 R0 n1
+label 0n0016 420 30 R0 0
+label 0n0016 220 30 R0 n1
+label 0n0016 420 30 R0 0
+label 0n0017 420 0 R0 0
+label 0n0017 420 0 R0 0
+label 0n0018 520 -30 R0 vdd!
+label 0n0018 520 -30 R0 vdd!
+label 0n0021 620 -30 R0 OUT
+label 0n0021 620 -30 R0 OUT
+label 0n0022 580 0 R0 IBIAS
+label 0n0022 580 0 R0 IBIAS
+label 0n0023 620 30 R0 0
+label 0n0023 620 30 R0 0
+label 0n0024 620 0 R0 0
+label 0n0024 620 0 R0 0
+label 0n0025 680 0 R0 IBIAS
+label 0n0025 680 0 R0 IBIAS
+label 0n0026 720 30 R0 0
+  wp
+  L l
+label 0n0026 720 30 R0 0
+label 0n0027 720 0 R0 0
+label 0n0027 720 0 R0 0
+label 0n0028 800 -20 R0 n2
+label 0n0028 800 -20 R0 n2
+label 0n0029 800 20 R0 OUT
+label 0n0029 800 20 R0 OUT
+label 0n05 220 0 R0 vdd!
+label 0n05 220 0 R0 vdd!
+label 0n05002 0 30 R0 tail
+label 0n05002 0 30 R0 tail
+label 5n0019 480 0 R0 n2
+label 5n0019 480 0 R0 n2
+
+port 0p0001 -20 0 R0 INP
+port 0p0002 80 0 R0 INN
+port 0p0003 520 30 R0 OUT
+port 0p0004 720 -30 R0 IBIAS
+== 00635e5767ca74de3fa177dbed4be134bf448f7e
+ERR 1:1: .shprim needs at least one pin
+== 00720efa3c220afe79b1261dba966d391ebaf569
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 -30 R0 in
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0006 -100 -30 R0 in
+label 0n0006 -100 -30 R0 in
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+== 0093fd1cea3ae784103ff6f2d30c718ffe19a0c5
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 00a45ace03a99665197ff28b7ded5725e4cbc7c5
+ERR 2:48: values must be separated by whitespace
+== 00c6e49ce245ce2235c7891897552cf9457f5668
+schemify 1 shcomp
+
+impl clipboard schematic
+
+label 0n0004 20 200 R0 qb
+== 00c81a16b6189717855c878692c5990b40e30a78
+schemify 1 shcomp
+
+impl clipboard schematic
+
+wire 0w0801 -100 0 -0.39 0
+== 00d40dd928169858cf3a1d18b28b5e8b085a7666
+ERR 1:1: .shprim needs at least one impl
+== 00e2f860991d9857b4d89b3e88fc1da306c5852d
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 00eb6ec0ab91e4451f809ede23eb508bb386e334
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0b0002 ./buffer
+  at 0 200 R0
+  name B2
+  size 2
+inst 0b0003 ./buffer
+  at 0 400 R0
+  name B3
+  size 1 name VDD
+  dc 1.8
+inst 0v0002 ./vsource
+  at -200 0 R0
+  name VIN
+  dc 0.
+inst 5b0001 ./buffer
+  at 0 0 R0
+  name B1
+
+label 0n0003 -200 -30 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0006 -40 200 R0 in
+label 0n0008 40 0 R0 o1
+label 0n0009 40 200 R0 o2
+label 0n0010 40 400 R0 o3
+label 0n0011 0 40 R0 ib
+label 0n0012 0 240 R0 ib
+label 0n0207 -40 400 R0 in
+label 1n0004 -200 30 R0 0
+== 00f5bf9a06d0c97f550dfac0e42e831114ed92a0
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 011fa6ab3d5148dc366a700465c049c4523ad93e
+ERR 7:5: character not allowed in a word
+== 01285a4456c91c7218b2e342f96ba997aaac5134
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 iNn
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n03 -100 -30 R0 in
+== 01640ddd9bf4f8235622368f5d26ffa138dd83a9
+ERR 1:1: .shprim needs at least one pin
+== 016c674d717dece31557083364fbd2fc9177ba5d
+ERR 1:1: .shprim cannot have a schematic impl
+== 019ab27af357d2dce4a9864105fc8ac89b9ac71c
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn 0.5
+inst x00001 ./inv
+  at 0 0 R0
+  name x1
+  wp 4
+inst x00001 ./inv
+  at 0 0 R0
+  name x1
+  wp 4
+inst x00002 ./inv
+  at 140 0 R0
+  name x2
+inst x00002 ./inv
+  at 140 0 R0
+  name x2
+
+wire w00001 40 0 100 0
+wire w00001 40 0 100 0
+wire w00002 -80 0 -40 0
+wire w00002 -80 0 -40 0
+wire w00003 24 0 180 0
+wire w00003 180 0 240 0
+wire w00004 0 -70 0 -30
+wire w00004 0 -70 0 -30
+wire w00005 140 -70 140 -30
+wire w00005 140 -70 140 -30
+wire w00006 0 -70 140 -70
+wire w00006 0 -70 140 -70
+wire w00007 0 30 0 70
+wire w00007 0 30 0 70
+wire w00008 140 30 140 70
+wire w00008 140 30 140 70
+wire w00008 140 30 140 70
+wire w00009 0 70 140 70
+wire w00009 0 70 140 70
+wire w00009 0 70 140 70
+
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n00036 40 0 R0 out
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n000n0004 -100 30 R0 0
+label 0n007 0 30 R0 0
+label n00001 70 0 R0 mid
+label n00001 70 0 R0 mid
+label n00002 70 -70 R0 VDD
+label n00002 70 -70 R0 VDD
+label n00003 70 70 R0 VSS
+label n00003 70 70 R0 VSS
+== 01b0d1ccfb90f1f72620ada50d49e53368264edf
+ERR 1:1: .shprim needs at least one pin
+== 01e4c7927c6609913895d9a67fe5d90f053d5acb
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 01f2f837f4b699442cbea80ed4350cc8a87694f0
+ERR 4:1: record word not known for this file kind
+== 01ff6c7e61211364c379d55470321862c9e4d7ff
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 023c509b43151da177775d100667f8b469be1b4e
+schemify 1 shcomp
+
+pin OUT out 40 0
+
+impl clipboard schematic
+
+rect -20 -20 20 20
+
+line -40 0 -20 0
+line 20 0 40 0
+
+stext -20 -28 R0 {name}
+  sport0p000e 0.32 120 0
+  R0 Y
+== 028229d42be61a2b964750853b6d663eaca4a348
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 02933f7d8178922b3b31c70cdd818399a076dfb4
+ERR 1:1: .shprim needs at least one pin
+== 029d13e18147b6b9260f3b8ae1ebeab623826201
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 02c060ed59a29fdd0365904daa5bceebea3b0cf4
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 02c99daa725acb79b1942fa1bcdfc7fac929eee9
+ERR 1:1: .shprim needs at least one pin
+== 02faa1732571ad036e85a45264d2b3fc090ffb2c
+ERR the clipboard holds no schematic objects
+== 02ffed888eb6e0bb84205a9c304685a4e493de8a
+ERR 2:48: values must be separated by whitespace
+== 0331c6689d1c3f815002e0580f855247a78f52a2
+ERR 1:1: .shprim needs at least one impl
+== 03356085db94ab25a9e9a5f287256133e0eaa7cb
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 033a9965f33d0b80a2e41fcaf238c3f6401b8d03
+ERR the clipboard holds no schematic objects
+== 033faa5664e1233ee35a866d9704f3a4c83375a8
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 034201e4b559039e0f7751d6e4e217d8a0b03dd5
+ERR the clipboard holds no schematic objects
+== 0364673a85a0d2151a8e396a21a5a84f1216ca8e
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn 0.5
+
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0007 100 20 R0 0
+label 0n00n0003 -100 -30 R0 in
+== 036ac93ec9c58c704d551deaa38728f3f0486bed
+ERR 2:3: wrong number of values
+== 03a796209f1608631350cfefaa0f493131159ec2
+ERR 2:1: expected a word (a letter, then letters, digits, `_ - . :`)
+== 03c6e0cb6970c7b79538efdfbd4942d982d3040f
+ERR the clipboard holds no schematic objects
+== 03f9413f34a1c62dca43ce53241457c3e731627a
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0418d44361f047505ec817bd93d757125858b4ba
+ERR 1:1: more than one impl needs a `default` header attribute
+== 04c36944c20ca6f1cd07c9a0eb31f8b721920096
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 04f26559c7310fc2b5dcca92f5f6de5d8cf5a3af
+ERR 2:3: character not allowed in a word
+== 05503e5b57e487037a25ce770373dfdf2a9b01ac
+ERR 1:1: .shprim needs at least one impl
+== 055dfaa9a3af86fead9825a67f24598fad847368
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 056dd3d4dbc28d8970bbb5c66ec614701b1f0440
+ERR 11:3: attribute given twice
+== 058e1e03e8da3df9595a3bb4be744533c703eb3b
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0596b546c776d1164831383cdc67cf80fee15bf0
+ERR 1:1: more than one impl needs a `default` header attribute
+== 0598c86b3b77a23ac8854cf35b834688b9148af0
+ERR 4:2: expected a word (a letter, then letters, digits, `_ - . :`)
+== 05a3d61ef7a3f3deedb00e78cb20fb969fa34d07
+schemify 1 shcomp
+
+impl clipboard schematic
+
+wire 0w0001 -1 11 1 4
+== 05b9a5dc434f518a36c251bd435ad66994180da5
+ERR 1:1: .shprim needs at least one pin
+== 05bfadfe10a812d308c1801de199090b86eea03b
+schemify 1 shcomp
+
+pin OUT out 80 0
+pin IBIAS in -80 40
+pin VDD inout 0 -60
+pin VSS inout 0 60
+
+impl clipboard schematic
+
+poly -60 -50 60 0 -60 50 -60 -50
+  closed true
+
+line -80 -20 -60 -20
+line -80 20 -60 20
+line 60 0 80 0
+
+stext -55 -28 R0 +
+stext -55 12 R0 -
+
+wire 7q3vxa 100 -270 100 -190
+wire b8nq0t -40 -190 1000 -330
+wire b8nq0t -40 -190 1000 -330
+  size 0.4
+wire b8nq0t -40 -190 100 -190
+wire b8nq0t -40 -190 100 -190
+wire h2w9cs 100 -430 100 -330
+wire h2w9cs 100 -430 100 -330
+  size 0.4
+wire h2w9cs 100 -430 100 -330
+wire h2w9cs 100 -430 100 -330
+  size 0.4
+wire h2w9cs 100 -430 100 -330
+wire h2w9cs 100 -430 100 -330
+  member ive only here.ember 0gsrp0
+  member 1j446r
+  pattern common-c100 -190
+wire h2w9cs 100 -430 100 -330
+
+label 2ma7xe 30 -190 R0 tail
+label 2ma7xe 30 -190 R0 tail
+label 2ma7xe 30 -190 R0 tail
+label kq1p4z -40 -380 R0 mirror
+label kq1p4z -40 -380 R0 mirror
+label kq1p4z -40 -380 R0 mirror
+
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446ra
+  ptwire 7q3vxa 100 -270 100 -40 -190 100 -190
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-c100 -190
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446ra
+  ptwire 7q3vxa 100 -270 100 -190
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-c1gm_in90
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  patwire 7q3vxa 100 -270 100 -190
+constraint s4m3tr match
+  member 0gsrp0
+  member 1j446r
+  pattern common-c100 -190
+== 05c3edcc64c9f72e3505f76ca1aeb9018327841f
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0600b7a36c46c4f14fa5391551c343c4c9ab0c63
+ERR 1:1: .shprim needs at least one pin
+== 06092f493ee915b13c680867f2fad6c2f67501b2
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0642f9cf38708943e6f93554338f7fa4e972d4c6
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 067c21767e7699f1613be96e38d95d9c224565c2
+ERR 6:6: expected an id (1-13 lowercase Crockford base32 chars)
+== 06e603b22a1911d953b13e0d0726302ce7af34da
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 06e78dc051ac497164d82fa6ae38baf37b9e5d6f
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 06ea18dc44790a835ee99896a5f46eae5165b4c9
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 06ee5f2c1e76f55d440f05169de65333416137ea
+ERR 1:1: more than one impl needs a `default` header attribute
+== 06ff85e713f5fe2566f5d4f008091b7d2d4e9a0b
+ERR 1:1: .shprim needs at least one pin
+== 071e5ac30477ed9472cb54dfb2dd52c46730e7e3
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn 0.5
+
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 100 20 R0 0
+== 0748fcc7be185016165ab9ea333ba6c845245ea9
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 07689e3343fbcc548a754e1ec40f93668268c883
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 077c17a5c75bd75ade7e2836716e01744022963c
+schemify 1 shcomp
+
+pin N inout 0 30
+
+impl clipboard schematic
+== 079ed5865dbdf70455466b3e56cc8b9b02a7b526
+ERR 1:1: more than one impl needs a `default` header attribute
+== 0802c7bec7955986318d67b8c6ac0818b10f3842
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 081c468c744a9bd7b37e718b4b76c079eb497bd4
+ERR 4:19: character not allowed in a bare value; quote it
+== 082ca7c3ff4554334c69004f58474e6b2381bbe4
+ERR the clipboard holds no schematic objects
+== 08384913c7804b0d7f209888d533a7fab2dae019
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0843c8d380e438a3ac5ac5469467ef6026599106
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 08820d437defd5454ad8d2b1e5c2dd0d1a1c0389
+ERR 3:1: too few values
+== 08a80f1e2d81e722b70a519993cdff6ed90562db
+schemify 1 shcomp
+
+pin IN in -40 0
+pin OUT out 40 0
+
+impl clipboard schematic
+
+rect -20 -20 20 20
+
+line -40 0 -20 0
+line 20 0 40 0
+
+stext -20 -28 R0 {name}
+  size 0.25
+stext -14 -5 R0 buf2
+  size 0.18
+
+inst x00001 ./inv
+  at 0 0 R0
+  name x1
+  wp 4
+inst x00002 ./inv
+  at 140 0 R0
+  name x2
+
+wire w00001 40 0 100 0
+wire w00002 -80 0 -40 0
+wire w00003 18 402 140 -30
+wire w00006 0 -70 140 -70
+wire w00007 0 30 0 70
+wire w00008 140 30 140 70
+wire w00009 0 70 140 70
+
+label n00001 70 0 R0 mid
+label n00002 70 -70 R0 VDD
+label n00003 70 70 R0 VSS
+
+port p00001 -80 0 R0 IN
+port p00002 240 0 R180 OUT
+
+noconn c00001 260 40
+
+text 400001 -80 -130 R0 "Two-inverter buffer: x1 and x2 are the hierarchical sub-cell inv"
+  size 0.3
+== 08bf100c719c5cc8bb2f33dd035db3e46c18fcb4
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0g0001 ./dbuf
+  at 0 0 R0
+  name B[1:0]
+inst 0g0002 y./dinv
+  at 0 200 R0
+  name UX
+
+label 0n0002 20 0 R0 q[1:0]
+label 0n0003 -20 200 R0 q[0]
+label 0n0004 -20 0 R0 d[1:0]
+label 0n0004 20 200 R0 qb
+== 08d53116492f40df5f06ff176baf411ecfc52253
+ERR 1:1: more than one impl needs a `default` header attribute
+== 090388ade334d219909d4855956d90a827548b20
+ERR 2:7: unterminated quoted value
+== 0914dbfac505efb50203b01379557057e26f8a3b
+ERR 3:11: character not allowed in a bare value; quote it
+== 0916428a50acaa120a818fbec0194f49868bd83e
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 09440c18777ec80a8bfa3fbd1be09e981670a10e
+ERR 2:1: expected a word (a letter, then letters, digits, `_ - . :`)
+== 094db7842c28c2907e00e21455d612a0a7a1d9f9
+schemify 1 shcomp
+
+impl clipboard schematic
+
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 0x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+inst 1x0001 ./inv
+  at 0 0 R0
+  name X1
+  wn
+
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0002 -20 -30 R0 vdd!
+label 0n0002 -200 30 R0 0
+label 0n0002 -200 30 R0 0
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -3030 R0 0
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0003 -100 -30 R0 in
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100200 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0004 -100 30 R0 0
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 in
+label 0n0005 -40 0 R0 iNn
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n0007 0 30 R0 0
+label 0n06 40 0 R0 out
+== 09713a3a1ed828199af5434c44cf65a65778373e
+schemify 1 shcomp
+
+pin [out out 20 0
+
+impl clipboard schematic
+== 097ddc148d1489dd2752a58f5dc9f02343a3fe13
+ERR 2:7: unterminated quoted value
+== 09bbf44ce71fbca91e924367d24a97554c4c91fa
+ERR the clipboard holds no schematic objects
+== 09d01b360aaf919a552449dc92258935bcd57c4d
+ERR the clipboard holds no schematic objects
+== 0a19f541f441903326afc69e5776d5f4185dc546
+ERR 1:1: more than one impl needs a `default` header attribute
+== 0a4a1df160b1cbae169e1bebfedeebe56f054c01
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0a5bcabe25d0ac6f94546afd8ef8e2fdf6d4704b
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0a7979d975c723b7ff8ed43de99c44c079c5282e
+ERR 1:1: .shprim needs at least one pin
+== 0a969f5777da87a0e1d736f6ccbe7816fa8e8fcc
+ERR the clipboard holds no schematic objects
+== 0a9eed96dacbc6c26362457f8915d5e72517a0fd
+schemify 1 shcomp
+
+impl clipboard schematic
+
+wire 0w0001 -4 4 -1 0
+== 0ac4220129fcbdf965a54894da6b1aac96e24d57
+ERR the clipboard holds no schematic objects
+== 0b0e93fce1025cbf429f06a98918fa5eb6c552f1
+ERR 1:1: .shprim needs at least one pin
+== 0b1403588d51777b33c082a31e108a6f9730ed7a
+schemify 1 shcomp
+
+pin A in 0 -40
+  inherit vdd!
+
+impl clipboard schematic
+
+inst 0m1 ./pmos
+  at 1 -60 R0
+  name MP
+  W wp
+== 0b64daa3fed0e2cf8fe43878a105de94d9c92b73
+ERR 1:1: .shprim needs at least one pin
+== 0bbe7ad0b4c62899ad7cdc9a74f60cb384f76603
+ERR the clipboard holds no schematic objects
+== 0bdeb257068f58ed9c4b5754996f47cf264d2b11
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0c192712f1bb6bb4eb09ee2a674e7a772feb81ae
+ERR 1:1: more than one impl needs a `default` header attribute
+== 0c1ab46561164796c487fa1b7874276f4d65f758
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0c256b191126e69460d30ae8069ff530ecceeba9
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0c2819288a701b81ce750c35c319ad91df8c6582
+ERR 2:4: expected a word (a letter, then letters, digits, `_ - . :`)
+== 0c2f0be9fd81bd95331b7a2bc58543d83e07bf7e
+ERR 1:1: .shprim needs at least one pin
+== 0c4912a4120844ab47d0e4e748d8fe07efe786a8
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0c697850922f3a55c2b2dac8e539be6d779d4948
+ERR 4:7: expected an id (1-13 lowercase Crockford base32 chars)
+== 0c743748da89b1ea4bcae413c73c7641c9b84c4e
+schemify 1 shcomp
+
+pin n inout 0 30
+
+impl clipboard schematic
+== 0c86619fb1e616512689d0f1f2a800711a227545
+ERR the clipboard holds no schematic objects
+== 0c8f6136bb79bce6e2810496cab21efdedf8eea6
+ERR 1:1: .shprim needs at least one impl
+== 0cb497f7311f9adf8c1b96112dc53ebd33ccd69f
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0cd2406ec2edce70d1638a67759c1268a5ec3abb
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0ce836a382e26c4fbf212549a618beaaf3dd4bf8
+ERR 1:1: .shprim needs at least one impl
+== 0d15a6db96849a27226d3df3a502f27786bf2e4a
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0d172ea733339091b4ef41a8db5a4f1a34d49669
+ERR 14:16: unterminated quoted value
+== 0d6629bf7638b942cbb93b5ebcd5246a994a78d5
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0d876776fb936e08b0f8f5abc39a28b74e1a4c9f
+ERR 1:1: more than one impl needs a `default` header attribute
+== 0d94ba17e2aff0bafbde2aa8d37079d6e773cc4e
+schemify 1 shcomp
+
+pin INP in -43 -20
+pin INN in -40 20
+pin OUT out 40 0
+pin IBIAS in 0 40
+
+impl clipboard schematic
+
+inst 0c0001 ./cap
+  at 800 0 R0
+  name CC
+  C cc
+inst 0m0001 ./nmos
+  at 0 0 R0
+  name M1
+  W wn
+  L l
+inst 0m0001 ./nmos
+  at 0 0 R0
+  name M1
+  W wn
+  L l
+inst 0m0002 ./nmos
+  at 100 0 R0
+  name M2
+  W wn
+  L l
+inst 0m0002 ./nmos
+  at 100 0 R0
+  name M2
+  W wn
+  L l
+inst 0m0003 ./pmos
+  at 200 0 R0
+  name M3
+  W wp
+  L l
+inst 0m0003 ./pmos
+  at 200 0 R0
+  name M3
+  W wp
+  L l
+inst 0m0004 ./pmos
+  at 300 0 R0
+  name M4
+  W 20,0).
+inst 0m0004 ./pmos
+  at 300 0 R0
+  name M4
+  W wp
+  L l
+inst 0m0005 ./nmos
+  at 400 0 R0
+  name M5
+  W wn*2
+  L l
+inst 0m0006 ./pmos
+  at 500 0 R0
+  name M6
+  W wp*4
+  L l
+inst 0m0007 ./nmos
+  at 0 0 R0
+  name M7
+  W wn*2w
+inst 0m0008 ./nmos
+  at 700 0 R0
+  name M8
+  W wn
+  L l
+
+wire 0w0001 20 30 120 30
+
+label 0n0001 20 -30 R0 n1
+label 0n0002 20 0 R0 0
+label 0n0003 120 -30 R0 n2
+label 0n0004 120 0 R0 0
+label 0n0007 180 0 R0 n1
+label 0n0009 220 0 R0 vdd!
+label 0n0010 320 -30 R0 vdd!
+label 0n0011 280 0 R0 n1
+label 0n0012 220 -30 R0 vdd!
+label 0n0012 320 30 R0 n2
+label 0n0013 320 0 R0 vdd!
+label 0n0014 420 -30 R0 tail
+label 0n0015 380 0 R0 IBIAS
+label 0n0016 220 30 R0 n1
+label 0n0016 420 30 R0 0
+label 0n0017 420 0 R0 0
+label 0n0018 520 -30 R0 vdd!
+label 0n0020 520 0 R0 vdd!
+label 0n0021 620 -30 R0 OUT
+label 0n0022 580 0 R0 IBIAS
+label 0n0023 620 30 R0 0
+label 0n0024 620 0 R0 0
+label 0n0025 680 0 R0 IBIAS
+label 0n0026 720 30 R0 0
+label 0n0027 720 0 R0 0
+label 0n0028 800 -20 R0 n2
+label 0n0029 800 20 R0 OUT
+label 0n05002 0 30 R0 tail
+label 5n0019 480 0 R0 n2
+
+port 0p0001 -20 0 R0 INP
+port 0p0002 80 0 R0 INN
+port 0p0003 520 30 R0 OUT
+port 0p0004 720 -30 R0 IBIAS
+== 0db53d68e9a49a86ef80a948a9f436823e2c9a3e
+ERR 5:1: wrong number of values
+== 0dc79f811f836cf0bc2f5d97fa274fa511aaad3c
+ERR 2:3: expected a word (a letter, then letters, digits, `_ - . :`)
+== 0dd0d4a8219f5c7fd6a772ea4657cece43f84934
+ERR 1:1: .shcomp needs exactly one schematic impl
+== 0e1494277cd5b49099d8b8929d86d4c59692d85a
+ERR the clipboard holds no schematic objects
+== 0e2a99ffd996ee9dbff70334eaa66978b1fc94f9
+ERR 5:1: record word not known for this file kind
+== 0e5b0b4e09321ec6b01dee876c9a57878c617035
+ERR 1:1: line 1 must be `schemify <version> <kind>`
+== 0e7c535876ac99f3c1a894fac3786f477e2a4096
+ERR 4:1: missing required attribute

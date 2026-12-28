@@ -1,0 +1,70 @@
+schemify 1 shbench
+  doc "ota5t as a unity-gain follower: 0.40 to 0.50 V input step, slew and 1 % settling"
+  corner tt
+  config sch
+
+inst 000020 core:vsource
+  at -500 0 R0
+  name VIN
+  value "pulse(0.40 0.50 100p 1p 1p 1n 2n)"
+inst 000023 ./ota5t
+  at 0 0 R0
+  name XOTA
+inst 00002a core:vsource
+  at -300 0 R0
+  name VDD
+  value 0.7
+inst 00002d core:isource
+  at -400 0 R0
+  name IB
+  value 10u
+inst 00002g core:cap
+  at 200 0 R0
+  name CL
+  value 5f
+# MOSDI loads BSIM-CMG in every config: an extracted (pex) netlist uses the kit's
+# cards but reaches no asap7 cell, and only a reached asap7 cell makes the netlist
+# load bsimcmg.osdi. All four terminals are at 0 V, so it carries no current.
+inst 00002k asap7:nmos_rvt
+  at 400 0 R0
+  name MOSDI
+  nfin 1
+
+label 100021 -500 -30 R0 inp
+label 100022 -500 30 R0 0
+label 100024 -80 -20 R0 inp
+label 100025 -80 20 R0 out
+label 100026 80 0 R0 out
+label 100027 -80 40 R0 ib
+label 100028 0 -60 R0 vdd
+label 100029 0 60 R0 0
+label 10002b -300 -30 R0 vdd
+label 10002c -300 30 R0 0
+label 10002e -400 -30 R0 vdd
+label 10002f -400 30 R0 ib
+label 10002h 200 -30 R0 out
+label 10002j 200 30 R0 0
+label 10002m 420 -30 R0 0
+label 10002n 380 0 R0 0
+label 10002p 420 30 R0 0
+label 10002q 420 0 R0 0
+
+corner tt
+  lib ${PDK_MODELS} tt
+
+config beh
+  cell ./ota5t beh
+config pex
+  cell ./ota5t pex
+config sch
+  cell ./ota5t sch
+
+output slew ymax(deriv(v(out)))
+  unit V/s
+output tsettle "settle(v(out), 1m) - 100p"
+  unit s
+output vfinal "at(v(out), 1n)"
+  unit V
+
+code tran spice
+  | .tran 1p 1n

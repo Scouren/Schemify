@@ -1,0 +1,10 @@
+schemify 1 project
+  root cells
+
+lib dev path .schemify/dev
+lib vendor path vendor
+  subdir cells
+lib inner path ./inner
+lib far git https://example.org/far.git v1
+lib tar url https://example.org/t.tgz 00ff
+lib tech map .schemify/tech.map

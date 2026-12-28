@@ -1,0 +1,35 @@
+Goldens for src/entity/elab (read by src/entity/elab/test/golden.zig).
+
+Source: main at 92a48911 (read-only checkout ../Schemify-main-ref), crate
+crates/model/elab, by the throwaway oracle in oracle/ (Cargo.toml + main.rs here;
+its dependencies are main's schemify-elab, -doc, -expr and -format by path).
+
+Command (from the oracle directory, release build, CARGO_BUILD_JOBS=2):
+  cargo build --release
+  ./target/release/elab-oracle <repo>/tests/fixtures/elab \
+      <main-ref>/crates/model/elab/tests/fixtures \
+      <repo>/tests/fixtures/format/corpus/parse
+
+Files:
+  fixtures/          main's crates/model/elab/tests/fixtures (10 files), copied verbatim.
+  fixtures.golden    every fixture document as top x 8 dialects: the full Elab dump
+                     (defs, rows with params/flags, impls, bench lines, violations with
+                     exact details), plus each document's CellState dump (node values,
+                     components, bits, by_name, row outputs, connections, findings).
+  random.golden      32 random benches (seed s, 80 objects, ids from s*100; main's
+                     tests/common random_bench) and their CellState dumps.
+  cases.golden       21 small projects, one per detail message family (E001..W037,
+                     I005, E033/E034 with a manifest `set` and an env, corner/config/
+                     overrides), each with its Elab and CellState dumps.
+  ports.golden       impl_ports for verilog/veriloga/spice/schematic over 5 hand bodies
+                     and every `body` of the format parse corpus.
+
+Every block is `@@@ <head> <byte length>` + bytes + `\n`; a case starts with a bare
+`@@@ case ...` line. Values print as i:/n:/b:/s:/c: + canonical text, e:<code>:<msg>, u.
+
+Deliberate differences from main (2026-12-03, docs/port/elab.md 4.21): main asks a cell that is only
+a model for the ports of a schematic it does not have. Here a checked one is silent, so a script took
+its E012 and W016 rows, and nothing else, out of the CellState dumps of
+  fixtures.golden    cap.shprim, nmos.shprim, pmos.shprim, vsource.shprim
+  cases.golden       e011_wide_pin (its E012; `check` says the width, E011)
+The Elab dumps (netlisting) are main's, unchanged. Never re-bless these five from main.

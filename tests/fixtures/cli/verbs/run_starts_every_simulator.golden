@@ -1,0 +1,51 @@
+$ -u init.lua run tb.shbench --dialect xyce
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ -u init.lua run tb.shbench --dialect ltspice
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ -u init.lua run tb.shbench --dialect spectre
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ -u init.lua run tb.shbench --dialect hspice
+code 0
+-- stdout
+schemify 1 results
+  design $HASH
+
+job 0 done
+-- stderr
+$ netlist tb.shbench --dialect cdl
+code 0
+-- stdout
+* tb (schemify cdl)
+.SUBCKT tb
+X1 a 0 amp
+.ENDS tb
+.SUBCKT amp IN OUT
+*.PININFO IN:I OUT:O
+RR1 IN OUT 1k
+.ENDS amp
+.END
+-- stderr
+W016 tb a: net `a` has a single connection
+$ -u init.lua run tb.shbench --dialect cdl
+code 2
+-- stdout
+-- stderr
+run: no simulator for `cdl` (ngspice espice xyce ltspice spectre hspice)

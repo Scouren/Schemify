@@ -1,0 +1,123 @@
+schemify-index 1
+serial 1
+published 2026-11-01
+expires 9999-12-31
+entry analog-autoplace
+publisher scouren
+kind plugin
+license MIT
+categories layout
+summary Device placement suggestions for KLayout
+readme
+verified
+installs 1200
+release 0.3.0 url https://preview.invalid/a.wasm 1111111111111111111111111111111111111111111111111111111111111111
+grant read:project Reads the cells it places
+entry dracula
+publisher community
+kind theme
+license MIT
+categories dark vscode
+summary Converted from the VS Code theme
+readme
+installs 900
+includes canvas chrome
+token canvas.bg 282a36
+token canvas.wire 8be9fd
+token canvas.symbol 50fa7b
+token canvas.pin ff5555
+release 0.3.0 git https://preview.invalid/dracula 0123456789abcdef0123456789abcdef01234567
+entry gmid
+publisher scouren
+kind plugin
+license LicenseRef-Proprietary
+categories sizing docs agent
+summary Characterize a PDK once, then size every device from gm/Id instead of guessing widths.
+readme https://preview.invalid/gmid/README.md
+verified
+installs 4100
+icon https://preview.invalid/gmid-icon.png 95df50e4b9005e12f1872625353aa20c20e87d2936c9fd2275bb31f4100c0807
+banner https://preview.invalid/gmid-banner.png 01ac34cddcaa76175f6e1a10b948f6987be9034ed8d02c5d28daa87a648ceeb2
+screenshot https://preview.invalid/gmid-chart.png 2dcfe968421784d5e373cb847ad6e9857ff30b621eee8a6b76e25707d4a24820 gmid.plot: one sweep per device, cached in the project
+changelog https://preview.invalid/gmid/CHANGELOG.md
+image https://preview.invalid/gmid-chart.png 2dcfe968421784d5e373cb847ad6e9857ff30b621eee8a6b76e25707d4a24820
+release 0.5.0 url https://preview.invalid/gmid.wasm 4be10000000000000000000000000000000000000000000000000000000009fa
+asset 421888 2026-11-02
+grant read:project Reads the cells it sizes
+grant write:project Stores its tables in the project
+grant read:PDK_ROOT Reads the PDK's model files
+tool gmid.lookup Read a value from the lookup tables
+tool gmid.size Stage W for the selected devices from a gm/Id target
+entry interop
+publisher scouren
+kind plugin
+license Apache-2.0
+categories interop
+summary xschem and Virtuoso import and export
+readme
+verified
+installs 6800
+release 2.3.1 url https://preview.invalid/i.wasm 2222222222222222222222222222222222222222222222222222222222222222
+entry netlist-import
+publisher scouren
+kind plugin
+license Apache-2.0
+categories interop
+summary Draw schematics from SPICE netlists
+readme
+verified
+installs 2900
+release 0.9.2 url https://preview.invalid/n.wasm 3333333333333333333333333333333333333333333333333333333333333333
+grant read:project Reads the netlists it draws
+release 0.9.1 url https://preview.invalid/n1.wasm 4444444444444444444444444444444444444444444444444444444444444444
+grant read:project Reads the netlists it draws
+entry paper
+publisher scouren
+kind theme
+license MIT
+categories light
+summary Light canvas tuned for printing schematics and for the docs pages.
+readme
+verified
+installs 2400
+includes canvas chrome waves docs
+variants light high-contrast
+token canvas.bg f4f1ea
+token canvas.wire 1f5fa8
+token canvas.symbol 2e7d32
+token canvas.pin c62828
+token canvas.select e0a400
+release 1.2.0 git https://preview.invalid/paper 0123456789abcdef0123456789abcdef01234567
+entry solarized-dark
+publisher community
+kind theme
+license MIT
+categories dark vscode
+summary Converted from the VS Code theme
+readme
+installs 700
+token canvas.bg 002b36
+token canvas.wire 268bd2
+token canvas.symbol 859900
+token canvas.pin dc322f
+release 0.4.0 git https://preview.invalid/solarized 0123456789abcdef0123456789abcdef01234567
+entry veriloga-models
+publisher scouren
+kind plugin
+license MIT
+categories simulation
+summary Behavioral Verilog-A blocks: ideal ADC, PLL, LDO
+readme
+installs 880
+release 1.1.0 url https://preview.invalid/v.wasm 5555555555555555555555555555555555555555555555555555555555555555
+entry yield-report
+publisher scouren
+kind plugin
+license MIT
+categories simulation verification
+summary Monte Carlo yield with Clopper-Pearson bounds
+readme
+installs 310
+release 0.2.4 url https://preview.invalid/y.wasm 6666666666666666666666666666666666666666666666666666666666666666
+key 0
+signature 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

@@ -1,0 +1,29 @@
+schemify 1 shbench
+  doc "the loop of the OTA in unity gain, and its noise"
+  corner tt
+
+inst 0aaaaa ./ota
+  at 0 0 R0
+  name X1
+
+label 0bbbba -80 0 R0 inp
+label 0bbbbb 80 0 R0 out
+label 0bbbbc -80 40 R0 fb
+label 0bbbbd 80 40 R0 ib
+label 0bbbbe -80 80 R0 vdd
+label 0bbbbf 80 80 R0 0
+
+var LGI_fb 0
+var LGV_fb 0
+
+corner tt
+  lib ../models/models.lib tt
+
+code ana spice
+  | VS vdd 0 1.8
+  | VIP inp 0 dc 0.9 ac 0
+  | IB vdd ib 10u
+  | CLOAD out 0 1p
+  | VLG_fb out fb dc 0 ac {LGV_fb}
+  | ILG_fb 0 out dc 0 ac {LGI_fb}
+  | .ac dec 10 10 10e9
