@@ -101,8 +101,18 @@ return {
     color = "8f3d4a",
     chips = { "layout" },
     home = "https://github.com/Scouren/GPurify",
+    note = [[
+      The Linux build is Schemify's, from GPurify's source, and runs on the CPU. For a GPU, build it
+      from source.]],
+    release = "0.0.0",
     program = "gpurify",
     get = {
+      {
+        "archive", os = "linux", arch = "x86_64",
+        url = "https://github.com/Scouren/Schemify-Releases/releases/download/gpurify-0.0.0/gpurify-0.0.0-linux-x86_64.tar.gz",
+        sha256 = "792616a823957abd0e22034e5c2d42e8a3dc07943a2b99540f88e779f73717c6",
+        bytes = 3233709, bin = "gpurify-0.0.0-linux-x86_64/bin",
+      },
       { "page", os = "linux", url = "https://github.com/Scouren/GPurify" },
       { "page", os = "macos", url = "https://github.com/Scouren/GPurify" },
       { "page", os = "windows", url = "https://github.com/Scouren/GPurify" },
