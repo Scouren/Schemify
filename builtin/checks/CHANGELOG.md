@@ -5,6 +5,7 @@
 - An LVS is clean only when the pins and the device sizes match too. Before, Magic's could be clean with a pin missing or
   a transistor of the wrong width.
 - A label on two pieces that do not touch is a mismatch.
+- KLayout's could be clean with two pins swapped or one without a label: their names are compared now.
 
 ## 0.1.0
 

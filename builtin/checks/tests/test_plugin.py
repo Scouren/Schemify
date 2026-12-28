@@ -181,6 +181,18 @@ def main():
                        ("Verify:  cell inv has no elements and/or nodes.  Not checked.\n", None)):
         assert plugin.lvs_verdict(devices + said) is want, said
 
+    # KLayout pairs pins by the wiring: here the layout's d and s are swapped, then g has no label.
+    db = ("#%%lvsdb-klayout\nJ(\n W(inv)\n X(inv\n  N(1 I(s)\n  )\n%s )\n)\nH(\n X(INV\n  P(1 I(D))\n  P(2 I(G))\n"
+          "  P(3 I(S))\n )\n)\nZ(\n X(inv INV 1\n  Z(\n   N(1 1 1)\n%s  )\n )\n)\n")
+    s, g, d = "  P(1 I(s))\n", "  P(2 I(g))\n", "  P(3 I(d))\n"
+    pairs = "   P(0 0 1)\n   P(1 1 1)\n   P(2 2 1)\n"
+    assert plugin.lvsdb_pins(db % (d + g + s, pairs), "inv") == []
+    assert plugin.lvsdb_pins(db % (s + g + d, pairs), "inv") == [
+        "pin D is labelled s in the layout", "pin S is labelled d in the layout"]
+    assert plugin.lvsdb_pins(db % (d + s, "   P(0 0 1)\n   P(() 1 1)\n   P(1 2 1)\n"), "inv") == [
+        "pin G is not in the layout"]
+    assert plugin.lvsdb_pins("", "inv") is None and plugin.lvsdb_pins(db % (s, pairs), "nand") is None
+
     # The top cell reaches Tcl and file names: name characters only.
     refused(lambda: plugin.check(dict(req, top="dp; exec sh"), root), "is not a cell name")
     refused(lambda: plugin.check(dict(req, top="dp\n"), root), "is not a cell name")

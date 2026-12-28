@@ -337,6 +337,33 @@ def lvs_verdict(log_text):
     return None
 
 
+def lvsdb_pins(text, top):
+    """What is wrong with the pins of cell `top` in KLayout's LVS database `text`: its comparer calls
+    a match by the wiring alone, and only notes a pin that has another name or is not there. None
+    when the database has no comparison of the cell."""
+    def cell(section):
+        block = re.search(r"(?ms)^%s\($(.*?)^\)$" % section, text)
+        rows = block and re.search(r"(?msi)^ X\('?%s'?(?=[\s)])(.*?)^ \)$" % re.escape(top), block.group(1))
+        return rows and rows.group(1)
+
+    drawn, wanted, pairs = cell("J"), cell("H"), cell("Z")
+    if drawn is None or wanted is None or pairs is None:
+        return None
+    named = r"(?m)^  P\(\d+(?: I\('?([^)']*)'?\))?\)"
+    drawn, wanted = re.findall(named, drawn), re.findall(named, wanted)
+    bad, seen = [], set()
+    for a, b in re.findall(r"(?m)^   P\((\d+|\(\)) (\d+|\(\))", pairs):
+        if b == "()":
+            continue  # a label the netlist has no pin for
+        seen.add(int(b))
+        want = wanted[int(b)]
+        if a == "()":
+            bad.append("pin %s is not in the layout" % want)
+        elif want.lower() not in drawn[int(a)].lower().split(","):
+            bad.append("pin %s is labelled %s in the layout" % (want, drawn[int(a)] or "nothing"))
+    return bad + ["pin %s is not in the layout" % n for i, n in enumerate(wanted) if i not in seen]
+
+
 def klayout_check(job):
     stage, args = job["stage"], job["args"]
     if args.get("deck"):
@@ -379,8 +406,13 @@ def klayout_check(job):
         if verdict and os.path.isfile(extracted) and "opens" not in facts:
             return {"clean": None, "why": "the script found no device in the layout, so it compared "
                     "nothing (log: %s)" % rel(log), "log": rel(log), "script": path}
-        return {"clean": verdict, "mismatches": [] if verdict else tail(text), "log": rel(log),
-                "report": rel(report) if os.path.isfile(report) else "", "script": path, **facts}
+        pins = lvsdb_pins(read(report), job["top"])
+        if verdict and pins is None:
+            return {"clean": None, "why": "the wiring matches, but the script wrote no comparison to "
+                    "$report, so the pins were not checked (log: %s)" % rel(log), "log": rel(log), "script": path}
+        pins = pins or []
+        return {"clean": verdict and not pins, "mismatches": pins + ([] if verdict else tail(text)),
+                "log": rel(log), "report": rel(report) if os.path.isfile(report) else "", "script": path, **facts}
     if code != 0 or not os.path.isfile(report):
         return {"clean": None, "why": "the PEX script exited %d and wrote no %s (log: %s)"
                 % (code, rel(report), rel(log)), "script": path}

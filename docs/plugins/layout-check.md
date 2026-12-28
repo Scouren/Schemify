@@ -26,8 +26,10 @@ says the program, or an ssh host to run it on, and per check the arguments, with
 part). Its report is read when it is one the plugin knows (`read_report`); an exit code alone is never a pass.
 
 An LVS is clean only when the devices, their sizes and the pins of the top cell match. With Magic, a label on two pieces
-that do not touch is a mismatch too: its netlist joins them by name, so Netgen cannot see it. A comparison that found no
-device in the layout gives no verdict.
+that do not touch is a mismatch too: its netlist joins them by name, so Netgen cannot see it. KLayout matches the wiring
+alone, so the plugin compares the pins' names itself, from the database the script writes to `$report`. A comparison that
+found no device in the layout, or wrote no such database, gives no verdict. GPurify's LVS does not look at the pins'
+names.
 
 A check a tool cannot run is refused, naming the tools that can. KLayout scripts get `-rd
 input=<gds> -rd report=<out> -rd topcell=<top> -rd top_cell=<top>`, DRC also `feol=true
