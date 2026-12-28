@@ -11,6 +11,12 @@ mkdir -p "$dir"
 slots="${SLOTS:-5}"
 cap="${CAP:-4G}"
 need_kib=$(( (${cap%G} + 2) * 1024 * 1024 ))
+total=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+if [ "$total" -lt "$need_kib" ]; then
+    echo "capped: a $cap cap needs $((need_kib / 1048576)) GiB of memory, this machine has" \
+        "$((total / 1048576)); CAP=<n>G asks for less" >&2
+    exit 1
+fi
 while :; do
     avail=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
     if [ "$avail" -ge "$need_kib" ]; then
