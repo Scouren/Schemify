@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "//": "@schemify/sdk is Schemify's sdk/assemblyscript. npm cannot install a git subdirectory, so in your own repository vendor that directory (or add Schemify as a git submodule pinned to a revision) and point file: at it.",
+  "scripts": { "build": "asc src/hello.ts --config asconfig.json --memoryBase 1048576 && ../../../sdk/merge.sh hello.wasm" },
+  "dependencies": { "@schemify/sdk": "file:../../../sdk/assemblyscript" },
+  "devDependencies": { "assemblyscript": "0.28.20" }
+}

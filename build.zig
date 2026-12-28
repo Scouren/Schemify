@@ -96,7 +96,7 @@ fn external(
     }) catch @panic("OOM");
 }
 
-const SDK = "deps/plugin-sdk/sdk/zig/schemify.zig";
+const SDK = "sdk/zig/schemify.zig";
 const PYSHIM = "src/interactor/plugin/pyshim.zig";
 
 /// The window's own look and keys (`builtin/default-ui`).

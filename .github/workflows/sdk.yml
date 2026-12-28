@@ -1,0 +1,50 @@
+# What a plugin is built on: the Rust crates, the committed library, and three of the templates.
+# The editor's own tests (zig.yml) load every committed module in the real host.
+name: sdk
+
+on:
+  push:
+    branches: [main]
+    paths: [sdk/**, examples/plugins/**, tests/fixtures/format/corpus/**, .github/workflows/sdk.yml]
+  pull_request:
+    paths: [sdk/**, examples/plugins/**, tests/fixtures/format/corpus/**, .github/workflows/sdk.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: "1.95"
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: 0.17.1
+          use-cache: false
+      - name: no build machine's path in a committed module
+        run: "! git ls-files -z '*.wasm' | xargs -0 -r grep -l -a -E '/home/|/Users/'"
+      - name: the Rust crates
+        working-directory: sdk
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+          cargo build -p schemify-vcs --target wasm32-unknown-unknown
+      - name: the committed library is what its source builds to
+        run: |
+          zig fmt --check sdk/zig sdk/build.zig
+          sdk/build.sh
+          git diff --exit-code sdk/lib/schemify_core.wasm
+      - name: the Rust, Zig and C templates
+        working-directory: examples/plugins
+        run: |
+          (cd rust && cargo build --release --target wasm32-unknown-unknown)
+          (cd zig && zig build)
+          (cd c && zig cc -target wasm32-freestanding -Oz -nostdlib -Wl,--no-entry -I../../../sdk/c -o hello.wasm src/hello.c ../../../sdk/lib/libschemify.a)

@@ -34,7 +34,7 @@ test "new, check, preview round trip" {
         .kind = "plugin",
         .name = "netcount",
         .lang = "rust",
-        .sdk = try std.fs.path.join(a, &.{ try cwd(a), "deps/plugin-sdk" }),
+        .sdk = try cwd(a),
         .out = pkg,
         .publisher = "acme",
     });
@@ -213,7 +213,7 @@ test "the examples pass check" {
     defer w.deinit();
     const a = w.a();
     const root = try cwd(a);
-    for ([_][]const u8{ "examples/listing", "deps/plugin-sdk/examples/plugins/rust" }) |dir| {
+    for ([_][]const u8{ "examples/listing", "examples/plugins/rust" }) |dir| {
         const p = try problems(&w, try std.fs.path.join(a, &.{ root, dir }));
         if (p.len != 0) std.debug.print("{s}: {s}\n", .{ dir, try joined(a, p) });
         try testing.expectEqual(@as(usize, 0), p.len);
@@ -352,7 +352,7 @@ test "a process plugin that ships no container publishes: the app has its own" {
         .kind = "plugin",
         .name = "shim",
         .lang = "c",
-        .sdk = try std.fs.path.join(a, &.{ try cwd(a), "deps/plugin-sdk" }),
+        .sdk = try cwd(a),
         .out = pkg,
         .publisher = "acme",
     });

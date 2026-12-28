@@ -14,8 +14,8 @@ const platform = ops.platform;
 const Res = ops.Res;
 const Context = ops.Context;
 
-/// The public SDK whose `examples/plugins/<lang>` a plugin starts from.
-pub const SDK = "https://github.com/Scouren/Schemify-Plugins";
+/// The repository whose `examples/plugins/<lang>` and `sdk/` a plugin starts from.
+pub const SDK = "https://github.com/Scouren/Schemify";
 /// The Python template, `(rel, text)`.
 const PYTHON_FILES = [_][2][]const u8{
     .{ "config/plugin.lua", @embedFile("python/config/plugin.lua") },
@@ -47,6 +47,11 @@ const LANGS = [_][3][]const u8{
 };
 /// Most files a template may hold.
 const TEMPLATE_FILES_MAX = 256;
+/// The Zig template's dependency on `sdk/`, which its own repository names by path instead.
+const ZIG_DEPENDENCY =
+    "        // In your own repository, keep a copy of sdk/ and name it here. " ++
+    "`schemify plugin new`\n        // writes one.\n" ++
+    "        .schemify = .{ .path = \"sdk\" },\n";
 /// `actions/checkout` v4.2.2, pinned by commit (an Action is pinned by SHA, never a tag).
 const CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2";
 /// A starting theme: two tokens and the canvas roles over them.
@@ -313,8 +318,8 @@ fn local(a: Allocator, bytes: []const u8, name: []const u8) Allocator.Error![]co
         .{ "../../../sdk/merge.sh", "sh sdk/merge.sh" },
         .{ "=> ../../../sdk", "=> ./sdk" }, // Go takes a path only with its ./
         .{ "../../../sdk", "sdk" },
-        .{ "b.dependency(\"schemify\", .{}).path(\"sdk/zig/schemify.zig\")", "b.path(\"sdk/zig/schemify.zig\")" },
-        .{ "        .schemify = .{ .path = \"../../..\" },\n", "" },
+        .{ "b.dependency(\"schemify\", .{}).path(\"zig/schemify.zig\")", "b.path(\"sdk/zig/schemify.zig\")" },
+        .{ ZIG_DEPENDENCY, "" },
     }) |r| t = try std.mem.replaceOwned(u8, a, t, r[0], r[1]);
     const key = ".fingerprint = 0x";
     const at = std.mem.indexOf(u8, t, key) orelse return t;

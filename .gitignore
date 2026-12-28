@@ -6,3 +6,11 @@ vgcore.*
 __pycache__/
 .local/
 /.schemify/
+# The SDK's and the templates' builds
+target/
+node_modules/
+*.o
+examples/plugins/*/build/
+examples/plugins/d/.dub/
+sdk/rust/Cargo.lock
+sdk/rust/conformance/Cargo.lock

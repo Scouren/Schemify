@@ -15,7 +15,9 @@ builtin/       the plugins that ship with the app, one folder each (docs/plugins
                `lib/`, a submodule, is the library it wraps. `rack.zig` draws the Simulators and Layout pages.
                `default-ui/` is the window's own look and keys
 deps/          what the app is built on, as submodules: `sprack` writes every netlist and runs project
-               Python scripts (`src/interactor/run/engine.zig`); `plugin-sdk` is the public SDK for plugins
+               Python scripts (`src/interactor/run/engine.zig`)
+sdk/           what a plugin is built on: the ABI's library in Zig, the bindings of other languages, and the Rust
+               crates for the file format and version control. `examples/plugins/` has a plugin in each language
 tools/         `gate` (what to run before a commit, and what CI runs), `capped` (a build under a memory cap),
                `lint/` (the house rules), `owner/` (releases and the store index: the owner's alone)
 ```

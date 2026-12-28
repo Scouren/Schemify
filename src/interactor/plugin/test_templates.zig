@@ -1,4 +1,4 @@
-//! The language templates in deps/plugin-sdk/examples/plugins/ (the SDK's languages page): every
+//! The language templates in examples/plugins/ (the SDK's languages page): every
 //! committed `hello.wasm` loads in the real host and counts nets like the Rust one. Each case also
 //! compares its transcript with the golden.
 const std = @import("std");
@@ -8,7 +8,7 @@ const plugin = @import("plugin.zig");
 const world = @import("world.zig");
 const World = world.World;
 
-const TEMPLATES = "deps/plugin-sdk/examples/plugins";
+const TEMPLATES = "examples/plugins";
 
 /// Why `wasm` misbehaved (`null` when it did not); the transcript goes to `name`'s golden.
 fn misbehaves(gpa: std.mem.Allocator, wasm: []const u8, name: []const u8) !?[]const u8 {

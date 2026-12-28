@@ -10,6 +10,3 @@
 [submodule "builtin/secular"]
 	path = builtin/secular/lib
 	url = https://github.com/Scouren/Secular.git
-[submodule "public"]
-	path = deps/plugin-sdk
-	url = https://github.com/Scouren/Schemify-Plugins.git

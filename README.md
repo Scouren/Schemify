@@ -92,7 +92,7 @@ schemify.sim("lab", { path = "/opt/lab/bin/sim", grammar = "ngspice", args = { "
 schemify.tool("mydrc", { path = "/opt/mydrc", drc = "{gds} --top {cell} -o {report}" })
 ```
 
-A company's packages, and the pages they add, are in [`company.md`](https://github.com/Scouren/Schemify-Plugins/blob/main/docs/plugins/company.md) of the SDK;
+A company's packages, and the pages they add, are in [`docs/plugins/company.md`](docs/plugins/company.md);
 writing one starts with `schemify plugin new`.
 
 ## Developing

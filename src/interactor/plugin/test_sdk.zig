@@ -1,4 +1,4 @@
-//! The guest libraries for other languages (deps/plugin-sdk/sdk/): each library's conformance guest
+//! The guest libraries for other languages (sdk/): each library's conformance guest
 //! (sdk/CONFORMANCE.md) runs in the real host, and every event it parses, value it unescapes
 //! and record it writes must come out as CONFORMANCE.md says. Every library is a binding of
 //! the Zig core's C ABI (sdk/zig/capi.zig). Each case also compares its transcript (with the
@@ -10,7 +10,7 @@ const plugin = @import("plugin.zig");
 const world = @import("world.zig");
 const World = world.World;
 
-const SDK = "deps/plugin-sdk/sdk/";
+const SDK = "sdk/";
 
 const libs = [_][]const u8{ "assemblyscript", "c", "go", "odin", "rust", "zig" };
 

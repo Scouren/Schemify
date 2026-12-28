@@ -1,6 +1,6 @@
 # Running the store
 
-For Scouren. Authors: [publishing.md](https://github.com/Scouren/Schemify-Plugins/blob/main/docs/plugins/publishing.md).
+For Scouren. Authors: [publishing.md](publishing.md).
 
 ```
 author's repository ──pull request──▶ Scouren/schemify-index  (packages/<name>, reviewed)
