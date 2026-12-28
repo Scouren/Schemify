@@ -21,7 +21,7 @@ const tasks = @import("tasks.zig");
 const TASKS = "src/interactor/harness/data/evals/tasks.records";
 const STAGES = "src/interactor/harness/data/stages.records";
 const SCRIPTS = "tests/fixtures/harness/evals/scripts.records";
-const GMID = "builtin/gmidw/schemify/tools.records";
+const GMID = "builtin/gmidw/lib/schemify/tools.records";
 /// Tasks of the 29 no scripted run plays offline yet. Lower it when a script lands.
 const RECORDED_ONLY = 24;
 const KITS = [_][]const u8{ "none", "sky130", "gf180mcu", "ihp-sg13g2" };

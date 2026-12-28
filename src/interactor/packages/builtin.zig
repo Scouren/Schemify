@@ -82,7 +82,7 @@ const FORMER_REPOS = [_][2][]const u8{
 pub const TABLE = [_]Builtin{
     .{
         .name = "gmid",
-        .summary = "gm/Id sizing: lookup-table functions for the docs page and the gm/Id charts",
+        .summary = "gm/Id sizing: widths that re-solve from tables your own simulator made",
         .repo = "github.com/Scouren/GmIdW",
         .commit = "2719c636401c60d47e2488fb3beea4098bd111ca",
         .sha256 = "7ff92922b858423afe7bac2de762eb13fd7c141d57f493cc69457f8584e3ae88",

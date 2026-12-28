@@ -1,4 +1,4 @@
-//! The built-in gm/Id plugin (GmIdW's own package, `builtin/gmidw/schemify`, behind the process
+//! The built-in gm/Id plugin (GmIdW's own package, `builtin/gmidw/lib/schemify`, behind the process
 //! ABI) through the bridge: the goldens of tests/fixtures/gmid (GmIdW's own numbers over the two
 //! sky130 sample tables) answer through `<prefix>.f(...)` calls, a cell's `var` row evaluates
 //! through elab, the tools answer through the package rows, and a plugin that has no consent

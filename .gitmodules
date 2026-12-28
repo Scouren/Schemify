@@ -1,5 +1,5 @@
 [submodule "builtin/gmidw"]
-	path = builtin/gmidw
+	path = builtin/gmidw/lib
 	url = https://github.com/Scouren/GmIdW.git
 [submodule "builtin/cktimg"]
 	path = builtin/cktimg/lib

@@ -1,13 +1,15 @@
 # Interoperate
 
-What PDK downloads, xschem and Virtuoso go through. It is a program of its own, `schemify-interop`,
-installed beside Schemify.
+Brings PDKs in, and moves designs between Schemify, xschem and Cadence Virtuoso.
 
-| It does | Where |
+| Use it for | Where |
 |---|---|
-| Lists and downloads SKY130, GF180MCU and SG13G2, and imports their symbols | the store's PDKs tab |
-| Reads a kit that stays on a server: the names and parameters of its devices | the store's PDKs tab |
-| Moves designs to and from xschem and Cadence Virtuoso, with a report of what did not cross | Tools, and the agent |
+| Downloading SKY130, GF180MCU or SG13G2, with their symbols | the PDKs tab |
+| A kit that stays on a server: only device and parameter names come here, never its models | the PDKs tab |
+| A design to or from xschem or Virtuoso | ask the agent |
 
-Downloads run [ciel](https://github.com/fossi-foundation/ciel), the open kits' own installer, in a
-Python environment Schemify makes for it.
+Every transfer writes a report that names what did not cross one to one. Read it before you simulate.
+
+It needs `schemify-interop`, installed beside Schemify. Downloads run
+[ciel](https://github.com/fossi-foundation/ciel), the open kits' own installer, in a Python environment
+Schemify makes for it. The library is [Interoperate](https://github.com/Scouren/Interoperate).

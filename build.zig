@@ -229,7 +229,7 @@ const Plugin = struct {
 const PLUGINS = [_]Plugin{
     .{
         .name = "gmidw",
-        .dir = "builtin/gmidw/schemify",
+        .dir = "builtin/gmidw/lib/schemify",
         .files = &.{ "plugin.py", "skill.md", "tools.records" },
         .page = "builtin/gmidw",
     },
@@ -237,7 +237,7 @@ const PLUGINS = [_]Plugin{
         .name = "cktimg",
         .dir = "builtin/cktimg",
         .files = &.{ "plugin.py", "tools.records", "skill.md" },
-        .page = "builtin/cktimg/lib",
+        .page = "builtin/cktimg",
     },
     .{
         .name = "checks",
@@ -277,7 +277,7 @@ const PLUGINS = [_]Plugin{
         .name = "secular",
         .dir = "builtin/secular",
         .files = &.{"skill.md"},
-        .page = "builtin/secular/lib",
+        .page = "builtin/secular",
         .module = "",
     },
 };
@@ -290,7 +290,7 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
     for ([_][2][]const u8{
         .{ "sprack", "deps/sprack/python" },
         .{ "cktimg", "builtin/cktimg/lib/python" },
-        .{ "gmidw", "builtin/gmidw/python" },
+        .{ "gmidw", "builtin/gmidw/lib/python" },
         .{ "rla", "builtin/secular/lib/python/rla" },
     }) |p| bundle(b, step, p[0], p[1], &.{ ".py", ".json" });
     // The app's own child, not a plugin (src/interactor/run/engine.zig).
