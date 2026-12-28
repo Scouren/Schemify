@@ -122,6 +122,8 @@ pub const Config = struct {
     ssh: []const u8 = "ssh",
     /// Run every job on this ssh destination; null: here.
     host: ?[]const u8 = null,
+    /// Jobs on the host go on when this process ends (a keeper's: the next one follows them).
+    stays: bool = false,
     /// Copy the netlist's absolute model files into the upload (a kit not on the host).
     send_models: bool = false,
 

@@ -322,7 +322,7 @@ write amp.shcomp "schemify 1 shcomp\n  default sch\n\npin IN in 0 0\npin OUT out
 write res.shprim "schemify 1 shprim\n\npin A inout 0 0\npin B inout 0 20\n\nimpl spice spice\n  format spice \"R{name} {A} {B} 1k\"\n"
 write tb.shbench "schemify 1 shbench\n\ninst 0x0001 ./amp\n  at 0 0 R0\n  name X1\n\nlabel 0n0001 0 0 R0 a\nlabel 0n0002 0 20 R0 0\n\nconfig beh\n  cell ./amp beh\nconfig sch\n  order sch\n\ncode op spice\n  | V1 a 0 1\n  | .op\n"
 mkdir tmp
-write bin/ssh "#!/bin/sh\nprintf '%s\\n' \"$*\" >> '$DIR/ssh.log'\nwhile [ $# -gt 0 ]; do case \"$1\" in --) shift; break ;; -o) shift 2 ;; -*) shift ;; *) break ;; esac; done\nshift\nTMPDIR='$DIR/tmp' exec sh -c \"$*\"\n"
+write bin/ssh "#!/bin/sh\nn=$#; i=0; l=; for x; do i=$((i + 1)); [ $i -eq $n ] || l=\"$l $x\"; done\necho \"ssh$l\" >> '$DIR/ssh.log'\nTMPDIR='$DIR/tmp' exec sh -c \"$x\"\n"
 write bin/fake "#!/bin/sh\ntest -s \"$1\" || exit 4\nprintf 'Title: fake\\nPlotname: Operating Point\\nFlags: real\\nNo. Variables: 1\\nNo. Points: 1\\nVariables:\\n 0 v(a) voltage\\nValues:\\n0 1\\n' > \"$2\"\n"
 exec bin/ssh
 exec bin/fake

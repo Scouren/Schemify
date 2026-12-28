@@ -278,6 +278,7 @@ fn spawnRemote(r: *const Runner, a: Allocator, job: RemoteJob) !platform.Res(Pro
         .env = env.items,
         .timeout_ms = r.cfg.timeout_ms,
         .osdi = r.cfg.sim.veriloga == .osdi and holds(io, dir, ".osdi"),
+        .stays = r.cfg.stays,
     }, out);
 }
 

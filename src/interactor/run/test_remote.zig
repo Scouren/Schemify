@@ -393,6 +393,69 @@ test "Stop ends the job on the host, waits for it to go, and removes it there" {
     try std.testing.expectEqual(0, try left(&b));
 }
 
+/// Waits until the job `pid` is gone, and what it had on the host.
+fn goes(b: *Bed, pid: i32) !void {
+    for (0..1000) |_| {
+        if (!lives(pid) and try left(b) == 0) return;
+        try io.sleep(.fromMilliseconds(10), .awake);
+    }
+    return error.StillThere;
+}
+
+test "a run nobody keeps takes its job on the host with it" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    var r, const pid = try started(&b, "exec sleep 60");
+    r.deinit(); // the agent's session, or an optimizer's window, ended
+    try goes(&b, pid);
+}
+
+test "a job over its time ends on the host too" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    var r, const pid = try started(&b, "exec sleep 60");
+    defer r.deinit();
+    r.running.items[0].step.sim.timeout_ms = 1;
+    try r.wait(&b.plan, &b.jobs, &b.results, &b.finished);
+    try std.testing.expectEqual(run_entity.State.failed, b.state(0));
+    try goes(&b, pid);
+}
+
+test "a killed `schemify run` takes its job on the host with it" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    const a = b.arena.allocator();
+    const id = "0123456789abcdef";
+    const text = try std.fmt.allocPrint(a, "echo $$ > {s}/pid; exec sleep 60", .{try b.path("")});
+    try b.put("run/0/job.sh", try remote.script(a, &.{ "sh", "-c", text }, &.{}, null));
+    const dir = try b.path("run/0");
+    try b.put("run/0/upload.tar", (try remote.ustar(io, a, dir, &.{})).ok);
+    try b.put("run/0/stderr.log", "");
+    // A shell stands for the program that started the loop, and is killed.
+    var argv: std.ArrayList([]const u8) = .empty;
+    try argv.appendSlice(a, &.{ "sh", "-c", "setsid \"$@\" & wait", "sh" });
+    try argv.appendSlice(a, try remote.command(a, try b.exe("fake-ssh", SSH), "pdk@h", id, true));
+    const out = try std.Io.Dir.cwd().createFile(io, try b.path("run/0/stdout.log"), .{});
+    var p = try platform.child.Child.start(io, .{
+        .argv = argv.items,
+        .cwd = dir,
+        .out = out,
+        .timeout_ms = 60_000,
+    });
+    defer p.deinit();
+    for (0..1000) |_| {
+        const said: []const u8 = b.read("pid") catch "";
+        if (said.len > 0) break;
+        try io.sleep(.fromMilliseconds(10), .awake);
+    } else return error.NeverStarted;
+    const pid = try std.fmt.parseInt(i32, std.mem.trim(u8, try b.read("pid"), "\n"), 10);
+    p.kill();
+    try goes(&b, pid);
+}
+
 test "a number from before the host started again is another process's: it is left alone" {
     var b: Bed = undefined;
     try b.init(1);
@@ -435,7 +498,7 @@ test "a job's script and the ssh call: one word each, whatever is in them" {
     try std.testing.expectEqualStrings("\"a\\\"b\\\\c\\$d\\`e'f\"", w.items);
     try std.testing.expectEqualStrings("'it'\\''s'", try remote.singleQuoted(a, "it's"));
     try std.testing.expectEqualStrings("'a'\\!'b'", try remote.singleQuoted(a, "a!b"));
-    const c = try remote.command(a, "ssh", "pdk@h", "0123456789abcdef");
+    const c = try remote.command(a, "ssh", "pdk@h", "0123456789abcdef", false);
     const n = remote.SSH_OPTS.len;
     try std.testing.expectEqual(n + 7, c.len);
     try std.testing.expect(std.mem.startsWith(u8, c[3], "sh -c 'umask 077; "));

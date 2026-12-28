@@ -131,7 +131,8 @@ pub const Runner = struct {
         return .{ .ctx = ctx, .cfg = c, .arena = .init(ctx.gpa), .cache = .init(ctx.gpa) };
     }
 
-    /// Kills every running child and compiler and frees the queues.
+    /// Kills every running child and compiler and frees the queues. A job on a host ends too,
+    /// unless it `stays`.
     pub fn deinit(r: *Runner) void {
         assert(r.head <= r.queue.items.len);
         assert(r.slots() <= r.cfg.workers);
@@ -139,11 +140,16 @@ pub const Runner = struct {
         if (r.kept) |*c| c.deinit();
         steps.drain(r);
         for (r.running.items) |*x| {
-            if (x.step == .sim) x.step.sim.deinit();
+            if (x.step == .sim) {
+                x.step.sim.deinit();
+                // tidy: allow(swallowed-error) out of memory leaves the job on the host
+                if (!r.cfg.stays) steps.stopRemote(r, x.job) catch {};
+            }
             x.tail.last.deinit(gpa);
         }
         r.running.deinit(gpa);
-        for (r.stopping.items) |*p| p.deinit();
+        // ponytail: the calls to the host go on by themselves (a minute at most) and are not reaped
+        // before this process ends; keep a list of them if a window ever drops many such runs.
         r.stopping.deinit(gpa);
         r.orphans.deinit(gpa);
         if (r.headless) |h| h.deinit();
@@ -315,6 +321,7 @@ pub const Runner = struct {
                 continue;
             };
             const job = r.remove(i);
+            if (outcome == .err) try steps.stopRemote(r, job); // over its time, it runs on there
             try sink.ended(r, a, .{ .job = job, .dir = dir, .outcome = outcome });
         }
         try r.admit(a, sink);

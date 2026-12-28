@@ -90,6 +90,7 @@ pub const Spec = struct {
             .iverilog = s.iverilog,
             .ssh = s.ssh,
             .host = s.host,
+            .stays = true,
             .send_models = s.send_models,
         };
     }

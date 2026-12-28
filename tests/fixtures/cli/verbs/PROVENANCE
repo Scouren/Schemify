@@ -27,7 +27,10 @@ The headless verbs' goldens (docs/port/cli.md §8.1, §11.6).
   The host test runs xyce, not espice (an ESPice run needs its simulator wrapper here).
   Blessed one case at a time (`--only`) from main's binary; the results files' `design`
   hash and run directory print as `$HASH` and `runs/$RUN` (the hash covers the process
-  environment, which differs between runs).
+  environment, which differs between runs). In `a_pdk_runs_on_its_host` the stand-in
+  ssh now records how it is called without the command: that command is this build's (a job
+  that outlives its connection, with a random name), not main's, and the case runs it. Its three
+  lines, one call each for the job and its log, the raw file and the removal, are hand-written.
 - `panic_hook_writes_a_scrubbed_report.golden` is not main's: `schemify __panic <msg>` (dev
   builds only) panics through `src/main.zig`'s hook. Recorded from the Zig build with
   `--only … --bless` and checked by hand: the run dies on a signal (code -1, Zig's

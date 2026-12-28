@@ -74,6 +74,8 @@ pub const Call = struct {
     timeout_ms: u64,
     /// The job has compiled Verilog-A (`.osdi`, each beside its `.va`), built on this machine.
     osdi: bool = false,
+    /// The job goes on when this process ends: a keeper's (`kept.zig`), which another follows.
+    stays: bool = false,
 };
 
 /// Starts call `c`: the directory minus the runner's files goes up as `upload.tar`, the raw file
@@ -105,7 +107,7 @@ pub fn spawn(io: Io, a: Allocator, c: Call, own: Io.File) !Res(process.Process) 
     };
     closed = true;
     const p = process.Process.start(io, .{
-        .argv = try command(a, c.ssh, c.host, id),
+        .argv = try command(a, c.ssh, c.host, id, !c.stays),
         .cwd = dir,
         .out = own,
         .timeout_ms = c.timeout_ms,
@@ -172,6 +174,7 @@ pub fn stop(
         .cwd = dir,
         .out = out,
         .timeout_ms = 60 * 1000,
+        .group = true, // Ctrl-C in a terminal ends the job, not the call that says so
     }) catch null;
 }
 
@@ -235,10 +238,11 @@ fn machine(a: Allocator) Allocator.Error![]const u8 {
 /// Until the job is on the host a failed connection is the answer; from then on (a loop started
 /// later finds the log it left) it is made again, first soon, then every minute. The raw file comes
 /// the same way, from the byte that is missing. The loop ends with the process that started it: the
-/// next one follows the job with a loop of its own.
+/// next one follows the job with a loop of its own. A job that is that process's `OWN` ends too.
 const LOOP =
     \\w=1; p=$PPID; : > ssh.log
-    \\( while kill -0 $p 2>/dev/null; do sleep 2; done; kill -s TERM -- -$$ ) & k=$!
+    \\( while kill -0 $p 2>/dev/null; do sleep 2; done; trap '' TERM; kill -s TERM -- -$$
+    \\  [ -z "$OWN" ] || "$@" "$DROP" < /dev/null > /dev/null 2>&1 ) & k=$!
     \\trap 'kill $k 2>/dev/null' EXIT
     \\on() { head -c 13 stderr.log | grep -q '^schemify job '; }
     \\size() { wc -c < "$1" | tr -d ' '; }
@@ -300,12 +304,14 @@ const RAW = PLACE ++ "cd \"$d\" || exit 125; if [ -f " ++ L.RAW ++ " ]; then cat
     "; else for f in *.raw *.ac0 *.sw0 *.tr0; do if [ -f \"$f\" ]; then cat \"$f\"; fi; done; " ++
     "fi | tail -c +$(($1 + 1))";
 
-/// The local loop's command line for job `id` on `host`.
+/// The local loop's command line for job `id` on `host`; `own`: the job ends with the process that
+/// starts the loop.
 pub fn command(
     a: Allocator,
     ssh: []const u8,
     host: []const u8,
     id: []const u8,
+    own: bool,
 ) Allocator.Error![]const []const u8 {
     assert(validId(id));
     const follow = try line(a, try std.fmt.allocPrint(a, FOLLOW, .{ id, id }));
@@ -313,8 +319,8 @@ pub fn command(
     const send = try line(a, try std.fmt.allocPrint(a, RAW, .{id}));
     const raw = try std.fmt.allocPrint(a, "{s} sh", .{send});
     // Variables of the loop's own shell: their texts have quotes of both kinds.
-    const loop = try std.fmt.allocPrint(a, "DROP={s}; RAW={s}; {s}", .{
-        try singleQuoted(a, drop), try singleQuoted(a, raw), LOOP,
+    const loop = try std.fmt.allocPrint(a, "OWN={s}; DROP={s}; RAW={s}; {s}", .{
+        if (own) "1" else "", try singleQuoted(a, drop), try singleQuoted(a, raw), LOOP,
     });
     var out: std.ArrayList([]const u8) = .empty;
     try out.appendSlice(a, &.{ "sh", "-c", loop, try std.fmt.allocPrint(a, "{s} sh", .{follow}) });
