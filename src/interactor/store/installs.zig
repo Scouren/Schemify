@@ -266,7 +266,7 @@ pub fn startOffer(
     }
     const way = o.way;
     const same = if (way) |w|
-        std.mem.eql(u8, if (w.method == .pip) o.lock else w.sha256, sha256) and sha256.len == 64
+        std.mem.eql(u8, if (w.method.locked()) o.lock else w.sha256, sha256) and sha256.len == 64
     else
         false;
     if (!same or try offerRefused(s, e, o)) {
@@ -290,6 +290,7 @@ pub fn startOffer(
     one.row.?.lock_sha256 = try a.dupe(u8, sha256);
     one.row.?.index = try a.dupe(u8, try s.setup.policy.rewrite(a, one.row.?.index));
     one.row.?.names = try dupeAll(a, one.row.?.names);
+    one.row.?.with = try dupeAll(a, one.row.?.with);
     const tools = (try platform.toolpath.root(&s.ctx, a)) orelse "";
     s.running = .{
         .id = try a.dupe(u8, id),

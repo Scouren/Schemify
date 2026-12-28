@@ -96,7 +96,7 @@ test "hostile case 7: platform lines a package may not write" {
         .{ ARC ++ " bin \"a\\\\..\\\\b\"", "inside the archive" },
         .{ BUILD, "`script`" },
         .{ BUILD ++ " script ../x.sh", "of the package" },
-        .{ BUILD ++ " script x.sh needs /bin/sh", "on PATH" },
+        .{ BUILD ++ " script x.sh needs /bin/sh", "not paths" },
         .{ "pip linux any script /lock", "of the package" },
         .{ "archive beos any https://example.org/x " ++ SHA, "the system is" },
         .{ "archive linux any https://example.org/x " ++ SHA ++ " run x.sh", "unknown word" },
@@ -158,4 +158,17 @@ test "malformed files are refused whole, naming the line" {
     const big = try a.alloc(u8, programs.TEXT_MAX + 1);
     @memset(big, '#');
     try t.expect(std.mem.indexOf(u8, try refusal(a, big, &.{}), "256 KiB") != null);
+}
+
+test "a line says the site it comes from, whatever its method" {
+    const W = programs.Way;
+    const at: W = .{ .method = .archive, .os = .linux, .arch = .any, .url = "https://a.org/x.tgz" };
+    try t.expectEqualStrings("a.org", at.site());
+    const own: W = .{ .method = .file, .os = .linux, .arch = .any, .url = "file:///home/x" };
+    try t.expectEqualStrings("", own.site());
+    for (std.enums.values(programs.Method)) |m| {
+        // A line with a lock file has no address of its own.
+        const bare: W = .{ .method = m, .os = .linux, .arch = .any };
+        try t.expectEqual(m.locked(), bare.site().len > 0);
+    }
 }

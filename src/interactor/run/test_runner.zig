@@ -286,6 +286,21 @@ test "models of one name in one run are compiled apart, and each job gets its ow
     };
 }
 
+test "VerA in OpenVAF's place is told to make OSDI" {
+    var b: Bed = undefined;
+    try b.init(1);
+    defer b.deinit();
+    const sim = try fakeSim(b.arena.allocator());
+    var c = try b.cfg(&sim, 1);
+    c.openvaf = try b.exe("vera", "[ \"$4\" = --emit-osdi ] || exit 9\ncp \"$1\" \"$3\"\n");
+    var r = run.Runner.init(&b.ctx, c);
+    defer r.deinit();
+    const body = "module va(A); endmodule\n";
+    try b.runAll(&r, &.{.{ .tool = .openvaf, .origin = .{ .body = body }, .out = "va.osdi" }});
+    try std.testing.expectEqualStrings("", b.message(0));
+    try std.testing.expectEqualStrings(body, try b.read("run/0/va.osdi"));
+}
+
 test "a body is compiled with Icarus's argument order; a failure says why" {
     var b: Bed = undefined;
     try b.init(1);

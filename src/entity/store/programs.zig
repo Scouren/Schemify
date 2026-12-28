@@ -1,7 +1,7 @@
 //! A package's `programs.records`: the programs it offers (simulators, compilers, layout tools),
 //! what the store says of each, how it runs, and one line per platform that says how it gets
 //! there: an official archive, a single file, a build of the official source with a script of
-//! the package, a Python environment from a lock file, or the vendor's page.
+//! the package, a Python or conda environment from a lock file, or the vendor's page.
 //!
 //!     schemify 1 programs
 //!
@@ -63,8 +63,25 @@ pub const Method = enum {
     build,
     /// A Python environment made from the package's lock file (every package with its hash).
     pip,
+    /// A conda-forge environment made from the package's lock file (every file with its hash):
+    /// a program whose maker has no build that runs everywhere, with the libraries it needs.
+    conda,
     /// Open the vendor's page; the person installs it.
     page,
+
+    /// Whether a lock file of the package says what is downloaded, not an address of the line.
+    pub fn locked(m: Method) bool {
+        return m == .pip or m == .conda;
+    }
+
+    /// Where the files a lock file lists come from, as a person reads it; null: the line's address.
+    pub fn index(m: Method) ?[]const u8 {
+        return switch (m) {
+            .pip => "the Python package index",
+            .conda => "conda-forge",
+            .archive, .file, .build, .page => null,
+        };
+    }
 };
 
 /// One platform line.
@@ -72,19 +89,29 @@ pub const Way = struct {
     method: Method,
     os: Os,
     arch: Arch,
-    /// What is downloaded, or the page. Empty for `pip`.
+    /// What is downloaded, or the page. Empty with a lock file.
     url: []const u8 = "",
-    /// Its sha256, 64 lower-case hex digits; empty for `pip` and `page`.
+    /// Its sha256, 64 lower-case hex digits; empty for `page` and with a lock file.
     sha256: []const u8 = "",
     /// Its size, 0 unknown.
     bytes: u64 = 0,
-    /// Where the programs are inside the archive (`.` its top); a build and a `pip` environment
-    /// put them in `bin`.
+    /// Where the programs are inside the archive (`.` its top); a build and an environment put
+    /// them in `bin`.
     bin: []const u8 = "bin",
     /// The build script, or the lock file: a file of the package.
     script: []const u8 = "",
     /// Programs a build needs on PATH.
     needs: []const []const u8 = &.{},
+    /// More programs of a `conda` environment that belong on PATH beside the one it is for.
+    with: []const []const u8 = &.{},
+
+    /// The site it comes from ("" this computer: a package author's own trial).
+    pub fn site(w: *const Way) []const u8 {
+        if (w.method.index()) |name| return name;
+        const at = std.mem.indexOf(u8, w.url, "://") orelse return "";
+        const rest = w.url[at + 3 ..];
+        return rest[0 .. std.mem.indexOfScalar(u8, rest, '/') orelse rest.len];
+    }
 };
 
 /// One program.
@@ -418,7 +445,7 @@ fn wayOf(m: Method, v: []const []const u8) union(enum) { ok: Way, err: []const u
             return .{ .err = "the architecture is x86_64, aarch64 or any" },
     };
     var i: usize = 2;
-    if (m != .pip) {
+    if (!m.locked()) {
         if (v.len < 3) return .{ .err = "it needs an address" };
         w.url = v[2];
         i = 3;
@@ -426,7 +453,7 @@ fn wayOf(m: Method, v: []const []const u8) union(enum) { ok: Way, err: []const u
         const own = m != .page and std.mem.startsWith(u8, w.url, "file:///");
         if (!own and !webUrl(w.url)) return .{ .err = "the address must be https" };
     }
-    if (m != .pip and m != .page) {
+    if (!m.locked() and m != .page) {
         if (v.len < 4 or !hex64(v[3])) {
             return .{ .err = "it needs the file's sha256, 64 hex digits" };
         }
@@ -434,14 +461,16 @@ fn wayOf(m: Method, v: []const []const u8) union(enum) { ok: Way, err: []const u
         i = 4;
     }
     while (i < v.len) : (i += 2) {
-        if (eql(u8, v[i], "needs") and m == .build) {
-            w.needs = v[i + 1 ..];
-            if (w.needs.len == 0 or w.needs.len > store.NEEDS_MAX) {
-                return .{ .err = "`needs` names 1 to 16 programs" };
+        const needs = eql(u8, v[i], "needs") and m == .build;
+        if (needs or (eql(u8, v[i], "with") and m == .conda)) {
+            const names = v[i + 1 ..];
+            if (names.len == 0 or names.len > store.NEEDS_MAX) {
+                return .{ .err = "`needs` and `with` name 1 to 16 programs" };
             }
-            for (w.needs) |p| if (!plainWord(p)) {
-                return .{ .err = "`needs` names programs on PATH" };
+            for (names) |p| if (!plainWord(p)) {
+                return .{ .err = "`needs` and `with` name programs, not paths" };
             };
+            if (needs) w.needs = names else w.with = names;
             break;
         }
         if (i + 1 == v.len) return .{ .err = "a word without its value" };
@@ -452,12 +481,12 @@ fn wayOf(m: Method, v: []const []const u8) union(enum) { ok: Way, err: []const u
         } else if (eql(u8, v[i], "bin") and m == .archive) {
             if (!inside(x, true)) return .{ .err = "`bin` is a folder inside the archive" };
             w.bin = x;
-        } else if (eql(u8, v[i], "script") and (m == .build or m == .pip)) {
+        } else if (eql(u8, v[i], "script") and (m == .build or m.locked())) {
             if (!inside(x, false)) return .{ .err = "`script` is a file of the package" };
             w.script = x;
         } else return .{ .err = "an unknown word in a platform line" };
     }
-    const scripted = m == .build or m == .pip;
+    const scripted = m == .build or m.locked();
     if (scripted and w.script.len == 0) return .{ .err = "it needs a `script` of the package" };
     return .{ .ok = w };
 }

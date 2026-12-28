@@ -153,14 +153,14 @@ pub fn box(ctx: *const platform.Context) store.view.Box {
     return if (platform.sandbox.tcpDenied()) .closed else .files;
 }
 
-/// Reads the lock file of a `pip` program again: the dialog shows this one's sha256.
+/// Reads the lock file of a program that has one again: the dialog shows this one's sha256.
 fn lockOf(ctx: *const platform.Context, a: Allocator, o: *Offer) Allocator.Error!void {
     o.lock = "";
     o.lock_why = "";
     const way = o.way orelse return;
-    if (way.method != .pip) return;
+    if (!way.method.locked()) return;
     const path = try std.fs.path.join(a, &.{ o.dir, way.script });
-    switch (try store_ops.program_steps.readLock(ctx, a, path)) {
+    switch (try store_ops.program_steps.readLock(ctx, a, way.method, path)) {
         .ok => |l| {
             o.lock = l.sha256;
             o.lock_rows = l.rows.len;

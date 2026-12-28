@@ -140,10 +140,12 @@ fn programs(ctx: *const Context, a: Allocator, path: []const u8, out: *List) All
         if (!platform.fs.exists(ctx.io, script)) {
             const f = "{s}: {s} is missing";
             try out.append(a, try std.fmt.allocPrint(a, f, .{ r.id, w.script }));
-        } else if (w.method == .pip) switch (try ops.program_steps.readLock(ctx, a, script)) {
-            .ok => {},
-            .err => |why| try out.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ r.id, why })),
-        };
+        } else if (w.method.locked()) {
+            const lock = try ops.program_steps.readLock(ctx, a, w.method, script);
+            if (lock == .err) {
+                try out.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ r.id, lock.err }));
+            }
+        }
         if (w.sha256.len > 0 and std.mem.startsWith(u8, w.url, "file:")) {
             const f = "{s}: a file:// address is only yours";
             try out.append(a, try std.fmt.allocPrint(a, f, .{r.id}));

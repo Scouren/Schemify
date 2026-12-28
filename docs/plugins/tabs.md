@@ -132,6 +132,7 @@ One line per system (`linux macos windows`) and architecture (`x86_64 aarch64`, 
 | `file` | the same for one runnable file (an AppImage) |
 | `build` | unpacks the source and runs the package's script in it with `PREFIX` (put the program there), `FINAL` (the folder `PREFIX` is moved to afterwards, for a program that keeps its own paths) and `JOBS`. On Linux it runs in a sandbox that writes only the source and `PREFIX` and, where the kernel can, has no network; without a sandbox only the app's own scripts run. Its output shows while it runs |
 | `pip` | a Python environment from the package's lock file (`script lock.txt`): every wheel with its hash, nothing built |
+| `conda` | the same from conda-forge (`script env.lock`): the program with every library it needs, for one whose maker has no build that runs on every Linux. `with` names more of its programs for `PATH` |
 | `page` | opens the maker's page |
 
 A lock file lists every package of the environment as `name==version` with one or more
@@ -140,6 +141,16 @@ addresses, paths, extras, markers and ranges are refused and named (`entity/stor
 reads a file Schemify writes from those rows, with no settings or environment of the person's, from
 the Python package index only. The install dialog shows the lock file's sha256, and one that changed
 after Allow installs nothing.
+
+A `conda` lock file is conda's explicit form: `@EXPLICIT`, then one
+`https://conda.anaconda.org/conda-forge/<platform>/<file>#sha256:<64 hex digits>` a line
+(`entity/store/condalock.zig`). Schemify downloads a pinned `micromamba` to unpack them; nothing is solved
+here, and no script of a package runs. To make one, for the platform it is for:
+
+```sh
+micromamba create --dry-run --json --no-rc --override-channels -c conda-forge --platform linux-64 -n x magic |
+  jq -r '"@EXPLICIT", (.actions.LINK[] | "\(.url)#sha256:\(.sha256)")' > lock/magic-linux-x86_64.lock
+```
 
 `file` is read strictly: `https` only, one line per platform, paths inside the package, a name no other
 package has (`programs.OURS` are the app's). `schemify plugin check` says what is refused.

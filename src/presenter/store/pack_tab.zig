@@ -11,6 +11,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
+const config = @import("../../entity/config/config.zig");
 const store = @import("../../entity/store/store.zig");
 const rec = @import("../editor/contribution.zig").records;
 const base = @import("store.zig");
@@ -279,6 +280,8 @@ fn slotButtons(w: *Writer, s: *const Store, o: *const Offer, top: []const u8, a:
     // ponytail: only the app's Racks; nothing of core starts an outside package's program yet, so a
     // path of the person's own for it would do nothing.
     if (!o.shipped) return;
+    // Neither can a program no setting starts (VerA is given as OpenVAF's).
+    if (o.row.sim == null and config.table.SimKind.parse(id) == null) return;
     const own = try rec.fmt(a, "core.program.own.{s}", .{id});
     try coreButton(w, own, top, "Use my own…", "sim.form", false);
     try rec.attr(w, "tooltip", "Name its file here, or an ssh host that has it");
@@ -338,13 +341,10 @@ fn facts(w: *Writer, o: *const Offer, box: []const u8, a: Allocator) Error!void 
     if (way.method == .page or std.mem.eql(u8, o.installed, o.row.release)) return;
     var text: std.ArrayList(u8) = .empty;
     try text.print(a, "{s} {s}: ", .{ o.row.title, o.row.release });
-    if (way.method == .pip) try text.appendSlice(a, "Python packages") else {
-        const url = way.url[(std.mem.indexOf(u8, way.url, "://") orelse 0) + 3 ..];
-        const host = url[0 .. std.mem.indexOfScalar(u8, url, '/') orelse url.len];
-        const mb = (way.bytes + 50_000) / 100_000;
-        try text.appendSlice(a, if (host.len > 0) host else "this computer");
-        try text.print(a, ", {d}.{d} MB", .{ mb / 10, mb % 10 });
-    }
+    const site = way.site();
+    try text.appendSlice(a, if (site.len > 0) site else "this computer");
+    const mb = (way.bytes + 50_000) / 100_000;
+    if (way.bytes > 0) try text.print(a, ", {d}.{d} MB", .{ mb / 10, mb % 10 });
     if (way.method == .build) try text.appendSlice(a, ", built on this computer");
     if (way.needs.len > 0) {
         try text.print(a, " (needs {s})", .{try std.mem.join(a, ", ", way.needs)});

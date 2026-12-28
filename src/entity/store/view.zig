@@ -137,8 +137,8 @@ pub const Offer = struct {
     row: *const programs.Row,
     /// This platform's line; null: none.
     way: ?*const programs.Way,
-    /// A `pip` way's lock file as it is now: its sha256 and how many packages it lists; or why it
-    /// cannot be used.
+    /// The way's lock file, if it has one, as it is now: its sha256 and how many packages it lists;
+    /// or why it cannot be used.
     lock: []const u8 = "",
     lock_rows: usize = 0,
     lock_why: []const u8 = "",

@@ -26,6 +26,7 @@ pub const items = @import("items.zig");
 pub const view = @import("view.zig");
 pub const programs = @import("programs.zig");
 pub const pylock = @import("pylock.zig");
+pub const condalock = @import("condalock.zig");
 /// A program's output as plain lines.
 pub const term = @import("term.zig");
 pub const tab = @import("tab.zig");

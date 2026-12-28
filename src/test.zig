@@ -219,6 +219,7 @@ test {
     _ = @import("entity/session/session_test.zig");
     _ = @import("entity/session/work.zig");
     _ = @import("entity/signed/test.zig");
+    _ = @import("entity/store/condalock.zig");
     _ = @import("entity/store/pylock.zig");
     _ = @import("entity/store/term.zig");
     _ = @import("entity/store/test_builds.zig");

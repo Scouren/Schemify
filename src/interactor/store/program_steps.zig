@@ -1,8 +1,8 @@
 //! The steps of a program's install (`program.zig`) that run something: unpacking an archive with
 //! the program that reads its kind, building a source with a script in the sandbox, placing a
-//! single file (an AppImage), and making a Python environment from a lock file. Each writes only
-//! the temp directories it is given. Every answer is null, or why it failed (in the caller's
-//! arena); only `error.OutOfMemory` is a Zig error.
+//! single file (an AppImage), and making a Python or conda environment from a lock file. Each
+//! writes only the temp directories it is given. Every answer is null, or why it failed (in the
+//! caller's arena); only `error.OutOfMemory` is a Zig error.
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -145,13 +145,16 @@ pub fn build(
 /// A package's lock file as it is on disk now: its packages and its sha256.
 pub const Lock = struct { rows: []const store.pylock.Row, sha256: []const u8 };
 
-/// Reads the lock file `path` (`store.pylock`): the rows pip is told of, or why it is none.
+/// Reads the lock file `path` of a `method` program (`store.pylock`, `store.condalock`): the rows
+/// pip or micromamba is told of, or why it is none.
 pub fn readLock(
     ctx: *const platform.Context,
     a: Allocator,
+    method: store.programs.Method,
     path: []const u8,
 ) Allocator.Error!platform.Res(Lock) {
     assert(std.fs.path.isAbsolute(path));
+    assert(method.locked());
     const name = std.fs.path.basename(path);
     const cwd = std.Io.Dir.cwd();
     const st = cwd.statFile(ctx.io, path, .{}) catch |e|
@@ -162,7 +165,11 @@ pub fn readLock(
         error.OutOfMemory => return error.OutOfMemory,
         else => return .{ .err = try platform.fail(a, name, e) },
     };
-    return switch (try store.pylock.read(a, text)) {
+    const got = switch (method) {
+        .conda => try store.condalock.read(a, text),
+        else => try store.pylock.read(a, text),
+    };
+    return switch (got) {
         .ok => |rows| .{ .ok = .{
             .rows = rows,
             .sha256 = try a.dupe(u8, &packages.sha256Hex(text)),
@@ -235,6 +242,112 @@ pub fn pip(
     const to = try std.fs.path.join(a, &.{ "..", "env", "bin", of.name });
     cwd.symLink(ctx.io, to, link, .{}) catch |e| return platform.osText(e);
     return null;
+}
+
+/// The program that unpacks conda's files, its release's own file for each system.
+const MAMBA = "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-1/" ++
+    "micromamba-";
+/// Its `(address, sha256)` here; null: it has none for this system.
+pub const mamba: ?[2][]const u8 = switch (builtin.os.tag) {
+    .linux => switch (builtin.cpu.arch) {
+        .x86_64 => .{
+            MAMBA ++ "linux-64",
+            "73ffc9f5294c552c6abf3c647a014e3076a19e6dccd01286302e923a1cba9d1d",
+        },
+        .aarch64 => .{
+            MAMBA ++ "linux-aarch64",
+            "5f052d6b83c48b49cadd4a1819600835e8d9d33052879a9b68c9880de90e4b07",
+        },
+        else => null,
+    },
+    .macos => switch (builtin.cpu.arch) {
+        .x86_64 => .{
+            MAMBA ++ "osx-64",
+            "0d6a447ffb45a422089b10da0ee284a975e3c511e8445d561ce527626c542324",
+        },
+        .aarch64 => .{
+            MAMBA ++ "osx-arm64",
+            "488515013ecdeb3756bb81439a58d612866abecd0b3f3bbbc69de5e31a04efff",
+        },
+        else => null,
+    },
+    else => null,
+};
+
+/// A conda environment to make: its packages, the channel they come from and the programs of it
+/// that go in `bin` (the first must be there).
+pub const Environment = struct {
+    rows: []const store.condalock.Row,
+    channel: []const u8,
+    names: []const []const u8,
+};
+
+/// Makes the conda environment `of` in `dir` (new) with the downloaded `exe` (`mamba`) and puts its
+/// programs in `<dir>/bin`. It solves nothing and runs no script of a package; a file whose hash
+/// differs ends it. Nothing of the person's conda settings is read. The folder is where it stays: a
+/// package's files hold its path.
+pub fn conda(
+    ctx: *const platform.Context,
+    a: Allocator,
+    l: Live,
+    exe: []const u8,
+    of: Environment,
+    dir: []const u8,
+) Why {
+    assert(std.fs.path.isAbsolute(dir));
+    assert(of.names.len > 0);
+    const cwd = std.Io.Dir.cwd();
+    const tmp = try std.fs.path.join(a, &.{ dir, ".tmp" });
+    if (try place(ctx, a, l, exe, tmp, "micromamba")) |why| return why;
+    defer cwd.deleteTree(ctx.io, tmp) catch {}; // tidy: allow(swallowed-error) inside the install
+    const lock = try std.fs.path.join(a, &.{ tmp, "env.lock" });
+    const text = try store.condalock.write(a, of.rows, of.channel);
+    if (try fs.writeAtomic(ctx.io, a, lock, text)) |why| return why;
+    var argv = try cleanly(ctx, a, tmp);
+    try network(ctx, a, &argv);
+    const env = try std.fs.path.join(a, &.{ dir, "env" });
+    try argv.appendSlice(a, &.{
+        try std.fs.path.join(a, &.{ tmp, "bin", "micromamba" }), "create",
+        "--no-rc",                                               "--no-env",
+        "--yes",                                                 "--skip-run-link-scripts",
+        "--no-pyc",                                              "-r",
+        tmp,                                                     "-p",
+        env,                                                     "--file",
+        lock,
+    });
+    if (try shell.run(ctx, a, l, dir, argv.items, "micromamba")) |why| return why;
+    const bin = try std.fs.path.join(a, &.{ dir, "bin" });
+    cwd.createDirPath(ctx.io, bin) catch |e| return platform.osText(e);
+    // Only the programs it is for reach PATH, not the environment's `python3` and the rest.
+    for (of.names, 0..) |name, i| {
+        const to = try std.fs.path.join(a, &.{ "..", "env", "bin", name });
+        if (!fs.exists(ctx.io, try std.fs.path.join(a, &.{ env, "bin", name }))) {
+            if (i > 0) continue;
+            return try std.fmt.allocPrint(a, "the environment has no `{s}`", .{name});
+        }
+        const link = try std.fs.path.join(a, &.{ bin, name });
+        cwd.symLink(ctx.io, to, link, .{}) catch |e| return platform.osText(e);
+    }
+    return null;
+}
+
+/// Why a ready-made program cannot run on this system, or null: NixOS keeps no loader where every
+/// other Linux has one.
+pub fn foreign(ctx: *const platform.Context) ?[]const u8 {
+    if (builtin.os.tag != .linux or !fs.exists(ctx.io, "/etc/NIXOS")) return null;
+    if (ctx.environ.get("NIX_LD") != null) return null;
+    return "NixOS runs no program made for other Linux systems: set " ++
+        "`programs.nix-ld.enable = true`, or install it with nix";
+}
+
+/// Whether the file at `path` is a program that needs the loader every other Linux has.
+pub fn needsLoader(ctx: *const platform.Context, path: []const u8) bool {
+    var buf: [4096]u8 = undefined; // the loader's path is right behind the headers
+    const f = std.Io.Dir.cwd().openFile(ctx.io, path, .{}) catch return false;
+    defer f.close(ctx.io);
+    const n = f.readPositionalAll(ctx.io, &buf, 0) catch return false;
+    const head = buf[0..n];
+    return std.mem.startsWith(u8, head, "\x7fELF") and std.mem.find(u8, head, "/ld-linux") != null;
 }
 
 /// Why `dir` is no install: `bin` is not a folder really inside it, or holds none of `names`

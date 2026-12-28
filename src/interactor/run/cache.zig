@@ -389,9 +389,16 @@ fn build(io: Io, a: Allocator, cfg: *const tools.Config, e: *const Entry) !State
             break :blk p;
         },
     };
-    var argv: [4][]const u8, const what = switch (s.tool) {
-        .openvaf => .{ .{ cfg.openvaf, src, "-o", part }, "Verilog-A → OSDI" },
-        .iverilog => .{ .{ cfg.iverilog, "-o", part, src }, "Verilog → VVP" },
+    // VerA in OpenVAF's place makes several things: its last word says which. Any other compiler
+    // of the person's is started as OpenVAF is.
+    const vera = std.mem.startsWith(u8, std.fs.path.basename(cfg.openvaf), "vera");
+    var words: [5][]const u8, const n: usize, const what = switch (s.tool) {
+        .openvaf => .{
+            .{ cfg.openvaf, src, "-o", part, "--emit-osdi" },
+            if (vera) 5 else 4,
+            "Verilog-A → OSDI",
+        },
+        .iverilog => .{ .{ cfg.iverilog, "-o", part, src, "" }, 4, "Verilog → VVP" },
         .copy => {
             const made = if (s.origin == .body) {} else cwd.copyFile(src, cwd, part, io, .{});
             made catch |x| return .{ .failed = try platform.fail(
@@ -405,7 +412,8 @@ fn build(io: Io, a: Allocator, cfg: *const tools.Config, e: *const Entry) !State
         },
     };
     const log_path = try std.fmt.allocPrint(a, "{s}.log", .{cached});
-    const p = startLogged(io, cfg, &argv, log_path) catch |x| {
+    const argv = words[0..n];
+    const p = startLogged(io, cfg, argv, log_path) catch |x| {
         const msg = try process.spawnError(a, argv[0], "compiler", "the user config", x);
         return .{ .failed = try std.fmt.allocPrint(
             a,
@@ -457,7 +465,7 @@ fn isWord(c: u8) bool {
 fn startLogged(
     io: Io,
     cfg: *const tools.Config,
-    argv: *[4][]const u8,
+    argv: [][]const u8,
     log_path: []const u8,
 ) !process.Process {
     assert(cfg.timeout_ms > 0);

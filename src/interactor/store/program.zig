@@ -66,11 +66,12 @@ pub const Row = struct {
     bin: []const u8 = "bin",
     /// The program's file names, best first: the install holds one of them.
     names: []const []const u8,
-    /// `pip`: the lock file, absolute, the sha256 it had when the person allowed it, and where its
-    /// packages come from.
+    /// An environment's: the lock file, absolute, the sha256 it had when the person allowed it,
+    /// where its packages come from, and (`conda`) more programs of it for PATH.
     lock: []const u8 = "",
     lock_sha256: []const u8 = "",
     index: []const u8 = PYPI,
+    with: []const []const u8 = &.{},
 };
 
 /// The Python package index.
@@ -98,6 +99,8 @@ pub fn ofRow(
             .bin = way.bin,
             .names = try std.mem.concat(a, []const u8, &.{ &.{row.program}, row.also }),
             .lock = script,
+            .index = if (way.method == .conda) store.condalock.CHANNEL else PYPI,
+            .with = way.with,
         },
     };
     if (way.method == .build) {
@@ -186,12 +189,12 @@ fn xgetbv() u32 {
 
 /// Installs `i` under the tools directory; the report holds one line.
 pub fn install(ctx: *const platform.Context, a: Allocator, i: Install) Allocator.Error!Report {
-    const pip = if (i.row) |r| r.method == .pip else false;
-    assert(i.url.len > 0 or i.source != null or pip);
+    const locked = if (i.row) |r| r.method.locked() else false;
+    assert(i.url.len > 0 or i.source != null or locked);
     var r: Report = .{};
     var how: []const u8 = "";
     var why: ?[]const u8 = null;
-    if (pip) why = try run(ctx, a, i, null);
+    if (locked) why = try run(ctx, a, i, null);
     if (i.source) |s| {
         why = try run(ctx, a, i, .{ .url = s.url, .sha256 = s.sha256, .build = s });
         how = if (why == null) ", built for this computer" else "";
@@ -233,8 +236,8 @@ pub fn remove(ctx: *const platform.Context, a: Allocator, name: []const u8) Allo
 /// One file to install from; `build` non-null: it holds source.
 const Archive = struct { url: []const u8, sha256: []const u8, build: ?Source = null };
 
-/// The failure text, or null when `i` is installed from `from` (null: a `pip` row, which
-/// downloads by its lock file).
+/// The failure text, or null when `i` is installed from `from` (null: an environment,
+/// which downloads by its lock file).
 fn run(
     ctx: *const platform.Context,
     a: Allocator,
@@ -278,18 +281,21 @@ fn run(
             if (try steps.unpack(ctx, a, l, plan)) |why| return why;
         }
     } else {
-        // A Python environment names its own directory: it is made in place, without `STATE`.
+        // An environment names its own directory: it is made in place, without `STATE`.
         cleanup(ctx, a, &.{dir});
-        say(i, .build);
-        if (try python(ctx, a, l, &i.row.?, dir)) |why| {
+        if (try environment(ctx, a, l, i, .{ .archive = archive, .dir = dir })) |why| {
             cleanup(ctx, a, &.{dir});
             return why;
         }
     }
     const at = if (from == null) dir else part;
     if (try steps.holds(ctx, a, at, bin, if (i.row) |r| r.names else &.{})) |why| return why;
+    if (from != null and from.?.build == null) for (if (i.row) |r| r.names else &.{i.name}) |n| {
+        const exe = try std.fs.path.join(a, &.{ at, bin, n });
+        if (steps.needsLoader(ctx, exe)) if (steps.foreign(ctx)) |why| return why;
+    };
     const state = try std.fmt.allocPrint(a, "ok {s}{s}\nbin {s}\n", .{
-        if (from) |f| f.sha256 else "pip",
+        if (from) |f| f.sha256 else @tagName(i.row.?.method),
         if (from != null and from.?.build != null) " built" else "",
         bin,
     });
@@ -302,17 +308,18 @@ fn run(
     return dropOlder(ctx, a, tools, i);
 }
 
-/// Makes the Python environment of `r` in `dir`: from the lock file as the person allowed it, with
-/// no file the index revoked.
-fn python(
+/// Makes the environment of `i` in `at.dir`: from the lock file as the person allowed it, with no
+/// file the index revoked. `at.archive` is where micromamba lands.
+fn environment(
     ctx: *const platform.Context,
     a: Allocator,
     l: shell.Live,
-    r: *const Row,
-    dir: []const u8,
+    i: Install,
+    at: struct { archive: []const u8, dir: []const u8 },
 ) Allocator.Error!?[]const u8 {
-    assert(r.method == .pip);
-    const lock = switch (try steps.readLock(ctx, a, r.lock)) {
+    const r = &i.row.?;
+    assert(r.method.locked());
+    const lock = switch (try steps.readLock(ctx, a, r.method, r.lock)) {
         .ok => |x| x,
         .err => |why| return why,
     };
@@ -320,11 +327,25 @@ fn python(
         return "its lock file changed since you allowed it; press Install again";
     }
     for (lock.rows) |x| for (x.hashes) |h| if (try revoked(ctx, a, h)) return REVOKED;
+    if (r.method == .conda) {
+        const tool = steps.mamba orelse return "conda-forge has nothing for this system";
+        if (steps.foreign(ctx)) |why| return why;
+        say(i, .download);
+        const f: Archive = .{ .url = tool[0], .sha256 = tool[1] };
+        if (try download(ctx, a, l, f, at.archive)) |why| return why;
+        say(i, .unpack);
+        return steps.conda(ctx, a, l, at.archive, .{
+            .rows = lock.rows,
+            .channel = r.index,
+            .names = try std.mem.concat(a, []const u8, &.{ r.names[0..1], r.with }),
+        }, at.dir);
+    }
+    say(i, .build);
     return steps.pip(ctx, a, l, .{
         .rows = lock.rows,
         .index = r.index,
         .name = r.names[0],
-    }, dir);
+    }, at.dir);
 }
 
 const REVOKED = "the store index revoked this file; nothing downloaded";

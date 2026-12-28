@@ -270,6 +270,58 @@ fn locked(w: *t.World) !program.Install {
     return i;
 }
 
+test "a conda environment: micromamba gets the lock's files alone, and PATH the named programs" {
+    var w: t.World = undefined;
+    try world(&w);
+    defer w.deinit();
+    const a = w.a();
+    const steps = ops.program_steps;
+    const channel = ops.store.condalock.CHANNEL;
+    const hash: [64]u8 = @splat('a');
+    const line = channel ++ "/linux-64/hello-1-0.conda#sha256:" ++ hash ++ "\n";
+    _ = try w.write("pkg/env.lock", "# made by a tool\n@EXPLICIT\n" ++ line);
+    // The row: its lock file is the package's, and says what is asked for.
+    const row = (try want(&w, "", "conda", "", "script env.lock with hi")).row.?;
+    try testing.expectEqualStrings(channel, row.index);
+    try testing.expectEqualStrings("hi", row.with[0]);
+    const lock = (try steps.readLock(&w.ctx, a, .conda, row.lock)).ok;
+    // A stand-in for micromamba: it keeps the file it was given and makes an environment.
+    const fake =
+        \\#!/bin/sh
+        \\[ -z "$CONDA_PREFIX" ] && [ "$1" = create ] || exit 9
+        \\while [ $# -gt 0 ]; do
+        \\  case $1 in -p) env=$2 ;; --file) cp "$2" "$HOME/../asked" ;; esac
+        \\  shift
+        \\done
+        \\mkdir -p "$env/bin"
+        \\for n in hello hi python3; do printf '#!/bin/sh\\necho env\\n' > "$env/bin/$n"; done
+        \\chmod +x "$env/bin/"*
+        \\
+    ;
+    try w.env.put("CONDA_PREFIX", "/elsewhere");
+    const l: @import("shell.zig").Live = .{ .log = w.path("log") };
+    _ = try w.write("mamba", fake);
+    const of: steps.Environment = .{
+        .rows = lock.rows,
+        .channel = row.index,
+        .names = &.{ "hello", "hi", "absent" },
+    };
+    const dir = w.path("tools/hello-1");
+    try std.Io.Dir.cwd().createDirPath(testing.io, dir);
+    try testing.expectEqual(null, try steps.conda(&w.ctx, a, l, w.path("mamba"), of, dir));
+    try testing.expectEqualStrings("@EXPLICIT\n" ++ line, try w.read("tools/hello-1/asked"));
+    const bin = try platform.fs.children(testing.io, a, w.path("tools/hello-1/bin"));
+    try testing.expectEqual(2, bin.len); // not the environment's python3
+    try testing.expect(!platform.fs.exists(testing.io, w.path("tools/hello-1/.tmp")));
+    // One that brings another program is no install.
+    _ = try w.write("mamba", fake);
+    var other = of;
+    other.names = &.{"absent"};
+    try std.Io.Dir.cwd().createDirPath(testing.io, w.path("tools/x"));
+    const why = try steps.conda(&w.ctx, a, l, w.path("mamba"), other, w.path("tools/x"));
+    try testing.expectEqualStrings("the environment has no `absent`", why.?);
+}
+
 test "hostile: a lock file that would run a package's own code runs nothing" {
     var w: t.World = undefined;
     try world(&w);

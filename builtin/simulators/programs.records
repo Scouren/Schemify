@@ -1,7 +1,8 @@
 schemify 1 programs
 
 # The simulators and compilers: what the Simulators tab says of each, how it runs, and where it comes from.
-# Every address is the maker's own, pinned by the file's sha256 (checked 2026-12-03).
+# Every address is the maker's own, pinned by the file's sha256 (checked 2026-12-28); `lock/` names the
+# conda-forge files of a program whose maker has no build that runs on every Linux.
 
 program ngspice
   title ngspice
@@ -169,6 +170,7 @@ program openvaf
   color 2b6cb0
   chips verilog-a
   home https://github.com/OpenVAF/OpenVAF-Reloaded
+  note "It links what it compiles: gcc, clang or binutils must be installed."
   release osdi_0.4
   program openvaf
   also openvaf-r
@@ -176,7 +178,29 @@ program openvaf
   here "runs on this machine only"
   archive linux x86_64 https://fides.fe.uni-lj.si/openvaf/download/openvaf-reloaded-osdi_0.4-linux_x64.tar.gz 6dbb2b51cc5df17602f8358e45d390e296295a01cd9410a7ab496d36e743c4cc bytes 57860568 bin .
   archive windows x86_64 https://fides.fe.uni-lj.si/openvaf/download/openvaf-reloaded-osdi_0.4-win_x64.zip 81a6d97e2261fe12925ffc8c5dfbce4412ebdd8c656519c9541e49e2b42090a9 bytes 16856467 bin .
-  page macos any https://github.com/OpenVAF/OpenVAF-Reloaded/releases
+  archive macos aarch64 https://github.com/OpenVAF/OpenVAF-Reloaded/releases/download/v24.0.3mob/openvaf-r-v24.0.3mob-macos-aarch64.tar.gz 65e18ebf433ee5e0d303b166a3bcc2eb80219d784617491db5a0d951bbe18b39 bytes 37737102 bin openvaf-r-v24.0.3mob-macos-aarch64/bin
+  archive macos x86_64 https://github.com/OpenVAF/OpenVAF-Reloaded/releases/download/v24.0.2mob/openvaf-r-v24.0.2mob-macos-x86_64.tar.gz 25df00f3fbf7478b77eebe11ae2e4bc5c929001a3428e221ef87a6b705e94c0a bytes 48260652 bin openvaf-r-v24.0.2mob-macos-x86_64/bin
+
+program vera
+  title VerA
+  group compiler
+  publisher "scouren · Apache-2.0"
+  license Apache-2.0
+  summary "Verilog-A to Zig, OSDI and Verilog"
+  about "Compiles Verilog-A to OSDI for ngspice, and to device code a simulator builds in. To compile this project's models with it, give it as OpenVAF-r's own file."
+  color 6b46c1
+  chips verilog-a
+  home https://github.com/Scouren/VerA
+  note "For OSDI it needs Zig 0.18.0-dev on PATH, which it does not bring."
+  release 0.23.0
+  program vera
+  probe --version
+  here "runs on this machine only"
+  archive linux x86_64 https://github.com/Scouren/VerA/releases/download/v0.23.0/vera-v0.23.0-x86_64-linux-gnu.tar.gz e3acbdccfddf320898257cee7b83a3ccc659542d20d9f6da4557a76bc589337a bytes 15141758 bin .
+  archive linux aarch64 https://github.com/Scouren/VerA/releases/download/v0.23.0/vera-v0.23.0-aarch64-linux-gnu.tar.gz 3bc595b74ceb6a8a7bac2bfcd07e7a6ba4a9268982788285d82cadc50d93c149 bytes 14628310 bin .
+  archive macos x86_64 https://github.com/Scouren/VerA/releases/download/v0.23.0/vera-v0.23.0-x86_64-macos.tar.gz a851f2cda4a13917b143c4e8e30e8735f87149b1f43310154db9d98b88d67cd9 bytes 4791516 bin .
+  archive macos aarch64 https://github.com/Scouren/VerA/releases/download/v0.23.0/vera-v0.23.0-aarch64-macos.tar.gz 29ab460e65ed4de6bf8277fb68b01b6a281e48b59db497a4456f647cd6d5bda6 bytes 4575387 bin .
+  archive windows x86_64 https://github.com/Scouren/VerA/releases/download/v0.23.0/vera-v0.23.0-x86_64-windows.tar.gz bceb336807c13142a731d64f909c4e4a0562d390555a60077be52f74cc378dc9 bytes 4755360 bin .
 
 program iverilog
   title "Icarus Verilog"
@@ -188,9 +212,12 @@ program iverilog
   color 2c7a7b
   chips mixed-signal
   home https://github.com/steveicarus/iverilog
+  release 13.0
   program iverilog
   probe -V
   here "runs on this machine only"
+  conda linux x86_64 script lock/iverilog-linux-x86_64.lock bytes 12270363 with vvp
+  conda macos x86_64 script lock/iverilog-macos-x86_64.lock bytes 3976141 with vvp
   page linux any https://github.com/steveicarus/iverilog
   page macos any https://formulae.brew.sh/formula/icarus-verilog
   page windows any https://bleyer.org/icarus/

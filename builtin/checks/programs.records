@@ -1,7 +1,8 @@
 schemify 1 programs
 
-# The layout programs: what the Layout tab says of each, and its maker's page per platform.
-# ponytail: pages only. A `build` or `archive` line, as the simulators have, once each is pinned.
+# The layout programs: what the Layout tab says of each, and where it comes from: the maker's own file
+# pinned by its sha256, or the conda-forge files `lock/` names where the maker has none that runs on
+# every Linux (checked 2026-12-28).
 
 program klayout
   title KLayout
@@ -13,11 +14,12 @@ program klayout
   color 3d6b8f
   chips layout
   home https://www.klayout.org
+  release 0.30.14
   program klayout
   probe -v
   page linux any https://www.klayout.de/build.html
   page macos any https://www.klayout.de/build.html
-  page windows any https://www.klayout.de/build.html
+  archive windows x86_64 https://www.klayout.org/downloads/Windows/klayout-0.30.14-win64.zip 04fecd0b7386f3cd4d601f0a3082d3714e69ef2db415781736217433b1811c0d bytes 372273394 bin klayout-0.30.14-win64
 
 program magic
   title Magic
@@ -29,8 +31,11 @@ program magic
   color 6b4f8f
   chips layout
   home https://opencircuitdesign.com/magic/
+  release 8.3.678
   program magic
   probe --version
+  conda linux x86_64 script lock/magic-linux-x86_64.lock bytes 45266867
+  conda linux aarch64 script lock/magic-linux-aarch64.lock bytes 45093248
   page linux any https://github.com/RTimothyEdwards/magic/releases
   page macos any https://github.com/RTimothyEdwards/magic/releases
 
@@ -44,24 +49,26 @@ program netgen
   color 5a6b3d
   chips layout
   home https://opencircuitdesign.com/netgen/
+  release 1.5.337
   program netgen
+  conda linux x86_64 script lock/netgen-linux-x86_64.lock bytes 7502171
   page linux any https://github.com/RTimothyEdwards/netgen
   page macos any https://github.com/RTimothyEdwards/netgen
 
 program gpurify
   title GPurify
   group layout
-  publisher "OpenFAT · MIT"
+  publisher "scouren · MIT"
   license MIT
   summary "DRC, LVS, ERC and PEX in one"
   about "All four checks, on the CPU or the GPU. It carries its own decks for SKY130, GF180MCU, SG13G2 and ASAP7, and a rule it could not check never counts as passed."
   color 8f3d4a
   chips layout
-  home https://github.com/OpenFAT/GPurify
+  home https://github.com/Scouren/GPurify
   program gpurify
-  page linux any https://github.com/OpenFAT/GPurify
-  page macos any https://github.com/OpenFAT/GPurify
-  page windows any https://github.com/OpenFAT/GPurify
+  page linux any https://github.com/Scouren/GPurify
+  page macos any https://github.com/Scouren/GPurify
+  page windows any https://github.com/Scouren/GPurify
 
 program calibre
   title Calibre

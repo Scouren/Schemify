@@ -120,9 +120,10 @@ fn ask(e: *Editor, o: *const Offer, way: *const store.programs.Way) Allocator.Er
     }.f;
     if (!o.shipped) try put(a, &rows, "Offered by", try std.fmt.allocPrint(a, "the package {s}, " ++
         "which is not part of Schemify", .{o.package}));
-    if (way.method == .pip) {
+    if (way.method.index()) |from| {
         if (o.lock_why.len > 0) return e.sayf("{s}: {s}", .{ o.row.title, o.lock_why });
-        try put(a, &rows, "From", "the Python package index, each file checked by its sha256");
+        const each = "{s}, each file checked by its sha256";
+        try put(a, &rows, "From", try std.fmt.allocPrint(a, each, .{from}));
         const f = "{d} in {s}, sha256 {s}…{s}";
         try put(a, &rows, "Packages", try std.fmt.allocPrint(a, f, .{
             o.lock_rows, way.script, o.lock[0..8], o.lock[56..],
@@ -151,7 +152,7 @@ fn ask(e: *Editor, o: *const Offer, way: *const store.programs.Way) Allocator.Er
         .verb = "Install",
         .rows = rows.items,
         .grant = &.{},
-        .program = try a.dupe(u8, if (way.method == .pip) o.lock else way.sha256),
+        .program = try a.dupe(u8, if (way.method.locked()) o.lock else way.sha256),
     };
     e.showDialog(.grants, "core.grants");
     assert(e.store.consent.?.rows.len >= 2);
