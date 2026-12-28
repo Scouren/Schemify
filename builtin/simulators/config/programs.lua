@@ -58,15 +58,17 @@ return {
     title = "Xyce",
     group = "simulator",
     publisher = "Sandia · GPL-3.0",
-    license = "GPL-3.0; the official builds hold proprietary models",
+    license = "GPL-3.0; Sandia's own builds hold proprietary models",
     summary = "Parallel SPICE from Sandia",
-    about = [[
-      Parallel transient and harmonic balance. Netlists use the xyce dialect; Verilog-A
-      through OpenVAF.]],
+    about = "Large transients and harmonic balance. Netlists use the xyce dialect.",
     color = "7a3b8f",
     chips = { "spice" },
     analyses = { "op", "dc", "ac", "tran", "noise", "hb", "MC" },
     home = "https://xyce.sandia.gov",
+    note = [[
+      The Linux build is Schemify's, from Sandia's source: the open models only. It loads no
+      Verilog-A.]],
+    release = "7.10.0",
     program = "Xyce",
     probe = "-v",
     grammar = "xyce",
@@ -76,6 +78,12 @@ return {
     features = { "subckt_params" },
     remote = true,
     get = {
+      {
+        "archive", os = "linux", arch = "x86_64",
+        url = "https://github.com/Scouren/Schemify-Releases/releases/download/xyce-7.10.0/xyce-7.10.0-linux-x86_64.tar.gz",
+        sha256 = "eb1b126f11df5299375881101c6ecd7949ec34a450f28bbcd15aa1c719064bfd",
+        bytes = 25256962, bin = "xyce-7.10.0-linux-x86_64/bin",
+      },
       { "page", os = "linux", url = "https://xyce.sandia.gov/downloads/executables/" },
       { "page", os = "macos", url = "https://xyce.sandia.gov/downloads/executables/" },
       { "page", os = "windows", url = "https://xyce.sandia.gov/downloads/executables/" },

@@ -183,6 +183,7 @@ pub fn wirePorts(
 ) void {
     assert(sc.host != null);
     set.funcs = sc.host.?.registry();
+    store_setup.host = sc.host.?; // its pages need no process: a module draws them, or a file
     if (sc.host.?.procs != null) {
         set.dyn = sc.host.?.dyn();
         sc.ed.tools_dyn = set.dyn;
@@ -197,7 +198,6 @@ pub fn wirePorts(
         set.package_dir = .{ .ctx = sc.host.?, .dir = doors.pluginPackageDir };
         rig.deck = doors.deckDoor(sc.host.?); // Simulate's deck step is a plugin job
         store_setup.dyn = &sc.host.?.dynamic;
-        store_setup.host = sc.host.?;
         store_setup.jobs = .{ .ctx = sc.host.?, .run = doors.pdkJob };
     }
     set.sims = rig.wrappers.descs;

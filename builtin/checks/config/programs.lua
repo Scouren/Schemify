@@ -7,7 +7,7 @@ return {
     id = "klayout",
     title = "KLayout",
     group = "layout",
-    publisher = "KLayout · GPL-2.0",
+    publisher = "KLayout · GPL-3.0",
     license = "GPL-3.0",
     summary = "Layout viewer, DRC and LVS",
     about = [[
@@ -16,10 +16,19 @@ return {
     color = "3d6b8f",
     chips = { "layout" },
     home = "https://www.klayout.org",
+    note = [[
+      The Linux build is Schemify's, from KLayout's source, with Ruby and Python inside so that
+      decks run. Its window needs libX11-xcb and fontconfig.]],
     release = "0.30.14",
     program = "klayout",
     probe = "-v",
     get = {
+      {
+        "archive", os = "linux", arch = "x86_64",
+        url = "https://github.com/Scouren/Schemify-Releases/releases/download/klayout-0.30.14/klayout-0.30.14-linux-x86_64.tar.gz",
+        sha256 = "3f253b0b6b566049fbfb583fe74a06a4629e5c1ac927b72fe178a785bcc36f32",
+        bytes = 59524346, bin = "klayout-0.30.14-linux-x86_64/bin",
+      },
       { "page", os = "linux", url = "https://www.klayout.de/build.html" },
       { "page", os = "macos", url = "https://www.klayout.de/build.html" },
       {
