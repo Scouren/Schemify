@@ -47,8 +47,8 @@ test "new, check, preview round trip" {
     _ = try w.read("netcount/sdk/lib/libschemify.a");
     _ = try w.read("netcount/sdk/rust/Cargo.toml");
     try testing.expect(!t.has(try w.read("netcount/Cargo.toml"), "../"));
-    const manifest = try w.read("netcount/schemify.project");
-    try testing.expect(t.has(manifest, "plugin netcount path netcount.wasm"));
+    const manifest = try w.read("netcount/config/plugin.lua");
+    try testing.expect(t.has(manifest, "module = \"netcount.wasm\""));
     try testing.expect(t.has(try joined(a, try problems(&w, pkg)), "build the module first"));
     _ = try w.write("netcount/netcount.wasm", "\x00asm\x01\x00\x00\x00");
     const none = try problems(&w, pkg);
@@ -78,9 +78,12 @@ fn negativeSpace(w: *t.World, pkg: []const u8) !void {
     _ = try w.write("netcount/README.md", try std.mem.concat(a, u8, &.{
         readme, "<img src=x>\n![remote](https://e.org/x.png)\n",
     }));
-    const manifest = try w.read("netcount/schemify.project");
-    const asks = try std.mem.concat(a, u8, &.{ manifest, "  grant read_project\n" });
-    _ = try w.write("netcount/schemify.project", asks);
+    const manifest = try w.read("netcount/config/plugin.lua");
+    const end = std.mem.lastIndexOfScalar(u8, manifest, '}').?;
+    const asks = try std.mem.concat(a, u8, &.{
+        manifest[0..end], "  grants = { \"read_project\" },\n}\n",
+    });
+    _ = try w.write("netcount/config/plugin.lua", asks);
     const first = try joined(a, try problems(w, pkg));
     try testing.expect(t.has(first, "no `grant read_project <reason>`"));
     const listing = try w.read("netcount/listing");
@@ -354,16 +357,16 @@ test "a process plugin that ships no container publishes: the app has its own" {
         .publisher = "acme",
     });
     try testing.expect(made == .ok);
-    const rest = "\n  grant spawn:python3\n  child python3 plugin.py\n  prefix shim\n  tools tools.records\n";
-    _ = try w.write("shim/tools.records", "schemify 1 tools\n");
-    _ = try w.write("shim/plugin.py", "");
+    _ = try w.write("shim/config/tools.lua", "return {}\n");
+    _ = try w.write("shim/src/plugin.py", "");
     const listing = try w.read("shim/listing");
     _ = try w.write("shim/listing", try std.mem.concat(a, u8, &.{
         listing, "grant spawn:python3 Runs its program\n",
     }));
     for ([_]struct { []const u8, bool }{ .{ "pyshim.wasm", true }, .{ "other.wasm", false } }) |x| {
-        _ = try w.write("shim/schemify.project", try std.mem.concat(a, u8, &.{
-            "schemify 1 project\n\nplugin shim path ", x[0], rest,
+        _ = try w.write("shim/config/plugin.lua", try std.mem.concat(a, u8, &.{
+            "return { name = \"shim\", module = \"",                                          x[0], "\", prefix = \"shim\", ",
+            "child = { \"python3\", \"src/plugin.py\" }, grants = { \"spawn:python3\" } }\n",
         }));
         const text = try joined(a, try problems(&w, pkg));
         const refused = t.has(text, "build the module first") or t.has(text, "build it first");
