@@ -104,6 +104,11 @@ fn negativeSpace(w: *t.World, pkg: []const u8) !void {
     _ = try w.write("dusk/x.wasm", "\x00asm");
     const bad = try joined(a, try problems(w, dusk));
     try testing.expect(t.has(bad, "removes `canvas`") and t.has(bad, "holds no code"));
+    const lua = "return { { \"remove\", \"canvas\" }, { \"style\", \"core.row\", fg = \"@x\" } }";
+    _ = try w.write("dusk/config/theme.lua", lua);
+    const said = try joined(a, try problems(w, dusk));
+    try testing.expect(t.has(said, "theme.lua: `remove canvas`: removes `canvas`"));
+    try testing.expect(t.has(said, "theme.lua: `style core.row`: `core.` nodes"));
     // What the app drops from a theme, the check names, each by its line.
     _ = try w.write("dusk/dusk.records", "color ink 101010\nnode a label\n" ++
         "  parent core.grants.list\nset file.save command core.grants.ok\n" ++

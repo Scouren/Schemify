@@ -37,11 +37,11 @@ const BASE = default_ui.ui ++ "\n" ++ default_ui.keymap ++ "\n" ++ CORE_PANES;
 
 /// The core layer: the trust and permission dialogs and the store strip's classes, composed after
 /// the theme so none restyles them.
-const CORE_LAYER = @embedFile("../core_layer.records");
+const CORE_LAYER = @embedFile("core_layer.records");
 
 /// The consent buttons of a light chat, laid over the core layer's dark ones. Like those, plain
 /// colours: no token of a theme or a plugin reaches what a person says yes with.
-const CORE_LIGHT = CORE_LAYER ++ @embedFile("../core_light.records");
+const CORE_LIGHT = CORE_LAYER ++ @embedFile("core_light.records");
 
 /// Presents the editor's state contribution: its values patched in place while its tree
 /// records and the plugins' are unchanged, else the tables composed again.

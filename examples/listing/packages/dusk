@@ -16,4 +16,4 @@ token canvas.bg 16181c
 token canvas.wire 4f8fc9
 token canvas.symbol 8fb84a
 release 1.0.0 git https://github.com/acme/dusk 0123456789abcdef0123456789abcdef01234567
-asset 346 2026-11-08
+asset 511 2026-11-08

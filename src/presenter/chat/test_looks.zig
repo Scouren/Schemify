@@ -7,8 +7,8 @@ const ui = @import("../../entity/ui/ui.zig");
 const default_ui = @import("default_ui");
 
 /// The core layer, and what a light chat lays over it (`app/compose.zig`).
-const DARK = @embedFile("../../core_layer.records");
-const LIGHT = DARK ++ @embedFile("../../core_light.records");
+const DARK = @embedFile("core_layer.records");
+const LIGHT = DARK ++ @embedFile("core_light.records");
 
 /// The relative luminance of an RGBA8 colour (WCAG 2).
 fn luminance(rgba: u32) f64 {

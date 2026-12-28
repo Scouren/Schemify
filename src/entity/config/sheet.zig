@@ -18,7 +18,7 @@ const SCRIPT = @embedFile("sheet.lua");
 pub const TEXT_MAX: usize = 1 << 20;
 
 /// What a file is.
-pub const Kind = enum { project, plugin, programs, tools, tab };
+pub const Kind = enum { project, plugin, programs, tools, tab, ui };
 
 /// The config files a plugin.lua names by being beside them.
 // tidy: allow-fn(bool-heavy-struct) one per read, never a table row
@@ -27,6 +27,7 @@ pub const Beside = struct {
     programs: bool = false,
     tab: bool = false,
     skill: bool = false,
+    theme: bool = false,
 };
 
 pub const Text = union(enum) { ok: []const u8, err: []const u8 };
@@ -91,9 +92,9 @@ pub fn records(
     defer vm.deinit();
     var host: Host = .{ .a = a, .file = name, .src = src };
     const head = "local KIND, FILE, HAVE = \"{t}\", \"{s}\", " ++
-        "{{ tools = {}, programs = {}, tab = {}, skill = {} }} ";
+        "{{ tools = {}, programs = {}, tab = {}, skill = {}, theme = {} }} ";
     const text = try std.fmt.allocPrint(a, head ++ "{s}", .{
-        kind, name, beside.tools, beside.programs, beside.tab, beside.skill, SCRIPT,
+        kind, name, beside.tools, beside.programs, beside.tab, beside.skill, beside.theme, SCRIPT,
     });
     if (vm.run(&host, "sheet", text)) |e| {
         const own = "sheet: ";

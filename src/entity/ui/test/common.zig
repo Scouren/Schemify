@@ -7,20 +7,28 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const ui = @import("../ui.zig");
+const default_ui = @import("default_ui");
 
 const Strings = ui.Strings;
 const Sym = ui.Sym;
 const Contribution = ui.Contribution;
 const Reject = ui.Reject;
 
-/// The default UI's records.
-pub const UI_RECORDS = "builtin/default-ui/ui.records";
-pub const KEYMAP_RECORDS = "builtin/default-ui/keymap.records";
-pub const MODERN_RECORDS = "builtin/default-ui/themes/modern/modern.records";
+/// The default UI's records, by the names `read` gives them under: the build makes them of
+/// `builtin/default-ui/*.lua`.
+pub const UI_RECORDS = "ui.records";
+pub const KEYMAP_RECORDS = "keymap.records";
+pub const MODERN_RECORDS = "modern.records";
 
-/// Reads `path` (relative to the repository root); the caller frees it.
+/// Reads `path` (relative to the repository root), or one of the names above; the caller frees it.
 pub fn read(gpa: Allocator, path: []const u8) ![]u8 {
     assert(path.len > 0);
+    for ([_][2][]const u8{
+        .{ UI_RECORDS, default_ui.ui },
+        .{ KEYMAP_RECORDS, default_ui.keymap },
+        .{ MODERN_RECORDS, default_ui.modern },
+        .{ "core_layer.records", @embedFile("core_layer.records") },
+    }) |x| if (std.mem.eql(u8, path, x[0])) return gpa.dupe(u8, x[1]);
     const bytes = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, gpa, .limited(64 << 20));
     assert(bytes.len < 64 << 20);
     return bytes;

@@ -306,8 +306,9 @@ fn theme(ctx: *const Context, a: Allocator, dir: []const u8, out: *List) Allocat
                 try stack.append(a, p);
             } else if (std.mem.endsWith(u8, name, ".wasm")) {
                 try out.append(a, try std.fmt.allocPrint(a, "{s}: a theme holds no code", .{p}));
-            } else if (std.mem.endsWith(u8, name, ".records")) {
-                try records(ctx, a, p, out);
+            } else {
+                const lua = std.mem.eql(u8, name, "theme.lua");
+                if (lua or std.mem.endsWith(u8, name, ".records")) try records(ctx, a, p, out);
             }
         }
     }
@@ -317,11 +318,13 @@ fn theme(ctx: *const Context, a: Allocator, dir: []const u8, out: *List) Allocat
 /// One records file's lines the app would drop (`ui.refusal`), and those that remove a node the
 /// editor needs.
 fn records(ctx: *const Context, a: Allocator, path: []const u8, out: *List) Allocator.Error!void {
-    const text = switch (try platform.fs.read(ctx.io, a, path)) {
-        .ok => |b| b,
-        .err => "",
-    };
     assert(path.len > 0);
+    const text = switch (try sheets.read(ctx, a, .ui, path)) {
+        .ok => |b| b,
+        .err => |e| return out.append(a, e),
+    };
+    // A line of a Lua file's records is no line of the file: the record says which row it is.
+    const lua = std.mem.endsWith(u8, path, ".lua");
     var strings: ui.Strings = .{};
     defer strings.deinit(a);
     var it = store.lines(text);
@@ -335,21 +338,28 @@ fn records(ctx: *const Context, a: Allocator, path: []const u8, out: *List) Allo
         if (std.mem.startsWith(u8, id, "core.")) {
             try out.append(a, try std.fmt.allocPrint(
                 a,
-                "{s}:{d}: `core.` nodes are the editor's; the record is dropped",
-                .{ path, n },
+                "{s}: `core.` nodes are the editor's; the record is dropped",
+                .{try whereIn(a, path, n, line, lua)},
             ));
         } else if (std.mem.eql(u8, first, "remove") and required(id)) {
             try out.append(a, try std.fmt.allocPrint(
                 a,
-                "{s}:{d}: removes `{s}`, which the editor needs",
-                .{ path, n, id },
+                "{s}: removes `{s}`, which the editor needs",
+                .{ try whereIn(a, path, n, line, lua), id },
             ));
         } else if (try dropped(a, &strings, line)) |r| {
             var buf: [512]u8 = undefined;
             const why = r.text(&strings, &buf);
-            try out.append(a, try std.fmt.allocPrint(a, "{s}:{d}: {s}", .{ path, n, why }));
+            const at = try whereIn(a, path, n, line, lua);
+            try out.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ at, why }));
         }
     }
+}
+
+/// `<path>:<line>`, or for a Lua file `<path>: <the row>`.
+fn whereIn(a: Allocator, path: []const u8, n: u32, row: []const u8, lua: bool) ![]const u8 {
+    if (!lua) return std.fmt.allocPrint(a, "{s}:{d}", .{ path, n });
+    return std.fmt.allocPrint(a, "{s}: `{s}`", .{ path, std.mem.trim(u8, row, " ") });
 }
 
 /// Why the app drops `line`, read on its own: an attribute as a node's (a style's names nothing

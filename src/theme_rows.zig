@@ -62,7 +62,7 @@ pub fn load(
             try notes.append(a, try std.fmt.allocPrint(a, f, .{ id, i.name }));
             continue;
         }
-        switch (try platform.fs.read(ctx.io, a, i.module.file)) {
+        switch (try packages.sheets.read(ctx, a, .ui, i.module.file)) {
             .ok => |text| try rows.append(a, .{ .id = try a.dupe(u8, id), .text = text }),
             .err => |why| {
                 try notes.append(a, try std.fmt.allocPrint(a, "theme {s}: {s}", .{ id, why }));

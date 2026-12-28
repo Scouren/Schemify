@@ -5,6 +5,7 @@
 //!     config/programs.lua  the programs it offers
 //!     config/tools.lua     the tools its child answers
 //!     config/tab.lua       its marketplace page
+//!     config/theme.lua     the look of a theme, which holds nothing else
 //!     config/skill.md      what the agent is told of it
 //!
 //! `config/plugin.lua` names none of the others: being there is enough. A package of before has
@@ -40,7 +41,7 @@ pub fn read(
     if (!std.mem.endsWith(u8, path, ".lua")) return .{ .ok = text };
     const dir = std.fs.path.dirname(path) orelse ".";
     var beside: sheet.Beside = .{};
-    if (kind == .plugin) inline for (.{ "tools", "programs", "tab" }) |f| {
+    if (kind == .plugin) inline for (.{ "tools", "programs", "tab", "theme" }) |f| {
         @field(beside, f) = platform.fs.exists(ctx.io, try at(a, dir, f ++ ".lua"));
     };
     if (kind == .plugin) beside.skill = platform.fs.exists(ctx.io, try at(a, dir, "skill.md"));

@@ -37,12 +37,8 @@ pub const Shell = struct {
     panes: std.ArrayList(panes.docks.Pane) = .empty,
 
     pub fn init(s: *Shell) !void {
-        const a = try read("builtin/default-ui/ui.records");
-        defer gpa.free(a);
-        const b = try read("builtin/default-ui/keymap.records");
-        defer gpa.free(b);
-        const src = try std.mem.concat(gpa, u8, &.{ a, b, CORE_PANES });
-        defer gpa.free(src);
+        const default_ui = @import("default_ui");
+        const src = default_ui.ui ++ default_ui.keymap ++ CORE_PANES;
         var rej: std.ArrayList(ui.Reject) = .empty;
         defer rej.deinit(gpa);
         try ui.records.parse(gpa, &s.strings, src, &s.base, &rej);

@@ -141,13 +141,8 @@ test "palette entries and ranks match the golden over the default UI (palette.go
     const palette = @import("palette.zig");
     const cwd = std.Io.Dir.cwd();
     const lim: std.Io.Limit = .limited(1 << 24);
-    const a = try cwd.readFileAlloc(t.io, "builtin/default-ui/ui.records", gpa, lim);
-    defer gpa.free(a);
-    const keys = "builtin/default-ui/keymap.records";
-    const b = try cwd.readFileAlloc(t.io, keys, gpa, lim);
-    defer gpa.free(b);
-    const src = try std.mem.concat(gpa, u8, &.{ a, b });
-    defer gpa.free(src);
+    const default_ui = @import("default_ui");
+    const src = default_ui.ui ++ default_ui.keymap;
     var s: ui.Strings = .{};
     defer s.deinit(gpa);
     var base: ui.Contribution = .{};

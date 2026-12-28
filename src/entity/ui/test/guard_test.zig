@@ -1,4 +1,4 @@
-//! What no package and no theme of one may do: the app's core layer (`src/core_layer.records`)
+//! What no package and no theme of one may do: the app's core layer (`src/core_layer.lua`)
 //! composed after hostile sets, against the same without them. Every `core.` node must keep its
 //! place, its props and its resolved look, and no node or key of a package may give a command that
 //! answers for the person.
@@ -61,7 +61,7 @@ const World = struct {
     fn init(w: *World, name: []const u8, body: []const u8, light: bool) !void {
         w.* = .{};
         errdefer w.strings.deinit(gpa);
-        const layer = try common.read(gpa, "src/core_layer.records");
+        const layer = try common.read(gpa, "core_layer.records");
         defer gpa.free(layer);
         var rej: [4]std.ArrayList(ui.Reject) = @splat(.empty);
         defer for (&rej) |*r| r.deinit(gpa);

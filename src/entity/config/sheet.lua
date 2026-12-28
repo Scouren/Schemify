@@ -77,8 +77,14 @@ local kinds = {}
 
 function kinds.plugin(t)
   local w = "plugin"
-  only(t, set "name module prefix version tab child grants python", w)
+  only(t, set "name module prefix version tab child grants python theme", w)
   put("schemify 1 project")
+  if t.theme then
+    if t.theme ~= "dark" and t.theme ~= "light" then fail(w, "`theme` is \"dark\" or \"light\"") end
+    if not HAVE.theme then fail(w, "`theme` is the kind of config/theme.lua, which is not there") end
+    put("theme " .. name(t.name, "name", w) .. " " .. t.theme .. " path config/theme.lua")
+    return
+  end
   put("plugin " .. name(t.name, "name", w) .. (t.module and " path " .. word(t.module, w) or ""))
   for _, k in ipairs { "prefix", "version", "python", "child" } do
     if t[k] then put("  " .. k .. " " .. words(t[k], w .. "." .. k)) end
@@ -202,15 +208,23 @@ function kinds.tools(t)
   end
 end
 
-function kinds.tab(t)
-  put "schemify 1 tab"
+-- Rows of the window: `{ "node", "title", "label", label = "Layout" }`, a kind and its words, then what
+-- it says of itself. A `-` in a key is written `_`: `pad_y`.
+local function uiRows(t, what)
   for i, n in ipairs(t) do
-    local w = "tab[" .. i .. "] " .. tostring(n[2] or "")
+    local w = what .. "[" .. i .. "] " .. tostring(n[2] or "")
     if #n < 2 then fail(w, 'a row starts with its kind and name, as { "node", "title", "label" }') end
     put(words({ table.unpack(n) }, w))
-    for _, k in ipairs(keys(n, w)) do put("  " .. k .. " " .. words(n[k], w .. "." .. k)) end
+    for _, k in ipairs(keys(n, w)) do put("  " .. k:gsub("_", "-") .. " " .. words(n[k], w .. "." .. k)) end
   end
 end
+
+function kinds.tab(t)
+  put "schemify 1 tab"
+  uiRows(t, "tab")
+end
+
+function kinds.ui(t) uiRows(t, "row") end
 
 local ok, t = pcall(require, FILE)
 if not ok then error((tostring(t):gsub("^sheet:%d+: ", "")), 0) end

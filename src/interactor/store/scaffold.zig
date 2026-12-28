@@ -1,9 +1,9 @@
 //! `schemify plugin new <kind> <name>`: a new package folder that `check` passes once its module is
 //! built. A Python plugin is the template here (`python/`: no toolchain, no module to build);
 //! another language starts from the SDK's (`examples/plugins/<lang>`, walked in name order);
-//! `hello` is renamed in both. A theme is a records file and its manifest. Each gets the listing, a
-//! README with a screenshot slot, a CHANGELOG, a LICENSE, placeholder PNGs, a check (`tests/` of a
-//! Python plugin, `test.sh`) and a CI workflow.
+//! `hello` is renamed in both. A theme is its look (`config/theme.lua`) and its manifest. Each gets
+//! the listing, a README with a screenshot slot, a CHANGELOG, a LICENSE, placeholder PNGs, a check
+//! (`tests/` of a Python plugin, `test.sh`) and a CI workflow.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -21,10 +21,8 @@ const PYTHON_FILES = [_][2][]const u8{
     .{ "config/plugin.lua", @embedFile("python/config/plugin.lua") },
     .{ "config/tools.lua", @embedFile("python/config/tools.lua") },
     .{ "src/plugin.py", @embedFile("python/src/plugin.py") },
-    // For an editor's Lua language server: the tables of config/, declared.
-    .{ ".lua/types.lua", @embedFile("types.lua") },
-    .{ ".luarc.json", "{\n  \"runtime.version\": \"Lua 5.4\",\n" ++
-        "  \"workspace.library\": [\".lua\"],\n  \"workspace.checkThirdParty\": false\n}\n" },
+    TYPES,
+    LUARC,
 };
 /// `--lang` words of the SDK, the template folder each copies, and its build line (`NAME`: the
 /// name).
@@ -52,8 +50,19 @@ const TEMPLATE_FILES_MAX = 256;
 /// `actions/checkout` v4.2.2, pinned by commit (an Action is pinned by SHA, never a tag).
 const CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2";
 /// A starting theme: two tokens and the canvas roles over them.
-const THEME_RECORDS = "color canvas 101418\ncolor wire 4f8fc9\nstyle canvas.bg\n  fg @canvas\n" ++
-    "style canvas.wire\n  fg @wire\n";
+const THEME_PLUGIN = "---@type schemify.Plugin\nreturn {\n  name = \"NAME\",\n" ++
+    "  theme = \"dark\", -- or \"light\": what it is made for; its look is in theme.lua\n}\n";
+const THEME = "---@type schemify.UiRow[]\nreturn {\n  { \"color\", \"canvas\", \"101418\" },\n" ++
+    "  { \"color\", \"wire\", \"4f8fc9\" },\n" ++
+    "  { \"style\", \"canvas.bg\", fg = \"@canvas\" },\n" ++
+    "  { \"style\", \"canvas.wire\", fg = \"@wire\" },\n}\n";
+/// For an editor's Lua language server: the tables of config/, declared.
+const TYPES = [2][]const u8{ ".lua/types.lua", @embedFile("types.lua") };
+const LUARC = [2][]const u8{
+    ".luarc.json",
+    "{\n  \"runtime.version\": \"Lua 5.4\",\n  \"workspace.library\": [\".lua\"],\n" ++
+        "  \"workspace.checkThirdParty\": false\n}\n",
+};
 /// The CI workflow's head; the scaffold appends the checkout and the test.
 const CI = "name: check\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n" ++
     "  check:\n    runs-on: ubuntu-latest\n    steps:\n" ++
@@ -123,14 +132,10 @@ pub fn scaffold(ctx: *const Context, a: Allocator, n: New) Allocator.Error!Res([
         body = "Count nets (Tools menu) logs the nets that have a single connection.";
         build = try std.mem.replaceOwned(u8, a, row[2], "NAME", name);
     } else if (theme) {
-        const manifest = try std.fmt.allocPrint(
-            a,
-            "schemify 1 project\ntheme {s} dark path {s}.records\n",
-            .{ name, name },
-        );
-        if (try write(ctx, a, out, "schemify.project", manifest, &files)) |e| return .{ .err = e };
-        const rec = try std.fmt.allocPrint(a, "{s}.records", .{name});
-        if (try write(ctx, a, out, rec, THEME_RECORDS, &files)) |e| return .{ .err = e };
+        const plugin = try std.mem.replaceOwned(u8, a, THEME_PLUGIN, "NAME", name);
+        for ([_][2][]const u8{
+            .{ "config/plugin.lua", plugin }, .{ "config/theme.lua", THEME }, TYPES, LUARC,
+        }) |f| if (try write(ctx, a, out, f[0], f[1], &files)) |e| return .{ .err = e };
         listing = "includes canvas chrome\nvariants dark\ntoken canvas.bg 101418\n" ++
             "token canvas.wire 4f8fc9\n";
     } else return .{ .err = try std.fmt.allocPrint(a, "{s}: kind is plugin or theme", .{kind}) };

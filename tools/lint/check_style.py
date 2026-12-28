@@ -11,7 +11,7 @@ Rules, per file (each a `rule` name in the output and in the debt file):
             presenter imports no interactor or view
   dead      (whole tree) a declaration no other line names: a private one in its file, a `pub`
             one in src/. Zig reports neither
-  records   (whole tree) the UI's `.records`: a `style` or `node` declared twice in one file, a
+  records   (whole tree) the UI's own rows (Lua): a `style` or `node` declared twice in one file, a
             style class no code or record names (`tab-*` is for packages' marketplace tabs)
   links     (whole tree) a page of docs/ that some code, README or page names exists
   test-root src/test.zig, the test binary's root, lists every file of src/ that holds a test
@@ -54,8 +54,9 @@ EXCLUDE = ("deps/", "tools/lint/fixtures/", "src/interactor/plugin/pyshim.zig")
 SKIP_DIRS = {".git", "zig-out", ".zig-cache", "zig-pkg", "target", "node_modules"}
 DEBT = os.path.join(REPO, "tools/lint/style_debt.tsv")
 INTERNAL = re.compile(r'"[^"]*(?:\bD\d{1,2}[:)]|\bspec §|not yet ported)')
-SHEETS = ["builtin/default-ui/ui.records", "builtin/default-ui/themes/modern/modern.records",
-          "src/core_layer.records", "src/core_light.records"]
+SHEETS = ["builtin/default-ui/ui.lua", "builtin/default-ui/modern.lua",
+          "src/core_layer.lua", "src/core_light.lua"]
+ROW = re.compile(r'\{\s*"(style|node)",\s*"([^"]+)"')
 CLASS = re.compile(r"[a-zA-Z][\w-]*(?:\.[\w-]+)*")
 FORBIDDEN = {"entity": {"interactor", "presenter", "view"}, "presenter": {"interactor", "view"}}
 
@@ -248,21 +249,20 @@ def records():
     listed = subprocess.run(["git", "-C", REPO, "ls-files", "-co", "--exclude-standard", "src", "builtin"],
                             capture_output=True, text=True).stdout.split("\n")
     used, rows, defs = set(), [], []
-    for p in sheets + [p for p in listed if p.endswith((".zig", ".records", ".py")) and p not in sheets]:
+    for p in sheets + [p for p in listed if p.endswith((".zig", ".lua", ".py")) and p not in sheets]:
         if not os.path.exists(os.path.join(REPO, p)):
             continue
         seen = set()
         with open(os.path.join(REPO, p), encoding="utf-8") as f:
-            for i, line in enumerate(f, 1):
-                m = re.match(r"(style|node) (\S+)", line) if p in sheets else None
-                if not m:
-                    used.update(CLASS.findall(line))
-                    continue
-                if m.group(0) in seen:
-                    rows.append((p, i, "records", f"`{m.group(0)}` is declared twice"))
-                seen.add(m.group(0))
-                if m.group(1) == "style":
-                    defs.append((p, i, m.group(2)))
+            text = f.read()
+        for m in ROW.finditer(text) if p in sheets else ():
+            i = text.count("\n", 0, m.start()) + 1
+            if m.groups() in seen:
+                rows.append((p, i, "records", f"`{m.group(1)} {m.group(2)}` is declared twice"))
+            seen.add(m.groups())
+            if m.group(1) == "style":
+                defs.append((p, i, m.group(2)))
+        used.update(CLASS.findall(ROW.sub("", text) if p in sheets else text))
     plain = re.compile(r"(?:core\.)?(?!tab-)[a-z]+-[a-z0-9-]+")
     return rows + [(p, i, "records", f"nothing uses the class `{c}`")
                    for p, i, c in defs if plain.fullmatch(c) and c not in used]

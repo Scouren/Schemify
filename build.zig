@@ -79,7 +79,9 @@ fn external(
         .{ .name = "build_options", .module = options.createModule() },
         .{ .name = "lua_c", .module = lua.module(b, target, optimize) },
         .{ .name = "wasmi_c", .module = wasmi.module(b, target, optimize) },
-        .{ .name = "default_ui", .module = file(b, b.path("builtin/default-ui/default_ui.zig")) },
+        .{ .name = "default_ui", .module = defaultUi(b) },
+        records(b, "ui", "src/core_layer.lua"),
+        records(b, "ui", "src/core_light.lua"),
         .{ .name = "ui_fonts", .module = file(b, b.path("assets/fonts/fonts.zig")) },
         // What a new plugin's editor completes its config files from, for `@embedFile`.
         .{ .name = "types.lua", .module = file(b, b.path("assets/lua/types.lua")) },
@@ -95,8 +97,18 @@ fn external(
 const SDK = "deps/plugin-sdk/sdk/zig/schemify.zig";
 const PYSHIM = "src/interactor/plugin/pyshim.zig";
 
-/// The records of a plugin's config file written in Lua, for `@embedFile("<kind>.records")` in the
-/// plugin's module (src/sheet_main.zig, on the computer that builds).
+/// The window's own look and keys (`builtin/default-ui`).
+fn defaultUi(b: *Build) *Module {
+    const m = file(b, b.path("builtin/default-ui/default_ui.zig"));
+    for ([_][]const u8{ "ui", "keymap", "modern" }) |n| {
+        const x = records(b, "ui", b.fmt("builtin/default-ui/{s}.lua", .{n}));
+        m.addImport(x.name, x.module);
+    }
+    return m;
+}
+
+/// The records of a file written in Lua, for `@embedFile("<name>.records")`: the window's own rows
+/// and the programs of a plugin's page (src/sheet_main.zig, on the computer that builds).
 fn records(b: *Build, kind: []const u8, path: []const u8) Import {
     const host = b.graph.host;
     const lua = @import("src/entity/config/build.zig");
@@ -109,7 +121,7 @@ fn records(b: *Build, kind: []const u8, path: []const u8) Import {
     const run = b.addRunArtifact(exe);
     run.addArg(kind);
     run.addFileArg(b.path(path));
-    const name = b.fmt("{s}.records", .{kind});
+    const name = b.fmt("{s}.records", .{std.fs.path.stem(path)});
     return .{ .name = name, .module = file(b, run.captureStdOut(.{ .basename = name })) };
 }
 

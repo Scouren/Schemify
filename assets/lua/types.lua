@@ -31,6 +31,7 @@
 --   config/programs.lua  the programs it offers                 schemify.Program[]
 --   config/tools.lua     the tools its child answers            schemify.Tool[]
 --   config/tab.lua       its page in the marketplace            schemify.TabRow[]
+--   config/theme.lua     the look of a theme                    schemify.UiRow[]
 --   config/skill.md      what the agent is told of it (1 KiB)
 --   src/  tools/  tests/  README.md  CHANGELOG.md  icon.png
 -- Each Lua file is `return { ... }`. It runs without files, programs or network.
@@ -44,6 +45,7 @@
 ---@field child? string[] A program that answers over stdin and stdout, and its arguments: `{ "python3", "src/plugin.py" }`.
 ---@field python? string A folder of Python packages for the project's scripts.
 ---@field grants? schemify.Grant[] What it asks for; the person sees each before it is installed.
+---@field theme? "dark"|"light" It is a theme, made for this canvas: config/theme.lua, and nothing else.
 
 ---@alias schemify.Grant
 ---| "read_project" # Read the open project's files
@@ -126,5 +128,15 @@
 ---@class schemify.TabRow
 ---@field [1] "node"|"style"|"slot"
 ---@field [2] string Its name, of this page only.
+---@field [integer] string
+---@field [string] string|integer|string[]
+
+-- One row of the window or of a theme, as a page's, and also `{ "color", <name>, "4f8fc9" }`, which a
+-- style names as `"@<name>"`, and `{ "key", "Ctrl+S", <command> }`. A theme restyles: `{ "style",
+-- <class>, fg = "@wire", pad_y = 3 }`. The style and node names are those of
+-- `builtin/default-ui/ui.lua`.
+---@class schemify.UiRow
+---@field [1] "style"|"color"|"node"|"set"|"remove"|"key"|"pane"
+---@field [2] string
 ---@field [integer] string
 ---@field [string] string|integer|string[]
