@@ -62,7 +62,7 @@ pub const Startup = union(enum) {
 const GUI_USAGE =
     \\usage: schemify-gui [--project <dir>] [--clean | -u <init.lua>] [<project-dir>|<cell-file>]
     \\                    [--store-preview <index>]
-    \\  --project  the project (a directory holding schemify.project) of every file named
+    \\  --project  the project (a directory holding schemify.lua) of every file named
     \\  --store-preview  open the store on a local listing (schemify plugin preview); installs
 ++ " nothing\n";
 

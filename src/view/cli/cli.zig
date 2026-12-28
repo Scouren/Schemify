@@ -24,6 +24,7 @@ pub const pack_cmd = @import("pack_cmd.zig");
 pub const plugin_cmd = @import("plugin_cmd.zig");
 pub const serve = @import("serve.zig");
 const mcp_cmd = @import("mcp.zig");
+const spines = @import("../../interactor/spines/spines.zig");
 pub const headless = @import("headless.zig");
 
 /// Exit code: done.
@@ -237,9 +238,8 @@ fn takeProject(c: *const Cli, words: []const []const u8) !platform.Res([]const u
     assert(std.mem.eql(u8, words[0], "--project"));
     if (words.len < 2) return .{ .err = "--project needs a directory" };
     const dir = try platform.paths.absolute(c.a, c.cwd, words[1]);
-    const manifest = try std.fs.path.join(c.a, &.{ dir, "schemify.project" });
-    if (!platform.fs.exists(c.ctx.io, manifest)) {
-        const why = "--project {s}: no schemify.project";
+    if (try spines.project_file.find(c.ctx.io, c.a, dir) == null) {
+        const why = "--project {s}: no schemify.lua";
         return .{ .err = try std.fmt.allocPrint(c.a, why, .{words[1]}) };
     }
     return .{ .ok = dir };

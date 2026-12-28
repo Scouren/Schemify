@@ -53,12 +53,12 @@ pub fn openProject(
             return error.OpenFailed;
         },
     };
-    const manifest = try std.fs.path.join(a, &.{ home, "schemify.project" });
+    const manifest = try spines.project_file.find(ctx.io, a, home);
     // Started from a desktop icon the folder is the person's home: not a library to walk, nor is
     // one above it, nor any folder while nothing says where home is.
     const user = ctx.environ.get("HOME") orelse home;
     const wide = std.mem.startsWith(u8, user, std.mem.trimEnd(u8, home, "/"));
-    if (wide and !platform.fs.exists(ctx.io, manifest)) {
+    if (wide and manifest == null) {
         var p = try spines.load.bare(c, seed(ctx));
         errdefer p.deinit(ctx.gpa);
         const top, const file = try untitled(ctx, a, &p, home);
@@ -68,7 +68,7 @@ pub fn openProject(
     var l = switch (try spines.load.load(c, home, seed(ctx), null)) {
         .ok => |x| x,
         .err => |msg| {
-            std.log.err("{s}: {s}", .{ manifest, msg });
+            std.log.err("{s}: {s}", .{ home, msg });
             return error.OpenFailed;
         },
     };

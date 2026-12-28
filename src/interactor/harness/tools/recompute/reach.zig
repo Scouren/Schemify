@@ -11,6 +11,7 @@ const doc = @import("../../../../entity/doc/doc.zig");
 const platform = @import("../../../platform/platform.zig");
 const Rc = @import("recompute.zig").Rc;
 const format = @import("../../../../entity/format/format.zig");
+const project_file = @import("../../../spines/project_file.zig");
 
 /// Cell files one closure holds.
 const FILES_MAX: usize = 1 << 12;
@@ -22,7 +23,12 @@ pub const File = struct { rel: []const u8, bytes: []const u8 };
 /// (name ""). Libraries elsewhere are left out.
 pub fn libs(rc: *const Rc) ![]const [2][]const u8 {
     const a = rc.a;
-    const text = try rc.text("schemify.project");
+    const lua = try rc.text(project_file.FILE);
+    var text = try rc.text(project_file.OLD);
+    if (lua.len > 0) switch (try project_file.records(a, project_file.FILE, lua)) {
+        .ok => |t| text = t,
+        .err => return &.{.{ "", "." }},
+    };
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     const bytes: ?[]const u8 = if (text.len > 0) text else null;
     const m = doc.library.parseManifest(a, bytes, &diags) catch |e| switch (e) {

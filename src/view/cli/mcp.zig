@@ -39,7 +39,7 @@ pub fn mcp(c: *const Cli, all: []const []const u8) !u8 {
     const io = c.ctx.io;
     const dir = if (words.len == 1) words[0] else ".";
     // A name in the directory: the lookup starts at a file's folder.
-    const file = try std.fs.path.join(c.a, &.{ dir, "schemify.project" });
+    const file = try std.fs.path.join(c.a, &.{ dir, spines.project_file.FILE });
     const root = try spines.load.projectRoot(c.context(), c.a, c.cwd, file);
     if (writes) return setup(c, root);
     const path = try agent.socketPath(c.context(), c.a, root);

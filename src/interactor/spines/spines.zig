@@ -14,6 +14,7 @@ const doc = @import("../../entity/doc/doc.zig");
 const elab = @import("../../entity/elab/elab.zig");
 
 pub const load = @import("load.zig");
+pub const project_file = @import("project_file.zig");
 pub const open = @import("open.zig");
 pub const walk = @import("walk.zig");
 pub const sim = @import("sim.zig");

@@ -1,7 +1,7 @@
 //! The PDK store: installs PDKs per project under `.schemify/pdks/<family>/<version>/` (a ciel
 //! build through `schemify-interop ciel`, a pinned git checkout, a sha256-checked url archive, or a
 //! `local` kit referenced in place), switches the project between versions by rewriting
-//! `schemify.project`, removes what nothing references, exports installs, and serves remote kits
+//! the project file, removes what nothing references, exports installs, and serves remote kits
 //! over ssh.
 //!
 //! Spine: `parse(name, args) → Op` → `run(ctx, op)` (`ops.zig`), which blocks on child
@@ -187,7 +187,7 @@ pub const Outcome = struct {
     /// Never a kit byte; never empty.
     message: []const u8,
     failed: bool = false,
-    /// `schemify.project` was written: the editor runs `project.reload`.
+    /// The project file was written: the editor runs `project.reload`.
     reload: bool = false,
     /// `pdk.list_remote`: the family and its versions.
     versions: ?struct { family: []const u8, list: []const []const u8 } = null,

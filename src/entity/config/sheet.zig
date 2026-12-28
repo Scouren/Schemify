@@ -1,7 +1,8 @@
-//! A plugin's config files, written in Lua (`config/plugin.lua`, `programs.lua`, `tools.lua`,
-//! `tab.lua`): each returns one table, and `records` gives the record text of it, which the readers
-//! of `schemify.project`, `programs.records`, `tools.records` and `tab.records` take as before.
-//! `config/schemify.lua` in the app's data declares the tables for an editor's Lua language server.
+//! The files a person writes as Lua tables: a project's `schemify.lua`, and a plugin's
+//! `config/plugin.lua`, `programs.lua`, `tools.lua` and `tab.lua`. Each returns one table, and
+//! `records` gives the record text of it, which the readers of `schemify.project` and the
+//! `.records` files take as before. assets/lua/types.lua declares the tables for an editor's
+//! language server.
 //!
 //! The file runs in the config's sandbox (`lua.zig`): no files, no programs, a limit on time and
 //! memory, and none of the config's own functions. A mistake is a text that names the file and the
@@ -17,7 +18,7 @@ const SCRIPT = @embedFile("sheet.lua");
 pub const TEXT_MAX: usize = 1 << 20;
 
 /// What a file is.
-pub const Kind = enum { plugin, programs, tools, tab };
+pub const Kind = enum { project, plugin, programs, tools, tab };
 
 /// The config files a plugin.lua names by being beside them.
 // tidy: allow-fn(bool-heavy-struct) one per read, never a table row
@@ -58,7 +59,7 @@ const Host = struct {
                 return 0;
             },
             else => {
-                x.raise("a plugin's config file only returns a table");
+                x.raise("this file only returns a table");
                 return -1;
             },
         }

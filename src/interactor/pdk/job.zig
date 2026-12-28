@@ -13,6 +13,7 @@ const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const pdk = @import("pdk.zig");
 const view = @import("../../entity/store/store.zig").view;
+const project_file = @import("../spines/project_file.zig");
 
 /// Bytes of the step line the frame shows.
 pub const STEP_MAX = 160;
@@ -22,7 +23,7 @@ pub const Out = struct {
     /// One line: the outcome's message (and its failing step's last output line).
     message: []const u8 = "",
     failed: bool = false,
-    /// `schemify.project` was written (`pdk.use`, a remote refresh).
+    /// The project file was written (`pdk.use`, a remote refresh).
     reload: bool = false,
     /// `pdk.list_remote`: the family and its versions.
     family: []const u8 = "",
@@ -178,7 +179,10 @@ fn tell(ctx: ?*anyopaque, p: pdk.Progress) void {
 /// The project's installs and its kits on servers, as the tab's rows.
 fn read(j: *Job, a: Allocator, out: *Out) Allocator.Error!void {
     const s = try pdk.store.status(&j.pctx, a, j.root, j.state);
-    const manifest = try pdk.store.readOr(&j.pctx, a, j.root, "schemify.project");
+    const manifest = switch (try project_file.readOr(j.pctx.io, a, j.root)) {
+        .ok => |t| t,
+        .err => "",
+    };
     const far = try a.alloc(view.PdkRemote, s.remotes.len);
     for (far, s.remotes) |*o, r| {
         const trusted = for (s.trusted) |t| {

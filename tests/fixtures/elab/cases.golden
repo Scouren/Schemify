@@ -27,17 +27,17 @@ inst 0x0003 tech:nmos
   name M2
   flavor lvt
 
-@@@ elab 432
+@@@ elab 482
 top tb
 globals 
 needs_open 0
 def tb cell=tb used=true body=- params [] ports [] inh [] code []
 bench vars []
 viol E001 tb 0x0001 - - | cannot resolve `./ghost`
-viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
-viol E001 tb 0x0003 - - | `tech:nmos (lvt)`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: pick a kit (pdk.use), or add `{ name = "tech", map = "<tech.map>" }` to `libs` in schemify.lua
+viol E001 tb 0x0003 - - | `tech:nmos (lvt)`: no technology selected: pick a kit (pdk.use), or add `{ name = "tech", map = "<tech.map>" }` to `libs` in schemify.lua
 
-@@@ state 498
+@@@ state 548
 wire_net []
 label_net []
 port_net []
@@ -47,8 +47,8 @@ inst 0x0003 pins [] elems [M2] ignore=No
 conns []
 inh_bits []
 viol E001 tb 0x0001 - - | cannot resolve `./ghost`
-viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
-viol E001 tb 0x0003 - - | `tech:nmos`: no technology selected: add `lib tech map <tech.map>` to schemify.project (pdk.use writes it)
+viol E001 tb 0x0002 - - | `tech:nmos`: no technology selected: pick a kit (pdk.use), or add `{ name = "tech", map = "<tech.map>" }` to `libs` in schemify.lua
+viol E001 tb 0x0003 - - | `tech:nmos`: no technology selected: pick a kit (pdk.use), or add `{ name = "tech", map = "<tech.map>" }` to `libs` in schemify.lua
 
 @@@ case e001_config_w037_e031 top=tb.shbench dialect=ngspice config=c corner=-
 @@@ file res.shprim 149

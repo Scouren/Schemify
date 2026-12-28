@@ -82,7 +82,7 @@ fn external(
         .{ .name = "default_ui", .module = file(b, b.path("builtin/default-ui/default_ui.zig")) },
         .{ .name = "ui_fonts", .module = file(b, b.path("assets/fonts/fonts.zig")) },
         // What a new plugin's editor completes its config files from, for `@embedFile`.
-        .{ .name = "schemify.lua", .module = file(b, b.path("assets/lua/schemify.lua")) },
+        .{ .name = "types.lua", .module = file(b, b.path("assets/lua/types.lua")) },
         // Wasm guests, for `@embedFile`: the container of every Python plugin, then the tests'.
         wasm(b, "pyshim", PYSHIM),
         wasm(b, "zig_child", guests ++ "zig-child/plugin.zig"),
@@ -273,6 +273,9 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
         .{ "gmidw", "builtin/gmidw/lib/python" },
         .{ "rla", "builtin/secular/lib/python/rla" },
     }) |p| bundle(b, step, p[0], p[1], &.{ ".py", ".json" });
+    // What an editor completes and checks a project's schemify.lua and a plugin's files from.
+    const types = b.path("assets/lua/types.lua");
+    step.dependOn(&b.addInstallFile(types, "share/schemify/lua/types.lua").step);
     // The app's own child, not a plugin (src/interactor/run/engine.zig).
     place(b, step, b.path("src/interactor/run/engine/engine.py"), "schemify_engine", "engine.py");
     for (PLUGINS) |p| {

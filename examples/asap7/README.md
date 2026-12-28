@@ -57,7 +57,7 @@ Install the kit for this project: in the store's PDKs tab pick asap7, *Point at 
 PDK_ROOT* with `kits/asap7` (the path must be project-relative for this family), Save. The
 install clones the BSIM-CMG Verilog-A (dwarning/VA-Models at 6099b4e) into
 `.schemify/pdks/asap7/local/va/` and derives the corner cards for ngspice's OSDI there.
-`schemify.project` already names that install (`lib asap7`, `lib tech map`, `PDK_ROOT`,
+`schemify.lua` already names that install (`lib asap7`, `lib tech map`, `PDK_ROOT`,
 `PDK_MODELS`), as `pdk.use asap7 local` writes it.
 
 Runs compile `bsimcmg.va` with OpenVAF (`openvaf` or `openvaf-r` on `PATH`).

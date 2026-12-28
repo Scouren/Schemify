@@ -218,8 +218,9 @@ fn generated(
         );
         try s.write("devices", path, try deviceShprim(a, r, d));
     }
-    const m = try std.fmt.allocPrint(a, "schemify 1 project\n\nlib {0s} path {0s}\n", .{r.family});
-    try s.write("devices", try std.fmt.allocPrint(a, "{s}/lib/schemify.project", .{dir}), m);
+    const m = try std.fmt.allocPrint(a, "---@type schemify.Project\nreturn {{\n  libs = {{\n" ++
+        "    {{ name = \"{0s}\", path = \"{0s}\" }},\n  }},\n}}\n", .{r.family});
+    try s.write("devices", try std.fmt.allocPrint(a, "{s}/lib/schemify.lua", .{dir}), m);
     assert(s.list.items.len <= STEPS_MAX);
 }
 

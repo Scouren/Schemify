@@ -32,7 +32,7 @@ pub const USAGE =
     \\  tools [--markdown | <name>]          the agent tools, read only (--markdown:
     \\                                       docs/spec/tools.md)
     \\
-    \\--project <dir> makes <dir> (holding schemify.project) the project of every file named,
+    \\--project <dir> makes <dir> (holding schemify.lua) the project of every file named,
     \\instead of the nearest one above each file.
     \\--clean skips init.lua and user packages; -u runs another init file.
     \\

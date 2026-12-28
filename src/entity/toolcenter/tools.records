@@ -1532,7 +1532,7 @@ tool file.stage
   doc
     | Stage a new or changed file that is not a design document (a Verilog-A model, an include, a
     | records file, a script); written only when the person accepts. Not the project's own files
-    | (schemify.project, init.lua, lua/, hidden files).
+    | (schemify.lua, init.lua, lua/, hidden files).
   example
     | {"path":"models/vco.va","text":"`include \"disciplines.vams\"\n","label":"VCO model"}
 

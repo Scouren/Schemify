@@ -1,5 +1,6 @@
-//! The load spine: `schemify.project` and `schemify.lock` -> `doc.Project` -> one directory per
-//! library row -> `indexLibrary` per local library, the tech map, the bundled `core` -> `Loaded`.
+//! The load spine: the project file (`project_file.zig`) and `schemify.lock` -> `doc.Project` ->
+//! one directory per library row -> `indexLibrary` per local library, the tech map,
+//! the bundled `core` -> `Loaded`.
 //! Also a library row's cell bytes and the project root of a file.
 //!
 //! Memory: the project lives in `Ctx.gpa` (`Project.deinit`); library directories, notes
@@ -15,6 +16,7 @@ const doc = @import("../../entity/doc/doc.zig");
 const format = @import("../../entity/format/format.zig");
 const platform = @import("../platform/platform.zig");
 const paths = platform.paths;
+const project_file = @import("project_file.zig");
 const Project = doc.project.Project;
 const Res = platform.Res;
 const File = doc.index.File;
@@ -51,13 +53,16 @@ pub const Dirs = struct { lib_dir: []const ?[]const u8, notes: []const []const u
 pub fn load(c: Ctx, root: []const u8, seed: u64, keep: ?[]const u8) Allocator.Error!Res(Loaded) {
     assert(root.len > 0);
     assert(root[0] == '/');
-    const manifest = try readOptional(c, root, "schemify.project");
+    const manifest = switch (try project_file.read(c.io, c.a, root)) {
+        .ok => |t| t,
+        .err => |e| return .{ .err = e },
+    };
     const lock = try readOptional(c, root, "schemify.lock");
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(c.gpa);
     var project = Project.init(c.gpa, manifest, lock, seed, &diags) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
-        else => return .{ .err = try parseText(c.a, diags.items) },
+        else => return .{ .err = try parseText(c, root, diags.items) },
     };
     var kept: ?[]u8 = null;
     const dirs = indexAll(c, &project, root, keep, &kept) catch |e| {
@@ -100,7 +105,10 @@ pub fn bare(c: Ctx, seed: u64) !Project {
 pub fn reload(c: Ctx, project: *Project, root: []const u8) Allocator.Error!Res(Dirs) {
     assert(root.len > 0);
     assert(root[0] == '/');
-    const manifest = try readOptional(c, root, "schemify.project");
+    const manifest = switch (try project_file.read(c.io, c.a, root)) {
+        .ok => |t| t,
+        .err => |e| return .{ .err = e },
+    };
     const lock = try readOptional(c, root, "schemify.lock");
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(c.gpa);
@@ -111,7 +119,7 @@ pub fn reload(c: Ctx, project: *Project, root: []const u8) Allocator.Error!Res(D
             "project.reload: close the documents of library `{s}` first",
             .{try inUse(c, project, manifest)},
         ) },
-        else => return .{ .err = try parseText(c.a, diags.items) },
+        else => return .{ .err = try parseText(c, root, diags.items) },
     };
     var kept: ?[]u8 = null;
     const out = try indexAll(c, project, root, null, &kept);
@@ -245,7 +253,7 @@ pub fn cellBytes(
 }
 
 /// The project directory of `file` (resolved against `cwd`): the `--project` directory
-/// when set, else the nearest ancestor holding `schemify.project`, else the file's
+/// when set, else the nearest ancestor holding a project file, else the file's
 /// directory.
 pub fn projectRoot(
     ctx: *const platform.Context,
@@ -263,7 +271,7 @@ pub fn projectRoot(
     while (dir) |d| : (dir = std.fs.path.dirname(d)) {
         steps += 1;
         assert(steps <= depth);
-        if (platform.fs.exists(ctx.io, try join(a, d, "schemify.project"))) return d;
+        if (try project_file.find(ctx.io, a, d) != null) return d;
     }
     return std.fs.path.dirname(abs) orelse ".";
 }
@@ -325,13 +333,21 @@ fn readOptional(c: Ctx, dir: []const u8, name: []const u8) Allocator.Error!?[]co
     };
 }
 
-/// `schemify.project: <first diagnostic>`.
-fn parseText(a: Allocator, diags: []const format.Diagnostic) Allocator.Error![]const u8 {
+/// `<project file>: <first diagnostic>`; of a Lua file without the line, which is one of its
+/// records.
+fn parseText(
+    c: Ctx,
+    root: []const u8,
+    diags: []const format.Diagnostic,
+) Allocator.Error![]const u8 {
     assert(diags.len < 1 << 30);
-    if (diags.len == 0) return "schemify.project: None";
-    const t = try std.fmt.allocPrint(a, "schemify.project: {f}", .{diags[0]});
-    assert(std.mem.startsWith(u8, t, "schemify.project: "));
-    return t;
+    const name = try project_file.nameIn(c.io, c.a, root);
+    if (diags.len == 0) return std.fmt.allocPrint(c.a, "{s}: None", .{name});
+    const d = diags[0];
+    if (std.mem.eql(u8, name, project_file.OLD)) {
+        return std.fmt.allocPrint(c.a, "{s}: {f}", .{ name, d });
+    }
+    return std.fmt.allocPrint(c.a, "{s}: {s}: {s}", .{ name, d.code.meaning(), d.detail });
 }
 
 /// The rest of the spine after the manifest: directories, every local library, the tech

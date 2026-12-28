@@ -1,6 +1,6 @@
 //! A plugin's Lua config files (`sheet.zig`): what each kind becomes, that computing in one works,
 //! what is said of a mistake, what the sandbox refuses, and that the declarations an editor reads
-//! (assets/lua/schemify.lua) know the keys the reader takes.
+//! (assets/lua/types.lua) know the keys the reader takes.
 // tidy: allow-file(missing-assertion) tests: the expect* calls are the checks
 
 const std = @import("std");
@@ -88,6 +88,36 @@ test "each file becomes the records its reader takes" {
     );
 }
 
+test "a project's file" {
+    try is(.project,
+        \\return {
+        \\  root = "cells", place = { { "tb_*", "benches" } },
+        \\  libs = {
+        \\    { name = "ip", path = "../ip lib", subdir = "a" },
+        \\    { name = "pub", git = "https://e.x/r", rev = "v1" },
+        \\    { name = "tech", map = "tech.map" },
+        \\  },
+        \\  set = { vdd = 1.8, private = true, PDK_MODELS = "${PDK_ROOT}/x.lib" },
+        \\}
+    , .{},
+        \\schemify 1 project
+        \\  root cells
+        \\  place tb_* benches
+        \\lib ip path "../ip lib"
+        \\  subdir a
+        \\lib pub git https://e.x/r v1
+        \\lib tech map tech.map
+        \\set PDK_MODELS "${PDK_ROOT}/x.lib"
+        \\set private true
+        \\set vdd 1.8
+        \\
+    );
+    try refused(.project, "return { libs = { { name = \"a\" } } }", "x.lua: libs[1] a: it needs " ++
+        "a `path`, a `git` and `rev`, a `url` and `sha256`, or a `map`");
+    try refused(.project, "return { libs = { { name = \"a\", git = \"x\" } } }", "x.lua: " ++
+        "libs[1] a: `git` needs `rev`");
+}
+
 test "a file may compute its table" {
     try is(.tab,
         \\local rows = { { "node", "title", "label", label = "Two" } }
@@ -124,7 +154,7 @@ test "a file reaches nothing, and cannot run for ever" {
     try refused(.tab, "return { io.open(\"/etc/passwd\") }", "x.lua:1: attempt to index a nil " ++
         "value (global 'io')");
     try refused(.tab, "return require(\"other\")", "a config file reads no other");
-    try refused(.tab, "schemify.opt.snap = 5", "a plugin's config file only returns a table");
+    try refused(.tab, "schemify.opt.snap = 5", "this file only returns a table");
     try refused(.tab, "while true do end", "instruction budget exhausted (100000000 per call)");
 }
 
@@ -134,10 +164,12 @@ test "the editor's declarations and the reader know the same keys" {
     defer arena.deinit();
     const a = arena.allocator();
     const cwd = std.Io.Dir.cwd();
-    const types = try cwd.readFileAlloc(io, "assets/lua/schemify.lua", a, .limited(1 << 20));
+    const types = try cwd.readFileAlloc(io, "assets/lua/types.lua", a, .limited(1 << 20));
     const script = try cwd.readFileAlloc(io, "src/entity/config/sheet.lua", a, .limited(1 << 20));
     for ([_][4][]const u8{
-        .{ "only(t, set \"", "\"", "schemify.Plugin", "" },
+        .{ "only(t, set \"name", "\"", "schemify.Plugin", "name" },
+        .{ "only(t, set \"root", "\"", "schemify.Project", "root" },
+        .{ "only(l, set \"", "\"", "schemify.Lib", "" },
         .{ "local PROGRAM = set [[", "]]", "schemify.Program", "" },
         .{ "local WAY = set \"", "\"", "schemify.Way", "[1]" },
         .{ "local TOOL = set \"", "\"", "schemify.Tool", "" },

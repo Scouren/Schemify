@@ -15,6 +15,7 @@ const manifest = @import("manifest.zig");
 const remote = @import("remote.zig");
 const RustLines = @import("../../abi/abi.zig").text.RustLines;
 const scan = @import("scan.zig");
+const project_file = @import("../spines/project_file.zig");
 const Ctx = pdk.Ctx;
 const Op = pdk.Op;
 const Outcome = pdk.Outcome;
@@ -141,7 +142,7 @@ fn installed(a: Allocator, fv: Fv, ran: ?install.Failure) Allocator.Error!Outcom
 }
 
 /// `pdk.use`: refused unless `STATE` is `ok`; reads the kit root and the install's library
-/// manifest, and rewrites `schemify.project` in one write.
+/// manifest, and rewrites the project file in one write.
 fn useVersion(c: *const Ctx, a: Allocator, s: *const Status, fv: Fv) Allocator.Error!Outcome {
     assert(fv.family.len > 0);
     assert(s.installs.len == s.complete.bit_length);
@@ -161,26 +162,25 @@ fn useVersion(c: *const Ctx, a: Allocator, s: *const Status, fv: Fv) Allocator.E
     for (c.env) |kv| if (std.mem.eql(u8, kv[0], var_name) and std.mem.eql(u8, kv[1], root)) {
         root = try std.fmt.allocPrint(a, "${{{s}}}", .{var_name});
     };
-    const lib = try c.path(a, try std.fmt.allocPrint(a, "{s}/lib/schemify.project", .{dir}));
-    const import = switch (try platform.fs.read(c.p.io, a, lib)) {
-        .ok => |b| b,
-        .err => return fail(
-            try std.fmt.allocPrint(
-                a,
-                "pdk.use {s} {s}: no import manifest (install it again)",
-                .{ f, v },
-            ),
-        ),
+    const lib = try c.path(a, try std.fmt.allocPrint(a, "{s}/lib", .{dir}));
+    const import = switch (try project_file.read(c.p.io, a, lib)) {
+        .ok => |b| b orelse return fail(try std.fmt.allocPrint(
+            a,
+            "pdk.use {s} {s}: no import manifest (install it again)",
+            .{ f, v },
+        )),
+        .err => |e| return fail(try std.fmt.allocPrint(a, "pdk.use {s} {s}: {s}", .{ f, v, e })),
     };
-    const m = try scan.readManifest(c, a);
+    const m = switch (try project_file.readOr(c.p.io, a, c.root)) {
+        .ok => |t| t,
+        .err => |e| return fail(try std.fmt.allocPrint(a, "pdk.use: {s}", .{e})),
+    };
     const t = switch (try manifest.useManifest(a, m, import, recipe.recipe(f).?, dir, root)) {
         .ok => |t| t,
         .err => |e| return fail(try std.fmt.allocPrint(a, "pdk.use: {s}", .{e})),
     };
-    if (try platform.fs.writeAtomic(c.p.io, a, try c.path(a, "schemify.project"), t) != null)
-        return fail(
-            try std.fmt.allocPrint(a, "pdk.use {s} {s}: cannot write schemify.project", .{ f, v }),
-        );
+    if (try project_file.write(c.p.io, a, c.root, t)) |e|
+        return fail(try std.fmt.allocPrint(a, "pdk.use {s} {s}: {s}", .{ f, v, e }));
     return .{
         .message = try std.fmt.allocPrint(a, "using {s} {s} (project reloaded)", .{ f, v }),
         .reload = true,

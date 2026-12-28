@@ -56,7 +56,7 @@ test "install: url install downloads, verifies, unpacks, then generates" {
     try testing.expect(std.mem.startsWith(u8, got, want));
     try testing.expectEqual(@as(usize, 9), std.mem.count(u8, got, "devices: write"));
     try testing.expect(std.mem.endsWith(u8, got, "devices: write " ++ d ++
-        "/lib/schemify.project\n" ++
+        "/lib/schemify.lua\n" ++
         "tech.map: write " ++ d ++ "/tech.map\nstate: write " ++ d ++ "/STATE\n"));
 }
 
@@ -274,7 +274,8 @@ test "install: examples/asap7/kit is the store's asap7 install, byte for byte" {
         try read(a, kit ++ "models/corners.lib"),
     );
     try testing.expectEqualStrings(
-        "schemify 1 project\n\nlib asap7 path asap7\n",
-        try read(a, kit ++ "lib/schemify.project"),
+        "---@type schemify.Project\nreturn {\n  libs = {\n" ++
+            "    { name = \"asap7\", path = \"asap7\" },\n  },\n}\n",
+        try read(a, kit ++ "lib/schemify.lua"),
     );
 }

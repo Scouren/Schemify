@@ -22,7 +22,7 @@ const PYTHON_FILES = [_][2][]const u8{
     .{ "config/tools.lua", @embedFile("python/config/tools.lua") },
     .{ "src/plugin.py", @embedFile("python/src/plugin.py") },
     // For an editor's Lua language server: the tables of config/, declared.
-    .{ ".lua/schemify.lua", @embedFile("schemify.lua") },
+    .{ ".lua/types.lua", @embedFile("types.lua") },
     .{ ".luarc.json", "{\n  \"runtime.version\": \"Lua 5.4\",\n" ++
         "  \"workspace.library\": [\".lua\"],\n  \"workspace.checkThirdParty\": false\n}\n" },
 };

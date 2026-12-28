@@ -32,6 +32,22 @@ A new window opens on an empty sheet that says what to do first. `schemify <fold
 `schemify --help` lists what runs without a window (`check`, `diff`, `fmt`, `pack`, and in dev builds `netlist` and
 `run`).
 
+A folder with a `schemify.lua` is a project; without one it is the folder's cells alone:
+
+```lua
+return {
+  libs = {
+    { name = "ip", path = "../ip" },                               -- or git and rev, or url and sha256
+    { name = "sky130_fd_pr", path = ".schemify/pdks/sky130/..." }, -- a kit you picked in the Marketplace
+  },
+  set = { PDK_ROOT = "kits/sky130" },                              -- what ${PDK_ROOT} stands for
+}
+```
+
+Schemify edits the rows of a kit itself and leaves the rest as you wrote it. For completion in your editor, name
+the folder `share/schemify/lua` of the installation in your Lua language server's `workspace.library`. A
+`schemify.project` of before still opens.
+
 ## Your own agent
 
 Install one of these, sign in to it, and pick it in the agent pane (Ctrl+Shift+L):

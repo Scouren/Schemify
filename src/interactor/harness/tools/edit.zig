@@ -38,7 +38,9 @@ const MOVED = "{s}: the person, or a run, changed it since it was read: doc.read
 /// Files `file.stage` never writes: design documents (their own tools stage them) and the
 /// project's and the person's own files.
 const DESIGN = [_][]const u8{ ".shcomp", ".shbench", ".shprim" };
-const OWN = [_][]const u8{ "schemify.project", "schemify.lock", "init.lua" };
+const OWN = [_][]const u8{
+    "schemify.lua", "schemify.project", "schemify.lock", "init.lua",
+};
 
 pub fn run(
     h: *Harness,

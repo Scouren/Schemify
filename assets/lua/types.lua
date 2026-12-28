@@ -1,8 +1,30 @@
 ---@meta schemify
--- What a Lua language server (LuaLS) needs to complete and check the files of a Schemify plugin.
+-- What a Lua language server (LuaLS) needs to complete and check a project's schemify.lua and the
+-- files of a Schemify plugin.
 -- A `.luarc.json` with this folder in `workspace.library` turns it on; this repository's own does.
 -- Nothing runs this file: `src/entity/config/sheet.lua` reads the tables and refuses a key it
 -- does not know.
+
+-- A project's `schemify.lua`, at its top: `return { ... }`. All of it may be left out. The app edits
+-- the rows of `libs` and `set` itself when a kit is installed or picked, and keeps the rest as it is.
+---@class (exact) schemify.Project
+---@field root? string The folder of its cells, from the project's; `.` without it.
+---@field init? string A config file the project brings; the person is asked before it runs.
+---@field place? string[][] Where new cells go: `{ "tb_*", "benches" }`, a name's pattern and a folder.
+---@field libs? schemify.Lib[] The libraries it uses, besides its own cells.
+---@field set? table<string, string|number|boolean> What `${NAME}` stands for in its files.
+
+-- One library, from one place: `path`, or `git` with `rev`, or `url` with `sha256`. The library
+-- called `tech` is the kit's `map`.
+---@class (exact) schemify.Lib
+---@field name string
+---@field path? string A folder, from the project's.
+---@field git? string A repository's address.
+---@field rev? string Its commit, tag or branch.
+---@field url? string An archive's address.
+---@field sha256? string Of that archive.
+---@field map? string The kit's tech map.
+---@field subdir? string The folder of the cells in it.
 
 -- A plugin is a folder:
 --   config/plugin.lua    what it is and may do (required)       schemify.Plugin

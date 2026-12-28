@@ -26,7 +26,7 @@ A file of `config/` is used because it is there; `plugin.lua` does not list it.
 
 Each Lua file is `return { ... }`. It runs in a sandbox when the app reads it (no files, no programs, no
 network, a limit on time and memory), so it may use loops and locals. An editor with a Lua language server
-([LuaLS](https://luals.github.io)) completes and checks the keys from `assets/lua/schemify.lua`, which a new
+([LuaLS](https://luals.github.io)) completes and checks the keys from `assets/lua/types.lua`, which a new
 plugin has a copy of (`.lua/`, `.luarc.json`). The app says what is wrong with the file, the row and the key:
 `config/programs.lua: program magic: unknown key titel`.
 

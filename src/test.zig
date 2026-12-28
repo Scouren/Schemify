@@ -543,6 +543,7 @@ test {
     _ = @import("interactor/run/tools.zig");
     _ = @import("interactor/spines/sim.zig");
     _ = @import("interactor/spines/spines.zig");
+    _ = @import("interactor/spines/test_project_file.zig");
     _ = @import("interactor/spines/test_spines.zig");
     _ = @import("interactor/store/media.zig");
     _ = @import("interactor/store/pack_tabs.zig");

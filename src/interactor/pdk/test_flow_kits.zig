@@ -69,8 +69,9 @@ test "kits: a git family installs both pinned revs and derives its cards" {
         w.read(d ++ "/lib/asap7/nmos_rvt.shprim").?,
     );
     try testing.expectEqualStrings(
-        "schemify 1 project\n\nlib asap7 path asap7\n",
-        w.read(d ++ "/lib/schemify.project").?,
+        "---@type schemify.Project\nreturn {\n  libs = {\n" ++
+            "    { name = \"asap7\", path = \"asap7\" },\n  },\n}\n",
+        w.read(d ++ "/lib/schemify.lua").?,
     );
     try testing.expectEqualStrings(pdk.recipe.recipe("asap7").?.map, w.read(d ++ "/tech.map").?);
     try testing.expect(w.read(d ++ "/ROOT") == null);
@@ -82,6 +83,17 @@ test "kits: a git family installs both pinned revs and derives its cards" {
             "/models/corners.lib\n",
         w.read("schemify.project").?,
     );
+    // A project in Lua gets the same rows, and keeps what the person wrote.
+    try w.write("schemify.lua", "-- The spring tape-out.\nreturn {\n  libs = {\n" ++
+        "    { name = \"mine\", path = \"lib\" }, -- ours\n  },\n}\n");
+    _ = try w.cmd("pdk.use", "asap7 " ++ ASAP7);
+    const lua = "-- The spring tape-out.\nreturn {\n  libs = {\n" ++
+        "    { name = \"mine\", path = \"lib\" }, -- ours\n" ++
+        "    { name = \"asap7\", path = \"" ++ d ++ "/lib/asap7\" },\n" ++
+        "    { name = \"tech\", map = \"" ++ d ++ "/tech.map\" },\n  },\n  set = {\n" ++
+        "    PDK_ROOT = \"" ++ d ++ "/root\",\n" ++
+        "    PDK_MODELS = \"" ++ d ++ "/models/corners.lib\",\n  },\n}\n";
+    try testing.expectEqualStrings(lua, w.read("schemify.lua").?);
     // A failing checkout (of the model source) leaves no `STATE ok`.
     try w.set("FAIL_GIT", VA_REV);
     const out = try w.cmd("pdk.install", "asap7 " ++ ASAP7);

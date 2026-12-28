@@ -17,6 +17,7 @@ const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const text_tab = @import("text_tab.zig");
 const store_cmd = @import("store_cmd.zig");
+const project_file = @import("../spines/project_file.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 
@@ -64,7 +65,7 @@ fn way(e: *Editor, at: []const u8) Allocator.Error!bool {
     return true;
 }
 
-/// Edit Lua: the file the page's Lua shows (`schemify.project` or `pdks.remote` of the
+/// Edit Lua: the file the page's Lua shows (the project file or `pdks.remote` of the
 /// project on a PDK page, `lua/store.lua` on a plugin or theme page, else `lua/tools.lua`),
 /// handed to the system's opener. A missing tools file is written first.
 fn editLua(e: *Editor) Allocator.Error!bool {
@@ -75,7 +76,11 @@ fn editLua(e: *Editor) Allocator.Error!bool {
     const root: ?[]const u8 = if (e.cfg) |c| c.root else null;
     const file: ?[]const u8 = switch (v.tab) {
         .pdk => switch (v.way) {
-            .download => try std.fs.path.join(a, &.{ e.session.root, "schemify.project" }),
+            .download => if (e.sim.ctx) |c|
+                try project_file.find(c.io, a, e.session.root) orelse
+                    try std.fs.path.join(a, &.{ e.session.root, project_file.FILE })
+            else
+                null,
             .remote => try std.fs.path.join(a, &.{ e.session.root, "pdks.remote" }),
             .existing => null,
         },

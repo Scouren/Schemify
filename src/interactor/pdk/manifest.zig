@@ -145,7 +145,7 @@ pub fn record(a: Allocator, word: []const u8, fields: []const []const u8) Alloca
 }
 
 /// The manifest after `pdk.use F V`, canonical: drops what the PDK commands own, then appends the
-/// install's libraries (from `import`, the install's `lib/schemify.project`),
+/// install's libraries (from `import`, the install's `lib/schemify.lua`),
 /// `lib tech map <dir>/tech.map`, `set PDK_ROOT <root>`, `set PDK <variant>` (ciel),
 /// `set PDK_MODELS` and the import's other `set`s.
 pub fn useManifest(
@@ -161,7 +161,7 @@ pub fn useManifest(
         .ok => |m| m,
         .err => |e| return .{ .err = e },
     };
-    const where = try std.fmt.allocPrint(a, "{s}/lib/schemify.project", .{dir});
+    const where = try std.fmt.allocPrint(a, "{s}/lib", .{dir});
     if (!std.unicode.utf8ValidateSlice(import))
         return .{ .err = try std.fmt.allocPrint(a, "{s}: not UTF-8", .{where}) };
     const imp = switch (try blocks(a, import, "project")) {
@@ -264,10 +264,10 @@ fn kept(
 }
 
 fn manifestBlocks(a: Allocator, manifest: []const u8) Allocator.Error!Res(Blocks) {
-    if (!std.unicode.utf8ValidateSlice(manifest)) return .{ .err = "schemify.project: not UTF-8" };
+    if (!std.unicode.utf8ValidateSlice(manifest)) return .{ .err = "the project file: not UTF-8" };
     return switch (try blocks(a, manifest, "project")) {
         .ok => |b| .{ .ok = b },
-        .err => |e| .{ .err = try std.fmt.allocPrint(a, "schemify.project: {s}", .{e}) },
+        .err => |e| .{ .err = try std.fmt.allocPrint(a, "the project file: {s}", .{e}) },
     };
 }
 

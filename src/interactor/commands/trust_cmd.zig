@@ -180,7 +180,7 @@ fn unitOf(
         var it = std.mem.splitScalar(u8, rel, '/');
         while (it.next()) |c| bad = bad or std.mem.eql(u8, c, "..");
         if (bad) {
-            const why = "schemify.project: `init {s}` must name a file inside the project";
+            const why = "the project file: `init {s}` must name a file inside the project";
             return .{ .err = try std.fmt.allocPrint(a, why, .{rel}) };
         }
         return .{ .file = try std.fs.path.join(a, &.{ root, rel }) };

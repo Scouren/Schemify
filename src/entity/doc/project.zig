@@ -287,8 +287,8 @@ pub const Project = struct {
         flavor: []const u8,
     ) Allocator.Error![]const u8 {
         if (p.libs.find(library.TECH_LIB) == null) {
-            return "no technology selected: add `lib tech map <tech.map>` to " ++
-                "schemify.project (pdk.use writes it)";
+            return "no technology selected: pick a kit (pdk.use), or add " ++
+                "`{ name = \"tech\", map = \"<tech.map>\" }` to `libs` in schemify.lua";
         }
         const m = switch (p.techmap) {
             .none => return "the technology map is not loaded",
@@ -518,7 +518,7 @@ pub const Project = struct {
         if (pdk == null) {
             try why.print(
                 ar,
-                "{s} cell `{s}` not found (is its library in schemify.project?)",
+                "{s} cell `{s}` not found (is its library in schemify.lua?)",
                 .{ m.pdk, m.cell[row] },
             );
             return .{ .why = why.items };

@@ -17,6 +17,7 @@ const manifest = @import("manifest.zig");
 const store = @import("store.zig");
 const install = @import("install.zig");
 const pdk = @import("pdk.zig");
+const project_file = @import("../spines/project_file.zig");
 const Remote = remote.Remote;
 const Scan = remote.Scan;
 
@@ -174,7 +175,10 @@ pub fn forget(c: *const pdk.Ctx, a: Allocator, family: []const u8) Allocator.Err
         return .{
             .err = try std.fmt.allocPrint(a, "{s}: cannot remove the cache ({s})", .{ family, e }),
         };
-    const m = try readManifest(c, a);
+    const m = switch (try project_file.readOr(c.p.io, a, c.root)) {
+        .ok => |t| t,
+        .err => |e| return .{ .err = e },
+    };
     const next = switch (try manifest.forgetManifest(a, m, family)) {
         .ok => |t| t,
         .err => |e| return .{ .err = try std.fmt.allocPrint(a, "{s}: {s}", .{ family, e }) },
@@ -183,12 +187,7 @@ pub fn forget(c: *const pdk.Ctx, a: Allocator, family: []const u8) Allocator.Err
         .message = try std.fmt.allocPrint(a, "{s}: forgotten", .{family}),
         .reload = false,
     } };
-    if (try platform.fs.writeAtomic(
-        c.p.io,
-        a,
-        try c.path(a, "schemify.project"),
-        t,
-    )) |e| return .{ .err = e };
+    if (try project_file.write(c.p.io, a, c.root, t)) |e| return .{ .err = e };
     return .{ .ok = .{
         .message = try std.fmt.allocPrint(
             a,
@@ -197,14 +196,6 @@ pub fn forget(c: *const pdk.Ctx, a: Allocator, family: []const u8) Allocator.Err
         ),
         .reload = true,
     } };
-}
-
-/// The manifest's bytes, or an empty manifest when there is none.
-pub fn readManifest(c: *const pdk.Ctx, a: Allocator) Allocator.Error![]const u8 {
-    return switch (try platform.fs.read(c.p.io, a, try c.path(a, "schemify.project"))) {
-        .ok => |b| b,
-        .err => "schemify 1 project\n",
-    };
 }
 
 /// Agent mode: one ssh run of `pdk-scan` on the host.
@@ -372,16 +363,20 @@ fn writeCache(
         if (try platform.fs.writeAtomic(c.p.io, a, p, file.bytes) != null)
             return try std.fmt.allocPrint(a, "{s}: cannot write the cache", .{f});
     }
+    const m = switch (try project_file.readOr(c.p.io, a, c.root)) {
+        .ok => |t| t,
+        .err => |e| return e,
+    };
     const text = switch (try manifest.remoteManifest(
         a,
-        try readManifest(c, a),
+        m,
         f,
         try r.entry(a),
     )) {
         .ok => |t| t,
         .err => |e| return try std.fmt.allocPrint(a, "{s}: {s}", .{ f, e }),
     };
-    if (try platform.fs.writeAtomic(c.p.io, a, try c.path(a, "schemify.project"), text) != null)
-        return try std.fmt.allocPrint(a, "{s}: cannot write schemify.project", .{f});
+    if (try project_file.write(c.p.io, a, c.root, text)) |e|
+        return try std.fmt.allocPrint(a, "{s}: {s}", .{ f, e });
     return null;
 }

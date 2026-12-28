@@ -90,14 +90,14 @@ commands:
   tools [--markdown | <name>]          the agent tools, read only (--markdown:
                                        docs/spec/tools.md)
 
---project <dir> makes <dir> (holding schemify.project) the project of every file named,
+--project <dir> makes <dir> (holding schemify.lua) the project of every file named,
 instead of the nearest one above each file.
 --clean skips init.lua and user packages; -u runs another init file.
 $ --project ../.. netlist x.shcomp
 code 2
 -- stdout
 -- stderr
-schemify: --project ../..: no schemify.project
+schemify: --project ../..: no schemify.lua
 usage: schemify [--project <dir>] [--clean | -u <init.lua>] <command> [args]
        schemify --version
 
@@ -125,6 +125,6 @@ commands:
   tools [--markdown | <name>]          the agent tools, read only (--markdown:
                                        docs/spec/tools.md)
 
---project <dir> makes <dir> (holding schemify.project) the project of every file named,
+--project <dir> makes <dir> (holding schemify.lua) the project of every file named,
 instead of the nearest one above each file.
 --clean skips init.lua and user packages; -u runs another init file.

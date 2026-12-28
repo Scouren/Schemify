@@ -203,11 +203,11 @@ pdk.remote.trust	PdkRemoteTrust	1	0	0	-	Consent	0	PDKs: trust a remote kit's exa
 pdk.remove	PdkRemove	0	0	0	-	Writes	0	PDKs: remove `<family> <version>` (refused while active or locked).
 pdk.use	PdkUse	0	0	0	-	Writes	0	PDKs: make `<family> <version>` the project's technology (rewrites the manifest, then `project.reload`).
 pkg.check	PkgCheck	0	0	0	-	Leaves	0	Store overlay: Check for updates: the store index fetched and `pack::outdated` asked on a worker; installed items then tag `Update`. Only on this click: never at startup, never installs.
-pkg.lua	PkgLua	1	0	0	-	Consent	0	Store overlay, a simulator's or PDK's page: Edit Lua opens the file Save writes (`lua/tools.lua`, `schemify.project`, `pdks.remote`) in the person's editor. A click only (it starts a program).
+pkg.lua	PkgLua	1	0	0	-	Consent	0	Store overlay, a simulator's or PDK's page: Edit Lua opens the file Save writes (`lua/tools.lua`, `schemify.lua`, `pdks.remote`) in the person's editor. A click only (it starts a program).
 pkg.pick	PkgPick	0	0	0	-	View	0	The Layout view's linked-tool row `layout.tool.<kind>`: the store overlay on that program's page.
 pkg.use_sim	PkgUseSim	0	0	1	-	Settings	0	Simulation → Simulator and the Simulators tab: the simulator Simulate starts, written to the project's settings (the menu) or the person's default (the tab); `.none` takes the choice back. The netlist dialect follows; refused while the project's PDK pins another. A settings change, so from the window only.
 pkg.way	PkgWay	0	0	0	-	View	0	Store overlay, a simulator's or PDK's page: the install-mode card Save and Probe use (`store.mode.<dl|local|ssh|root>`).
-project.reload	ProjectReload	0	0	0	-	View	0	Re-read `schemify.project` and `schemify.lock`, re-index every library and refresh the open documents' symbols and elaboration, without a restart. Open documents and their undo history stay; refused while an open document's library is no longer declared. Also run after a plugin writes the manifest or lockfile.
+project.reload	ProjectReload	0	0	0	-	View	0	Re-read `schemify.lua` and `schemify.lock`, re-index every library and refresh the open documents' symbols and elaboration, without a restart. Open documents and their undo history stay; refused while an open document's library is no longer declared. Also run after a plugin writes the manifest or lockfile.
 properties.edit	Props	0	0	0	-	Settings	0	Properties form of the selected object.
 properties.edit_file_danger	EditFile	0	0	0	-	Commit	0	Edit the active document as text; OK applies it as one undoable edit.
 properties.edit_header_license_text	EditHeader	0	0	0	-	Commit	0	Edit the header attributes (`doc`, `prefix`, `category`).

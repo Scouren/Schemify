@@ -15,6 +15,7 @@ const recipe_mod = @import("recipe.zig");
 const remote = @import("remote.zig");
 const RustLines = @import("../../abi/abi.zig").text.RustLines;
 const manifest = @import("manifest.zig");
+const project_file = @import("../spines/project_file.zig");
 
 /// A `(family, version)` pair: one install.
 pub const Fv = struct {
@@ -84,7 +85,9 @@ pub fn status(
         const st = std.mem.trim(u8, try readOr(ctx, a, root, rel), " \t\r\n\x0b\x0c");
         if (std.mem.eql(u8, st, "ok")) s.complete.set(i);
     }
-    const m = try readOr(ctx, a, root, "schemify.project");
+    const got = try project_file.read(ctx.io, a, root);
+    const m: []const u8 = if (got == .ok) got.ok orelse "" else "";
+    if (got == .err) s.problem = got.err;
     const lock_path = try std.fs.path.join(a, &.{ root, "schemify.lock" });
     const lock: ?[]const u8 = switch (try platform.fs.read(ctx.io, a, lock_path)) {
         .ok => |b| b,
@@ -193,7 +196,7 @@ pub const Refs = struct { active: []const Fv, locked: []const Fv };
 pub fn references(a: Allocator, m: []const u8, lock: ?[]const u8) Allocator.Error!Res(Refs) {
     var active: std.ArrayList(Fv) = .empty;
     var locked: std.ArrayList(Fv) = .empty;
-    const mb = switch (try split(a, m, "schemify.project", "project")) {
+    const mb = switch (try split(a, m, "the project file", "project")) {
         .ok => |b| b,
         .err => |e| return .{ .err = e },
     };
@@ -233,7 +236,7 @@ fn split(
 
 /// Why `pdk.remove F V` is refused, or null.
 pub fn removeRefusal(fv: Fv, active: []const Fv, locked: []const Fv) ?[]const u8 {
-    if (indexOf(active, fv) != null) return "active in schemify.project: use another version first";
+    if (indexOf(active, fv) != null) return "active in this project: use another version first";
     if (indexOf(locked, fv) != null) return "pinned by schemify.lock";
     return null;
 }

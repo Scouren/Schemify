@@ -16,6 +16,7 @@ const snapshot = @import("snapshot.zig");
 const eval = @import("eval.zig");
 const packs = @import("packs.zig");
 const Bridge = @import("bridge.zig").Bridge;
+const project_file = @import("../../spines/project_file.zig");
 const net_cmd = editor.net_cmd;
 
 const Editor = editor.Editor;
@@ -81,7 +82,7 @@ pub fn run(
         changed = true;
         // pdk: a plugin that rewrote the manifest or lockfile gets the project reloaded (once per
         // delivery) before its `IoDone` arrives.
-        const manifest = r.args.len > 0 and (std.mem.eql(u8, r.args[0], "schemify.project") or
+        const manifest = r.args.len > 0 and (project_file.isName(r.args[0]) or
             std.mem.eql(u8, r.args[0], "schemify.lock"));
         if (r.op == .fs_write and status == 0 and manifest and !reloaded) {
             reloaded = true;

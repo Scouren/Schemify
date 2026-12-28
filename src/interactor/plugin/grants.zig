@@ -6,6 +6,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const abi = @import("../../abi/abi.zig");
 const IoOp = @import("requests.zig").IoOp;
+const project_file = @import("../spines/project_file.zig");
 
 /// Longest project-relative path, in bytes.
 const path_bytes_max: usize = 4096;
@@ -156,7 +157,7 @@ fn removable(path: []const u8) bool {
     const inside = std.mem.startsWith(u8, path, prefix) and path.len > prefix.len;
     const slash = std.mem.lastIndexOfScalar(u8, path, '/');
     const last = if (slash) |i| path[i + 1 ..] else path;
-    const reserved = std.mem.eql(u8, last, "schemify.project") or
+    const reserved = project_file.isName(last) or
         std.mem.eql(u8, last, "schemify.lock");
     const ok = projectRelative(path) and inside and !reserved;
     assert(!ok or std.mem.startsWith(u8, path, prefix));
@@ -204,6 +205,7 @@ test "fs_remove is scoped to the tool directory" {
     }
     const bad = [_][]const u8{
         "schemify.project",              "schemify.lock",
+        "schemify.lua",                  ".schemify/pdks/schemify.lua",
         ".schemify",                     ".schemify/",
         ".schemify/schemify.project",    ".schemify/pdks/schemify.lock",
         ".schemify/../schemify.project", ".schemify/pdks/../../lib",

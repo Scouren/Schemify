@@ -13,8 +13,8 @@ local function line(v) return (v:gsub("%s*\n%s*", " "):gsub("^%s+", ""):gsub("%s
 -- One value as a word of a record line: bare when it is plain, else quoted with escapes.
 local function word(v, where)
   if type(v) == "boolean" then return v and "yes" or "no" end
-  if math.type(v) == "integer" then return tostring(v) end
-  if type(v) ~= "string" then fail(where, "a " .. type(v) .. ", expected a text or a whole number") end
+  if type(v) == "number" then return ("%.15g"):format(v) end
+  if type(v) ~= "string" then fail(where, "a " .. type(v) .. ", expected a text or a number") end
   v = line(v)
   if v:find("^[%w_./{-][%w_./:+*{}=%%?&~,-]*$") then return v end
   if v:find("%c") then fail(where, "a control character") end
@@ -48,6 +48,18 @@ local function only(t, known, where)
   end
 end
 
+-- The table `t[key]` ({} without one); with `of`, a list of tables.
+local function list(t, key, where, of)
+  local v = t[key]
+  if v == nil then return {} end
+  local at = (where and where .. "." or "") .. key
+  if type(v) ~= "table" then fail(at, "a " .. type(v) .. ", expected a table") end
+  for i, x in ipairs(of and v or {}) do
+    if type(x) ~= "table" then fail(at .. "[" .. i .. "]", "a " .. type(x) .. ", expected a table") end
+  end
+  return v
+end
+
 local function set(s)
   local r = {}
   for w in s:gmatch("%S+") do r[w] = true end
@@ -76,7 +88,7 @@ function kinds.plugin(t)
   if HAVE.programs then put "  programs config/programs.lua" end
   if t.tab and not HAVE.tab then fail(w, "`tab` is the title of config/tab.lua, which is not there") end
   if t.tab then put('  tab "' .. t.tab .. '" config/tab.lua') end
-  for _, g in ipairs(t.grants or {}) do put("  grant " .. word(g, w .. ".grants")) end
+  for _, g in ipairs(list(t, "grants", w)) do put("  grant " .. word(g, w .. ".grants")) end
 end
 
 -- A text as a block of `| ` lines under `key`.
@@ -85,6 +97,38 @@ local function block(key, v, where)
   put("  " .. key)
   for l in (v:gsub("^\n", ""):gsub("%s+$", "") .. "\n"):gmatch("(.-)\n") do
     put("    | " .. l:gsub("^%s+", ""))
+  end
+end
+
+-- The one of `path`, `git`, `url` and `map` that `l` has.
+local SOURCES = { { "path" }, { "git", "rev" }, { "url", "sha256" }, { "map" } }
+
+function kinds.project(t)
+  only(t, set "root init place libs set", "project")
+  put "schemify 1 project"
+  for _, k in ipairs { "root", "init" } do
+    if t[k] then put("  " .. k .. " " .. word(t[k], k)) end
+  end
+  for i, p in ipairs(list(t, "place", nil, true)) do put("  place " .. words(p, "place[" .. i .. "]")) end
+  for i, l in ipairs(list(t, "libs", nil, true)) do
+    local w = "libs[" .. i .. "] " .. tostring(l.name or "")
+    only(l, set "name path git rev url sha256 map subdir", w)
+    local got
+    for _, s in ipairs(SOURCES) do
+      if l[s[1]] then
+        if got then fail(w, "`" .. got[1] .. "` and `" .. s[1] .. "`: it comes from one place") end
+        got = s
+      end
+    end
+    if not got then fail(w, "it needs a `path`, a `git` and `rev`, a `url` and `sha256`, or a `map`") end
+    if got[2] and not l[got[2]] then fail(w, "`" .. got[1] .. "` needs `" .. got[2] .. "`") end
+    put("lib " .. word(l.name or "", w) .. " " .. got[1] .. " " .. word(l[got[1]], w) ..
+      (got[2] and " " .. word(l[got[2]], w) or ""))
+    if l.subdir then put("  subdir " .. word(l.subdir, w)) end
+  end
+  for _, k in ipairs(keys(list(t, "set"), "set")) do
+    local v = t.set[k]
+    put("set " .. name(k, "set", "set") .. " " .. word(type(v) == "boolean" and tostring(v) or v, "set." .. k))
   end
 end
 
@@ -103,7 +147,7 @@ function kinds.programs(t)
       if k == "post" then block(k, p[k], w)
       elseif k ~= "id" and k ~= "get" then put("  " .. k .. " " .. words(p[k], w .. "." .. k)) end
     end
-    for j, g in ipairs(p.get or {}) do
+    for j, g in ipairs(list(p, "get", w, true)) do
       local at = w .. ".get[" .. j .. "]"
       only(g, WAY, at)
       local l = { "  " .. words(g[1], at), words(g.os, at), words(g.arch or "any", at) }
@@ -139,13 +183,13 @@ function kinds.tools(t)
     end
     if d.long then put "  long" end
     for _, k in ipairs { "target", "sum", "show" } do
-      local v = d.ui and d.ui[k]
+      local v = list(d, "ui", w)[k]
       if v then put("  ui " .. k .. " " .. (k == "sum" and quoted(v, w) or word(v, w))) end
     end
     if d.ui and d.ui.verb then
       put("  ui verb " .. quoted(d.ui.verb[1], w) .. " " .. quoted(d.ui.verb[2], w))
     end
-    for j, f in ipairs(d.fields or {}) do
+    for j, f in ipairs(list(d, "fields", w, true)) do
       local at = w .. ".fields[" .. j .. "]"
       only(f, set "one_of min max required", at)
       local ty = f.one_of and "enum " .. words(f.one_of, at) or words(f[2], at)
@@ -171,5 +215,6 @@ end
 local ok, t = pcall(require, FILE)
 if not ok then error((tostring(t):gsub("^sheet:%d+: ", "")), 0) end
 if type(t) ~= "table" then error(FILE .. ": it does not `return { ... }`", 0) end
+if KIND ~= "plugin" and KIND ~= "project" then list({ row = t }, "row", nil, true) end
 kinds[KIND](t)
 schemify.notify(table.concat(out, "\n") .. "\n")

@@ -68,9 +68,8 @@ pub fn privacy(h: *Harness, a: Allocator) Allocator.Error!Privacy {
     }
     // A folder with no manifest loads as an implicit project, which says nothing either way.
     const ctx = h.ports.ctx orelse return .unknown;
-    const path = try std.fs.path.join(a, &.{ h.ports.root, "schemify.project" });
-    Io.Dir.cwd().access(ctx.io, path, .{}) catch return .unknown;
-    return .open;
+    const there = try spines.project_file.find(ctx.io, a, h.ports.root);
+    return if (there == null) .unknown else .open;
 }
 
 /// Frees a loaded project's tables.
