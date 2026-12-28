@@ -32,6 +32,21 @@ pub const Where = struct {
     kit: Kit = .{ .dir = "", .name = "" },
 };
 
+/// The directory that holds the project's kit, for a child's sandbox to read; none when the project
+/// uses no kit. The arguments are `kit`'s.
+pub fn kitRoot(
+    a: Allocator,
+    root: []const u8,
+    sets: anytype,
+    env: anytype,
+) Allocator.Error![]const []const u8 {
+    const k = switch (try kit(a, root, sets, env)) {
+        .ok => |x| x,
+        .err => return &.{},
+    };
+    return a.dupe([]const u8, &.{std.fs.path.dirname(k.dir) orelse return &.{}});
+}
+
 /// The project's kit: `PDK` and `PDK_ROOT` from `sets` (the manifest's `set` rows, the last
 /// wins) then `env`; `${NAME}` in the root expands from the same (at most 16 passes), and a
 /// relative root is the project's. `sets` and `env` are slices of `{name, value}` rows.

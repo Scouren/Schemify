@@ -189,6 +189,7 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
         if (o.saving or e.saves.busy()) 4 else null,
         if (o.pane_reads) 16 else null,
         if (e.sim.rv.goesOn()) sim_keep.LOOK_MS else null,
+        if (e.sim.rv.watched.items.len > 0) 100 else null,
     };
     var out: ?u32 = null;
     for (all) |w| if (w) |v| {

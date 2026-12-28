@@ -1,7 +1,8 @@
 //! A simulation the window does not wait for (`sim_keep.zig`), through the frame spine: quit in the
 //! middle of a run asks nothing and hands its jobs over; the next window says what went on without
-//! it, lists it, and picking it reads the numbers; Stop ends one from the list. The keeper is
-//! driven here (`Rig.keeper` is a program that does nothing). Skips without ngspice and SPRack.
+//! it, lists it, and picking it reads the numbers; Stop ends one from the list. A Python testbench
+//! the same. The keeper is driven here (`Rig.keeper` is a program that does nothing). Skips without
+//! ngspice and SPRack.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 
 const std = @import("std");
@@ -109,4 +110,48 @@ test "Stop in the list ends a run of an earlier window" {
     try keep(&b, dir);
     try b.drive();
     for (b.e.sim.run.?.jobs.state.items) |st| try t.expectEqual(State.done, st);
+}
+
+/// Starts `text` as a project script; the directory it is kept in.
+fn script(b: *Bed, text: []const u8) ![]const u8 {
+    try b.tmp.dir.writeFile(t.io, .{ .sub_path = "sweep.py", .data = text });
+    b.e.sim.rig.sprack = &.{b.env.get("SCHEMIFY_SPRACK").?};
+    try b.command("script.run", "sweep.py");
+    try t.expect(std.mem.startsWith(u8, b.e.status(), "script.run: sweep.py is running"));
+    return b.arena.allocator().dupe(u8, b.e.sim.rv.watched.items[0].dir);
+}
+
+test "a Python testbench goes on without the window, and the next window shows its log" {
+    var b: Bed = undefined;
+    try open(&b) orelse return;
+    defer b.deinit();
+    const dir = try script(&b, "import os, sprack\nopen('out.txt', 'w').write('x')\n" ++
+        "print('ran in', os.environ['SCHEMIFY_SIMULATOR'])\n");
+    try b.command("file.quit", "");
+    try t.expect(b.e.flags.quit);
+    again(&b);
+    try t.expectEqual(0, (try run.kept_script.keep(&b.ctx, dir)).?);
+
+    _ = try frame.step(&b.e, .{}, 1);
+    try t.expectEqual(1, b.e.sim.rv.runs.items.len);
+    try t.expect(std.mem.endsWith(u8, b.e.sim.rv.runs.items[0].label, " sweep.py: finished"));
+    try node(&b, "results.hist.kept.0");
+    try t.expectEqualStrings("ran in ngspice\n", b.e.session.tabs.textView().?.body);
+    try t.expectEqualStrings("script.run sweep.py: done, 1 file(s) written", b.e.status());
+    try t.expectEqual(0, b.e.sim.rv.runs.items.len); // shown once
+}
+
+test "a watched testbench shows its end by itself; Stop ends it" {
+    var b: Bed = undefined;
+    try open(&b) orelse return;
+    defer b.deinit();
+    const dir = try script(&b, "import time\nprint('on', flush=True)\ntime.sleep(600)\n");
+    _ = try frame.step(&b.e, .{}, 2);
+    try t.expectEqual(1, b.e.sim.rv.watched.items.len);
+    try node(&b, "results.hist.stop.0");
+    try t.expectEqual(0, (try run.kept_script.keep(&b.ctx, dir)).?);
+    _ = try frame.step(&b.e, .{}, 3);
+    try t.expectEqualStrings("script.run sweep.py failed: stopped", b.e.status());
+    try t.expectEqual(0, b.e.sim.rv.watched.items.len);
+    try t.expectEqual(0, b.e.sim.rv.runs.items.len);
 }

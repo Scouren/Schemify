@@ -20,6 +20,7 @@ pub const remote = @import("remote.zig");
 pub const models = @import("models.zig");
 pub const spine = @import("spine.zig");
 pub const kept = @import("kept.zig");
+pub const kept_script = @import("kept_script.zig");
 pub const keeper = @import("keeper.zig");
 
 /// See `runner.Runner`.

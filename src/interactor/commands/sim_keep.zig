@@ -2,7 +2,8 @@
 //! for under `.schemify/runs/`, said and listed in the Results pane, each by its id with what it
 //! runs, where and how far it is; picking one opens its bench and takes it up, so its results, and
 //! every log line written meanwhile, are read as if the window had been there. `leave` lets the run
-//! in flight go on when the window, or the project, closes.
+//! in flight go on when the window, or the project, closes. The project's Python scripts that run
+//! on their own are in the same list (`script_cmd.zig`).
 //!
 //! Allocation failure is the only error.
 
@@ -14,6 +15,7 @@ const platform = @import("../platform/platform.zig");
 const run_mod = @import("../run/run.zig");
 const ed = @import("editor.zig");
 const opening = @import("opening.zig");
+const script_cmd = @import("script_cmd.zig");
 const sim_cmd = @import("sim_cmd.zig");
 const sim_state = @import("sim_state.zig");
 const waves = @import("waves.zig");
@@ -37,9 +39,10 @@ pub fn step(e: *Editor) Allocator.Error!bool {
         try sim_cmd.takeUp(e, w.select, w.dir);
         return true;
     }
+    const ended = try script_cmd.step(e);
     const first = rv.looked_ms == null;
     const due = first or (rv.goesOn() and e.now_ms -| rv.looked_ms.? >= LOOK_MS);
-    if (!due) return false;
+    if (!due) return ended;
     const before = rv.runs.items.len;
     try refresh(e);
     if (!first) return before > 0;
@@ -72,6 +75,7 @@ pub fn refresh(e: *Editor) Allocator.Error!void {
         if (rv.runs.items.len == rs.RUNS_MAX) break;
         if (try row(ctx, a, dir, spec)) |r| try rv.runs.append(ctx.gpa, r);
     }
+    try script_cmd.rows(e, a, &rv.runs);
 }
 
 /// What the list says of the run in `dir`; null: stopped before a job ended, so there is nothing to
@@ -113,6 +117,11 @@ pub fn pick(e: *Editor, i: usize) Allocator.Error!void {
     const rv = &e.sim.rv;
     if (i >= rv.runs.items.len) return e.say("results.history: no such run");
     const r = rv.runs.items[i];
+    if (r.script) {
+        const dir = try e.frame.allocator().dupe(u8, r.dir);
+        if (try script_cmd.show(e, dir, true)) try refresh(e);
+        return;
+    }
     const ctx = e.sim.ctx.?;
     var keep = rv.wanted_arena.promote(ctx.gpa);
     _ = keep.reset(.retain_capacity);
@@ -135,6 +144,11 @@ pub fn stop(e: *Editor, i: usize) Allocator.Error!void {
     const r = rv.runs.items[i];
     const io = e.sim.ctx.?.io;
     const a = e.frame.allocator();
+    if (r.script) {
+        const why = try run_mod.kept_script.stop(io, a, r.dir) orelse
+            return e.sayf("stopping {s}", .{r.label});
+        return e.sayf("results.history: {s}", .{why});
+    }
     for ([_]kept.Ask{ .{ .stop = .{} }, .{ .end = .{} } }) |w| {
         const why = kept.say(io, a, r.dir, kept.QUEUE, w) catch |x| switch (x) {
             error.OutOfMemory => return error.OutOfMemory,

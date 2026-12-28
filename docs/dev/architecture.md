@@ -58,7 +58,11 @@ and writes its log and its end there. The connection only follows it, and is mad
 that is missing. A host that ends a person's processes at logout (`KillUserProcesses=yes`) needs
 `loginctl enable-linger`.
 
-An optimizer's run stays the window's: it picks each job from the last one's numbers.
+A project's Python testbench goes the same way (`kept_script.zig`): a keeper runs it in the sandboxed
+netlist engine, as long as it takes, from `.schemify/scripts/<id>/`, and the same list shows it.
+
+What still ends with the window: an optimizer's search (it picks each job from the last one's numbers),
+layout checks, and the simulations an agent runs in its session.
 
 ## How a module is shaped
 

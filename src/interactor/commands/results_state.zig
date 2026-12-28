@@ -62,7 +62,13 @@ pub const Kept = struct {
     select: []const u8,
     alive: bool,
     label: []const u8,
+    /// A Python script (`run/kept_script.zig`): `bench` is its file.
+    script: bool = false,
 };
+
+/// A script whose end this window shows: its directory (`gpa`), and its keeper when it is a child
+/// of this process.
+pub const Watch = struct { dir: []u8, pid: ?i32 };
 
 /// A saved run read back: its tables and where its job directories are.
 pub const Loaded = struct { dir: []const u8, jobs: Jobs, results: Results };
@@ -101,6 +107,7 @@ pub const State = struct {
     runs_arena: std.heap.ArenaAllocator.State = .{},
     looked_ms: ?u64 = null,
     wanted: ?Kept = null,
+    watched: std.ArrayList(Watch) = .empty,
     wanted_arena: std.heap.ArenaAllocator.State = .{},
 
     /// Whether one of `runs` still runs.
@@ -116,6 +123,8 @@ pub const State = struct {
         s.log.deinit(gpa);
         s.history.deinit(gpa);
         s.runs.deinit(gpa);
+        for (s.watched.items) |w| gpa.free(w.dir);
+        s.watched.deinit(gpa);
         s.runs_arena.promote(gpa).deinit();
         s.wanted_arena.promote(gpa).deinit();
         s.arena.promote(gpa).deinit();

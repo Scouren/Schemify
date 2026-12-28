@@ -19,6 +19,8 @@ pub const TOOLS = @embedFile("engine/tools.records");
 pub const SKILL = @embedFile("engine/skill.md");
 /// The tool that provides `netlist.emit`.
 pub const NETLIST = "sprack.netlist";
+/// The tool that provides `script.run`.
+pub const SCRIPT = "sprack.script";
 
 /// Its folder in the app's Python directory (`build.zig`), and its file.
 const FOLDER = "schemify_engine";

@@ -24,7 +24,7 @@ src/interactor/chat	column	18
 src/interactor/chat	size	1
 src/interactor/chat	tidy	1
 src/interactor/commands	column	20
-src/interactor/commands	fn-length	9
+src/interactor/commands	fn-length	8
 src/interactor/commands	history	1
 src/interactor/commands	tidy	1
 src/interactor/harness	column	165
@@ -46,7 +46,7 @@ src/interactor/platform	column	2
 src/interactor/platform	tidy	2
 src/interactor/plugin	column	28
 src/interactor/plugin	tidy	2
-src/interactor/run	column	26
+src/interactor/run	column	25
 src/interactor/run	tidy	1
 src/interactor/store	column	44
 src/interactor/store	tidy	2

@@ -296,7 +296,8 @@ def script_run(args):
     else:
         os.environ.pop("SCHEMIFY_SIMULATOR", None)
     before = stamps(ROOT)
-    limit = int(args.get("timeout_s") or 600)
+    limit = args.get("timeout_s")
+    limit = 600 if limit is None else int(limit)      # 0: as long as it takes (a kept script)
 
     def ring(_signum, _frame):
         raise Timeout("stopped after %d s (timeout_s)" % limit)

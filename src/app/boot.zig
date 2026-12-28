@@ -26,20 +26,6 @@ fn grammarPaths(a: Allocator, t: *const config.table.Table) Allocator.Error![]co
     return cat.grammarPaths(a, try cat.definedOf(a, t.named_sims.items));
 }
 
-/// The directory holding the project's kit (the manifest's `PDK` and `PDK_ROOT`), for the
-/// plugin children to read; none when the project uses no kit.
-fn kitRoot(a: Allocator, sc: *const Screen) Allocator.Error![]const []const u8 {
-    const e = &sc.ed;
-    const sets = e.project.manifest.sets;
-    const setup = @import("../interactor/layout/layout.zig").setup;
-    const k = switch (try setup.kit(a, e.session.root, sets, e.sim.rig.env)) {
-        .ok => |x| x,
-        .err => return &.{},
-    };
-    const root = std.fs.path.dirname(k.dir) orelse return &.{};
-    return a.dupe([]const u8, &.{root});
-}
-
 /// The directories of the layout step rows' absolute decks (`schemify.step`), read only for
 /// the checks child; a project-relative deck is the project's (read_project), and a path that is
 /// not here is a Calibre host's own.
@@ -135,7 +121,12 @@ pub fn startHost(
         // Every child reads the user's simulator grammars, wherever they lie; one granted
         // `read:PDK_ROOT` the project's kit; the checks child ~/.ssh (Calibre's host) and decks.
         .ro = try grammarPaths(a, &c.table),
-        .kit = try kitRoot(a, sc),
+        .kit = try @import("../interactor/layout/layout.zig").setup.kitRoot(
+            a,
+            root,
+            sc.ed.project.manifest.sets,
+            sc.ed.sim.rig.env,
+        ),
         .checks = try std.mem.concat(a, []const u8, &.{
             try sshDir(ctx, a), try stepDecks(ctx, a, &c.table), try ownPrograms(ctx, a, &c.table),
         }),

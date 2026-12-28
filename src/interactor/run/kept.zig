@@ -307,39 +307,72 @@ pub const Client = struct {
     /// ends this process ends it. Why not, or null.
     pub fn start(c: *Client) Allocator.Error!?[]const u8 {
         assert(c.exe.len > 0);
-        const io = c.ctx.io;
         c.starts += 1;
-        c.started = Io.Timestamp.now(io, .awake);
+        c.started = Io.Timestamp.now(c.ctx.io, .awake);
         c.looked = c.started;
         var arena: std.heap.ArenaAllocator = .init(c.ctx.gpa);
         defer arena.deinit();
-        const path = try std.fs.path.join(arena.allocator(), &.{ c.dir, LOG });
-        const log = Io.Dir.cwd().createFile(io, path, .{ .truncate = false }) catch |e|
-            return platform.osText(e);
-        defer log.close(io);
-        const child = std.process.spawn(io, .{
-            .argv = &.{ c.exe, FLAG, c.dir },
-            .cwd = .{ .path = c.dir },
-            .environ_map = c.ctx.environ,
-            .stdin = .ignore,
-            .stdout = .{ .file = log },
-            .stderr = .{ .file = log },
-        }) catch |e| return switch (e) {
-            error.OutOfMemory => error.OutOfMemory,
-            else => platform.osText(e),
-        };
-        c.child = child.id;
+        switch (try launch(c.ctx, arena.allocator(), c.exe, c.dir)) {
+            .ok => |s| c.child = s.pid,
+            .err => |why| return why,
+        }
         return null;
     }
 
     /// Takes the end of a keeper this process started, so it leaves no zombie.
     fn reap(c: *Client) void {
-        const pid = c.child orelse return;
-        var status: i32 = 0;
-        const rc = linux.waitpid(pid, &status, linux.W.NOHANG);
-        if (rc != 0) c.child = null;
+        if (gone(c.child orelse return)) c.child = null;
     }
 };
+
+/// A keeper just started: what it keeps, and its process, this one's child until it is `gone`.
+pub const Started = struct { dir: []const u8, pid: linux.pid_t };
+
+/// Starts the program `exe` as the keeper of `dir`, on its own: its output goes to `kept.log`, and
+/// nothing that ends this process ends it. The failure text lives as long as the program or `a`.
+pub fn launch(
+    ctx: *const platform.Context,
+    a: Allocator,
+    exe: []const u8,
+    dir: []const u8,
+) Allocator.Error!platform.Res(Started) {
+    const io = ctx.io;
+    const path = try std.fs.path.join(a, &.{ dir, LOG });
+    const log = Io.Dir.cwd().createFile(io, path, .{ .truncate = false }) catch |e|
+        return .{ .err = platform.osText(e) };
+    defer log.close(io);
+    const child = std.process.spawn(io, .{
+        .argv = &.{ exe, FLAG, dir },
+        .cwd = .{ .path = dir },
+        .environ_map = ctx.environ,
+        .stdin = .ignore,
+        .stdout = .{ .file = log },
+        .stderr = .{ .file = log },
+    }) catch |e| return switch (e) {
+        error.OutOfMemory => error.OutOfMemory,
+        else => .{ .err = platform.osText(e) },
+    };
+    return .{ .ok = .{ .dir = dir, .pid = child.id.? } };
+}
+
+/// Whether the child `pid` ended (and takes its end, so it leaves no zombie).
+pub fn gone(pid: linux.pid_t) bool {
+    var status: i32 = 0;
+    return linux.waitpid(pid, &status, linux.W.NOHANG) != 0;
+}
+
+/// Takes the lock of `dir` as its keeper: held until it is closed.
+pub fn hold(io: Io, a: Allocator, dir: []const u8) Allocator.Error!platform.Res(Io.File) {
+    const f = Io.Dir.cwd().createFile(io, try std.fs.path.join(a, &.{ dir, LOCK }), .{
+        .truncate = false,
+        .lock = .exclusive,
+        .lock_nonblocking = true,
+    }) catch |e| {
+        if (e == error.WouldBlock) return .{ .err = "the run is kept already" };
+        return .{ .err = platform.osText(e) };
+    };
+    return .{ .ok = f };
+}
 
 /// The window's side of the run `cfg` in `cfg.dir`: one that is there and unread is taken up, else
 /// a new one is written and its keeper started. The refusal text when neither can be.

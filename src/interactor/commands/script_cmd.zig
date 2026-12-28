@@ -1,9 +1,11 @@
 //! The script commands of the `net` family (SPRack scripts in the window):
 //! `script.edit [<path>]` opens a project `.py` in the edit-file text area, whose OK writes
 //! the file through the pump (`saves.plain`); `script.run [<path>]` runs one through
-//! the netlist engine (capability `script.run`, a `door_job` polled each frame) and shows its
-//! `<stem>.log` in a text tab. A testbench names no simulator: it reads `SCHEMIFY_SIMULATOR`,
-//! the one picked when it runs.
+//! the netlist engine and shows its `<stem>.log` in a text tab. It runs in a keeper of its own
+//! (`run/kept_script.zig`), as long as it takes, whether the window stays or not: the Results pane
+//! lists it, with Stop, and the next window shows its end. Without `Rig.keeper` it is the window's
+//! own: capability `script.run`, a `door_job` polled each frame. A testbench names no simulator: it
+//! reads `SCHEMIFY_SIMULATOR`, the one picked when it runs.
 //!
 //! `<path>` is a project path (relative to the root, or absolute inside it) ending in `.py`;
 //! bare, it is the shown `.py` text tab's file (the Explorer opens one), else the script the
@@ -21,12 +23,17 @@ const saving = @import("saving.zig");
 const door_job = @import("door_job.zig");
 const sim_pick = @import("sim_pick.zig");
 const text_tab = @import("text_tab.zig");
+const run_mod = @import("../run/run.zig");
+const setup = @import("../layout/layout.zig").setup;
+const sim_keep = @import("sim_keep.zig");
+const rs = @import("results_state.zig");
+const kept_script = run_mod.kept_script;
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 
 /// The capability `script.run` asks.
 pub const CAPABILITY = "script.run";
-/// Seconds a script may run before the engine stops it.
+/// Seconds a script of the window's own may run before the engine stops it.
 const TIMEOUT_S = 600;
 
 /// Runs `script.edit` or `script.run` on `arg` (see the file doc).
@@ -36,7 +43,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     const path = (try target(e, a, cmd.name(), std.mem.trim(u8, arg, " \t\r\n"))) orelse return;
     assert(std.mem.endsWith(u8, path, ".py"));
     if (cmd == .script_edit) return edit(e, a, path);
-    const dir = std.fs.path.dirname(path).?; // absolute: it has one
+    if (e.sim.rig.keeper.len > 0) return keep(e, a, path);
     var args: std.ArrayList(u8) = .empty;
     try args.appendSlice(a, "{\"path\":");
     try json.writeStr(path, a, &args);
@@ -46,7 +53,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     }
     try args.print(a, ",\"timeout_s\":{d}}}", .{TIMEOUT_S});
     const name = std.fs.path.basename(path);
-    const log = try std.fmt.allocPrint(a, "{s}/{s}.log", .{ dir, std.fs.path.stem(path) });
+    const log = try logOf(a, path);
     const why = try door_job.start(e, .{
         .kind = .script,
         .cap = CAPABILITY,
@@ -57,6 +64,135 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     });
     if (why) |m| return e.sayf("script.run: {s}", .{m});
     try e.sayf("script.run: {s} is running...", .{name});
+}
+
+/// Where the script `path` writes its output.
+fn logOf(a: Allocator, path: []const u8) Allocator.Error![]const u8 {
+    assert(std.mem.endsWith(u8, path, ".py"));
+    return std.mem.concat(a, u8, &.{ path[0 .. path.len - ".py".len], ".log" });
+}
+
+/// Starts `path` in a keeper and watches it.
+fn keep(e: *Editor, a: Allocator, path: []const u8) Allocator.Error!void {
+    const ctx = e.sim.ctx orelse return e.say("script.run: no platform in this session");
+    const name = std.fs.path.basename(path);
+    const rig = &e.sim.rig;
+    const cat = run_mod.catalogue;
+    const grammars = if (rig.table) |t|
+        try cat.grammarPaths(a, try cat.definedOf(a, t.named_sims.items))
+    else
+        &.{};
+    const sets = e.project.manifest.sets;
+    const kit = try setup.kitRoot(a, e.session.root, sets, rig.env);
+    const started = switch (try kept_script.begin(ctx, a, rig.keeper, .{
+        .path = path,
+        .root = e.session.root,
+        .simulator = try picked(e, a),
+        .python_path = rig.sprack,
+        .ro = try std.mem.concat(a, []const u8, &.{ grammars, kit }),
+    })) {
+        .ok => |s| s,
+        .err => |why| return e.sayf("script.run {s}: {s}", .{ name, why }),
+    };
+    try watch(e, started.dir, started.pid);
+    try sim_keep.refresh(e);
+    try e.sayf("script.run: {s} is running (Results has Stop): closing the window leaves it " ++
+        "running", .{name});
+}
+
+/// The end of the script kept in `dir` is this window's to show.
+fn watch(e: *Editor, dir: []const u8, pid: ?i32) Allocator.Error!void {
+    const gpa = e.sim.ctx.?.gpa;
+    const list = &e.sim.rv.watched;
+    for (list.items) |*w| if (std.mem.eql(u8, w.dir, dir)) {
+        if (pid) |p| w.pid = p;
+        return;
+    };
+    const own = try gpa.dupe(u8, dir);
+    errdefer gpa.free(own);
+    try list.append(gpa, .{ .dir = own, .pid = pid });
+}
+
+/// One frame: shows the end of each watched script that has one. Whether one had.
+pub fn step(e: *Editor) Allocator.Error!bool {
+    const rv = &e.sim.rv;
+    var i: usize = 0;
+    var any = false;
+    while (i < rv.watched.items.len) {
+        const w = &rv.watched.items[i];
+        if (w.pid) |p| if (run_mod.kept.gone(p)) {
+            w.pid = null;
+        };
+        if (!try show(e, w.dir, false)) {
+            i += 1;
+            continue;
+        }
+        any = true;
+        e.sim.ctx.?.gpa.free(rv.watched.orderedRemove(i).dir);
+    }
+    if (any) try sim_keep.refresh(e);
+    return any;
+}
+
+/// Shows the end of the script kept in `dir`, once; whether it has one. One that still runs has its
+/// log so far shown with `now`.
+pub fn show(e: *Editor, dir: []const u8, now: bool) Allocator.Error!bool {
+    const io = e.sim.ctx.?.io;
+    const a = e.frame.allocator();
+    const s = try kept_script.read(io, a, dir) orelse return true;
+    const name = std.fs.path.basename(s.path);
+    const log = try logOf(a, s.path);
+    const res: platform.Res([]const u8) = switch (try kept_script.state(io, a, dir, s)) {
+        .running => {
+            if (!now) return false;
+            switch (try platform.fs.read(io, a, log)) {
+                .ok => |b| try text_tab.open(e, std.fs.path.basename(log), log, text_tab.cut(b)),
+                .err => {},
+            }
+            try watch(e, dir, null);
+            try e.sayf("script.run: {s} is still running", .{name});
+            return false;
+        },
+        .over => |text| .{ .ok = text },
+        .lost => .{ .err = "it was ended before it was done: run it again" },
+    };
+    try kept_script.forget(io, a, dir);
+    try runDone(e, .{
+        .kind = .script,
+        .dir = s.path,
+        .out = log,
+        .what = name,
+        .show = true,
+        .res = res,
+    });
+    return true;
+}
+
+/// Lists the project's scripts whose end nobody was shown.
+pub fn rows(e: *Editor, a: Allocator, out: *std.ArrayList(rs.Kept)) Allocator.Error!void {
+    const ctx = e.sim.ctx.?;
+    const home = try kept_script.home(a, e.session.root);
+    for (try platform.fs.children(ctx.io, a, home)) |id| {
+        if (out.items.len == rs.RUNS_MAX) return;
+        const dir = try std.fs.path.join(a, &.{ home, id });
+        const s = try kept_script.read(ctx.io, a, dir) orelse continue;
+        const st = try kept_script.state(ctx.io, a, dir, s);
+        const what = switch (st) {
+            .running => "running",
+            .over => "finished",
+            .lost => "stopped",
+        };
+        try out.append(ctx.gpa, .{
+            .dir = dir,
+            .bench = s.path,
+            .select = "",
+            .alive = st == .running,
+            .script = true,
+            .label = try std.fmt.allocPrint(a, "{s} {s}: {s}", .{
+                id[0..@min(id.len, 8)], std.fs.path.basename(s.path), what,
+            }),
+        });
+    }
 }
 
 /// The simulator a run would start now; null: none can be picked (a script may need none).

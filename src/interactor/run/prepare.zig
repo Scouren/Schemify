@@ -133,10 +133,10 @@ pub fn design(
         if (try gate(a, &e)) |b| return .{ .blocked = b };
         if (try watch.blocked(a)) |b| return .{ .blocked = b };
         for (e.cells.items) |cell| if (cell.row != elab.names.NONE)
-            try reached.append(
-                a,
-                .{ .name = try a.dupe(u8, e.names.get(cell.cell)), .row = cell.row },
-            );
+            try reached.append(a, .{
+                .name = try a.dupe(u8, e.names.get(cell.cell)),
+                .row = cell.row,
+            });
     }
     std.sort.block(Reached, reached.items, {}, lessReached);
     var texts: std.ArrayList([]const u8) = .empty;
@@ -152,11 +152,7 @@ pub fn design(
     }
     part(&h, &doc.index.sha256(bench));
     for (reached.items, 0..) |r, i| {
-        if (i > 0 and reached.items[i - 1].row == r.row and std.mem.eql(
-            u8,
-            reached.items[i - 1].name,
-            r.name,
-        )) continue;
+        if (i > 0 and !lessReached({}, reached.items[i - 1], r)) continue; // the same one again
         const cell = try project.interface(r.row).?.canonical(a);
         try texts.append(a, cell);
         part(&h, r.name);

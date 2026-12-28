@@ -187,8 +187,9 @@ test "compiled Verilog-A runs on a host of this kind; another kind compiles its 
         try b.put("tools/x", "");
         // Only what the script and the stand-in simulator use: no OpenVAF of this machine.
         for ([_][]const u8{
-            "sh", "tar", "mktemp", "uname", "cat", "rm",  "grep",  "sed", "awk",   "printf", "head",
-            "od", "tr",  "cut",    "dd",    "wc",  "env", "mkdir", "mv",  "sleep", "tail",   "nohup",
+            "sh",     "tar",  "mktemp", "uname", "cat", "rm", "grep", "sed", "awk",
+            "printf", "head", "od",     "tr",    "cut", "dd", "wc",   "env", "mkdir",
+            "mv",     "tail", "sleep",  "nohup",
         }) |x| {
             var found: [std.fs.max_path_bytes]u8 = undefined;
             const at = platform.process.onPath(io, &found, x, b.ctx.environ.get("PATH"));
@@ -392,7 +393,7 @@ test "Stop ends the job on the host, waits for it to go, and removes it there" {
     try std.testing.expectEqual(0, try left(&b));
 }
 
-test "a number from before the host started again is another process's: not waited for, not killed" {
+test "a number from before the host started again is another process's: it is left alone" {
     var b: Bed = undefined;
     try b.init(1);
     defer b.deinit();

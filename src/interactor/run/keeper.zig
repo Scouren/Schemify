@@ -15,6 +15,7 @@ const linux = std.os.linux;
 const platform = @import("../platform/platform.zig");
 const tools = @import("tools.zig");
 const kept = @import("kept.zig");
+const kept_script = @import("kept_script.zig");
 const runner = @import("runner.zig");
 
 /// A keeper with nothing to do that was never told the end goes after this long; the window
@@ -45,14 +46,12 @@ pub const Keeper = struct {
         errdefer arena.deinit();
         const a = arena.allocator();
         const own = try a.dupe(u8, dir);
-        const lock = Io.Dir.cwd().createFile(io, try std.fs.path.join(a, &.{ dir, kept.LOCK }), .{
-            .truncate = false,
-            .lock = .exclusive,
-            .lock_nonblocking = true,
-        }) catch |e| {
-            arena.deinit();
-            if (e == error.WouldBlock) return .{ .err = "the run is kept already" };
-            return .{ .err = platform.osText(e) };
+        const lock = switch (try kept.hold(io, a, dir)) {
+            .ok => |f| f,
+            .err => |why| {
+                arena.deinit();
+                return .{ .err = why };
+            },
         };
         errdefer lock.close(io);
         const spec = try kept.readSpec(io, a, dir) orelse {
@@ -138,6 +137,7 @@ pub fn main(ctx: *const platform.Context, dir: []const u8) !u8 {
     if (!std.fs.path.isAbsolute(dir)) return 2;
     // A session of its own: closing the terminal or the window's session does not reach it.
     _ = linux.setsid();
+    if (try kept_script.keep(ctx, dir)) |code| return code;
     const k = switch (try Keeper.create(ctx, dir)) {
         .ok => |x| x,
         .err => |why| {

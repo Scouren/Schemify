@@ -110,6 +110,12 @@ pub const Headless = struct {
         h.gpa.destroy(h);
     }
 
+    /// Starts a project script with the JSON `args` of `script.run`, as long as it takes; its
+    /// ticket (`host.pollTool`).
+    pub fn script(h: *Headless, args: []const u8) Allocator.Error!platform.Res(u32) {
+        return h.host.startToolFor(0, engine.SCRIPT, args, std.math.maxInt(u32));
+    }
+
     /// The door over this host.
     pub fn door(h: *Headless) Door {
         return .{ .ctx = h, .start = begin, .poll = poll };
