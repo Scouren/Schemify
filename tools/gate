@@ -115,12 +115,16 @@ nightly() {
 }
 
 # A test binary is ~850 MB with its debug information, and the cache keeps one per build: all but
-# the newest four of them and of `schemify` go.
+# the newest four of them and of `schemify` go. Zig takes a build from the cache on the word of its
+# manifest in h/, without looking for the binary, so both programs' manifests go too: the next
+# build links them again.
 trim() {
-  local cache=${SCHEMIFY_ZIG_CACHE:-.zig-cache}
-  find "$cache/o" -maxdepth 2 -type f \( -name test -o -name schemify \) -size +50M \
-    -printf '%T@ %h\n' 2>/dev/null | sort -rn | tail -n +5 | cut -d' ' -f2- | sort -u |
-    xargs -r -d '\n' rm -rf
+  local cache=${SCHEMIFY_ZIG_CACHE:-.zig-cache} old
+  old=$(find "$cache/o" -maxdepth 2 -type f \( -name test -o -name schemify \) -size +50M \
+    -printf '%T@ %h\n' 2>/dev/null | sort -rn | tail -n +5 | cut -d' ' -f2- | sort -u) || return 0
+  [[ $old ]] || return 0
+  { grep -rlaF -e src/test.zig -e src/main.zig "$cache/h" || :; } | xargs -r -d '\n' rm -f
+  xargs -r -d '\n' rm -rf <<<"$old"
 }
 trap trim EXIT
 
