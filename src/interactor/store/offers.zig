@@ -17,6 +17,7 @@ const store = @import("../../entity/store/store.zig");
 const platform = @import("../platform/platform.zig");
 const config = @import("../../entity/config/config.zig");
 const store_ops = @import("store_ops.zig");
+const sheets = @import("../packages/packages.zig").sheets;
 
 const programs = store.programs;
 const program = store_ops.program;
@@ -54,7 +55,7 @@ pub fn read(
                 for (rows) |*r| try out.append(a, .{
                     .package = p.name,
                     .shipped = shipped,
-                    .dir = std.fs.path.dirname(p.programs).?,
+                    .dir = sheets.rootOf(p.programs),
                     .row = r,
                     .way = r.way(program.OS, program.ARCH),
                 });
@@ -74,11 +75,11 @@ fn file(
     taken: []const []const u8,
 ) Allocator.Error!programs.Read {
     assert(std.fs.path.isAbsolute(path));
-    const max: std.Io.Limit = .limited(programs.TEXT_MAX + 1);
-    const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, a, max) catch |e| switch (e) {
-        error.OutOfMemory => return error.OutOfMemory,
-        else => return .{ .err = try platform.fail(a, "programs.records", e) },
+    const text = switch (try sheets.read(ctx, a, .programs, path)) {
+        .ok => |t| t,
+        .err => |e| return .{ .err = e },
     };
+    if (text.len > programs.TEXT_MAX) return .{ .err = "programs: over 256 KiB" };
     return programs.read(a, text, taken);
 }
 

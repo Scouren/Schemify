@@ -12,7 +12,9 @@ const author = @import("author.zig");
 const media = @import("media.zig");
 const store = ops.store;
 const platform = ops.platform;
+const sheets = @import("../packages/packages.zig").sheets;
 const ui = @import("../../entity/ui/ui.zig");
+const toolcenter = @import("../../entity/toolcenter/toolcenter.zig");
 const Context = ops.Context;
 
 /// The editor's own layout nodes a theme may restyle but never remove; `core.*` is refused
@@ -79,6 +81,7 @@ pub fn check(
             .err => |e| try out.append(a, e),
         };
         if (m.programs.len > 0) try programs(ctx, a, m.programs, &out);
+        if (m.tools.len > 0) try tools(ctx, a, m.tools, &out);
         if (m.tab.len > 0) try tab(ctx, a, m.tab_title, m.tab, &out);
         const ships = m.shipsModule(ctx);
         const bytes = if (!ships) "" else switch (try platform.fs.read(ctx.io, a, m.module)) {
@@ -110,7 +113,7 @@ fn tab(
     if (store.tab.titleRefusal(title, false)) |why| {
         try out.append(a, try std.fmt.allocPrint(a, "tab \"{s}\": {s}", .{ title, why }));
     }
-    const text = switch (try platform.fs.read(ctx.io, a, path)) {
+    const text = switch (try sheets.read(ctx, a, .tab, path)) {
         .ok => |b| b,
         .err => |e| return out.append(a, e),
     };
@@ -122,9 +125,23 @@ fn tab(
     }
 }
 
+/// The rows of the package's tools: what the app refuses of them.
+fn tools(ctx: *const Context, a: Allocator, path: []const u8, out: *List) Allocator.Error!void {
+    const text = switch (try sheets.read(ctx, a, .tools, path)) {
+        .ok => |b| b,
+        .err => |e| return out.append(a, e),
+    };
+    var d: toolcenter.Dynamic = .empty;
+    defer d.deinit(a);
+    switch (try d.add(a, 0, text, .read)) {
+        .ok => {},
+        .rejected => |r| try out.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ path, r.why })),
+    }
+}
+
 /// The package's `programs.records`: what the app refuses of it, and a script it does not ship.
 fn programs(ctx: *const Context, a: Allocator, path: []const u8, out: *List) Allocator.Error!void {
-    const text = switch (try platform.fs.read(ctx.io, a, path)) {
+    const text = switch (try sheets.read(ctx, a, .programs, path)) {
         .ok => |b| b,
         .err => |e| return out.append(a, e),
     };
@@ -132,7 +149,7 @@ fn programs(ctx: *const Context, a: Allocator, path: []const u8, out: *List) All
         .ok => |r| r,
         .err => |why| return out.append(a, why),
     };
-    const dir = std.fs.path.dirname(path).?;
+    const dir = sheets.rootOf(path);
     for (rows) |r| for (r.ways) |w| {
         assert(w.script.len == 0 or !std.fs.path.isAbsolute(w.script));
         if (w.script.len == 0) continue;

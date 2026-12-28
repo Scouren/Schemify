@@ -4,8 +4,8 @@
 #
 #   tools/owner/program-build-check [<archive already downloaded>]
 #
-# The address, its sha256 and the build script are the `build linux` line of program ngspice in
-# builtin/simulators/programs.records. IMAGE is the container (default: the manylinux image,
+# The address, its sha256 and the build script are the `"build", os = "linux"` row of program ngspice
+# in builtin/simulators/config/programs.lua. IMAGE is the container (default: the manylinux image,
 # which has gcc and make). It is built in one folder and moved to another, as the installer does.
 # Exits 0 when the built simulator finds its startup file and answers 2.5 V.
 set -eu
@@ -13,8 +13,8 @@ here=$(cd "$(dirname "$0")/../.." && pwd)
 rack="$here/builtin/simulators"
 image=${IMAGE:-quay.io/pypa/manylinux_2_28_x86_64}
 engine=$(command -v podman || command -v docker) || { echo "needs podman or docker" >&2; exit 2; }
-set -- "${1:-}" $(awk '/^program /{p=$2} p=="ngspice" && $1=="build" && $2=="linux" {print $4, $5, $7; exit}' \
-  "$rack/programs.records")
+set -- "${1:-}" $(awk -F'"' '/^ *id = /{p=$2} p=="ngspice" && /"build", os = "linux"/{b=1}
+  b && /url = /{u=$2} b && /sha256 = /{h=$2} b && /script = /{print u, h, $2; exit}' "$rack/config/programs.lua")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/in"

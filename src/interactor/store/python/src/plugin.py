@@ -1,5 +1,5 @@
 """A Schemify plugin in Python: a function for expressions (`hello.scale(2, 3)` in a cell's
-parameter) and a tool for the agent (`hello.greet`, described in tools.records).
+parameter) and a tool for the agent (`hello.greet`, described in config/tools.lua).
 
 Schemify starts it once and talks to it in lines of JSON: a request on stdin, an answer on stdout.
 Use stderr for your own prints."""

@@ -1,4 +1,4 @@
-//! The programs the app ships (`programs.records` of the Simulators and Layout pages) against
+//! The programs the app ships (`config/programs.lua` of the Simulators and Layout pages) against
 //! the tables they came from, field by field, so the two cannot drift while both are there:
 //! `config.programs.PROGRAMS` (how a program is found) and
 //! `run.tools.builtins` (how a simulator runs).
@@ -8,19 +8,29 @@ const std = @import("std");
 const store = @import("../../entity/store/store.zig");
 const config = @import("../../entity/config/config.zig");
 const run = @import("../run/run.zig");
+const platform = @import("../platform/platform.zig");
+const sheets = @import("../packages/packages.zig").sheets;
 
 const t = std.testing;
 const programs = store.programs;
 
 const FILES = [_][]const u8{
-    "builtin/simulators/programs.records",
-    "builtin/checks/programs.records",
+    "builtin/simulators/config/programs.lua",
+    "builtin/checks/config/programs.lua",
 };
 /// Rows of the table no page offers: programs of the system.
 const NOT_OFFERED = [_][]const u8{ "git", "interop" };
 
 fn rows(a: std.mem.Allocator, file: []const u8) ![]const programs.Row {
-    const src = try std.Io.Dir.cwd().readFileAlloc(t.io, file, a, .limited(programs.TEXT_MAX));
+    var env: std.process.Environ.Map = .init(a);
+    const ctx: platform.Context = .{ .io = t.io, .gpa = a, .environ = &env };
+    const src = switch (try sheets.read(&ctx, a, .programs, file)) {
+        .ok => |x| x,
+        .err => |why| {
+            std.debug.print("{s}\n", .{why});
+            return error.Refused;
+        },
+    };
     switch (try programs.read(a, src, &.{})) {
         .ok => |r| return r,
         .err => |why| {
@@ -92,7 +102,7 @@ test "what the Racks offer is reserved, pinned and complete" {
         for (r.ways) |w| {
             if (w.method != .page) try t.expect(w.bytes > 0);
             if (w.script.len == 0) continue;
-            const script = try std.fs.path.join(a, &.{ std.fs.path.dirname(file).?, w.script });
+            const script = try std.fs.path.join(a, &.{ sheets.rootOf(file), w.script });
             _ = try std.Io.Dir.cwd().statFile(t.io, script, .{});
         }
     };

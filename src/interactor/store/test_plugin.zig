@@ -130,12 +130,24 @@ test "a new Python plugin needs no toolchain and no SDK, and is ready as it is" 
     const New = ops.scaffold_mod.New;
     const n: New = .{ .kind = "plugin", .name = "sizer", .out = pkg, .publisher = "acme" };
     try testing.expect(try ops.scaffold_mod.scaffold(&w.ctx, a, n) == .ok);
-    try testing.expect(t.has(try w.read("sizer/schemify.project"), "child python3 plugin.py"));
-    try testing.expect(t.has(try w.read("sizer/tools.records"), "tool sizer.greet"));
-    try testing.expect(!t.has(try w.read("sizer/plugin.py"), "hello."));
+    try testing.expect(t.has(try w.read("sizer/config/plugin.lua"), "\"src/plugin.py\""));
+    for ([_][]const u8{ "config/tools.lua", "src/plugin.py", "tests/check.sh", ".luarc.json" }) |f|
+        _ = try w.read(try std.fs.path.join(a, &.{ "sizer", f }));
+    try testing.expect(t.has(try w.read("sizer/config/tools.lua"), "\"sizer.greet\""));
+    try testing.expect(!t.has(try w.read("sizer/src/plugin.py"), "hello."));
     const none = try problems(&w, pkg);
     if (none.len != 0) std.debug.print("{s}\n", .{try joined(a, none)});
     try testing.expectEqual(@as(usize, 0), none.len);
+    // What the app would refuse of its tools is said before anybody installs it.
+    const text = try w.read("sizer/config/tools.lua");
+    for ([_][3][]const u8{
+        .{ "effect = \"read\"", "efect = \"read\"", "tool sizer.greet: unknown key `efect`" },
+        .{ "effect = \"read\"", "effect = \"eats\"", "an unknown word" },
+    }) |x| {
+        const bad = try std.mem.replaceOwned(u8, a, text, x[0], x[1]);
+        _ = try w.write("sizer/config/tools.lua", bad);
+        try testing.expect(t.has(try joined(a, try problems(&w, pkg)), x[2]));
+    }
 }
 
 test "publish writes the entry from a release" {

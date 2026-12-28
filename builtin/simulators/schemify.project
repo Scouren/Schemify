@@ -1,5 +1,0 @@
-schemify 1 project
-
-plugin simulators path simulators.wasm
-  tab "Simulators" tab.records
-  programs programs.records

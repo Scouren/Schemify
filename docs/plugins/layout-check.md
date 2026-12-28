@@ -48,7 +48,7 @@ request; `layout.drc|lvs|erc|pex` also take a `tool` argument that names the pro
 call.
 
 Secular has no tools of its own: it is `rla` in the app's Python plus a skill, and the agent draws a
-layout by writing an rla script and running it with `python.run` (`builtin/secular/skill.md`). The
+layout by writing an rla script and running it with `python.run` (`builtin/secular/config/skill.md`). The
 script's GDS reaches the project through `python.run`'s `stage` list (to
 `.schemify/tools/layout/<block>/<cell>.gds`, where the checks read it), written when the person accepts.
 

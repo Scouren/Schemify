@@ -70,13 +70,15 @@ pub const Kind = enum {
 pub const RUN_PYTHON = "run_python";
 /// The grant a layout wrapper requests: it runs the tools its records name.
 pub const RUN_TOOLS = "run_tools";
+pub const sheets = @import("sheets.zig");
 const wrappers_mod = @import("wrappers.zig");
 pub const wrappers = wrappers_mod.wrappers;
 
 /// The lockfile name, next to the init file or at the project root.
 pub const LOCKFILE = "schemify-pack.lock";
-/// The package manifest inside a package directory (one `plugin` or `theme` record).
-pub const MANIFEST = "schemify.project";
+/// The package manifest inside a package directory (one `plugin` or `theme` record), where it has
+/// no `config/plugin.lua` (`sheets.zig`).
+pub const MANIFEST = sheets.PROJECT;
 /// Most specs one call takes (the config refuses more).
 pub const PACKS_MAX = 128;
 

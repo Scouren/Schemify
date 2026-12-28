@@ -209,11 +209,14 @@ test "Secular ships a module-less manifest with a skill" {
     try testing.expectEqualStrings("secular_plugin", b.shipped);
     try testing.expectEqual(0, b.requested.len);
     const dir = std.Io.Dir.cwd();
-    const manifest = "builtin/secular/schemify.project";
-    const text = try dir.readFileAlloc(u.io, manifest, a, .limited(1 << 16));
-    try testing.expect(u.has(text, "plugin secular\n") and u.has(text, "  skill skill.md\n"));
+    var env: std.process.Environ.Map = .init(a);
+    const ctx: pk.Context = .{ .io = u.io, .gpa = a, .environ = &env };
+    const manifest = try pk.sheets.manifestPath(&ctx, a, "builtin/secular");
+    const text = (try pk.sheets.read(&ctx, a, .plugin, manifest)).ok;
+    try testing.expect(u.has(text, "plugin secular\n"));
+    try testing.expect(u.has(text, "  skill config/skill.md\n"));
     try testing.expect(!u.has(text, " path ") and !u.has(text, "grant"));
-    const skill_path = "builtin/secular/skill.md";
+    const skill_path = "builtin/secular/config/skill.md";
     const skill = try dir.readFileAlloc(u.io, skill_path, a, .limited(1 << 16));
     try testing.expect(skill.len <= 1024 and u.has(skill, "python.run"));
 }

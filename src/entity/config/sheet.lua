@@ -1,0 +1,175 @@
+-- A plugin's config file (`return { ... }`, see sheet.zig) as the record text the app reads. The
+-- file runs in the config's sandbox: plain Lua, no files, no programs, a limit on time and memory.
+-- `KIND` is what the file is, `HAVE` the config files beside a plugin.lua. Every key is checked:
+-- a misspelled one is an error that names it.
+---@diagnostic disable: undefined-global
+local out = {}
+local function put(s) out[#out + 1] = s end
+local function fail(where, what) error(FILE .. ": " .. where .. ": " .. what, 0) end
+
+-- A text over several lines ([[ ... ]]) is one line, its breaks and indents single spaces.
+local function line(v) return (v:gsub("%s*\n%s*", " "):gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- One value as a word of a record line: bare when it is plain, else quoted with escapes.
+local function word(v, where)
+  if type(v) == "boolean" then return v and "yes" or "no" end
+  if math.type(v) == "integer" then return tostring(v) end
+  if type(v) ~= "string" then fail(where, "a " .. type(v) .. ", expected a text or a whole number") end
+  v = line(v)
+  if v:find("^[%w_./{-][%w_./:+*{}=%%?&~,-]*$") then return v end
+  if v:find("%c") then fail(where, "a control character") end
+  return '"' .. v:gsub('[\\"]', "\\%0") .. '"'
+end
+
+-- A value or a list of them, as words.
+local function words(v, where)
+  if type(v) ~= "table" then return word(v, where) end
+  if #v == 0 then fail(where, "an empty list") end
+  local w = {}
+  for i, x in ipairs(v) do w[i] = word(x, where) end
+  return table.concat(w, " ")
+end
+
+-- The keys of `t` that are texts, in an order that never changes.
+local function keys(t, where)
+  local k = {}
+  for x in pairs(t) do
+    if type(x) == "string" then k[#k + 1] = x
+    elseif math.type(x) ~= "integer" or x < 1 or x > #t then fail(where, "a key that is no name") end
+  end
+  table.sort(k)
+  return k
+end
+
+-- Refuses a key of `t` that is not among `known`.
+local function only(t, known, where)
+  for _, k in ipairs(keys(t, where)) do
+    if not known[k] then fail(where, "unknown key `" .. k .. "`") end
+  end
+end
+
+local function set(s)
+  local r = {}
+  for w in s:gmatch("%S+") do r[w] = true end
+  return r
+end
+
+local function name(v, key, where)
+  if type(v) ~= "string" or not v:find("^[%w_.-]+$") then
+    fail(where, "`" .. key .. "` is a name of letters, digits, `_`, `.` and `-`")
+  end
+  return v
+end
+
+local kinds = {}
+
+function kinds.plugin(t)
+  local w = "plugin"
+  only(t, set "name module prefix version tab child grants python", w)
+  put("schemify 1 project")
+  put("plugin " .. name(t.name, "name", w) .. (t.module and " path " .. word(t.module, w) or ""))
+  for _, k in ipairs { "prefix", "version", "python", "child" } do
+    if t[k] then put("  " .. k .. " " .. words(t[k], w .. "." .. k)) end
+  end
+  if HAVE.tools then put "  tools config/tools.lua" end
+  if HAVE.skill then put "  skill config/skill.md" end
+  if HAVE.programs then put "  programs config/programs.lua" end
+  if t.tab and not HAVE.tab then fail(w, "`tab` is the title of config/tab.lua, which is not there") end
+  if t.tab then put('  tab "' .. t.tab .. '" config/tab.lua') end
+  for _, g in ipairs(t.grants or {}) do put("  grant " .. word(g, w .. ".grants")) end
+end
+
+-- A text as a block of `| ` lines under `key`.
+local function block(key, v, where)
+  if type(v) ~= "string" then fail(where, "`" .. key .. "` is missing") end
+  put("  " .. key)
+  for l in (v:gsub("^\n", ""):gsub("%s+$", "") .. "\n"):gmatch("(.-)\n") do
+    put("    | " .. l:gsub("^%s+", ""))
+  end
+end
+
+local PROGRAM = set [[ id title group summary about publisher license color chips analyses home
+  release program also probe here bring note grammar args raw raw_format op_vector seed veriloga
+  verilog features keeps_names remote post get ]]
+local WAY = set "os arch url sha256 script bytes bin needs with"
+
+function kinds.programs(t)
+  put "schemify 1 programs"
+  for i, p in ipairs(t) do
+    local w = "program " .. tostring(p.id or i)
+    only(p, PROGRAM, w)
+    put("program " .. name(p.id, "id", w))
+    for _, k in ipairs(keys(p, w)) do
+      if k == "post" then block(k, p[k], w)
+      elseif k ~= "id" and k ~= "get" then put("  " .. k .. " " .. words(p[k], w .. "." .. k)) end
+    end
+    for j, g in ipairs(p.get or {}) do
+      local at = w .. ".get[" .. j .. "]"
+      only(g, WAY, at)
+      local l = { "  " .. words(g[1], at), words(g.os, at), words(g.arch or "any", at) }
+      for _, k in ipairs { "url", "sha256" } do
+        if g[k] then l[#l + 1] = word(g[k], at) end
+      end
+      -- `needs` and `with` take the rest of the line.
+      for _, k in ipairs { "script", "bytes", "bin", "needs", "with" } do
+        if g[k] then l[#l + 1] = k .. " " .. words(g[k], at) end
+      end
+      put(table.concat(l, " "))
+    end
+  end
+end
+
+-- A quoted text of tools.records: one line, no escapes.
+local function quoted(v, where)
+  if type(v) ~= "string" then fail(where, "a text is missing") end
+  return '"' .. line(v) .. '"'
+end
+
+local TOOL = set "name group effect runs provides long tier admit ui fields doc example"
+
+function kinds.tools(t)
+  put "schemify 1 tools"
+  for i, d in ipairs(t) do
+    local w = "tool " .. tostring(d.name or i)
+    only(d, TOOL, w)
+    put("tool " .. name(d.name, "name", w))
+    put("  runs " .. words(d.runs or "plugin", w))
+    for _, k in ipairs { "group", "effect", "provides", "tier", "admit" } do
+      if d[k] then put("  " .. k .. " " .. words(d[k], w)) end
+    end
+    if d.long then put "  long" end
+    for _, k in ipairs { "target", "sum", "show" } do
+      local v = d.ui and d.ui[k]
+      if v then put("  ui " .. k .. " " .. (k == "sum" and quoted(v, w) or word(v, w))) end
+    end
+    if d.ui and d.ui.verb then
+      put("  ui verb " .. quoted(d.ui.verb[1], w) .. " " .. quoted(d.ui.verb[2], w))
+    end
+    for j, f in ipairs(d.fields or {}) do
+      local at = w .. ".fields[" .. j .. "]"
+      only(f, set "one_of min max required", at)
+      local ty = f.one_of and "enum " .. words(f.one_of, at) or words(f[2], at)
+      if f.min then ty = ty .. " " .. word(f.min, at) .. " " .. word(f.max, at) end
+      put("  field " .. name(f[1], "field", at) .. " " .. ty ..
+        (f.required and " required " or " ") .. quoted(f[#f], at))
+    end
+    block("doc", d.doc, w)
+    block("example", d.example, w)
+  end
+end
+
+function kinds.tab(t)
+  put "schemify 1 tab"
+  for i, n in ipairs(t) do
+    local w = "tab[" .. i .. "] " .. tostring(n[2] or "")
+    if #n < 2 then fail(w, 'a row starts with its kind and name, as { "node", "title", "label" }') end
+    put(words({ table.unpack(n) }, w))
+    for _, k in ipairs(keys(n, w)) do put("  " .. k .. " " .. words(n[k], w .. "." .. k)) end
+  end
+end
+
+local ok, t = pcall(require, FILE)
+if not ok then error((tostring(t):gsub("^sheet:%d+: ", "")), 0) end
+if type(t) ~= "table" then error(FILE .. ": it does not `return { ... }`", 0) end
+kinds[KIND](t)
+schemify.notify(table.concat(out, "\n") .. "\n")

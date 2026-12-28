@@ -154,7 +154,7 @@ fn shippedProcess(
     assert(shipped.len > 0);
     for (src.pydirs) |py| {
         const dir = try std.fs.path.join(a, &.{ py, shipped });
-        const manifest = try std.fs.path.join(a, &.{ dir, packages.MANIFEST });
+        const manifest = try packages.sheets.manifestPath(ctx, a, dir);
         if (!packages.locate_mod.isFile(ctx, manifest)) continue;
         const m = switch (try packages.locate_mod.locateIn(ctx, a, dir, name)) {
             .ok => |m| m,
@@ -265,9 +265,12 @@ fn rowOf(
     // By name and shipped: no grant names `~/.ssh`, and an installed package cannot be it.
     if (w.trusted and std.mem.eql(u8, name, "checks")) try ro.appendSlice(a, src.checks);
     var tools: []const u8 = "";
-    if (c.tools.len > 0) switch (try platform.fs.read(ctx.io, a, c.tools)) {
+    if (c.tools.len > 0) switch (try packages.sheets.read(ctx, a, .tools, c.tools)) {
         .ok => |bytes| tools = bytes,
-        .err => {},
+        .err => |why| {
+            const note = try std.fmt.allocPrint(a, "{s}: {s}", .{ name, why });
+            try src.notes.append(a, note);
+        },
     };
     // The package's own Python first, then the app's.
     const both = try std.fmt.allocPrint(a, "{s}:{s}", .{ info.python, w.pydir });

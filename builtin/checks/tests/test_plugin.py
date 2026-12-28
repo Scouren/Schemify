@@ -1,4 +1,4 @@
-"""Checks of the layout checks plugin: `python3 -I builtin/checks/test_plugin.py` from the
+"""Checks of the layout checks plugin: `python3 -I builtin/checks/tests/test_plugin.py` from the
 repository root. The DRC case runs the real KLayout when one is found (KLAYOUT names it, else
 `klayout` on PATH) on tests/fixtures/layout/dp_synth.gds with a two-rule script; without one it
 checks the command line only."""
@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import plugin  # noqa: E402
 
 DRC = """source($input)

@@ -17,6 +17,7 @@ const store = @import("../../entity/store/store.zig");
 const platform = @import("../platform/platform.zig");
 const editor = @import("../commands/editor.zig");
 const plugin_host = @import("../plugin/bridge/bridge.zig");
+const sheets = @import("../packages/packages.zig").sheets;
 const check = @import("store_ops.zig").check_mod;
 
 const Editor = editor.Editor;
@@ -253,11 +254,11 @@ fn page(
     path: []const u8,
     images: []const store.Media,
 ) Allocator.Error!tab.Read {
-    const max: std.Io.Limit = .limited(tab.TEXT_MAX + 1);
-    const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, a, max) catch |e| switch (e) {
-        error.OutOfMemory => return error.OutOfMemory,
-        else => return .{ .err = try platform.fail(a, "the file", e) },
+    const text = switch (try sheets.read(ctx, a, .tab, path)) {
+        .ok => |t| t,
+        .err => |e| return .{ .err = e },
     };
+    if (text.len > tab.TEXT_MAX) return .{ .err = "the page is over 256 KiB" };
     if (!std.mem.startsWith(u8, text, tab.HEADER ++ "\n")) {
         return .{ .err = "line 1 must be `" ++ tab.HEADER ++ "`" };
     }

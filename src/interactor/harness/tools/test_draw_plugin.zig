@@ -9,6 +9,7 @@ const Allocator = std.mem.Allocator;
 const platform = @import("../../platform/platform.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const process = @import("../../plugin/process/process.zig");
+const sheets = @import("../../packages/packages.zig").sheets;
 const engine = @import("../../run/engine.zig");
 const ports = @import("ports.zig");
 
@@ -29,14 +30,14 @@ pub const Draw = struct {
         env: *const std.process.Environ.Map,
     ) !?Draw {
         const py = env.get("SCHEMIFY_SPRACK") orelse return null;
-        const file = PACKAGE ++ "/tools.records";
-        const tools = try std.Io.Dir.cwd().readFileAlloc(io, file, a, .limited(1 << 16));
+        const ctx: platform.Context = .{ .io = io, .gpa = gpa, .environ = env };
+        const tools = (try sheets.read(&ctx, a, .tools, PACKAGE ++ "/config/tools.lua")).ok;
         var d: Draw = .{ .host = try process.Host.create(gpa, io, root, env), .gpa = gpa };
         errdefer d.deinit();
         const why = try d.host.add(.{
             .name = "cktimg",
             .prefix = "cktimg",
-            .argv = &.{ "python3", "plugin.py" },
+            .argv = &.{ "python3", "src/plugin.py" },
             .dir = PACKAGE,
             .pydir = py,
             .tools = tools,

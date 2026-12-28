@@ -27,7 +27,7 @@ src/interactor/commands	column	20
 src/interactor/commands	fn-length	8
 src/interactor/commands	history	1
 src/interactor/commands	tidy	1
-src/interactor/harness	column	165
+src/interactor/harness	column	164
 src/interactor/harness	fn-length	9
 src/interactor/harness	history	1
 src/interactor/harness	size	4

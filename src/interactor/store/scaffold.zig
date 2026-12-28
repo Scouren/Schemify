@@ -2,8 +2,8 @@
 //! built. A Python plugin is the template here (`python/`: no toolchain, no module to build);
 //! another language starts from the SDK's (`examples/plugins/<lang>`, walked in name order);
 //! `hello` is renamed in both. A theme is a records file and its manifest. Each gets the listing, a
-//! README with a screenshot slot, a CHANGELOG, a LICENSE, placeholder PNGs, `test.sh` and a CI
-//! workflow.
+//! README with a screenshot slot, a CHANGELOG, a LICENSE, placeholder PNGs, a check (`tests/` of a
+//! Python plugin, `test.sh`) and a CI workflow.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -18,9 +18,13 @@ const Context = ops.Context;
 pub const SDK = "https://github.com/Scouren/Schemify-Plugins";
 /// The Python template, `(rel, text)`.
 const PYTHON_FILES = [_][2][]const u8{
-    .{ "schemify.project", @embedFile("python/schemify.project") },
-    .{ "tools.records", @embedFile("python/tools.records") },
-    .{ "plugin.py", @embedFile("python/plugin.py") },
+    .{ "config/plugin.lua", @embedFile("python/config/plugin.lua") },
+    .{ "config/tools.lua", @embedFile("python/config/tools.lua") },
+    .{ "src/plugin.py", @embedFile("python/src/plugin.py") },
+    // For an editor's Lua language server: the tables of config/, declared.
+    .{ ".lua/schemify.lua", @embedFile("schemify.lua") },
+    .{ ".luarc.json", "{\n  \"runtime.version\": \"Lua 5.4\",\n" ++
+        "  \"workspace.library\": [\".lua\"],\n  \"workspace.checkThirdParty\": false\n}\n" },
 };
 /// `--lang` words of the SDK, the template folder each copies, and its build line (`NAME`: the
 /// name).
@@ -103,7 +107,7 @@ pub fn scaffold(ctx: *const Context, a: Allocator, n: New) Allocator.Error!Res([
             if (try write(ctx, a, out, t[0], text, &files)) |e| return .{ .err = e };
         }
         body = "A function for expressions and a tool for the agent, in Python.";
-        build = "python3 -m py_compile plugin.py";
+        build = "python3 -m py_compile src/plugin.py";
         listing = "grant spawn:python3 Starts the plugin's own program\n";
     } else if (std.mem.eql(u8, kind, "plugin")) {
         const row = for (LANGS) |r| {
@@ -144,7 +148,7 @@ pub fn scaffold(ctx: *const Context, a: Allocator, n: New) Allocator.Error!Res([
     return .{ .ok = files.items };
 }
 
-/// The listing, README, CHANGELOG, LICENSE, `test.sh` and CI workflow, as `(rel, text)`.
+/// The listing, README, CHANGELOG, LICENSE, check and CI workflow, as `(rel, text)`.
 fn sideTexts(
     a: Allocator,
     n: *const New,
@@ -157,6 +161,7 @@ fn sideTexts(
     const publisher = n.publisher;
     const theme = std.mem.eql(u8, kind, "theme");
     const python = !theme and std.mem.eql(u8, n.lang, PYTHON);
+    const check = if (python) "tests/check.sh" else "test.sh";
     const grant = if (python) ", grant = { \"spawn:python3\" }" else "";
     assert(name.len > 0);
     assert(kind.len > 0);
@@ -179,11 +184,11 @@ fn sideTexts(
         }) },
         .{ author.CHANGELOG, "# Changelog\n\n## 0.1.0\n\n- First release.\n" },
         .{ "LICENSE", try p(a, "MIT License\n\nCopyright (c) {s}\n\n{s}", .{ publisher, MIT }) },
-        .{ "test.sh", try p(a, "#!/bin/sh\n# Builds the module and checks the package as the " ++
+        .{ check, try p(a, "#!/bin/sh\n# Builds the module and checks the package as the " ++
             "store index will.\nset -eu\n{s}\nschemify plugin check .\n", .{build}) },
         .{ ".github/workflows/check.yml", try p(a, "{s}      - uses: {s}\n" ++
-            "      - run: sh test.sh\n", .{
-            CI, CHECKOUT,
+            "      - run: sh {s}\n", .{
+            CI, CHECKOUT, check,
         }) },
     };
 }

@@ -26,6 +26,7 @@ pub const custom = @import("custom.zig");
 pub const pack = @import("pack.zig");
 pub const autocmd = @import("autocmd.zig");
 pub const view = @import("view.zig");
+pub const sheet = @import("sheet.zig");
 const lua = @import("lua.zig");
 const api = @import("api.zig");
 const writes = @import("writes.zig");

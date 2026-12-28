@@ -3,21 +3,26 @@
 A package whose manifest has a `child` line runs a program of its own as one warm process beside its
 module. Schemify talks to it over stdio, one JSON object per line, through the same plugin ABI the
 wasm plugins use (functions in expressions, tools for the agent). The child can be Python
-(`python3 plugin.py`) or a native program. `schemify plugin new plugin <name>` writes a working Python
+(`python3 src/plugin.py`) or a native program. `schemify plugin new plugin <name>` writes a working Python
 one. Source: `src/interactor/plugin/process/`.
 
-## Manifest (`schemify.project`)
+## Manifest (`config/plugin.lua`)
 
+```lua
+---@type schemify.Plugin
+return {
+  name = "mysize",
+  module = "pyshim.wasm",                 -- the app's own module, which starts the child; not in the package
+  prefix = "mysize",                      -- the namespace of its functions and tools
+  child = { "python3", "src/plugin.py" }, -- the command: a program, then its arguments
+  grants = {
+    "spawn:python3",                      -- what the person is asked for: it runs a program
+    "read:PDK_ROOT",                      -- an environment variable the child may see
+  },
+}
 ```
-schemify 1 project
 
-plugin mysize path pyshim.wasm     # the app's own module, which starts the child; not in the package
-  prefix mysize                    # the namespace of its functions and tools
-  tools tools.records              # its tool rows
-  child python3 plugin.py          # the command: a program, then its arguments
-  grant spawn:python3              # what the person is asked for: it runs a program
-  grant read:PDK_ROOT              # an environment variable the child may see
-```
+[The README](README.md#a-plugins-folder) shows the whole folder.
 
 `child`: a bare first word is looked up on PATH; any word naming a file of the package becomes its
 absolute path. The child runs in `<project>/.schemify/plugins/<name>/` (its operation directory;
@@ -77,10 +82,10 @@ cell's calls.
 
 ## Tools and long jobs
 
-`tools.records` rows (`runs plugin`) become package tools; their effect is at least what the
+The rows of `config/tools.lua` become package tools; their effect is at least what the
 plugin's grants force (a shipped built-in: none). The call is `{"id","tool","args":<the JSON the
 agent sent>}`. A short tool answers with `result` (or `err`, whose `msg` the agent reads). A row
-marked `long` is a task: the harness answers `{task, state: running}` at once and polls the host
+with `long = true` is a task: the harness answers `{task, state: running}` at once and polls the host
 each frame; `progress` lines are accepted while it runs, the `result` settles the task, and a
 child that dies fails it. Output files go in the operation directory; name them in the result
 (`"files":[...]`) so the agent can read them. The same messages carry what cktImg (a netlist in,
@@ -139,7 +144,7 @@ runs in the same sandbox. The payload names no child: the host knows which one i
 another package's is out of reach whatever tool is named. A refusal by the child (`err`), its exit, a
 line over 64 KiB and silence answer `-E_GONE` with the reason; a payload that is not a call answers
 `-E_PARSE`, and a call past the limits `-E_SPACE`. The child has 60 s, or 30 minutes for a tool whose
-`tools.records` row says `long`; past that it is killed, and the next call starts it again (three
+row says `long = true`; past that it is killed, and the next call starts it again (three
 restarts after a crash, as everywhere). At most 8 calls wait at once, together at most 48 KiB, so a
 busy child never holds the window. A package whose child cannot run (no Python) still runs its module:
 its calls answer `-E_GONE`. Source: `bridge/io.zig` (`ask`, `pollAsks`); example and tests:

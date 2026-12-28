@@ -52,6 +52,7 @@ test {
     _ = @import("entity/config/test/project.zig");
     _ = @import("entity/config/test/sandbox.zig");
     _ = @import("entity/config/test/settings.zig");
+    _ = @import("entity/config/test/sheet.zig");
     _ = @import("entity/config/test/store.zig");
     _ = @import("entity/config/test/tools.zig");
     _ = @import("entity/config/test_options.zig");

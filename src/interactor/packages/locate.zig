@@ -172,7 +172,7 @@ pub fn lockFile(
 ) Allocator.Error![]const u8 {
     assert(dir.len > 0);
     const shipped = module.len > 0 and (!isShim(module) or isFile(ctx, module));
-    return if (shipped) module else std.fs.path.join(a, &.{ dir, pk.MANIFEST });
+    return if (shipped) module else pk.sheets.manifestPath(ctx, a, dir);
 }
 
 /// Finds the installed module of `spec` and computes its grants.
@@ -342,6 +342,8 @@ pub const Manifest = struct {
     header: []const u8 = "",
     /// Its `programs.records` ("" none).
     programs: []const u8 = "",
+    /// The rows of its child's tools ("" none).
+    tools: []const u8 = "",
     /// Its tab's title and page ("" none).
     tab_title: []const u8 = "",
     tab: []const u8 = "",
@@ -353,15 +355,15 @@ pub const Manifest = struct {
     }
 };
 
-/// Reads `dir/schemify.project`.
+/// Reads the manifest of the package in `dir` (`sheets.manifestPath`).
 pub fn manifest(
     ctx: *const pk.Context,
     a: Allocator,
     dir: []const u8,
 ) Allocator.Error!Res(Manifest) {
     assert(dir.len > 0);
-    const path = try std.fs.path.join(a, &.{ dir, pk.MANIFEST });
-    const bytes = switch (try platform.fs.read(ctx.io, a, path)) {
+    const path = try pk.sheets.manifestPath(ctx, a, dir);
+    const bytes = switch (try pk.sheets.read(ctx, a, .plugin, path)) {
         .ok => |b| b,
         .err => |e| return .{ .err = e },
     };
@@ -388,6 +390,7 @@ pub fn manifest(
             .folder = f.child != null or f.wasm.len == 0 or f.extras.any(),
             .header = f.extras.skill,
             .programs = f.extras.programs,
+            .tools = if (f.child) |c| c.tools else "",
             .tab_title = f.extras.tab_title,
             .tab = f.extras.tab,
             .name = rec.name,
@@ -414,10 +417,11 @@ pub fn locateIn(
             return .{ .ok = .{ .wasm = records, .kind = w.kind, .requested = w.requested } };
         }
     }
-    const path = try std.fs.path.join(a, &.{ dir, pk.MANIFEST });
-    const bytes = switch (try platform.fs.read(ctx.io, a, path)) {
+    const path = try pk.sheets.manifestPath(ctx, a, dir);
+    const bytes = switch (try pk.sheets.read(ctx, a, .plugin, path)) {
         .ok => |b| b,
-        .err => {
+        .err => |e| {
+            if (isFile(ctx, path)) return .{ .err = e }; // there, and wrong
             const wasm = try std.fmt.allocPrint(a, "{s}/{s}.wasm", .{ dir, name });
             return .{ .ok = .{ .wasm = wasm } };
         },

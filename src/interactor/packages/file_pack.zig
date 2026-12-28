@@ -40,9 +40,10 @@ pub fn packDir(
         .ok => |v| v,
         .err => |e| return .{ .err = e },
     };
-    const project = switch (try readIn(ctx, a, dir, pk.MANIFEST)) {
+    const from = try pk.sheets.manifestPath(ctx, a, dir);
+    const project = switch (try pk.sheets.read(ctx, a, .plugin, from)) {
         .ok => |b| try rewriteProject(a, b),
-        .err => |e| return .{ .err = try std.fmt.allocPrint(a, pk.MANIFEST ++ ": {s}", .{e}) },
+        .err => |e| return .{ .err = e },
     };
     var files: std.ArrayList(zip.Entry) = .empty;
     try files.append(a, .{ .name = "module.wasm", .bytes = wasm });

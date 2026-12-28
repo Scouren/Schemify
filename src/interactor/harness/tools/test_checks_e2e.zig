@@ -22,6 +22,7 @@ const json = @import("../../../entity/json/json.zig");
 const platform = @import("../../platform/platform.zig");
 const config = @import("../../../entity/config/config.zig");
 const process = @import("../../plugin/process/process.zig");
+const sheets = @import("../../packages/packages.zig").sheets;
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const call = @import("call.zig");
 const ports = @import("ports.zig");
@@ -123,14 +124,15 @@ const Checks = struct {
     tools: []const u8,
 
     fn start(a: Allocator, root: []const u8, env: *const std.process.Environ.Map, kit_root: []const u8, decks: []const []const u8) !Checks {
-        const tools = try std.Io.Dir.cwd().readFileAlloc(t.io, PACKAGE ++ "/tools.records", a, .limited(1 << 16));
+        const ctx: platform.Context = .{ .io = t.io, .gpa = t.allocator, .environ = env };
+        const tools = (try sheets.read(&ctx, a, .tools, PACKAGE ++ "/config/tools.lua")).ok;
         const ssh = try std.fs.path.join(a, &.{ env.get("HOME") orelse "/", ".ssh" });
         const host = try process.Host.create(t.allocator, t.io, root, env);
         errdefer host.destroy();
         const why = try host.add(.{
             .name = "checks",
             .prefix = "checks",
-            .argv = &.{ "python3", "plugin.py" },
+            .argv = &.{ "python3", "src/plugin.py" },
             .dir = PACKAGE,
             .tools = tools,
             .consented = true,

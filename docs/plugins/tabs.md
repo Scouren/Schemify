@@ -4,15 +4,17 @@ A package may add one tab to the marketplace, with a page of its own, and offer 
 compilers, viewers) that core installs. The Simulators tab is made of these two parts and has
 nothing another package lacks, except its title.
 
-## Manifest (`schemify.project`)
+## Manifest (`config/plugin.lua`)
 
-```
-plugin filterlab path filterlab.wasm
-  tab "Filter lab" tab.records       # the title, and the page it shows first
-  programs programs.records          # the programs it offers
+```lua
+return {
+  name = "filterlab",
+  module = "filterlab.wasm",
+  tab = "Filter lab",   -- the title of config/tab.lua, the page it shows first
+}
 ```
 
-Apps that do not know these lines ignore them. A package may hold only these two files: no module, no
+The programs it offers are in `config/programs.lua`. A package may hold only these files: no module, no
 child, no permission. One tab per package. A title is 2 to 24 ASCII letters, digits and single spaces,
 and unique; Plugins, Simulators, Layout, PDKs and Themes are the app's. The installed packages' tabs
 follow the app's own, in the order they were installed, at most eight. The strip is core's
@@ -22,24 +24,19 @@ from the View menu, and a search of the plugins finds them.
 
 ## The page
 
-The same records as `contribute ui`, confined to the page (`entity/store/tab.zig`):
+`config/tab.lua` returns its rows, each a kind and a name, then what it says:
 
+```lua
+return {
+  { "style", "card", bg = "@surface", pad = 12, radius = 6 },
+  { "node", "box", "panel", style = "card" },
+  { "node", "go", "button", parent = "box", label = "Use it", command = "pick.fast" },
+  { "slot", "sim", "program", "fastsim", parent = "box" },
+}
 ```
-schemify 1 tab                        # a file's first line; a module leaves it out
 
-style card
-  bg @surface
-  pad 12
-  radius 6
-node box panel
-  style card
-node go button
-  parent box
-  label "Use it"
-  command pick.fast
-slot sim program fastsim
-  parent box
-```
+A module sends the same rows as records, one line each (`node box panel`, then `  style card`): those of
+`contribute ui`, confined to the page (`entity/store/tab.zig`).
 
 - **Kinds**: `panel scroll list tree label prose separator button text_input checkbox dropdown item`.
 - **Names are local.** Core writes `ptab.<package>.` in front of every node and style; a parent must be
@@ -87,8 +84,8 @@ The same rows, from one function (`interactor/commands/sim_choice.zig`), are the
 
 ### The Simulators tab
 
-`builtin/simulators/plugin.zig` is an ordinary module of this kind: it draws the tab from its
-`programs.records` and puts the chooser in the Simulation menu. It has no child: netlists are the app's
+`builtin/simulators/src/plugin.zig` is an ordinary module of this kind: it draws the tab from its
+`config/programs.lua` and puts the chooser in the Simulation menu. It has no child: netlists are the app's
 own work (`src/interactor/run/engine.zig`), written for whichever simulator is picked when a run starts.
 
 ### A page a module draws
@@ -104,38 +101,49 @@ Over every page core draws a strip: the package, its publisher, whether the publ
 part of Schemify", and Disable. Examples: `tests/fixtures/plugins/zig-tab` (a module),
 `tests/fixtures/plugins/records-tab` (two files).
 
-## Programs (`programs.records`)
+## Programs (`config/programs.lua`)
 
+```lua
+---@type schemify.Program[]
+return {
+  {
+    id = "fastsim",
+    title = "Fast simulator",
+    group = "simulator",             -- simulator, compiler, layout, signoff
+    license = "MIT",
+    summary = "A small simulator for filters",
+    home = "https://example.org/fastsim",
+    release = "2.1",                 -- the version the rows of `get` pin
+    program = "fastsim",             -- its file name on PATH
+    probe = "--version",             -- prints its version
+    grammar = "ngspice",             -- a simulator: how it runs
+    args = { "-b", "-r", "{raw}", "{netlist}" },
+    raw = { "out.raw" },
+    raw_format = "spice3",
+    get = {
+      {
+        "archive", os = "linux", arch = "x86_64", url = "https://example.org/f-2.1.tar.gz",
+        sha256 = "<64 hex digits>", bytes = 1300000, bin = "f-2.1/bin",
+      },
+      {
+        "build", os = "linux", url = "https://example.org/f-2.1-src.tar.gz",
+        sha256 = "<64 hex digits>", script = "tools/build.sh", needs = { "cc", "make" },
+      },
+      { "page", os = "macos", url = "https://example.org/get" },
+    },
+  },
+}
 ```
-schemify 1 programs
 
-program fastsim
-  title "Fast simulator"
-  group simulator                     # simulator compiler layout signoff
-  license MIT
-  summary "A small simulator for filters"
-  home https://example.org/fastsim
-  release 2.1                         # the version the lines below pin
-  program fastsim                     # its file name on PATH
-  probe --version                     # prints its version
-  grammar ngspice                     # a simulator: the words of simulator.records follow
-  args -b -r {raw} {netlist}
-  raw out.raw
-  raw_format spice3
-  archive linux x86_64 https://example.org/f-2.1.tar.gz <sha256> bytes 1300000 bin f-2.1/bin
-  build linux any https://example.org/f-2.1-src.tar.gz <sha256> script build.sh needs cc make
-  page macos any https://example.org/get
-```
-
-One line per system (`linux macos windows`) and architecture (`x86_64 aarch64`, or `any` for the rest):
+One row per system (`linux`, `macos`, `windows`) and architecture (`x86_64`, `aarch64`; none for the rest):
 
 | Method | What core does |
 |---|---|
 | `archive` | downloads, checks the sha256, unpacks (`.tar.*`, `.zip`, `.7z`); `bin` is the folder of the programs, `.` the archive's top |
 | `file` | the same for one runnable file (an AppImage) |
 | `build` | unpacks the source and runs the package's script in it with `PREFIX` (put the program there), `FINAL` (the folder `PREFIX` is moved to afterwards, for a program that keeps its own paths) and `JOBS`. On Linux it runs in a sandbox that writes only the source and `PREFIX` and, where the kernel can, has no network; without a sandbox only the app's own scripts run. Its output shows while it runs |
-| `pip` | a Python environment from the package's lock file (`script lock.txt`): every wheel with its hash, nothing built |
-| `conda` | the same from conda-forge (`script env.lock`): the program with every library it needs, for one whose maker has no build that runs on every Linux. `with` names more of its programs for `PATH` |
+| `pip` | a Python environment from the package's lock file (`script = "config/lock/x.txt"`): every wheel with its hash, nothing built |
+| `conda` | the same from conda-forge (`script = "config/lock/x.lock"`): the program with every library it needs, for one whose maker has no build that runs on every Linux. `with` names more of its programs for `PATH` |
 | `page` | opens the maker's page |
 
 A lock file lists every package of the environment as `name==version` with one or more
@@ -152,7 +160,7 @@ here, and no script of a package runs. To make one, for the platform it is for:
 
 ```sh
 micromamba create --dry-run --json --no-rc --override-channels -c conda-forge --platform linux-64 -n x magic |
-  jq -r '"@EXPLICIT", (.actions.LINK[] | "\(.url)#sha256:\(.sha256)")' > lock/magic-linux-x86_64.lock
+  jq -r '"@EXPLICIT", (.actions.LINK[] | "\(.url)#sha256:\(.sha256)")' > config/lock/magic-linux-x86_64.lock
 ```
 
 `file` is read strictly: `https` only, one line per platform, paths inside the package, a name no other

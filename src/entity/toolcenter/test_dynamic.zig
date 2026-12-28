@@ -154,9 +154,13 @@ test "a command row is at least as strict as its command; a provider keeps its n
 }
 
 test "the shipped drawing plugin's rows parse and provide draw" {
-    const file = "builtin/cktimg/tools.records";
-    const src = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, file, gpa, .limited(1 << 16));
-    defer gpa.free(src);
+    const file = "builtin/cktimg/config/tools.lua";
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const lua = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, file, a, .limited(1 << 16));
+    const sheet = @import("../config/config.zig").sheet;
+    const src = (try sheet.records(a, .tools, "tools.lua", lua, .{})).ok;
     var d: Dynamic = .empty;
     defer d.deinit(gpa);
     switch (try d.add(gpa, 0, src, .read)) {
