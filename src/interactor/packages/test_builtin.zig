@@ -189,14 +189,14 @@ test "list shows every built-in on or off, all off by default" {
     const off = try pk.list(a, &.{});
     const want_off = [_][]const u8{
         "gmid: built-in 2719c636401c off",
-        "secular: built-in d54e2acb6ef0 off",
+        "secular: built-in cb05cb15d13c off",
     };
     try testing.expectEqualDeep(@as([]const []const u8, &want_off), off.lines.items);
     var project_spec = builtin("gmid");
     project_spec.project = true;
     const on = try pk.list(a, &.{ project_spec, spec("dev", .{ .path = "/d" }) });
     try testing.expectEqualStrings("gmid: built-in 2719c636401c on (project)", on.lines.items[0]);
-    try testing.expectEqualStrings("secular: built-in d54e2acb6ef0 off", on.lines.items[1]);
+    try testing.expectEqualStrings("secular: built-in cb05cb15d13c off", on.lines.items[1]);
     try testing.expectEqualStrings("dev: path", on.lines.items[2]);
     try testing.expectEqual(3, on.lines.items.len);
 }
