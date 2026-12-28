@@ -48,6 +48,8 @@ pub const FOREVER_MS: u64 = 365 * 24 * 3600 * 1000;
 const START_MS = 10 * 1000;
 const LOOK_MS = 1000;
 const STARTS_MAX = 5;
+const HOLD_TRIES = 10;
+const HOLD_MS = 20;
 
 /// What a run is, for whoever finds its directory, and what its jobs are run with.
 pub const Spec = struct {
@@ -117,8 +119,8 @@ pub const Said = union(enum) {
     over: struct {},
 };
 
-/// How many of a run's jobs ended by themselves, and how many were stopped.
-pub const Ends = struct { ran: u32 = 0, stopped: u32 = 0 };
+/// How many of a run's jobs ended by themselves, how many were stopped, and whether that is all.
+pub const Ends = struct { ran: u32 = 0, stopped: u32 = 0, over: bool = false };
 
 pub fn ends(io: Io, a: Allocator, dir: []const u8) !Ends {
     var out: Ends = .{};
@@ -126,7 +128,9 @@ pub fn ends(io: Io, a: Allocator, dir: []const u8) !Ends {
     for (try hear(Said, io, a, dir, JOURNAL, &pos)) |w| switch (w) {
         .done, .failed => out.ran += 1,
         .cancelled => out.stopped += 1,
-        .up, .running, .over => {},
+        .over => out.over = true,
+        .up => out.over = false,
+        .running => {},
     };
     return out;
 }
@@ -361,17 +365,23 @@ pub fn gone(pid: linux.pid_t) bool {
     return linux.waitpid(pid, &status, linux.W.NOHANG) != 0;
 }
 
-/// Takes the lock of `dir` as its keeper: held until it is closed.
-pub fn hold(io: Io, a: Allocator, dir: []const u8) Allocator.Error!platform.Res(Io.File) {
-    const f = Io.Dir.cwd().createFile(io, try std.fs.path.join(a, &.{ dir, LOCK }), .{
-        .truncate = false,
-        .lock = .exclusive,
-        .lock_nonblocking = true,
-    }) catch |e| {
-        if (e == error.WouldBlock) return .{ .err = "the run is kept already" };
-        return .{ .err = platform.osText(e) };
-    };
-    return .{ .ok = f };
+/// Takes the lock of `dir` as its keeper: held until it is closed. A window that looks (`alive`)
+/// has it for a moment, so it is asked for more than once.
+pub fn hold(io: Io, a: Allocator, dir: []const u8) !platform.Res(Io.File) {
+    const path = try std.fs.path.join(a, &.{ dir, LOCK });
+    for (0..HOLD_TRIES) |_| {
+        const f = Io.Dir.cwd().createFile(io, path, .{
+            .truncate = false,
+            .lock = .exclusive,
+            .lock_nonblocking = true,
+        }) catch |e| {
+            if (e != error.WouldBlock) return .{ .err = platform.osText(e) };
+            try io.sleep(.fromMilliseconds(HOLD_MS), .awake);
+            continue;
+        };
+        return .{ .ok = f };
+    }
+    return .{ .err = "the run is kept already" };
 }
 
 /// The window's side of the run `cfg` in `cfg.dir`: one that is there and unread is taken up, else

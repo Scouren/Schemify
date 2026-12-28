@@ -87,7 +87,8 @@ fn row(
     spec: *const kept.Spec,
 ) Allocator.Error!?rs.Kept {
     const ends = try kept.ends(ctx.io, a, dir);
-    const ended = ends.ran + ends.stopped;
+    // A job that was wrong before it was handed over is in no journal.
+    const all = ends.over or ends.ran + ends.stopped >= spec.jobs;
     const alive = try kept.alive(ctx.io, a, dir);
     if (!alive and ends.ran == 0 and ends.stopped > 0) return null;
     const id = std.fs.path.basename(dir);
@@ -96,10 +97,10 @@ fn row(
         "running"
     else if (ends.stopped > 0)
         "stopped"
-    else if (ended >= spec.jobs)
+    else if (all)
         "finished"
     else if (spec.host == null) "stopped" else "disconnected";
-    const to = if (!alive and ended < spec.jobs and ends.stopped == 0) "from" else "on";
+    const to = if (!alive and !all and ends.stopped == 0) "from" else "on";
     const where = if (spec.host) |h| try std.fmt.allocPrint(a, " {s} {s}", .{ to, h }) else "";
     return .{
         .dir = dir,

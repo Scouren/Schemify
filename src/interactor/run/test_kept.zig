@@ -120,6 +120,7 @@ test "a keeper that dies is followed by one that runs only what had not ended" {
     try submit(&b, &r);
     const one = try keeper(&b, c);
     try t.expectEqualStrings("the run is kept already", (try Keeper.create(&b.ctx, c.dir)).err);
+    try t.expect(!(try kept.ends(io, a, c.dir)).over);
     try t.expect(try kept.alive(io, a, c.dir));
     for (0..2000) |_| {
         _ = try one.step();
@@ -135,6 +136,7 @@ test "a keeper that dies is followed by one that runs only what had not ended" {
     try r.wait(&b.plan, &b.jobs, &b.results, &b.finished);
     for (0..3) |j| try t.expectEqual(run_entity.State.done, b.state(@intCast(j)));
     try t.expectEqualStrings("1\n2\n2\n3\n", try b.read("starts"));
+    try t.expectEqual(kept.Ends{ .ran = 3, .over = true }, try kept.ends(io, a, c.dir));
 }
 
 test "a job on a server outlives its keeper: the next one finds it there, with its whole log" {
