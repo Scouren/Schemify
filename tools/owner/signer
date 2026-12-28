@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # tools/owner/signer <out-file>: the store index signer as one static program for any x86_64 Linux, which
-# the schemify-index repository's `sign` workflow downloads and pins by sha256 (docs/plugins/
-# store.md). Refuses a build that names a home directory. Publishes nothing.
+# the `store-sign` workflow downloads and pins by sha256 (docs/plugins/store.md). Refuses a build that names a home directory. Publishes nothing.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 out=${1:?usage: tools/owner/signer <out-file>}

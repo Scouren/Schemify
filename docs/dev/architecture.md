@@ -18,8 +18,9 @@ deps/          what the app is built on, as submodules: `sprack` writes every ne
                Python scripts (`src/interactor/run/engine.zig`)
 sdk/           what a plugin is built on: the ABI's library in Zig, the bindings of other languages, and the Rust
                crates for the file format and version control. `examples/plugins/` has a plugin in each language
+store/         the store's listings, their checker, and what signs and publishes them (docs/plugins/store.md)
 tools/         `gate` (what to run before a commit, and what CI runs), `capped` (a build under a memory cap),
-               `lint/` (the house rules), `owner/` (releases and the store index: the owner's alone)
+               `lint/` (the house rules), `owner/` (releases and the store's signer: the owner's alone)
 ```
 
 `entity` imports nothing above it; `presenter` imports no `interactor` and no `view` (the lint holds the few

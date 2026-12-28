@@ -18,8 +18,8 @@ const pack_cmd = @import("pack_cmd.zig");
 const Cli = cli.Cli;
 const Flag = [2][]const u8;
 
-/// The index repository a listing pull request goes to.
-const INDEX_REPO = "Scouren/schemify-index";
+/// Where a listing's pull request goes: its `store/` holds the listings.
+const INDEX_REPO = "Scouren/Schemify";
 /// The pull request's body.
 const PR_BODY = "Listing update from `schemify plugin publish`.";
 
@@ -239,8 +239,8 @@ fn publish(c: *const Cli, git: []const u8, dir: []const u8, day: i32, flags: []c
     try c.err.print("  gh release upload v{s} {s}\n", .{ version, names });
     const t = target orelse {
         try c.out.writeAll(text);
-        try c.err.print("plugin publish: add the lines above as packages/{s} in a pull request " ++
-            "to {s}\n", .{ merged.name, INDEX_REPO });
+        try c.err.print("plugin publish: add the lines above as store/packages/{s} in a pull " ++
+            "request to {s}\n", .{ merged.name, INDEX_REPO });
         return cli.OK;
     };
     if (try platform.fs.writeAtomic(c.ctx.io, c.a, t, text)) |e| return fail(c, e);

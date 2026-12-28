@@ -26,9 +26,9 @@ pub const THEME_LEN_MAX = 64;
 /// Longest `.url` value, bytes.
 pub const URL_MAX = 512;
 /// The store index a release reads unless the user or the organisation's policy names another. A
-/// dev build defaults to none. The published store index (GitHub Pages of Scouren/schemify-index
-/// until store.scouren.com exists).
-pub const STORE_INDEX = "https://scouren.github.io/schemify-index/index";
+/// dev build defaults to none. The published store index (this repository's GitHub
+/// Pages, `store/`).
+pub const STORE_INDEX = "https://scouren.github.io/Schemify/store/index";
 
 /// Rust's `dev-cli` feature: a dev build also takes plain-HTTP loopback URLs and defaults
 /// `store_index` to "".

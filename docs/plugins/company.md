@@ -102,7 +102,7 @@ program.
 For a site with no internet access, or one that wants its own copy:
 
 ```sh
-schemify pack mirror https://scouren.github.io/schemify-index/index \
+schemify pack mirror https://scouren.github.io/Schemify/store/index \
   /srv/schemify https://schemify.acme.example
 ```
 

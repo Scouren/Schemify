@@ -59,9 +59,9 @@ test "the spec lists every option" {
 
 // Rust `store_index_defaults_to_the_store_in_a_release`, for both builds.
 test "store_index defaults to the store in a release" {
-    try std.testing.expectEqualStrings("https://scouren.github.io/schemify-index/index", options.STORE_INDEX);
+    try std.testing.expectEqualStrings("https://scouren.github.io/Schemify/store/index", options.STORE_INDEX);
     const release: Options = .{};
-    try std.testing.expectEqualStrings("https://scouren.github.io/schemify-index/index", release.store_index);
+    try std.testing.expectEqualStrings("https://scouren.github.io/Schemify/store/index", release.store_index);
     try std.testing.expectEqualStrings("", Options.defaults(.dev).store_index);
     Options.defaults(.dev).assertInDomain();
     const gpa = std.testing.allocator;
@@ -69,7 +69,7 @@ test "store_index defaults to the store in a release" {
     defer t.deinit(gpa);
     try options.markdown(gpa, &t);
     try std.testing.expect(
-        std.mem.indexOf(u8, t.items, "`\"https://scouren.github.io/schemify-index/index\"`") != null,
+        std.mem.indexOf(u8, t.items, "`\"https://scouren.github.io/Schemify/store/index\"`") != null,
     );
 }
 

@@ -226,9 +226,9 @@ fn lint(b: *Build) void {
     step.dependOn(&rules.step);
 }
 
-/// `store-sign`: the owner's index signer (tools/owner/store-publish runs it).
+/// `store-sign`: the owner's index signer (store/publish.sh runs it).
 fn storeSign(b: *Build) void {
-    // Static for the index repository's workflow (tools/owner/signer), else this computer's.
+    // Static for the store-sign workflow (tools/owner/signer), else this computer's.
     const portable = b.option(bool, "portable-signer", "store-sign: static, any Linux") orelse
         false;
     const target = if (!portable) b.graph.host else b.resolveTargetQuery(.{

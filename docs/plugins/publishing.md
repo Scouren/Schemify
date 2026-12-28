@@ -2,7 +2,7 @@
 
 The store is a signed list. Your plugin stays in your own repository; a *listing* of it, reviewed
 and signed by Scouren, is what the app shows and installs. You change a listing with a pull
-request to [Scouren/schemify-index](https://github.com/Scouren/schemify-index).
+request to Schemify's [`store/`](../../store).
 
 ## What you need
 
@@ -59,8 +59,8 @@ schemify plugin check .              # every rule the store enforces; fix what i
 schemify plugin preview . --print    # writes a local, unsigned index of your page
 git tag v0.1.0 && git push --tags
 gh release create v0.1.0             # then upload the files `publish` names
-git clone https://github.com/<you>/schemify-index ~/schemify-index
-schemify plugin publish . --index ~/schemify-index
+git clone --depth 1 https://github.com/<you>/Schemify ~/Schemify    # your fork
+schemify plugin publish . --index ~/Schemify/store
 ```
 
 `publish` writes `packages/<name>` in the checkout, commits it on `listing/<name>-<version>` and
@@ -69,15 +69,15 @@ opens the pull request with `gh` (without `gh`, it prints the steps). Files are 
 another place and `--git <url>` when the repository is not the checkout's `origin`.
 
 The pull request's checks fetch every file and compare its sha256. A person reviews a new
-publisher, every new permission, `spawn:*`, `network`, `write_project`, `read:*`, `commands`, and
-paid listings. After the merge, Scouren signs and publishes the index.
+publisher, every new permission, `spawn:*`, `network`, `write_project`, `read:*` and
+`commands`. After the merge, Scouren signs and publishes the index.
 
 ## Updating
 
 1. Change the plugin. Rebuild and commit its module.
 2. Add a `## x.y.z` section at the top of `CHANGELOG.md`. The version must go up.
 3. Tag, make the GitHub release, upload the files.
-4. `git -C ~/schemify-index pull`, then `schemify plugin publish . --index ~/schemify-index`.
+4. `git -C ~/Schemify pull`, then `schemify plugin publish . --index ~/Schemify/store`.
 
 The new release goes on top of the old ones; the newest eight stay listed, so users can **Roll
 back**. A listed release can never be edited: publish a higher version.
