@@ -261,15 +261,17 @@ const Plugin = struct {
     module: enum { pyshim, own, none },
     /// The folders that ship, beside `config/`.
     folders: []const []const u8 = &.{},
-    /// Its files where they are another repository's, still written as before.
-    from: ?struct { dir: []const u8, files: []const []const u8 } = null,
+    /// Where `config/` and the folders are, when not beside the page: in the repository it is.
+    from: ?[]const u8 = null,
 };
 
 const PLUGINS = [_]Plugin{
-    .{ .name = "gmidw", .module = .pyshim, .from = .{
-        .dir = "builtin/gmidw/lib/schemify",
-        .files = &.{ "schemify.project", "plugin.py", "skill.md", "tools.records" },
-    } },
+    .{
+        .name = "gmidw",
+        .module = .pyshim,
+        .folders = &.{"src"},
+        .from = "builtin/gmidw/lib/schemify",
+    },
     .{ .name = "cktimg", .module = .pyshim, .folders = &.{"src"} },
     .{ .name = "checks", .module = .own, .folders = &.{"src"} },
     .{ .name = "simulators", .module = .own, .folders = &.{"tools"} },
@@ -299,25 +301,19 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
         for ([_][]const u8{ "icon.png", "README.md", "CHANGELOG.md" }) |f| {
             place(b, step, b.path(b.fmt("{s}/{s}", .{ home, f })), to, f);
         }
-        if (p.from) |from| {
-            for (from.files) |f| {
-                place(b, step, b.path(b.fmt("{s}/{s}", .{ from.dir, f })), to, f);
-            }
-        } else {
-            const ships = &.{ ".lua", ".md", ".lock", ".py", ".sh" };
-            bundle(b, step, b.fmt("{s}/config", .{to}), b.fmt("{s}/config", .{home}), ships);
-            for (p.folders) |f| {
-                const from = b.fmt("{s}/{s}", .{ home, f });
-                bundle(b, step, b.fmt("{s}/{s}", .{ to, f }), from, ships);
-            }
-        }
+        const from = p.from orelse home;
+        const ships = &.{ ".lua", ".md", ".lock", ".py", ".sh" };
+        for ([_][]const []const u8{ &.{"config"}, p.folders }) |folders| for (folders) |f| {
+            const at = b.fmt("{s}/{s}", .{ from, f });
+            bundle(b, step, b.fmt("{s}/{s}", .{ to, f }), at, ships);
+        };
         switch (p.module) {
             .none => {},
             .pyshim => place(b, step, guest(b, "pyshim", PYSHIM, null), to, "pyshim.wasm"),
             .own => {
                 const root = b.fmt("{s}/src/plugin.zig", .{home});
-                const from = b.fmt("{s}/config/programs.lua", .{home});
-                const programs = records(b, "programs", from, null);
+                const offers = b.fmt("{s}/config/programs.lua", .{home});
+                const programs = records(b, "programs", offers, null);
                 place(b, step, guest(b, p.name, root, programs), to, b.fmt("{s}.wasm", .{p.name}));
             },
         }
