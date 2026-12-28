@@ -172,6 +172,14 @@ def main():
     assert plugin.lvs_verdict("INFO : Congratulations! Netlists match.") is True
     assert plugin.lvs_verdict("ERROR : Netlists don't match") is False
     assert plugin.lvs_verdict("nothing here") is None
+    # Netgen 1.5: "Netlists match" is of the devices; the pins and the sizes have their say after it.
+    devices = "Netlists match uniquely.\nCell pin lists are equivalent.\n\nFinal result: "
+    for said, want in (("Circuits match uniquely.\n", True), ("Circuits match with 2 symmetries.\n", True),
+                       ("Circuits match uniquely.\nProperty errors were found.\n", False),
+                       ("Circuits match uniquely with port errors.\n", False),
+                       ("Top level cell failed pin matching.\n", False), ("Netlists do not match.\n", False),
+                       ("Verify:  cell inv has no elements and/or nodes.  Not checked.\n", None)):
+        assert plugin.lvs_verdict(devices + said) is want, said
 
     # The top cell reaches Tcl and file names: name characters only.
     refused(lambda: plugin.check(dict(req, top="dp; exec sh"), root), "is not a cell name")

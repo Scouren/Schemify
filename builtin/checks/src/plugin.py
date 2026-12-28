@@ -319,8 +319,16 @@ def hull(points):
 
 
 def lvs_verdict(log_text):
-    """True when a log says the netlists match, False when it says they differ, else None."""
+    """True when a log says the netlists match, False when it says they differ, else None. Netgen
+    says "Netlists match" of a cell's devices alone: whether the pins matched is in its last
+    `Final result`, and that sizes differ in a line of its own."""
     low = log_text.lower()
+    final = re.findall(r"(?m)^final result:\s*(.*)$", low)
+    if final and "not checked" not in final[-1]:
+        return (final[-1].startswith("circuits match") and "error" not in final[-1]
+                and "property errors were found" not in low)
+    if final:  # a side without devices: only its pins were looked at
+        return None
     if ("don't match" in low or "do not match" in low or "netlists don't" in low
             or "netlists do not" in low):
         return False
@@ -367,9 +375,12 @@ def klayout_check(job):
                     % (code, rel(log), (": " + " | ".join(cause)) if cause else ""),
                     "log": rel(log), "script": path}
         # A property difference is a mismatch to KLayout's comparer: a match that compared has none.
+        facts = lvs_facts(verdict, False, compares_properties(path), extracted)
+        if verdict and os.path.isfile(extracted) and "opens" not in facts:
+            return {"clean": None, "why": "the script found no device in the layout, so it compared "
+                    "nothing (log: %s)" % rel(log), "log": rel(log), "script": path}
         return {"clean": verdict, "mismatches": [] if verdict else tail(text), "log": rel(log),
-                "report": rel(report) if os.path.isfile(report) else "", "script": path,
-                **lvs_facts(verdict, False, compares_properties(path), extracted)}
+                "report": rel(report) if os.path.isfile(report) else "", "script": path, **facts}
     if code != 0 or not os.path.isfile(report):
         return {"clean": None, "why": "the PEX script exited %d and wrote no %s (log: %s)"
                 % (code, rel(report), rel(log)), "script": path}
@@ -470,6 +481,13 @@ def magic_box(markers, text):
         markers.append({"rule": why, "box_nm": box})
 
 
+def split_nets(path):
+    """{label: pieces} of the labels Magic's extraction `path` has on more than one node. Its netlist
+    joins such nodes by name, so Netgen never sees that they are apart."""
+    names = re.findall(r'(?m)^node "([^"]+)"', read(path))
+    return {n: names.count(n) for n in sorted(set(names)) if names.count(n) > 1}
+
+
 def magic_check(job):
     stage, rel, top = job["stage"], job["rel"], job["top"]
     ext = os.path.join(job["work"], "ext")
@@ -514,11 +532,17 @@ def magic_check(job):
         if verdict is None:
             return {"clean": None, "why": "netgen gave no verdict (exit %d, log: %s)" % (code, rel(nlog)),
                     "log": rel(nlog), "script": setup}
-        bad = [l for l in read(report).splitlines() if "mismatch" in l.lower() or "(no matching" in l.lower()]
+        said = r"mismatch|\(no matching|failed pin matching|circuit1: .*circuit2: "
+        bad = [l for l in read(report).splitlines() if re.search(said, l, re.I)]
+        facts = lvs_facts(verdict, "property errors were found" in text.lower()
+                          or "there were property errors" in text.lower(), True, spice)
+        split = split_nets(os.path.join(ext, top + ".ext"))
+        if split:
+            bad += ["%s is in %d pieces that do not touch" % (n, k) for n, k in split.items()]
+            facts["opens"] = ["%s/%s" % (top, n) for n in split] + facts.get("opens", [])
+        verdict = verdict and not split
         return {"clean": verdict, "mismatches": [] if verdict else (bad or tail(text))[:64],
-                "report": rel(report), "log": rel(nlog), "netlist": rel(spice), "script": setup,
-                **lvs_facts(verdict, "property errors were found" in text.lower()
-                            or "there were property errors" in text.lower(), True, spice)}
+                "report": rel(report), "log": rel(nlog), "netlist": rel(spice), "script": setup, **facts}
     spice = os.path.join(job["out"], top + ".pex.spice")
     log, rc = magic_run(job, PEX_TCL.format(gds=job["gds"], top=top, ext=ext, spice=spice), "pex")
     if not os.path.isfile(spice):

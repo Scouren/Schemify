@@ -25,6 +25,10 @@ says the program, or an ssh host to run it on, and per check the arguments, with
 `{netlist}`, `{deck}`, `{report}`, `{reports}` and `{work}` filled in (` && ` starts it again with the next
 part). Its report is read when it is one the plugin knows (`read_report`); an exit code alone is never a pass.
 
+An LVS is clean only when the devices, their sizes and the pins of the top cell match. With Magic, a label on two pieces
+that do not touch is a mismatch too: its netlist joins them by name, so Netgen cannot see it. A comparison that found no
+device in the layout gives no verdict.
+
 A check a tool cannot run is refused, naming the tools that can. KLayout scripts get `-rd
 input=<gds> -rd report=<out> -rd topcell=<top> -rd top_cell=<top>`, DRC also `feol=true
 beol=true offgrid=true` (sky130's runset skips those rule groups otherwise), LVS also
