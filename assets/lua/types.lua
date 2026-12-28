@@ -103,12 +103,12 @@
 ---@field name string `<prefix>.<word>`.
 ---@field group string Where the agent's tool list has it: netlist, layout, sim, files.
 ---@field effect "read"|"writes"|"spawn"|"network"|string What a call does: how it is asked for.
----@field runs? string Who answers: `plugin` (its child) without it.
+---@field runs? string|string[] Who answers: `plugin` (its child) without it.
 ---@field provides? string The part of the app it stands in for: `layout.check`, `draw`.
 ---@field long? boolean A call may take minutes: it runs as a job.
 ---@field tier? string
----@field admit? string
----@field ui? { verb?: string[], target?: string, sum?: string, show?: string } How a call is shown.
+---@field admit? string|string[]
+---@field ui? { verb?: string[], target?: string, sum?: string, show?: string|string[] } How a call is shown.
 ---@field fields? schemify.Field[] At most 8.
 ---@field doc string What it does, for the agent.
 ---@field example string One call's arguments, as JSON.
@@ -122,6 +122,14 @@
 ---@field min? integer Of an `int`, with `max`.
 ---@field max? integer
 ---@field required? boolean
+
+-- What the command line does: a row of the app's own list (src/entity/toolcenter/tools.lua) only.
+---@class (exact) schemify.Verb
+---@field verb string
+---@field group string
+---@field doc string
+---@field argv? string
+---@field same? string The tool that does the same.
 
 -- One row of a page: `{ "node", <name>, <kind>, <key> = <value>... }`, `{ "style", <name>, ... }` or
 -- `{ "slot", <name>, "program", <id> }`, which the app fills.

@@ -2,7 +2,7 @@
 //! project's Python scripts import, in one warm Python child the app starts itself
 //! (`engine/engine.py`). A part of the app, not a package: no manifest, nothing a person lists or
 //! turns off. The window's child stands beside the plugins' in the bridge (`load.Sources.engine`);
-//! the CLI's and the tests' is `deck.Headless`. Its tool rows (`engine/tools.records`) are found
+//! the CLI's and the tests' is `deck.Headless`. Its tool rows (`engine/tools.lua`) are found
 //! by capability, as a package's are.
 
 const std = @import("std");
@@ -14,7 +14,7 @@ const process = @import("../plugin/process/process.zig");
 /// The child's name, and the prefix of its tools.
 pub const NAME = "sprack";
 /// Its tool rows.
-pub const TOOLS = @embedFile("engine/tools.records");
+pub const TOOLS = @embedFile("engine_tools.records");
 /// What the agent's prompt says of project scripts.
 pub const SKILL = @embedFile("engine/skill.md");
 /// The tool that provides `netlist.emit`.

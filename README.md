@@ -122,7 +122,7 @@ tail -F .local/run/chat.log
 
 `SCHEMIFY_DEV_PROMPT` is sent once, as your first message; it spends the plan you are signed in with. What the agent is
 told is in the repository: [`src/entity/agent/instructions.md`](src/entity/agent/instructions.md), the tools'
-[descriptions](src/entity/toolcenter/tools.records), and what a message carries beside your words
+[descriptions](src/entity/toolcenter/tools.lua), and what a message carries beside your words
 (`framing` in [`src/interactor/agent/thread.zig`](src/interactor/agent/thread.zig)). A change to a tool's text changes
 the frozen catalogue: bless it with `SCHEMIFY_BLESS=1 zig build test -- interactor.harness.`.
 

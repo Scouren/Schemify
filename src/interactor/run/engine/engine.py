@@ -3,7 +3,7 @@
 
 It speaks the plugins' child protocol (docs/plugins/process-plugins.md): one JSON object per line
 on stdin and stdout; `import sprack` is paid once. Each tool provides a capability of the core
-(`provides` in tools.records):
+(`provides` in tools.lua):
 
   sprack.netlist    netlist.emit       run a job's deck.py (the netlist as a SPRack script), write netlist.cir
   sprack.translate  netlist.translate  a SPICE file in another dialect, with the report

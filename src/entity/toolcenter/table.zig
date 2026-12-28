@@ -1,4 +1,5 @@
-//! The core table: `tools.records` read at compile time into `CORE` (tools, sorted by name) and
+//! The core table: `tools.lua`, as records (`build.zig`), read at compile time
+//! into `CORE` (tools, sorted by name) and
 //! `VERBS` (CLI verb listing rows, file order), plus the commands as computed rows (`commandRow`),
 //! never copied into the file.
 //!
@@ -27,7 +28,7 @@ const PARSED = parse();
 
 /// Every core tool, sorted by name (binary search; the listings group them).
 pub const CORE: [COUNTS.tools]Tool = PARSED.tools;
-/// `CORE` indices in `tools.records` order (by group): the catalogue's and listings' order.
+/// `CORE` indices in `tools.lua` order (by group): the catalogue's and listings' order.
 pub const FILE_ORDER: [COUNTS.tools]u8 = PARSED.order;
 /// Every CLI verb listing row, in file order.
 pub const VERBS: [COUNTS.verbs]Verb = PARSED.verbs;

@@ -1,4 +1,4 @@
-//! Every example of `tools.records` run as the model would run it (harness-plan E1): the example
+//! Every example of `tools.lua` run as the model would run it (harness-plan E1): the example
 //! is what the prompt and each argument error teach, so a wrong one costs every session a failed
 //! call. The calls go through the real door over `data/evals/fixtures/examples`, the project the
 //! examples name, in the catalogue's order, with ngspice, SPRack and cktImg (`nix develop`; the
@@ -198,7 +198,7 @@ fn readable(tool: []const u8, text: []const u8) bool {
     return ok;
 }
 
-test "eval: every example of tools.records runs, or fails as it is listed" {
+test "eval: every example of tools.lua runs, or fails as it is listed" {
     const sprack = t.environ.getPosix("SCHEMIFY_SPRACK") orelse return error.SkipZigTest;
     const path = t.environ.getPosix("PATH") orelse return error.SkipZigTest;
     if (!onPath(path, "ngspice")) return error.SkipZigTest;

@@ -80,8 +80,10 @@ fn external(
         .{ .name = "lua_c", .module = lua.module(b, target, optimize) },
         .{ .name = "wasmi_c", .module = wasmi.module(b, target, optimize) },
         .{ .name = "default_ui", .module = defaultUi(b) },
-        records(b, "ui", "src/core_layer.lua"),
-        records(b, "ui", "src/core_light.lua"),
+        records(b, "ui", "src/core_layer.lua", null),
+        records(b, "ui", "src/core_light.lua", null),
+        records(b, "tools", "src/entity/toolcenter/tools.lua", null),
+        records(b, "tools", "src/interactor/run/engine/tools.lua", "engine_tools"),
         .{ .name = "ui_fonts", .module = file(b, b.path("assets/fonts/fonts.zig")) },
         // What a new plugin's editor completes its config files from, for `@embedFile`.
         .{ .name = "types.lua", .module = file(b, b.path("assets/lua/types.lua")) },
@@ -101,15 +103,16 @@ const PYSHIM = "src/interactor/plugin/pyshim.zig";
 fn defaultUi(b: *Build) *Module {
     const m = file(b, b.path("builtin/default-ui/default_ui.zig"));
     for ([_][]const u8{ "ui", "keymap", "modern" }) |n| {
-        const x = records(b, "ui", b.fmt("builtin/default-ui/{s}.lua", .{n}));
+        const x = records(b, "ui", b.fmt("builtin/default-ui/{s}.lua", .{n}), null);
         m.addImport(x.name, x.module);
     }
     return m;
 }
 
 /// The records of a file written in Lua, for `@embedFile("<name>.records")`: the window's own rows
-/// and the programs of a plugin's page (src/sheet_main.zig, on the computer that builds).
-fn records(b: *Build, kind: []const u8, path: []const u8) Import {
+/// and tools, and the programs of a plugin's page (src/sheet_main.zig, on the computer that
+/// builds). `as` is another name than the file's.
+fn records(b: *Build, kind: []const u8, path: []const u8, as: ?[]const u8) Import {
     const host = b.graph.host;
     const lua = @import("src/entity/config/build.zig");
     const exe = b.addExecutable(.{ .name = "sheet", .root_module = b.createModule(.{
@@ -121,7 +124,7 @@ fn records(b: *Build, kind: []const u8, path: []const u8) Import {
     const run = b.addRunArtifact(exe);
     run.addArg(kind);
     run.addFileArg(b.path(path));
-    const name = b.fmt("{s}.records", .{std.fs.path.stem(path)});
+    const name = b.fmt("{s}.records", .{as orelse std.fs.path.stem(path)});
     return .{ .name = name, .module = file(b, run.captureStdOut(.{ .basename = name })) };
 }
 
@@ -313,7 +316,8 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
             .pyshim => place(b, step, guest(b, "pyshim", PYSHIM, null), to, "pyshim.wasm"),
             .own => {
                 const root = b.fmt("{s}/src/plugin.zig", .{home});
-                const programs = records(b, "programs", b.fmt("{s}/config/programs.lua", .{home}));
+                const from = b.fmt("{s}/config/programs.lua", .{home});
+                const programs = records(b, "programs", from, null);
                 place(b, step, guest(b, p.name, root, programs), to, b.fmt("{s}.wasm", .{p.name}));
             },
         }

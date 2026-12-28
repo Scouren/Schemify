@@ -2,7 +2,7 @@
 //! per CLI verb listing row, and the column enums.
 //!
 //! Invariants: every enum is as narrow as its value count; `Tool.fields.len ≤ FIELDS_MAX`;
-//! slices borrow the embedded `tools.records` (core rows), the command table (command rows)
+//! slices borrow the embedded rows of `tools.lua` (core rows), the command table (command rows)
 //! or a package's arena (`dynamic.zig`). Pure data: nothing here fails.
 
 const std = @import("std");

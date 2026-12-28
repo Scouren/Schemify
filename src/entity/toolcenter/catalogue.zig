@@ -1,5 +1,5 @@
 //! The frozen catalogue and search: the essential core rows as the gateway's tools array,
-//! `{name, description, schema, risk}` with the example inside the description, in `tools.records`
+//! `{name, description, schema, risk}` with the example inside the description, in `tools.lua`
 //! order; its FNV-1a hash (the prompt-cache key); and `search`, which finds commands, tools and
 //! package rows by words. Pure; the caller owns every buffer; allocation failure is the only error.
 

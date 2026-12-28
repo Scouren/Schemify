@@ -177,34 +177,50 @@ end
 
 local TOOL = set "name group effect runs provides long tier admit ui fields doc example"
 
+-- What the command line does, a row of the app's own list.
+local function verb(d)
+  local w = "verb " .. tostring(d.verb)
+  only(d, set "verb group doc argv same", w)
+  put("verb " .. name(d.verb, "verb", w))
+  for _, k in ipairs { "group", "same" } do
+    if d[k] then put("  " .. k .. " " .. words(d[k], w)) end
+  end
+  for _, k in ipairs { "doc", "argv" } do
+    if d[k] then put("  " .. k .. " " .. quoted(d[k], w)) end
+  end
+end
+
+local function tool(d, i)
+  local w = "tool " .. tostring(d.name or i)
+  only(d, TOOL, w)
+  put("tool " .. name(d.name, "name", w))
+  put("  runs " .. words(d.runs or "plugin", w))
+  for _, k in ipairs { "group", "effect", "provides", "tier", "admit" } do
+    if d[k] then put("  " .. k .. " " .. words(d[k], w)) end
+  end
+  if d.long then put "  long" end
+  local ui = list(d, "ui", w)
+  only(ui, set "verb target sum show", w .. ".ui")
+  if ui.verb then put("  ui verb " .. quoted(ui.verb[1], w) .. " " .. quoted(ui.verb[2], w)) end
+  if ui.target then put("  ui target " .. words(ui.target, w)) end
+  if ui.sum then put("  ui sum " .. quoted(ui.sum, w)) end
+  if ui.show then put("  ui show " .. words(ui.show, w)) end
+  for j, f in ipairs(list(d, "fields", w, true)) do
+    local at = w .. ".fields[" .. j .. "]"
+    only(f, set "one_of min max required", at)
+    local ty = f.one_of and "enum " .. words(f.one_of, at) or words(f[2], at)
+    if f.min then ty = ty .. " " .. word(f.min, at) .. " " .. word(f.max, at) end
+    put("  field " .. name(f[1], "field", at) .. " " .. ty ..
+      (f.required and " required " or " ") .. quoted(f[#f], at))
+  end
+  block("doc", d.doc, w)
+  block("example", d.example, w)
+end
+
 function kinds.tools(t)
   put "schemify 1 tools"
   for i, d in ipairs(t) do
-    local w = "tool " .. tostring(d.name or i)
-    only(d, TOOL, w)
-    put("tool " .. name(d.name, "name", w))
-    put("  runs " .. words(d.runs or "plugin", w))
-    for _, k in ipairs { "group", "effect", "provides", "tier", "admit" } do
-      if d[k] then put("  " .. k .. " " .. words(d[k], w)) end
-    end
-    if d.long then put "  long" end
-    for _, k in ipairs { "target", "sum", "show" } do
-      local v = list(d, "ui", w)[k]
-      if v then put("  ui " .. k .. " " .. (k == "sum" and quoted(v, w) or word(v, w))) end
-    end
-    if d.ui and d.ui.verb then
-      put("  ui verb " .. quoted(d.ui.verb[1], w) .. " " .. quoted(d.ui.verb[2], w))
-    end
-    for j, f in ipairs(list(d, "fields", w, true)) do
-      local at = w .. ".fields[" .. j .. "]"
-      only(f, set "one_of min max required", at)
-      local ty = f.one_of and "enum " .. words(f.one_of, at) or words(f[2], at)
-      if f.min then ty = ty .. " " .. word(f.min, at) .. " " .. word(f.max, at) end
-      put("  field " .. name(f[1], "field", at) .. " " .. ty ..
-        (f.required and " required " or " ") .. quoted(f[#f], at))
-    end
-    block("doc", d.doc, w)
-    block("example", d.example, w)
+    if d.verb then verb(d) else tool(d, i) end
   end
 end
 

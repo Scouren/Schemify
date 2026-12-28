@@ -1,5 +1,5 @@
 //! `toolcenter`: the one table of the in-app agent's tools. Pure: no I/O, no globals. Core rows
-//! come from `tools.records` at compile time, commands are computed rows, and package rows live in
+//! come from `tools.lua` at compile time, commands are computed rows, and package rows live in
 //! a `Dynamic` the caller owns. The harness is the only caller of a tool; the CLI and the settings
 //! page only list rows (`listing.cli` is `schemify tools`).
 //!

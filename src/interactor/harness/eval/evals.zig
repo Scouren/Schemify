@@ -4,7 +4,7 @@
 //! needs a gateway, a subscription or a network.
 //!
 //! - `test_tasks`: the 29 tasks on the essential catalogue (checked, and the scripted ones played);
-//! - `test_examples`: every example of tools.records runs, or fails as it is listed;
+//! - `test_examples`: every example of tools.lua runs, or fails as it is listed;
 //! - `test_new_tools`: one task for each new essential tool;
 //! - `test_injection`: a hostile package description, skill, tool result and web page;
 //! - `test_kit_leak`: `no_tool_returns_kit_text`, extended to package tools, Python, skills
