@@ -25,16 +25,14 @@ pub fn splitCell(w: *const Walk, split: NodeIx, i: NodeIx, s: Style) Style {
     const kept = keptPane(t, split);
     const beside = if (kept == split + 1) t.nodes.next(kept) else split + 1;
     if (i != kept or beside >= t.nodes.items(.end)[split]) return out;
-    if (t.nodes.items(.kind)[beside] != .scroll) return out;
-    // Beside a scroll pane the kept one does not give way: LCGF sizes the column by all the
-    // scroll pane's rows and would take that overflow from this pane, down to nothing. It is
-    // held inside the split here instead, from the split's last rect.
-    const sp = Props.of(t, split);
-    const along: usize = if (sp.row()) 0 else 1;
+    const along: usize = if (Props.of(t, split).row()) 0 else 1;
     if (out.size[along].kind != .px) return out;
-    const most = total - gapOf(sp) - SPLIT_MIN;
-    if (total > 0) out.size[along].v = @min(out.size[along].v, @max(most, SPLIT_MIN));
-    out.shrink = false;
+    // It is held to the room the pane beside it leaves, from the split's last rect; the px it is
+    // kept at stay, for when there is room again.
+    if (total > 0) out.size[along].v = held(t, split, out.size[along].v, total);
+    // Beside a scroll pane it does not give way either: LCGF sizes the column by all the scroll
+    // pane's rows and would take that overflow from this pane, down to nothing.
+    if (t.nodes.items(.kind)[beside] == .scroll) out.shrink = false;
     return out;
 }
 
@@ -43,8 +41,44 @@ fn gapOf(split: Props) f32 {
     return @max(split.px(.gap), 4);
 }
 
-/// Px a drag leaves each pane of a split.
-const SPLIT_MIN: f32 = 48;
+/// Px a pane has at least beside another one, and above or below one: its names can be read, its
+/// head and a few rows seen. And the same of the pane that takes what room there is, the drawing's.
+const PANE_MIN = [2]f32{ 150, 80 };
+const MAIN_MIN = [2]f32{ 320, 200 };
+
+/// `px` of the kept pane of `split`, which is `total` px long, inside what both its panes need;
+/// where there is no room for both, the kept one has its least.
+fn held(t: *const ui.UiTables, split: NodeIx, px: f32, total: f32) f32 {
+    const sp = Props.of(t, split);
+    const along: usize = if (sp.row()) 0 else 1;
+    const kept = keptPane(t, split);
+    const beside = if (kept == split + 1) t.nodes.next(kept) else split + 1;
+    const least = @min(PANE_MIN[along], total);
+    assert(beside < t.nodes.items(.end)[split]);
+    return std.math.clamp(px, least, @max(total - gapOf(sp) - need(t, beside, along), least));
+}
+
+/// The px pane `i` needs: a split along the same axis needs those of both its panes.
+fn need(t: *const ui.UiTables, i: NodeIx, along: usize) f32 {
+    var px: f32 = 0;
+    var at = i;
+    // Bounded: a pane comes after its split.
+    while (t.nodes.items(.kind)[at] == .split) {
+        const kept = keptPane(t, at);
+        const other = if (kept == at + 1) t.nodes.next(kept) else at + 1;
+        const two = other < t.nodes.items(.end)[at];
+        if (two and Props.of(t, at).row() == (along == 0)) {
+            px += gapOf(Props.of(t, at)) + PANE_MIN[along];
+        }
+        assert(kept > at);
+        at = if (two) other else kept;
+    }
+    // Beside a pane with a size of its own the one that grows is the drawing's.
+    const kept = keptPane(t, t.nodes.items(.parent)[at]);
+    const main = at != kept and Props.of(t, kept).get(.grow) == 0;
+    const alone = at == kept and Props.of(t, at).get(.grow) != 0;
+    return px + if (main or alone) MAIN_MIN[along] else PANE_MIN[along];
+}
 
 /// The style `s` of pane `i` of split `split` as the split lays it out with chrome `ch`; it was
 /// `total` px long last frame (0: not laid out yet).
@@ -127,8 +161,5 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const hi = if (row) box.x1 else box.y1;
     const at = w.f.in.pointer[a];
     const px = if (lead) at - lo - gap / 2 else hi - at - gap / 2;
-    const total = hi - lo;
-    const min = @min(SPLIT_MIN, total);
-    const most = @max(total - gap - SPLIT_MIN, min);
-    w.ch.keep(t.nodes.items(.id)[split], std.math.clamp(px, min, most));
+    w.ch.keep(t.nodes.items(.id)[split], held(t, split, px, hi - lo));
 }

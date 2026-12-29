@@ -253,8 +253,7 @@ fn sayRefused(s: *Screen) !void {
         const dropped: ui.Refusal = .{ .kind = kind, .target = target };
         const why = dropped.text(&s.strings, &buf);
         std.log.warn("{s}: {s}", .{ who, why });
-        try s.ed.sayf("{s}: {s}", .{ who, why });
-        s.ed.flags.status_stale = true;
+        try s.ed.refusef("{s}: {s}", .{ who, why });
     }
     assert(now.items.len <= 2 * s.tables.owners.items.len); // two reasons
     s.refused.deinit(s.gpa);

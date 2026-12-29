@@ -427,7 +427,7 @@ pub const Screen = struct {
         view.ui.draw(f, &vm, &s.chrome, &intents);
         s.ed.store.output.held = s.chrome.output_held;
         if (s.chrome.sized != .none and !f.in.buttons.left) try projects.saveSplit(s);
-        view.keys.push(f.in, &s.chrome, &intents);
+        view.keys.push(f.in, &s.chrome, &vm, &intents);
         // Escape leaves a page field, after the keymap saw it as typing (a dialog's closes the
         // dialog): its text goes back to the node's value.
         const popover = lcgf.widgets_popover;
@@ -445,6 +445,10 @@ pub const Screen = struct {
         }
         s.ed.g.mods = view.keys.modsOf(f.in.mods); // Shift/Ctrl/Alt for this frame's gestures
         try s.interact(intents.slice(), @intFromFloat(@max(f.in.time, 0) * 1000));
+        if (s.ed.out.clipboard.items.len > 0) { // the frame's, which the window reads after it
+            f.ctx.platform.clipboard = try s.arena.allocator().dupe(u8, s.ed.out.clipboard.items);
+            s.ed.out.clipboard.clearRetainingCapacity();
+        }
         if (s.chat) |c| {
             assert(c.stage.e == &s.ed); // the chat drives this screen's editor
             // A running turn is polled every 50 ms until it ends (its stream and tools land
@@ -510,7 +514,7 @@ pub const Screen = struct {
             const id = s.ed.docks.shown(dock) orelse continue;
             const pane = s.strings.find(id) orelse continue;
             const row = s.tables.panes.find(pane) orelse continue;
-            if (s.chrome.kept(split, -1) < 0) {
+            if (s.chrome.kept(split, 0) <= 0) { // never dragged, or a double click took it back
                 const px = s.tables.panes.rows.items(.size)[row];
                 assert(px > 0);
                 s.chrome.keep(split, @floatFromInt(px));
@@ -557,11 +561,14 @@ pub const Screen = struct {
             .input => |c| routed.appendAssumeCapacity(s.request(c.node, .input, c.text)),
             .close_dialog => closed = true,
             .menu => |x| routed.appendAssumeCapacity(s.request(x.node, .input, "")),
+            .drop => |x| routed.appendAssumeCapacity(.{
+                .command = "tab.move",
+                .arg = try std.fmt.allocPrint(a, "{s} {s}", .{ s.place(x.node), s.place(x.to) }),
+            }),
             .refused => |r| {
                 const fmt = "no room for that text ({d} bytes): a field holds {d} KB. Nothing " ++
                     "was put in";
-                try s.ed.sayf(fmt, .{ r.bytes, ui.FIELD_MAX >> 10 });
-                s.ed.flags.status_stale = true;
+                try s.ed.refusef(fmt, .{ r.bytes, ui.FIELD_MAX >> 10 });
             },
             .canvas => |p| events.appendAssumeCapacity(pointerEvent(p)),
             .key => |k| if (s.keyCommand(k.chord, k.typing)) |name| {
@@ -591,6 +598,12 @@ pub const Screen = struct {
             .ui_closed_dialog = closed,
         }, now);
         assert(routed.items.len <= intents.len + 2);
+    }
+
+    /// The place of tab `n` in the bar: its id is `tab.<place>`.
+    fn place(s: *const Screen, n: ui.NodeIx) []const u8 {
+        const id = s.strings.get(s.tables.nodes.items(.id)[n]);
+        return id[if (std.mem.lastIndexOfScalar(u8, id, '.')) |dot| dot + 1 else 0..];
     }
 
     fn request(s: *const Screen, n: ui.NodeIx, p: ui.Prop, arg: []const u8) Request {

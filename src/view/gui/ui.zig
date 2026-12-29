@@ -98,8 +98,10 @@ pub const Intent = union(enum(u8)) {
     close_dialog,
     /// Pointer input over the canvas (or held from a press there).
     canvas: Pointer,
-    /// A right press on button `node` at `at`: run its `input`, which opens a menu there.
+    /// A right press on button or tab `node` at `at`: run its `input`, which opens a menu there.
     menu: struct { node: NodeIx, at: [2]f32 },
+    /// Tab `node` was dropped at the place of tab `to`, one of its row.
+    drop: struct { node: NodeIx, to: NodeIx },
     /// A key press (`keys.zig`); `typing` while a field has the keyboard.
     key: struct { chord: keymap.Chord, typing: bool },
 };
@@ -159,6 +161,14 @@ pub const Chrome = struct {
     tip_seen: bool = false,
     /// The popup item the keyboard highlights (Up, Down; Enter runs it).
     hl: NodeIx = NO_NODE,
+    /// Where the pointer was last frame, and until when it is on its way to a cascade
+    /// (`overlay.aim`).
+    aim_from: [2]f32 = @splat(0),
+    aim_until: f64 = 0,
+    /// Where the press on the tab being dragged was, and where in the window it would land
+    /// (`strip.drag`).
+    drag_from: ?[2]f32 = null,
+    drop_x: ?f32 = null,
     /// The waves dock's cursor (`waves.zig`): hover follows, a click pins.
     wave: waves_view.Pointer = .{},
     /// The prose view's buffers (`prose.zig`), and the pictures it draws (the app's, filled
@@ -185,6 +195,8 @@ pub const Chrome = struct {
     output_held: bool = false,
     /// Where a held scroll bar was grabbed, px below its thumb's top.
     grab: f32 = 0,
+    /// The box that scrolls sideways: how far it is, and how wide its rows are (`scroll.sideEnd`).
+    side: struct { off: f32 = 0, wide: f32 = 0 } = .{},
     /// This frame shows rows no earlier one measured (the UI was composed, the window or a
     /// divider moved): every row is built. Else a scroll pane builds the rows it shows
     /// (`culled`). The app sets it; a host that never does builds every row.
@@ -383,6 +395,7 @@ fn closeTop(w: *Walk) void {
     assert(w.depth > 1);
     const o = w.stack[w.depth - 1];
     if (o.kind == .scroll) scroll_view.scrollEnd(w, o.node);
+    if (scroll_view.sideways(w, o.node)) scroll_view.sideEnd(w, o.node);
     if (o.kind == .tabs and o.row) strip_view.end(w, o.node);
     w.f.close();
     w.depth -= 1;
@@ -495,6 +508,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     var win: scroll_view.Window = .{};
     if (kind == .scroll) win = scroll_view.paneFrame(w, i, p, top, &s);
     if (kind == .tabs and p.row()) strip_view.frame(w, i, &s);
+    scroll_view.sideFrame(w, i, top.node, &s);
     const n = w.f.open(idOf(w.m.t, i), s);
     if (kind == .scroll or kind == .tabs) _ = w.f.interact(n, .{ .hover = true });
     // What floats on the canvas takes the presses between its own rows: they are not the canvas's.
@@ -543,7 +557,9 @@ fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
         .accel = w.m.s.get(t.nodes.items(.accel)[i]),
         .room = row_mod.room(w.f.lastRect(idOf(t, i)), p),
         .disabled = w.flag(i, .disabled),
+        .active = w.ch.hl == i,
         .clickable = t.nodes.items(.command)[i] != .none,
+        .rests = w.flag(i, .disabled) and t.nodes.items(.tooltip)[i] != .none,
         .parent_row = top.row,
         .stretch = !top.row or top.stretch,
     });
@@ -572,14 +588,15 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .label = w.str(i, .label),
         .accel = if (kind == .dropdown) w.str(i, .accel) else "",
         .beside = true,
-        .room = row_mod.room(w.f.lastRect(idOf(t, i)), p),
-        .cap = if (p.get(.@"max-share") > 0) share_view.row(w, i, p) else 0,
+        .room = overlay.room(w, top.node, kind) orelse row_mod.room(w.f.lastRect(idOf(t, i)), p),
+        .cap = if (kind == .tab) strip_view.TAB_MAX else share_view.row(w, i, p),
         .check = if (checkable) w.flag(i, .checked) else null,
         .disabled = w.flag(i, .disabled),
         .active = open or ((kind == .tab or kind == .button) and w.flag(i, .checked)),
         .clickable = opens or t.nodes.items(.command)[i] != .none,
         .rests = t.nodes.items(.tooltip)[i] != .none and
-            (w.flag(i, .disabled) or (kind == .label and keyed.inForm(w, i))),
+            (w.flag(i, .disabled) or (kind == .label and
+                (top.kind == .status or keyed.inForm(w, i)))),
         .arrow = if (drops) .down else .none,
         .arrow_icon = if (w.ch.icons) |ic| ic.get(icon.CARET) else null,
         .icon = iconOf(w, i, kind),
@@ -593,8 +610,10 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
     if (kind == .tab and r.hovered and w.ch.ptr.pressed[1] and t.nodes.items(.end)[i] > i + 1) {
         w.out.push(.{ .command = .{ .node = i + 1 } });
     }
-    // A button's `input` is its right press: the menu of what it opens.
-    const menu = kind == .button and t.nodes.items(.input)[i] != .none and !w.flag(i, .disabled);
+    if (kind == .tab) strip_view.drag(w, i, r);
+    // A button's or a tab's `input` is its right press: the menu of what it opens.
+    const has_menu = (kind == .button or kind == .tab) and t.nodes.items(.input)[i] != .none;
+    const menu = has_menu and !w.flag(i, .disabled);
     if (menu and r.hovered and w.ch.ptr.pressed[2] and w.m.dialog == NO_NODE) {
         w.out.push(.{ .menu = .{ .node = i, .at = w.f.in.pointer } });
     }

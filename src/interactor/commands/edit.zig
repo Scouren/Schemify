@@ -54,16 +54,16 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, node: []const u8) Allocator.Error!
         .unconstrained => e.opts.constrain = 0,
         .place_label, .place_wire_label => e.openText(.label, "Net label"),
         .place_in_port, .place_out_port => if (e.activeKind() == .shbench) {
-            try e.say("a bench has no ports: name the net with a label");
+            try e.refuse("a bench has no ports: name the net with a label");
         } else if (cmd == .place_in_port) {
             e.openText(.{ .port = .{ .output = false } }, "Input port");
         } else e.openText(.{ .port = .{ .output = true } }, "Output port"),
         .insert_text => e.openText(.text, "Text"),
         .place_sym_pin => if (shown == .symbol) {
             e.openText(.sym_pin, "Symbol pin name");
-        } else try e.say("symbol pins go in the symbol view (i)"),
+        } else try e.refuse("symbol pins go in the symbol view (i)"),
         .insert_wire, .insert_snap_wire => if (shown != .schematic) {
-            try e.say("wires go in a schematic");
+            try e.refuse("wires go in a schematic");
         } else {
             const from = if (cmd == .insert_snap_wire) e.scene.nearestConn(ptr) orelse ptr else ptr;
             e.g.tool = .{ .wire = .{ .from = from, .to = from, .drag = false } };
@@ -149,7 +149,7 @@ fn selectionOps(e: *Editor, reqs: *Reqs, h: doc.open.DocHandle, cmd: Cmd) Alloca
         .select_connected, .select_connected_stop => try selectConnected(e, h, cmd),
         .toggle_ignore => {
             const ops = try scene.edit.toggleIgnore(a, d, e.selected());
-            if (ops.len == 0) try e.say("select instances to toggle `ignore`");
+            if (ops.len == 0) try e.refuse("select instances to toggle `ignore`");
             try apply.commit(e, reqs, h, "toggle ignore", ops);
         },
         .unselect_under_mouse => try unselectUnderMouse(e),

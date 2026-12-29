@@ -357,7 +357,7 @@ fn pointerUp(
             const dy = at[1] - a[1];
             if (dx * dx + dy * dy >= tool_mod.DRAG_PX * tool_mod.DRAG_PX) {
                 finish.fitWorld(e, worldAt(e, a), worldAt(e, at));
-            } else try rightClick(e, reqs, at);
+            } else try rightClick(e, reqs, scene, at);
             return true;
         },
         .left => {},
@@ -410,8 +410,14 @@ fn boxEnd(
 }
 
 /// A right click without a drag: an open polygon ends, another tool aborts; otherwise
-/// Shift/Ctrl/Alt pick a wire command, and a plain click opens the context menu.
-fn rightClick(e: *Editor, reqs: *apply.Reqs, at: [2]f32) Allocator.Error!void {
+/// Shift/Ctrl/Alt pick a wire command, and a plain click opens the context menu: of the selection,
+/// which is what is under the pointer when that was not selected yet.
+fn rightClick(
+    e: *Editor,
+    reqs: *apply.Reqs,
+    scene: *const Scene,
+    at: [2]f32,
+) Allocator.Error!void {
     assert(std.math.isFinite(at[0]));
     assert(std.math.isFinite(at[1]));
     const t = e.g.tool;
@@ -437,6 +443,16 @@ fn rightClick(e: *Editor, reqs: *apply.Reqs, at: [2]f32) Allocator.Error!void {
     if (cmd) |c| {
         _ = try arms.run(e, reqs, c, .edit, "", "");
         return;
+    }
+    if (hitAt(e, scene, at)) |o| {
+        const k = scene.keys[o];
+        const ends = for (e.partialEnds()) |x| {
+            if (x.obj == k) break true;
+        } else false;
+        if (!ends and !contains(e.selected(), k)) {
+            try e.setSelection(&.{k});
+            try e.setPartial(&.{});
+        }
     }
     e.dialogs.showAt(.{ .ctx = .{ .selected = e.selected().len > 0 } }, "dialog.ctx", at);
     e.flags.ui_stale = true;

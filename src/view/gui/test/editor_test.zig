@@ -303,11 +303,11 @@ test "the wheel over a list's clickable rows scrolls the list, and only that one
     const sc = app.ed.?;
     _ = try openBy(&app, "activity.explorer");
     // A window so short that the tree does not fit above the outline.
-    const settle = "frame\nviewport 800 420\nframe\npointer 400 200\nframe\n";
+    const settle = "frame\nviewport 800 226\nframe\npointer 400 200\nframe\n";
     const s = try replay.run(&app, settle);
     const row = replay.center(try rectOf(&s, sc, "explorer.section.project"));
     var rec: [256]u8 = undefined;
-    const records = "frame\nviewport 800 420\npointer {d} {d}\nframe\n" ++
+    const records = "frame\nviewport 800 226\nframe\nframe\npointer {d} {d}\nframe\n" ++
         "pointer {d} {d}\nwheel 0 -1\nframe\nwheel 0 0\nframe\n";
     const wheel = try std.fmt.bufPrint(&rec, records, .{ row[0], row[1], row[0] + 1, row[1] });
     _ = try replay.run(&app, wheel);
@@ -325,8 +325,8 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
     const box = "explorer.cell.box";
     try t.expectEqual(@as(f32, 250), shown(&s, sc, box));
     var rec: [512]u8 = undefined;
-    // Up 60 px: the outline takes them. Far past the top: the tree keeps its least height.
-    for ([_]f32{ 60, 2000 }) |up| {
+    // Up 30 px: the outline takes them. Far past the top: the tree keeps its least height.
+    for ([_]f32{ 30, 2000 }) |up| {
         const r = try rectOf(&s, sc, box);
         const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
         const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
@@ -334,14 +334,14 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
         const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - up });
         s = try replay.run(&app, drag);
         s = try replay.run(&app, "frame\nviewport 800 600\nframe\npointer 500 301\nframe\n");
-        if (up == 60) try t.expectApproxEqAbs(@as(f32, 310), shown(&s, sc, box), 1);
+        if (up == 30) try t.expectApproxEqAbs(@as(f32, 280), shown(&s, sc, box), 1);
     }
-    try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
+    try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
     // A shorter window: the outline gives room back, the tree stays in sight.
     const short = "frame\nviewport 800 400\nframe\npointer 500 200\nframe\n" ++
         "pointer 500 201\nframe\n";
     s = try replay.run(&app, short);
-    try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
+    try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
 }
 
 test "a dragged divider is where it was left after a restart, and only that one is saved" {
@@ -368,15 +368,15 @@ test "a dragged divider is where it was left after a restart, and only that one 
         var rec: [512]u8 = undefined;
         const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
             "pointer {d} {d}\nframe\nbuttons\nframe\npointer 500 300\nframe\n";
-        const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - 60 });
+        const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - 30 });
         _ = try replay.run(&app, drag);
     } // the app's end waits for its writes
     const saved = try tmp.dir.readFileAlloc(t.io, file, a, .limited(1 << 16));
-    try t.expectEqualStrings(old ++ "set split.explorer.split 310\n", saved);
+    try t.expectEqualStrings(old ++ "set split.explorer.split 280\n", saved);
     var app = try editorApp(&env);
     defer app.deinit();
     const s = try openBy(&app, "activity.explorer");
-    try t.expectApproxEqAbs(@as(f32, 310), shown(&s, app.ed.?, box), 1);
+    try t.expectApproxEqAbs(@as(f32, 280), shown(&s, app.ed.?, box), 1);
 }
 
 test "the docs page and the cell panel are drawn" {

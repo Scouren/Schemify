@@ -18,6 +18,10 @@ const Version = update.Version;
 /// The rollback mark inside the state directory: the highest manifest version seen.
 pub const MARK_FILE = "update.mark";
 
+/// What is said where there is no manifest, and where nothing answered.
+pub const NONE_YET = "no release is published yet";
+pub const UNREACHED = "cannot reach the update server";
+
 /// What a check found. A `Manifest` borrows its strings from the fetched text (in `a`).
 pub const Found = union(enum) {
     /// A release newer than the running one.
@@ -52,7 +56,11 @@ pub fn check(ctx: *const platform.Context, a: Allocator, q: Query) Allocator.Err
     const now = q.now;
     const text = switch (try platform.http.get(ctx, a, url, null)) {
         .ok => |b| b,
-        .err => |e| return .{ .err = e },
+        .err => |e| {
+            std.log.info("update check: {s}: {s}", .{ url, e });
+            const none = std.mem.endsWith(u8, e, "404"); // curl's last word
+            return .{ .err = if (none) NONE_YET else UNREACHED };
+        },
     };
     if (text.len > update.text_max) return .{ .err = std.fmt.comptimePrint(
         "the manifest is over {d} bytes",
@@ -85,7 +93,7 @@ pub fn message(a: Allocator, result: Res(Found), running: Version) Allocator.Err
             ),
             .current => try std.fmt.allocPrint(a, "Schemify {f} is up to date", .{running}),
         },
-        .err => |e| try std.fmt.allocPrint(a, "update check: {s}", .{e}),
+        .err => |e| try std.fmt.allocPrint(a, "No update: {s}", .{e}),
     };
     assert(text.len > 0);
     return text;

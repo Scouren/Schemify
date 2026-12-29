@@ -25,15 +25,19 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     assert(v.label.items.len < 1 << 16);
     const key = v.key orelse return;
     try rec.node(w, "core.diff.bar", "toolbar", "canvas");
-    try rec.attr(w, "style", if (v.list_open) "core.diff-bar-open" else "core.diff-bar");
+    const listed = v.list_open and v.diff.len() > 0;
+    try rec.attr(w, "style", if (listed) "core.diff-bar-open" else "core.diff-bar");
     try rec.panel(w, "core.diff.head", "core.diff.bar", "core.diff-head");
     try rec.node(w, "core.diff.label", "label", "core.diff.head");
-    const title = try std.fmt.allocPrint(a, "{s}: {s}", .{
-        if (v.isStage()) "Staged" else "Compare",
-        v.label.items,
-    });
+    const nothing = key == .saved and v.diff.len() == 0;
+    const title = if (nothing) "No changes since the last save" else try std.fmt.allocPrint(
+        a,
+        "{s}: {s}",
+        .{ if (v.isStage()) "Staged" else "Compare", v.label.items },
+    );
     try rec.attr(w, "label", title);
     try rec.attr(w, "style", "core.label");
+    if (nothing) return close(w);
     for ([_]visual.View{ .before, .after, .diff }) |view| {
         const id = try std.fmt.allocPrint(a, "core.diff.view.{t}", .{view});
         try rec.node(w, id, "button", "core.diff.head");
@@ -59,17 +63,16 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     try rec.attr(w, "label", try std.fmt.allocPrint(a, "Changes ({d})", .{v.diff.len()}));
     try w.print("  command diff.list\n  checked {d}\n", .{@intFromBool(v.list_open)});
     try rec.attr(w, "style", "core.button");
-    if (key == .saved) {
-        try rec.node(w, "core.diff.close", "button", "core.diff.head");
-        try rec.attr(w, "label", "Close review");
-        try rec.attr(w, "command", "edit.review_saved");
-        try rec.attr(w, "style", "core.button");
-        if (v.diff.len() == 0) {
-            try rec.node(w, "core.diff.nochanges", "label", "core.diff.bar");
-            try rec.attr(w, "label", "No changes since save");
-        }
-    }
-    if (v.list_open) try list(w, a, e, whole(e, key));
+    if (key == .saved) try close(w);
+    if (listed) try list(w, a, e, whole(e, key));
+}
+
+/// The button that ends the review of what changed since the last save.
+fn close(w: *Writer) Error!void {
+    try rec.node(w, "core.diff.close", "button", "core.diff.head");
+    try rec.attr(w, "label", "Close review");
+    try rec.attr(w, "command", "edit.review_saved");
+    try rec.attr(w, "style", "core.button");
 }
 
 /// Whether the stage under review is taken whole only (an agent's), so it has no per-object

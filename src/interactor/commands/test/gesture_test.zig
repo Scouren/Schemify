@@ -111,6 +111,25 @@ test "a box from empty canvas selects what it holds; right to left selects touch
     try t.expectEqualSlices(ObjKey, &.{B}, e.selected());
 }
 
+test "a right click takes what is under the pointer, unless that is selected already" {
+    var e = try open();
+    defer e.deinit();
+    try e.setSelection(&.{A});
+    for ([_]gesture.InputEvent{
+        .{ .down = .{ .at = .{ 510, 400 }, .button = .right } },
+        .{ .up = .{ .at = .{ 510, 400 }, .button = .right } },
+    }) |x| _ = try ev(&e, x, 0);
+    try t.expect(e.dialogs.open == .ctx and e.dialogs.open.ctx.selected);
+    try t.expectEqualSlices(ObjKey, &.{B}, e.selected());
+    e.closeDialog();
+    try e.setSelection(&.{ A, B });
+    for ([_]gesture.InputEvent{
+        .{ .down = .{ .at = .{ 510, 400 }, .button = .right } },
+        .{ .up = .{ .at = .{ 510, 400 }, .button = .right } },
+    }) |x| _ = try ev(&e, x, 0);
+    try t.expectEqual(2, e.selected().len);
+}
+
 test "right drag zooms, right click opens the context menu, wheel and middle drag" {
     var e = try open();
     defer e.deinit();

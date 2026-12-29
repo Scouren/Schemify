@@ -1,8 +1,8 @@
 //! The default UI's `state` projection: the session-state rows (`state_rows.zig`) rendered
 //! into the default UI's own nodes. The tab bar (`tab.0`, then `tab.<i>` under `tabs`), the status
 //! fields (`status.snap`, `status.grid`, `status.msg` with the tool banner, the pointer, the
-//! selection, the path and the message), the option check marks, and the titles, fields and rows of
-//! `dialog.enter_text`, `dialog.choose` and `dialog.props`.
+//! selection and the path, then the message), the option check marks, and the titles, fields and
+//! rows of `dialog.enter_text`, `dialog.choose` and `dialog.props`.
 //!
 //! A UI plugin that renders the same tables another way contributes its own `state` records.
 
@@ -31,8 +31,8 @@ pub fn write(
     const start = w.end;
     const base: config.options.Options = if (user) |u| u.* else .{};
     const r = try state_rows.build(a, e, &base, "modern", &.{});
-    try tabs(w, a, &r);
-    try status(w, a, &r);
+    try tabs(w, a, e, &r);
+    try status(w, a, e, &r);
     try dialog(w, a, &r);
     assert(w.end >= start);
     assert(w.end == start or w.buffered()[w.end - 1] == '\n'); // whole record lines
@@ -40,7 +40,7 @@ pub fn write(
 
 /// The tab bar: `tab.0` is this UI's own first tab, the others are added under `tabs`; a
 /// symbol view says so, a dirty file ends in `*`.
-fn tabs(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+fn tabs(w: *Writer, a: Allocator, e: *const Editor, r: *const Rows) Error!void {
     const titles = r.tab_title.items;
     assert(titles.len == r.tab_active.items.len);
     for (titles, 0..) |title, i| {
@@ -59,6 +59,9 @@ fn tabs(w: *Writer, a: Allocator, r: *const Rows) Error!void {
             try records.quote(w, name);
             try w.print("\n  command tab.select\n  checked {d}\n  order -1\n", .{checked});
         }
+        try w.print("set tab.{d} input tab.menu\nset tab.{d} tooltip ", .{ i, i });
+        try records.quote(w, try pathOf(a, e, i));
+        try w.writeByte('\n');
         try w.print("node tab.close.{d} button\n  parent tab.{d}\n  label Close\n", .{ i, i });
         try w.writeAll("  command tab.close\n  tooltip \"Close (middle click)\"\n" ++
             "  icon \"" ++ icon.CROSS ++ "\"\n  style tab-close\n");
@@ -66,13 +69,34 @@ fn tabs(w: *Writer, a: Allocator, r: *const Rows) Error!void {
     assert(titles.len == r.tab_doc.items.len);
 }
 
+/// Where tab `i`'s file is: in the project, or its whole path. A text made here is not a file yet.
+fn pathOf(a: Allocator, e: *const Editor, i: usize) Allocator.Error![]const u8 {
+    const t = &e.session.tabs;
+    const path = if (t.tabs.items[i].text) |v| v.path else path: {
+        break :path e.session.docs.pathOf(t.shownAt(i).doc) orelse return "";
+    };
+    const root = e.session.root;
+    if (!std.mem.startsWith(u8, path, root) or path.len <= root.len + 1) return path;
+    if (path[root.len] != '/') return path;
+    const dir = std.fs.path.basename(root);
+    return if (dir.len == 0) path else std.fmt.allocPrint(a, "{s}{s}", .{ dir, path[root.len..] });
+}
+
 /// The status bar (snap, grid, the message line) and the option check marks.
-fn status(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+fn status(w: *Writer, a: Allocator, e: *const Editor, r: *const Rows) Error!void {
     assert(r.option_name.items.len == r.option_value.items.len);
     const start = w.end;
     if (num(r, "snap")) |snap| try line(w, "set status.snap value ", try coord(a, snap));
     if (num(r, "grid")) |grid| try line(w, "set status.grid value ", try coord(a, grid));
     try line(w, "set status.msg label ", try message(a, r));
+    // What was said, in one of two labels: a refusal looks unlike the rest.
+    for ([_][]const u8{ "status.say", "status.refused" }, [_]bool{ false, true }) |id, refused| {
+        const text = if (e.session.tabs.refused == refused) r.message else "";
+        for ([_][]const u8{ "label", "tooltip" }) |prop| {
+            try w.print("set {s} {s} ", .{ id, prop });
+            try line(w, "", text);
+        }
+    }
     if (r.option_name.items.len == 0) return;
     const flags = [_]struct { []const u8, bool }{
         .{ "options.draw_grid", is(r, "show_grid", "1") },
@@ -93,13 +117,12 @@ pub fn statusLine(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
 }
 
 fn message(a: Allocator, r: *const Rows) Allocator.Error![]const u8 {
-    return std.fmt.allocPrint(a, "{s}mouse = {s} {s}  selected: {d}  path: {s}  {s}", .{
+    return std.fmt.allocPrint(a, "{s}mouse = {s} {s}  selected: {d}  path: {s}", .{
         banner(r.tool),
         try coord(a, r.pointer[0]),
         try coord(a, r.pointer[1]),
         r.selected,
         r.path,
-        r.message,
     });
 }
 
@@ -182,8 +205,7 @@ fn banner(tool: []const u8) []const u8 {
 
 /// `prefix` then `value` as one record token, then a newline.
 fn line(w: *Writer, prefix: []const u8, value: []const u8) Writer.Error!void {
-    assert(prefix.len > 0);
-    assert(prefix[prefix.len - 1] == ' '); // the value is its own token
+    assert(prefix.len == 0 or prefix[prefix.len - 1] == ' '); // the value is its own token
     try w.writeAll(prefix);
     try records.quote(w, value);
     try w.writeByte('\n');

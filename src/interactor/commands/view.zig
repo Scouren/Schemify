@@ -120,7 +120,7 @@ pub fn runNet(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocator
                 try e.sayf("netlist dialect: {s}", .{word});
                 return true;
             }
-            try e.sayf("{f}: not a netlist dialect", .{DebugStr{ .s = word }});
+            try e.refusef("{f}: not a netlist dialect", .{DebugStr{ .s = word }});
         },
         .show_netlist => e.flags.show_netlist = !e.flags.show_netlist,
         .op_annotate, .op_annotate_graphs => {
@@ -190,7 +190,7 @@ fn setUnits(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
         if (cmd == .set_snap) e.opts.snap = m else e.opts.grid = m;
         return;
     }
-    try e.sayf("{f}: not a positive number of units", .{DebugStr{ .s = arg }});
+    try e.refusef("{f}: not a positive number of units", .{DebugStr{ .s = arg }});
 }
 
 fn pan(e: *Editor, cmd: Cmd) void {
@@ -240,7 +240,7 @@ fn layerColor(e: *Editor, arg: []const u8) Allocator.Error!void {
     const v = std.mem.trimStart(u8, std.mem.trim(u8, arg, " \t\r\n"), "#");
     if (v.len == 0) return e.openText(.layer_color, "Color of the current layer (rrggbb)");
     const rgb = if (v.len == 6) std.fmt.parseInt(u32, v, 16) catch null else null;
-    const c = rgb orelse return e.sayf("{f}: not an rrggbb color", .{DebugStr{ .s = arg }});
+    const c = rgb orelse return e.refusef("{f}: not an rrggbb color", .{DebugStr{ .s = arg }});
     const l: u32 = e.opts.layer;
     var i: usize = 0;
     while (i < e.layer_colors.items.len) {
@@ -253,7 +253,7 @@ fn layerColor(e: *Editor, arg: []const u8) Allocator.Error!void {
 fn toggleLayer(e: *Editor, arg: []const u8) Allocator.Error!void {
     const l = std.fmt.parseInt(u8, std.mem.trim(u8, arg, " \t\r\n"), 10) catch 0;
     if (l < 1 or l >= ed.USER_LAYERS) {
-        return e.sayf("{f}: not a layer 1..21", .{DebugStr{ .s = arg }});
+        return e.refusef("{f}: not a layer 1..21", .{DebugStr{ .s = arg }});
     }
     const before = e.opts.hidden;
     e.opts.hidden ^= @as(u22, 1) << @intCast(l);
@@ -265,7 +265,7 @@ fn setLayer(e: *Editor, arg: []const u8) Allocator.Error!void {
     var n: usize = 0;
     while (n < arg.len and std.ascii.isDigit(arg[n])) n += 1;
     const l = std.fmt.parseInt(u8, arg[0..n], 10) catch ed.USER_LAYERS;
-    if (l >= ed.USER_LAYERS) return e.sayf("{f}: not a layer 0..21", .{DebugStr{ .s = arg }});
+    if (l >= ed.USER_LAYERS) return e.refusef("{f}: not a layer 0..21", .{DebugStr{ .s = arg }});
     assert(n <= arg.len);
     e.opts.layer = @intCast(l);
     try e.sayf("current layer {d}", .{l});

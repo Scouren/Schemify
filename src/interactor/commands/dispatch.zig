@@ -74,9 +74,13 @@ pub fn dispatch(
     const arg = if (arg0.len == 0) suffix else arg0;
     const out: Ran = switch (target) {
         .core => |cmd| try core(e, reqs, cmd, .{ .command = name, .node = node, .arg = arg }, who),
-        .plugin => |id| if (try tabGate(e, name, node, who)) .{ .changed = true } else .{
-            .changed = true,
-            .plugin = try pluginEvent(e, id, name, suffix, arg),
+        .plugin => |id| if (try tabGate(e, name, node, who)) .{ .changed = true } else blk: {
+            const pages = std.mem.startsWith(u8, name, keymap.commands.TAB_PREFIX);
+            if (!pages and pageOf(e) != null and pressed(e, node)) try leavePage(e);
+            break :blk .{
+                .changed = true,
+                .plugin = try pluginEvent(e, id, name, suffix, arg),
+            };
         },
         .user => if (who == .agent) blk: {
             try e.sayf("{s}: a user command runs only for you, not the agent", .{name});
@@ -89,7 +93,7 @@ pub fn dispatch(
             try luaCall(e, name, arg);
             break :blk .{ .changed = true };
         } else blk: {
-            try e.sayf("{s}: not available yet", .{name});
+            try e.refusef("{s}: not available yet", .{name});
             break :blk .{ .changed = true };
         },
     };
@@ -110,10 +114,11 @@ pub fn run(
     const fam = family_mod.family(cmd);
     if (cmd == .field_typed) return dialogs.fieldTyped(e, node, arg);
     const menu = switch (e.dialogs.open) {
-        .ctx, .pane_menu, .view_menu => true,
+        .ctx, .pane_menu, .tab_menu, .view_menu => true,
         else => false,
     };
     if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
+    if (try besidePage(e, cmd, fam, node)) return true;
     if (e.dialogs.modal() and !dialogCmd(e, cmd, fam)) return false; // xschem: no-ops
     if (fam == .trust and !std.mem.eql(u8, node, cmd.name())) {
         try e.sayf("{s}: answers only its dialog's button", .{cmd.name()});
@@ -130,11 +135,11 @@ pub fn run(
             var a: std.Io.Writer.Allocating = .init(e.gpa);
             defer a.deinit();
             caller_mod.kindRefusal(cmd, kind, &a.writer) catch return error.OutOfMemory;
-            try e.say(a.written());
+            try e.refuse(a.written());
             return true;
         };
         if (e.session.tabs.textView() != null and !cmd.textTab()) {
-            try e.say("read-only text view: switch to a schematic tab");
+            try e.refuse("read-only text view: switch to a schematic tab");
             return true;
         }
     }
@@ -155,7 +160,7 @@ fn core(e: *Editor, reqs: *Reqs, cmd: Cmd, r: Request, who: Caller) Allocator.Er
         break :blk try refuseLong(e, cmd, name, who, user_only);
     };
     if (refused) {
-        if (w.buffered().len > 0) try e.say(w.buffered());
+        if (w.buffered().len > 0) try e.refuse(w.buffered());
         return .{ .changed = true };
     }
     return .{ .changed = try run(e, reqs, cmd, arg, node) };
@@ -240,6 +245,38 @@ fn luaCall(e: *Editor, name: []const u8, arg: []const u8) Allocator.Error!void {
 /// Whether the user config's Lua answers `name`: a keymap function.
 fn isLua(e: *const Editor, name: []const u8) bool {
     return e.cfg != null and std.mem.startsWith(u8, name, config.table.FN_COMMAND);
+}
+
+/// The command of the page that is open (Settings, the Marketplace), which covers the drawing: the
+/// menus, the toolbar and the icon bar beside it stay live. Null without one.
+fn pageOf(e: *const Editor) ?Cmd {
+    return switch (e.dialogs.open) {
+        .settings => .settings,
+        .store => .store,
+        else => null,
+    };
+}
+
+/// Whether the command that runs now is the person's press on `node`.
+fn pressed(e: *const Editor, node: []const u8) bool {
+    return node.len > 0 and e.who != null and e.who.? == .user;
+}
+
+fn leavePage(e: *Editor) Allocator.Error!void {
+    assert(pageOf(e) != null);
+    if (e.dialogs.open == .settings) try settings_cmd.cancel(e) else e.closeDialog();
+    assert(!e.dialogs.modal());
+}
+
+/// What was pressed beside a page takes it away and runs. True when that was all: the page's own
+/// icon only closes it, and its menu row finds it open.
+fn besidePage(e: *Editor, cmd: Cmd, fam: Family, node: []const u8) Allocator.Error!bool {
+    const own = pageOf(e) orelse return false;
+    const icon = cmd == own and std.mem.startsWith(u8, node, "activity.");
+    if (!pressed(e, node) or (!icon and dialogCmd(e, cmd, fam))) return false;
+    if (cmd == own and !icon) return true;
+    try leavePage(e);
+    return icon;
 }
 
 /// Whether `cmd` may run while the open dialog is up.

@@ -292,6 +292,7 @@ test {
     _ = @import("interactor/chat/test_skills.zig");
     _ = @import("interactor/chat/test_staged.zig");
     _ = @import("interactor/chat/test_store.zig");
+    _ = @import("interactor/commands/able.zig");
     _ = @import("interactor/commands/apply.zig");
     _ = @import("interactor/commands/caller.zig");
     _ = @import("interactor/commands/canvas_ops.zig");
@@ -647,6 +648,7 @@ test {
     _ = @import("view/gui/test/panes_disk_test.zig");
     _ = @import("view/gui/test/parts_test.zig");
     _ = @import("view/gui/test/props_test.zig");
+    _ = @import("view/gui/test/shell_test.zig");
     _ = @import("view/gui/test/tall_test.zig");
     _ = @import("view/gui/test/view_state_test.zig");
     _ = @import("view/gui/test/window_test.zig");

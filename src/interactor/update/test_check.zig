@@ -145,7 +145,6 @@ test "expired, untrusted and unreachable manifests are refused" {
         .running = v("1.0.1"),
         .now = NOW,
     });
-    try testing.expect(std.mem.startsWith(u8, got.err, "curl:"));
     const said = try check.message(a, got, v("1.0.1"));
-    try testing.expect(std.mem.startsWith(u8, said, "update check: curl:"));
+    try testing.expectEqualStrings("No update: " ++ check.UNREACHED, said);
 }

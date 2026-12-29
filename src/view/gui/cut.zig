@@ -1,4 +1,5 @@
-//! A row's label as it fits its room: whole, or cut at a character and ended with an ellipsis. The
+//! A row's label as it fits its room: whole, or cut at a character and ended with an ellipsis; a
+//! long name of one word is cut in its middle, as names that differ often do so at their end. The
 //! window's faces are proportional, so the room is compared with the advances of the face's own
 //! glyphs (no kerning: a fraction of a pixel a letter); the bitmap font the tests and a window with
 //! no text service draw with has one width for all. What is drawn is kerned, so it is a little
@@ -83,6 +84,7 @@ pub fn cut(label_utf8: []const u8, width: f32, t: Type, buf: *[MAX]u8) []const u
     const wide = extent(label_utf8, t);
     if (wide - @min(wide * KERN, KERN_MAX) <= width + 0.5) return label_utf8;
     var room = width - extent(ellipsis(), t);
+    if (isName(label_utf8)) return cutName(label_utf8, room, t, buf);
     var it = std.unicode.Utf8View.initUnchecked(label_utf8).iterator();
     var k: usize = 0;
     while (it.nextCodepointSlice()) |c| {
@@ -93,6 +95,38 @@ pub fn cut(label_utf8: []const u8, width: f32, t: Type, buf: *[MAX]u8) []const u
     }
     @memcpy(buf[k..][0..ellipsis().len], ellipsis());
     return buf[0 .. k + ellipsis().len];
+}
+
+/// Whether `label` is a long name (a file's, a cell's): one word, after the blanks that line it up.
+fn isName(label: []const u8) bool {
+    const word = std.mem.trimStart(u8, label, " ");
+    return word.len >= NAME_MIN and isAscii(word) and std.mem.indexOfScalar(u8, word, ' ') == null;
+}
+
+/// Letters of a name that is cut in its middle, and the part of the room its end gets.
+const NAME_MIN = 12;
+const NAME_TAIL = 0.45;
+
+/// `name`, ASCII and too wide, with its middle left out for `ellipsis()`; the ends take `room` px.
+fn cutName(name: []const u8, room: f32, t: Type, buf: *[MAX]u8) []const u8 {
+    const dots = ellipsis();
+    var left = @max(room, 0) * NAME_TAIL;
+    var tail: usize = 0;
+    while (tail < @min(name.len, MAX / 2 - dots.len)) : (tail += 1) {
+        left -= advance(name[name.len - 1 - tail], t.bold) * t.px;
+        if (left < 0) break;
+    }
+    left = room - extent(name[name.len - tail ..], t);
+    var head: usize = 0;
+    while (head < @min(name.len - tail, MAX / 2)) : (head += 1) {
+        left -= advance(name[head], t.bold) * t.px;
+        if (left < 0) break;
+    }
+    assert(head + dots.len + tail <= buf.len);
+    @memcpy(buf[0..head], name[0..head]);
+    @memcpy(buf[head..][0..dots.len], dots);
+    @memcpy(buf[head + dots.len ..][0..tail], name[name.len - tail ..]);
+    return buf[0 .. head + dots.len + tail];
 }
 
 /// `cut` for the bitmap font, which is a byte to a cell: UTF-8 (µ, …) goes through `Mono.encode`
@@ -128,6 +162,21 @@ test "a label wider than its room is cut with an ellipsis" {
     try t.expectEqualStrings("...", cut("Explorer", 3, ten, &buf));
     try t.expectEqualStrings("5\xb5s", cut("5\u{b5}s", 1000, ten, &buf)); // the cell's byte
     try t.expectEqualStrings("5...", cut("5\u{b5}s\u{b5}s", 24, ten, &buf));
+}
+
+test "a long name of one word keeps its end, which is what tells it from the next" {
+    const t = std.testing;
+    var buf: [MAX]u8 = undefined;
+    const ten: Type = .{ .px = 10 };
+    const a = "a_cell_with_a_long_name_rev_17.shcomp";
+    const b = "a_cell_with_a_long_name_rev_17_v2.shcomp";
+    const cut_a = cut(a, 150, ten, &buf); // 25 glyphs of 6 px
+    try t.expectEqualStrings("a_cell_with_a...17.shcomp"[0..11], cut_a[0..11]);
+    try t.expect(cut_a.len <= 25 and std.mem.endsWith(u8, cut_a, "_17.shcomp"[1..]));
+    try t.expect(std.mem.endsWith(u8, cut(b, 150, ten, &buf), "v2.shcomp"));
+    const words = cut("Stop at the next junction of it", 60, ten, &buf);
+    try t.expect(std.mem.endsWith(u8, words, "..."));
+    try t.expectEqualStrings("...", cut(a, 3, ten, &buf));
 }
 
 test "in the window's own face a label is cut by what its letters take" {

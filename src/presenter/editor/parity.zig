@@ -9,55 +9,13 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Writer = std.Io.Writer;
-const editor = @import("../../interactor/commands/editor.zig");
 const commands = @import("../../entity/commands/cmd.zig");
+const panes = @import("../../entity/panes/panes.zig");
+const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
 const work = @import("work.zig");
+const Cmd = commands.Cmd;
 const Editor = editor.Editor;
-
-/// The canvas context menu over a selection: (label, command), in menu order.
-const CTX_SELECTED = [14][2][]const u8{
-    .{ "Abort command", "view.redraw" },
-    .{ "Edit attributes", "properties.edit" },
-    .{ "Edit attr in editor", "properties.edit_with_editor" },
-    .{ "Descend schematic", "edit.push_schematic" },
-    .{ "Descend symbol", "edit.push_symbol" },
-    .{ "Delete selection", "edit.delete" },
-    .{ "Rotate selection", "edit.rotate_selected_objects" },
-    .{ "Flip selection", "edit.horizontal_flip_selected_objects" },
-    .{ "Rotate in-place sel.", "edit.rotate_in_place_selected_objects" },
-    .{ "Flip in-place sel.", "edit.horizontal_flip_in_place_selected_object" },
-    .{ "Cut selection", "edit.cut" },
-    .{ "Copy selection", "edit.copy" },
-    .{ "Move selection", "edit.move_objects" },
-    .{ "Duplicate selection", "edit.duplicate_objects" },
-};
-
-/// The canvas context menu over empty canvas: (label, command), in menu order.
-const CTX_EMPTY = [14][2][]const u8{
-    .{ "Abort command", "view.redraw" },
-    .{ "Open most recent", "file.open_most_recent" },
-    .{ "Edit attributes", "properties.edit" },
-    .{ "Edit attr in editor", "properties.edit_with_editor" },
-    .{ "Go to upper level", "edit.pop" },
-    .{ "Insert symbol", "tools.insert_symbol" },
-    .{ "Insert wire", "tools.insert_wire" },
-    .{ "Insert line", "tools.insert_line" },
-    .{ "Insert box", "tools.insert_rect" },
-    .{ "Insert polygon", "tools.insert_polygon" },
-    .{ "Insert arc", "tools.insert_arc" },
-    .{ "Insert circle", "tools.insert_circle" },
-    .{ "Insert text", "tools.insert_text" },
-    .{ "Paste clipboard", "edit.paste" },
-};
-
-/// A pane's menu (the dock header's `···`): (label, command prefix).
-const PANE_MENU = [4][2][]const u8{
-    .{ "Move to left sidebar", "view.pane_left" },
-    .{ "Move to right sidebar", "view.pane_right" },
-    .{ "Move to bottom panel", "view.pane_bottom" },
-    .{ "Close", "view.pane" },
-};
 
 /// Named canvas layers (index = layer); the rest are numbered.
 pub const LAYER_NAMES = [_][]const u8{ "BG", "WIRE", "GRID", "TEXT", "", "PIN" };
@@ -146,16 +104,9 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
     assert(e.dialogs.open == .none or e.dialogs.shown != null);
     assert(w.end == 0 or w.buffer[w.end - 1] == '\n');
     switch (e.dialogs.open) {
-        .ctx => |c| {
-            const rows: []const [2][]const u8 = if (c.selected) &CTX_SELECTED else &CTX_EMPTY;
-            for (rows, 0..) |r, i| try menuRow(w, i, r[0], r[1], "");
-            // The design flow's harness runs: the cell on the canvas can become a block.
-            if (!c.selected and e.chat.flow) {
-                const gate = commands.Cmd.gate_add_block.name();
-                try menuRow(w, rows.len, "Add as a design-flow block", gate, "");
-            }
-        },
-        .pane_menu => |pane| for (PANE_MENU, 0..) |r, i| try menuRow(w, i, r[0], r[1], pane),
+        .ctx => |c| try canvasMenu(w, e, c.selected),
+        .pane_menu => |pane| try paneMenu(w, e, pane),
+        .tab_menu => |i| try tabMenu(w, e, i),
         .view_menu => |n| try work.menu(w, e, @fromBackingInt(n)),
         .layers => try layerRows(w, e.opts.hidden),
         .file => |text| {
@@ -200,22 +151,135 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
     }
 }
 
-/// Row `i` of the context menu (`dialog.ctx`): `label` running `cmd` (`.<suffix>` added).
+/// The canvas's menu over a selection, and over the empty sheet; null: a line between groups.
+const SELECTED = [_]?Cmd{
+    .props,  .descend,       .descend_symbol, null,             .cut,
+    .copy,   .duplicate,     .delete,         null,             .move,
+    .rotate, .flip,          .v_flip,         .rotate_in_place, .flip_in_place,
+    null,    .toggle_ignore,
+};
+const EMPTY = [_]?Cmd{
+    .paste,          .select_all,  null,           .insert_symbol, .insert_wire,
+    .place_label,    .insert_text, null,           .insert_line,   .insert_rect,
+    .insert_polygon, .insert_arc,  .insert_circle, null,           .ascend,
+    .zoom_full,
+};
+
+/// The canvas's menu: each row a command in the words the menu bar has for it, grey with the reason
+/// while it can do nothing.
+fn canvasMenu(w: *Writer, e: *const Editor, selected: bool) Writer.Error!void {
+    const s: editor.able.State = .of(e);
+    try menuTitle(w, if (selected) partName(e) else "");
+    var n: usize = 0;
+    for (if (selected) @as([]const ?Cmd, &SELECTED) else &EMPTY, 0..) |c, i| {
+        const cmd = c orelse {
+            try w.print("node dialog.ctx.rule.{d} separator\n  parent dialog.ctx\n", .{i});
+            continue;
+        };
+        try menuRow(w, n, wordsOf(e, cmd), cmd.name(), s.why(cmd));
+        n += 1;
+    }
+    // The design flow's harness runs: the cell on the canvas can become a block.
+    if (!selected and e.chat.flow) {
+        try menuRow(w, n, "Add as a design-flow block", Cmd.gate_add_block.name(), null);
+    }
+}
+
+/// The menu of pane `id` (the dock header's `···`): the two docks it is not in, and Close.
+fn paneMenu(w: *Writer, e: *const Editor, id: []const u8) Writer.Error!void {
+    for (e.panes) |p| if (std.mem.eql(u8, p.id, id)) try menuTitle(w, p.title);
+    const at = e.docks.dockOf(e.panes, id);
+    const moves = [_]struct { panes.docks.Dock, []const u8, []const u8 }{
+        .{ .left, "Move to the left", "view.pane_left" },
+        .{ .right, "Move to the right", "view.pane_right" },
+        .{ .bottom, "Move to the bottom", "view.pane_bottom" },
+    };
+    var n: usize = 0;
+    for (moves) |m| {
+        if (at == m[0]) continue;
+        try menuRowOn(w, n, m[1], m[2], .{ .pane = id });
+        n += 1;
+    }
+    try menuRowOn(w, n, "Close", "view.pane", .{ .pane = id });
+}
+
+/// The menu of tab `i`.
+fn tabMenu(w: *Writer, e: *const Editor, i: usize) Writer.Error!void {
+    try menuTitle(w, "");
+    const one = e.session.tabs.tabs.items.len < 2;
+    try menuRowOn(w, 0, "Close", "tab.close", .{ .tab = i });
+    try menuRowOn(w, 1, "Close the others", "tab.close_others", .{ .tab = i });
+    if (one) try w.writeAll("  disabled 1\n");
+    try menuRowOn(w, 2, "Copy its path", "tab.copy_path", .{ .tab = i });
+}
+
+/// The menu's heading: what it is about; none when that is plain.
+fn menuTitle(w: *Writer, text: []const u8) Writer.Error!void {
+    if (text.len == 0) return w.writeAll("remove dialog.ctx.title\n");
+    try w.writeAll("set dialog.ctx.title label ");
+    try rec.quote(w, text);
+    try w.writeByte('\n');
+}
+
+/// The name of the one part selected, else nothing.
+fn partName(e: *const Editor) []const u8 {
+    const keys = e.selected();
+    if (keys.len != 1 or keys[0].table() != .instances) return "";
+    const h, _ = e.active() orelse return "";
+    const d = e.project.doc(h) orelse return "";
+    const loc = d.findId(@fromBackingInt(keys[0].key())) orelse return "";
+    assert(loc.table == .instances);
+    return d.strings.get(d.instances.items(.name)[loc.row]);
+}
+
+/// The words the menu bar has for `cmd`; its name where no menu lists it.
+fn wordsOf(e: *const Editor, cmd: Cmd) []const u8 {
+    const t = e.ui_tables orelse return cmd.name();
+    const s = e.ui_strings.?;
+    const name = s.find(cmd.name()) orelse return cmd.name();
+    const n = &t.nodes;
+    for (n.items(.kind), n.items(.command), n.items(.id), n.items(.label)) |kind, c, id, label| {
+        if (kind != .item or c != name) continue;
+        if (!std.mem.startsWith(u8, s.get(id), "dialog.")) return s.get(label);
+    }
+    return cmd.name();
+}
+
+/// Row `i`: `label` running `cmd`, grey with the reason `why` it cannot.
 fn menuRow(
     w: *Writer,
     i: usize,
     label: []const u8,
     cmd: []const u8,
-    suffix: []const u8,
+    why: ?[]const u8,
 ) Writer.Error!void {
-    assert(cmd.len > 0);
+    try menuHead(w, i, label);
+    try w.print("  command {s}\n", .{cmd});
+    const text = why orelse return;
+    try w.writeAll("  disabled 1\n");
+    try rec.attr(w, "tooltip", text);
+}
+
+/// Row `i`: `label` running `cmd` on `of`.
+fn menuRowOn(
+    w: *Writer,
+    i: usize,
+    label: []const u8,
+    cmd: []const u8,
+    of: union(enum) { pane: []const u8, tab: usize },
+) Writer.Error!void {
+    try menuHead(w, i, label);
+    switch (of) {
+        .pane => |id| try w.print("  command {s}.{s}\n", .{ cmd, id }),
+        .tab => |k| try w.print("  command {s}.{d}\n", .{ cmd, k }),
+    }
+}
+
+fn menuHead(w: *Writer, i: usize, label: []const u8) Writer.Error!void {
+    assert(label.len > 0);
     try w.print("node dialog.ctx.row.{d} item\n  parent dialog.ctx\n  label ", .{i});
     try rec.quote(w, label);
-    try w.print("\n  command {s}{s}{s}\n  style list-row\n", .{
-        cmd,
-        if (suffix.len > 0) "." else "",
-        suffix,
-    });
+    try w.writeByte('\n');
 }
 
 /// The layers dialog: layers 1..21 `NN-name`, checked while shown.

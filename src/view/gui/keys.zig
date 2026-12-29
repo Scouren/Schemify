@@ -7,11 +7,13 @@ const std = @import("std");
 const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const keymap = @import("../../entity/keymap/keymap.zig");
+const ui = @import("../../entity/ui/ui.zig");
 const view = @import("ui.zig");
 const keyed = @import("keyed.zig");
 
 const Input = lcgf.input.Input;
 const Key = keymap.Key;
+const ESCAPE = lcgf.widgets_popover.keys.escape;
 
 /// The printable keys from HID 0x2d (`-`) to 0x38 (`/`), unshifted then shifted (0x32 is
 /// the non-US `#`, mapped as `\`).
@@ -68,12 +70,18 @@ pub fn modsOf(m: Input.Mods) u8 {
     return out;
 }
 
-/// Pushes one `Intent.key` per key press of `in` (none while a popup is open, nor for the key
-/// that closes it).
-pub fn push(in: *const Input, ch: *const view.Chrome, out: *view.Intents) void {
-    if (ch.menus_len > 0 or ch.menus_was > 0) return;
+/// Pushes one `Intent.key` per key press of `in`: none while a popup or a context menu is open,
+/// nor for the key that closes one, and the Escape that closes dialog `m.dialog` is the dialog's.
+pub fn push(
+    in: *const Input,
+    ch: *const view.Chrome,
+    m: *const view.Model,
+    out: *view.Intents,
+) void {
+    if (ch.menus_len > 0 or ch.menus_was > 0 or m.dialog_at != null) return;
     for (in.events) |e| {
         if (e.kind != .press and e.kind != .repeat) continue;
+        if (m.dialog != ui.NO_NODE and e.code == ESCAPE) continue;
         // Ctrl+C over selected chat text copied that (`select.zig`), not the canvas's objects.
         if (ch.focus == .none and ch.select.takes(e)) continue;
         if (ch.focus == .none and keyed.own(ch, e.code)) continue; // it pressed a row of the chat

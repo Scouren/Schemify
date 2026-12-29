@@ -273,7 +273,7 @@ test "composeSets is compose of the parsed sets, with each menu item's key" {
     try t.expectEqualStrings("Ctrl+S", s.get(tb.nodes.items(.accel)[save]));
     for (tb.nodes.items(.kind), tb.nodes.items(.accel)) |k, *key| {
         const mouse = std.mem.endsWith(u8, s.get(key.*), "click"); // no key: the records say it
-        if (k == .item and !mouse) key.* = .none;
+        if ((k == .item or k == .button) and !mouse) key.* = .none;
     }
     var aw: Writer.Allocating = .init(gpa);
     defer aw.deinit();

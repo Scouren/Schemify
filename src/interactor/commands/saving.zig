@@ -179,7 +179,7 @@ pub fn save(e: *Editor, h: DocHandle) Allocator.Error!Outcome {
         error.OutOfMemory => return error.OutOfMemory,
         else => |c| {
             const code = doc.Code.fromError(c);
-            try e.sayf("save refused: {s} {s}", .{ code.asStr(), code.meaning() });
+            try e.refusef("save refused: {s} {s}", .{ code.asStr(), code.meaning() });
             return .refused;
         },
     };
@@ -360,7 +360,7 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
     if (e.project.doc(h) == null) return; // closed meanwhile
     const name = e.session.docs.name(h);
     if (done.err) |msg| {
-        try e.sayf("{s} not saved: {s}", .{ name, msg });
+        try e.refusef("{s} not saved: {s}", .{ name, msg });
     } else if (e.project.saved(e.gpa, h, done.bytes)) |_| {
         try flushJournal(e, h); // the journal's `save` record
         try noteIndex(e, h);
@@ -368,7 +368,7 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
         try e.sayf("saved {s}", .{name});
     } else |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
-        else => try e.sayf("{s} not saved: save: {t}", .{ name, err }),
+        else => try e.refusef("{s} not saved: save: {t}", .{ name, err }),
     }
     createdSaved(e, h);
     e.session.docs.bump(h);

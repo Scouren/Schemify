@@ -105,6 +105,7 @@ pub fn dispatchQueued(e: *Editor, reqs: *apply.Reqs) Allocator.Error!bool {
     for (list, 0..) |c, k| {
         defer freeQueued(e.gpa, c);
         errdefer for (list[k + 1 ..]) |rest| freeQueued(e.gpa, rest);
+        const was = .{ e.session.tabs.said, e.session.tabs.refused };
         const before = try e.session.tabs.takeStatus(e.gpa);
         defer e.gpa.free(before);
         const ran = try dispatch.dispatch(e, reqs, c.name, c.arg, "", c.caller);
@@ -114,7 +115,10 @@ pub fn dispatchQueued(e: *Editor, reqs: *apply.Reqs) Allocator.Error!bool {
             const status = if (ran.plugin == null) try e.gpa.dupe(u8, e.status()) else null;
             e.q.said.appendAssumeCapacity(.{ .ticket = t, .plugin = ran.plugin, .status = status });
         }
-        if (e.status().len == 0) try e.say(before);
+        if (e.status().len == 0) {
+            try e.say(before);
+            e.session.tabs.said, e.session.tabs.refused = was; // as old as it was
+        }
     }
     assert(e.q.queued.items.len == 0);
     assert(e.q.said.items.len <= 2 * QUEUED_MAX);

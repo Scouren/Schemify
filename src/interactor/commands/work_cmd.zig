@@ -254,7 +254,7 @@ pub fn refusesKey(e: *Editor, name: []const u8) Allocator.Error!bool {
         .undo, .redo, .search => return false, // of the cell, not of what is under the pointer
         else => {},
     }
-    try e.say("click the schematic to edit it");
+    try e.refuse("click the schematic to edit it");
     return true;
 }
 
