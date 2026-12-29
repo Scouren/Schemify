@@ -3,7 +3,8 @@
 //! map in, the devices by schematic path and simulator name out, and their `.save` cards.
 //!
 //! A MOS device is an emitted row that is an `M` element, or an `X` element whose model word
-//! names one (`fet`, `mos`, `nch`, `pch`; not a `cap`): a kit's device is a subcircuit around
+//! names one (`fet`, `mos`, `nch`, `pch`; not a `cap`), or an `N` element (a compact model) whose
+//! model word does: a kit's device is a subcircuit around
 //! one element, and its name there is the kit's (`inners`). A kit this module does not know
 //! gets every usual name asked, one `Device` row each; the one the simulator knows answers. A
 //! name it does not know costs a warning line, never a value (waves.op drops it).
@@ -15,7 +16,7 @@
 //! vector is written at every point of every analysis), the first in depth-first order, and
 //! `ROWS_MAX` instance rows looked at.
 // ponytail: the inner name is the kits' convention; read the model library's `.subckt` when a
-// kit breaks it. A compact model placed straight as an `N` element is not saved.
+// kit breaks it.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -38,6 +39,9 @@ pub const PARAMS = [_][]const u8{ "id", "gm", "gds", "vgs", "vds", "vbs", "vth",
 pub const PSP = [PARAMS.len][]const u8{
     "ids", "gm", "gds", "vgs", "vds", "vsb", "vth", "vdss", "cgg",
 };
+/// The saturation voltage's name in BSIM-CMG, which has the other names of `PSP` (but no terminal
+/// voltages); asked of `N` elements only.
+pub const VDSSAT = "vdssat";
 /// The threshold's name in the old MOS models (levels 1 to 6), which have no `vth`; asked of
 /// plain `M` elements only.
 pub const VON = "von";
@@ -46,8 +50,8 @@ pub const VON = "von";
 pub const UNKNOWN = "Warning: unrecognized variable - ";
 
 /// How a row's device is written: an `M` element, one in a kit's subcircuit, a compact model
-/// (OSDI, `N` element) in one.
-const Kind = enum(u8) { plain, wrapped, psp };
+/// (OSDI, `N` element) in one or by itself.
+const Kind = enum(u8) { plain, wrapped, psp, compact };
 
 /// One device: its schematic path (`X1/M2`) and its simulator name (`m.x1.mm2`), as ranges of
 /// `Devices.text`. Rows of one path are guesses at one device's name.
@@ -94,7 +98,7 @@ pub fn asked(l: []const u8) bool {
     const at = std.mem.lastIndexOfScalar(u8, t, '[') orelse return false;
     const p = std.mem.trimEnd(u8, t[at + 1 ..], "]");
     for (PARAMS, PSP) |x, y| if (std.mem.eql(u8, x, p) or std.mem.eql(u8, y, p)) return true;
-    return std.mem.eql(u8, VON, p);
+    return std.mem.eql(u8, VON, p) or std.mem.eql(u8, VDSSAT, p);
 }
 
 /// Whether the bench of `e` has the dot card `card` (`.op`, `.tran`, `.save`) in its code.
@@ -178,16 +182,15 @@ pub fn collect(
             },
             .leaf => {
                 const el = map.spanText(map.row_emitted.items[at]);
-                const guesses = switch (if (el.len > 0) std.ascii.toLower(el[0]) else 0) {
-                    'm' => &[_][]const u8{""},
-                    'x' => try inners(a, (try w.model(r, local)) orelse continue),
-                    else => continue,
-                };
+                const compact = el.len > 0 and std.ascii.toLower(el[0]) == 'n';
+                const guesses = try w.elements(r, local, el);
                 if (out.rows.items.len + guesses.len > max) {
                     out.cut = true;
                     break;
                 }
-                for (guesses) |g| try push(a, &out, map, path.items, g);
+                for (guesses) |g| {
+                    try push(a, &out, map, path.items, g, if (compact) .compact else null);
+                }
             },
         }
     }
@@ -195,13 +198,15 @@ pub fn collect(
     return out;
 }
 
-/// Adds the device at `path` (`inner`: the element inside its subcircuit, "" none).
+/// Adds the device at `path` (`inner`: the element inside its subcircuit, "" none; `kind`: what it
+/// is when `inner` does not say).
 fn push(
     a: Allocator,
     out: *Devices,
     map: *const netlist.NameMap,
     path: []const u8,
     inner: []const u8,
+    kind: ?Kind,
 ) !void {
     assert(path.len > 0);
     const at = out.text.items.len;
@@ -220,7 +225,7 @@ fn push(
         .path_at = @intCast(at),
         .path_len = @intCast(path.len),
         .name_len = @intCast(name.items.len),
-        .kind = if (inner.len == 0) .plain else if (inner[0] == 'n') .psp else .wrapped,
+        .kind = kind orelse if (inner.len == 0) .plain else if (inner[0] == 'n') .psp else .wrapped,
     });
 }
 
@@ -240,8 +245,10 @@ pub fn cards(
     if (all) try out.appendSlice(a, ".save all\n");
     for (d.rows.items, 0..) |row, i| {
         try out.appendSlice(a, ".save");
-        for (if (row.kind == .psp) &PSP else &PARAMS) |p| try vector(a, sim, d.name(i), p, out);
+        const osdi = row.kind == .psp or row.kind == .compact;
+        for (if (osdi) &PSP else &PARAMS) |p| try vector(a, sim, d.name(i), p, out);
         if (row.kind == .plain) try vector(a, sim, d.name(i), VON, out);
+        if (row.kind == .compact) try vector(a, sim, d.name(i), VDSSAT, out);
         try out.append(a, '\n');
     }
 }
@@ -279,12 +286,7 @@ fn vector(
 /// (texts in `a`): `m<model>` in sky130, `n<model>` (PSP) in IHP, `m0` in gf180, else every
 /// usual one; none when `model` is no MOS device.
 fn inners(a: Allocator, model: []const u8) Allocator.Error![]const []const u8 {
-    assert(model.len > 0);
-    const words = [_][]const u8{ "fet", "mos", "nch", "pch" };
-    for (words) |w| {
-        if (std.ascii.findIgnoreCase(model, w) != null) break;
-    } else return &.{};
-    if (std.ascii.findIgnoreCase(model, "cap") != null) return &.{};
+    if (!isMos(model)) return &.{};
     const starts = std.ascii.startsWithIgnoreCase;
     const out = try a.alloc([]const u8, 4);
     const self = try std.fmt.allocPrint(a, "m{s}", .{model});
@@ -301,6 +303,16 @@ fn inners(a: Allocator, model: []const u8) Allocator.Error![]const []const u8 {
     return out[0..1];
 }
 
+/// Whether model word `model` names a MOS device.
+fn isMos(model: []const u8) bool {
+    assert(model.len > 0);
+    if (std.ascii.findIgnoreCase(model, "cap") != null) return false;
+    for ([_][]const u8{ "fet", "mos", "nch", "pch" }) |w| {
+        if (std.ascii.findIgnoreCase(model, w) != null) return true;
+    }
+    return false;
+}
+
 /// Reads the model word of a subcircuit row off its element line, which the row renders again.
 const Wrapped = struct {
     a: Allocator,
@@ -313,6 +325,18 @@ const Wrapped = struct {
 
     fn init(a: Allocator, e: *const elab.Elab, dialect: elab.Dialect) !Wrapped {
         return .{ .a = a, .e = e, .dialect = dialect, .scratch = try .init(a, e) };
+    }
+
+    /// The elements the MOS device of row `r`, written as `el`, may be inside it (`inners`): itself
+    /// for an `M` element or a compact model; none when it is no MOS device.
+    fn elements(w: *Wrapped, r: usize, local: []const u8, el: []const u8) ![]const []const u8 {
+        const own = &[_][]const u8{""};
+        return switch (if (el.len > 0) std.ascii.toLower(el[0]) else 0) {
+            'm' => own,
+            'n' => if (isMos(try w.model(r, local) orelse return &.{})) own else &.{},
+            'x' => inners(w.a, try w.model(r, local) orelse return &.{}),
+            else => &.{},
+        };
     }
 
     /// The model word of row `r`; null when it does not render or has none.
