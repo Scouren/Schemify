@@ -63,6 +63,35 @@ test "Open project browses folders: into one, up again, and opens or makes the o
     try w.says("new is the project you are in");
 }
 
+test "Install from file with an empty field browses for the package's file, and Cancel goes back" {
+    var w: World = undefined;
+    try w.init(&.{ .{ "a.shcomp", SEED }, .{ "opamp-1.0.0.schemify-plugin", "x" } });
+    try w.start("");
+    defer w.deinit();
+    const e = w.ed();
+    try click(&w, "view.store", "");
+    const file: [1]editor.dispatch.Request = .{.{
+        .command = "core.store.file",
+        .node = "core.store.file",
+    }};
+    _ = try editor.frame.step(e, .{ .routed = &file }, 1);
+    const c = &e.dialogs.open.choose;
+    try t.expectEqual(.package, c.purpose);
+    const a = w.arena.allocator();
+    const root_dir = try std.mem.concat(a, u8, &.{ w.root, "/" });
+    try click(&w, "choose.filter", try std.mem.concat(a, u8, &.{ root_dir, "op" }));
+    // The one file is read as if its path had been typed, which stays in the field.
+    try t.expectEqual(.store, std.meta.activeTag(e.dialogs.open));
+    try t.expect(std.mem.endsWith(u8, e.store.from, "/opamp-1.0.0.schemify-plugin"));
+    const asked = e.store.take();
+    try t.expect(asked[asked.len - 1].private.how == .file);
+    try click(&w, "store.from", "");
+    _ = try editor.frame.step(e, .{ .routed = &file }, 1);
+    try t.expectEqual(.choose, std.meta.activeTag(e.dialogs.open));
+    try click(&w, "dialog.close", "");
+    try t.expectEqual(.store, std.meta.activeTag(e.dialogs.open));
+}
+
 test "the Enter that answers a dialog is no command of the tab behind it" {
     var w: World = undefined;
     try w.init(&.{.{ "a.shcomp", SEED }});

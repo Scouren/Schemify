@@ -195,11 +195,15 @@ fn editFileOk(e: *Editor, reqs: *Reqs, h: DocHandle, arg: []const u8) Allocator.
     return true;
 }
 
-/// Closes the open dialog as its Cancel does: a deck's chooser goes back to the settings it was
-/// opened from.
+/// Closes the open dialog as its Cancel does: a deck's chooser and a package's go back to the
+/// settings and the Marketplace they were opened from.
 pub fn dismiss(e: *Editor) Allocator.Error!void {
-    const deck = e.dialogs.open == .choose and e.dialogs.open.choose.purpose == .deck;
-    if (deck) try @import("settings_tools.zig").back(e) else e.closeDialog();
+    if (e.dialogs.open == .choose) switch (e.dialogs.open.choose.purpose) {
+        .deck => return @import("settings_tools.zig").back(e),
+        .package => return @import("store_cmd.zig").open(e, true),
+        else => {},
+    };
+    e.closeDialog();
 }
 
 /// Opens the chooser for `purpose` listing the project's cells (the tool goes idle); the
@@ -332,7 +336,7 @@ const Cells = struct {
             .merge, .compare => cell.kind == .shprim, // only files with a schematic
             .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
             .open => false,
-            .waves, .deck, .project, .import => unreachable, // they list no cell
+            .waves, .deck, .project, .import, .package => unreachable, // they list no cell
         };
         // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
         // tells them apart.

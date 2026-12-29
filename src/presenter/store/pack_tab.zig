@@ -191,8 +191,12 @@ fn stateSlot(
     // A row keeps the words whole: a stretched label is cut to the width it had.
     const row = try rec.fmt(a, "{s}.row", .{id});
     try panel(w, row, slot.node, "core.slot-row");
-    const text = try o.state(a);
-    try label(w, id, row, text, if (o.usable()) "core.slot-here" else "core.slot-away");
+    const c = &s.checked;
+    const failed = c.result == .fails and c.host.len == 0 and std.mem.eql(u8, c.name, o.row.id);
+    if (failed and o.own.len > 0) {
+        return label(w, id, row, "Your own, and its check failed", "core.slot-bad");
+    }
+    try label(w, id, row, try o.state(a), if (o.usable()) "core.slot-here" else "core.slot-away");
 }
 
 /// A slot that names no program of its package.

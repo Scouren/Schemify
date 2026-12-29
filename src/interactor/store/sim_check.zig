@@ -112,7 +112,8 @@ pub const Check = struct {
         assert(c.jobs.len() == 1);
         if (c.jobs.state.items[0] != .done) {
             const m = c.results.error_message.items;
-            return .{ .works = false, .text = if (m.len > 0) m[0] else "it did not run" };
+            const text = if (m.len > 0) try saysOf(c.arena.allocator(), m[0]) else "It did not run";
+            return .{ .works = false, .text = text };
         }
         const v = c.results.valueOf(0, 0) orelse
             return .{ .works = false, .text = "it ran, and gave no voltage of net `out`" };
@@ -124,6 +125,31 @@ pub const Check = struct {
         return .{ .works = false, .text = text };
     }
 };
+
+/// A run's failure `text` as the check says it: without the check's own directory, and a missing raw
+/// file as what that means of a program that may be no simulator.
+fn saysOf(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
+    const at = std.mem.lastIndexOf(u8, text, " (see ") orelse text.len;
+    const why = text[0..at];
+    if (!std.mem.startsWith(u8, why, "no raw file (")) return why;
+    const cut = std.mem.indexOf(u8, why, "): ") orelse why.len;
+    const last = std.mem.trim(u8, why[@min(cut + 3, why.len)..], " ");
+    const none = "It ran, but wrote no result: is it this simulator?";
+    if (last.len == 0) return none;
+    return std.fmt.allocPrint(a, none ++ " It said: {s}", .{last});
+}
+
+test "a check's failure names no directory of its own" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const none = "It ran, but wrote no result: is it this simulator?";
+    try std.testing.expectEqualStrings(none, try saysOf(a, "no raw file (No such file):  (see /p/0)"));
+    const said = try saysOf(a, "no raw file (No such file): bad card (see /p/0)");
+    try std.testing.expectEqualStrings(none ++ " It said: bad card", said);
+    const f = "`ngspice` exited with status 1: no such model";
+    try std.testing.expectEqualStrings(f, try saysOf(a, f ++ " (see /p/0)"));
+}
 
 /// The divider's script, written for `grammar`.
 fn deck(a: Allocator, grammar: []const u8) Allocator.Error![]const u8 {

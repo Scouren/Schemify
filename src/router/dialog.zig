@@ -79,7 +79,7 @@ const PropsFor = enum(u8) { header, search };
 /// A fields dialog (`dialog.props`).
 pub const Props = struct { of: PropsFor, title: []const u8, fields: []Field };
 
-/// What a chooser picks for; the last two browse the disk's folders (`browse.zig`).
+/// What a chooser picks for; the last three browse the disk's folders (`browse.zig`).
 pub const ChooseFor = enum(u8) {
     insert,
     open,
@@ -90,6 +90,7 @@ pub const ChooseFor = enum(u8) {
     deck,
     project,
     import,
+    package,
 };
 
 /// A chooser row's target: an index row, a path, or a folder to go into.

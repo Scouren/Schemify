@@ -29,7 +29,7 @@ const DocHandle = doc.open.DocHandle;
 /// whether anything visible changed.
 pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.Error!bool {
     switch (purpose) {
-        .project, .import => try browse.picked(e, purpose, pick.file),
+        .project, .import, .package => try browse.picked(e, purpose, pick.file),
         .open => if (pick == .file) try browse.picked(e, purpose, pick.file) else {
             try opening.openCell(e, pick.cell, .open, null);
         },

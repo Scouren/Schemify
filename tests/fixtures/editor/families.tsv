@@ -47,6 +47,7 @@ core.store.bundle_update	store
 core.store.disable	store
 core.store.enable	store
 core.store.file	store
+core.store.get	store
 core.store.git	store
 core.store.install	store
 core.store.provide	store

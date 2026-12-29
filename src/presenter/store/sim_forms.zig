@@ -256,11 +256,13 @@ fn actions(w: *Writer, s: *const Store, box: []const u8) Error!void {
     assert(s.field(.kind).len > 0 or s.form_for == .new);
     const row = "core.program.actions";
     try panel(w, row, box, "core.slot-row");
-    try coreButton(w, "core.program.save", row, "Save", "sim.save", true);
     const c = &s.checked;
     const about = c.name.len > 0 and std.mem.eql(u8, c.name, s.field(.kind)) and
         std.mem.eql(u8, c.host, s.field(.host));
     const busy = about and c.result == .runs;
+    const fails = about and c.result == .fails; // a licence server may be off just now
+    const save = if (fails) "Save anyway" else "Save";
+    try coreButton(w, "core.program.save", row, save, "sim.save", !fails);
     const word = if (busy) "Checking…" else "Check";
     try coreButton(w, "core.program.check", row, word, "sim.probe", false);
     if (busy) try w.writeAll("  disabled 1\n");
@@ -275,5 +277,7 @@ fn actions(w: *Writer, s: *const Store, box: []const u8) Error!void {
         .{ if (busy) "Checking…" else "Not checked yet", "core.slot-note" }
     else
         .{ c.text, if (c.result == .works) "core.slot-ok" else "core.slot-bad" };
-    try label(w, "core.program.checked", box, said[0], said[1]);
+    try rec.node(w, "core.program.checked", "prose", box); // a program's own words may be many
+    try rec.attr(w, "value", said[0]);
+    try rec.attr(w, "style", said[1]);
 }

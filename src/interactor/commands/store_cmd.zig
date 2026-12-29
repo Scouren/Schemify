@@ -24,6 +24,7 @@ const theme_cmd = @import("theme_cmd.zig");
 const settings_cmd = @import("settings_cmd.zig");
 const caller = @import("caller.zig");
 const program_cmd = @import("program_cmd.zig");
+const browse = @import("browse.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const items = store.items;
@@ -139,19 +140,15 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
         .store_search => try setText(e.gpa, &v.query, arg),
         .store_sort => v.by_name = std.mem.eql(u8, arg, "name"),
         .store_category => v.category = chipOf(v.tab, arg),
-        .store_pick => {
-            const at = std.fmt.parseInt(usize, arg, 10) catch null;
-            const name = if (at) |i| if (i < s.items.len) s.items[i].name else "" else arg;
-            try setText(e.gpa, &v.pick, name);
-            v.page = "";
-            if (s.picked()) |it| {
-                const listed_page = if (it.entry) |en| en.readme != null else false;
-                if (listed_page or it.have == .builtin) try push(e, .{ .page = it.name });
-            }
-        },
+        .store_pick => try pick(e, arg),
         .store_close => e.closeDialog(),
         .store_preview => try theme_cmd.keep(e, if (s.picked()) |it| it.theme else null),
         .store_install, .store_update, .store_rollback => try askInstall(e, cmd, arg),
+        .store_get => {
+            try pick(e, arg); // the row's button: its page, and what Install asks
+            const it = s.picked() orelse return;
+            try askInstall(e, if (it.update != null) .store_update else .store_install, "");
+        },
         .store_uninstall => try uninstall(e),
         .store_disable => try disableBuiltin(e),
         .store_enable => try enableBuiltin(e),
@@ -172,7 +169,9 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
             try setText(e.gpa, &s.from, arg);
             try s.sayFrom(e.gpa, "", false); // of what was there before
         },
-        .store_file => try push(e, .{ .private = .{ .how = .file, .from = s.from } }),
+        .store_file => if (std.mem.trim(u8, s.from, " ").len == 0) {
+            try browse.open(e, .package);
+        } else try push(e, .{ .private = .{ .how = .file, .from = s.from } }),
         .store_git => try push(e, .{ .private = .{ .how = .git, .from = s.from } }),
         .store_bundle => try push(e, .{ .private = .{ .how = .bundle, .from = s.from } }),
         .store_bundle_update => if (s.picked()) |it| if (it.bundle) {
@@ -180,6 +179,26 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
         },
         else => {},
     }
+}
+
+/// Shows the page of the package `arg`: its row of the list, or its name.
+fn pick(e: *Editor, arg: []const u8) Allocator.Error!void {
+    const s = &e.store;
+    const at = std.fmt.parseInt(usize, arg, 10) catch null;
+    const name = if (at) |i| if (i < s.items.len) s.items[i].name else "" else arg;
+    try setText(e.gpa, &s.view.pick, name);
+    s.view.page = "";
+    const it = s.picked() orelse return;
+    const listed_page = if (it.entry) |en| en.readme != null else false;
+    if (listed_page or it.have == .builtin) try push(e, .{ .page = it.name });
+}
+
+/// The package file at `path`, picked in the folders `core.store.file` showed: named in its field
+/// and read, as if it had been typed there.
+pub fn fromFile(e: *Editor, path: []const u8) Allocator.Error!void {
+    try open(e, true);
+    try viewCmd(e, .store_from, path);
+    try viewCmd(e, .store_file, "");
 }
 
 fn setTab(e: *Editor, t: Tab) void {

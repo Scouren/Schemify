@@ -129,7 +129,13 @@ test "install asks with every grant; cancel installs nothing; allow queues it" {
     try t.expectEqualStrings("dialog.store", e.dialogs.shown.?);
     try t.expectEqualStrings("sizer", e.store.view.pick); // the view as it was
     e.store.takeDone();
-    try click(&e, "core.store.install");
+    // The button in its row of the list asks the same, with nothing picked before.
+    try run(&e, "store.pick", "", "", .user);
+    try run(&e, "core.store.get.sizer", "", "dialog.store.item.0", .user);
+    try t.expectEqualStrings("core.store.get: answers only its own button", e.status());
+    try click(&e, "core.store.get.sizer");
+    try t.expectEqualStrings("sizer", e.store.view.pick);
+    e.store.takeDone();
     try click(&e, "core.grants.ok");
     const r = e.store.take()[0].install;
     try t.expectEqualStrings("sizer", r.name);

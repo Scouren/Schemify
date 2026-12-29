@@ -76,7 +76,9 @@ fn pageTabs(w: *Writer, pages: []const [2][]const u8, on: []const u8) Error![]co
     for (pages) |p| if (std.mem.eql(u8, p[0], on)) {
         shown = p[0];
     };
-    try panel(w, "dialog.store.d.tabs", "dialog.store.detail", "store-ptabs");
+    // A strip: with more tabs than room it scrolls (`view/gui/strip.zig`).
+    try rec.node(w, "dialog.store.d.tabs", "tabs", "dialog.store.detail");
+    try rec.attr(w, "style", "store-ptabs");
     for (pages) |p| {
         try w.print("node dialog.store.page.{s} button\n  parent dialog.store.d.tabs\n", .{p[0]});
         try rec.attr(w, "label", p[1]);
@@ -142,7 +144,7 @@ fn publisherLine(w: *Writer, it: *const Item, a: Allocator) Error!void {
     const lic = if (spdx.len == 0 and it.have == .builtin) "Built into Schemify" else spdx;
     if (lic.len == 0) return;
     try panel(w, "dialog.store.d.sep.1", row, "store-d-sep");
-    try label(w, "dialog.store.d.lic", row, lic, "store-d-meta");
+    try label(w, "dialog.store.d.lic", row, lic, "store-d-lic");
 }
 
 /// The core install strip: one button per action the package's state allows. In the preview

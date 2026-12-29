@@ -153,7 +153,7 @@ fn frame(w: *Writer, in: Inputs, a: Allocator) Error!void {
     var installed: usize = 0;
     var updates: usize = 0;
     for (s.items) |*it| {
-        installed += @intFromBool(it.here() and Tab.plugin.lists(it.kind));
+        installed += @intFromBool(it.here() and it.on(.plugin));
         updates += @intFromBool(it.update != null);
     }
     try w.print("set dialog.store.n.installed label \"Installed {d}\"\n", .{installed});
@@ -241,7 +241,7 @@ fn privateForm(w: *Writer, s: *const Store, a: Allocator) Error!void {
     try rec.attr(w, "tooltip", "A .schemify-plugin file, a git repository (and a tag), or a " ++
         "bundle. Your own git credentials are used; Schemify stores no passwords");
     for ([_][2][]const u8{
-        .{ "core.store.file", "Install from file" },
+        .{ "core.store.file", "Install from file…" },
         .{ "core.store.git", "Install from git" },
         .{ "core.store.bundle", "Install bundle" },
     }) |b| {
@@ -249,6 +249,7 @@ fn privateForm(w: *Writer, s: *const Store, a: Allocator) Error!void {
         try rec.attr(w, "label", b[1]);
         try w.print("  command {s}\n  style core.store.button\n", .{b[0]});
     }
+    try w.writeAll("set core.store.file tooltip \"With nothing in the field: pick it in your folders\"\n");
 }
 
 const Order = struct {
@@ -326,7 +327,12 @@ fn packageTile(w: *Writer, s: *const Store, a: Allocator, i: u32, it: *const Ite
     try label(w, try cat(a, parts, ".m.0"), l3, it.publisher, "store-meta");
     try panel(w, try cat(a, parts, ".l3.sp"), l3, "spacer");
     if (tag.len > 0) try label(w, try cat(a, parts, ".tag"), l3, tag, "store-tag");
-    try label(w, try cat(a, parts, ".act"), l3, action[0], if (action[1]) "store-act" else "store-act-ghost");
+    if (action[1]) {
+        const get = try cat(a, "core.store.get.", it.name); // what the page's own button does
+        try rec.node(w, get, "button", l3);
+        try w.print("  label {s}\n  command {s}\n  style store-act\n", .{ action[0], get });
+        if (s.list == .preview) try w.writeAll("  disabled 1\n");
+    } else try label(w, try cat(a, parts, ".act"), l3, action[0], "store-act-ghost");
     try panel(w, try cat(a, parts, ".rule"), "dialog.store.list", "store-rule");
 }
 
@@ -380,7 +386,7 @@ fn categories(w: *Writer, s: *const Store) Error!void {
     for (0..words.len + 1) |k| {
         const word = if (k == 0) "all" else words[k - 1];
         const some = for (s.items) |*it| {
-            if (s.view.tab.lists(it.kind) and it.in(word)) break true;
+            if (it.on(s.view.tab) and it.in(word)) break true;
         } else k == 0;
         if (!some) continue;
         const checked = if (k == 0) on == null else (on != null and std.mem.eql(u8, on.?, word));

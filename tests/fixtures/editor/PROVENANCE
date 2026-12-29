@@ -98,3 +98,5 @@ Edited by hand, 2026-12-03: `core.program.install`, `core.program.remove`, `core
 `core.tab.restart` (docs/plugins/tabs.md), likewise, `needs_user`.
 Edited by hand, 2026-12-03: `core.program.cancel`, `core.program.log`, `core.program.page` and
 `core.program.use` (docs/plugins/tabs.md), likewise, `needs_user`.
+Edited by hand, 2026-12-29: `core.store.get`, the Install of a row of the Marketplace's list, likewise,
+`needs_user`.

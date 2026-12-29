@@ -74,6 +74,7 @@ pub const Cmd = enum(u16) {
     store_disable,
     store_enable,
     store_file,
+    store_get,
     store_git,
     store_install,
     store_provide,
