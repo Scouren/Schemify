@@ -11,8 +11,9 @@ pub const katex = @embedFile("KaTeX_Main-Regular.ttf");
 /// Noto Sans at weight 700 over `noto`'s characters, with KaTeX Main Bold's arrows and
 /// relations it lacks: rows with `face bold`, prose `**strong**` and headings.
 pub const bold = @embedFile("NotoSans-UI-Bold.ttf");
-/// KaTeX Main Italic: prose `*em*` and math letters.
-pub const italic = @embedFile("KaTeX_Main-Italic.ttf");
+/// `noto` leaned by 12 degrees (its outlines sheared with fontTools, its hints dropped): prose
+/// `*em*`.
+pub const italic = @embedFile("NotoSans-UI-Oblique.ttf");
 /// KaTeX Typewriter: monospace (`code`, fences, the text tab).
 pub const mono = @embedFile("KaTeX_Typewriter-Regular.ttf");
 /// KaTeX Math Italic: math letters and lowercase Greek.
