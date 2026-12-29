@@ -5,5 +5,5 @@ code 0
 $ diff a.shcomp b.shcomp
 code 1
 -- stdout
-~ inst 1j446r [attrs: W]
+~ inst 1j446r M2: W Wp -> 7
 -- stderr
