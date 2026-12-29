@@ -18,6 +18,7 @@ const rec = @import("records.zig");
 const parity = @import("parity.zig");
 const tools_page = @import("tools_page.zig");
 const settings_tools = @import("settings_tools.zig");
+const words = @import("settings_words.zig");
 const Editor = editor.Editor;
 const rows = editor.settings_rows;
 const q = rec.quote;
@@ -52,9 +53,11 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     var last: ?usize = null;
     var count: usize = 0;
     const sim_row = editor.settings_tools.simulatorRow();
-    const sims = settings_tools.matches(lower, settings_tools.SIM_WORDS);
+    const sims = try settings_tools.matches(a, lower, &settings_tools.SIM_WORDS);
     for (0..rows.ORDER.len) |r| {
         const row = try rows.row(a, cfg, s.scope, r);
+        // Bits of a number are nothing to type: View, Show, Layers, has them as check boxes.
+        if (row.control == .number and std.mem.eql(u8, row.spec.key, "hidden")) continue;
         const g = groupIndex(row.spec.group);
         const in_group = s.group == null or isGroup(s.group, row.spec.group);
         const picker = r == sim_row and sims and in_group;
@@ -72,14 +75,20 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
             try settings_tools.simulator(w, a, e, cfg);
         } else try writeRow(w, a, e, r, row);
     }
+    const layout = s.group == null and
+        try settings_tools.matches(a, lower, &settings_tools.LAYOUT_WORDS);
+    if (layout) {
+        try settings_tools.layout(w, a, e, cfg);
+        count += settings_tools.CHECKS;
+    }
     if (lower.len > 0) {
-        const found = try std.fmt.allocPrint(a, "{d} Settings Found", .{count});
+        const found = try std.fmt.allocPrint(a, "{d} setting{s} found", .{
+            count, if (count == 1) "" else "s",
+        });
         try w.writeAll("set dialog.settings.count label ");
         try q(w, found);
         try w.writeByte('\n');
     }
-    const layout = s.group == null and settings_tools.matches(lower, settings_tools.LAYOUT_WORDS);
-    if (layout) try settings_tools.layout(w, a, e, cfg);
     if (last == null and !layout) try empty(w);
     assert(w.end > start); // the frame writes its tabs, search and footer
 }
@@ -159,16 +168,13 @@ fn empty(w: *Writer) Writer.Error!void {
     try rec.attr(w, "style", "settings-note");
 }
 
-/// Whether `row` shows under section `group` and the lowercased search `query`.
+/// Whether `row` shows under section `group` and the lowercased search `query`: any text of it.
 fn shown(a: Allocator, group: ?[]const u8, query: []const u8, row: rows.Row) !bool {
     const spec = row.spec;
     if (group) |name| if (!std.mem.eql(u8, name, spec.group)) return false;
-    const title = try rows.title(a, spec.key);
-    for ([_][]const u8{ spec.key, title, spec.doc, spec.group }) |hay| {
-        const low = try std.ascii.allocLowerString(a, hay);
-        if (std.mem.indexOf(u8, low, query) != null) return true;
-    }
-    return false;
+    const x = words.of(spec.key);
+    return try settings_tools.matches(a, query, &.{ spec.key, x.title, x.text, spec.group }) or
+        try settings_tools.matches(a, query, x.choices);
 }
 
 /// The scope tabs, the search text and the footer.
@@ -233,6 +239,7 @@ pub fn rowOpen(w: *Writer, a: Allocator, id: []const u8, modified: bool) Error![
 fn writeRow(w: *Writer, a: Allocator, e: *const Editor, r: usize, row: rows.Row) Error!void {
     assert(r < rows.ORDER.len);
     const spec = row.spec;
+    const x = words.of(spec.key);
     const id = try std.fmt.allocPrint(a, "dialog.settings.row.{d}", .{r});
     const col = try rowOpen(w, a, id, row.modified);
     const head = try std.fmt.allocPrint(a, "dialog.settings.head.{d}", .{r});
@@ -243,7 +250,7 @@ fn writeRow(w: *Writer, a: Allocator, e: *const Editor, r: usize, row: rows.Row)
     try rec.attr(w, "style", "settings-cat");
     try w.print("node dialog.settings.key.{d} label\n", .{r});
     try rec.attr(w, "parent", head);
-    try rec.attr(w, "label", try rows.title(a, spec.key));
+    try rec.attr(w, "label", x.title);
     try rec.attr(w, "tooltip", try std.fmt.allocPrint(a, "schemify.opt.{s}", .{spec.key}));
     try rec.attr(w, "style", "settings-key");
     if (row.modified) try mark(w, "mark", r, head, "Modified", "settings-mark");
@@ -263,12 +270,10 @@ fn writeRow(w: *Writer, a: Allocator, e: *const Editor, r: usize, row: rows.Row)
         try rec.panel(w, up, col, "settings-checkline");
         try writeControl(w, a, r, up, row);
     }
-    if (spec.doc.len > 0) {
-        try w.print("node dialog.settings.doc.{d} prose\n", .{r});
-        try rec.attr(w, "parent", up);
-        try rec.attr(w, "value", spec.doc);
-        try rec.attr(w, "style", "settings-doc");
-    }
+    try w.print("node dialog.settings.doc.{d} prose\n", .{r});
+    try rec.attr(w, "parent", up);
+    try rec.attr(w, "value", x.text);
+    try rec.attr(w, "style", "settings-doc");
     if (std.mem.eql(u8, spec.key, "theme")) {
         try themePicker(w, a, e, col, row.lock != null);
     } else if (row.control != .check) try writeControl(w, a, r, col, row);
@@ -320,7 +325,7 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
             try w.print("node dialog.settings.val.{d} checkbox\n", .{r});
             try rec.attr(w, "parent", parent);
             // The label is the box's accessible name: the icon stands for it.
-            try rec.attr(w, "label", try rows.title(a, row.spec.key));
+            try rec.attr(w, "label", words.of(row.spec.key).title);
             try rec.attr(w, "icon", CHECK);
             try w.print("  command settings.toggle.{d}\n  checked {d}\n", .{ r, @intFromBool(b) });
             try rec.attr(w, "style", "settings-check");
@@ -345,7 +350,7 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
             }));
             try rec.attr(w, "style", "settings-hint");
         },
-        .choice => |c| try choice(w, a, r, parent, c, locked),
+        .choice => try choice(w, a, r, parent, row),
         .text => |t| try field(w, .{
             .id = val,
             .parent = parent,
@@ -379,25 +384,28 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
     }
 }
 
-/// A choice row's select: the chosen word, its words as the dropdown's items.
+/// A choice row's select: the chosen word, its words as the dropdown's items, each as the page
+/// calls it (`settings_words`).
 fn choice(
     w: *Writer,
     a: Allocator,
     r: usize,
     parent: []const u8,
-    c: anytype,
-    locked: bool,
+    row: rows.Row,
 ) Error!void {
     assert(r < rows.ORDER.len);
+    const c = row.control.choice;
+    const say = words.of(row.spec.key).choices;
+    assert(say.len == c.words.len);
     const n = c.words.len + @intFromBool(c.unset);
     const none = "(none)";
     const id = try std.fmt.allocPrint(a, "dialog.settings.val.{d}", .{r});
-    try dropdown(w, id, parent, if (c.at) |i| c.words[i] else none, locked);
+    try dropdown(w, id, parent, if (c.at) |i| say[i] else none, row.lock != null);
     for (0..n) |i| {
         const on = c.at == i or (c.at == null and i == c.words.len);
         try w.print("node dialog.settings.pick.{d}-{d} item\n", .{ r, i });
         try rec.attr(w, "parent", id);
-        try rec.attr(w, "label", if (i < c.words.len) c.words[i] else none);
+        try rec.attr(w, "label", if (i < c.words.len) say[i] else none);
         try w.print("  command settings.pick.{d}-{d}\n", .{ r, i });
         try w.print("  checked {d}\n", .{@intFromBool(on)});
     }

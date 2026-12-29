@@ -80,11 +80,18 @@ test "the overlay writes its frame, sections and one control per option" {
     const locked = "  command \"settings.set\"\n  style \"settings-input\"\n  disabled 1\n";
     try t.expect(pt.has(a, locked));
     // The search narrows the list; no match says so.
-    try pt.run(&e, "settings.search", "show grid");
+    try pt.run(&e, "settings.search", "show the grid");
     const found = try pt.present(&shell, &e, &m);
-    try t.expect(pt.has(found, "Settings Found\"\n"));
+    try t.expect(pt.has(found, "label \"1 setting found\"\n"));
     try expectLine(found, "node dialog.settings.row.{d} panel\n", .{grid});
     try t.expect(!pt.has(found, "dialog.settings.val.0 "));
+    // The simulator's row is found by what it says, as the others.
+    try pt.run(&e, "settings.search", "only the simulators installed");
+    const picker = try pt.present(&shell, &e, &m);
+    try t.expect(pt.has(picker, "label \"1 setting found\"\n"));
+    try t.expect(pt.has(picker, "node dialog.settings.simpick panel\n"));
+    try pt.run(&e, "settings.search", "rule deck");
+    try t.expect(pt.has(try pt.present(&shell, &e, &m), "label \"4 settings found\"\n"));
     try pt.run(&e, "settings.search", "zzzz");
     try t.expect(pt.has(try pt.present(&shell, &e, &m), "  label \"No setting matches\"\n"));
     // One section only; then Cancel removes every row.
@@ -157,8 +164,8 @@ test "the Layout section and the simulator picker: each check's program, deck, h
     try t.expect(pt.has(l, "  value \"/cad/setup.sh\"\n"));
     try t.expect(!pt.has(l, "node dialog.settings.step.drc-host "));
     // PEX: nothing installed in a test, no step: says so.
-    try t.expect(pt.has(l, "  label \"No program that runs it is installed: the store's " ++
-        "Layout tab has them.\"\n"));
+    try t.expect(pt.has(l, "  label \"No program that runs it is installed: the " ++
+        "Marketplace's Layout page has them.\"\n"));
     // The project scope: ERC's row is the project's own (Modified, Reset), DRC's is not.
     try pt.run(&e, "settings.scope.project", "");
     const p = try gpa.dupe(u8, try pt.present(&shell, &e, &m));
@@ -172,7 +179,7 @@ test "the Layout section and the simulator picker: each check's program, deck, h
     const s = try gpa.dupe(u8, try pt.present(&shell, &e, &m));
     defer gpa.free(s);
     try t.expect(pt.has(s, "node dialog.settings.simpick panel\n"));
-    try t.expect(pt.has(s, "  label \"Simulate runs auto, set by the default.\"\n"));
+    try t.expect(pt.has(s, "  label \"Automatic, set by the default.\"\n"));
     try t.expect(pt.has(s, "node dialog.settings.sim.auto item\n"));
     try t.expect(pt.has(s, "  command \"settings.sim.auto\"\n  checked 1\n"));
     try t.expect(pt.has(s, "  label \"ngspice (not installed)\"\n"));
