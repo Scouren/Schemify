@@ -437,6 +437,24 @@ fn beside(t: *const ui.UiTables, title: NodeIx, dir: i2) ?NodeIx {
     return menus[if (dir > 0) (at + 1) % n else (at + n - 1) % n];
 }
 
+/// Where the tooltip of row `i` at `at` starts when it is a row of a list: beside its pane, for
+/// under it are the other rows. Null for another node, and with no room of `need` px there.
+fn besideList(w: *const view.Walk, i: NodeIx, at: lcgf.types.Rect, need: f32) ?f32 {
+    const t = w.m.t;
+    var pane = t.nodes.items(.parent)[i];
+    while (pane != ui.NO_NODE and t.nodes.items(.kind)[pane] != .scroll) {
+        pane = t.nodes.items(.parent)[pane];
+    }
+    if (pane == ui.NO_NODE) return null;
+    const r = w.f.lastRect(view.idOf(t, pane));
+    if (at.x1 - at.x0 < (r.x1 - r.x0) / 2) return null; // a button in a row
+    if (r.x1 + need <= w.f.in.viewport[0]) return r.x1 + TIP_GAP;
+    return if (r.x0 >= need) r.x0 - need else null;
+}
+
+/// Px between a row and its tooltip.
+const TIP_GAP = 4;
+
 /// The width of the icon bar at the window's left.
 const BAR_W: f32 = 44;
 
@@ -547,7 +565,7 @@ pub fn tooltip(w: *view.Walk) void {
     assert(i < t.nodes.len());
     assert(t.nodes.items(.tooltip)[i] != .none);
     const p = popupProps(w, i);
-    const th: lcgf.widgets_base.Theme = .{ .gap = 4 };
+    const th: lcgf.widgets_base.Theme = .{ .gap = TIP_GAP };
     var face = look.frame(p);
     face.dir = .x;
     const at = w.f.lastRect(view.idOf(t, i));
@@ -558,6 +576,7 @@ pub fn tooltip(w: *view.Walk) void {
     if (at.x1 <= BAR_W) placed.offset = .{ at.x1 + th.gap, at.y0 };
     if (was.x1 > was.x0) {
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
+        if (besideList(w, i, at, size[0] + th.gap)) |x| placed.offset = .{ x, at.y0 };
         placed.offset = tipOffset(placed.offset, at, size, w.f.in.viewport, th.gap);
         // A text area's: over it, clear of what belongs to it below.
         const over = t.nodes.items(.kind)[i] == .text_area and at.y0 > size[1] + th.gap;

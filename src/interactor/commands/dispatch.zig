@@ -110,7 +110,7 @@ pub fn run(
     const fam = family_mod.family(cmd);
     if (cmd == .field_typed) return dialogs.fieldTyped(e, node, arg);
     const menu = switch (e.dialogs.open) {
-        .ctx, .pane_menu, .view_menu => true,
+        .ctx, .pane_menu, .view_menu, .row_menu => true,
         else => false,
     };
     if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar

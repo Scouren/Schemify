@@ -157,11 +157,13 @@ pub fn openNamed(e: *Editor, name: []const u8) Allocator.Error!void {
 /// (a chooser or Explorer row, a Search pick), `.merge`, `.compare` or `.descend`.
 pub fn openCell(
     e: *Editor,
-    row: u32,
+    named: u32,
     then: saving.Then,
     sel: ?[2][]const u8,
 ) Allocator.Error!void {
-    assert(row < e.project.cells.rows.len);
+    assert(named < e.project.cells.rows.len);
+    // The kit's map has no files: its names stand for cells of the kit.
+    const row = e.project.techSource(named) orelse named;
     if (e.project.openHandle(row)) |h| return arrived(e, h, then, sel);
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
@@ -260,6 +262,7 @@ pub fn librariesChanged(e: *Editor) Allocator.Error!void {
         defer e.gpa.free(filter);
         try dialogs.refill(e, filter);
     }
+    if (e.dialogs.open == .row_menu) e.closeDialog(); // it names a row
     e.flags.tree_stale = true;
     e.flags.ui_stale = true;
     assert(e.syms.rows.items.len == 0);

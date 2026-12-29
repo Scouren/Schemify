@@ -21,8 +21,8 @@ const visual_cmd = @import("visual_cmd.zig");
 const Editor = ed.Editor;
 const Pt = [2]i32;
 
-/// Brings `e.scene` up to the active document and view, its symbol texts evaluated by the document's
-/// elab state when that is current. Nothing without an active tab.
+/// Brings `e.scene` up to the active document and view, its symbol texts evaluated by the
+/// document's elab state when that is current. Nothing without an active tab.
 pub fn refresh(e: *Editor) Allocator.Error!void {
     const h, const shown = e.active() orelse return;
     const view: scene.View = if (shown == .symbol) .symbol else .schematic;
@@ -134,6 +134,23 @@ pub fn fit(e: *Editor, b: [4]i32) void {
     e.setCamera(cam);
 }
 
+/// Brings the selection into sight: the camera stays when it is all on screen, else its middle goes
+/// to the middle of the view, zoomed out when it is larger than that.
+pub fn reveal(e: *Editor) void {
+    const b = selectionBox(e) orelse return;
+    var view = e.canvas;
+    view.y0 += STRIP;
+    if (view.x1 <= view.x0 or view.y1 <= view.y0 or within(e, view, b)) return;
+    var cam = e.camera();
+    const w = @as(f64, @floatFromInt(b[2] -| b[0])) * cam.scale;
+    const h = @as(f64, @floatFromInt(b[3] -| b[1])) * cam.scale;
+    if (w > view.width() or h > view.height()) return fit(e, b);
+    cam.cx = (@as(f64, @floatFromInt(b[0])) + @as(f64, @floatFromInt(b[2]))) / 2;
+    cam.cy = (@as(f64, @floatFromInt(b[1])) + @as(f64, @floatFromInt(b[3]))) / 2;
+    e.setCamera(cam);
+    assert(within(e, e.canvas, b));
+}
+
 /// The view strip floats over this much of the canvas, px from its top.
 const STRIP: f64 = 38;
 
@@ -171,7 +188,11 @@ fn keepWhole(e: *Editor, was: camera.Rect) void {
 
 /// Whether the drawing lies in `view` as the camera shows it there.
 fn whole(e: *const Editor, view: camera.Rect) bool {
-    const b = e.scene.extent;
+    return within(e, view, e.scene.extent);
+}
+
+/// Whether box `b` of the drawing does.
+fn within(e: *const Editor, view: camera.Rect, b: [4]i32) bool {
     assert(b[0] <= b[2]);
     assert(b[1] <= b[3]);
     const lo = e.camera().toScreen(view, b[0], b[1]);

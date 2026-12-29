@@ -25,6 +25,7 @@ const shell = @import("shell.zig");
 const opening = @import("opening.zig");
 const layout_cmd = @import("layout_cmd.zig");
 const saving = @import("saving.zig");
+const rename = @import("rename.zig");
 const choose_pick = @import("choose_pick.zig");
 const search_cmd = @import("search_cmd.zig");
 const disk = @import("disk.zig");
@@ -491,7 +492,8 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
     };
     const a = e.toolArena();
     const txt = try a.dupe(u8, std.mem.trim(u8, if (arg.len == 0) t.typed else arg, " \t\r\n"));
-    const purpose = t.purpose;
+    var purpose = t.purpose;
+    if (purpose == .path) purpose.path.from = try a.dupe(u8, purpose.path.from); // it goes with it
     e.closeDialog();
     if (txt.len == 0) return; // xschem: empty text places nothing
     const what: tool_mod.Placement = switch (purpose) {
@@ -505,6 +507,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
             return;
         },
         .save_as => |p| return files.saveAsActive(e, txt, p.symbol),
+        .path => |x| return rename.want(e, x.from, txt, x.copy),
         .layout_name => {
             return layout_cmd.save(e, txt);
         },

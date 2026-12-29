@@ -307,5 +307,6 @@ return {
 
   -- F1: the command palette (VS Code's F1; its Ctrl+Shift+P is xschem's output port here).
   { "key", "F1", "view.palette" },
+  { "key", "F2", "file.rename" },
   { "key", "Ctrl+Shift+J", "view.toggle_bottom" },
 }

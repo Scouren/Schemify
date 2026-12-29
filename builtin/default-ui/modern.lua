@@ -140,6 +140,7 @@ return {
   { "style", "tree-fill", fg = "@text", hover_bg = "@row-on", active_bg = "@row-on",
     active_fg = "@bright" },
   { "style", "search-input", bg = "@input", border_color = "@line2" },
+  { "style", "search-summary", fg = "@dim" },
   { "style", "tree-arrow", fg = "@dim", hover_bg = "@chrome" },
   { "style", "tree-head", fg = "@dim", hover_fg = "@text", hover_bg = "@chrome" },
   { "style", "tree-rule", fg = "@line" },

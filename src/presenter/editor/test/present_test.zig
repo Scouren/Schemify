@@ -299,14 +299,14 @@ test "the shell panes show the outline and the search hits" {
     var reqs: editor.apply.Reqs = .empty;
     defer reqs.deinit(gpa);
     _ = try editor.dispatch.dispatch(&e, &reqs, "explorer.pick", "", "explorer.inst.0", .user);
-    try t.expect(std.mem.endsWith(u8, e.status(), ": 1 object(s)"));
+    try t.expect(std.mem.endsWith(u8, e.status(), " selected"));
     try t.expectEqual(@as(usize, 1), e.selected().len);
     _ = try e.docks.open(gpa, e.panes, "search");
     try run(&e, "search.query", "x");
     try t.expect(e.out.pane_reads.items.len == 1 and e.out.pane_reads.items[0] == .search);
     try editor.shell.searchWith(&e, "zz_none", &.{});
     a = try present(&shell, &e, &m);
-    const summary = "node search.summary label\n  parent search.list\n";
+    const summary = "node search.summary label\n  parent search.top\n";
     try t.expect(has(a, summary ++ "  label \"No results\"\n"));
     _ = try editor.dispatch.dispatch(&e, &reqs, "explorer.file", "", "explorer.file.3", .user);
     try t.expectEqualStrings("explorer.file: the list changed: click again", e.status());
@@ -460,7 +460,7 @@ test "the status line alone is the one the whole projection writes" {
     try t.expect(has(busy, "DRAW WIRE! "));
     try t.expect(has(busy, "selected: 1"));
     try t.expect(has(busy, "path: .x1."));
-    try t.expect(has(busy, ": 1 object(s)"));
+    try t.expect(has(busy, " selected"));
 }
 
 /// Asserts that `guest.statusLine` of `e` is the `status.msg` the whole projection writes;

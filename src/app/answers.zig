@@ -1,5 +1,5 @@
 //! What the editor asks of the machine between frames (`Editor.out`): the files the shell panes
-//! read, and the pages that open in the browser.
+//! read, the pages that open in the browser, and the text for the clipboard.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,6 +19,13 @@ pub fn give(s: *Screen) !void {
         }
     }
     e.out.urls.clearRetainingCapacity();
+    if (e.out.clip) |text| if (s.ctx) |ctx| {
+        e.out.clip = null;
+        defer e.gpa.free(text);
+        if (try platform.clipboard.set(ctx, s.arena.allocator(), text)) |why| {
+            try e.sayf("not copied: {s}", .{why});
+        }
+    };
     var asked = e.out.pane_reads;
     e.out.pane_reads = .empty;
     defer asked.deinit(e.gpa);

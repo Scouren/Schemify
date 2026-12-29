@@ -25,6 +25,7 @@ const asks = @import("asks.zig");
 const chores = @import("chores.zig");
 const descend_cmd = @import("descend_cmd.zig");
 const export_cmd = @import("export_cmd.zig");
+const rename = @import("rename.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Reqs = apply.Reqs;
@@ -90,6 +91,7 @@ pub fn run(
                 try opening.openCell(e, row, .open, null); // an Explorer row
             } else try dialogs.openChooser(e, .open);
         },
+        .rename => try rename.active(e, std.mem.trim(u8, arg, " \t\r\n")),
         .open_most_recent => try opening.openRecent(e, 0),
         .component_browser, .insert_symbol => try dialogs.openChooser(e, .insert),
         .waves => try dialogs.openChooser(e, .waves),

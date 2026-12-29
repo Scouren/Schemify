@@ -1,6 +1,6 @@
 //! The shell panes' commands: `explorer.file` shows a project file read-only in a text tab,
-//! `explorer.pick` selects what an outline or Search row names, `search.query` searches the
-//! project's own cells.
+//! `explorer.pick` selects what an outline or Search row names, `explorer.menu` is the menu of a
+//! row, `search.query` searches the project's own cells.
 //!
 //! Disk reads leave as `Out.pane_reads` rows; the app (`app/answers.zig`) reads and answers with
 //! `showFile` (the file's bytes) or `searchWith` (the unopened cells' bytes). Allocation failure
@@ -19,6 +19,10 @@ const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const opening = @import("opening.zig");
 const text_tab = @import("text_tab.zig");
+const work_cmd = @import("work_cmd.zig");
+const router = @import("../../router/dialog.zig");
+const choose_pick = @import("choose_pick.zig");
+const rename = @import("rename.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Project = doc.project.Project;
@@ -42,19 +46,72 @@ pub const PaneRead = union(enum(u8)) {
 /// One unopened cell's bytes as the platform read them (null: unreadable).
 pub const CellText = struct { row: u32, bytes: ?[]const u8 };
 
-/// Runs `explorer.file`, `explorer.pick` or `search.query` from row `node` (`arg`: the
-/// typed text). Returns true (the pane or the status changed).
+/// Runs `explorer.file`, `explorer.pick`, `explorer.menu` or `search.query` from row `node` (`arg`:
+/// the typed text, or what the menu's row does). Returns true (the pane or the status changed).
 pub fn run(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocator.Error!bool {
-    assert(cmd == .search_query or cmd == .explorer_file or cmd == .explorer_pick);
     assert(node.len < 1 << 16);
     switch (cmd) {
         .search_query => try readRequest(e, .search, arg),
         .explorer_file => try file(e, node),
         .explorer_pick => try pick(e, node),
+        .explorer_menu => if (arg.len == 0) try openMenu(e, node) else try fromMenu(e, arg),
         else => unreachable,
     }
     e.flags.ui_stale = true;
     return true;
+}
+
+/// Opens the menu of row `node` at the pointer. An outline or net row is picked first: its menu is
+/// about the selection.
+fn openMenu(e: *Editor, node: []const u8) Allocator.Error!void {
+    const cell = opening.rowOf(e, node) orelse if (node_id.suffixIndex(node, "search.cell.")) |r|
+        (if (r < e.project.cells.rows.len) @as(u32, @intCast(r)) else null)
+    else
+        null;
+    var m: router.RowMenu = if (cell) |r| .{ .cell = r } else .new;
+    const d = if (e.active()) |act| e.project.doc(act[0]) else null;
+    if (d) |x| if (picked(x, node)) |what| {
+        const name = try e.dialogs.strings().dupe(u8, what[1]);
+        m = if (std.mem.eql(u8, what[0], "net")) .{ .net = name } else .{ .part = name };
+        try pick(e, node);
+    };
+    e.dialogs.showAt(.{ .row_menu = m }, "dialog.ctx", e.window_at);
+}
+
+/// What the menu of a cell row does (`explorer.menu.<word>_<row>`).
+const Word = enum { open, insert, rename, copy, delete, path, folder };
+
+fn fromMenu(e: *Editor, arg: []const u8) Allocator.Error!void {
+    const cut = std.mem.lastIndexOfScalar(u8, arg, '_') orelse arg.len;
+    const word = std.meta.stringToEnum(Word, arg[0..cut]) orelse return;
+    const row = std.fmt.parseInt(u32, arg[@min(cut + 1, arg.len)..], 10) catch return;
+    if (row >= e.project.cells.rows.len) return e.say("the list changed: click again");
+    const a = e.frame.allocator();
+    switch (word) {
+        .open => try opening.openCell(e, row, .open, null),
+        .insert => _ = try choose_pick.run(e, .insert, .{ .cell = row }),
+        .delete => _ = try choose_pick.run(e, .delete, .{ .cell = row }),
+        .rename, .copy => if (rename.own(e, row)) {
+            try rename.ask(e, (try opening.cellFile(e, a, row)).path.?, word == .copy);
+        },
+        .path, .folder => {
+            const source = e.project.techSource(row) orelse row;
+            const path = (try opening.cellFile(e, a, source)).path orelse
+                return e.say("a built-in part has no file");
+            if (word == .path) {
+                if (e.out.clip) |old| e.gpa.free(old);
+                e.out.clip = null;
+                e.out.clip = try e.gpa.dupe(u8, path);
+                return e.sayf("copied the path of {s}", .{std.fs.path.basename(path)});
+            }
+            const dir: std.Uri.Component = .{ .raw = std.fs.path.dirname(path).? };
+            const url = try std.fmt.allocPrint(e.gpa, "file://{f}", .{
+                std.fmt.alt(dir, .formatPath),
+            });
+            errdefer e.gpa.free(url);
+            try e.out.urls.append(e.gpa, url);
+        },
+    }
 }
 
 /// The relative path of index row `row` in its library: `<dir>/<stem>.<kind>`.
@@ -200,7 +257,6 @@ pub fn showFile(e: *Editor, rel: []const u8, bytes: []const u8) Allocator.Error!
     const path = try std.fmt.allocPrint(gpa, "{s}/.schemify/text/file-{s}", .{ root, key });
     defer gpa.free(path);
     try text_tab.open(e, rel[base..], path, body.items);
-    assert(e.session.tabs.tabs.items.len <= @import("../../entity/session/session.zig").tabs.TABS_MAX);
 }
 
 fn file(e: *Editor, node: []const u8) Allocator.Error!void {
@@ -222,7 +278,7 @@ fn file(e: *Editor, node: []const u8) Allocator.Error!void {
 
 /// `explorer.pick` from row `node`: a Search hit or cell row opens its cell unless shown
 /// (the pump reads an unopened one; the hit selects once it shows), then a hit or an
-/// outline row selects by an exact search.
+/// outline row selects by an exact search. A cell row's arrow folds its hits.
 fn pick(e: *Editor, node: []const u8) Allocator.Error!void {
     assert(node.len < 1 << 16);
     assert(e.find.hits.items.len <= panes.find.HITS_MAX);
@@ -230,14 +286,22 @@ fn pick(e: *Editor, node: []const u8) Allocator.Error!void {
         (if (k < e.find.hits.items.len) e.find.hits.items[k] else null)
     else
         null;
+    if (hit == null and std.mem.endsWith(u8, node, ".arrow")) {
+        const name = node[0 .. node.len - ".arrow".len];
+        const r = node_id.suffixIndex(name, "search.cell.") orelse return;
+        var arena = e.find_arena.promote(e.gpa);
+        defer e.find_arena = arena.state;
+        return e.find.fold(arena.allocator(), @intCast(r));
+    }
     const by_hit: ?[2][]const u8 = if (hit) |x| switch (x.kind) {
-        .inst => .{ "name", x.name },
-        .net, .text => .{ "*", x.name },
-        .cell => null,
+        .part, .value => .{ "name", x.name },
+        .net => .{ "net", x.name },
+        .text => .{ "text", x.name },
+        .cell, .param => null,
     } else null;
     const row: ?usize = if (hit) |h| h.row else node_id.suffixIndex(node, "search.cell.");
     if (row) |r| {
-        if (r >= e.project.cells.rows.len) return e.sayf("explorer.pick: no cell row {d}", .{r});
+        if (r >= e.project.cells.rows.len) return e.say("the list changed: click again");
         const shown = if (e.active()) |a| a[0] else null;
         const h = e.project.openHandle(@intCast(r));
         if (shown == null or h == null or !h.?.eql(shown.?)) {
@@ -250,7 +314,8 @@ fn pick(e: *Editor, node: []const u8) Allocator.Error!void {
     try selectNamed(e, h, what[0], what[1]);
 }
 
-/// Selects the objects of `h` whose `field` matches `value` whole, and says how many.
+/// Selects the objects of `h` whose `field` matches `value` whole, says how many, and brings them
+/// into sight, on the schematic where they are.
 pub fn selectNamed(
     e: *Editor,
     h: doc.open.DocHandle,
@@ -263,7 +328,15 @@ pub fn selectNamed(
     defer arena.deinit();
     const q: Query = .{ .field = field, .value = value, .exact = true };
     const keys = try find(arena.allocator(), d, q);
-    try e.sayf("{s}: {d} object(s)", .{ value, keys.len });
+    switch (keys.len) {
+        0 => try e.sayf("{s} is not in the drawing", .{value}),
+        1 => try e.sayf("{s} selected", .{value}),
+        else => |n| try e.sayf("{s}: {d} selected", .{ value, n }),
+    }
+    if (keys.len > 0 and work_cmd.missing(e, .schematic) == null) {
+        try work_cmd.onCanvas(e, .schematic);
+        e.flags.reveal = true; // once this drawing is the scene's
+    }
     try e.setSelection(keys);
 }
 

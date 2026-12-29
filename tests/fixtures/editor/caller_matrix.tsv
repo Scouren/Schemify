@@ -335,6 +335,9 @@ edit.vertical_flip_selected_objects	shbench	run	run	run	run	run
 explorer.file	shcomp	run	run	run	run	run
 explorer.file	shprim	run	run	run	run	run
 explorer.file	shbench	run	run	run	run	run
+explorer.menu	shcomp	run	explorer.menu: needs you (a click or a key), not a Lua call	explorer.menu: needs you (a click or a key), not the command stream	explorer.menu: needs you (a click or a key), not a plugin	explorer.menu: needs you (a click or a key), not the agent
+explorer.menu	shprim	run	explorer.menu: needs you (a click or a key), not a Lua call	explorer.menu: needs you (a click or a key), not the command stream	explorer.menu: needs you (a click or a key), not a plugin	explorer.menu: needs you (a click or a key), not the agent
+explorer.menu	shbench	run	explorer.menu: needs you (a click or a key), not a Lua call	explorer.menu: needs you (a click or a key), not the command stream	explorer.menu: needs you (a click or a key), not a plugin	explorer.menu: needs you (a click or a key), not the agent
 explorer.pick	shcomp	run	run	run	run	run
 explorer.pick	shprim	run	run	run	run	run
 explorer.pick	shbench	run	run	run	run	run
@@ -407,6 +410,9 @@ file.quit	shbench	run	run	run	run	run
 file.reload	shcomp	run	run	run	run	run
 file.reload	shprim	run	run	run	run	run
 file.reload	shbench	run	run	run	run	run
+file.rename	shcomp	run	file.rename: needs you (a click or a key), not a Lua call	file.rename: needs you (a click or a key), not the command stream	file.rename: needs you (a click or a key), not a plugin	file.rename: needs you (a click or a key), not the agent
+file.rename	shprim	run	file.rename: needs you (a click or a key), not a Lua call	file.rename: needs you (a click or a key), not the command stream	file.rename: needs you (a click or a key), not a plugin	file.rename: needs you (a click or a key), not the agent
+file.rename	shbench	run	file.rename: needs you (a click or a key), not a Lua call	file.rename: needs you (a click or a key), not the command stream	file.rename: needs you (a click or a key), not a plugin	file.rename: needs you (a click or a key), not the agent
 file.save	shcomp	run	run	run	run	run
 file.save	shprim	run	run	run	run	run
 file.save	shbench	run	run	run	run	run

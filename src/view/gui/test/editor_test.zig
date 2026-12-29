@@ -315,6 +315,10 @@ test "the wheel over a list's clickable rows scrolls the list, and only that one
     try t.expectEqual(@as(f32, 0), sc.chrome.kept(sc.strings.find("explorer.cell").?, 0));
 }
 
+/// A window's divider dragged from one point to another: the second frame of the size lays a split
+/// out by its share of that size.
+const DRAG = "frame\nviewport 800 600\nframe\nframe\npointer {d} {d}\nframe\nbuttons left\nframe\n";
+
 test "dragging the line under the Explorer's tree resizes the outline, within the dock" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();
@@ -329,16 +333,16 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
     for ([_]f32{ 60, 2000 }) |up| {
         const r = try rectOf(&s, sc, box);
         const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
-        const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
+        const records = DRAG ++
             "pointer {d} {d}\nframe\nbuttons\nframe\npointer 500 300\nframe\n";
         const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - up });
         s = try replay.run(&app, drag);
-        s = try replay.run(&app, "frame\nviewport 800 600\nframe\npointer 500 301\nframe\n");
+        s = try replay.run(&app, "frame\nviewport 800 600\nframe\nframe\npointer 500 301\nframe\n");
         if (up == 60) try t.expectApproxEqAbs(@as(f32, 310), shown(&s, sc, box), 1);
     }
     try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
-    // A shorter window: the outline gives room back, the tree stays in sight.
-    const short = "frame\nviewport 800 400\nframe\npointer 500 200\nframe\n" ++
+    // A shorter window: both give way, and the tree keeps its least height.
+    const short = "frame\nviewport 800 400\nframe\nframe\npointer 500 200\nframe\n" ++
         "pointer 500 201\nframe\n";
     s = try replay.run(&app, short);
     try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
@@ -366,13 +370,14 @@ test "a dragged divider is where it was left after a restart, and only that one 
         const r = try rectOf(&s, app.ed.?, box);
         const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
         var rec: [512]u8 = undefined;
-        const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
+        const records = DRAG ++
             "pointer {d} {d}\nframe\nbuttons\nframe\npointer 500 300\nframe\n";
         const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - 60 });
         _ = try replay.run(&app, drag);
     } // the app's end waits for its writes
     const saved = try tmp.dir.readFileAlloc(t.io, file, a, .limited(1 << 16));
-    try t.expectEqualStrings(old ++ "set split.explorer.split 310\n", saved);
+    const share = old ++ "set split.explorer.split 0."; // of the dock, whatever its height
+    try t.expect(std.mem.startsWith(u8, saved, share));
     var app = try editorApp(&env);
     defer app.deinit();
     const s = try openBy(&app, "activity.explorer");

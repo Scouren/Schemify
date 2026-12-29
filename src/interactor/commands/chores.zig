@@ -7,6 +7,7 @@
 //!   is (a saving document is dirty until its bytes land).
 //! - `switch_to`: a file of another project; the app replaces the project when no save is in
 //!   flight and nothing would be lost (`blocks`, `replaceProject`).
+//! - `renames`: a cell file's new path (`rename.zig`), once no save is in flight.
 //! - `removes`, `list_raw`/`raw`: Delete files, and the waves chooser's `*.raw` listing (the
 //!   deck chooser's rule decks, from the project and the kit's `libs.tech`).
 //!
@@ -24,6 +25,7 @@ const files = @import("files.zig");
 const queue = @import("queue.zig");
 const dialogs = @import("dialogs.zig");
 const export_cmd = @import("export_cmd.zig");
+const rename = @import("rename.zig");
 const Editor = ed.Editor;
 
 /// Files a chooser lists at most.
@@ -37,6 +39,7 @@ const Remove = struct { path: []u8, lib: u8 };
 /// What is asked of the pump (strings `gpa`-owned).
 pub const Pending = struct {
     removes: std.ArrayList(Remove) = .empty,
+    renames: std.ArrayList(rename.Want) = .empty,
     /// The waves chooser wants the project's `*.raw` files listed.
     list_raw: bool = false,
     /// The last listing, relative to the project root.
@@ -52,8 +55,10 @@ pub const Pending = struct {
     pub fn deinit(p: *Pending, gpa: Allocator) void {
         assert(p.removes.items.len <= 1 << 16);
         for (p.removes.items) |r| gpa.free(r.path);
+        for (p.renames.items) |r| r.deinit(gpa);
         for (p.raw.items) |r| gpa.free(r);
         p.removes.deinit(gpa);
+        p.renames.deinit(gpa);
         p.raw.deinit(gpa);
         if (p.switch_to) |s| gpa.free(s);
         p.exports.deinit(gpa);
@@ -63,8 +68,8 @@ pub const Pending = struct {
     /// Whether the pump has something to do (the window keeps polling).
     pub fn busy(p: *const Pending) bool {
         assert(p.removes.items.len <= 1 << 16);
-        return p.removes.items.len > 0 or p.list_raw or p.wait != null or p.switch_to != null or
-            p.exports.busy();
+        return p.removes.items.len > 0 or p.renames.items.len > 0 or p.list_raw or
+            p.wait != null or p.switch_to != null or p.exports.busy();
     }
 };
 
@@ -139,6 +144,13 @@ pub fn answer(e: *Editor, io: std.Io) Allocator.Error!void {
         var arena: std.heap.ArenaAllocator = .init(e.gpa);
         defer arena.deinit();
         try removed(e, io, arena.allocator(), r);
+    }
+    while (!saving(e)) { // a save in flight would write the old file again
+        const w = p.renames.pop() orelse break;
+        defer w.deinit(e.gpa);
+        var arena: std.heap.ArenaAllocator = .init(e.gpa);
+        defer arena.deinit();
+        try rename.answer(e, io, arena.allocator(), w);
     }
     if (p.list_raw) {
         p.list_raw = false;

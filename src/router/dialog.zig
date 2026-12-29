@@ -43,7 +43,13 @@ pub const TextFor = union(enum(u8)) {
     layer_color,
     /// The name to save the docks as.
     layout_name,
+    /// The new path of the cell file `from`, or its copy's.
+    path: struct { from: []const u8, copy: bool },
 };
+
+/// What a right-clicked row of the Explorer or of Search is: an index row, a place for a new cell,
+/// or a part or net of the open one, which is selected, by its name.
+pub const RowMenu = union(enum(u8)) { cell: u32, new, part: []const u8, net: []const u8 };
 
 /// One row of a fields dialog.
 pub const Field = struct {
@@ -102,6 +108,8 @@ pub const Dialog = union(enum(u8)) {
     ctx: struct { selected: bool },
     /// A pane's menu (the dock header's `···`), by pane id.
     pane_menu: []const u8,
+    /// The menu of a row of the Explorer.
+    row_menu: RowMenu,
     /// The menu of a button of the view strip: its place in the strip (`work_cmd.Name`).
     view_menu: u8,
     layers,
