@@ -530,9 +530,7 @@ pub fn fitWorld(e: *Editor, p: [2]f64, q: [2]f64) void {
     };
     assert(b[0] <= b[2]);
     assert(b[1] <= b[3]);
-    var cam = e.camera();
-    cam.fit(e.canvas, b);
-    e.setCamera(cam);
+    ops_mod.fitBox(e, b);
 }
 
 fn restartLine(e: *Editor, p: Pt) Allocator.Error!void {

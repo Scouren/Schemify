@@ -143,7 +143,7 @@ fn seed(ctx: *const platform.Context) u64 {
 pub fn pump(s: *Screen) !void {
     const e = &s.ed;
     try editor.saving.pump(e, s.writer.io, &s.writer);
-    try export_png.pump(e, s.writer.io);
+    try export_png.pump(e, s.writer.io, s.cm.scene.labels);
     try answers.give(s);
     if (e.saves.project_reload) try reloadProject(s);
     if (e.saves.reindex.items.len > 0) try reindexLibs(s);

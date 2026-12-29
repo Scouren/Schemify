@@ -35,9 +35,10 @@ pub fn runLayout(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(arg.len < 1 << 16);
     switch (cmd) {
         .layout => return layout_cmd.apply(e, arg),
+        .layout_delete => return layout_cmd.delete(e, arg),
         .zen => return toggleZen(e),
         .layout_save => {
-            e.openText(.layout_name, "Save the docks as layout (a name)");
+            e.openText(.layout_name, "Name this layout: the panes that are open and their sizes");
             return true;
         },
         else => dropZen(e),

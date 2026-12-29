@@ -201,6 +201,28 @@ pub fn saveLayout(
     return null;
 }
 
+/// Forgets saved layout `name` in the layouts file and the table; appends the file's new text to
+/// `text`. False, nothing changed, when none has that name (one of init.lua's is not the editor's).
+pub fn removeLayout(
+    c: *Config,
+    name: []const u8,
+    text: *std.ArrayList(u8),
+    scratch: Allocator,
+) !bool {
+    const saved = for (c.saved_layouts.items, 0..) |l, i| {
+        if (std.mem.eql(u8, l.name, name)) break i;
+    } else return false;
+    _ = c.saved_layouts.orderedRemove(saved);
+    for (c.table.layouts.items, 0..) |l, i| if (std.mem.eql(u8, l.name, name)) {
+        _ = c.table.layouts.orderedRemove(i);
+        break;
+    };
+    try layout.write(scratch, c.saved_layouts.items, text);
+    c.table.epoch +%= 1;
+    c.table.assertInvariants();
+    return true;
+}
+
 /// Lays `p` over the table now and keeps it; one note per change.
 pub fn impose(
     c: *Config,

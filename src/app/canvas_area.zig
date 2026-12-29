@@ -33,7 +33,8 @@ pub fn grabFrame(ctx: *anyopaque) ?raster.Pixels {
     s.shot.resize(s.gpa, sw.Framebuffer.len(w, h)) catch return null;
     var fb: sw.Framebuffer = .init(s.shot.items, w, h, .rgba8);
     const images = s.pictures.images(&s.images, s.icons.image());
-    raster.paint(s.gpa, &fb, list, images, s.shown_scale, .rgb(0, 0, 0)) catch return null;
+    const labels = s.cm.scene.labels;
+    raster.paint(s.gpa, &fb, list, images, labels, s.shown_scale, .rgb(0, 0, 0)) catch return null;
     return .{ .data = fb.pixels, .width = w, .height = h, .stride = fb.stride, .bgra = false };
 }
 
@@ -171,6 +172,7 @@ pub fn presentWaves(s: *Screen, f: *Frame) !void {
     const plot = shownPlot(sim) orelse return s.wd.clear();
     const r = nodeRect(s, f, "results.dock") orelse return s.wd.clear();
     const size = [2]f32{ r.x1 - r.x0, r.y1 - r.y0 };
+    s.wd.light = editor.theme_cmd.isLight(&s.ed);
     _ = try s.wd.present(s.gpa, sim.epoch, .{
         .plot = plot,
         .shown = sim.shown.items,

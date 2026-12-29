@@ -50,6 +50,7 @@ test "default ui composes without health rows" {
     const want = [_][]const u8{
         "File",      "Edit",       "Options", "View", "Properties", "Layers",  "Tools",    "Symbol",
         "Highlight", "Simulation", "Waves",   "Help", "-",          "Netlist", "Simulate",
+        "", "", // the room before the project's name, and the name
     };
     const bar = f.node("menubar");
     var c = bar + 1;

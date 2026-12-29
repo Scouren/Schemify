@@ -1,4 +1,4 @@
-entries 231
+entries 232
 0	file.clear_schematic	File: New schematic	Ctrl+N
 1	file.clear_symbol	File: New symbol	Ctrl+Shift+N
 2	file.create_new_window_tab	File: New tab	X
@@ -79,164 +79,165 @@ entries 231
 77	view.set_snap_value	View: Snap step…	Ctrl+G
 78	view.set_grid_spacing	View: Grid step…	
 79	view.toggle_colorscheme	View: Light or dark canvas	Shift+O
-80	view.theme.xschem	View: Classic theme	
-81	view.store.theme	View: More themes…	
-82	view.ui_zoom_in	View: Larger interface	
-83	view.ui_zoom_out	View: Smaller interface	
-84	view.ui_zoom_reset	View: Normal interface size	
-85	view.dim_colors	View: Dim the colours	
-86	view.change_current_layer_color	View: Colour of the current layer…	
-87	view.reset_all_colors_to_default	View: Reset the colours	
-88	view.toggle_variable_line_width	View: Line width follows the zoom	_
-89	view.set_line_width	View: Line width…	Alt+-
-90	view.show_hide.visible_layers	Show: Layers…	
-91	view.show_hide.symbol_text	Show: Text in symbols	Ctrl+B
-92	view.show_hide.draw_grid_axes	Show: Axes	
-93	view.show_hide.show_toolbar	Show: Toolbar	
-94	view.show_hide.show_erc_info_window	Show: Checks	
-95	properties.edit	Properties: Edit…	Q
-96	properties.edit_with_editor	Properties: Edit in your text editor	Shift+Q
-97	properties.view	Properties: Show as text	Ctrl+Shift+Q
-98	properties.toggle_ignore_attribute_on_selected_inst	Properties: Leave out of the netlist, or put back	Shift+T
-99	properties.edit_header_license_text	Properties: Header and licence…	Shift+B
-100	properties.edit_file_danger	Properties: Edit the file as text…	Alt+Q
-101	layers.set_current.0	Layers: 0  Background	Ctrl+0
-102	layers.set_current.1	Layers: 1  Wires	Ctrl+1
-103	layers.set_current.2	Layers: 2  Grid	Ctrl+2
-104	layers.set_current.3	Layers: 3  Text	Ctrl+3
-105	layers.set_current.4	Layers: 4  Symbols	Ctrl+4
-106	layers.set_current.5	Layers: 5  Pins	Ctrl+5
-107	layers.set_current.6	Layers: 6	Ctrl+6
-108	layers.set_current.7	Layers: 7	Ctrl+7
-109	layers.set_current.8	Layers: 8	Ctrl+8
-110	layers.set_current.9	Layers: 9	Ctrl+9
-111	layers.set_current.10	Layers: 10	
-112	layers.set_current.11	Layers: 11	
-113	layers.set_current.12	Layers: 12	
-114	layers.set_current.13	Layers: 13	
-115	layers.set_current.14	Layers: 14	
-116	layers.set_current.15	Layers: 15	
-117	layers.set_current.16	Layers: 16	
-118	layers.set_current.17	Layers: 17	
-119	layers.set_current.18	Layers: 18	
-120	layers.set_current.19	Layers: 19	
-121	layers.set_current.20	Layers: 20	
-122	layers.set_current.21	Layers: 21	
-123	tools.insert_symbol	Tools: Insert a part…	Ins
-124	tools.insert_wire	Tools: Draw a wire	W
-125	tools.insert_snap_wire	Tools: Draw a wire from the nearest pin	Shift+W
-126	tools.insert_text	Tools: Text…	T
-127	tools.insert_line	Tools: Line	L
-128	tools.insert_rect	Tools: Rectangle	R
-129	tools.insert_polygon	Tools: Polygon	P
-130	tools.insert_arc	Tools: Arc	Shift+C
-131	tools.insert_circle	Tools: Circle	Ctrl+Shift+C
-132	tools.search	Tools: Find…	Ctrl+F
-133	tools.select_all_connected_wires_labels_pins	Tools: Select the whole net	
-134	tools.select_conn_wires_stop_at_junctions	Tools: Select the net up to its junctions	
-135	tools.align_to_grid	Tools: Align to the grid	Alt+U
-136	tools.join_trim_wires	Tools: Join and trim wires	&
-137	tools.break_wires_at_selected_instance_pins	Tools: Break wires at the selected pins	!
-138	tools.remove_wires_running_through_selected_in	Tools: Remove wires across the selected parts	Ctrl+!
-139	tools.break_wires_at_mouse_position	Tools: Break the wire at the pointer	
-140	tools.break_wires_at_mouse_position_align_cut	Tools: Break the wire at the pointer, on the grid	
-141	symbol.make_symbol_from_schematic	Symbol: Make the symbol from the schematic	A
-142	symbol.make_schematic_from_symbol	Symbol: Make the schematic from the symbol	Ctrl+L
-143	symbol.make_schematic_and_symbol_from_selected	Symbol: Make a cell from the selection	Ctrl+Shift+H
-144	symbol.place_schematic_input_port	Symbol: Input port…	Ctrl+P
-145	symbol.place_schematic_output_port	Symbol: Output port…	Ctrl+Shift+P
-146	symbol.place_net_pin_label	Symbol: Net label…	Alt+L
-147	symbol.place_net_wire_label	Symbol: Net label on a wire…	Shift+Alt+L
-148	symbol.place_symbol_pin	Symbol: Symbol pin…	Alt+P
-149	symbol.attach_net_labels_to_component_instance	Symbol: Label the pins of the selected parts	Shift+H
-150	symbol.create_symbol_pins_from_selected_schemat	Symbol: Symbol pins from the selected ports	Alt+H
-151	symbol.list_of_nets.print_list_of_highlight_nets	Highlighted nets: List them	J
-152	symbol.list_of_nets.print_list_of_highlight_nets_with_buses	Highlighted nets: List them, buses bit by bit	Ctrl+Alt+J
-153	symbol.list_of_nets.create_labels_from_highlight_nets	Highlighted nets: Place their labels	Alt+J
-154	symbol.list_of_nets.create_labels_from_highlight_nets_with_i	Highlighted nets: Place their labels, named i…	Shift+Alt+J
-155	symbol.list_of_nets.create_pins_from_highlight_nets	Highlighted nets: Place their ports	Ctrl+J
-156	symbol.show_symbols.show_symbol_details	Draw symbols as: Their drawing	
-157	symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	Draw symbols as: Boxes for cells with a schematic	
-158	symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	Draw symbols as: Boxes for all	
-159	symbol.set_symbol_width	Symbol: Symbol width…	
-160	highlight.highlight_selected_net_pins	Highlight: Highlight the selected nets	K
-161	highlight.select_hilight_nets_pins	Highlight: Select the highlighted nets	Alt+K
-162	highlight.un_highlight_selected_net_pins	Highlight: Clear the selected ones	Ctrl+K
-163	highlight.un_highlight_all_net_pins	Highlight: Clear all	Shift+K
-164	highlight.send_selected_net_pins_to_viewer	Highlight: Plot the selected nets	Alt+G
-165	highlight.auto_highlight_net_pins	Highlight: Highlight what is selected	
-166	highlight.enable_highlight_connected_instances	Highlight: Highlight the parts on a net too	
-167	highlight.increment_hilight_color	Highlight: A new colour each time	
-168	highlight.highlight_net_pin_mismatches_on_sel_inst	Highlight: Find nets named unlike their pin	Shift+X
-169	highlight.highlight_duplicate_instance_names	Highlight: Find duplicate names	#
-170	highlight.rename_duplicate_instance_names	Highlight: Rename duplicates	Ctrl+#
-171	highlight.select_overlapped_instances	Highlight: Find overlapping parts	
-172	highlight.set_schematic_to_compare_and_compare_wit	Highlight: Compare with a schematic…	
-173	highlight.compare_schematics	Highlight: Show the differences	
-174	highlight.swap_compare_schematics	Highlight: Swap the two	
-175	highlight.view_only_probes	Highlight: Show probes only	5
-176	sim.simulate	Simulation: Simulate	S
-177	sim.cancel	Simulation: Stop	
-178	sim.optimize	Simulation: Optimize	
-179	sim.new_bench	Simulation: New bench for this cell	
-180	sim.netlist	Simulation: Make the netlist	N
-181	sim.netlist_top_only	Simulation: Make the netlist of this level	Shift+N
-182	simulation.edit_netlist	Simulation: Edit the netlist	
-183	simulation.show_netlist_after_netlist_command	Simulation: Show the netlist once made	Shift+A
-184	view.results	Simulation: Results	
-185	view.checks	Simulation: Checks	
-186	simulation.view_last_job_data	Simulation: Last output	
-187	simulation.view_last_job_errors	Simulation: Last errors	
-188	simulation.list_running_sub_processes	Simulation: Running programs	
-189	simulation.send_highlighted_nets_to_viewer	Simulation: Plot the highlighted nets	Ctrl+Shift+X
-190	simulation.graphs.add_waveform_graph	Graphs: Add a graph to the schematic	
-191	simulation.graphs.annotate_operating_point_into_schematic	Graphs: Write the operating point on the schematic	
-192	simulation.graphs.auto_highlight_plotted_nets	Graphs: Highlight plotted nets	
-193	simulation.changelog_from_current_hierarchy	Simulation: Changelog of the cells below	
-194	waves.load.op	Waves: Operating point…	
-195	waves.load.dc	Waves: DC sweep…	
-196	waves.load.ac	Waves: AC…	
-197	waves.load.tran	Waves: Transient…	
-198	waves.load.noise	Waves: Noise…	
-199	waves.load.sp	Waves: S-parameters…	
-200	waves.load.spectrum	Waves: Spectrum…	
-201	waves.op_annotate	Waves: Show the operating point on the schematic	
-202	waves.external_viewer	Waves: Open in your own viewer	
-203	waves.clear	Waves: Clear	
-204	help.help	Help: First steps	?
-205	help.guide	Help: Manual on the web	
-206	help.check_updates	Help: Check for updates	
-207	help.about	Help: About Schemify	
-208	git.diff	Git: diff	
-209	Hello	Hello	
-210	view.layout.wide	Layout: wide	
-211	tools.cycle_manhattan	tools.cycle_manhattan	Space
-212	layers.draw_all_layers	layers.draw_all_layers	<
-213	layers.draw_current_layer_only	layers.draw_current_layer_only	>
-214	edit.unselect_under_mouse	edit.unselect_under_mouse	D
-215	tools.close_polygon	tools.close_polygon	Enter
-216	view.pan_left	view.pan_left	Left
-217	view.pan_right	view.pan_right	Right
-218	view.pan_up	view.pan_up	Up
-219	view.pan_down	view.pan_down	Down
-220	view.line_width_increase	view.line_width_increase	Ctrl++
-221	view.line_width_decrease	view.line_width_decrease	Ctrl+-
-222	view.toggle_fill_pattern	view.toggle_fill_pattern	Ctrl+=
-223	file.component_browser	file.component_browser	Ctrl+I
-224	tab.prev	tab.prev	Ctrl+Left
-225	tab.next	tab.next	Ctrl+Right
-226	edit.unselect_area	edit.unselect_area	Shift+D
-227	view.pan_center	view.pan_center	Shift+P
-228	view.zoom_selection	view.zoom_selection	Ctrl+Shift+F
-229	options.cycle_netlist_format	options.cycle_netlist_format	Ctrl+Shift+V
-230	symbol.show_symbols.cycle	symbol.show_symbols.cycle	Alt+B
+80	view.settings.appearance	View: Light or dark window…	
+81	view.theme.xschem	View: Classic theme	
+82	view.store.theme	View: More themes…	
+83	view.ui_zoom_in	View: Larger interface	
+84	view.ui_zoom_out	View: Smaller interface	
+85	view.ui_zoom_reset	View: Normal interface size	
+86	view.dim_colors	View: Dim the colours	
+87	view.change_current_layer_color	View: Colour of the current layer…	
+88	view.reset_all_colors_to_default	View: Reset the colours	
+89	view.toggle_variable_line_width	View: Line width follows the zoom	_
+90	view.set_line_width	View: Line width…	Alt+-
+91	view.show_hide.visible_layers	Show: Layers…	
+92	view.show_hide.symbol_text	Show: Text in symbols	Ctrl+B
+93	view.show_hide.draw_grid_axes	Show: Axes	
+94	view.show_hide.show_toolbar	Show: Toolbar	
+95	view.show_hide.show_erc_info_window	Show: Checks	
+96	properties.edit	Properties: Edit…	Q
+97	properties.edit_with_editor	Properties: Edit in your text editor	Shift+Q
+98	properties.view	Properties: Show as text	Ctrl+Shift+Q
+99	properties.toggle_ignore_attribute_on_selected_inst	Properties: Leave out of the netlist, or put back	Shift+T
+100	properties.edit_header_license_text	Properties: Header and licence…	Shift+B
+101	properties.edit_file_danger	Properties: Edit the file as text…	Alt+Q
+102	layers.set_current.0	Layers: 0  Background	Ctrl+0
+103	layers.set_current.1	Layers: 1  Wires	Ctrl+1
+104	layers.set_current.2	Layers: 2  Grid	Ctrl+2
+105	layers.set_current.3	Layers: 3  Text	Ctrl+3
+106	layers.set_current.4	Layers: 4  Symbols	Ctrl+4
+107	layers.set_current.5	Layers: 5  Pins	Ctrl+5
+108	layers.set_current.6	Layers: 6	Ctrl+6
+109	layers.set_current.7	Layers: 7	Ctrl+7
+110	layers.set_current.8	Layers: 8	Ctrl+8
+111	layers.set_current.9	Layers: 9	Ctrl+9
+112	layers.set_current.10	Layers: 10	
+113	layers.set_current.11	Layers: 11	
+114	layers.set_current.12	Layers: 12	
+115	layers.set_current.13	Layers: 13	
+116	layers.set_current.14	Layers: 14	
+117	layers.set_current.15	Layers: 15	
+118	layers.set_current.16	Layers: 16	
+119	layers.set_current.17	Layers: 17	
+120	layers.set_current.18	Layers: 18	
+121	layers.set_current.19	Layers: 19	
+122	layers.set_current.20	Layers: 20	
+123	layers.set_current.21	Layers: 21	
+124	tools.insert_symbol	Tools: Insert a part…	Ins
+125	tools.insert_wire	Tools: Draw a wire	W
+126	tools.insert_snap_wire	Tools: Draw a wire from the nearest pin	Shift+W
+127	tools.insert_text	Tools: Text…	T
+128	tools.insert_line	Tools: Line	L
+129	tools.insert_rect	Tools: Rectangle	R
+130	tools.insert_polygon	Tools: Polygon	P
+131	tools.insert_arc	Tools: Arc	Shift+C
+132	tools.insert_circle	Tools: Circle	Ctrl+Shift+C
+133	tools.search	Tools: Find…	Ctrl+F
+134	tools.select_all_connected_wires_labels_pins	Tools: Select the whole net	
+135	tools.select_conn_wires_stop_at_junctions	Tools: Select the net up to its junctions	
+136	tools.align_to_grid	Tools: Align to the grid	Alt+U
+137	tools.join_trim_wires	Tools: Join and trim wires	&
+138	tools.break_wires_at_selected_instance_pins	Tools: Break wires at the selected pins	!
+139	tools.remove_wires_running_through_selected_in	Tools: Remove wires across the selected parts	Ctrl+!
+140	tools.break_wires_at_mouse_position	Tools: Break the wire at the pointer	
+141	tools.break_wires_at_mouse_position_align_cut	Tools: Break the wire at the pointer, on the grid	
+142	symbol.make_symbol_from_schematic	Symbol: Make the symbol from the schematic	A
+143	symbol.make_schematic_from_symbol	Symbol: Make the schematic from the symbol	Ctrl+L
+144	symbol.make_schematic_and_symbol_from_selected	Symbol: Make a cell from the selection	Ctrl+Shift+H
+145	symbol.place_schematic_input_port	Symbol: Input port…	Ctrl+P
+146	symbol.place_schematic_output_port	Symbol: Output port…	Ctrl+Shift+P
+147	symbol.place_net_pin_label	Symbol: Net label…	Alt+L
+148	symbol.place_net_wire_label	Symbol: Net label on a wire…	Shift+Alt+L
+149	symbol.place_symbol_pin	Symbol: Symbol pin…	Alt+P
+150	symbol.attach_net_labels_to_component_instance	Symbol: Label the pins of the selected parts	Shift+H
+151	symbol.create_symbol_pins_from_selected_schemat	Symbol: Symbol pins from the selected ports	Alt+H
+152	symbol.list_of_nets.print_list_of_highlight_nets	Highlighted nets: List them	J
+153	symbol.list_of_nets.print_list_of_highlight_nets_with_buses	Highlighted nets: List them, buses bit by bit	Ctrl+Alt+J
+154	symbol.list_of_nets.create_labels_from_highlight_nets	Highlighted nets: Place their labels	Alt+J
+155	symbol.list_of_nets.create_labels_from_highlight_nets_with_i	Highlighted nets: Place their labels, named i…	Shift+Alt+J
+156	symbol.list_of_nets.create_pins_from_highlight_nets	Highlighted nets: Place their ports	Ctrl+J
+157	symbol.show_symbols.show_symbol_details	Draw symbols as: Their drawing	
+158	symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	Draw symbols as: Boxes for cells with a schematic	
+159	symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	Draw symbols as: Boxes for all	
+160	symbol.set_symbol_width	Symbol: Symbol width…	
+161	highlight.highlight_selected_net_pins	Highlight: Highlight the selected nets	K
+162	highlight.select_hilight_nets_pins	Highlight: Select the highlighted nets	Alt+K
+163	highlight.un_highlight_selected_net_pins	Highlight: Clear the selected ones	Ctrl+K
+164	highlight.un_highlight_all_net_pins	Highlight: Clear all	Shift+K
+165	highlight.send_selected_net_pins_to_viewer	Highlight: Plot the selected nets	Alt+G
+166	highlight.auto_highlight_net_pins	Highlight: Highlight what is selected	
+167	highlight.enable_highlight_connected_instances	Highlight: Highlight the parts on a net too	
+168	highlight.increment_hilight_color	Highlight: A new colour each time	
+169	highlight.highlight_net_pin_mismatches_on_sel_inst	Highlight: Find nets named unlike their pin	Shift+X
+170	highlight.highlight_duplicate_instance_names	Highlight: Find duplicate names	#
+171	highlight.rename_duplicate_instance_names	Highlight: Rename duplicates	Ctrl+#
+172	highlight.select_overlapped_instances	Highlight: Find overlapping parts	
+173	highlight.set_schematic_to_compare_and_compare_wit	Highlight: Compare with a schematic…	
+174	highlight.compare_schematics	Highlight: Show the differences	
+175	highlight.swap_compare_schematics	Highlight: Swap the two	
+176	highlight.view_only_probes	Highlight: Show probes only	5
+177	sim.simulate	Simulation: Simulate	S
+178	sim.cancel	Simulation: Stop	
+179	sim.optimize	Simulation: Optimize	
+180	sim.new_bench	Simulation: New bench for this cell	
+181	sim.netlist	Simulation: Make the netlist	N
+182	sim.netlist_top_only	Simulation: Make the netlist of this level	Shift+N
+183	simulation.edit_netlist	Simulation: Edit the netlist	
+184	simulation.show_netlist_after_netlist_command	Simulation: Show the netlist once made	Shift+A
+185	view.results	Simulation: Results	
+186	view.checks	Simulation: Checks	
+187	simulation.view_last_job_data	Simulation: Last output	
+188	simulation.view_last_job_errors	Simulation: Last errors	
+189	simulation.list_running_sub_processes	Simulation: Running programs	
+190	simulation.send_highlighted_nets_to_viewer	Simulation: Plot the highlighted nets	Ctrl+Shift+X
+191	simulation.graphs.add_waveform_graph	Graphs: Add a graph to the schematic	
+192	simulation.graphs.annotate_operating_point_into_schematic	Graphs: Write the operating point on the schematic	
+193	simulation.graphs.auto_highlight_plotted_nets	Graphs: Highlight plotted nets	
+194	simulation.changelog_from_current_hierarchy	Simulation: Changelog of the cells below	
+195	waves.load.op	Waves: Operating point…	
+196	waves.load.dc	Waves: DC sweep…	
+197	waves.load.ac	Waves: AC…	
+198	waves.load.tran	Waves: Transient…	
+199	waves.load.noise	Waves: Noise…	
+200	waves.load.sp	Waves: S-parameters…	
+201	waves.load.spectrum	Waves: Spectrum…	
+202	waves.op_annotate	Waves: Show the operating point on the schematic	
+203	waves.external_viewer	Waves: Open in your own viewer	
+204	waves.clear	Waves: Clear	
+205	help.help	Help: First steps	?
+206	help.guide	Help: Manual on the web	
+207	help.check_updates	Help: Check for updates	
+208	help.about	Help: About Schemify	
+209	git.diff	Git: diff	
+210	Hello	Hello	
+211	view.layout.wide	Layout: wide	
+212	tools.cycle_manhattan	tools.cycle_manhattan	Space
+213	layers.draw_all_layers	layers.draw_all_layers	<
+214	layers.draw_current_layer_only	layers.draw_current_layer_only	>
+215	edit.unselect_under_mouse	edit.unselect_under_mouse	D
+216	tools.close_polygon	tools.close_polygon	Enter
+217	view.pan_left	view.pan_left	Left
+218	view.pan_right	view.pan_right	Right
+219	view.pan_up	view.pan_up	Up
+220	view.pan_down	view.pan_down	Down
+221	view.line_width_increase	view.line_width_increase	Ctrl++
+222	view.line_width_decrease	view.line_width_decrease	Ctrl+-
+223	view.toggle_fill_pattern	view.toggle_fill_pattern	Ctrl+=
+224	file.component_browser	file.component_browser	Ctrl+I
+225	tab.prev	tab.prev	Ctrl+Left
+226	tab.next	tab.next	Ctrl+Right
+227	edit.unselect_area	edit.unselect_area	Shift+D
+228	view.pan_center	view.pan_center	Shift+P
+229	view.zoom_selection	view.zoom_selection	Ctrl+Shift+F
+230	options.cycle_netlist_format	options.cycle_netlist_format	Ctrl+Shift+V
+231	symbol.show_symbols.cycle	symbol.show_symbols.cycle	Alt+B
 == 	
 56
 58
 57
+159
 158
 157
-156
 47
 24
 23
@@ -286,39 +287,38 @@ entries 231
 5
 7
 6
-208
-190
-192
-191
 209
+191
+193
+192
+210
+208
 207
-206
-204
 205
-167
-163
-162
-172
-169
+206
 168
-171
-166
-160
-165
 164
-170
-161
-175
+163
 173
+170
+169
+172
+167
+161
+166
+165
+171
+162
+176
 174
-151
+175
 152
 153
 154
 155
-101
+156
 102
-111
+103
 112
 113
 114
@@ -328,17 +328,18 @@ entries 231
 118
 119
 120
-103
 121
-122
 104
+122
+123
 105
 106
 107
 108
 109
 110
-210
+111
+211
 63
 61
 60
@@ -351,126 +352,127 @@ entries 231
 49
 55
 51
+97
+101
 96
 100
-95
 99
 98
-97
+93
+95
+91
 92
 94
-90
-91
-93
-193
-185
-182
-187
+194
 186
-180
+183
+188
+187
 181
+182
+180
 179
-178
+190
+185
 189
 184
-188
-183
-176
 177
-144
-149
-143
-142
-141
-147
-146
+178
 145
 150
+144
+143
+142
 148
-159
-135
-130
-139
-140
-137
-131
-124
-125
-132
-123
+147
+146
+151
+149
+160
 136
-127
-129
-128
+131
+140
+141
 138
-134
-133
+132
+125
 126
+133
+124
+137
+128
+130
+129
+139
+135
+134
+127
 65
 66
 76
-80
+81
+87
 86
-85
 75
 68
 67
 78
-82
+83
 64
 79
-88
+80
 89
-81
-84
+90
+82
+85
 74
-87
+88
 69
-83
+84
 77
 71
 72
 73
 70
+197
+204
 196
+199
 203
 195
-198
-202
-194
-199
-201
 200
-197
-226
-214
-223
-212
-213
-229
-230
-225
-224
-215
-211
-221
-220
+202
+201
+198
 227
-219
+215
+224
+213
+214
+230
+231
+226
+225
 216
+212
+222
+221
+228
+220
 217
 218
-222
-228
+219
+223
+229
 == 	edit.undo,file.save_as
 21
 6
 56
 58
 57
+159
 158
 157
-156
 47
 24
 23
@@ -518,39 +520,38 @@ entries 231
 8
 5
 7
-208
-190
-192
-191
 209
+191
+193
+192
+210
+208
 207
-206
-204
 205
-167
-163
-162
-172
-169
+206
 168
-171
-166
-160
-165
 164
-170
-161
-175
+163
 173
+170
+169
+172
+167
+161
+166
+165
+171
+162
+176
 174
-151
+175
 152
 153
 154
 155
-101
+156
 102
-111
+103
 112
 113
 114
@@ -560,17 +561,18 @@ entries 231
 118
 119
 120
-103
 121
-122
 104
+122
+123
 105
 106
 107
 108
 109
 110
-210
+111
+211
 63
 61
 60
@@ -583,117 +585,118 @@ entries 231
 49
 55
 51
+97
+101
 96
 100
-95
 99
 98
-97
+93
+95
+91
 92
 94
-90
-91
-93
-193
-185
-182
-187
+194
 186
-180
+183
+188
+187
 181
+182
+180
 179
-178
+190
+185
 189
 184
-188
-183
-176
 177
-144
-149
-143
-142
-141
-147
-146
+178
 145
 150
+144
+143
+142
 148
-159
-135
-130
-139
-140
-137
-131
-124
-125
-132
-123
+147
+146
+151
+149
+160
 136
-127
-129
-128
+131
+140
+141
 138
-134
-133
+132
+125
 126
+133
+124
+137
+128
+130
+129
+139
+135
+134
+127
 65
 66
 76
-80
+81
+87
 86
-85
 75
 68
 67
 78
-82
+83
 64
 79
-88
+80
 89
-81
-84
+90
+82
+85
 74
-87
+88
 69
-83
+84
 77
 71
 72
 73
 70
+197
+204
 196
+199
 203
 195
-198
-202
-194
-199
-201
 200
-197
-226
-214
-223
-212
-213
-229
-230
-225
-224
-215
-211
-221
-220
+202
+201
+198
 227
-219
+215
+224
+213
+214
+230
+231
+226
+225
 216
+212
+222
+221
+228
+220
 217
 218
-222
-228
+219
+223
+229
 == save	
 5
 6
@@ -701,15 +704,15 @@ entries 231
 69
 46
 77
+188
 187
-186
-189
+190
 40
 51
-190
-181
-202
-98
+191
+182
+203
+99
 38
 39
 59
@@ -720,15 +723,15 @@ entries 231
 69
 46
 77
+188
 187
-186
-189
+190
 40
 51
-190
-181
-202
-98
+191
+182
+203
+99
 38
 39
 59
@@ -739,307 +742,309 @@ entries 231
 0
 9
 63
-141
-150
-157
+142
+151
+158
 19
 64
 59
 61
-168
-149
-155
-153
-183
-13
+169
+150
+156
 154
-98
+184
+13
+155
+99
 == wire	
-102
-124
-136
+103
+125
+137
 52
-133
+134
 31
-147
+148
 30
 51
-139
+140
 57
-137
-125
+138
+126
 53
 54
-134
-138
-140
-202
-84
-82
+135
+139
+141
+203
+85
 83
-191
+84
+192
+222
 221
-220
-173
-92
-183
+174
+93
+80
+184
 == iw	
-124
 125
+126
 13
 38
-136
+137
 52
 31
-202
+203
 30
 51
-190
-96
-165
-172
+191
+97
+166
+173
 57
 53
 54
-152
-154
+153
+155
 14
-92
+93
 75
 65
-218
-210
-94
+219
+211
+95
 74
 2
-93
+94
 71
-219
-216
-72
+220
 217
-90
-227
+72
+218
+91
+228
 1
 67
 70
-185
+186
 66
 68
 78
 64
 77
 0
-184
+185
 76
-80
-89
-73
-228
-49
 81
-91
-85
-55
+90
+73
+229
+49
 82
-223
-174
-50
-187
-186
-87
+92
+86
+55
 83
+224
+175
+50
+188
+187
+88
+84
 39
-97
-221
-220
+98
 222
+221
+223
 45
 79
 40
-175
-84
+176
+85
 44
 69
-156
+80
+157
 46
-173
-167
-164
-88
+174
+168
+165
+89
 56
-179
-86
-189
-183
-193
+180
+87
+190
+184
+194
 == zoom	
 71
 72
 70
 73
-228
-82
+229
 83
 84
-88
+85
+89
 == undo	edit.redo
 21
 38
-214
+215
 40
+159
 158
-157
+191
 190
-189
 61
 == x	
-80
-225
-92
-126
-104
+81
+226
+93
+127
+105
 10
 11
 73
-91
-97
+92
+98
 17
 16
-158
-202
+159
+203
 12
-99
-15
-96
 100
+15
+97
+101
 13
-157
+158
 14
 == net	
 2
-167
-146
-16
-151
-133
-180
-63
-192
+168
 147
-164
-155
-153
-165
-160
-161
+16
+152
 134
 181
-168
-149
-152
+63
+193
+148
+165
+156
 154
-98
-225
+166
+161
+162
+135
+182
+169
+150
+153
+155
+99
+226
 0
 57
-125
+126
 10
 45
 52
 31
 44
 59
-182
+183
 60
 51
-99
+100
 15
-179
+180
 54
-193
-140
-89
-163
+194
+141
+90
+164
 49
-223
+224
 50
+222
 221
-220
 30
-88
-183
-166
+89
+184
+167
+131
+128
+132
+217
 130
 127
-131
-216
+228
 129
-126
+125
 227
-128
-124
-226
-184
-197
+185
+198
 4
+188
 187
-186
-123
+124
 33
 39
-214
+215
 35
 41
 40
-170
-229
+171
+230
 36
 37
 9
 62
-171
-162
-96
-86
-189
 172
-143
-150
-138
-201
-191
+163
+97
+87
+190
+173
+144
+151
+139
+202
+192
 ==   sym  	
 1
-146
-144
-148
+147
 145
-159
+149
+146
+160
 42
 45
-230
-151
-158
+231
+152
+159
+157
+148
 156
-147
-155
-153
+154
+144
 143
 142
-141
+151
 150
-149
-152
-154
-157
-91
+153
+155
+158
+92
 7
-211
-105
-123
+212
+106
+124
 63
-229
+230
 == open	file.open_recent
 52
 51
@@ -1047,164 +1052,165 @@ entries 231
 4
 45
 44
-229
+230
 63
-202
-146
-194
-62
+203
 147
-189
-98
-191
+195
+62
+148
+190
+99
+192
 49
 59
 60
 54
-144
-148
-222
-175
-192
-171
-99
-96
-100
-13
-140
-223
+145
 149
-201
-15
+223
+176
+193
 172
+100
+97
+101
+13
+141
+224
+150
+202
+15
+173
 == ins	
-91
+92
+131
+128
+132
 130
 127
-131
-129
-126
 1
-128
-124
-0
-123
-84
-63
-158
+129
 125
-149
-157
-201
-106
-177
+0
+124
+85
+63
+159
+126
+150
+158
+202
+107
+178
 77
-176
+177
 33
 42
 45
 35
 41
 16
-151
+152
 44
-180
+181
 36
 37
 9
-192
+193
 30
-164
-162
-155
-153
 165
-189
-160
-161
-183
-143
-57
-134
-181
-168
-150
-152
-138
+163
+156
 154
-98
-191
-226
+166
+190
+161
+162
+184
+144
+57
+135
+182
+169
+151
+153
+139
+155
+99
+192
+227
 49
 55
 50
 39
-214
-136
+215
+137
 40
 52
-133
+134
 58
 59
-229
+230
 60
 62
-169
+170
 51
-171
-99
+172
+100
 56
-137
+138
 53
 54
 61
 38
-185
-184
-76
-163
-223
-4
-187
 186
-221
-220
-79
-175
-31
-170
-182
+185
+76
+164
+224
+4
 188
+187
+222
+221
+79
+176
+31
+171
+183
+189
+80
 46
-173
-88
-179
-190
-193
-166
+174
+89
+180
+191
+194
+167
 == copy	
 24
-215
-== pal	
 216
-140
-146
+== pal	
+217
+141
 147
-99
-153
-154
-98
-66
 148
+100
+154
+155
+99
+66
+149
 35
 40
 52
 36
-192
-168
+193
+169
 77
 59
-205
+206
 50
 37
 63
@@ -1215,70 +1221,71 @@ entries 231
 13
 14
 == tg	
-140
+141
 65
-129
+130
 43
-128
+129
 66
 78
 64
-215
+216
 55
 42
-135
-222
+136
+223
 79
 41
-156
-192
-88
-190
-138
-201
+157
+193
+89
 191
+139
+202
+192
 10
 11
 76
-163
+164
 49
 33
-194
-151
+195
+152
 52
 47
 31
 48
-188
+189
 36
 62
-158
+80
+159
 46
 12
-169
+170
 30
-167
-171
-15
-162
-155
-153
-100
-165
-189
-160
-161
-54
-193
-61
 168
-166
-152
-13
+172
+15
+163
+156
 154
-157
+101
+166
+190
+161
+162
+54
+194
+61
+169
+167
+153
+13
+155
+158
 14
-98
+99
 == export	
 10
 11
@@ -1289,79 +1296,78 @@ entries 231
 17
 16
 == hl	
-99
-209
-90
-204
-207
-163
-4
-206
+100
+210
+91
 205
-174
+208
+164
+4
+207
+206
+175
 33
 39
-175
-151
-170
+176
+152
+171
 59
 69
 36
-169
-173
-167
-171
-164
-162
-155
-153
-86
-165
-189
-172
-160
-161
+170
+174
 168
-166
-149
-152
+172
+165
+163
+156
 154
-14
-93
-91
-85
 87
+166
+190
+173
+161
+162
+169
+167
+150
+153
+155
+14
+94
+92
+86
+88
 42
-230
+231
 35
 52
-133
-182
-180
-60
-158
-156
-192
-88
-15
-179
-100
+134
 183
-143
-137
-54
-193
 181
-142
-141
-150
-138
-13
+60
+159
 157
-98
+193
+89
+15
+180
+101
+184
+144
+138
+54
+194
+182
+143
+142
+151
+139
+13
+158
+99
 == zzz	
 == layer	
-107
 108
 109
 110
@@ -1377,57 +1383,58 @@ entries 231
 120
 121
 122
-103
+123
 104
-106
-90
-102
 105
-101
-212
+107
+91
+103
+106
+102
 213
-86
+214
+87
 == git	git.diff
-208
+209
 42
 41
-191
+192
 78
-82
+83
 31
 9
-192
-98
+193
+99
 47
 48
 65
-163
-174
-222
-194
-175
-151
-170
-12
-169
-173
-167
-171
 164
-88
-15
-162
-155
-153
-165
-189
-172
-160
-161
-168
-166
+175
+223
+195
+176
 152
-13
+171
+12
+170
+174
+168
+172
+165
+89
+15
+163
+156
 154
-201
+166
+190
+173
+161
+162
+169
+167
+153
+13
+155
+202
 14

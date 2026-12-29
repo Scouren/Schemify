@@ -74,17 +74,20 @@ const Buffers = struct {
 };
 
 /// Draws all of `list` into `fb` in software, whatever back end the window has: `images` as
-/// the App gave them (texture k + 1 is image k), the text in the bundled bitmap font, over
-/// `bg`. The window's last frame for `ui.screenshot`, and the offscreen frames.
+/// the App gave them (texture k + 1 is image k), the text in the bundled bitmap font, the canvas's
+/// in the window's when it was made with `labels`, over `bg`. The window's last frame for
+/// `ui.screenshot`, and the offscreen frames.
+// tidy: allow(too-many-parameters) a picture's parts, from its two callers
 pub fn paint(
     gpa: Allocator,
     fb: *sw.Framebuffer,
     list: *const lcgf.draw_list.DrawList,
     images: []const lcgf_app.Image,
+    labels: lcgf_app.Labels,
     scale: f32,
     bg: lcgf.types.Color,
 ) !void {
-    const rows = try gpa.alloc(sw.Image, images.len + 2);
+    const rows = try gpa.alloc(sw.Image, images.len + 3);
     defer gpa.free(rows);
     rows[0] = .white;
     for (images, rows[1..][0..images.len]) |img, *row| row.* = .{
@@ -94,6 +97,10 @@ pub fn paint(
         .height = img.size[1],
     };
     rows[images.len + 1] = lcgf.render_sw_font.image;
+    rows[images.len + 2] = if (labels.labels) |l|
+        .{ .alpha8 = l.atlas.pixels, .width = l.atlas.w, .height = l.atlas.h }
+    else
+        .white;
     const quads = try gpa.alloc(lcgf.draw_list.Quad, @max(list.strings.len, 1));
     defer gpa.free(quads);
     const first = try gpa.alloc(u32, list.run_len + 1);
@@ -102,6 +109,7 @@ pub fn paint(
     defer gpa.free(count);
     var g = lcgf.render_sw_font.glyphs(list, quads, first, count);
     g.texture = @fromBackingInt(@as(u16, @intCast(images.len + 1)));
+    if (labels.available()) g.canvas = @fromBackingInt(@as(u16, @intCast(images.len + 2)));
     var gfx: sw.Software = .{ .images = rows };
     gfx.prepare({}, list, g, .{ 0, 0 }, scale);
     gfx.frame(.{ .fb = fb, .scissor = fb.all() }, list, bg);
@@ -171,7 +179,7 @@ fn renderPixels(gpa: Allocator, b: *Buffers, m: *const presenter.Model, w: u32, 
     app.build(&f, &ev);
     const out = f.end(.{});
     if (!out.status.ok()) return error.FrameDidNotFit;
-    try paint(gpa, &fb, out.draw, &.{}, 1, .rgb(0, 0, 0));
+    try paint(gpa, &fb, out.draw, &.{}, m.scene.labels, 1, .rgb(0, 0, 0));
     return fb.stride;
 }
 
@@ -187,6 +195,8 @@ pub const Shot = struct {
     h: u32,
     pal: *const canvas.Palette,
     grid: i32 = 0,
+    /// The window's label maker: the picture's labels are in its fonts.
+    labels: lcgf_app.Labels = .{},
 };
 
 /// The PNG of `prims` as `shot` says, up to `IMAGE_MAX` px a side: drawn in tiles of at most
@@ -231,6 +241,7 @@ pub fn cameraImage(gpa: Allocator, prims: *canvas.CanvasPrims, shot: Shot) ![]u8
                 .palette = shot.pal,
                 .cam = cam,
                 .view = viewOf(tw, th),
+                .labels = shot.labels,
             };
             try presenter.present(&m, gpa, in);
             const stride = try renderPixels(gpa, b, &m, tw, th, px);

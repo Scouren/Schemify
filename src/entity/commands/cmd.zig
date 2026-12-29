@@ -359,6 +359,7 @@ pub const Cmd = enum(u16) {
     docs_toggle,
     fullscreen,
     layout,
+    layout_delete,
     layout_save,
     line_width_down,
     line_width_up,

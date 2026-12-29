@@ -83,7 +83,14 @@ pub fn contribute(w: *Writer, e: *const Editor) Writer.Error!void {
             try w.print(" checked {d}\n", .{@intFromBool(l == e.opts.layer)});
         } else try w.print(" value {x:0>6}\n", .{layerColor(e, l)});
     };
+    const root = e.session.root;
+    try w.writeAll("set menubar.project label ");
+    try rec.quote(w, std.fs.path.basename(root));
+    try w.writeAll("\nset menubar.project tooltip ");
+    try rec.quote(w, root);
+    try w.writeByte('\n');
     try recentRows(w, e);
+    try layoutMenu(w, e);
     try chromeRemovals(w, e);
     try dialogRows(w, e);
     assert(w.end > start); // the check marks are always written
@@ -144,6 +151,24 @@ fn recentRows(w: *Writer, e: *const Editor) Writer.Error!void {
         try w.writeByte('\n');
     }
     assert(w.end > start); // a row or `(none)`
+}
+
+/// View, Layouts: the named layouts, and under Delete those the editor saved. No menu without any.
+fn layoutMenu(w: *Writer, e: *const Editor) Writer.Error!void {
+    const cfg = e.cfg orelse return w.writeAll("remove menu.view.layouts\n");
+    if (cfg.table.layouts.items.len == 0) return w.writeAll("remove menu.view.layouts\n");
+    for (cfg.table.layouts.items) |l| {
+        try w.print("node view.layout.{s} item\n  parent menu.view.layouts\n", .{l.name});
+        try w.print("  label \"{s}\"\n  command view.layout.{s}\n", .{ l.name, l.name });
+    }
+    if (cfg.saved_layouts.items.len == 0) return;
+    try w.writeAll("node menu.view.layouts.sep separator\n  parent menu.view.layouts\n" ++
+        "node menu.view.layouts.delete menu\n  parent menu.view.layouts\n  label \"Delete\"\n");
+    for (cfg.saved_layouts.items) |l| {
+        try w.print("node view.layout_delete.{s} item\n", .{l.name});
+        try w.print("  parent menu.view.layouts.delete\n  label \"{s}\"\n", .{l.name});
+        try w.print("  command view.layout_delete.{s}\n", .{l.name});
+    }
 }
 
 /// Canvas-only view removes the chrome; a hidden toolbar removes the toolbar.

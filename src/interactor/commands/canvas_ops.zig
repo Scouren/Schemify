@@ -135,14 +135,29 @@ pub fn fit(e: *Editor, b: [4]i32) void {
     if (e.canvas.x1 <= e.canvas.x0 or e.canvas.y1 <= e.canvas.y0) return;
     const dx = @max(20, @divTrunc(LEAST_W - @divTrunc(b[2] -| b[0], scene.UNIT), 2)) * scene.UNIT;
     const dy = @max(20, @divTrunc(LEAST_H - @divTrunc(b[3] -| b[1], scene.UNIT), 2)) * scene.UNIT;
+    fitBox(e, .{ b[0] -| dx, b[1] -| dy, b[2] +| dx, b[3] +| dy });
+}
+
+/// The view strip floats over this much of the canvas, px from its top, in an interface of its
+/// normal size.
+const STRIP: f64 = 38;
+
+/// The canvas below its view strip; all of it when that would leave nothing.
+fn below(e: *const Editor) camera.Rect {
+    var out = e.canvas;
+    out.y0 += STRIP * @as(f64, @floatFromInt(e.opts.ui_zoom)) / 100;
+    return if (out.y1 > out.y0) out else e.canvas;
+}
+
+/// Fits the camera to world box `b` in the canvas below its view strip.
+pub fn fitBox(e: *Editor, b: [4]i32) void {
+    const room = below(e);
     var cam = e.camera();
-    cam.fit(e.canvas, .{ b[0] -| dx, b[1] -| dy, b[2] +| dx, b[3] +| dy });
+    cam.fit(room, b);
+    cam.cy -= (room.y0 - e.canvas.y0) / 2 / cam.scale; // the camera's middle is all the canvas's
     assert(cam.scale > 0);
     e.setCamera(cam);
 }
-
-/// The view strip floats over this much of the canvas, px from its top.
-const STRIP: f64 = 38;
 
 /// The canvas was laid out at `now`. A drawing that was whole on screen stays so in less room (a
 /// half opens beside it, a dock, the divider). A rectangle without room is the one frame in which
@@ -161,16 +176,11 @@ pub fn resize(e: *Editor, now: camera.Rect) void {
 fn keepWhole(e: *Editor, was: camera.Rect) void {
     const level = e.session.tabs.level() orelse return;
     if (level.cam == null or e.scene.objs.len() == 0) return; // the first fit is still to come
-    var below = e.canvas;
-    below.y0 += STRIP;
     if (std.meta.eql(was, e.canvas)) return;
     const ours = e.refitted != null and std.meta.eql(e.refitted.?, e.camera());
-    if (!ours and (!whole(e, was) or whole(e, below))) return;
-    if (below.y1 <= below.y0) return;
-    var cam = e.camera();
-    cam.fit(below, e.scene.extent);
-    cam.cy -= STRIP / 2 / cam.scale; // the camera's middle is the whole canvas's
-    e.setCamera(cam);
+    const top = e.camera().toScreen(e.canvas, 0, e.scene.extent[1])[1];
+    if (!ours and (!whole(e, was) or (whole(e, e.canvas) and top >= below(e).y0))) return;
+    fitBox(e, e.scene.extent);
     e.refitted = e.camera();
     e.flags.status_stale = true; // this frame's canvas is drawn already: it owes one more
     assert(e.camera().scale > 0);
@@ -238,6 +248,16 @@ test "a drawing that is whole on screen stays whole in less room; one zoomed int
     _ = try @import("frame.zig").step(&e, .{ .routed = &zoom }, 2);
     const was = e.canvas;
     try t.expect(whole(&e, was));
+    // Clear of the view strip, in an interface of any size.
+    for ([_]u16{ 100, 250 }) |size| {
+        e.opts.ui_zoom = size;
+        fit(&e, e.scene.extent);
+        const top = e.camera().toScreen(was, 0, e.scene.extent[1])[1];
+        try t.expect(top >= was.y0 + STRIP * @as(f64, @floatFromInt(size)) / 100);
+        try t.expect(whole(&e, was));
+    }
+    e.opts.ui_zoom = 100;
+    fit(&e, e.scene.extent);
     var third = was;
     third.x1 = was.x0 + was.width() / 3;
     try t.expect(!whole(&e, third));

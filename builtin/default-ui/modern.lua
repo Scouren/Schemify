@@ -114,6 +114,7 @@ return {
   { "style", "menubar", bg = "@chrome", height = 26, pad = 9, gap = 0 },
   { "style", "menu-title", pad = 7, hover_bg = "@row-on", active_bg = "@row-on" },
   { "style", "menubar-dash", fg = "@faint" },
+  { "style", "menubar-project", fg = "@dim" },
   { "style", "menubar-button", bg = "@chrome", hover_bg = "@row-on", pad = 4 },
   { "style", "menu", bg = "@chrome2", border_color = "@line2" },
   { "style", "item", hover_bg = "@sel" },
@@ -151,9 +152,11 @@ return {
     pad = 11, height = 22, font = 12 },
   { "style", "view-head", bg = "@raised" },
   { "style", "results-logerr", fg = "@error" },
+  { "style", "lay-none-why", fg = "@text" },
+  { "style", "lay-none-from", fg = "@dim" },
   { "style", "canvas-start-step", fg = "8a909a", accel_fg = "8a909a", hover_bg = "24272d" },
   { "style", "canvas-start-lit", fg = "59606b", accel_fg = "59606b", hover_bg = "e9ecf0" },
-  { "style", "viewsw-off", fg = "@dim", hover_bg = "@chrome2", radius = 0, pad = 11, height = 22,
+  { "style", "viewsw-off", bg = "@switch", fg = "@dim", hover_bg = "@switch", radius = 0, pad = 11, height = 22,
     font = 12 },
 
   -- --- end ui-shell chrome ---

@@ -10,6 +10,7 @@ return {
   { "style", "menubar", bg = "d9d9d9", dir = "row", height = 27, pad = 2 },
   { "style", "menu-title", pad = 7, height = 23, hover_bg = "ececec", active_bg = "ececec" },
   { "style", "menubar-dash", fg = "6d6d6d", pad = 7 },
+  { "style", "menubar-project", fg = "555555", pad = 8 },
   { "style", "menubar-button", bg = "a3a3a3", hover_bg = "b8b8b8", pad = 6, height = 23 },
   { "style", "menu", bg = "d9d9d9", border = 1, border_color = "8c8c8c", pad_y = 2,
     min_width = 140 },
@@ -600,6 +601,7 @@ return {
   { "node", "view.zen", "item", parent = "menu.view", label = "Drawing only", command = "view.zen" },
   { "node", "view.layout_save", "item", parent = "menu.view", label = "Save this layout as…",
     command = "view.layout_save" },
+  { "node", "menu.view.layouts", "menu", parent = "menu.view", label = "Layouts" },
   { "node", "menu.view.sep16", "separator", parent = "menu.view" },
   { "node", "view.zoom_full", "item", parent = "menu.view", label = "Zoom to fit",
     command = "view.zoom_full" },
@@ -946,6 +948,9 @@ return {
     command = "sim.netlist", style = "menubar-button" },
   { "node", "menubar.simulate", "button", parent = "menubar", label = "Simulate",
     command = "sim.simulate", style = "menubar-button" },
+  -- The project's folder, which the window's own title does not name.
+  { "node", "menubar.spacer", "panel", parent = "menubar", style = "spacer" },
+  { "node", "menubar.project", "label", parent = "menubar", style = "menubar-project" },
 
   -- --- toolbar: vector icons (the `icon` prop); labels stay the accessible names ---------------------
   { "node", "toolbar", "toolbar", parent = "window" },
@@ -1690,7 +1695,7 @@ return {
   { "style", "canvas-start-lit", font = 13, pad = 10, height = 28, radius = 4, fg = "5a5a5a",
     accel_fg = "5a5a5a", hover_bg = "e4e4e4" },
 
-  -- What stands in the picture's place, on its dark ground in every theme.
+  -- What stands in the picture's place, on the canvas's ground.
   { "style", "lay-none", dir = "column", width = 260, gap = 4 },
   { "style", "lay-none-why", font = 14, fg = "d0d3d8" },
   { "style", "lay-none-from", font = 12, fg = "8a909a" },
