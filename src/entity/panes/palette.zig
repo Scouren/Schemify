@@ -22,12 +22,37 @@ pub const ENTRIES_MAX = 4096;
 /// Most recently used names kept.
 pub const RECENT_MAX = 16;
 
-/// The palette's own commands: never listed.
-const OWN = [_][]const u8{ "view.palette", "palette.search", "palette.run" };
+/// The palette's own commands, and the second name of Insert a part: never listed.
+const OWN = [_][]const u8{
+    "view.palette", "palette.search", "palette.run", "file.component_browser",
+};
 /// The canvas gesture words a mouse chord binds: no command to run.
 const GESTURES = "canvas.";
 /// Core-owned names: never listed (consent buttons answer only their own node).
 const CORE_PREFIX = "core.";
+
+/// What the commands that only a key runs are called, as a menu row would call them.
+const KEY_ONLY = [_][2][]const u8{
+    .{ "edit.unselect_area", "Edit: Unselect in a box" },
+    .{ "edit.unselect_under_mouse", "Edit: Unselect what is under the pointer" },
+    .{ "layers.draw_all_layers", "Layers: Show all of them" },
+    .{ "layers.draw_current_layer_only", "Layers: Show the current one only" },
+    .{ "options.cycle_netlist_format", "Options: Next netlist format" },
+    .{ "symbol.show_symbols.cycle", "Draw symbols as: The next way" },
+    .{ "tab.next", "View: Next tab" },
+    .{ "tab.prev", "View: Previous tab" },
+    .{ "tools.close_polygon", "Tools: Close the polygon" },
+    .{ "tools.cycle_manhattan", "Tools: Turn the corner of the wire" },
+    .{ "view.line_width_decrease", "View: Thinner lines" },
+    .{ "view.line_width_increase", "View: Thicker lines" },
+    .{ "view.pan_center", "View: Center on the pointer" },
+    .{ "view.pan_down", "View: Pan down" },
+    .{ "view.pan_left", "View: Pan left" },
+    .{ "view.pan_right", "View: Pan right" },
+    .{ "view.pan_up", "View: Pan up" },
+    .{ "view.toggle_fill_pattern", "View: Fill shapes or draw their outline" },
+    .{ "view.zoom_selection", "View: Zoom to the selection" },
+};
 
 /// One runnable command as the palette shows it.
 pub const Entry = struct {
@@ -58,7 +83,10 @@ pub fn entries(
     for (k.command.items) |c| {
         if (c == 0 or c == keymap.Keymap.UNBOUND) continue;
         const name = keymap.commands.current(s.get(@fromBackingInt(@intCast(c))));
-        try push(arena, &out, name, name);
+        const title = for (KEY_ONLY) |x| {
+            if (std.mem.eql(u8, x[0], name)) break x[1];
+        } else name;
+        try push(arena, &out, name, title);
     }
     for (out.items) |*e| e.key = try keyOf(arena, k, s, e.name);
     assert(out.items.len <= ENTRIES_MAX);
@@ -66,10 +94,10 @@ pub fn entries(
     return out.items;
 }
 
-/// Appends to `out` the indices of the entries matching `query` (a fuzzy subsequence of
-/// the title or the name, case ignored): recently used ones first in `recent` order, then
-/// by score (word starts and runs score higher), ties by the shorter title, then the title.
-/// An empty query matches all, in title order. Stable; O(n log n).
+/// Appends to `out` the indices of the entries matching `query` (each of its words in the title or
+/// the name, case ignored), the best place first (`scoreOf`), then the recently used ones in
+/// `recent` order, then the shorter title, then the title. An empty query matches all, the recent
+/// ones first, in title order. Stable; O(n log n).
 pub fn rank(
     gpa: Allocator,
     out: *std.ArrayList(u32),
@@ -87,10 +115,11 @@ pub fn rank(
     defer scored.deinit(gpa);
     try scored.ensureTotalCapacity(gpa, list.len);
     for (list, 0..) |e, i| {
-        const a = fuzzy(e.title, q);
-        const b = fuzzy(e.name, q);
+        const a = scoreOf(e.title, q);
+        const b = scoreOf(e.name, q);
         if (a == null and b == null) continue;
-        const score = @max(a orelse 0, b orelse 0);
+        // The title is what one reads: a word of the name alone counts less.
+        const score = @max(a orelse 0, (b orelse 0) -| INSIDE / 2);
         const age = ageOf(recent, e.name);
         const len: u32 = if (q.len == 0) 0 else @intCast(e.title.len);
         scored.appendAssumeCapacity(.{ .age = age, .score = score, .len = len, .i = @intCast(i) });
@@ -98,8 +127,8 @@ pub fn rank(
     const Ctx = struct {
         l: []const Entry,
         fn less(c: @This(), x: Scored, y: Scored) bool {
-            if (x.age != y.age) return x.age < y.age;
             if (x.score != y.score) return x.score > y.score;
+            if (x.age != y.age) return x.age < y.age;
             if (x.len != y.len) return x.len < y.len;
             return std.mem.lessThan(u8, c.l[x.i].title, c.l[y.i].title);
         }
@@ -131,11 +160,34 @@ pub fn remember(
     assert(recent.items.len <= RECENT_MAX);
 }
 
+/// What a word of the query found inside a word of the title counts: more than letters scattered
+/// over it ever do; twice that where a word starts, three times for a whole word.
+const INSIDE = 100;
+
+/// How well `hay` holds each word of lowercase `q`; null when one is not even there in pieces.
+fn scoreOf(hay: []const u8, q: []const u8) ?u32 {
+    var sum: u32 = 0;
+    var words = std.mem.tokenizeScalar(u8, q, ' ');
+    while (words.next()) |x| {
+        var best: u32 = @min(fuzzy(hay, x) orelse return null, INSIDE - 1);
+        var from: usize = 0;
+        while (std.ascii.findIgnoreCasePos(hay, from, x)) |at| : (from = at + 1) {
+            const starts = at == 0 or !isWord(hay[at - 1]);
+            const ends = at + x.len == hay.len or !isWord(hay[at + x.len]);
+            best = @max(best, @as(u32, if (!starts) 1 else if (!ends) 2 else 3) * INSIDE);
+        }
+        sum += best;
+    }
+    return sum;
+}
+
+fn isWord(c: u8) bool {
+    return std.ascii.isAlphanumeric(c) or c >= 0x80;
+}
+
 /// Greedy subsequence match of lowercase `needle` in `hay`: null when some character is
 /// missing; else 1 per matched character, +4 at a word start (the previous character is
 /// not alphanumeric), +2 right after the last match.
-// ponytail: greedy, not the best alignment; a DP alignment (fzf's) when a user reports a
-// visibly wrong order.
 fn fuzzy(hay: []const u8, needle: []const u8) ?u32 {
     if (needle.len == 0) return 0;
     var want: usize = 0;
@@ -314,6 +366,9 @@ test "rank puts recent first then word starts" {
         .{ .q = "fsa", .recent = &.{}, .want = &.{ 0, 1 } },
         .{ .q = "save", .recent = &.{"file.save_as"}, .want = &.{ 1, 0 } },
         .{ .q = "wire", .recent = &.{}, .want = &.{3} },
+        .{ .q = "wire ins", .recent = &.{}, .want = &.{3} },
+        // The word, though another command with its letters ran last.
+        .{ .q = "set", .recent = &.{"tools.insert_wire"}, .want = &.{ 2, 3 } },
         .{ .q = "zzz", .recent = &.{}, .want = &.{} },
     };
     var out: std.ArrayList(u32) = .empty;

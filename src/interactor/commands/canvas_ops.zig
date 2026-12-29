@@ -21,8 +21,8 @@ const visual_cmd = @import("visual_cmd.zig");
 const Editor = ed.Editor;
 const Pt = [2]i32;
 
-/// Brings `e.scene` up to the active document and view, its symbol texts evaluated by the document's
-/// elab state when that is current. Nothing without an active tab.
+/// Brings `e.scene` up to the active document and view, its symbol texts evaluated by the
+/// document's elab state when that is current. Nothing without an active tab.
 pub fn refresh(e: *Editor) Allocator.Error!void {
     const h, const shown = e.active() orelse return;
     const view: scene.View = if (shown == .symbol) .symbol else .schematic;
@@ -159,6 +159,22 @@ pub fn fitBox(e: *Editor, b: [4]i32) void {
     e.setCamera(cam);
 }
 
+/// Brings the selection into sight: the camera stays when it is all on screen, else its middle goes
+/// to the middle of the view, zoomed out when it is larger than that.
+pub fn reveal(e: *Editor) void {
+    const b = selectionBox(e) orelse return;
+    const view = below(e);
+    if (view.x1 <= view.x0 or view.y1 <= view.y0 or within(e, view, b)) return;
+    var cam = e.camera();
+    const w = @as(f64, @floatFromInt(b[2] -| b[0])) * cam.scale;
+    const h = @as(f64, @floatFromInt(b[3] -| b[1])) * cam.scale;
+    if (w > view.width() or h > view.height()) return fit(e, b);
+    cam.cx = (@as(f64, @floatFromInt(b[0])) + @as(f64, @floatFromInt(b[2]))) / 2;
+    cam.cy = (@as(f64, @floatFromInt(b[1])) + @as(f64, @floatFromInt(b[3]))) / 2;
+    e.setCamera(cam);
+    assert(within(e, e.canvas, b));
+}
+
 /// The canvas was laid out at `now`. A drawing that was whole on screen stays so in less room (a
 /// half opens beside it, a dock, the divider). A rectangle without room is the one frame in which
 /// the panes change places: the canvas keeps the last it had.
@@ -188,7 +204,11 @@ fn keepWhole(e: *Editor, was: camera.Rect) void {
 
 /// Whether the drawing lies in `view` as the camera shows it there.
 fn whole(e: *const Editor, view: camera.Rect) bool {
-    const b = e.scene.extent;
+    return within(e, view, e.scene.extent);
+}
+
+/// Whether box `b` of the drawing does.
+fn within(e: *const Editor, view: camera.Rect, b: [4]i32) bool {
     assert(b[0] <= b[2]);
     assert(b[1] <= b[3]);
     const lo = e.camera().toScreen(view, b[0], b[1]);
@@ -234,6 +254,38 @@ pub fn refreshSymbols(e: *Editor, h: doc.open.DocHandle) Allocator.Error!void {
 fn roundI32(v: f64) i32 {
     if (std.math.isNan(v)) return 0;
     return @intFromFloat(std.math.clamp(@round(v), std.math.minInt(i32), std.math.maxInt(i32)));
+}
+
+test "a part picked in a list comes into sight, and one in sight moves nothing" {
+    const t = std.testing;
+    const dispatch_test = @import("test/dispatch_test.zig");
+    const text = try dispatch_test.fixture("ota5t.shcomp");
+    defer t.allocator.free(text);
+    var e = try dispatch_test.open(text, "ota5t.shcomp");
+    defer e.deinit();
+    const frame = @import("frame.zig");
+    const zoom = [1]@import("dispatch.zig").Request{.{ .command = "view.zoom_full" }};
+    _ = try frame.step(&e, .{}, 1);
+    _ = try frame.step(&e, .{ .routed = &zoom }, 2);
+    const row = [1]@import("dispatch.zig").Request{
+        .{ .command = "explorer.pick", .node = "explorer.inst.0" },
+    };
+    _ = try frame.step(&e, .{ .routed = &row }, 3);
+    try t.expect(e.flags.reveal and e.selected().len == 1);
+    const whole_view = e.camera();
+    reveal(&e);
+    try t.expectEqual(whole_view, e.camera());
+    var away = whole_view;
+    away.cx += 4000 * scene.UNIT;
+    e.setCamera(away);
+    try t.expect(!within(&e, e.canvas, selectionBox(&e).?));
+    reveal(&e);
+    try t.expect(within(&e, e.canvas, selectionBox(&e).?));
+    try t.expectEqual(whole_view.scale, e.camera().scale); // it only moved
+    away.scale *= 1000; // closer than the part is large
+    e.setCamera(away);
+    reveal(&e);
+    try t.expect(within(&e, e.canvas, selectionBox(&e).?));
 }
 
 test "a drawing that is whole on screen stays whole in less room; one zoomed into stays put" {

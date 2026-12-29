@@ -141,6 +141,7 @@ pub fn indexCells(
         if (sp.kind != .shbench) iface = try interfaceOf(gpa, f, origins, diags);
         if (sp.kind == .shbench) assert(iface == null); // a bench has no symbol
         errdefer if (iface) |*i| i.deinit(gpa);
+        const about = if (sp.kind == .shbench) try aboutBench(gpa, f.bytes, strings) else null;
         try cells.pushRow(
             gpa,
             .{
@@ -150,6 +151,7 @@ pub fn indexCells(
                 .kind = sp.kind,
                 .hash = digest,
                 .iface = iface,
+                .about = about,
             },
         );
     }
@@ -183,6 +185,23 @@ fn interfaceOf(
     const doc = try document.Document.fromFormat(gpa, &model, origins.take(), null);
     assert(doc.instances.len == 0);
     return doc;
+}
+
+/// The `doc` of a bench's header; null when it has none or does not parse.
+fn aboutBench(
+    gpa: Allocator,
+    bytes: []const u8,
+    strings: *strings_mod.Strings,
+) Allocator.Error!?strings_mod.Sym {
+    var pd: std.ArrayList(format.Diagnostic) = .empty;
+    defer pd.deinit(gpa);
+    var head = format.parsePrefix(gpa, bytes, 0, &pd) catch |e| switch (e) {
+        error.OutOfMemory => return error.OutOfMemory,
+        error.Invalid => return null, // opening it says what is wrong
+    };
+    defer head.deinit(gpa);
+    const at = head.findAttr(0, "doc") orelse return null;
+    return try strings.intern(gpa, head.attrValue(at, 0) orelse return null);
 }
 
 /// Returns library `name`'s lock status for content hash `hash`.

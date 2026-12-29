@@ -25,6 +25,7 @@ const shell = @import("shell.zig");
 const opening = @import("opening.zig");
 const layout_cmd = @import("layout_cmd.zig");
 const saving = @import("saving.zig");
+const rename = @import("rename.zig");
 const choose_pick = @import("choose_pick.zig");
 const search_cmd = @import("search_cmd.zig");
 const disk = @import("disk.zig");
@@ -211,46 +212,52 @@ pub fn openChooserFor(
     assert(e.dialogs.open == .choose);
 }
 
-/// The rows' storage: what each shows and picks, in the dialog's arena (`refill` rebuilds it).
-const Rows = struct {
-    s: Allocator,
-    labels: std.ArrayList([]const u8) = .empty,
-    abouts: std.ArrayList([]const u8) = .empty,
-    picks: std.ArrayList(router.Pick) = .empty,
+/// A row as it is gathered (`refill`): what it shows and picks, and how well it matches.
+const Row = struct {
+    label: []const u8,
+    about: []const u8 = "",
+    pick: router.Pick,
+    match: Match = .name,
 
-    fn full(r: *const Rows) bool {
-        return r.labels.items.len == router.CHOOSER_ROWS;
-    }
-
-    fn insert(
-        r: *Rows,
-        at: usize,
-        label: []const u8,
-        about: []const u8,
-        pick: router.Pick,
-    ) Allocator.Error!void {
-        if (r.full()) return;
-        try r.labels.insert(r.s, at, label);
-        try r.abouts.insert(r.s, at, about);
-        try r.picks.insert(r.s, at, pick);
+    fn less(_: void, a: Row, b: Row) bool {
+        return @backingInt(a.match) < @backingInt(b.match);
     }
 };
 
-/// Whether every word of `filter` is in `label` or `about`, ignoring case.
-fn hasWords(filter: []const u8, label: []const u8, about: []const u8) bool {
-    var words = std.mem.tokenizeScalar(u8, filter, ' ');
-    while (words.next()) |x| {
-        if (std.ascii.findIgnoreCase(label, x) != null) continue;
-        if (std.ascii.findIgnoreCase(about, x) == null) return false;
+/// How a row matches what was typed, the best first.
+const Match = enum(u8) {
+    /// It is the row's name, whole.
+    exact,
+    /// The name starts with it.
+    start,
+    /// Every word of it is in the name.
+    name,
+    /// Some word of it is only in what the cell says about itself.
+    about,
+
+    /// How `filter` matches the row `label` of the cell `stem`; null: it does not.
+    fn of(filter: []const u8, label: []const u8, stem: []const u8, about: []const u8) ?Match {
+        const eql = std.ascii.eqlIgnoreCase;
+        const bare = std.fs.path.stem(label);
+        const typed = std.mem.trim(u8, filter, " ");
+        if (eql(typed, stem) or eql(typed, label) or eql(typed, bare)) return .exact;
+        if (std.ascii.startsWithIgnoreCase(stem, typed)) return .start;
+        var best: Match = .name;
+        var words = std.mem.tokenizeScalar(u8, typed, ' ');
+        while (words.next()) |x| {
+            if (std.ascii.findIgnoreCase(label, x) != null) continue;
+            if (std.ascii.findIgnoreCase(about, x) == null) return null;
+            best = .about;
+        }
+        return best;
     }
-    return true;
-}
+};
 
 /// Sets the chooser's filter to `filter` (copied) and lists the rows whose label (`lib:file`, or
-/// the file in the project library; a `.raw` file's path for waves) or description contains each of
-/// its words, ignoring case, a cell whose name starts with it first; at most `CHOOSER_ROWS` (the
-/// chooser's list is windowed). The dialog's strings are rebuilt, so `filter` must not be one of
-/// them.
+/// the file in the project library; for Insert the reference it goes in by; a `.raw` file's path
+/// for waves) or description contains each of its words, ignoring case, the best match first
+/// (`Match`); at most `CHOOSER_ROWS` (the chooser's list is windowed). The dialog's strings are
+/// rebuilt, so `filter` must not be one of them.
 pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     assert(e.dialogs.open == .choose);
     const purpose = e.dialogs.open.choose.purpose;
@@ -260,77 +267,121 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     @memcpy(note, old[0..note.len]);
     _ = e.dialogs.arena.reset(.retain_capacity);
     const s = e.dialogs.strings();
-    var r: Rows = .{ .s = s };
-    if (purpose == .waves or purpose == .deck) {
-        try rawRows(e, filter, &r);
-    } else try cellRows(e, purpose, filter, &r);
     const c = &e.dialogs.open.choose;
+    var all: std.ArrayList(Row) = .empty;
+    var cells: Cells = .{ .e = e, .purpose = purpose, .filter = filter };
+    if (purpose == .waves or purpose == .deck) {
+        try rawRows(e, filter, &all);
+    } else try cells.list(&all);
+    std.mem.sort(Row, all.items, {}, Row.less); // stable: near cells stay before far ones
+    const rows = all.items[0..@min(all.items.len, router.CHOOSER_ROWS)];
     c.filter = try s.dupe(u8, filter);
     c.note = try s.dupe(u8, note);
-    c.labels = r.labels.items;
-    c.abouts = r.abouts.items;
-    c.picks = r.picks.items;
+    if (purpose == .insert) c.note = if (cells.away and rows.len == 0) AWAY else "";
+    c.labels = try s.alloc([]const u8, rows.len);
+    c.abouts = try s.alloc([]const u8, rows.len);
+    c.picks = try s.alloc(router.Pick, rows.len);
+    for (rows, c.labels, c.abouts, c.picks) |r, *l, *x, *p| {
+        l.* = r.label;
+        x.* = r.about;
+        p.* = r.pick;
+    }
     e.flags.ui_stale = true;
     assert(c.labels.len == c.picks.len);
     assert(c.labels.len == c.abouts.len);
 }
 
-/// The index rows `purpose` can use whose label has `filter`: the project's own cells and the
-/// built-in parts before what a kit or another library brings, which may be thousands.
-fn cellRows(
-    e: *const Editor,
+/// What Insert says when only cells match that no reference of the schematic reaches.
+const AWAY = "It is in a folder this cell cannot place from: " ++
+    "name that folder a library in schemify.lua";
+
+/// The index rows a chooser lists, as they are gathered.
+const Cells = struct {
+    e: *Editor,
     purpose: router.ChooseFor,
     filter: []const u8,
-    r: *Rows,
-) Allocator.Error!void {
-    const p = &e.project;
-    var first: usize = 0; // rows at the front whose cell's name starts with what was typed
-    const n = p.cells.rows.len;
-    for (0..2 * n) |i| {
-        if (r.full()) break; // the chooser's list is windowed: later rows are not shown
-        const row = i % n;
-        const c = p.cells.rows.get(row);
-        const near = c.lib == 0 or e.session.libDir(c.lib) == null; // null: the core library
-        if (near != (i < n)) continue;
-        const skip = switch (purpose) {
-            .insert => c.kind == .shbench,
-            .merge, .compare => c.kind == .shprim, // only files with a schematic
-            .delete => e.session.libDir(c.lib) == null, // not the bundled core library
+    /// The files listed: one that two libraries hold is listed once.
+    seen: std.StringHashMapUnmanaged(void) = .empty,
+    /// Insert left out a match, which it cannot place.
+    away: bool = false,
+
+    /// Appends the rows to `out`: the project's own cells and the built-in parts before what a kit
+    /// or another library brings, which may be thousands.
+    fn list(c: *Cells, out: *std.ArrayList(Row)) Allocator.Error!void {
+        const n = c.e.project.cells.rows.len;
+        for (0..2 * n) |i| {
+            const row: u32 = @intCast(i % n);
+            if (c.near(row) != (i < n)) continue;
+            try out.append(c.e.dialogs.strings(), try c.match(row) orelse continue);
+        }
+    }
+
+    /// Whether index row `row` is a built-in part or a cell of the project's own.
+    fn near(c: *const Cells, row: u32) bool {
+        const cells = c.e.project.cells.rows.slice();
+        const lib = cells.items(.lib)[row];
+        if (c.e.session.libDir(lib) == null) return true; // bundled, or the kit's map
+        const dir = c.e.project.strings.get(cells.items(.dir)[row]);
+        return lib == 0 and c.e.explorer.kitOf(dir) == null;
+    }
+
+    /// Index row `row` as the chooser lists it; null when it does not match or cannot be used.
+    fn match(c: *Cells, row: u32) Allocator.Error!?Row {
+        const p = &c.e.project;
+        const s = c.e.dialogs.strings();
+        const cell = p.cells.rows.get(row);
+        const skip = switch (c.purpose) {
+            .insert => cell.kind == .shbench,
+            .merge, .compare => cell.kind == .shprim, // only files with a schematic
+            .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
             .open, .waves, .deck => false,
         };
-        if (skip) continue;
-        var w: std.Io.Writer.Allocating = .init(r.s);
-        const lib = p.libs.rows.items(.name)[c.lib];
-        if (lib.len > 0) w.writer.print("{s}:", .{lib}) catch return error.OutOfMemory;
-        shell.cellRel(&w.writer, p, @intCast(row)) catch return error.OutOfMemory;
-        // A cell goes in by its name: which file holds it is no part of it.
-        const label = if (purpose == .insert) std.fs.path.stem(w.written()) else w.written();
-        const doc_text = if (c.iface) |*x| x.headerValue("doc") orelse "" else "";
-        if (!hasWords(filter, label, doc_text)) {
-            w.deinit();
-            continue;
+        // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
+        // tells them apart.
+        const mapped = p.libs.rows.items(.source)[cell.lib] == .map;
+        if (skip or (mapped and c.purpose != .insert)) return null;
+        const ref = if (c.purpose == .insert) try choose_pick.refOf(c.e, s, row) else null;
+        const label = if (ref) |x| std.mem.cutPrefix(u8, x, "./") orelse x else try c.named(row);
+        // Of a cell the first clause: the rest is how it netlists.
+        const text = cell.text(&p.strings);
+        const clause = if (cell.kind == .shbench) text else std.mem.sliceTo(text, ':');
+        const about = if (p.techSource(row)) |x|
+            std.fs.path.stem(try c.named(x))
+        else
+            try s.dupe(u8, clause);
+        const how = Match.of(c.filter, label, p.strings.get(cell.stem), about) orelse return null;
+        if (c.purpose == .insert and ref == null) {
+            c.away = true;
+            return null;
         }
-        // The first clause: the rest is how it netlists.
-        const about = std.mem.sliceTo(doc_text, ':');
-        const named = std.ascii.startsWithIgnoreCase(p.strings.get(c.stem), filter);
-        const at = if (named) first else r.labels.items.len;
-        try r.insert(at, label, try r.s.dupe(u8, about), .{ .cell = @intCast(row) });
-        first += @intFromBool(named);
+        // Null: a name of the map, or built in.
+        const file = (try opening.cellFile(c.e, s, row)).path;
+        if (file) |x| if ((try c.seen.getOrPut(s, x)).found_existing) return null;
+        return .{ .label = label, .about = about, .pick = .{ .cell = row }, .match = how };
     }
-}
+
+    /// Index row `row` as `lib:file`, or the file in the project's own library.
+    fn named(c: *Cells, row: u32) Allocator.Error![]const u8 {
+        const p = &c.e.project;
+        var w: std.Io.Writer.Allocating = .init(c.e.dialogs.strings());
+        const lib = p.libs.rows.items(.name)[p.cells.rows.items(.lib)[row]];
+        if (lib.len > 0) w.writer.print("{s}:", .{lib}) catch return error.OutOfMemory;
+        shell.cellRel(&w.writer, p, row) catch return error.OutOfMemory;
+        return w.written();
+    }
+};
 
 /// The `.raw` files the pump listed (`chores.listRaw`) whose path has `filter`. The labels
 /// borrow the listing, which `refill` rebuilds before it changes.
-fn rawRows(e: *const Editor, filter: []const u8, r: *Rows) Allocator.Error!void {
+fn rawRows(e: *Editor, filter: []const u8, out: *std.ArrayList(Row)) Allocator.Error!void {
     for (e.saves.pending.raw.items) |f| {
-        if (r.full()) break;
         if (std.ascii.findIgnoreCase(f, filter) == null) continue;
-        try r.insert(r.labels.items.len, f, "", .{ .file = f });
+        try out.append(e.dialogs.strings(), .{ .label = f, .pick = .{ .file = f } });
     }
 }
 
-/// `choose.filter` (Enter): the typed text filters the rows, and the first is picked; to delete a
-/// file it must be the only one. In the waves chooser a path typed with no row matching is read.
+/// `choose.filter` (Enter): the typed text filters the rows, and the first is picked. In the waves
+/// chooser a path typed with no row matching is read.
 fn chooseFilter(e: *Editor, arg: []const u8) Allocator.Error!bool {
     const purpose = switch (e.dialogs.open) {
         .choose => |c| c.purpose,
@@ -342,9 +393,7 @@ fn chooseFilter(e: *Editor, arg: []const u8) Allocator.Error!bool {
         const typed = try e.frame.allocator().dupe(u8, arg);
         e.closeDialog();
         try opening.openWaves(e, typed);
-    } else if (rows == 1 or (rows > 1 and arg.len > 0)) {
-        _ = try choosePick(e, 0);
-    }
+    } else if (rows > 0) _ = try choosePick(e, 0);
     return true;
 }
 
@@ -462,7 +511,8 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
     };
     const a = e.toolArena();
     const txt = try a.dupe(u8, std.mem.trim(u8, if (arg.len == 0) t.typed else arg, " \t\r\n"));
-    const purpose = t.purpose;
+    var purpose = t.purpose;
+    if (purpose == .path) purpose.path.from = try a.dupe(u8, purpose.path.from); // it goes with it
     e.closeDialog();
     if (txt.len == 0) return; // xschem: empty text places nothing
     const what: tool_mod.Placement = switch (purpose) {
@@ -476,6 +526,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
             return;
         },
         .save_as => |p| return files.saveAsActive(e, txt, p.symbol),
+        .path => |x| return rename.want(e, x.from, txt, x.copy),
         .layout_name => {
             return layout_cmd.save(e, txt);
         },

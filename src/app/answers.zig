@@ -1,5 +1,5 @@
 //! What the editor asks of the machine between frames (`Editor.out`): the files the shell panes
-//! read, and the pages that open in the browser.
+//! read, the pages that open in the browser, and the text for the clipboard.
 
 const std = @import("std");
 const assert = std.debug.assert;

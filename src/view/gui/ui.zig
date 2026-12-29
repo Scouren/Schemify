@@ -159,7 +159,7 @@ pub const Chrome = struct {
     tip: lcgf.widgets_tooltip.Tip = .{},
     /// A row reported the pointer resting on `tip_node` this frame.
     tip_seen: bool = false,
-    /// The popup item the keyboard highlights (Up, Down; Enter runs it).
+    /// The popup item or dialog row the keyboard highlights (Up, Down; Enter runs it).
     hl: NodeIx = NO_NODE,
     /// Where the pointer was last frame, and until when it is on its way to a cascade
     /// (`overlay.aim`).
@@ -316,6 +316,7 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     s.size = .{ .fill, .fill };
     s.shrink = true; // the window is the viewport, however tall its rows
     ch.menus_was = ch.menus_len;
+    if (m.dialog == NO_NODE and ch.menus_len == 0) ch.hl = NO_NODE;
     ch.was_keyed = ch.keyed;
     ch.keyed = NO_NODE;
     _ = f.open(idOf(m.t, root), s);
@@ -568,7 +569,7 @@ fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
         .swatch = swatchOf(w, i),
         .room = row_mod.room(w.f.lastRect(idOf(t, i)), p),
         .disabled = w.flag(i, .disabled),
-        .active = w.ch.hl == i,
+        .active = w.m.dialog != NO_NODE and w.ch.hl == i,
         .clickable = t.nodes.items(.command)[i] != .none,
         .rests = w.flag(i, .disabled) and t.nodes.items(.tooltip)[i] != .none,
         .parent_row = top.row,

@@ -119,10 +119,13 @@ fn give(w: *Walk, i: NodeIx, area: bool) void {
     const txt = w.ch.edit.text();
     if (res.changed and t.nodes.items(.input)[i] != .none) {
         w.out.push(.{ .input = .{ .node = i, .text = txt } });
+        if (w.m.dialog != NO_NODE) w.ch.hl = NO_NODE; // other rows: the first of them
     }
     if (res.submitted) {
         // A field may have only an `input` (a live filter): Enter just gives the keyboard back.
-        if (t.nodes.items(.command)[i] != .none) {
+        if (overlay.walked(w)) {
+            w.out.push(.{ .command = .{ .node = w.ch.hl } });
+        } else if (t.nodes.items(.command)[i] != .none) {
             w.out.push(.{ .command = .{ .node = i, .arg = txt } });
         }
         w.ch.focus = .none;

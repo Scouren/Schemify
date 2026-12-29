@@ -250,6 +250,8 @@ pub const Screen = struct {
     shown: ?*const lcgf.draw_list.DrawList = null,
     shown_size: [2]f32 = .{ 0, 0 },
     shown_scale: f32 = 1,
+    /// 1 while the window has the size it had last frame.
+    settled: u1 = 0,
     shot: std.ArrayList(u32) = .empty,
     /// The field `focus.take` chose in `present`, for `keyboard` in the frame.
     toolkit_focus: ?lcgf.types.Id = null,
@@ -399,6 +401,7 @@ pub const Screen = struct {
     fn present(s: *Screen, in: *const lcgf.input.Input) !void {
         _ = s.arena.reset(.retain_capacity);
         const same = std.meta.eql(s.shown_size, in.viewport) and s.shown_scale == in.scale;
+        s.settled = @intFromBool(same);
         s.chrome.fresh = s.chrome.resized or !same; // or composed, below
         s.chrome.resized = false;
         const keys = if (s.ed.cfg) |c| c.table.keymaps_epoch else null;
@@ -487,6 +490,8 @@ pub const Screen = struct {
         const look = editor.disk.LOOK_MS / 1000;
         if (s.writing == 1) _ = lcgf.scheduler.timer(f, .from("sfy.disk"), look, .repeat);
         s.owedFrame(f);
+        // A split's panes are sized by the room it had last frame.
+        if (s.settled == 0) f.ctx.waker.post();
     }
 
     /// A frame that ends with `ui_stale` owes one more: the presenter reads the flag at the
@@ -600,6 +605,8 @@ pub const Screen = struct {
                 s.ed.setCamera(.{ .cx = 0, .cy = 0, .scale = 0.001 });
             } else editor.canvas_ops.fit(&s.ed, s.ed.scene.extent); // also under a dialog
         }
+        if (s.ed.flags.reveal and drawn and !fresh) editor.canvas_ops.reveal(&s.ed);
+        if (drawn) s.ed.flags.reveal = false;
         _ = try editor.frame.step(&s.ed, .{
             .routed = routed.items,
             .canvas = events.items,

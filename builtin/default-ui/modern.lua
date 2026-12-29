@@ -209,6 +209,7 @@ return {
   { "style", "tree-fill", fg = "@text", hover_bg = "@row-on", active_bg = "@row-on",
     active_fg = "@bright" },
   { "style", "search-input", bg = "@input", border_color = "@line2" },
+  { "style", "search-summary", fg = "@dim" },
   { "style", "tree-arrow", fg = "@dim", hover_bg = "@chrome" },
   { "style", "tree-head", fg = "@dim", hover_fg = "@text", hover_bg = "@chrome" },
   { "style", "tree-rule", fg = "@line" },
@@ -390,13 +391,11 @@ return {
   { "style", "props-op-warn", fg = "@warn" },
   { "style", "props-btn", bg = "@active", border = 0, hover_bg = "@line2" },
 
-  -- --- command palette (VS Code's quick pick in the house look: a raised panel, the top row accented) --
+  -- --- command palette (VS Code's quick pick in the house look: a raised panel, the marked row accented)
   { "style", "palette", bg = "@surface", border_color = "@line", radius = 8 },
   { "style", "palette-search", bg = "@bg", fg = "@text", border_color = "@line", radius = 4 },
   { "style", "palette-row", bg = "@surface", fg = "@text", hover_bg = "@hover",
-    accel_fg = "@muted" },
-  { "style", "palette-row-top", bg = "@accent-bg", fg = "@bright", hover_bg = "@hover",
-    accel_fg = "@text-2" },
+    active_bg = "@accent-bg", active_fg = "@bright", accel_fg = "@muted" },
   { "style", "palette-empty", fg = "@muted" },
   { "style", "palette-count", fg = "@muted" },
 

@@ -111,6 +111,7 @@ edit.unselect_under_mouse	run_edit
 edit.vertical_flip_in_place_selected_objects	run_edit
 edit.vertical_flip_selected_objects	run_edit
 explorer.file	shell_pane
+explorer.menu	shell_pane
 explorer.pick	shell_pane
 explorer.toggle	explorer_toggle
 field.typed	field_typed
@@ -135,6 +136,7 @@ file.open_most_recent	run_file
 file.open_recent	run_file
 file.quit	run_file
 file.reload	run_file
+file.rename	run_file
 file.save	run_file
 file.save_as	run_file
 file.save_as_symbol	run_file

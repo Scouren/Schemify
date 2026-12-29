@@ -75,7 +75,7 @@ test "a Search hit opens its cell and selects the instance it names" {
     try runNode(&f, "explorer.pick", "search.hit.0", "");
     const h, _ = f.e.active().?;
     try t.expectEqualStrings("top.shcomp", f.e.session.docs.name(h));
-    try t.expectEqualStrings("x1: 1 object(s)", f.e.status());
+    try t.expectEqualStrings("x1 selected", f.e.status());
     try t.expectEqual(@as(usize, 1), f.e.selected().len);
     // Shown already: the pick only selects.
     try f.e.setSelection(&.{});
@@ -83,7 +83,7 @@ test "a Search hit opens its cell and selects the instance it names" {
     try t.expectEqual(@as(usize, 1), f.e.selected().len);
     try t.expectEqual(@as(usize, 2), f.e.session.tabs.tabs.items.len);
     try runNode(&f, "explorer.pick", "search.cell.99", "");
-    try t.expectEqualStrings("explorer.pick: no cell row 99", f.e.status());
+    try t.expectEqualStrings("the list changed: click again", f.e.status());
 }
 
 test "the chooser lists the index, filters as typed and opens the picked row" {

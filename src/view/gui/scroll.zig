@@ -37,7 +37,7 @@ const NESTED_ROWS = 8;
 
 /// A scroll bar's width, its shortest thumb, and its colours at rest, hovered and dragged (VS
 /// Code's, which read over both dark and light panes).
-const BAR_PX = 10;
+pub const BAR_PX = 10;
 const BAR_MIN = 24;
 const BAR_COLORS = [3]u32{ 0x79797966, 0x646464b3, 0xbfbfbf66 };
 
@@ -58,7 +58,8 @@ pub const WINDOWED = [_]struct { id: []const u8, pitch: f32 }{
     .{ .id = "textview", .pitch = 16 },
     .{ .id = "checks.list", .pitch = 19 },
     .{ .id = "results.jobs", .pitch = 19 },
-    .{ .id = "dialog.choose.list", .pitch = 20 },
+    .{ .id = "dialog.choose.list", .pitch = 22 },
+    .{ .id = "dialog.palette.list", .pitch = 22 },
 };
 
 /// Whether child `i` of the container on top of the stack is outside its window: counted, and
@@ -152,6 +153,22 @@ fn windowPitch(w: *const Walk, i: NodeIx) f32 {
     const name = w.m.s.get(w.m.t.nodes.items(.id)[i]);
     for (WINDOWED) |e| if (std.mem.eql(u8, e.id, name)) return e.pitch;
     return 0;
+}
+
+/// Scrolls windowed pane `i` so that its child `row` is in sight.
+pub fn show(w: *Walk, i: NodeIx, row: NodeIx) void {
+    const t = w.m.t;
+    const pitch = windowPitch(w, i);
+    const view = w.f.lastRect(idOf(t, i));
+    if (pitch == 0 or view.y1 <= view.y0) return; // it opens at its first row
+    var k: f32 = 0;
+    var j = i + 1;
+    while (j < row) : (j = t.nodes.next(j)) k += 1;
+    assert(j == row);
+    const id = t.nodes.items(.id)[i];
+    const off = w.ch.kept(id, 0);
+    const last = (k + 1) * pitch - (view.y1 - view.y0);
+    w.ch.keep(id, std.math.clamp(off, @max(last, 0), @max(k * pitch, last, 0)));
 }
 
 /// Scroll pane `i`'s style `s` and its window of built rows (`top` holds it): a viewport that
@@ -344,18 +361,13 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     assert(off <= limit);
     if (limit < 1) return null;
     const room = view.y1 - view.y0;
-    const h = @min(@max(room * room / (room + limit), BAR_MIN), room);
     const p = Props.of(w.m.t, i);
     const id = idOf(w.m.t, i).with(3);
-    const y = off / limit * (room - h);
-    const n = w.f.leaf(id, .{
-        .float = true,
-        .offset = .{
-            view.x1 - view.x0 - BAR_PX - @min(p.px(.pad), 127) - p.px(.border),
-            y - @min(p.px(.@"pad-y"), 127) - p.px(.border) + w.parent().?.scroll,
-        },
-        .size = .{ .px(BAR_PX), .px(h) },
-    });
+    const s = thumb(p, off, limit, view, w.parent().?.scroll);
+    const h = s.size[1].v;
+    const n = w.f.leaf(id, s);
+    const was = w.f.lastRect(id);
+    if (was.y1 <= was.y0) w.f.ctx.waker.post(); // new: the rows make room for it next (`paneFrame`)
     const r = w.f.interact(n, .any);
     const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
     w.f.setFill(n, .hex(BAR_COLORS[state]));
@@ -429,6 +441,23 @@ pub fn sideEnd(w: *Walk, i: NodeIx) void {
     off = std.math.clamp(off, 0, limit);
     if (off != at.off or wide != at.wide) w.f.ctx.waker.post();
     at.* = .{ .off = off, .wide = wide };
+}
+
+/// The thumb of a box of class `p` at `view` whose rows overflow it by `limit` px and are turned by
+/// `off`, laid out among rows scrolled by `scrolled`; filled as at rest.
+pub fn thumb(p: Props, off: f32, limit: f32, view: lcgf.types.Rect, scrolled: f32) Style {
+    assert(limit > 0);
+    const room = view.y1 - view.y0;
+    const h = @min(@max(room * room / (room + limit), BAR_MIN), room);
+    return .{
+        .float = true,
+        .offset = .{
+            view.x1 - view.x0 - BAR_PX - @min(p.px(.pad), 127) - p.px(.border),
+            off / limit * (room - h) - @min(p.px(.@"pad-y"), 127) - p.px(.border) + scrolled,
+        },
+        .size = .{ .px(BAR_PX), .px(h) },
+        .fill = .hex(BAR_COLORS[0]),
+    };
 }
 
 /// Whether scroll pane `id` is the innermost one around the hovered widget (or is it): LCGF

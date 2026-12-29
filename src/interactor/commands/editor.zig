@@ -76,6 +76,7 @@ pub const theme_cmd = @import("theme_cmd.zig");
 pub const update_cmd = @import("update_cmd.zig");
 pub const visual_cmd = @import("visual_cmd.zig");
 pub const panes_cmd = @import("panes.zig");
+pub const rename = @import("rename.zig");
 pub const docs_cmd = @import("docs_cmd.zig");
 pub const cell_cmd = @import("cell_cmd.zig");
 pub const cell_ops = @import("cell_ops.zig");
@@ -181,7 +182,9 @@ pub const Flags = bitpack struct(u16) {
     show_netlist: bool = true,
     /// Operating-point annotation is on.
     op_on: bool = true,
-    _: u9 = 0,
+    /// The selection was made elsewhere: the canvas moves to it once it draws that document.
+    reveal: bool = false,
+    _: u8 = 0,
 };
 
 /// The editor's tables.

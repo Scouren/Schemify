@@ -67,7 +67,7 @@ pub fn run(
         .trust => trust_cmd.run(e, cmd),
         .shell_pane => shell.run(e, cmd, arg, node),
         .explorer_toggle => panes.explorerToggle(e, arg),
-        .palette => palette.run(e, reqs, cmd, arg),
+        .palette => palette.run(e, reqs, cmd, arg, node),
         .agent => chat.runAgent(e, cmd, arg, node),
         .layout => panes.runLayout(e, cmd, arg),
         .settings_open => settings_cmd.open(e, arg),

@@ -5,6 +5,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const ui = @import("../entity/ui/ui.zig");
+const editor = @import("../interactor/commands/editor.zig");
 const view = @import("../view/gui/gui.zig").ui;
 const Screen = @import("../app.zig").Screen;
 
@@ -45,8 +46,17 @@ pub fn take(s: *Screen) void {
     s.chrome.focus = sym;
     s.chrome.revealed = .none; // scrolled into view, though it was there before
     s.chrome.edit.set(s.strings.get(s.tables.nodes.prop(.value)[i]));
-    // The form opens to change a value: what is typed replaces it.
-    if (formField(s) != null) s.chrome.edit.editor().anchor = 0;
+    // The form opens to change a value, the search for another word: what is typed replaces it.
+    const again = std.mem.eql(u8, id, editor.panes_cmd.SEARCH);
+    if (again or formField(s) != null) s.chrome.edit.editor().anchor = 0;
+    // A file is renamed: its name is marked, between its folder and its extension.
+    const d = &s.ed.dialogs.open;
+    if (d.* == .text and d.text.purpose == .path) {
+        const ed = s.chrome.edit.editor();
+        const path = s.chrome.edit.text();
+        ed.caret = @intCast(path.len - std.fs.path.extension(path).len);
+        ed.anchor = @intCast(path.len - std.fs.path.basename(path).len);
+    }
 }
 
 /// The node of the properties form's field that has the keyboard, if one has.

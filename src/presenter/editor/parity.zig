@@ -15,6 +15,8 @@ const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
 const work = @import("work.zig");
 const Cmd = commands.Cmd;
+const explorer = @import("explorer.zig");
+const router = @import("../../router/dialog.zig");
 const Editor = editor.Editor;
 
 /// Named canvas layers (index = layer), as the Layers menu names them; the rest are numbered.
@@ -29,6 +31,34 @@ pub fn layerColor(e: *const Editor, l: usize) u24 {
     const p = editor.export_cmd.viewPalette(e, e.camera().scale);
     return @truncate((if (l == 2) p.grid else p.color[l]) >> 8);
 }
+
+/// The menu of a cell's row: (label, word of `explorer.menu`, the cells that have it, whether a
+/// line is above it).
+const CELL_MENU = [7]struct { []const u8, []const u8, enum { any, part, own, file }, bool }{
+    .{ "Open", "open", .any, false },
+    .{ "Insert into this schematic", "insert", .part, false },
+    .{ "Rename or move…", "rename", .own, true },
+    .{ "Duplicate…", "copy", .own, false },
+    .{ "Delete…", "delete", .own, false },
+    .{ "Copy its path", "path", .file, true },
+    .{ "Show in the file manager", "folder", .file, false },
+};
+/// The menus of a new cell, of a part and of a net: (label, command).
+const NEW_MENU = [2][2][]const u8{
+    .{ "New schematic", "file.clear_schematic" },
+    .{ "New symbol", "file.clear_symbol" },
+};
+const PART_MENU = [4][2][]const u8{
+    .{ "Properties", "properties.edit" },
+    .{ "Go into its schematic", "edit.push_schematic" },
+    .{ "Its schematic in a new tab", "edit.open_sub_schematic_tab" },
+    .{ "Delete", "edit.delete" },
+};
+const NET_MENU = [3][2][]const u8{
+    .{ "Highlight", "highlight.highlight_selected_net_pins" },
+    .{ "Take the highlight off", "highlight.un_highlight_selected_net_pins" },
+    .{ "Rename its labels…", "properties.edit" },
+};
 
 /// Appends the parity records.
 pub fn contribute(w: *Writer, e: *const Editor) Writer.Error!void {
@@ -150,6 +180,7 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
         .pane_menu => |pane| try paneMenu(w, e, pane),
         .tab_menu => |i| try tabMenu(w, e, i),
         .view_menu => |n| try work.menu(w, e, @fromBackingInt(n)),
+        .row_menu => |m| try rowMenu(w, e, m),
         .layers => try layerRows(w, e),
         .file => |text| {
             try w.writeAll("set dialog.edit_file.text value ");
@@ -285,6 +316,53 @@ fn wordsOf(e: *const Editor, cmd: Cmd) []const u8 {
         if (!std.mem.startsWith(u8, s.get(id), "dialog.")) return s.get(label);
     }
     return cmd.name();
+}
+
+/// The menu of a row of the Explorer or Search, titled by it: of a cell (its rows run
+/// `explorer.menu.<word>_<row>`), of a part or a net of the open one, which is selected, and of the
+/// headings, where a new cell goes.
+fn rowMenu(w: *Writer, e: *const Editor, m: router.RowMenu) Writer.Error!void {
+    const p = &e.project;
+    var i: usize = 0;
+    try w.writeAll("set dialog.ctx.title label ");
+    try rec.quote(w, switch (m) {
+        .cell => |r| p.strings.get(p.cells.rows.items(.stem)[r]),
+        .new => "New",
+        .part, .net => |name| name,
+    });
+    try w.writeByte('\n');
+    const rows: []const [2][]const u8 = switch (m) {
+        .part => &PART_MENU,
+        .net => &NET_MENU,
+        .cell, .new => &NEW_MENU,
+    };
+    if (m == .cell) {
+        const r = m.cell;
+        const bench = p.cells.rows.items(.kind)[r] == .shbench;
+        const own = editor.rename.own(e, r);
+        const on_disk = e.session.libDir(p.cells.rows.items(.lib)[r]) != null;
+        for (CELL_MENU) |x| {
+            const has = switch (x[2]) {
+                .any => true,
+                .part => !bench,
+                .own => own,
+                .file => on_disk,
+            };
+            if (!has) continue;
+            const rule = "node dialog.ctx.rule.{d} separator\n  parent dialog.ctx\n";
+            if (x[3]) try w.print(rule, .{i});
+            var buf: [48]u8 = undefined;
+            const cmd = std.fmt.bufPrint(&buf, "{s}.{s}_{d}", .{ explorer.MENU, x[1], r }) catch
+                @panic("a word and a row fit");
+            try menuRow(w, i, x[0], cmd, null);
+            i += 1;
+        }
+        try w.writeAll("node dialog.ctx.rule separator\n  parent dialog.ctx\n");
+    }
+    for (rows) |x| {
+        try menuRow(w, i, x[0], x[1], null);
+        i += 1;
+    }
 }
 
 /// Row `i`: `label` running `cmd`, grey with the reason `why` it cannot.

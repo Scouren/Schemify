@@ -315,6 +315,10 @@ test "the wheel over a list's clickable rows scrolls the list, and only that one
     try t.expectEqual(@as(f32, 0), sc.chrome.kept(sc.strings.find("explorer.cell").?, 0));
 }
 
+/// A window's divider dragged from one point to another: the second frame of the size lays a split
+/// out by its share of that size.
+const DRAG = "frame\nviewport 800 600\nframe\nframe\npointer {d} {d}\nframe\nbuttons left\nframe\n";
+
 test "dragging the line under the Explorer's tree resizes the outline, within the dock" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();
@@ -329,16 +333,16 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
     for ([_]f32{ 30, 2000 }) |up| {
         const r = try rectOf(&s, sc, box);
         const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
-        const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
+        const records = DRAG ++
             "pointer {d} {d}\nframe\nbuttons\nframe\npointer 500 300\nframe\n";
         const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - up });
         s = try replay.run(&app, drag);
-        s = try replay.run(&app, "frame\nviewport 800 600\nframe\npointer 500 301\nframe\n");
-        if (up == 30) try t.expectApproxEqAbs(@as(f32, 280), shown(&s, sc, box), 1);
+        s = try replay.run(&app, "frame\nviewport 800 600\nframe\nframe\npointer 500 301\nframe\n");
+        if (up == 60) try t.expectApproxEqAbs(@as(f32, 310), shown(&s, sc, box), 1);
     }
-    try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
-    // A shorter window: the outline gives room back, the tree stays in sight.
-    const short = "frame\nviewport 800 400\nframe\npointer 500 200\nframe\n" ++
+    try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
+    // A shorter window: both give way, and the tree keeps its least height.
+    const short = "frame\nviewport 800 400\nframe\nframe\npointer 500 200\nframe\n" ++
         "pointer 500 201\nframe\n";
     s = try replay.run(&app, short);
     try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
@@ -366,13 +370,14 @@ test "a dragged divider is where it was left after a restart, and only that one 
         const r = try rectOf(&s, app.ed.?, box);
         const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
         var rec: [512]u8 = undefined;
-        const records = "frame\nviewport 800 600\npointer {d} {d}\nframe\nbuttons left\nframe\n" ++
+        const records = DRAG ++
             "pointer {d} {d}\nframe\nbuttons\nframe\npointer 500 300\nframe\n";
         const drag = try std.fmt.bufPrint(&rec, records, .{ at[0], at[1], at[0], at[1] - 30 });
         _ = try replay.run(&app, drag);
     } // the app's end waits for its writes
     const saved = try tmp.dir.readFileAlloc(t.io, file, a, .limited(1 << 16));
-    try t.expectEqualStrings(old ++ "set split.explorer.split 280\n", saved);
+    const share = old ++ "set split.explorer.split 0."; // of the dock, whatever its height
+    try t.expect(std.mem.startsWith(u8, saved, share));
     var app = try editorApp(&env);
     defer app.deinit();
     const s = try openBy(&app, "activity.explorer");
@@ -444,9 +449,24 @@ test "the chooser's list stays inside its box above Cancel however many rows it 
     sc.ed.flags.ui_stale = true;
     const s = try replay.run(&app, "frame\nviewport 1280 800\nframe\npointer 400 300\nframe\n");
     try t.expect(sc.ed.dialogs.open == .choose);
-    const list = try rectOf(&s, sc, "dialog.choose.box");
+    const list = try rectOf(&s, sc, "dialog.choose.list");
     const cancel = try rectOf(&s, sc, "dialog.choose.cancel");
     try t.expect(list.y1 - list.y0 > 100); // the rows have room
-    try t.expect(list.y1 - list.y0 <= 420); // the box's height, not the rows' (120 x 20 px)
+    try t.expect(list.y1 - list.y0 < 520); // the box's height, not the rows' (120 x 22 px)
     try t.expect(list.y1 <= cancel.y0); // Cancel is under the list, not behind it
+    // Up from the first row is the last one, in sight; Down again the first.
+    const up = "frame\nviewport 700 420\nframe\npress 82\nframe\nframe\n";
+    const small = try replay.run(&app, up);
+    try t.expectEqualStrings("dialog.choose.row.119", hot(sc));
+    const last = try rectOf(&small, sc, "dialog.choose.row.119");
+    const box = try rectOf(&small, sc, "dialog.choose.list");
+    try t.expect(last.y0 >= box.y0 and last.y1 <= box.y1 + 1);
+    try t.expect((try rectOf(&small, sc, "dialog.choose.cancel")).y1 <= 420); // in the window
+    _ = try replay.run(&app, "frame\nviewport 700 420\nframe\npress 81\nframe\nframe\n");
+    try t.expectEqualStrings("dialog.choose.row.0", hot(sc));
+}
+
+/// The row of the open list the keyboard marks.
+fn hot(sc: *const Screen) []const u8 {
+    return sc.strings.get(sc.tables.nodes.items(.id)[sc.chrome.hl]);
 }

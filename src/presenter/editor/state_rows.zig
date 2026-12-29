@@ -20,8 +20,8 @@ pub const NONE: u32 = std.math.maxInt(u32);
 
 /// The one row of the `Dialog` table.
 pub const DialogRow = struct {
-    /// `text`, `choose`, `props`, `ctx`, `pane_menu`, `layers`, `file`, `ask`, `recover`,
-    /// `plugins`, `store`, `grants`, `palette`, `settings`.
+    /// `text`, `choose`, `props`, `ctx`, `pane_menu`, `row_menu`, `layers`, `file`, `ask`,
+    /// `recover`, `plugins`, `store`, `grants`, `palette`, `settings`.
     kind: []const u8,
     /// What the dialog is for (`insert`, `label`, …); empty when the kind says it.
     purpose: []const u8 = "",
@@ -210,6 +210,7 @@ fn dialogRows(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
         .pane_menu => |p| .{ .kind = "pane_menu", .title = p },
         .tab_menu => .{ .kind = "tab_menu" },
         .view_menu => .{ .kind = "view_menu" },
+        .row_menu => .{ .kind = "row_menu" },
         .layers => .{ .kind = "layers" },
         .file => .{ .kind = "file" },
         .recover => .{ .kind = "recover" },
@@ -239,7 +240,7 @@ fn textPurpose(p: router.TextFor) []const u8 {
     return switch (p) {
         .port => |x| if (x.output) "port_out" else "port_in",
         .save_as => |x| if (x.symbol) "save_as_symbol" else "save_as",
-        .label, .text, .sym_pin, .setting, .layer_color, .layout_name, .new_cell => @tagName(p),
+        .label, .text, .sym_pin, .setting, .layer_color, .layout_name, .new_cell, .path => @tagName(p),
     };
 }
 

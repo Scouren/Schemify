@@ -73,6 +73,39 @@ test "a closed dialog's field gives the keyboard back" {
     try t.expect(sc.chrome.focus == .none);
 }
 
+test "Up, Down and Enter are an open menu's, not the canvas's" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    _ = try replay.run(&app, START);
+    try run(&sc.ed, "explorer.menu", "explorer.section.project");
+    try t.expect(sc.ed.dialogs.open == .row_menu);
+    const cam = sc.ed.camera();
+    _ = try replay.run(&app, START ++ "press 81\nframe\npress 81\nframe\nframe\n");
+    try t.expect(sc.ed.dialogs.open == .row_menu); // Down pans, on the canvas
+    try t.expectEqual(cam, sc.ed.camera());
+    const marked = sc.tables.nodes.items(.id)[sc.chrome.hl];
+    try t.expectEqualStrings("dialog.ctx.row.1", sc.strings.get(marked));
+    const tabs = sc.ed.session.tabs.tabs.items.len;
+    _ = try replay.run(&app, START ++ "press 40\nframe\nframe\n");
+    try t.expect(sc.ed.dialogs.open == .none);
+    try t.expectEqual(tabs + 1, sc.ed.session.tabs.tabs.items.len); // New symbol
+}
+
+test "the Search pane opens with the keyboard in its field, and finds as one types" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    try run(&sc.ed, "view.pane.search", "");
+    _ = try replay.run(&app, START ++ "text zz\nframe\nframe\n");
+    try t.expectEqualStrings("zz", sc.ed.find.query); // with no Enter
+    try t.expectEqualStrings("search.query", sc.strings.get(sc.chrome.focus));
+}
+
 test "the properties form opens with its field's text selected; Escape in it closes the form" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();

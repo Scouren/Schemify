@@ -67,9 +67,15 @@ pub fn runLayout(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
             @tagName(dockOf(cmd)),
         }),
     };
+    if (cmd == .pane_toggle and std.mem.eql(u8, pane, "search") and e.docks.isOpen(pane)) {
+        e.dialogs.focus_next = SEARCH; // one opens it to type
+    }
     e.flags.ui_stale = true;
     return true;
 }
+
+/// The field of the Search pane.
+pub const SEARCH = "search.query";
 
 /// The Explorer's marks from the composed `annotations` records of scope `explorer`, in composition
 /// order; a malformed one is skipped. `records` are `(scope, text)`.

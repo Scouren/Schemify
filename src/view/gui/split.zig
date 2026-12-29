@@ -1,5 +1,7 @@
-//! Splits of the UI walk: the style of each pane (the kept one at the px the person dragged
-//! the divider to, the other taking the rest) and the divider between them.
+//! Splits of the UI walk: the style of each pane (the kept one at what the person dragged the
+//! divider to, the other taking the rest) and the divider between them. A dock keeps px, the same
+//! in any window; any other split keeps the share of its room, 1 at most, so in a smaller window
+//! both panes give way.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -104,12 +106,13 @@ fn splitSize(
         return out;
     }
     const kept = keptPane(t, split);
-    const px = ch.kept(t.nodes.items(.id)[split], 0);
+    const drawn = ch.kept(t.nodes.items(.id)[split], 0);
+    const px = if (drawn <= 1) drawn * total else drawn;
     // Never dragged, and neither pane has a size of its own this way: half each. In px once the
     // split was laid out: LCGF takes a filling pane or a share for as long as its rows want to be,
     // and cuts the other one by what that is too much.
     const own = look.sized(.{}, Props.of(t, kept), .{ .row = along == 0, .stretch = true });
-    if (px == 0 and own.size[along].kind != .px) {
+    if (drawn == 0 and own.size[along].kind != .px) {
         const gap = gapOf(Props.of(t, split));
         out.size[along] = if (total > gap) .px((total - gap) / 2) else .pct(0.5);
     } else if (i != kept) {
@@ -161,5 +164,8 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const hi = if (row) box.x1 else box.y1;
     const at = w.f.in.pointer[a];
     const px = if (lead) at - lo - gap / 2 else hi - at - gap / 2;
-    w.ch.keep(t.nodes.items(.id)[split], held(t, split, px, hi - lo));
+    const total = hi - lo;
+    const to = held(t, split, px, total);
+    const dock = std.mem.startsWith(u8, w.m.s.get(t.nodes.items(.id)[split]), "dock.");
+    w.ch.keep(t.nodes.items(.id)[split], if (dock or total <= 0) to else to / total);
 }

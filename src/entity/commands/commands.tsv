@@ -111,6 +111,7 @@ edit.unselect_under_mouse	UnselectUnderMouse	0	0	0	-	Settings	0	Unselect the obj
 edit.vertical_flip_in_place_selected_objects	VFlipInPlace	0	0	0	-	Commit	0	Vertical flip of each selected object about its anchor.
 edit.vertical_flip_selected_objects	VFlip	0	0	0	-	Commit	0	Vertical flip of the selection as a group.
 explorer.file	ExplorerFile	0	0	0	-	Settings	0	Explorer: show the project file (not a cell) its row `explorer.file.<k>` names in a read-only text tab.
+explorer.menu	ExplorerMenu	1	1	0	-	Consent	0	Explorer, Search: the menu of the row right-clicked, at the pointer, and what its rows do to cell row `<r>`: `explorer.menu.<open|insert|rename|copy|delete|path|folder>_<r>`.
 explorer.pick	ExplorerPick	0	0	0	-	Settings	0	Explorer, Search: select what the clicked row names (an outline row `explorer.inst.<i>` or `explorer.net.<i>`, a search hit `search.hit.<k>`), opening its cell first (a search cell row `search.cell.<r>` only opens).
 explorer.toggle	ExplorerToggle	0	1	0	-	View	0	Expand or collapse Explorer group `<g>` (`explorer.toggle.<g>`, its header's button).
 field.typed	FieldTyped	0	0	0	-	Settings	0	A text field's `input` command: its text as typed (the node is the field), so dialog and docs-page state follow the typing without polling the field.
@@ -135,6 +136,7 @@ file.open_most_recent	OpenMostRecent	0	0	0	-	View	1	Reopen the most recently ope
 file.open_recent	OpenRecent	0	1	0	-	View	1	Reopen entry `<i>` of the recent-files list (`file.open_recent.<i>`).
 file.quit	Quit	0	0	0	-	Consent	1	Quit.
 file.reload	Reload	0	0	0	-	Commit	0	Reload the active document from disk.
+file.rename	Rename	1	0	0	-	Consent	0	Rename the active cell's file or move it to another folder of the project, and correct the cells that place it: asks for the new path, or takes it as argument.
 file.save	Save	0	0	0	-	Commit	0	Save the active document.
 file.save_as	SaveAs	0	0	0	-	Commit	0	Save the active document under a new project-relative path and edit that file.
 file.save_as_symbol	SaveAsSymbol	0	0	0	-	Commit	0	Save the cell's symbol alone as a new .shprim file, with a SPICE implementation.

@@ -1,7 +1,7 @@
 //! The Explorer and Search panes as ui records. The Explorer is sections under a collapsible
-//! heading, a line between them: PROJECT (its cells, benches, other folders and files), PDK (kit
-//! libraries, the technology map, kit folders inside the project), LIBRARIES (the rest), then the
-//! active cell's OUTLINE and NETS. Search: the query and hits.
+//! heading, a line between them: PROJECT (its cells, benches, libraries in its folder, other
+//! folders and files), PDK (kit libraries, the technology map, kit folders inside the project),
+//! LIBRARIES (the rest), then the active cell's OUTLINE and NETS. Search: the query and hits.
 //!
 //! A cell row `explorer.row.<r>` runs `file.open` (the active document's row checked, a
 //! staged document not shown marked `●`, else a plugin's mark); a file row
@@ -31,6 +31,9 @@ const PADS = [_][]const u8{ "     ", "         ", "             " };
 const OPEN = "M5 6.5 L8 9.5 L11 6.5";
 const CLOSED = "M6.5 5 L9.5 8 L6.5 11";
 
+/// A row's `input`: its right click (`parity.rowMenu`).
+pub const MENU = "explorer.menu";
+
 /// One index row and its group.
 const Row = struct { g: u16, r: u32 };
 
@@ -52,22 +55,34 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const ctx: Ctx = .{ .w = w, .a = a, .e = e, .active = active_row };
     const name = std.fs.path.basename(e.session.root);
     if (try section(w, a, e, .project, name)) {
-        try ctx.group(0, "Cells", span(rows, 0));
-        try ctx.group(1, "Benches", span(rows, 1));
+        const named = [_][]const u8{ "Cells", "Benches" };
+        var own = false; // a design in library folders of its own has no cells beside them
+        for (1..p.libs.rows.len) |l| if (ownLib(e, @intCast(l))) {
+            own = own or span(rows, @intCast(1 + l)).len > 0;
+        };
+        for (named, 0..) |of, g| {
+            const in = span(rows, @intCast(g));
+            if (in.len > 0 or !own) try ctx.group(@intCast(g), of, in);
+        }
+        for (p.libs.rows.items(.name)[1..], 1..) |lib, l| {
+            const in = span(rows, @intCast(1 + l));
+            if (in.len > 0 and ownLib(e, @intCast(l))) try ctx.group(@intCast(1 + l), lib, in);
+        }
         try folders(w, a, e);
     }
     for ([_]X.Section{ .pdk, .libraries }) |sec| {
         const pdk = sec == .pdk;
         var some = pdk and e.explorer.kits.items.len > 0;
         for (1..p.libs.rows.len) |l| {
-            const listed = span(rows, @intCast(1 + l)).len > 0;
+            const listed = span(rows, @intCast(1 + l)).len > 0 and !ownLib(e, @intCast(l));
             if (listed and kitLib(e, @intCast(l)) == pdk) some = true;
         }
         if (!some or !try section(w, a, e, sec, "")) continue;
         for (p.libs.rows.items(.name)[1..], 1..) |lib, l| {
             const g: u16 = @intCast(1 + l);
             const in = span(rows, g);
-            if (in.len > 0 and kitLib(e, @intCast(l)) == pdk) try ctx.group(g, lib, in);
+            if (in.len == 0 or ownLib(e, @intCast(l))) continue;
+            if (kitLib(e, @intCast(l)) == pdk) try ctx.group(g, lib, in);
         }
         if (pdk) for (e.explorer.kits.items, 0..) |dir, i| {
             const g = X.KIT0 + @as(u16, @intCast(i));
@@ -122,6 +137,13 @@ fn alias(e: *const Editor, lib: u8) bool {
     const dir = e.session.libDir(lib) orelse return false;
     const bare = std.mem.trimEnd(u8, dir, "/.");
     return std.mem.eql(u8, bare, std.mem.trimEnd(u8, own, "/."));
+}
+
+/// Whether library row `lib` is a folder of the project's own, and no kit.
+fn ownLib(e: *const Editor, lib: u8) bool {
+    const dir = e.session.libDir(lib) orelse return false;
+    if (std.mem.eql(u8, dir, e.session.root)) return false;
+    return X.under(dir, e.session.root) and !alias(e, lib) and !kitLib(e, lib);
 }
 
 /// Whether library row `lib` is kit material: the technology map, or a directory of the PDK
@@ -179,6 +201,7 @@ fn section(
         .style = "tree-head",
         .mark = of,
     });
+    if (s == .project) try rec.attr(w, "input", MENU);
     return open;
 }
 
@@ -204,48 +227,62 @@ fn folders(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     }
 }
 
-/// Appends `search.pane`: the query field, a summary, and the hits under their cells.
+/// Appends `search.pane`: the query field, a summary, and the hits under their cells, each with
+/// what it is on the right.
 pub fn search(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const f = &e.find;
     const start = w.end;
+    const hits = f.hits.items;
     try rec.panel(w, "search.pane", "dock.left", "dock-pane");
-    try rec.node(w, "search.query", "text_input", "search.pane");
+    try rec.panel(w, "search.top", "search.pane", "search-top");
+    try rec.node(w, editor.panes_cmd.SEARCH, "text_input", "search.top");
+    try rec.attr(w, "label", "Cells, parts, nets, values, text");
     try rec.attr(w, "value", f.query);
     try rec.attr(w, "command", "search.query");
-    try rec.attr(w, "tooltip", "Cells, instances, nets and text in this project");
+    try rec.attr(w, "input", "search.query"); // the hits follow the typing
     try rec.attr(w, "style", "search-input");
+    if (f.query.len > 0) {
+        const summary = if (hits.len == 0)
+            "No results"
+        else if (f.more)
+            try fmt(a, "The first {d} results", .{hits.len})
+        else
+            try fmt(a, "{d} result{s}", .{ hits.len, if (hits.len == 1) "" else "s" });
+        try rec.label(w, "search.summary", "search.top", summary, "search-summary");
+    }
     try rec.node(w, "search.list", "scroll", "search.pane");
     try rec.attr(w, "style", "dialog-list-scroll");
-    const n = f.hits.items.len;
-    const summary = if (f.query.len == 0)
-        "Type to search the project's cells, instances, nets and text"
-    else if (n == 0)
-        "No results"
-    else if (f.more)
-        try fmt(a, "First {d} results", .{n})
-    else
-        try fmt(a, "{d} results", .{n});
-    try rec.node(w, "search.summary", "label", "search.list");
-    try rec.attr(w, "label", summary);
-    try rec.attr(w, "style", "dock-note");
-    var last: ?u32 = null;
-    for (f.hits.items, 0..) |h, k| {
-        if (last != h.row) {
-            last = h.row;
-            const id = try fmt(a, "search.cell.{d}", .{h.row});
-            const rel = try cellRel(a, &e.project, h.row);
-            const cmd = "explorer.pick";
-            try chevronRow(w, a, .{ .id = id, .parent = "search.list", .name = rel, .cmd = cmd });
+    for (hits, 0..) |h, k| {
+        const shut = std.mem.indexOfScalar(u32, f.shut.items, h.row) != null;
+        if (k == 0 or hits[k - 1].row != h.row) {
+            const inside = h.kind != .cell or (k + 1 < hits.len and hits[k + 1].row == h.row);
+            try chevronRow(w, a, .{
+                .id = try fmt(a, "search.cell.{d}", .{h.row}),
+                .parent = "search.list",
+                .open = !shut,
+                .bare = !inside,
+                .name = try cellRel(a, &e.project, h.row),
+                .cmd = "explorer.pick",
+            });
+            try rec.attr(w, "input", MENU);
         }
-        if (h.kind == .cell) continue;
-        try rec.node(w, try fmt(a, "search.hit.{d}", .{k}), "button", "search.list");
-        const label = if (h.detail.len == 0)
-            try fmt(a, "     {s}", .{h.name})
-        else
-            try fmt(a, "     {s} {s}", .{ h.name, h.detail });
-        try rec.attr(w, "label", label);
-        try rec.attr(w, "command", "explorer.pick");
-        try rec.attr(w, "style", "tree-row");
+        if (h.kind == .cell or shut) continue;
+        const gap = if (h.detail.len == 0) "" else if (h.kind == .param) "=" else "  ";
+        try markedRow(w, a, .{
+            .parent = "search.list",
+            .id = try fmt(a, "search.hit.{d}", .{k}),
+            .depth = 1,
+            .name = try fmt(a, "{s}{s}{s}", .{ h.name, gap, h.detail }),
+            .cmd = "explorer.pick",
+            .mark = switch (h.kind) {
+                .cell => unreachable,
+                .part => "part",
+                .value => "value",
+                .param => "parameter",
+                .net => "net",
+                .text => "text",
+            },
+        });
     }
     assert(w.end > start); // the pane writes its nodes
 }
@@ -257,6 +294,8 @@ const Chevron = struct {
     parent: []const u8,
     depth: u2 = 0,
     open: bool = true,
+    /// Nothing is under it: no chevron, just its place.
+    bare: bool = false,
     name: []const u8,
     cmd: []const u8 = "",
     style: []const u8 = "tree-fill",
@@ -277,11 +316,14 @@ fn chevronRow(w: *Writer, a: Allocator, c: Chevron) Error!void {
         try rec.panel(w, try fmt(a, "{s}.indent.{d}", .{ id, d }), line, "tree-indent");
     }
     if (c.mark.len > 0) try markLabel(w, a, id, line, c.mark);
-    try rec.node(w, try fmt(a, "{s}.arrow", .{id}), "button", line);
-    try rec.attr(w, "label", if (c.open) "Collapse" else "Expand");
-    try rec.attr(w, "icon", if (c.open) OPEN else CLOSED);
-    if (c.cmd.len > 0) try rec.attr(w, "command", c.cmd);
-    try rec.attr(w, "style", "tree-arrow");
+    const arrow = try fmt(a, "{s}.arrow", .{id});
+    if (c.bare) try rec.panel(w, arrow, line, "tree-arrow") else {
+        try rec.node(w, arrow, "button", line);
+        try rec.attr(w, "label", if (c.open) "Collapse" else "Expand");
+        try rec.attr(w, "icon", if (c.open) OPEN else CLOSED);
+        if (c.cmd.len > 0) try rec.attr(w, "command", c.cmd);
+        try rec.attr(w, "style", "tree-arrow");
+    }
     try rec.node(w, id, "button", line);
     try rec.attr(w, "label", c.name);
     if (c.cmd.len > 0) try rec.attr(w, "command", c.cmd);
@@ -319,20 +361,26 @@ const Ctx = struct {
         assert(g < X.GROUPS_MAX);
         assert(rows.len <= p.cells.rows.len);
         try header(w, a, c.e, g, name, rows.len);
+        const lib = g > 1 and g < X.FOLDER0 and ownLib(c.e, @intCast(g - 1));
+        if (g < 2 or lib) try rec.attr(w, "input", MENU);
         if (!x.isOpen(g)) return;
+        const dirs = p.cells.rows.items(.dir);
+        const mixed = for (rows) |r| { // a kit's cells mostly lie in one folder
+            if (dirs[r.r] != dirs[rows[0].r]) break true;
+        } else false;
         for (rows[0..@min(rows.len, X.ROWS_MAX)]) |row| {
             const rel = try cellRel(a, p, row.r);
             // Staged edits waiting in a document not on screen: a dot, before a badge.
             const staged = c.active != row.r and
                 if (p.openHandle(row.r)) |h| p.stages(h).len > 0 else false;
-            // The row is the cell's bare name: its group says the kind and the tooltip the
-            // file, and a folder that tells two cells apart goes dim on the right.
-            const dir = p.strings.get(p.cells.rows.items(.dir)[row.r]);
+            // The row is the cell's bare name: its group says the kind, and a folder that tells
+            // two cells apart goes dim on the right (into the tooltip where a mark has its place).
+            const dir = p.strings.get(dirs[row.r]);
             const badge = if (p.cells.rows.items(.lib)[row.r] == 0)
                 x.badges.mark(try fmt(a, "{s}{s}", .{ x.tree.cells_in, rel }))
             else
                 null;
-            const folder: ?[]const u8 = if (g < 2 and dir.len > 0) dir else null;
+            const folder: ?[]const u8 = if ((g < 2 or mixed) and dir.len > 0) dir else null;
             const mark: ?[]const u8 = if (staged) X.STAGED_MARK else badge orelse folder;
             const id = try fmt(a, "{s}{d}", .{ X.ROW, row.r });
             const stem = p.strings.get(p.cells.rows.items(.stem)[row.r]);
@@ -343,8 +391,8 @@ const Ctx = struct {
                 .cmd = "file.open",
                 .mark = mark,
             });
-            const own = g < 2 or g >= X.KIT0;
-            try rec.attr(w, "tooltip", if (own) rel else try fmt(a, "{s}:{s}", .{ name, rel }));
+            try rec.attr(w, "input", MENU);
+            if (folder != null and mark.?.ptr != folder.?.ptr) try rec.attr(w, "tooltip", rel);
             if (c.active == row.r) try rec.attr(w, "checked", "1");
         }
         if (rows.len > X.ROWS_MAX) {
@@ -379,7 +427,6 @@ fn header(
         .cmd = cmd,
         .mark = try fmt(a, "{d}", .{n}),
     });
-    try rec.attr(w, "tooltip", try fmt(a, "{d} files", .{n}));
 }
 
 /// A clickable leaf row of `parent`, `name` at `depth`, with dim text `mark` on its right.
@@ -422,7 +469,6 @@ fn fileRow(w: *Writer, a: Allocator, e: *const Editor, f: File) Error!void {
         .cmd = "explorer.file",
         .mark = e.explorer.badges.mark(f.rel),
     });
-    try rec.attr(w, "tooltip", f.rel);
 }
 
 /// Whether a cell is shown and its outline or nets are expanded: rows to give room to.
@@ -464,6 +510,7 @@ fn outline(w: *Writer, a: Allocator, e: *const Editor, stem: []const u8) Error!v
                 .cmd = "explorer.pick",
                 .mark = if (cell.len > 0) cell else null,
             });
+            try rec.attr(w, "input", MENU);
         }
     }
     if (!try section(w, a, e, .nets, "")) return;
@@ -476,6 +523,7 @@ fn outline(w: *Writer, a: Allocator, e: *const Editor, stem: []const u8) Error!v
             .name = n,
             .cmd = "explorer.pick",
         });
+        try rec.attr(w, "input", MENU);
     }
 }
 
