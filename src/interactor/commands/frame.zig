@@ -32,6 +32,7 @@ const host_port = @import("host_port.zig");
 const visual_cmd = @import("visual_cmd.zig");
 const settings_cmd = @import("settings_cmd.zig");
 const docs_cmd = @import("docs_cmd.zig");
+const docs_plots = @import("docs_plots.zig");
 const props_cmd = @import("props_cmd.zig");
 const trust_cmd = @import("trust_cmd.zig");
 const highlight_cmd = @import("highlight_cmd.zig");
@@ -125,6 +126,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     const door = try doorStep(e);
     changed = (door and !e.sim.running) or changed; // a run in flight reports its own
     changed = try sim_cmd.step(e) or changed;
+    try docs_plots.step(e);
     changed = try layout_bridge_cmd.step(e) or changed;
     // 19. compose is the presenter's (`ui_stale`); 20. the scene; 21–22 marks, snapshot (the
     // host's).

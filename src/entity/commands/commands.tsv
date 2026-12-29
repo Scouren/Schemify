@@ -155,7 +155,7 @@ highlight.increment_hilight_color	IncrementColor	0	0	0	-	View	0	Toggle giving ea
 highlight.rename_duplicate_instance_names	RenameDups	0	0	0	-	Commit	0	Rename instances with duplicate names (one undo).
 highlight.select_hilight_nets_pins	SelectHighlighted	0	0	0	-	View	0	Select the wires, labels and ports of the highlighted nets.
 highlight.select_overlapped_instances	SelectOverlapped	0	0	0	-	View	0	Select instances placed exactly on another instance of the same cell.
-highlight.send_selected_net_pins_to_viewer	SendToViewer	0	0	0	-	View	1	Send the highlighted nets to the waves dock as `v(<net>)` traces (`Alt+G`), opening it on the selected job when closed.
+highlight.send_selected_net_pins_to_viewer	SendToViewer	0	0	0	-	View	1	Add the selected nets, else the highlighted ones, to the waves as `v(<net>)` traces (`Alt+G`), opening the selected job's when closed.
 highlight.set_schematic_to_compare_and_compare_wit	CompareWith	0	0	0	-	View	0	Choose a cell to compare the active document with (`format::diff`).
 highlight.swap_compare_schematics	CompareSwap	0	0	0	-	View	0	Open the compared cell and compare it with this one.
 highlight.un_highlight_all_net_pins	Unhighlight	0	0	0	-	View	0	Clear every highlight (`Shift+K`).
@@ -227,7 +227,7 @@ props.scope	PropsScope	0	1	0	-	View	0	Properties form: what Apply writes to (`pr
 props.step	PropsStep	1	1	0	-	Consent	0	Properties form: the next or the previous object (`props.step.<next|prev>`), after what is typed is stored.
 results.filter	ResultsFilter	0	0	0	-	View	1	Results panel: filter the job rows (the filter field's text: every word must appear).
 results.history	ResultsHistory	0	0	0	-	View	1	Results panel: load an earlier run of the bench (`results.hist.<i>`, results history).
-results.log	ResultsLog	0	0	0	-	View	1	Results panel, run log view: show a file of the selected job (`results.log.<word>`: `output`, `deck`, `decklog`, `netlist`), or open the shown one whole in a read-only text tab (`results.log.open`).
+results.log	ResultsLog	0	0	0	-	View	1	Results panel, run log view: show the waves or a file of the selected job (`results.log.<word>`: `waves`, `output`, `deck`, `decklog`, `netlist`).
 results.pick	ResultsPick	0	0	0	-	View	1	Results panel: pick a job (waves, plots and OP annotation follow it).
 results.sort	ResultsSort	0	0	0	-	View	1	Results panel: sort the job rows by a header column (`results.head.<col>`; again: reversed).
 results.waves	ResultsWaves	0	0	0	-	View	1	Results panel: open the selected job's raw file in the waves dock.
@@ -266,7 +266,7 @@ simulation.graphs.add_waveform_graph	AddGraph	0	0	0	-	Commit	0	Add a plot block 
 simulation.graphs.annotate_operating_point_into_schematic	OpAnnotateGraphs	0	0	0	-	Commit	0	Toggle the OP back-annotation (same as `waves.op_annotate`).
 simulation.graphs.auto_highlight_plotted_nets	AutoHighlightPlotted	0	0	0	-	View	0	Toggle highlighting the nets plotted in the waves dock.
 simulation.list_running_sub_processes	ListProcesses	0	0	0	-	View	1	List the run in flight and its jobs in a text tab.
-simulation.send_highlighted_nets_to_viewer	SendHighlighted	0	0	0	-	View	1	Send the highlighted nets to the waves dock (xschem `Ctrl+Shift+X`; same as `Alt+G`).
+simulation.send_highlighted_nets_to_viewer	SendHighlighted	0	0	0	-	View	1	Add the highlighted nets to the waves (xschem `Ctrl+Shift+X`).
 simulation.show_netlist_after_netlist_command	ShowNetlist	0	0	0	-	View	1	Toggle opening the netlist in a text tab after netlisting (xschem `Shift+A`).
 simulation.view_last_job_data	JobData	0	0	0	-	View	1	Show the selected job's simulator output in a text tab.
 simulation.view_last_job_errors	JobErrors	0	0	0	-	View	1	Show the selected job's error lines in a text tab.
@@ -389,7 +389,10 @@ view.zoom_full	ZoomFull	0	0	0	-	View	0	Fit everything.
 view.zoom_in	ZoomIn	0	0	0	-	View	0	Zoom in.
 view.zoom_out	ZoomOut	0	0	0	-	View	0	Zoom out.
 view.zoom_selection	ZoomSelection	0	0	0	-	View	0	Fit the selection.
-waves.clear	WavesClear	0	0	0	-	View	1	Close the waves dock (unload its files).
-waves.external_viewer	Waves	0	0	0	-	View	1	The waveform-file chooser.
-waves.load	WavesLoad	0	1	0	-	View	1	Waveform file chooser for analysis `<a>` (`waves.load.tran`, ...).
+waves.clear	WavesClear	0	0	0	-	View	1	Close the waves (unload their file).
+waves.external_viewer	Waves	0	0	0	-	Spawn	1	Open the raw file shown, else the selected job's, in the desktop's program for `.raw` files.
+waves.load	WavesLoad	0	1	0	-	View	1	Choose a waveform file; `waves.load.<a>` shows analysis `<a>` (`op`, `dc`, `ac`, `tran`, `noise`, `sp`, `spectrum`) of the waves open, else of the selected job.
 waves.op_annotate	OpAnnotate	0	0	0	-	View	1	Toggle the OP back-annotation overlay (node voltages, device `gm`/`id`/…).
+waves.save	WavesSave	0	1	0	-	View	1	Save the waves shown in `.schemify/export`: `waves.save.csv` the samples in view, `waves.save.svg` the picture.
+waves.signal	WavesSignal	0	0	0	-	View	1	Show or hide the trace of a signal of the waves shown (`v(out)`, `i(vdd)`).
+waves.view	WavesView	0	1	0	-	View	1	How the waves are looked at: `fit`, `in`, `out`, `x <from> <to>`, `a <x>` and `b <x>` (a cursor there), `none` (no cursors), `xlog`, `ylog`.

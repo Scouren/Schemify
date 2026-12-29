@@ -49,6 +49,8 @@ The headless verbs' goldens (docs/port/cli.md §8.1, §11.6).
 - 2026-12-02. The Zig headless binary regenerated tools_markdown_is_the_spec_page.golden
   with the test_cli runner's --only tools_markdown_is_the_spec_page --bless. Its stdout
   matches docs/spec/tools.md and lists edit.review_saved among the 128 view commands.
+- 2026-12-29. The same golden, regenerated the same way: 390 commands, with waves.save,
+  waves.signal and waves.view.
 
 - `check_names_a_model_whose_ports_are_swapped` is not main's (main compares no models):
   written by hand from docs/port/elab.md 4.20.

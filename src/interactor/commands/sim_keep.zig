@@ -1,5 +1,5 @@
 //! The runs that go on without the window (`run/kept.zig`): when the project opens they are looked
-//! for under `.schemify/runs/`, said and listed in the Results pane, each by its id with what it
+//! for under `.schemify/runs/`, said and listed in the Results pane, each with what it
 //! runs, where and how far it is; picking one opens its bench and takes it up, so its results, and
 //! every log line written meanwhile, are read as if the window had been there. `leave` lets the run
 //! in flight go on when the window, or the project, closes. The project's Python scripts that run
@@ -17,6 +17,7 @@ const ed = @import("editor.zig");
 const opening = @import("opening.zig");
 const script_cmd = @import("script_cmd.zig");
 const sim_cmd = @import("sim_cmd.zig");
+const sim_follow = @import("sim_follow.zig");
 const sim_state = @import("sim_state.zig");
 const waves = @import("waves.zig");
 const Editor = ed.Editor;
@@ -91,7 +92,6 @@ fn row(
     const all = ends.over or ends.ran + ends.stopped >= spec.jobs;
     const alive = try kept.alive(ctx.io, a, dir);
     if (!alive and ends.ran == 0 and ends.stopped > 0) return null;
-    const id = std.fs.path.basename(dir);
     // Without its keeper a run here has stopped; one on a host goes on there, unwatched.
     const what = if (alive)
         "running"
@@ -107,8 +107,9 @@ fn row(
         .bench = spec.bench,
         .select = spec.select,
         .alive = alive,
-        .label = try std.fmt.allocPrint(a, "{s} {s}: {s}{s}, {d}/{d} jobs", .{
-            id[0..@min(id.len, 8)], spec.name, what, where, @min(ends.ran, spec.jobs), spec.jobs,
+        .label = try std.fmt.allocPrint(a, "{s}: {s}{s}, {d}/{d} jobs", .{
+            sim_follow.short(spec.name), what,      where,
+            @min(ends.ran, spec.jobs),   spec.jobs,
         }),
     };
 }

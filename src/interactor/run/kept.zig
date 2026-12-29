@@ -110,6 +110,8 @@ pub const Ask = union(enum) {
 pub const Said = union(enum) {
     /// A keeper's start: its process.
     up: i32,
+    /// A job waits for a compiler (its device models).
+    compiling: u32,
     running: u32,
     /// The simulator ended: how, or the text of a timeout.
     done: struct { job: u32, exited: ?u8 = null, signal: ?u8 = null, err: ?[]const u8 = null },
@@ -131,7 +133,7 @@ pub fn ends(io: Io, a: Allocator, dir: []const u8) !Ends {
         .cancelled => out.stopped += 1,
         .over => out.over = true,
         .up => out.over = false,
-        .running => {},
+        .running, .compiling => {},
     };
     return out;
 }
@@ -272,10 +274,16 @@ pub const Client = struct {
         return hear(Said, c.ctx.io, a, c.dir, JOURNAL, &c.pos);
     }
 
-    /// Job `j` runs.
-    pub fn runs(c: *Client, j: u32) Allocator.Error!void {
-        for (c.running.items) |r| if (r.job == j) return;
-        try c.running.append(c.ctx.gpa, .{ .job = j });
+    /// Job `j` runs; or, with `says`, what it does before that.
+    pub fn runs(c: *Client, j: u32, says: []const u8) Allocator.Error!void {
+        const r = for (c.running.items) |*r| {
+            if (r.job == j) break r;
+        } else blk: {
+            try c.running.append(c.ctx.gpa, .{ .job = j });
+            break :blk &c.running.items[c.running.items.len - 1];
+        };
+        r.tail.last.clearRetainingCapacity();
+        try r.tail.last.appendSlice(c.ctx.gpa, says);
     }
 
     /// Job `j` ended.

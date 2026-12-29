@@ -14,6 +14,9 @@ const canvas = @import("../entity/canvas/canvas.zig");
 const gui = @import("../view/gui/gui.zig");
 const raster = @import("../presenter/raster/raster.zig");
 const gesture_preview = @import("../gesture_preview.zig");
+const theme_rows = @import("../theme_rows.zig");
+const presenter_waves = @import("../presenter/waves/waves.zig");
+const Dock = presenter_waves.dock;
 
 const view = struct {
     const ui = gui.ui;
@@ -174,22 +177,94 @@ fn aimAt(s: *Screen) ![]const [4]i32 {
 /// Half a diagonal of the diamond on the nearest pin, px.
 const DIAMOND_PX = 8;
 
-/// The waves dock for the Results pane's plot, at the size its node had last frame and
-/// the cursor the view left; a frame is owed while the dock lags the pointer or the size.
+/// The waves of the Results pane at the size their node had last frame, as the person looks at
+/// them; a frame is owed while the dock lags the pointer or the size.
 pub fn presentWaves(s: *Screen, f: *Frame) !void {
     const sim = &s.ed.sim;
+    const v = &sim.wv;
     const plot = shownPlot(sim) orelse return s.wd.clear();
+    const look = theme_rows.waves(&s.tables, &s.strings);
+    if (s.ed.saves.pending.exports.waves) |path| try picture(s, plot, look, path);
     const r = nodeRect(s, f, "results.dock") orelse return s.wd.clear();
-    const size = [2]f32{ r.x1 - r.x0, r.y1 - r.y0 };
-    s.wd.light = editor.theme_cmd.isLight(&s.ed);
-    _ = try s.wd.present(s.gpa, sim.epoch, .{
+    const p = &s.chrome.wave;
+    const drag = if (p.from) |from| if (from.middle) null else from.x else null;
+    const in: Dock.Input = .{
         .plot = plot,
         .shown = sim.shown.items,
+        .size = .{ r.x1 - r.x0, r.y1 - r.y0 },
+        .x = v.x,
+        .x_log = v.x_log,
+        .y_log = v.is.y_log,
+        .at = v.at,
+        .hover = p.x,
+        .band = if (drag) |from| .{ from, p.x orelse from } else null,
+    };
+    _ = try s.wd.present(s.gpa, sim.epoch, look, &.{in});
+    const lags = in.size[0] == 0 or !std.meta.eql(p.x, s.waved);
+    s.waved = p.x;
+    if (lags) _ = lcgf.scheduler.timer(f, .from("sfy.waves"), 0.01, .once);
+}
+
+/// The size of a saved picture of the waves: a lane's height, and its width.
+const PICTURE = [2]f32{ 960, 150 };
+
+/// Draws the waves as they are looked at for `waves.save.svg`, for the export queue to write at
+/// `path` (which it frees).
+fn picture(s: *Screen, plot: *const wave.RawPlot, look: Dock.Look, path: []u8) !void {
+    const q = &s.ed.saves.pending.exports;
+    const v = &s.ed.sim.wv;
+    const shown = s.ed.sim.shown.items;
+    var d: Dock.Dock = .{};
+    defer d.deinit(s.gpa);
+    const lanes: f32 = @floatFromInt(shown.len * @as(usize, if (plot.complex) 2 else 1));
+    const size = [2]f32{ PICTURE[0], 40 + PICTURE[1] * @min(lanes, Dock.LANES_MAX) };
+    try d.build(s.gpa, .{
+        .plot = plot,
+        .shown = shown,
         .size = size,
-        .cursor = s.chrome.wave.cursor(),
+        .x = v.x,
+        .x_log = v.x_log,
+        .y_log = v.is.y_log,
+        .at = v.at,
     });
-    const stale = size[0] == 0 or !std.meta.eql(s.wd.key.?.cursor, s.chrome.wave.cursor());
-    if (stale) _ = lcgf.scheduler.timer(f, .from("sfy.waves"), 0.01, .once);
+    q.waves = null;
+    errdefer s.gpa.free(path);
+    if (!d.ready) { // no number of these signals is finite
+        s.gpa.free(path);
+        return s.ed.say("nothing to draw in these signals");
+    }
+    var out: std.Io.Writer.Allocating = .init(s.gpa);
+    errdefer out.deinit();
+    presenter_waves.svg.write(&out.writer, &d, look, size) catch return error.OutOfMemory;
+    try q.files.append(s.gpa, .{ .path = path, .bytes = try out.toOwnedSlice() });
+}
+
+/// The graphs of the docs page on screen, at the sizes their nodes had last frame.
+pub fn presentGraphs(s: *Screen, f: *Frame) !void {
+    const plots = s.ed.plots.plots.items;
+    const some = for (plots) |*p| {
+        if (p.data) |*data| break data;
+    } else return s.gd.clear();
+    var in: [gui.waves.DOCKS_MAX]Dock.Input = undefined;
+    comptime std.debug.assert(in.len == editor.docs_plots.PLOTS_MAX);
+    for (plots, in[0..plots.len]) |*p, *x| x.* = .{
+        .plot = if (p.data) |*data| data else some, // no node, so no size: never drawn
+        .shown = &.{},
+        .size = .{ 0, 0 },
+    };
+    const nodes = &s.tables.nodes;
+    var lags = false;
+    for (nodes.items(.kind), nodes.prop(.value), 0..) |kind, value, i| {
+        if (kind != .graph) continue;
+        const k = std.fmt.parseInt(usize, s.strings.get(value), 10) catch continue;
+        if (k >= plots.len) continue;
+        const r = f.lastRect(view.ui.idOf(&s.tables, @intCast(i)));
+        in[k].size = .{ r.x1 - r.x0, r.y1 - r.y0 };
+        lags = lags or r.x1 <= r.x0;
+    }
+    const look = theme_rows.waves(&s.tables, &s.strings);
+    const packed_now = try s.gd.present(s.gpa, s.ed.plots.epoch, look, in[0..plots.len]);
+    if (lags or packed_now) _ = lcgf.scheduler.timer(f, .from("sfy.graphs"), 0.01, .once);
 }
 
 /// The layout's picture, at the size its node had last frame; a frame is owed while it lags.
@@ -271,9 +346,10 @@ pub fn trackWork(s: *Screen, f: *Frame) void {
     }
 }
 
-/// The plot the Results pane's dock draws: the opened raw file's shown plot, when it read.
+/// The plot the Results pane's dock draws: the opened raw file's shown plot, when it read and a
+/// signal of it has a trace.
 fn shownPlot(sim: *const editor.sim_state.Sim) ?*const wave.RawPlot {
     if (sim.waves_job == null or sim.waves_note.items.len > 0) return null;
-    if (sim.plots.items.len == 0) return null;
+    if (sim.plots.items.len == 0 or sim.shown.items.len == 0) return null;
     return &sim.plots.items[@min(sim.plot, sim.plots.items.len - 1)];
 }

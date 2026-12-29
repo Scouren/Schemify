@@ -47,7 +47,8 @@ pub fn write(
     const cmds = nodes.prop(.command);
     assert(ids.len == cmds.len);
     var h: std.hash.Wyhash = .init(0);
-    h.update(&.{@backingInt(kind)});
+    const bench = editor.sim_follow.bench(e) != null; // `sim_cmd.kindFor`
+    h.update(&.{ @backingInt(kind), @intFromBool(bench) });
     const now: editor.able.State = .of(e);
     h.update(std.mem.asBytes(&now));
     h.update(std.mem.asBytes(&e.commands.epoch));
@@ -86,11 +87,12 @@ fn build(
             .core => |x| x,
             .plugin, .user, .unknown => continue,
         };
+        const at = editor.sim_cmd.kindFor(e, cmd) orelse kind;
         // With a word after it (`edit.accept_staged.<id>`) it is about something else than what is
         // open.
         const bare = std.mem.eql(u8, s.get(c), cmd.name());
         const off = if (bare) now.why(cmd) else null;
-        if (cmd.accepts(kind) and off == null) continue;
+        if (cmd.accepts(at) and off == null) continue;
         // A package names its nodes as it likes: quoted, no id carries a record of its own.
         for ([_][]const u8{ " disabled 1\n", " tooltip " }) |rest| {
             try w.writeAll("set ");
@@ -98,7 +100,7 @@ fn build(
             try w.writeAll(rest);
         }
         why.clearRetainingCapacity();
-        if (!cmd.accepts(kind)) try editor.caller.kindRefusal(cmd, kind, &why.writer);
+        if (!cmd.accepts(at)) try editor.caller.kindRefusal(cmd, at, &why.writer);
         try rec.quote(w, if (why.written().len > 0) why.written() else off.?);
         try w.writeByte('\n');
     }

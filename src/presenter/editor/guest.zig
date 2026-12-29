@@ -137,7 +137,7 @@ fn dialog(w: *Writer, a: Allocator, e: *const Editor, r: *const Rows) Error!void
         try line(w, "set dialog.enter_text.input value ", d.text);
         try w.writeAll("set dialog.enter_text.input input field.typed\n");
     } else if (std.mem.eql(u8, d.kind, "choose")) {
-        try line(w, "set dialog.choose.title label ", try chooseTitle(a, d));
+        try line(w, "set dialog.choose.title label ", chooseTitle(d));
         try line(w, "set dialog.choose.filter value ", d.text);
         try w.writeAll("set dialog.choose.filter input field.typed\n");
         for (labels, r.row_value.items, 0..) |l, about, i| {
@@ -202,18 +202,15 @@ fn fields(w: *Writer, a: Allocator, p: *const router.Props) Error!void {
 }
 
 /// The chooser's title by what it is for.
-fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8 {
+fn chooseTitle(d: state_rows.DialogRow) []const u8 {
     const eq = std.mem.eql;
     assert(eq(u8, d.kind, "choose"));
     const p = d.purpose;
     if (eq(u8, p, "insert"))
         return "Insert a part: type its name or what it is; Enter takes the marked one";
     if (eq(u8, p, "open")) return "Open cell";
-    if (eq(u8, p, "waves") and d.note.len > 0) {
-        const f = "Open waveform file for {s} (.raw; or type a path + Enter)";
-        return std.fmt.allocPrint(a, f, .{d.note});
-    }
-    if (eq(u8, p, "waves")) return "Open waveform file (.raw; or type a path + Enter)";
+    if (eq(u8, p, "waves"))
+        return "Open a waveform file: pick one, or type the path of a .raw file";
     if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
     if (eq(u8, p, "delete")) return "Delete a cell file";
     if (eq(u8, p, "compare")) return "Compare the active schematic with";

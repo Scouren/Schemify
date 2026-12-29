@@ -68,6 +68,7 @@ pub fn fail(a: std.mem.Allocator, subject: []const u8, e: anyerror) error{OutOfM
 pub const fs = @import("fs.zig");
 pub const config_files = @import("config_files.zig");
 pub const env = @import("env.zig");
+pub const local_time = @import("local_time.zig");
 pub const toolpath = @import("toolpath.zig");
 pub const process = @import("process.zig");
 pub const child = @import("child.zig");

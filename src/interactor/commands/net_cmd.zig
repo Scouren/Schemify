@@ -31,6 +31,8 @@ const spines = @import("../spines/spines.zig");
 const update = @import("../../entity/update/manifest.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
+const files = @import("files.zig");
+const sim_follow = @import("sim_follow.zig");
 const net_elab = @import("net_elab.zig");
 const sim_pick = @import("sim_pick.zig");
 const script_cmd = @import("script_cmd.zig");
@@ -291,24 +293,27 @@ fn parseBus(key: []const u8) ?struct { []const u8, i64, i64 } {
     return .{ key[0..open], hi, lo };
 }
 
-/// Simulation → changelog: the files of the hierarchy under the shown cell, their
-/// modification time and `*` for unsaved edits.
+/// Simulation → the files of the hierarchy under the shown cell, when each was saved last and
+/// whether it has unsaved edits.
 fn changelog(e: *Editor) Allocator.Error!void {
     const h, _ = e.active().?;
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const a = arena.allocator();
     var body: std.ArrayList(u8) = .empty;
-    try body.appendSlice(a, "Files of the hierarchy (modified, seconds since 1970)\n\n");
+    const name = e.session.docs.name(h);
+    try body.print(a, "The files {s} is made of, when each last changed\n\n", .{name});
+    const ctx = e.sim.ctx orelse return e.say("no file access in this window");
+    const zone: platform.local_time.Zone = .read(ctx.io, a, ctx.environ);
     for (try hierarchyDocs(e, a, h)) |d| {
         const path = e.session.docs.pathOf(d) orelse continue;
-        var buf: [24]u8 = undefined;
-        const t = if (e.sim.ctx) |ctx| platform.fs.mtimeUnixS(ctx.io, path) else null;
-        const when = if (t) |s| std.fmt.bufPrint(&buf, "{d}", .{s}) catch "-" else "-";
-        const dirty = if (e.project.isDirty(d)) " *" else "";
-        try body.print(a, "{s:>12}  {s}{s}\n", .{ when, path, dirty });
+        const t = platform.fs.mtimeUnixS(ctx.io, path);
+        const when = if (t) |s| try zone.stamp(a, s) else "";
+        const dirty = if (e.project.isDirty(d)) "  (unsaved changes)" else "";
+        const shown = files.relToRoot(e.session.root, path);
+        try body.print(a, "{s:<16}  {s}{s}\n", .{ when, shown, dirty });
     }
-    try text_tab.show(e, "changelog", "changelog", body.items);
+    try text_tab.show(e, "files below", "changelog", body.items);
 }
 
 /// `h` and the cells it instantiates, breadth first, each once, opening what is not open.
@@ -326,9 +331,9 @@ fn hierarchyDocs(
             const row = e.project.resolve(out.items[i], d.strings.get(c)) catch continue;
             if (e.project.cells.rows.items(.kind)[row] != .shcomp) continue;
             const child = try openedCell(e, a, row) orelse continue;
-            for (out.items) |x| if (x.eql(child)) break else {
-                try out.append(a, child);
-            };
+            for (out.items) |x| {
+                if (x.eql(child)) break;
+            } else try out.append(a, child);
         }
     }
     assert(out.items[0].eql(h));
@@ -343,25 +348,32 @@ fn openedCell(e: *Editor, a: Allocator, row: u32) Allocator.Error!?doc.open.DocH
     return e.project.openHandle(row);
 }
 
-/// Simulation → list running sub-processes: the jobs of the run and its progress.
+/// Simulation → list running sub-processes: the jobs of the run that have not ended, with the
+/// simulator's last word.
 fn listProcesses(e: *Editor) Allocator.Error!void {
     const a = e.frame.allocator();
+    const s = &e.sim;
     var body: std.ArrayList(u8) = .empty;
-    try body.appendSlice(a, "Simulation jobs\n\n");
-    if (e.sim.jobs()) |jobs| {
-        for (jobs.state.items, 0..) |st, j| {
-            const w = st.asStr();
-            try body.print(a, "job {d}: {c}{s}\n", .{ j, std.ascii.toUpper(w[0]), w[1..] });
-        }
-        try body.print(a, "\n{s}\n", .{e.sim.progress.items});
-    } else try body.appendSlice(a, "no run in this session\n");
+    if (s.running) if (s.jobs()) |jobs| {
+        const with = s.run.?.runner.cfg.sim.name;
+        try body.print(a, "Simulation of {s} with {s}\n\n", .{ sim_follow.short(s.name), with });
+        for (jobs.state.items, 0..) |st, j| if (!st.finished()) {
+            try body.print(a, "job {d}: {s}\n", .{ j, st.asStr() });
+        };
+        if (s.progress.items.len > 0) try body.print(a, "\n{s}\n", .{s.progress.items});
+    };
+    for (s.rv.runs.items) |r| if (r.alive) {
+        try body.print(a, "In the background: {s}\n", .{r.label});
+    };
+    if (s.door.job != null) try body.appendSlice(a, "A plugin's job\n");
+    if (body.items.len == 0) return e.say("nothing is running");
     try text_tab.show(e, "processes", "processes", body.items);
 }
 
 /// Simulation → view last job data / errors: the selected job's `stdout.log` / `stderr.log`.
 fn jobLog(e: *Editor, errors: bool) Allocator.Error!void {
-    const tables = e.sim.view() orelse return e.say("no run in this session");
-    const ctx = e.sim.ctx orelse return e.say("no run in this session");
+    const tables = e.sim.view() orelse return e.say("nothing simulated yet");
+    const ctx = e.sim.ctx orelse return e.say("nothing simulated yet");
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const a = arena.allocator();

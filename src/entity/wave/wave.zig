@@ -55,6 +55,14 @@ pub const AxisScale = axis.AxisScale;
 pub const Axis = axis.Axis;
 /// An axis mapped onto pixels.
 pub const Scale = axis.Scale;
+/// An axis zoomed about a point of it, and one moved or narrowed to a part of it.
+pub const zoom = axis.zoom;
+pub const window = axis.window;
+/// The least and the largest sample, and those with x in a range.
+pub const span = axis.span;
+pub const extent = axis.extent;
+/// The axis that covers a range, with room beside it.
+pub const fitRange = axis.fitRange;
 /// Count of the leading samples below a value (binary search).
 pub const partitionLess = axis.partitionLess;
 /// Count of the leading samples at or below a value (binary search).

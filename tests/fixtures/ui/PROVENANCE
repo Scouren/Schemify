@@ -46,3 +46,8 @@ only `chat-*` rows differ, and the counts of edits, strings, styles and health r
 2026-12-03. The Zig UI case runner regenerated default, modern, modern_light, layered_light
 and plugins with SCHEMIFY_BLESS=1 for the properties form (the `props-*` classes of ui.records and
 modern.records). With numbers read as names, only `props-*` rows differ, and the counts.
+
+2026-12-29. The Zig UI case runner regenerated default, modern, modern_light, layered_light and
+plugins with SCHEMIFY_BLESS=1 for the results pane and the waves (`results-*`, `waves-*`, `wave-*`,
+`docs-graph`, the Waves menu), and for the tabs' close button and the dialogs' classes before them.
+With numbers read as names, only those rows differ, and the counts.

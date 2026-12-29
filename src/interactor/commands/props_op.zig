@@ -1,7 +1,7 @@
 //! The operating point the properties form shows of a MOS instance: the device's values in the
-//! selected job of this session's run, as `waves.op` reads them (`run.op_point`). The job's raw
-//! file is read once and kept until another run or job is selected; a run loaded from the history
-//! has no design to name its devices by, so it has none.
+//! selected job of the run the Results pane shows, as `waves.op` reads them (`run.op_point`). The
+//! job's raw file is read once and kept until another run or job is selected. A saved run names
+//! its devices by the design as it is now and the simulator its directory says it ran with.
 //!
 //! The paths in a job go through the bench's instances: the shown cell is found under the bench by
 //! the tab's own stack, else by walking the bench's cells. Allocation failure is the only error; a
@@ -20,6 +20,7 @@ const wave = @import("../../entity/wave/wave.zig");
 const ed = @import("editor.zig");
 const elab_step = @import("elab_step.zig");
 const eval_text = @import("eval_text.zig");
+const highlight_cmd = @import("highlight_cmd.zig");
 const net_elab = @import("net_elab.zig");
 const Editor = ed.Editor;
 const Line = router.form.Line;
@@ -59,13 +60,12 @@ pub const Read = struct {
 /// The job the operating point is of now.
 pub fn keyOf(e: *const Editor) Key {
     const v = e.sim.view() orelse return .{};
-    if (!v.live or e.sim.selected >= v.jobs.len()) return .{};
+    if (e.sim.selected >= v.jobs.len()) return .{};
     const done = v.jobs.state.items[e.sim.selected] == .done;
     return .{ .run = e.sim.runs, .job = e.sim.selected, .done = done };
 }
 
-/// The operating point of the job picked in this session's run, read when it is another one; null
-/// when there is none.
+/// The operating point of the job picked, read when it is another one; null when there is none.
 pub fn jobOf(e: *Editor) Allocator.Error!?*const op_point.Job {
     const key = keyOf(e);
     if (!key.done) return null;
@@ -116,7 +116,7 @@ pub fn rowAt(job: *const op_point.Job, place: []const u8, name: []const u8) ?*co
     return null;
 }
 
-/// Reads job `key` of the session's run.
+/// Reads job `key` of the run shown.
 fn load(e: *Editor, key: Key) Allocator.Error!void {
     assert(key.done);
     const st = &e.op;
@@ -126,12 +126,16 @@ fn load(e: *Editor, key: Key) Allocator.Error!void {
     st.job = null;
     st.key = key;
     const ctx = e.sim.ctx orelse return;
-    const r = if (e.sim.run) |*r| r else return;
+    const v = e.sim.view() orelse return;
     var scratch: std.heap.ArenaAllocator = .init(e.gpa);
     defer scratch.deinit();
     const a = scratch.allocator();
-    const dir = try std.fmt.allocPrint(a, "{s}/{d}", .{ r.runner.cfg.dir, key.job });
-    const raw = for (r.runner.cfg.sim.raw) |name| {
+    const dir = try std.fmt.allocPrint(a, "{s}/{d}", .{ v.dir, key.job });
+    const sim: ?*const run_mod.SimDesc = if (v.live)
+        e.sim.run.?.runner.cfg.sim
+    else if (try run_mod.kept.readSpec(ctx.io, a, v.dir)) |spec| &spec.sim else null;
+    const raws: []const []const u8 = if (sim) |x| x.raw else &.{run_entity.limits.RAW};
+    const raw = for (raws) |name| {
         break try file(ctx, a, dir, name) orelse continue;
     } else return;
     var diag: wave.Diag = .init(a);
@@ -140,12 +144,12 @@ fn load(e: *Editor, key: Key) Allocator.Error!void {
         else => return,
     };
     defer wave.freePlots(e.gpa, &plots);
-    const devices = try devicesOf(e, &scratch, r, key.job) orelse return;
+    const devices = if (sim) |x| try devicesOf(e, &scratch, v.jobs, key.job, x) else null;
     const k = kept.allocator();
-    const corner = if (r.jobs.cornerOf(key.job)) |c| try k.dupe(u8, c) else null;
+    const corner = if (v.jobs.cornerOf(key.job)) |c| try k.dupe(u8, c) else null;
     const log = try file(ctx, a, dir, run_entity.limits.STDERR);
     const of: op_point.Job = .{ .job = key.job, .corner = corner };
-    st.job = try op_point.collect(k, of, plots.items, &devices, log);
+    st.job = try op_point.collect(k, of, plots.items, if (devices) |*d| d else null, log);
 }
 
 /// File `name` of `dir`; null when it is not there or too large.
@@ -168,10 +172,11 @@ fn file(
 fn devicesOf(
     e: *Editor,
     scratch: *std.heap.ArenaAllocator,
-    r: *const run_mod.Run,
+    jobs: *const run_entity.Jobs,
     job: u32,
+    sim: *const run_mod.SimDesc,
 ) Allocator.Error!?run_mod.op_save.Devices {
-    const bench = e.sim.bench orelse return null;
+    const bench = benchOf(e) orelse return null;
     if (e.project.doc(bench) == null) return null;
     const in: run_mod.prepare.Design = .{
         .project = &e.project,
@@ -179,17 +184,34 @@ fn devicesOf(
         .env = e.sim.rig.env,
         .funcs = elab_step.funcsOf(e),
     };
-    const sim = r.runner.cfg.sim;
-    return run_mod.prepare.opDevices(e.gpa, scratch, in, &r.jobs, job, sim) catch |err| {
+    return run_mod.prepare.opDevices(e.gpa, scratch, in, jobs, job, sim) catch |err| {
         if (err == error.OutOfMemory) return error.OutOfMemory;
         return null;
     };
 }
 
+/// The bench of the results shown.
+fn benchOf(e: *const Editor) ?doc.open.DocHandle {
+    return if (e.sim.ownRun()) e.sim.bench else e.sim.front;
+}
+
+/// What the raw files of the bench call net `name` of the shown cell (its first place there), in
+/// `a`; null when the bench does not hold the cell or has no such net.
+pub fn netOf(e: *Editor, a: Allocator, name: []const u8) Allocator.Error!?[]const u8 {
+    const bench = benchOf(e) orelse return null;
+    const at = try places(e, a);
+    if (at.len == 0) return null;
+    const place = at[0];
+    const path = try std.fmt.allocPrint(a, "{s}{s}/{s}", .{
+        if (place.len > 0) "/" else "", place, name,
+    });
+    return highlight_cmd.emitted(e, a, bench, path);
+}
+
 /// Where the shown cell stands under the run's bench (`X1/X2`, "" the bench itself), the tab's own
 /// place first when it was descended into from there.
 pub fn places(e: *const Editor, a: Allocator) Allocator.Error![]const []const u8 {
-    const bench = e.sim.bench orelse return &.{};
+    const bench = benchOf(e) orelse return &.{};
     const h, _ = e.active() orelse return &.{};
     if (h.eql(bench)) return a.dupe([]const u8, &.{""});
     const levels = net_elab.stack(e);

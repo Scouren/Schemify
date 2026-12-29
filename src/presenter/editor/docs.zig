@@ -5,8 +5,9 @@
 //! toggle, its verbatim text in a fence; one open in the editor is a `text_area` with its live
 //! preview. A var block is `name = [expr] = value unit` with the value elab computed for it, its
 //! bound status and the `unverified` mark. The view draws the Markdown, math and images of a prose
-//! node (`view/gui/prose.zig`). ponytail: a plot slot always says "no results yet". Pure: tables
-//! in, records out; the only errors are the writer's and the allocator's.
+//! node (`view/gui/prose.zig`) and the curves of a plot slot (`docs_plots.zig` has their data, the
+//! slot's `value` says which). Pure: tables in, records out; the only errors are the writer's and
+//! the allocator's.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -20,16 +21,11 @@ const wave = @import("../../entity/wave/wave.zig");
 const rec = @import("records.zig");
 const Editor = editor.Editor;
 const docs_cmd = editor.docs_cmd;
+const docs_plots = editor.docs_plots;
 const eval_text = editor.eval_text;
 
 /// A presenter's error: the writer's or the allocator's.
 pub const Error = Writer.Error || Allocator.Error;
-
-/// Shown for a plot slot with no data.
-const NO_RESULTS = "no results yet: run the bench to fill this graph";
-
-/// One piece of a prose source after `splitPlots`.
-pub const Segment = union(enum) { prose: []const u8, plot: []const u8 };
 
 /// What the page's writers share: the sink, the arena, the document and its elab state.
 const Page = struct {
@@ -39,6 +35,9 @@ const Page = struct {
     cell: ?*const elab.CellState,
     page: *const docs_cmd.Page,
     source: bool,
+    /// The graphs of the page, and how many slots were written.
+    plots: []const docs_plots.Plot,
+    slots: *usize,
 
     fn id(p: Page, comptime f: []const u8, args: anytype) Allocator.Error![]const u8 {
         return std.fmt.allocPrint(p.a, f, args);
@@ -53,6 +52,8 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const t = &e.session.tabs;
     const none: docs_cmd.Page = .{};
     const own = e.page.doc != null and e.page.doc.?.eql(h);
+    var slots: usize = 0;
+    const graphed = if (e.plots.key) |k| k.doc.eql(h) else false;
     const p: Page = .{
         .w = w,
         .a = a,
@@ -60,6 +61,8 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
         .cell = e.elab.current(e),
         .page = if (own) &e.page else &none,
         .source = t.tabs.items[t.active].docs_source,
+        .plots = if (graphed) e.plots.plots.items else &.{},
+        .slots = &slots,
     };
     const kinds = d.doc_blocks.items(.kind);
     assert(kinds.len <= 1 << 12);
@@ -98,7 +101,7 @@ fn proseBlock(p: Page, id: []const u8, row: u32) Error!void {
     }
     const text = try docs_cmd.proseText(p.a, p.d, row);
     if (p.source) return sourceNode(p, id, text);
-    const parts = try splitPlots(p.a, text);
+    const parts = try docs_plots.splitPlots(p.a, text);
     if (parts.len == 0) {
         try rec.node(w, try p.id("{s}.0", .{id}), "prose", id);
         try rec.attr(w, "value", "*(empty text block: click to edit)*");
@@ -117,15 +120,28 @@ fn proseBlock(p: Page, id: []const u8, row: u32) Error!void {
     }
 }
 
-/// A plot slot: its expression and why it is empty.
+/// A plot slot: its expression over the curves, or over why there are none.
 fn plotSlot(p: Page, pid: []const u8, parent: []const u8, ex: []const u8) Error!void {
     const w = p.w;
+    const i = p.slots.*;
+    p.slots.* += 1;
     assert(pid.len > parent.len);
+    const plot: docs_plots.Plot = if (i < p.plots.len) p.plots[i] else .{
+        .why = if (i < docs_plots.PLOTS_MAX) docs_plots.NO_RESULTS else "this page has no room " ++
+            "for another graph",
+    };
+    if (plot.data != null) {
+        try rec.node(w, pid, "graph", parent);
+        try rec.attr(w, "command", "docs.edit");
+        try rec.attr(w, "style", "docs-graph");
+        return rec.attr(w, "value", try p.id("{d}", .{i}));
+    }
     try rec.panel(w, pid, parent, "docs-plot");
+    try rec.attr(w, "command", "docs.edit");
     try rec.node(w, try p.id("{s}.expr", .{pid}), "label", pid);
-    try rec.attr(w, "label", try p.id("plot  {s}", .{ex}));
+    try rec.attr(w, "label", ex);
     try rec.node(w, try p.id("{s}.none", .{pid}), "label", pid);
-    try rec.attr(w, "label", NO_RESULTS);
+    try rec.attr(w, "label", plot.why);
     try rec.attr(w, "style", "docs-hint");
 }
 
@@ -282,57 +298,4 @@ fn evalIn(a: Allocator, c: *const elab.CellState, src: []const u8) Allocator.Err
         .int => |i| @floatFromInt(i),
         else => null,
     };
-}
-
-/// Splits `src` at
-/// ```plot fences, so the page puts a graph where the fence is and renders the text around it as
-/// prose. An unclosed fence runs to the end; whitespace-only prose between fences is dropped (the
-/// `markdown::split_plots`).
-fn splitPlots(a: Allocator, src: []const u8) Allocator.Error![]const Segment {
-    assert(src.len < 1 << 24);
-    var out: std.ArrayList(Segment) = .empty;
-    var from: usize = 0;
-    var at: usize = 0;
-    var fence: ?struct { plot: bool, body: usize } = null;
-    while (at < src.len) {
-        const start = at;
-        const nl = std.mem.indexOfScalarPos(u8, src, at, '\n');
-        at = if (nl) |i| i + 1 else src.len;
-        const t = std.mem.trim(u8, src[start..at], " \t\r\n");
-        const is_fence = std.mem.startsWith(u8, t, "```") or std.mem.startsWith(u8, t, "~~~");
-        if (fence) |f| {
-            if (!is_fence) continue;
-            if (f.plot) {
-                try out.append(a, .{ .plot = std.mem.trim(u8, src[f.body..start], " \t\r\n") });
-                from = at;
-            }
-            fence = null;
-        } else if (is_fence) {
-            const plot = std.mem.eql(u8, std.mem.trim(u8, t[3..], " \t"), "plot");
-            if (plot) try pushProse(a, &out, src[from..start]);
-            fence = .{ .plot = plot, .body = at };
-        }
-    }
-    if (fence) |f| if (f.plot) {
-        try out.append(a, .{ .plot = std.mem.trim(u8, src[f.body..], " \t\r\n") });
-        from = src.len;
-    };
-    try pushProse(a, &out, src[from..]);
-    return out.items;
-}
-
-fn pushProse(a: Allocator, out: *std.ArrayList(Segment), s: []const u8) Allocator.Error!void {
-    if (std.mem.trim(u8, s, " \t\r\n").len > 0) try out.append(a, .{ .prose = s });
-}
-
-test "plots split the prose around them" {
-    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
-    defer arena.deinit();
-    const parts = try splitPlots(arena.allocator(), "# T\n\n```plot\nv(out)\n```\nafter\n");
-    try std.testing.expectEqual(@as(usize, 3), parts.len);
-    try std.testing.expectEqualStrings("v(out)", parts[1].plot);
-    try std.testing.expectEqualStrings("after\n", parts[2].prose);
-    const open = try splitPlots(arena.allocator(), "x\n```plot\nv(a)");
-    try std.testing.expectEqualStrings("v(a)", open[1].plot);
-    try std.testing.expectEqual(@as(usize, 0), (try splitPlots(arena.allocator(), "  \n")).len);
 }

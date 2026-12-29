@@ -52,6 +52,11 @@ pub const Point = struct {
     /// `values` with the signs turned (module header).
     pub fn of(values: Values) Point {
         var p: Point = .{ .v = values };
+        // BSIM-CMG gives the terminals' own signs, a saturation voltage without one and no `vds`.
+        const down = (p.get(.id) orelse 0) < 0 and (p.get(.vth) orelse 0) < 0;
+        if (down and p.get(.vds) == null) for ([_]P{ .id, .vth }) |k| {
+            p.v[@backingInt(k)] = -p.get(k).?;
+        };
         const vdsat = p.get(.vdsat) orelse return p;
         if (vdsat >= 0) return p;
         const all = (p.get(.vgs) orelse 0) < 0;
@@ -105,7 +110,7 @@ fn ratio(x: ?f64, y: ?f64) ?f64 {
     return (x orelse return null) / d;
 }
 
-/// A node of an operating point and its voltage.
+/// A node of an operating point and its voltage, or a source and its current (`i(vdd)`).
 pub const Node = struct { name: []const u8, v: f64 };
 
 /// One job's operating point, its texts apart from the raw file it was read from.
@@ -168,7 +173,8 @@ pub fn collect(
 fn nodesOf(a: Allocator, p: *const wave.RawPlot) Allocator.Error![]const Node {
     var out: std.ArrayList(Node) = .empty;
     for (p.vars, 0..) |v, k| {
-        if (v.kind != .voltage or deviceParam(v.name) != null) continue;
+        if (v.kind != .voltage and v.kind != .current) continue;
+        if (deviceParam(v.name) != null) continue;
         if (std.mem.indexOfScalar(u8, v.name, '#') != null) continue; // a device's inner node
         try out.append(a, .{ .name = try a.dupe(u8, v.name), .v = p.col(k)[0] });
     }
@@ -245,6 +251,7 @@ fn rawDevices(a: Allocator, p: *const wave.RawPlot, log: ?[]const u8) Allocator.
 
 /// Where parameter `param` goes in `Values`, under either naming of `op_save`.
 fn slotOf(param: []const u8) ?usize {
+    if (eql(param, op_save.VDSSAT)) return @backingInt(P.vdsat);
     for (op_save.PARAMS, op_save.PSP, 0..) |x, y, i| {
         if (eql(param, x) or eql(param, y)) return i;
     }

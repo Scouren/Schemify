@@ -1,10 +1,9 @@
 //! The Results pane's own commands: `results.sort` orders the table by a header column (again:
-//! reversed), `results.filter` takes the field's text or toggles failed-only, `results.history`
-//! lists the earlier saved runs of the bench (`.schemify/runs/<hex>/` with a matching `bench`
-//! sidecar) and `results.hist.<i>` loads one, `results.log.<word>` picks the log file shown for the
-//! selected job. Disk reads happen here, never in the frame path: a log tail is read when a job is
-//! picked, a tab chosen, a run loaded or finished. ponytail: no `results.log.open` text tab, no
-//! Monte Carlo yield row; the history list is built from the bench name of this session's run.
+//! reversed), `results.filter` takes the field's text or toggles failed-only, `results.history` is
+//! the earlier runs' (`sim_follow.zig`), `results.log.<word>` picks what is shown of the job
+//! picked: its waves or one of its files. Disk reads happen here, never in the frame path: a log
+//! is read when a job is picked, a tab chosen, a run loaded or finished. ponytail: no Monte Carlo
+//! yield row.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,8 +14,8 @@ const run_entity = @import("../../entity/run/run.zig");
 const op_save = @import("../run/run.zig").op_save;
 const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
+const sim_follow = @import("sim_follow.zig");
 const waves = @import("waves.zig");
-const sim_keep = @import("sim_keep.zig");
 const rs = @import("results_state.zig");
 
 const Editor = ed.Editor;
@@ -30,7 +29,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocator.Er
     switch (cmd) {
         .results_sort => try sort(e, node),
         .results_filter => try filter(e, arg, node),
-        .results_history => try history(e, node),
+        .results_history => try sim_follow.history(e, node),
         .results_log => try log(e, node),
         .waves_clear => try clearWaves(e),
         else => unreachable,
@@ -53,11 +52,11 @@ fn sort(e: *Editor, node: []const u8) Allocator.Error!void {
         rv.desc = false;
     }
     changed(e);
-    const t = e.sim.view();
-    const outs = if (t) |x| x.results.outputs else &.{};
+    const outs: []const []const u8 = if (e.sim.view()) |x| x.results.outputs else &.{};
     const word = switch (col) {
         .output => |k| if (k < outs.len) outs[k] else "value",
-        else => node_id.afterLast(node, '.'),
+        .spec => "spec",
+        else => col_word,
     };
     try e.sayf("results sorted by {s}{s}", .{ word, if (rv.desc) " (reversed)" else "" });
 }
@@ -75,144 +74,42 @@ fn filter(e: *Editor, arg: []const u8, node: []const u8) Allocator.Error!void {
     changed(e);
 }
 
-/// `results.log.<word>`: the log file tab of the selected job.
+/// `results.log.<word>`: what is shown of the selected job.
 fn log(e: *Editor, node: []const u8) Allocator.Error!void {
     const word = node_id.afterLast(node, '.');
     const tab = std.meta.stringToEnum(rs.Tab, word) orelse
         return e.sayf("results.log: `{s}` is not a log tab", .{word});
+    if (tab == .waves and e.sim.waves_job == null) return waves.openJob(e);
     e.sim.rv.tab = tab;
-    try readLog(e);
+    try readJob(e);
     changed(e);
 }
 
-/// `results.history` lists the earlier runs; `results.hist.<i>` loads one; `results.hist.now`
-/// goes back to this session's run.
-fn history(e: *Editor, node: []const u8) Allocator.Error!void {
-    const s = &e.sim;
-    const word = node_id.afterLast(node, '.');
-    for ([_][]const u8{ "results.hist.kept.", "results.hist.stop." }, 0..) |head, k| {
-        if (!std.mem.startsWith(u8, node, head)) continue;
-        const i = std.fmt.parseInt(usize, word, 10) catch return;
-        return if (k == 0) sim_keep.pick(e, i) else sim_keep.stop(e, i);
-    }
-    if (std.mem.eql(u8, word, "now")) {
-        if (s.ctx) |c| s.rv.dropLoaded(c.gpa);
-        s.selected = 0;
-    } else if (std.fmt.parseInt(u32, word, 10)) |i| {
-        if (i >= s.rv.history.items.len) return e.say("results.history: no such run");
-        if (!try load(e, i)) return;
-    } else |_| {
-        try refreshHistory(e);
-        try sim_keep.refresh(e);
-        return e.sayf("results: {d} earlier run(s) of {s}", .{ s.rv.history.items.len, s.name });
-    }
-    try readLog(e);
-    changed(e);
-}
-
-/// Lists the earlier saved runs of the bench (newest first, at most `HISTORY_MAX`, not the
-/// shown run's own directory). Empty before the first Simulate of the session.
-pub fn refreshHistory(e: *Editor) Allocator.Error!void {
-    const s = &e.sim;
-    const ctx = s.ctx orelse return;
-    const rv = &s.rv;
-    assert(rv.history.items.len <= rs.HISTORY_MAX);
-    rv.history.clearRetainingCapacity();
-    var keep = rv.arena.promote(ctx.gpa);
-    _ = keep.reset(.retain_capacity);
-    defer rv.arena = keep.state;
-    if (s.name.len == 0) return;
-    var scratch: std.heap.ArenaAllocator = .init(ctx.gpa);
-    defer scratch.deinit();
-    const a = scratch.allocator();
-    const runs = try std.fmt.allocPrint(a, "{s}/.schemify/runs", .{e.session.root});
-    const Found = struct { dir: []const u8, time: u64 };
-    var found: std.ArrayList(Found) = .empty;
-    const own = if (s.run) |*r| r.runner.cfg.dir else "";
-    for (try fs.children(ctx.io, a, runs)) |name| {
-        const dir = try std.fmt.allocPrint(a, "{s}/{s}", .{ runs, name });
-        const res = try std.fmt.allocPrint(a, "{s}/{s}", .{ dir, L.RESULTS });
-        const time = fs.mtimeUnixS(ctx.io, res) orelse continue; // running, or not read yet
-        if (std.mem.eql(u8, dir, own)) continue;
-        const side = try std.fmt.allocPrint(a, "{s}/bench", .{dir});
-        const bench = switch (try fs.read(ctx.io, a, side)) {
-            .ok => |b| std.mem.trim(u8, b, " \t\r\n"),
-            .err => continue,
-        };
-        if (std.mem.eql(u8, bench, s.name)) try found.append(a, .{ .dir = dir, .time = time });
-    }
-    std.mem.sort(Found, found.items, {}, struct {
-        fn newer(_: void, x: Found, y: Found) bool {
-            return x.time > y.time;
-        }
-    }.newer);
-    const ka = keep.allocator();
-    for (found.items[0..@min(found.items.len, rs.HISTORY_MAX)]) |f| {
-        const hex = std.fs.path.basename(f.dir);
-        const when = try stamp(a, f.time);
-        const staged = if (std.mem.endsWith(u8, hex, L.STAGED_DIR)) " (staged edits)" else "";
-        const what = .{ hex[0..@min(hex.len, 8)], when, staged };
-        const label = try std.fmt.allocPrint(ka, "{s} {s}{s}", what);
-        try rv.history.append(ctx.gpa, .{ .dir = try ka.dupe(u8, f.dir), .label = label });
-    }
-}
-
-/// `YYYY-MM-DD HH:MM` (UTC) of Unix seconds `t`, in `a`.
-fn stamp(a: Allocator, t: u64) Allocator.Error![]const u8 {
-    const secs: std.time.epoch.EpochSeconds = .{ .secs = t };
-    const day = secs.getEpochDay().calculateYearDay();
-    const md = day.calculateMonthDay();
-    const ds = secs.getDaySeconds();
-    const y = day.year;
-    const mo = md.month.numeric();
-    const d = md.day_index + 1;
-    const h = ds.getHoursIntoDay();
-    const mi = ds.getMinutesIntoHour();
-    return std.fmt.allocPrint(a, "{d}-{d:0>2}-{d:0>2} {d:0>2}:{d:0>2}", .{ y, mo, d, h, mi });
-}
-
-/// Reads history run `i`'s results file into the pane (true), or says why not (false).
-fn load(e: *Editor, i: u32) Allocator.Error!bool {
-    const s = &e.sim;
-    const ctx = s.ctx orelse return false;
-    assert(i < s.rv.history.items.len);
-    const dir = s.rv.history.items[i].dir;
-    var scratch: std.heap.ArenaAllocator = .init(ctx.gpa);
-    defer scratch.deinit();
-    const a = scratch.allocator();
-    const path = try std.fmt.allocPrint(a, "{s}/{s}", .{ dir, L.RESULTS });
-    const bytes = switch (try fs.read(ctx.io, a, path)) {
-        .ok => |b| b,
-        .err => |m| {
-            try e.sayf("results.history: {s}", .{m});
-            return false;
-        },
-    };
-    const got = switch (try rs.read(ctx.gpa, a, bytes)) {
-        .ok => |x| x,
-        .err => |m| {
-            try e.sayf("results.history: {s}: {s}", .{ path, m });
-            return false;
-        },
-    };
-    s.rv.dropLoaded(ctx.gpa);
-    s.rv.loaded = .{ .dir = try ctx.gpa.dupe(u8, dir), .jobs = got.jobs, .results = got.results };
-    s.rv.loaded_ix = i;
-    s.selected = 0;
-    waves.clear(s, ctx.gpa);
-    try e.sayf("results: loaded run {s}", .{s.rv.history.items[i].label});
-    return true;
-}
-
-/// `waves.clear`: closes the waves dock, unloading the raw file it showed.
+/// `waves.clear`: closes the waves, unloading the raw file; the signals picked are forgotten.
 fn clearWaves(e: *Editor) Allocator.Error!void {
-    if (e.sim.waves_job == null) return e.say("waves.clear: no waves are open");
-    if (e.sim.ctx) |ctx| waves.clear(&e.sim, ctx.gpa);
+    const s = &e.sim;
+    if (s.waves_job == null) return e.say("waves.clear: no waves are open");
+    if (s.ctx) |ctx| {
+        waves.clear(s, ctx.gpa);
+        s.wv.forget(ctx.gpa);
+        s.wv.whole();
+        s.wv.is.picked = false;
+    }
+    if (s.rv.tab == .waves) {
+        s.rv.tab = .output;
+        try readJob(e);
+    }
     changed(e);
     try e.say("waves closed");
 }
 
-/// Reads the shown tab's log tail of the selected job into `rv.log`.
+/// Reads what the pane shows of the job picked: its waves or its log.
+pub fn readJob(e: *Editor) Allocator.Error!void {
+    try waves.follow(e);
+    try readLog(e);
+}
+
+/// Reads the shown tab's log of the selected job into `rv.log`.
 pub fn readLog(e: *Editor) Allocator.Error!void {
     const s = &e.sim;
     const rv = &s.rv;
@@ -229,19 +126,23 @@ pub fn readLog(e: *Editor) Allocator.Error!void {
     const dir = try std.fmt.allocPrint(a, "{s}/{d}", .{ t.dir, s.selected });
     const out = &rv.log;
     switch (rv.tab) {
+        .waves => return,
         .output => {
             try command(e, a, dir);
             const head = out.items.len;
-            try tail(e, a, dir, L.STDOUT);
+            try file(e, a, dir, L.STDOUT);
             // A host sends one log, what the job says and its errors: only a failed job's is red.
             const one = out.items.len == head and t.jobs.state.items[s.selected] != .failed;
             rv.log_fail = if (one) 0 else @intCast(out.items.len);
-            try tail(e, a, dir, L.STDERR);
+            try file(e, a, dir, L.STDERR);
         },
-        .deck => try tail(e, a, dir, L.DECK),
-        .decklog => try tail(e, a, dir, L.DECK_LOG),
-        .netlist => try tail(e, a, dir, L.NETLIST),
+        .deck => try file(e, a, dir, L.DECK),
+        .decklog => try file(e, a, dir, L.DECK_LOG),
+        .netlist => try file(e, a, dir, L.NETLIST),
     }
+    const over = t.jobs.state.items[s.selected].finished();
+    const none = if (over) "(empty)\n" else "(nothing yet)\n";
+    if (out.items.len == 0) try out.appendSlice(ctx.gpa, none);
     rv.log_job = s.selected;
 }
 
@@ -260,14 +161,15 @@ fn command(e: *Editor, a: Allocator, dir: []const u8) Allocator.Error!void {
     try appendClean(ctx.gpa, out, first);
 }
 
-/// The last `LOG_LINES` lines of `name` in `dir` that say something, or a note when it is missing.
-fn tail(e: *Editor, a: Allocator, dir: []const u8, name: []const u8) Allocator.Error!void {
+/// The lines of file `name` of `dir`, without the ones only the app asked for; a note when it is
+/// not there. Of a longer one than `LOG_LINES` the end, which is where a simulator says how it
+/// went, but the start of what was handed to it.
+fn file(e: *Editor, a: Allocator, dir: []const u8, name: []const u8) Allocator.Error!void {
     const ctx = e.sim.ctx.?;
     const out = &e.sim.rv.log;
     assert(name.len > 0);
     const path = try std.fmt.allocPrint(a, "{s}/{s}", .{ dir, name });
-    const got = try fs.readTail(ctx.io, a, path, rs.LOG_BYTES);
-    const text = switch (got) {
+    const text = switch (try fs.readTail(ctx.io, a, path, rs.LOG_BYTES)) {
         .ok => |t| t.bytes,
         .err => {
             const note = "(no such file in this job)\n";
@@ -276,27 +178,52 @@ fn tail(e: *Editor, a: Allocator, dir: []const u8, name: []const u8) Allocator.E
         },
     };
     var all: std.ArrayList([]const u8) = .empty;
-    var it = std.mem.splitScalar(u8, text, '\n');
-    while (it.next()) |raw| {
-        const line = std.mem.trimEnd(u8, raw, "\r");
-        const blank = std.mem.trim(u8, line, " \t").len == 0;
-        if (!blank and !op_save.asked(line)) try all.append(a, line);
-    }
-    for (all.items[all.items.len -| rs.LOG_LINES..]) |line| try appendClean(ctx.gpa, out, line);
+    var it = std.mem.splitScalar(u8, std.mem.trimEnd(u8, text, "\r\n"), '\n');
+    while (it.next()) |raw| if (!op_save.asked(raw)) try all.append(a, overwritten(raw));
+    const said = e.sim.rv.tab == .output or e.sim.rv.tab == .decklog;
+    const cut = all.items.len -| rs.LOG_LINES;
+    const shown = if (said) all.items[cut..] else all.items[0 .. all.items.len - cut];
+    if (text.len == 0) return;
+    const which = if (said) "last" else "first";
+    if (cut > 0) try out.print(ctx.gpa, "(the {s} {d} of {d} lines: all of them are in {s})\n", .{
+        which, shown.len, all.items.len, path[@min(path.len, e.session.root.len + 1)..],
+    });
+    for (shown) |line| try appendClean(ctx.gpa, out, line);
 }
 
-/// `line` and a newline, with bytes the bundled font cannot draw as `?` and at most 200 bytes.
+/// What a terminal is left with of a line that wrote over itself (a progress count).
+fn overwritten(line: []const u8) []const u8 {
+    const l = std.mem.trimEnd(u8, line, "\r");
+    return if (std.mem.lastIndexOfScalar(u8, l, '\r')) |i| l[i + 1 ..] else l;
+}
+
+/// Most bytes of a line shown.
+const LINE_MAX = 400;
+
+/// `line` and a newline, with bytes that are no text as `?`, and a longer one cut.
 fn appendClean(gpa: Allocator, out: *std.ArrayList(u8), line: []const u8) Allocator.Error!void {
-    const n = @min(line.len, 200);
+    var n = @min(line.len, LINE_MAX);
+    while (n > 0 and n < line.len and line[n] & 0xc0 == 0x80) n -= 1; // a character stays whole
+    const text = std.unicode.utf8ValidateSlice(line[0..n]);
     for (line[0..n]) |c| {
-        const ok = c >= 0x20 and c < 0x7f;
-        try out.append(gpa, if (ok) c else if (c == '\t') ' ' else '?');
+        const ok = c >= 0x20 and c != 0x7f and (c < 0x7f or text);
+        const shown: []const u8 = if (c == '\t') "    " else if (ok) &.{c} else "?";
+        try out.appendSlice(gpa, shown);
     }
+    if (n < line.len) try out.appendSlice(gpa, "...");
     try out.append(gpa, '\n');
 }
 
-test "a stamp is a UTC date and time" {
-    const s = try stamp(std.testing.allocator, 1_700_000_000);
-    defer std.testing.allocator.free(s);
-    try std.testing.expectEqualStrings("2023-11-14 22:13", s);
+const LONG: [LINE_MAX - 1]u8 = @splat('x');
+
+test "a progress line shows its last count, tabs and long lines keep to the pane" {
+    const t = std.testing;
+    try t.expectEqualStrings(" 3 %", overwritten(" 1 %\r 2 %\r 3 %\r"));
+    var out: std.ArrayList(u8) = .empty;
+    defer out.deinit(t.allocator);
+    try appendClean(t.allocator, &out, "a\tb\x07 µ");
+    try t.expectEqualStrings("a    b? µ\n", out.items);
+    out.clearRetainingCapacity();
+    try appendClean(t.allocator, &out, LONG ++ "µ");
+    try t.expectEqualStrings(LONG ++ "...\n", out.items);
 }

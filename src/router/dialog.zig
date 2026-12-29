@@ -88,6 +88,7 @@ const Chooser = struct {
     /// What each row's cell says it is ("": nothing, or a file).
     abouts: [][]const u8 = &.{},
     picks: []Pick = &.{},
+    /// Why no row is there, when that is not that nothing matches.
     note: []const u8 = "",
 };
 

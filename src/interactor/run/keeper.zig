@@ -77,7 +77,7 @@ pub const Keeper = struct {
                 .done => |x| x.job,
                 .failed => |x| x.job,
                 .cancelled => |x| x,
-                .up, .running, .over => continue,
+                .up, .compiling, .running, .over => continue,
             };
             try k.ended.put(gpa, j, {});
         }

@@ -42,7 +42,7 @@ const DOOR = "the plugin door cannot start jobs";
 const EXPECTED = [_]Fails{
     .{ "netlist.translate", DOOR, "a long plugin job: the tests' plugin door has no `start`" },
     .{ "netlist.to_script", DOOR, "as netlist.translate" },
-    .{ "waves.show", "no simulator rig", "the wave view needs the app's" },
+    .{ "waves.show", "cannot read waveforms", "the wave view needs the app's" },
     .{ "pdk.devices", "no library `sky130_fd_pr`", "the fixture has no kit" },
     .{ "ui.screenshot", "screenshot", "there is no window" },
     .{ "settings.list", CONFIG, "tools/test_config.zig has one" },

@@ -1,7 +1,7 @@
 //! The layout bridge's commands that do not run a deck: Open in KLayout, Show LVS mismatches, the
-//! net pick, Back-annotate, the frame's refresh of what the pane shows, and the waves cross-probe
-//! (`Alt+G`). The deck runner and the dispatch are `layout_bridge_cmd.zig`. Allocation failure is
-//! the only error; a refusal is the text in the status line and the pane.
+//! net pick, Back-annotate and the frame's refresh of what the pane shows. The deck runner and the
+//! dispatch are `layout_bridge_cmd.zig`. Allocation failure is the only error; a refusal is the
+//! text in the status line and the pane.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,7 +15,6 @@ const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
 const st = @import("layout_bridge_state.zig");
 const highlight_cmd = @import("highlight_cmd.zig");
-const sim_cmd = @import("sim_cmd.zig");
 const stage_port = @import("stage_port.zig");
 const work_cmd = @import("work_cmd.zig");
 const Editor = ed.Editor;
@@ -257,41 +256,4 @@ fn opened(e: *Editor, a: Allocator, abs: []const u8) Allocator.Error!?[]const u8
         return try std.fmt.allocPrint(a, "{s}: {t}", .{ abs, err });
     };
     return stage_port.open(e, a, abs, abs[e.session.root.len + 1 ..], bytes);
-}
-
-/// `Alt+G` and Ctrl+Shift+X: `v(<net>)` added to the waves for every highlighted net (level
-/// paths skipped), opening the waves of the selected job when none are open.
-pub fn sendToViewer(e: *Editor) Allocator.Error!bool {
-    const s = &e.sim;
-    assert(e.active() != null);
-    if (e.hl.list().len == 0) {
-        try e.say("no highlighted nets (k highlights)");
-        return true;
-    }
-    if (s.waves_job == null) _ = try sim_cmd.run(e, .results_waves, "", "");
-    if (s.waves_job == null or s.waves_note.items.len > 0 or s.plots.items.len == 0) {
-        try e.say("send to viewer: no waves open (simulate first)");
-        return true;
-    }
-    const plot = &s.plots.items[@min(s.plot, s.plots.items.len - 1)];
-    const a = e.frame.allocator();
-    var sent: std.ArrayList(u8) = .empty;
-    var failed: usize = 0;
-    for (e.hl.list()) |key| {
-        if (std.mem.startsWith(u8, key, "/")) continue;
-        const want = try std.fmt.allocPrint(a, "v({s})", .{key});
-        const col = for (plot.vars, 0..) |v, i| {
-            if (std.ascii.eqlIgnoreCase(v.name, want)) break i;
-        } else {
-            failed += 1; // ground and nets the simulator did not save
-            continue;
-        };
-        const known = std.mem.indexOfScalar(u32, s.shown.items, @intCast(col)) != null;
-        if (!known) try s.shown.append(e.gpa, @intCast(col));
-        try sent.print(a, "{s}{s}", .{ if (sent.items.len > 0) " " else "", want });
-    }
-    s.epoch +%= 1;
-    e.flags.ui_stale = true;
-    try e.sayf("sent to viewer: {s} ({d} not in the data)", .{ sent.items, failed });
-    return true;
 }

@@ -40,7 +40,8 @@ test "sim.optimize names a missing record and a bench with none" {
     try plain.init(&.{.{ "tb.shbench", text }}, "tb.shbench");
     defer plain.deinit();
     try plain.command("sim.optimize", "");
-    try t.expectEqualStrings("optimize: the bench has no optimize record", plain.e.status());
+    const none = "optimize: this bench has no optimizer: its Settings add one";
+    try t.expectEqualStrings(none, plain.e.status());
 }
 
 test "sim.optimize runs the rc bench's record and stages the best point" {

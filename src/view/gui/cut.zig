@@ -15,7 +15,8 @@ const Face = lcgf.opentype.Face;
 
 /// Bytes of a cut label (`cut`'s buffer).
 pub const MAX = 256;
-/// Advance of a bitmap glyph, font px (LCGF's `Mono`, which the frames measure with).
+/// Advance of a bitmap glyph, font px (LCGF's `Mono`, which the frames measure with), and of the
+/// monospace face's.
 const MONO = 0.6;
 
 /// The most kerning takes off a label: this part of it (`Tools`), and never more than this many px,
@@ -34,8 +35,8 @@ const Known = struct { face: Face, ascii: [128]f32 };
 // ponytail: process-global too; they are the program's own bytes.
 var faces: [2]?Known = .{ null, null };
 
-/// A label's text: its size and whether it is bold.
-pub const Type = struct { px: f32, bold: bool = false };
+/// A label's text: its size and whether it is bold or monospace.
+pub const Type = struct { px: f32, bold: bool = false, mono: bool = false };
 
 /// What ends a cut label: `…` (1 glyph) in real faces, else three dots.
 fn ellipsis() []const u8 {
@@ -71,7 +72,7 @@ pub fn extent(text: []const u8, t: Type) f32 {
     assert(t.px > 0);
     var sum: f32 = 0;
     var it = std.unicode.Utf8View.initUnchecked(text).iterator();
-    while (it.nextCodepoint()) |c| sum += advance(c, t.bold);
+    while (it.nextCodepoint()) |c| sum += if (t.mono) MONO else advance(c, t.bold);
     return sum * t.px;
 }
 

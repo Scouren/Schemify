@@ -21,6 +21,7 @@ const apply = @import("apply.zig");
 const arms = @import("arms.zig");
 const dialogs = @import("dialogs.zig");
 const settings_cmd = @import("settings_cmd.zig");
+const sim_cmd = @import("sim_cmd.zig");
 const Cmd = commands.Cmd;
 const Caller = caller_mod.Caller;
 const Editor = ed.Editor;
@@ -131,7 +132,7 @@ pub fn run(
     }
     if (!fam.early()) {
         if (e.active() == null) return false;
-        if (e.activeKind()) |kind| if (!cmd.accepts(kind)) {
+        if (sim_cmd.kindFor(e, cmd)) |kind| if (!cmd.accepts(kind)) {
             var a: std.Io.Writer.Allocating = .init(e.gpa);
             defer a.deinit();
             caller_mod.kindRefusal(cmd, kind, &a.writer) catch return error.OutOfMemory;

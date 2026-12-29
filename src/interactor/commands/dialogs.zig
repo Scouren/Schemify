@@ -195,19 +195,9 @@ fn editFileOk(e: *Editor, reqs: *Reqs, h: DocHandle, arg: []const u8) Allocator.
 /// Opens the chooser for `purpose` listing the project's cells (the tool goes idle); the
 /// waves chooser asks the pump to list the `.raw` files.
 pub fn openChooser(e: *Editor, purpose: router.ChooseFor) Allocator.Error!void {
-    return openChooserFor(e, purpose, "");
-}
-
-/// `openChooser` with `note` (`waves.load.<analysis>`: the analysis the file is for).
-pub fn openChooserFor(
-    e: *Editor,
-    purpose: router.ChooseFor,
-    note: []const u8,
-) Allocator.Error!void {
     e.showDialog(.{ .choose = .{ .purpose = purpose } }, "dialog.choose");
     e.dialogs.focus_next = "dialog.choose.filter";
     if (purpose == .waves or purpose == .deck) e.saves.pending.list_raw = true;
-    e.dialogs.open.choose.note = try e.dialogs.strings().dupe(u8, note);
     try refill(e, "");
     assert(e.dialogs.open == .choose);
 }
@@ -261,10 +251,6 @@ const Match = enum(u8) {
 pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     assert(e.dialogs.open == .choose);
     const purpose = e.dialogs.open.choose.purpose;
-    var note_buf: [64]u8 = undefined;
-    const old = e.dialogs.open.choose.note;
-    const note = note_buf[0..@min(old.len, note_buf.len)];
-    @memcpy(note, old[0..note.len]);
     _ = e.dialogs.arena.reset(.retain_capacity);
     const s = e.dialogs.strings();
     const c = &e.dialogs.open.choose;
@@ -276,7 +262,6 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     std.mem.sort(Row, all.items, {}, Row.less); // stable: near cells stay before far ones
     const rows = all.items[0..@min(all.items.len, router.CHOOSER_ROWS)];
     c.filter = try s.dupe(u8, filter);
-    c.note = try s.dupe(u8, note);
     if (purpose == .insert) c.note = if (cells.away and rows.len == 0) AWAY else "";
     c.labels = try s.alloc([]const u8, rows.len);
     c.abouts = try s.alloc([]const u8, rows.len);
@@ -371,12 +356,13 @@ const Cells = struct {
     }
 };
 
-/// The `.raw` files the pump listed (`chores.listRaw`) whose path has `filter`. The labels
+/// The `.raw` files the pump listed (`chores.listRaw`) that have each word of `filter`. The labels
 /// borrow the listing, which `refill` rebuilds before it changes.
 fn rawRows(e: *Editor, filter: []const u8, out: *std.ArrayList(Row)) Allocator.Error!void {
     for (e.saves.pending.raw.items) |f| {
-        if (std.ascii.findIgnoreCase(f, filter) == null) continue;
-        try out.append(e.dialogs.strings(), .{ .label = f, .pick = .{ .file = f } });
+        const m = Match.of(filter, f.path, std.fs.path.stem(f.path), f.about) orelse continue;
+        const row: Row = .{ .label = f.path, .about = f.about, .match = m, .pick = .{ .file = f.path } };
+        try out.append(e.dialogs.strings(), row);
     }
 }
 

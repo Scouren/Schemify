@@ -351,19 +351,6 @@ test "the two panes' old names open the Layout view at their side, and so does a
     try t.expect(!std.mem.startsWith(u8, b.e.status(), "view.layout"));
 }
 
-test "send to viewer needs highlighted nets and open waves" {
-    var b: sim.Bed = undefined;
-    var arena: std.heap.ArenaAllocator = .init(gpa);
-    defer arena.deinit();
-    try open(&b, arena.allocator());
-    defer b.deinit();
-    try cmd(&b, "highlight.send_selected_net_pins_to_viewer", "", "");
-    try t.expectEqualStrings("no highlighted nets (k highlights)", b.e.status());
-    try b.e.hl.add(gpa, "out");
-    try cmd(&b, "simulation.send_highlighted_nets_to_viewer", "", "");
-    try t.expectEqualStrings("send to viewer: no waves open (simulate first)", b.e.status());
-}
-
 test "manual layout review captures the saved GDS then compares without changing either input" {
     var b: sim.Bed = undefined;
     var arena: std.heap.ArenaAllocator = .init(gpa);

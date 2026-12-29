@@ -105,7 +105,6 @@ pub fn run(
         .rename => try rename.active(e, std.mem.trim(u8, arg, " \t\r\n")),
         .open_most_recent => try opening.openRecent(e, 0),
         .component_browser, .insert_symbol => try dialogs.openChooser(e, .insert),
-        .waves => try dialogs.openChooser(e, .waves),
         .merge => try dialogs.openChooser(e, .merge),
         .delete_files => try dialogs.openChooser(e, .delete),
         .save_as, .save_as_symbol => {

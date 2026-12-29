@@ -242,6 +242,10 @@ pub const Screen = struct {
     sel: sel_marks.SelMarks = .{},
     /// The waves dock's packed plot (`results.dock` in the Results pane).
     wd: gui.waves.Draw = .{},
+    /// The pointer over it as the dock was last built.
+    waved: ?f32 = null,
+    /// The graphs of the docs page on screen.
+    gd: gui.waves.Draw = .{},
     /// The Layout view's picture of the block's GDS (`layout.canvas`).
     lv: gui.layout_preview.Draw = .{},
     pal: canvas.Palette = .xschemDark(),
@@ -373,6 +377,7 @@ pub const Screen = struct {
         s.pictures.deinit(gpa);
         s.sel.deinit(gpa);
         s.wd.deinit(gpa);
+        s.gd.deinit(gpa);
         s.lv.deinit(gpa);
         s.panes.deinit(gpa);
         s.refused.deinit(gpa);
@@ -425,7 +430,9 @@ pub const Screen = struct {
         var intents: view.ui.Intents = .{};
         s.keyboard(f);
         s.wd.labels = labels;
+        s.gd.labels = labels;
         try canvas_area.presentWaves(s, f);
+        try canvas_area.presentGraphs(s, f);
         try canvas_area.presentLayout(s, f);
         const vm = s.model();
         view.ui.draw(f, &vm, &s.chrome, &intents);
@@ -548,7 +555,8 @@ pub const Screen = struct {
             .dialog_at = d.anchor,
             .light = d.light,
             .canvas = if (s.cm.scene.ready) &s.cm else null,
-            .waves = if (s.wd.ready()) &s.wd else null,
+            .waves = &s.wd,
+            .graphs = &s.gd,
             .layout = if (s.lv.ready()) &s.lv else null,
         };
     }

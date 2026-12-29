@@ -188,8 +188,8 @@ pub fn rows(e: *Editor, a: Allocator, out: *std.ArrayList(rs.Kept)) Allocator.Er
             .select = "",
             .alive = st == .running,
             .script = true,
-            .label = try std.fmt.allocPrint(a, "{s} {s}: {s}", .{
-                id[0..@min(id.len, 8)], std.fs.path.basename(s.path), what,
+            .label = try std.fmt.allocPrint(a, "{s}: {s}", .{
+                std.fs.path.basename(s.path), what,
             }),
         });
     }

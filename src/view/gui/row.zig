@@ -184,7 +184,7 @@ fn labelRoom(r: Row, st: Style, accel: []const u8) f32 {
 }
 
 fn typeOf(p: Props) cut.Type {
-    return .{ .px = p.fontPx(), .bold = p.get(.face) == 1 };
+    return .{ .px = p.fontPx(), .bold = p.get(.face) == 1, .mono = p.get(.face) == 3 };
 }
 
 /// An icon's leaf: its size, its atlas cell, tinted `fg` (as the text beside it would be).

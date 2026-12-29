@@ -58,6 +58,9 @@ pub const WINDOWED = [_]struct { id: []const u8, pitch: f32 }{
     .{ .id = "textview", .pitch = 16 },
     .{ .id = "checks.list", .pitch = 19 },
     .{ .id = "results.jobs", .pitch = 19 },
+    .{ .id = "results.log", .pitch = 15 },
+    .{ .id = "waves.signals", .pitch = 18 },
+    .{ .id = "waves.values", .pitch = 15 },
     .{ .id = "dialog.choose.list", .pitch = 22 },
     .{ .id = "dialog.palette.list", .pitch = 22 },
 };
@@ -187,6 +190,8 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
     if (bar.y1 > bar.y0) s.pad[2] = @max(s.pad[2], BAR_PX);
     const pitch = windowPitch(w, i);
     if (pitch > 0) {
+        // What is above it may have changed its height with its rows: one more frame sees that.
+        if (w.ch.fresh) w.f.ctx.waker.post();
         win = windowed(w, i, pitch, p.px(.gap));
         s.scroll[1] = win.rest;
         // Inside another scroll pane its siblings (a job's log under the job rows) may

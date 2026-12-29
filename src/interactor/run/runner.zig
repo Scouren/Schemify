@@ -55,6 +55,14 @@ pub const Sink = union(enum) {
         }
     }
 
+    /// Job `j` waits for the compiler of what it needs.
+    fn compiling(s: Sink, j: u32) !void {
+        switch (s) {
+            .tables => {}, // `progress` says it
+            .keeper => |k| try k.say(.{ .compiling = j }),
+        }
+    }
+
     /// Job `j` never got to its simulator's end.
     fn failed(s: Sink, gpa: Allocator, j: u32, why: []const u8) !void {
         switch (s) {
@@ -95,8 +103,11 @@ const Running = struct { job: u32, step: Step, tail: process.Tail = .{} };
 /// Deck steps in flight at once at most: the plugin holds 16 jobs and does them in turn.
 const DECKS_MAX = 8;
 
+/// What a job shows while it waits for its compiled sources.
+pub const COMPILING = "compiling the device models";
+
 /// One job holding a worker slot and what it shows: the simulator's last output line,
-/// `writing the netlist` during the deck step, `compiling sources` while waiting.
+/// `writing the netlist` during the deck step, `COMPILING` while waiting.
 pub const Progress = struct { job: u32, line: []const u8 };
 
 /// The run's queue, waiting and running jobs, and its compile cache.
@@ -260,7 +271,7 @@ pub const Runner = struct {
             .line = if (x.step == .deck) "writing the netlist" else x.tail.last.items,
         });
         for (r.waiting.items) |w|
-            try out.append(gpa, .{ .job = w.job, .line = "compiling sources" });
+            try out.append(gpa, .{ .job = w.job, .line = COMPILING });
         assert(out.items.len == before + r.slots());
     }
 
@@ -359,6 +370,7 @@ pub const Runner = struct {
                 const q = r.queue.items[head];
                 head += 1;
                 for (q.sources) |s| try r.cache.ensure(r.ctx.io, &r.cfg, s);
+                if (r.cache.compilingAny(q.sources)) try sink.compiling(q.job);
                 try r.waiting.append(gpa, q);
             }
             var k: usize = 0;

@@ -143,16 +143,18 @@ test "edit netlist, changelog, processes, About and Help open their tabs" {
     try run(&b, "simulation.edit_netlist", "");
     try t.expectEqualStrings("top.spice (netlist)", view(&b.e).title);
     try run(&b, "simulation.changelog_from_current_hierarchy", "");
-    try t.expect(std.mem.indexOf(u8, view(&b.e).body, "top.shcomp") != null);
-    try t.expect(std.mem.indexOf(u8, view(&b.e).body, "inv.shcomp") != null);
+    try t.expect(std.mem.indexOf(u8, view(&b.e).body, " top.shcomp") != null);
+    // Once, however many instances there are, and when it changed in the person's own time.
+    try t.expectEqual(1, std.mem.count(u8, view(&b.e).body, " inv.shcomp"));
+    try t.expect(std.mem.indexOf(u8, view(&b.e).body, "\n20") != null);
     try run(&b, "simulation.list_running_sub_processes", "");
-    try t.expect(std.mem.indexOf(u8, view(&b.e).body, "no run") != null);
+    try t.expectEqualStrings("nothing is running", b.e.status());
     try run(&b, "help.about", "");
     try t.expect(std.mem.startsWith(u8, view(&b.e).body, "# Schemify 0."));
     try run(&b, "help.help", "");
     try t.expectEqualStrings("Help", view(&b.e).title);
     try run(&b, "simulation.view_last_job_data", "");
-    try t.expect(std.mem.indexOf(u8, b.e.status(), "no run") != null);
+    try t.expectEqualStrings("nothing simulated yet", b.e.status());
 }
 
 test "duplicate names select every holder, rename keeps the first, overlapped finds the copy" {

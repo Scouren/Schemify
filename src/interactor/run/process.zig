@@ -128,12 +128,13 @@ pub fn tail(io: Io, gpa: Allocator, path: []const u8, t: *Tail) Allocator.Error!
     // The file was started again: this is another job's log, or this job's second try.
     if ((f.length(io) catch return) < t.pos) t.pos = 0;
     const n = f.readPositionalAll(io, &buf, t.pos) catch return;
-    const end = std.mem.lastIndexOfScalar(u8, buf[0..n], '\n') orelse {
+    // A count that writes over itself ends each time with a carriage return.
+    const end = std.mem.lastIndexOfAny(u8, buf[0..n], "\r\n") orelse {
         if (n == CHUNK) t.pos += CHUNK;
         return;
     };
     t.pos += end + 1;
-    var it = std.mem.splitBackwardsScalar(u8, buf[0..end], '\n');
+    var it = std.mem.splitBackwardsAny(u8, buf[0..end], "\r\n");
     while (it.next()) |l| {
         const line = std.mem.trim(u8, l, &std.ascii.whitespace);
         if (line.len == 0 or namesLicenceServer(line)) continue;

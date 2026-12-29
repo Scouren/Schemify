@@ -72,8 +72,10 @@ pub const Model = struct {
     /// A backdrop click closes the dialog (a light dialog, or one at a point).
     light: bool = false,
     canvas: ?*const presenter_canvas.Model = null,
-    /// The waves dock a `graph` node draws (the app's, built from the Results pane's plot).
+    /// What the `graph` nodes draw (the app's): the Results pane's waves, and the graphs of the
+    /// docs page, of which a node's `value` names one.
     waves: ?*const waves_view.Draw = null,
+    graphs: ?*const waves_view.Draw = null,
     /// The picture of the block's GDS the canvas node `layout.canvas` draws.
     layout: ?*const layout_view.Draw = null,
 };
@@ -169,7 +171,7 @@ pub const Chrome = struct {
     /// (`strip.drag`).
     drag_from: ?[2]f32 = null,
     drop_x: ?f32 = null,
-    /// The waves dock's cursor (`waves.zig`): hover follows, a click pins.
+    /// The pointer over the waves (`waves.zig`).
     wave: waves_view.Pointer = .{},
     /// The prose view's buffers (`prose.zig`), and the pictures it draws (the app's, filled
     /// on compose; none: images show their alt text).
@@ -457,33 +459,42 @@ fn isShut(w: *const Walk, head: NodeIx) bool {
     return w.ch.kept(w.m.t.nodes.items(.id)[head], 0) != 0;
 }
 
-/// A `graph` node: a box of its `height` around the waves dock (its plot canvas), when the
-/// app has one built; the pointer over it places the dock's cursor.
+/// A `graph` node: the waves in the room its parent has, or a graph of a page (its `value` says
+/// which) in a box of its `height`. The pointer over the waves runs the node's command.
 fn graphNode(w: *Walk, i: NodeIx, p: Props) void {
     assert(w.depth > 0);
     const top = w.parent().?;
-    const g: Style = .{ .size = .{ .fill, .px(graphH(p)) }, .clip = true };
+    const page = w.str(i, .value);
+    const g: Style = .{ .size = .{ .fill, .px(@max(p.px(.height), 1)) }, .clip = true };
     const id = idOf(w.m.t, i);
     const n = w.f.open(id, look.sized(g, p, .{ .row = top.row, .stretch = true }));
     defer w.f.close();
-    const d = w.m.waves orelse return;
-    if (!d.ready()) return;
-    _ = waves_view.node(w.f, id.with(0), d);
-    const r = w.f.interact(n, .button);
-    if (!r.hovered or w.m.dialog != NO_NODE or w.ch.menus_len > 0) return;
-    const x = w.f.in.pointer[0] - w.f.lastRect(id).x0;
-    if (r.clicked) w.ch.wave.pinned = !w.ch.wave.pinned;
-    if (r.clicked or !w.ch.wave.pinned) w.ch.wave.x = x;
+    const k = std.fmt.parseInt(usize, page, 10) catch 0;
+    const d = (if (page.len > 0) w.m.graphs else w.m.waves) orelse return;
+    if (!d.ready(k)) return;
+    _ = waves_view.node(w.f, id.with(0), d, k);
+    if (page.len > 0) { // a click opens its block's text
+        if (w.f.interact(n, .button).clicked) w.out.push(.{ .command = .{ .node = i } });
+        return;
+    }
+    const in = w.f.in;
+    const r = w.f.interact(n, .any);
+    const over = r.hovered and w.m.dialog == NO_NODE and w.ch.menus_len == 0;
+    const said = waves_view.pointer(&w.ch.wave, &d.docks[k], .{
+        .over = over,
+        .x = in.pointer[0] - w.f.lastRect(id).x0,
+        .down = w.ch.ptr.buttons,
+        .pressed = w.ch.ptr.pressed,
+        .wheel = in.wheel,
+        .shift = in.mods.shift,
+        .now = in.time,
+    }) orelse return;
+    w.out.push(.{ .command = .{ .node = i, .arg = said } });
 }
 
 /// How a child of `top` sits: a column stretches its children, a row only with `stretch`.
 pub fn inOf(top: *const Open) look.In {
     return .{ .row = top.row, .stretch = !top.row or top.stretch };
-}
-
-fn graphH(p: Props) f32 {
-    const h = p.px(.height);
-    return if (h > 0) h else 120;
 }
 
 /// A container (`window panel toolbar tabs list tree status scroll split menubar`): its frame

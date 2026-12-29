@@ -16,6 +16,8 @@ pub const decimateStep = decimate.decimate;
 pub const DecimateCache = decimate.DecimateCache;
 /// The waves dock: lanes, ticks, polylines and the cursor readout of a plot.
 pub const dock = dock_mod;
+/// A dock as an SVG picture.
+pub const svg = @import("svg.zig");
 /// One run of a digital lane.
 pub const Run = lanes.Run;
 /// A step's digital runs.
@@ -25,5 +27,6 @@ test {
     std.testing.refAllDecls(decimate);
     std.testing.refAllDecls(lanes);
     _ = dock_mod;
+    _ = svg;
     _ = @import("test.zig");
 }

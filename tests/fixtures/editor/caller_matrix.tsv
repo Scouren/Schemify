@@ -1181,3 +1181,12 @@ waves.load	shbench	run	run	run	run	run
 waves.op_annotate	shcomp	run	run	run	run	run
 waves.op_annotate	shprim	run	run	run	run	run
 waves.op_annotate	shbench	run	run	run	run	run
+waves.save	shcomp	run	run	run	run	run
+waves.save	shprim	run	run	run	run	run
+waves.save	shbench	run	run	run	run	run
+waves.signal	shcomp	run	run	run	run	run
+waves.signal	shprim	run	run	run	run	run
+waves.signal	shbench	run	run	run	run	run
+waves.view	shcomp	run	run	run	run	run
+waves.view	shprim	run	run	run	run	run
+waves.view	shbench	run	run	run	run	run

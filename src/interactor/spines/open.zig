@@ -232,8 +232,9 @@ pub fn elaborateAll(
 }
 
 /// The name a run's `bench` sidecar records for the bench at `path` (absolute):
-/// `lib:dir/stem`, `dir/stem` in the unnamed library; null when no cell row's file is
-/// `path`. One join and compare per indexed cell.
+/// `lib:dir/stem`, `dir/stem` when only the unnamed library has it (a project's folder may be a
+/// named library too, and the index lists either first); null when no cell row's file is `path`.
+/// One join and compare per indexed cell.
 pub fn benchName(
     a: Allocator,
     p: *const Project,
@@ -243,6 +244,7 @@ pub fn benchName(
     assert(path.len > 0);
     assert(path[0] == '/');
     const libs = p.cells.rows.items(.lib);
+    var bare: ?[]const u8 = null;
     for (libs, 0..) |lib, r| {
         if (lib >= lib_dir.len) continue;
         const dir = lib_dir[lib] orelse continue;
@@ -251,10 +253,10 @@ pub fn benchName(
         const name = p.libs.rows.items(.name)[lib];
         const stem = rel[0..std.mem.lastIndexOfScalar(u8, rel, '.').?];
         assert(stem.len > 0); // a cell file has a stem
-        if (name.len == 0) return stem;
-        return try std.fmt.allocPrint(a, "{s}:{s}", .{ name, stem });
+        if (name.len > 0) return try std.fmt.allocPrint(a, "{s}:{s}", .{ name, stem });
+        bare = stem;
     }
-    return null;
+    return bare;
 }
 
 // ---- private ----
