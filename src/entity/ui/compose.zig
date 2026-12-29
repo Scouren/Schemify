@@ -3,7 +3,7 @@
 //! an assert.
 //!
 //! Order: tokens first (the last `color`/`size` of a name wins wherever it sits; of `X.light` in a
-//! light window too), then the
+//! light window too; a package's look for the whole window implies some), then the
 //! edits in contribution order (owner 0 = base), then the `.light` variants, the style rows
 //! and the pre-order tree (sibling order (order, declaration seq); explicit stack, so no
 //! recursion on input depth; ancestor walks bounded by the row count). Scratch lives in an
@@ -24,6 +24,7 @@ const kinds = @import("kinds.zig");
 const strings_mod = @import("strings.zig");
 const tables = @import("tables.zig");
 const tree = @import("tree.zig");
+const tokens_mod = @import("tokens.zig");
 const records = @import("records.zig");
 
 const Kind = kinds.Kind;
@@ -68,7 +69,8 @@ const Selector = struct {
 };
 
 const KeySlot = struct { command: Sym, owner: u8 };
-const Tokens = std.AutoHashMapUnmanaged(Sym, Sym);
+const Tokens = tokens_mod.Tokens;
+const LIGHT = tokens_mod.LIGHT;
 /// A kind's place in `UiStyles.app` (`Kind.COUNT`: `*`), or its light variant's.
 const LookAt = struct { light: bool, k: u8 };
 
@@ -88,6 +90,8 @@ const Composer = struct {
     /// The app's own tokens, and the looks its records give the kinds and `*`; then their light
     /// variants: what `core.` classes resolve with.
     app_tokens: Tokens = .empty,
+    /// The colours of the app's tokens a package's look implies.
+    implied: tokens_mod.Implied = .empty,
     looks: [2][Kind.COUNT + 1]tables.Look = @splat(@splat(.{})),
     look_at: std.AutoHashMapUnmanaged(Sym, LookAt) = .empty,
 
@@ -133,21 +137,20 @@ pub fn compose(
     try findLooks(&c);
     try c.rows.ensureTotalCapacity(c.scratch, base.edits.items.len / 2);
     // Tokens first: a reference resolves to the last definition, wherever it sits.
-    for (0..plugins.len + 1) |o| {
-        for (contribution(base, plugins, o).edits.items) |e| switch (e) {
-            .token => |t| {
-                const name = tokenOf(strings, t.name, light) orelse continue;
-                try c.tokens.put(c.scratch, name, t.value);
-                if (c.from(@intCast(o)) == .app) try c.app_tokens.put(c.scratch, name, t.value);
-            },
-            else => {},
-        };
-    }
-    for (0..plugins.len + 1) |o| {
+    const from = try c.scratch.alloc(tokens_mod.Source, plugins.len + 1);
+    for (from, 0..) |*f, o| {
         const edits = contribution(base, plugins, o).edits.items;
         assert(edits.len <= Contribution.CAPACITY);
-        for (edits) |e| try apply(&c, e, @intCast(o));
+        f.* = .{ .edits = edits, .app = c.from(@intCast(o)) == .app };
+        for (edits) |e| if (e == .token) {
+            const name = tokens_mod.nameOf(strings, e.token.name, light) orelse continue;
+            try c.tokens.put(c.scratch, name, e.token.value);
+            if (f.app) try c.app_tokens.put(c.scratch, name, e.token.value);
+        };
     }
+    const any = strings.find("*");
+    c.implied = try tokens_mod.implied(c.scratch, from, any, &c.tokens, &c.app_tokens);
+    for (from, 0..) |f, o| for (f.edits) |e| try apply(&c, e, @intCast(o));
     if (light) try lightVariants(&c);
     try buildStyles(&c);
     try tree.build(gpa, c.scratch, c.rows.items, &c.by_id, &c.selector_row, &out);
@@ -427,17 +430,8 @@ fn isCore(strings: *const Strings, name: Sym) bool {
     return std.mem.startsWith(u8, strings.get(name), CORE_PREFIX);
 }
 
-const LIGHT = ".light";
-
-/// The token a definition of `name` sets: `X` for the light value `X.light` in a light window, null
-/// in a dark one, and for one nothing refers to.
-fn tokenOf(strings: *const Strings, name: Sym, light: bool) ?Sym {
-    const text = strings.get(name);
-    if (!std.mem.endsWith(u8, text, LIGHT)) return name;
-    return if (light) strings.find(text[0 .. text.len - LIGHT.len]) else null;
-}
-
 fn tokenValue(c: *const Composer, tokens: *const Tokens, name: Sym, prop: StyleProp) ?u32 {
+    if (tokens == &c.tokens and prop.isColour()) if (c.implied.get(name)) |v| return v;
     const value = tokens.get(name) orelse return null;
     return prop.parseValue(c.strings.get(value));
 }
