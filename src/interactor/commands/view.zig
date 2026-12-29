@@ -238,9 +238,9 @@ pub fn switchTo(e: *Editor, want: session_mod.View) void {
 
 fn layerColor(e: *Editor, arg: []const u8) Allocator.Error!void {
     const v = std.mem.trimStart(u8, std.mem.trim(u8, arg, " \t\r\n"), "#");
-    if (v.len == 0) return e.openText(.layer_color, "Color of the current layer (rrggbb)");
+    if (v.len == 0) return e.openText(.layer_color, "Colour of the current layer (rrggbb)");
     const rgb = if (v.len == 6) std.fmt.parseInt(u32, v, 16) catch null else null;
-    const c = rgb orelse return e.sayf("{f}: not an rrggbb color", .{DebugStr{ .s = arg }});
+    const c = rgb orelse return e.sayf("{f}: not an rrggbb colour", .{DebugStr{ .s = arg }});
     const l: u32 = e.opts.layer;
     var i: usize = 0;
     while (i < e.layer_colors.items.len) {

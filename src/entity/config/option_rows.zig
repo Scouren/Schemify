@@ -50,7 +50,7 @@ pub const OPTIONS = [_]OptSpec{
         .group = "Appearance",
         .kind = .name,
         .doc = "The look: `modern` (Modern, the default), `xschem` (xschem Classic) or " ++
-            "the id of an installed theme package (§5). Kept across restarts when picked " ++
+            "the id of an installed theme package. Kept across restarts when picked " ++
             "in the View menu.",
     },
     .{

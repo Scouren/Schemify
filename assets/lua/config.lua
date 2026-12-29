@@ -13,7 +13,7 @@ schemify = {}
 ---@field show_grid boolean Draw the grid.
 ---@field grid_axes boolean Draw the x = 0 and y = 0 axes.
 ---@field light boolean A light canvas. It goes with `theme_mode` until it is turned over (View, Light or dark canvas).
----@field theme string The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu.
+---@field theme string The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package. Kept across restarts when picked in the View menu.
 ---@field theme_mode "dark"|"light"|"system" A dark or a light window, its canvas with it, or whichever the system asks for. Kept across restarts.
 ---@field ui_zoom number Size of the menus, panes and texts over the system's (View, Larger interface), stored in percent. Kept across restarts.
 ---@field layer_colors table<integer, string> Canvas colour per layer `0`–`21` over the theme's (View, Colour of the current layer); `"#rrggbb"` is accepted. In Lua, assign the whole table: reading returns a copy, so changing one of its entries sets nothing.

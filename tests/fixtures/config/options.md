@@ -5,7 +5,7 @@
 | `show_grid` | boolean | `true` | Draw the grid. |
 | `grid_axes` | boolean | `false` | Draw the x = 0 and y = 0 axes. |
 | `light` | boolean | `false` | A light canvas. It goes with `theme_mode` until it is turned over (View, Light or dark canvas). |
-| `theme` | name | `"modern"` | The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu. |
+| `theme` | name | `"modern"` | The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package. Kept across restarts when picked in the View menu. |
 | `theme_mode` | `"dark"`, `"light"`, `"system"` | `"dark"` | A dark or a light window, its canvas with it, or whichever the system asks for. Kept across restarts. |
 | `ui_zoom` | number in [0.5, 3] | `1` | Size of the menus, panes and texts over the system's (View, Larger interface), stored in percent. Kept across restarts. |
 | `layer_colors` | table `{ [layer] = "rrggbb" }` | `{}` | Canvas colour per layer `0`–`21` over the theme's (View, Colour of the current layer); `"#rrggbb"` is accepted. In Lua, assign the whole table: reading returns a copy, so changing one of its entries sets nothing. |

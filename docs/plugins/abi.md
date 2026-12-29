@@ -575,7 +575,8 @@ old one.
   dropdown list tree scroll canvas graph math prose text_area dialog status`.
   `set <id> <prop> <value>` changes one prop, `remove <id>` removes a node,
   `pane <id> <title> dock <left|right|bottom> size <px>` adds a side pane whose content is the node
-  `<id>.pane`. Ids that start with `core.` belong to the app. `menu.tools` is the Tools menu. A `ui`
+  `<id>.pane`. The `value` of an `item` or a `label`, six hex digits, is a colour shown before its
+  words. Ids that start with `core.` belong to the app. `menu.tools` is the Tools menu. A `ui`
   line that is well formed but names an unknown kind or prop is dropped alone when the UI is
   composed.
 
