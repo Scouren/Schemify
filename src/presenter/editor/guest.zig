@@ -110,6 +110,10 @@ fn dialog(w: *Writer, a: Allocator, r: *const Rows) Error!void {
     assert(labels.len == r.row_value.items.len);
     if (std.mem.eql(u8, d.kind, "text")) {
         try line(w, "set dialog.enter_text.title label ", d.title);
+        const note = "dialog.enter_text.note";
+        if (d.note.len > 0) {
+            try line(w, "set " ++ note ++ " label ", d.note);
+        } else try w.writeAll("remove " ++ note ++ "\n");
         try line(w, "set dialog.enter_text.input value ", d.text);
         try w.writeAll("set dialog.enter_text.input input field.typed\n");
     } else if (std.mem.eql(u8, d.kind, "choose")) {

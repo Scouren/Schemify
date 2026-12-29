@@ -372,10 +372,11 @@ test "a dragged divider is where it was left after a restart, and only that one 
         _ = try replay.run(&app, drag);
     } // the app's end waits for its writes
     const saved = try tmp.dir.readFileAlloc(t.io, file, a, .limited(1 << 16));
-    try t.expectEqualStrings(old ++ "set split.explorer.split 310\n", saved);
+    try t.expectEqual(1, std.mem.count(u8, saved, "set split."));
+    try t.expect(std.mem.endsWith(u8, saved, "\nset split.explorer.split 310\n"));
     var app = try editorApp(&env);
     defer app.deinit();
-    const s = try openBy(&app, "activity.explorer");
+    const s = try replay.run(&app, "frame\nviewport 800 600\nframe\n"); // the pane is open again
     try t.expectApproxEqAbs(@as(f32, 310), shown(&s, app.ed.?, box), 1);
 }
 

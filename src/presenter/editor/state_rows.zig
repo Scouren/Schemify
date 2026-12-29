@@ -192,6 +192,7 @@ fn dialogRows(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
             .purpose = textPurpose(t.purpose),
             .title = t.title,
             .text = t.typed,
+            .note = t.note,
         },
         .choose => |c| blk: {
             for (c.labels, c.abouts) |l, x| try row(a, r, l, x, false);
@@ -238,7 +239,7 @@ fn textPurpose(p: router.TextFor) []const u8 {
     return switch (p) {
         .port => |x| if (x.output) "port_out" else "port_in",
         .save_as => |x| if (x.symbol) "save_as_symbol" else "save_as",
-        .label, .text, .sym_pin, .setting, .layer_color, .layout_name => @tagName(p),
+        .label, .text, .sym_pin, .setting, .layer_color, .layout_name, .export_to => @tagName(p),
     };
 }
 

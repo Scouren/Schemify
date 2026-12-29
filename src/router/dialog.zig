@@ -29,14 +29,20 @@ const LIGHT_DIALOGS = [_][]const u8{
     "dialog.updates",
 };
 
+/// Which document a name is asked for, and what goes on once it has one.
+pub const SaveAs = struct { doc: DocHandle, symbol: bool = false, then: []const u8 = "" };
+
 /// What an enter-text dialog's text is for.
 pub const TextFor = union(enum(u8)) {
     label,
     port: struct { output: bool },
     text,
     sym_pin,
-    /// File → Save As (as a symbol, else a schematic).
-    save_as: struct { symbol: bool },
+    /// File → Save As (as a symbol, else a schematic) and the first save of document `doc`; `then`
+    /// runs once it is saved ("" nothing).
+    save_as: SaveAs,
+    /// The file that export command goes to.
+    export_to: Cmd,
     /// A one-number setting (snap, grid, line width…).
     setting: Cmd,
     /// The current layer's `rrggbb`.
@@ -81,15 +87,17 @@ const Chooser = struct {
 
 /// What `dialog.ask` asks, before work is lost or where something is wrong (`asks.zig`): its two
 /// lines, the words of its first button and of the second ("" it has none), and the file it is
-/// about, a delete's with its library row.
+/// about, a delete's with its library row, a save's with its document.
 pub const Ask = struct {
-    what: enum { close, quit, delete, broken },
+    what: enum { close, quit, delete, broken, replace, read_only, export_over },
     title: []const u8,
     why: []const u8,
     yes: []const u8,
     no: []const u8 = "",
     path: []const u8 = "",
     lib: u8 = 0,
+    save: ?SaveAs = null,
+    cmd: ?Cmd = null,
 };
 
 /// The open dialog.
@@ -98,7 +106,13 @@ pub const Dialog = union(enum(u8)) {
     ask: Ask,
     choose: Chooser,
     props: Props,
-    text: struct { purpose: TextFor, title: []const u8, typed: []const u8 = "" },
+    text: struct {
+        purpose: TextFor,
+        title: []const u8,
+        typed: []const u8 = "",
+        /// A line under the title: what it is for, or what was wrong with the text.
+        note: []const u8 = "",
+    },
     /// The canvas context menu; `selected`: something was selected when it opened.
     ctx: struct { selected: bool },
     /// A pane's menu (the dock header's `···`), by pane id.

@@ -71,7 +71,10 @@ pub const Pending = struct {
 /// Whether any document's save is queued or in flight.
 pub fn saving(e: *const Editor) bool {
     assert(e.saves.jobs.items.len <= 64);
-    for (e.saves.jobs.items) |j| if (j.kind == .doc or j.kind == .first) return true;
+    for (e.saves.jobs.items) |j| switch (j.kind) {
+        .doc, .first, .copy => return true,
+        .cell, .bench => {},
+    };
     return false;
 }
 
@@ -154,7 +157,7 @@ fn removed(e: *Editor, io: std.Io, a: Allocator, r: Remove) Allocator.Error!void
     e.session.recent.remove(e.gpa, r.path);
     assert(e.session.recent.paths.items.len <= session_mod.recent.RECENT_MAX);
     try @import("saving.zig").reindex(e, r.lib);
-    try e.sayf("deleted {s}", .{r.path});
+    try e.sayf("deleted {s}", .{files.shownPath(e, r.path)});
 }
 
 /// The kit's `libs.tech` directory (its tools' decks), absolute; null without a kit.

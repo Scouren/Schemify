@@ -11,8 +11,10 @@ const t = std.testing;
 const doc = @import("../../../entity/doc/doc.zig");
 const files_test = @import("files_test.zig");
 const frame = @import("../frame.zig");
+const queue = @import("../queue.zig");
 const shell = @import("../shell.zig");
 const dispatch = @import("../dispatch.zig");
+const text_tab = @import("../text_tab.zig");
 const Fix = files_test.Fix;
 const SEED = files_test.SEED;
 const gpa = t.allocator;
@@ -144,10 +146,14 @@ test "svg, eps and pdf land at the argument or in .schemify/export" {
     const svg = try exported(&f, "out.svg");
     defer gpa.free(svg);
     try t.expect(std.mem.startsWith(u8, svg, "<svg "));
-    try f.run("file.image_export.svg_export", "");
+    try queue.command(&f.e, "file.image_export.svg_export", ""); // a script is asked nothing
+    try f.settle();
     const dflt = try exported(&f, ".schemify/export/kids.svg");
     defer gpa.free(dflt);
     try t.expectEqualStrings(svg, dflt);
+    try f.run("file.image_export.eps_selection_export", "sel.eps");
+    try t.expect(std.mem.startsWith(u8, f.e.status(), "nothing is selected"));
+    try select(&f, "x3");
     try f.run("file.image_export.eps_selection_export", "sel.eps");
     const eps = try exported(&f, "sel.eps");
     defer gpa.free(eps);
@@ -165,6 +171,27 @@ test "svg, eps and pdf land at the argument or in .schemify/export" {
     const mono = try exported(&f, "mono.svg");
     defer gpa.free(mono);
     try t.expect(std.mem.indexOf(u8, mono, "fill=\"#ffffff\"") != null);
+}
+
+test "the person is asked where an export goes, and before it replaces a file" {
+    var f: Fix = undefined;
+    try open(&f, "kids");
+    defer f.deinit();
+    const SVG = "file.image_export.svg_export";
+    try f.run(SVG, "");
+    try t.expectEqualStrings("export/kids.svg", f.e.dialogs.open.text.typed);
+    try f.run("dialog.enter_text.ok", "pics/one");
+    try t.expectEqualStrings("exported pics/one.svg", f.e.status());
+    try f.run(SVG, "");
+    try f.run("dialog.enter_text.ok", "pics/one.svg");
+    const there = "pics/one.svg is there already. Replace it?";
+    try t.expectEqualStrings(there, f.e.dialogs.open.ask.title);
+    try f.run("dialog.ask.yes", ""); // Enter: another name
+    try t.expectEqualStrings("pics/one.svg", f.e.dialogs.open.text.typed);
+    try f.run("dialog.enter_text.ok", "pics/one.svg");
+    try f.run("dialog.ask.no", "");
+    try t.expectEqualStrings("exported pics/one.svg", f.e.status());
+    try t.expect(f.e.dialogs.open == .none);
 }
 
 test "an empty drawing exports nothing and says so" {
@@ -235,16 +262,17 @@ test "export project packs the project and import project says it is native" {
     var f: Fix = undefined;
     try open(&f, "kids");
     defer f.deinit();
-    try f.run("file.export_project", "");
-    try t.expect(std.mem.startsWith(u8, f.e.status(), "exported project "));
-    const name = std.fs.path.basename(f.root);
-    var buf: [256]u8 = undefined;
-    const zip_name = try std.fmt.bufPrint(&buf, ".schemify/export/{s}.zip", .{name});
-    const zip = try exported(&f, zip_name);
+    try f.run("file.export_project", "all.zip");
+    try t.expectEqualStrings("exported all.zip", f.e.status());
+    const zip = try exported(&f, "all.zip");
     defer gpa.free(zip);
     try t.expect(std.mem.startsWith(u8, zip, "PK"));
+    try text_tab.show(&f.e, "t", "t", "a netlist"); // the project is no matter of the tab
     try f.run("file.export_project", "");
-    const again = try exported(&f, zip_name);
+    try f.run("dialog.enter_text.ok", "all.zip"); // which it does not hold itself
+    try f.run("dialog.ask.no", "");
+    try t.expectEqualStrings("exported all.zip", f.e.status());
+    const again = try exported(&f, "all.zip");
     defer gpa.free(again);
     try t.expectEqualSlices(u8, zip, again);
 }

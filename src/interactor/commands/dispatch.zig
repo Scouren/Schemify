@@ -133,7 +133,8 @@ pub fn run(
             try e.say(a.written());
             return true;
         };
-        if (e.session.tabs.textView() != null and !cmd.textTab()) {
+        // What an open dialog asks was begun: its answer is no matter of the tab behind it.
+        if (e.session.tabs.textView() != null and !cmd.textTab() and !e.dialogs.modal()) {
             try e.say("read-only text view: switch to a schematic tab");
             return true;
         }

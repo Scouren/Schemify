@@ -31,6 +31,8 @@ const spines = @import("../spines/spines.zig");
 const update = @import("../../entity/update/manifest.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
+const files = @import("files.zig");
+const export_cmd = @import("export_cmd.zig");
 const net_elab = @import("net_elab.zig");
 const sim_pick = @import("sim_pick.zig");
 const script_cmd = @import("script_cmd.zig");
@@ -57,7 +59,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
         .netlist => try netlistOf(e, .top, null, e.flags.show_netlist),
         .netlist_top => try netlistOf(e, .level, null, e.flags.show_netlist),
         .edit_netlist => try netlistOf(e, .top, null, true),
-        .export_cdl => try netlistOf(e, .top, ed.dialectIndex("cdl").?, e.flags.show_netlist),
+        .export_cdl => return export_cmd.run(e, cmd, arg),
         .script_edit, .script_run => try script_cmd.run(e, cmd, arg),
         .text_find => try text_tab.find(e, arg),
         .list_nets, .list_nets_buses => try listNets(e, cmd == .list_nets_buses),
@@ -70,6 +72,13 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     }
     e.flags.ui_stale = true;
     return true;
+}
+
+/// File → Export CDL netlist: that of the tab's top cell to the file `path`.
+pub fn exportCdl(e: *Editor, path: []const u8) Allocator.Error!void {
+    toSchematic(e);
+    const cdl = ed.dialectIndex("cdl").?;
+    try netlistTo(e, .top, cdl, .{ .show = e.flags.show_netlist, .path = path });
 }
 
 /// On a text tab: the schematic tab before it (else after it) becomes active, so the
@@ -91,6 +100,14 @@ fn toSchematic(e: *Editor) void {
 /// errors, emits in dialect `fixed` (an index of `ed.DIALECTS`; null: the active
 /// simulator's, see the file doc), queues the file and shows it in a text tab when `show`.
 fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
+    try netlistTo(e, of, fixed, .{ .show = show });
+}
+
+/// Whether a netlist is shown, and the file it goes to (null: the project's
+/// `.schemify/netlist/<cell>.<ext>`).
+const Goes = struct { show: bool, path: ?[]const u8 = null };
+
+fn netlistTo(e: *Editor, of: Of, fixed: ?u8, goes: Goes) Allocator.Error!void {
     assert(fixed == null or fixed.? < spines.DIALECTS.len);
     const levels = net_elab.stack(e);
     if (levels.len == 0) return e.say("netlist: no schematic tab");
@@ -100,7 +117,7 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
     defer arena.deinit();
     const a = arena.allocator();
     if (fixed == null) if (try scriptSim(e, a)) |picked| {
-        return netlistScript(e, &arena, h, path, picked, show);
+        return netlistScript(e, &arena, h, path, picked, goes.show);
     };
     const row = spines.DIALECTS[fixed orelse e.dialect];
     var made = switch (try net_elab.elaborate(e, a, h, row.dialect)) {
@@ -118,10 +135,13 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
         defer map.deinit(e.gpa);
         try netlist.emit(e.gpa, &arena, &made, row.dialect, &text, &map);
     }
-    const out = try spines.netlistFile(a, e.session.root, std.fs.path.stem(path), row.dialect);
+    const stem = std.fs.path.stem(path);
+    const out = goes.path orelse try spines.netlistFile(a, e.session.root, stem, row.dialect);
     try saving.write(e, out, text.items);
-    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ row.word, out, lineCount(text.items) });
-    if (show) try showNetlist(e, a, out, text.items);
+    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{
+        row.word, files.shownPath(e, out), lineCount(text.items),
+    });
+    if (goes.show) try showNetlist(e, a, out, text.items);
 }
 
 /// The simulator Simulate would start, when it is no core SPICE dialect (its netlist is
@@ -211,7 +231,9 @@ pub fn netlistDone(e: *Editor, done: door_job.Answer) Allocator.Error!void {
         .err => |m| return e.sayf("netlist ({s}): {s}", .{ done.what, m }),
     };
     try saving.write(e, done.out, body);
-    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ done.what, done.out, lineCount(body) });
+    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{
+        done.what, files.shownPath(e, done.out), lineCount(body),
+    });
     if (done.show) try showNetlist(e, a, done.out, body);
 }
 

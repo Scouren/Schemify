@@ -109,6 +109,16 @@ pub fn exists(io: Io, path: []const u8) bool {
     return true;
 }
 
+/// Whether `path` is a file its permissions keep from being written.
+pub fn readOnly(io: Io, path: []const u8) bool {
+    assert(path.len > 0);
+    cwd.access(io, path, .{ .write = true }) catch |e| return switch (e) {
+        error.AccessDenied, error.PermissionDenied, error.ReadOnlyFileSystem => true,
+        else => false,
+    };
+    return false;
+}
+
 /// Whether `path` is a directory (following links).
 pub fn isDir(io: Io, path: []const u8) bool {
     assert(path.len < std.fs.max_path_bytes);
@@ -126,8 +136,8 @@ fn parentDirs(io: Io, a: Allocator, path: []const u8) Allocator.Error!?[]const u
     return null;
 }
 
-/// Replaces `path` with `bytes` through a sibling temp file, creating parent directories.
-/// Returns null, or the error text in `a`.
+/// Replaces `path` with `bytes` through a sibling temp file, creating parent directories; a file
+/// that was there keeps its permissions. Returns null, or the error text in `a`.
 pub fn writeAtomic(
     io: Io,
     a: Allocator,
@@ -140,7 +150,10 @@ pub fn writeAtomic(
     var buf: [std.fs.max_path_bytes + 16]u8 = undefined;
     const tmp = std.fmt.bufPrint(&buf, "{s}.schemify-tmp", .{path}) catch
         return try fail(a, path, error.NameTooLong);
+    const old: ?Io.File.Stat = cwd.statFile(io, path, .{}) catch null;
     cwd.writeFile(io, .{ .sub_path = tmp, .data = bytes }) catch |e| return try fail(a, path, e);
+    if (old) |st| cwd.setFilePermissions(io, tmp, st.permissions, .{}) catch |e|
+        return try fail(a, path, e);
     cwd.rename(tmp, cwd, path, io) catch |e| return try fail(a, path, e);
     return null;
 }
