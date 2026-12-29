@@ -328,7 +328,9 @@ pub fn saveSplit(s: *Screen) !void {
         .err => "", // the first divider dragged
     };
     const dock = std.mem.startsWith(u8, s.strings.get(id), "dock.");
-    const px = @round(s.chrome.kept(id, 0) / if (dock) s.docks_size else 1);
+    // A dock's px, at the interface's normal size; the others' share of their room.
+    const kept = s.chrome.kept(id, 0);
+    const px = if (dock) @round(kept / s.docks_size) else kept;
     try e.saves.plain.ensureUnusedCapacity(s.gpa, 1);
     const path = try s.gpa.dupe(u8, file);
     errdefer s.gpa.free(path);

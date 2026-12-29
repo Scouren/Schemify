@@ -295,7 +295,7 @@ pub fn portFindings(
     if (own.impl_name.items.len == 0 and texts.len == 0) return;
     assert(own.pin_inherit.items.len == own.pin_name.items.len);
     const before = out.items.len;
-    if (own.pin_name.items.len == 0) {
+    if (own.pin_name.items.len == 0 and texts.len > 0) {
         // No symbol at all is one finding, not one a port.
         const detail = "the cell has ports but no symbol yet: Symbol > Make the symbol from the " ++
             "schematic makes it";

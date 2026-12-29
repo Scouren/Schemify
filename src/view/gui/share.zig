@@ -48,8 +48,9 @@ pub fn along(w: *const Walk, p: Props, top: NodeIx) bool {
     return all.x1 <= all.x0 or all.x1 - all.x0 >= p.px(.stack);
 }
 
-/// Px row `i` may take of its parent's row of children.
+/// Px row `i` may take of its parent's row of children; 0: its class has no share, so all it needs.
 pub fn row(w: *const Walk, i: NodeIx, p: Props) f32 {
+    if (p.get(.@"max-share") == 0) return 0;
     return room(w, i, w.parent().?.node, p, .x);
 }
 

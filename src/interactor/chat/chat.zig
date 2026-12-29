@@ -265,12 +265,18 @@ pub const Chat = struct {
     /// until the next, or until they type; what the status bar says stands.
     fn clicked(c: *Chat, e: *Editor, clicks: []const chat.Click) !void {
         if (clicks.len == 0) return;
-        const was = try e.session.tabs.takeStatus(c.gpa);
-        defer c.gpa.free(was);
         try c.tell("");
-        for (clicks) |k| try c.click(e, k.cmd, k.arg);
+        // The Simulation menu's: the status bar answers it.
+        for (clicks) |k| if (k.cmd == .gate_add_block) try c.click(e, k.cmd, k.arg);
+        const tabs = &e.session.tabs;
+        const was, const said, const refused = .{ tabs.status, tabs.said, tabs.refused };
+        tabs.status = .empty;
+        defer { // as it was, and as old: a key typed presents nothing
+            tabs.status.deinit(e.gpa);
+            tabs.status, tabs.said, tabs.refused = .{ was, said, refused };
+        }
+        for (clicks) |k| if (k.cmd != .gate_add_block) try c.click(e, k.cmd, k.arg);
         if (e.status().len > 0) try c.tell(e.status());
-        try e.say(was);
     }
 
     /// Says `text` over the message box ("" nothing) until the next click, or the end of the turn.

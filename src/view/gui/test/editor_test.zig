@@ -340,7 +340,7 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
         s = try replay.run(&app, "frame\nviewport 800 600\nframe\nframe\npointer 500 301\nframe\n");
         if (up == 60) try t.expectApproxEqAbs(@as(f32, 310), shown(&s, sc, box), 1);
     }
-    try t.expectApproxEqAbs(@as(f32, 48), shown(&s, sc, "explorer.list"), 1);
+    try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
     // A shorter window: both give way, and the tree keeps its least height.
     const short = "frame\nviewport 800 400\nframe\nframe\npointer 500 200\nframe\n" ++
         "pointer 500 201\nframe\n";
