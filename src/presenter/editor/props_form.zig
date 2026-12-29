@@ -13,6 +13,7 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const router = @import("../../router/dialog.zig");
 const rec = @import("records.zig");
+const icon = @import("../ui/icon.zig");
 const Form = router.form.Form;
 const Row = router.form.Row;
 const fmt = rec.fmt;
@@ -28,7 +29,6 @@ const X = "M4 4 L12 12 M12 4 L4 12";
 const OPEN = "M 5 6.5 L 8 9.5 L 11 6.5";
 const LEFT = "M 10 3.5 L 5.5 8 L 10 12.5";
 const RIGHT = "M 6 3.5 L 10.5 8 L 6 12.5";
-const CHECK = "M3 8.5 L6.5 12 L13 4.5";
 /// Characters of a problem on one line: what fits from the controls' left edge to the form's.
 const LINE = 44;
 
@@ -176,7 +176,7 @@ fn flag(w: *Writer, a: Allocator, r: *const Row, i: usize, parent: []const u8) E
     try rec.panel(w, box, parent, "props-flag");
     try rec.node(w, val, "checkbox", box);
     try rec.attr(w, "label", r.label); // its accessible name: the icon stands for it
-    try rec.attr(w, "icon", CHECK);
+    try rec.attr(w, "icon", icon.TICK);
     try rec.attr(w, "command", "props.pick");
     try rec.attr(w, "style", "props-check");
     try w.print("set {s} checked {d}\n", .{ val, @intFromBool(r.on()) });

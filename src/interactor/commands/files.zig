@@ -113,9 +113,14 @@ pub fn run(
             }
             const symbol = cmd == .save_as_symbol;
             const rel = relToRoot(e.session.root, e.session.docs.pathOf(h) orelse "");
-            const title = if (symbol) "Save symbol as" else "Save as";
+            const title = if (symbol) "Save the symbol alone as" else "Save as";
             e.openText(.{ .save_as = .{ .symbol = symbol } }, title);
-            e.dialogs.open.text.typed = try e.dialogs.strings().dupe(u8, rel);
+            const s = e.dialogs.strings();
+            const stem = rel[0 .. rel.len - std.fs.path.extension(rel).len];
+            e.dialogs.open.text.typed = if (symbol)
+                try std.fmt.allocPrint(s, "{s}_sym", .{stem})
+            else
+                try s.dupe(u8, rel);
         },
         .open_recent => {
             const i = std.fmt.parseInt(usize, std.mem.trim(u8, arg, " \t\r\n"), 10) catch {
@@ -139,13 +144,15 @@ pub fn saveAsActive(e: *Editor, arg: []const u8, symbol: bool) Allocator.Error!v
 }
 
 /// Queues a copy of `h` as file `arg`: a bare name goes where the manifest's `place` rules route
-/// it, under the cell root; the copy must not exist.
+/// it, under the cell root; the copy must not exist. `symbol`: of its symbol alone.
 fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Error!void {
     const d = e.project.doc(h) orelse return;
+    if (symbol and d.kind == .shbench) return e.say("Not saved: a bench has no symbol");
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const a = arena.allocator();
-    const ext = @tagName(d.kind);
+    const kind: format.FileKind = if (symbol) .shprim else d.kind;
+    const ext = @tagName(kind);
     var name = std.mem.trim(u8, arg, " \t\r\n");
     assert(name.len > 0);
     const have = std.fs.path.extension(name);
@@ -154,6 +161,9 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     } else if (!std.mem.eql(u8, have[1..], ext)) {
         return e.refusef("{s}: a {s} keeps its extension", .{ name, ext });
     }
+    const none = "the cell has no symbol yet: Symbol > Make the symbol from the schematic makes it";
+    const lacks = if (symbol and d.pins.len == 0) none else missing(d);
+    if (nameProblem(std.fs.path.stem(name)) orelse lacks) |w| return e.sayf("Not saved: {s}", .{w});
     const rel = if (name[0] == '/') name else try e.project.place(a, name);
     const path = try std.fs.path.resolveAlloc(a, &.{ e.session.cellRoot(), rel });
     if (std.mem.eql(u8, e.session.docs.pathOf(h) orelse "", path)) {
@@ -161,12 +171,79 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     }
     if (opening.relToCells(e, path) == null) return e.refusef("{s}: outside the project", .{path});
     for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) {
-        return e.refusef("{s}: exists, choose another name", .{path});
+        return e.refusef("{s}: exists, choose another name", .{name});
     };
     if (e.session.docs.handleOf(&e.project, path) != null) {
         return e.refusef("{s}: open in another tab, choose another name", .{name});
     }
-    try saving.copy(e, h, path, try d.canonical(e.gpa), symbol);
+    if (otherKind(e, std.fs.path.stem(name), kind)) |k| {
+        return e.sayf("{s}: there is a .{t} of this name, choose another name", .{ name, k });
+    }
+    const alone = symbol and d.kind != .shprim;
+    const bytes = if (alone) try symbolText(e, d) else try d.canonical(e.gpa);
+    try saving.copy(e, h, path, bytes, symbol);
+}
+
+/// The kind of the project's own file of this `stem` that is not of `kind`: a library has a name
+/// once (`E020`).
+fn otherKind(e: *const Editor, stem: []const u8, kind: format.FileKind) ?format.FileKind {
+    const rows = e.project.cells.rows.slice();
+    for (rows.items(.lib), rows.items(.stem), rows.items(.kind)) |lib, s, k| {
+        if (lib == 0 and k != kind and std.mem.eql(u8, e.project.strings.get(s), stem)) return k;
+    }
+    return null;
+}
+
+/// The file of `d`'s symbol alone (`gpa`-owned): its header, pins, parameters and drawing, and a
+/// SPICE implementation, which calls the subcircuit of the file's name.
+fn symbolText(e: *Editor, d: *const doc.Document) Allocator.Error![]u8 {
+    assert(d.pins.len > 0);
+    const a = e.frame.allocator();
+    var ops: std.ArrayList(doc.Op) = .empty;
+    for ([_][]const u8{ "doc", "prefix", "category" }) |key| {
+        const v = d.headerValue(key) orelse continue;
+        const values = try a.dupe([]const u8, &.{v});
+        try ops.append(a, .{ .set_attr = .{ .target = .header, .key = key, .values = values } });
+    }
+    for ([_]doc.TableId{ .pins, .params, .graphics }) |t| for (0..d.tableLen(t)) |r| {
+        const rec = try d.record(a, .at(t, @intCast(r)));
+        try ops.append(a, .{ .insert = .{ .rec = rec } });
+    };
+    const impl = try (try doc.RecordBuf.init(.impl).field(a, "spice")).field(a, "spice");
+    try ops.append(a, .{ .insert = .{ .rec = impl } });
+    var out: doc.Document = .init(.shprim, e.project.origins.take());
+    defer out.deinit(e.gpa);
+    const done = try doc.edit.apply(&out, e.gpa, a, ops.items, .{}, &e.rng);
+    assert(done == .ok); // each record is one a file of this kind holds
+    return out.canonical(e.gpa);
+}
+
+/// Why `stem` cannot name a cell, null when it can: the name is a subcircuit's in every netlist,
+/// where a space or a sign of the simulator's own ends it.
+pub fn nameProblem(stem: []const u8) ?[]const u8 {
+    if (stem.len == 0) return "a cell needs a name";
+    for (stem) |c| {
+        const fits = std.ascii.isAlphanumeric(c) or c >= 0x80 or c == '_' or c == '-' or
+            c == '.' or c == '+';
+        if (!fits) return "a cell's name is one word of letters, digits, _ - + and .";
+    }
+    return null;
+}
+
+/// What `d` lacks to be a file of its kind (`E025`), and where to add it; null: nothing.
+pub fn missing(d: *const doc.Document) ?[]const u8 {
+    if (d.kindRulesOk()) return null;
+    if (d.kind == .shprim and d.pins.len == 0) {
+        return "a symbol needs a pin: place one with Symbol > Symbol pin";
+    }
+    if (d.impls.len == 0) return "it needs an implementation: add one in its Settings view";
+    if (d.impls.len > 1 and d.headerValue("default") == null) {
+        return "it has several implementations: choose the default one in its Settings view";
+    }
+    return if (d.kind == .shprim)
+        "a symbol on its own has no schematic: remove that implementation in its Settings view"
+    else
+        "a cell has exactly one schematic implementation: see its Settings view";
 }
 
 /// Closes document `h` everywhere: its tabs, then the document itself, discarding its

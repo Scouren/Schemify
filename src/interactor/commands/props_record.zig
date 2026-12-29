@@ -22,13 +22,27 @@ const DEFAULTS = [_][2][]const u8{ .{ "layer", "4" }, .{ "width", "1" }, .{ "das
 /// What attributes mean, where the word does not say it.
 const TIPS = [_][2][]const u8{
     .{ "layer", "the drawing layer, 0 to 21: its colour and whether it is shown" },
-    .{ "width", "line width" },
-    .{ "dash", "dash length; 0 is a solid line" },
+    .{ "width", "line width, 1 to 4" },
+    .{ "dash", "dash length, 1 to 15; 0 is a solid line" },
     .{ "size", "text size" },
     .{ "domain", "what the pin carries" },
     .{ "inherit", "the net the pin joins by itself in the cells that place the symbol" },
     .{ "number", "the pin's number on its package" },
 };
+
+/// The numbers an attribute takes, as docs/spec/format.md has them: a file may hold others, which
+/// are drawn as the nearest of these or not at all.
+const Range = struct { key: []const u8, lo: f64, hi: f64, say: []const u8 };
+const RANGES = [_]Range{
+    .{ .key = "layer", .lo = 0, .hi = 21, .say = "Type a whole number from 0 to 21" },
+    .{ .key = "width", .lo = 1, .hi = 4, .say = "Type a whole number from 1 to 4" },
+    .{ .key = "dash", .lo = 0, .hi = 15, .say = "Type a whole number from 0 to 15" },
+    .{ .key = "size", .lo = 0.01, .hi = 100, .say = "Type a number from 0.01 to 100, such as 0.4" },
+};
+
+/// A port's attribute that says which way it goes. `props_cmd` shows and stores its pin's direction
+/// when the symbol has one.
+pub const DIR = "dir";
 
 /// The text of a record of `kind`: its label and its positional field.
 fn textField(kind: Kind) ?struct { []const u8, u32 } {
@@ -93,6 +107,11 @@ pub fn rows(s: Allocator, rec: *const RecordBuf) Allocator.Error![]Row {
         .original = try s.dupe(u8, rec.fields[1]),
     });
     for (schema.attrs) |*at| if (hasRow(rec, at)) try out.append(s, try attribute(s, rec, at));
+    if (rec.kind == .port) for (out.items) |*r| if (r.to == .attr and eql(u8, r.to.attr, DIR)) {
+        r.label = "Direction";
+        r.default = "";
+        r.choices = try words(s, schema.attr(DIR).?.schema.shape.fixed[0].choice, "");
+    };
     return out.items;
 }
 
@@ -160,6 +179,17 @@ fn words(s: Allocator, list: []const []const u8, default: []const u8) ![]const C
     return out.items;
 }
 
+/// What is wrong with number `text` for attribute `key`; null: nothing, or it takes no number.
+fn outOfRange(key: []const u8, text: []const u8) ?[]const u8 {
+    const x = for (RANGES) |x| {
+        if (eql(u8, x.key, key)) break x;
+    } else return null;
+    const v = std.fmt.parseFloat(f64, text) catch return x.say;
+    const whole = !eql(u8, key, "size");
+    const fits = v >= x.lo and v <= x.hi and (!whole or v == @round(v)); // not for NaN
+    return if (fits) null else x.say;
+}
+
 /// What a file with row `r`'s text in `rec` would be told; null when it is taken.
 pub fn check(
     s: Allocator,
@@ -176,6 +206,7 @@ pub fn check(
         },
         .attr => |k| {
             if (r.value.len == 0) return null; // the attribute goes
+            if (outOfRange(k, r.value)) |why| return why;
             var attrs: std.ArrayList(doc.Attr) = .empty;
             for (rec.attrs) |a| if (!eql(u8, a.key, k)) try attrs.append(s, a);
             const values = try s.dupe([]const u8, &.{r.value});

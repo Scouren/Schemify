@@ -238,13 +238,31 @@ pub fn sizeOf(text: ?[]const u8, default: f64) i32 {
     return size;
 }
 
-/// Approximate text box `(w, h)`: 0.6 em per character (the renderer shapes the glyphs).
+/// The advances of the canvas's face (`assets/fonts/NotoSans-UI.ttf`), in thousandths of an em,
+/// from the space to `~`; a character past them counts as `WIDE`.
+// zig fmt: off
+const ADVANCE = [_]u16{
+    260, 269, 408, 646, 572, 831, 732, 225, 300, 300, 551, 572, 268, 322, 268, 372, 572, 572, 572,
+    572, 572, 572, 572, 572, 572, 572, 268, 268, 572, 572, 572, 434, 899, 639, 650, 632, 730, 556,
+    519, 728, 741, 339, 273, 619, 524, 907, 760, 781, 605, 781, 622, 549, 556, 731, 600, 930, 586,
+    566, 572, 329, 372, 329, 572, 444, 281, 561, 615, 480, 615, 564, 344, 615, 618, 258, 258, 534,
+    258, 935, 618, 605, 615, 615, 413, 479, 361, 618, 508, 786, 529, 510, 470, 380, 551, 380, 572,
+};
+// zig fmt: on
+const WIDE = 600;
+
+/// The box `(w, h)` of a line of text: its letters' advances (kerning takes a little off) by an em.
 pub fn textSize(size: i32, text: []const u8) [2]i32 {
     assert(size >= 0);
-    const n = std.unicode.utf8CountCodepoints(text) catch text.len;
-    const w = @as(f64, @floatFromInt(size)) * 0.6 * @as(f64, @floatFromInt(@max(n, 1)));
-    assert(w >= 0);
-    return .{ @intFromFloat(@min(w, std.math.maxInt(i32))), size };
+    comptime assert(ADVANCE.len == '~' - ' ' + 1);
+    var sum: i64 = 0;
+    for (text) |c| {
+        if (c & 0xc0 == 0x80) continue; // the rest of a character already counted
+        sum += if (c >= ' ' and c <= '~') ADVANCE[c - ' '] else WIDE;
+    }
+    if (text.len == 0) sum = WIDE;
+    const w = @divTrunc(@as(i128, size) * sum, 1000);
+    return .{ @intCast(@min(w, std.math.maxInt(i32))), size };
 }
 
 /// The far corner of a `(w, h)` text box from its anchor after `rot` clockwise turns.
@@ -277,7 +295,6 @@ pub fn textStart(at: Pt, size: i32, s: []const u8, rot: u8) ?struct { Pt, u8 } {
 /// for `hcenter`; its whole width back under a mirror.
 pub fn symTextAt(q: Pt, t: *const SymText, text: []const u8, rot: u8, mirrored: bool) Pt {
     if (!t.hcenter and !mirrored) return q;
-    // ponytail: right alignment uses the 0.6 em/char estimate; shape here if it shows.
     const w = textSize(t.size, text)[0];
     const back = if (t.hcenter) @divTrunc(w, 2) else w;
     assert(back >= 0);
@@ -488,12 +505,13 @@ fn numAttr(d: *const Document, span: Span, key: []const u8, absent: u8) u8 {
 }
 
 test "text metrics: boxes turn, upside-down text starts from the far corner" {
-    try std.testing.expectEqual([2]i32{ 1800, 1000 }, textSize(1000, "abc"));
+    try std.testing.expectEqual([2]i32{ 1656, 1000 }, textSize(1000, "abc"));
+    try std.testing.expectEqual([2]i32{ 1200, 1000 }, textSize(1000, "\u{b5}\u{3a9}"));
     try std.testing.expectEqual([2]i32{ 600, 1000 }, textSize(1000, ""));
     try std.testing.expectEqual([2]i32{ -1000, 1800 }, rotatedExtent(.{ 1800, 1000 }, 1));
     try std.testing.expectEqual(@as(?struct { Pt, u8 }, null), textStart(.{ 0, 0 }, 1000, "", 0));
     const s = textStart(.{ 10, 20 }, 1000, "abc", 2).?;
-    try std.testing.expectEqual(Pt{ 10 - 1800, 20 - 1000 }, s[0]);
+    try std.testing.expectEqual(Pt{ 10 - 1656, 20 - 1000 }, s[0]);
     try std.testing.expectEqual(@as(u8, 0), s[1]);
     try std.testing.expectEqual(@as(i32, 15_000), sizeOf("0.3", 0.4));
     try std.testing.expectEqual(@as(i32, 20_000), sizeOf("big", 0.4));
@@ -517,5 +535,19 @@ test "a cell with pins and no drawing gets a named box; one with a drawing keeps
         const p = s.get(0).?;
         try std.testing.expectEqual(rects, p.rects.items.len);
         try std.testing.expectEqual(2 * rects, p.texts.items.len);
+    }
+}
+
+test "the advances are those of the face the canvas draws with" {
+    const gpa = std.testing.allocator;
+    const face = @import("../exports/face.zig");
+    var all: [ADVANCE.len]u8 = undefined;
+    for (&all, ' '..) |*c, i| c.* = @intCast(i);
+    var glyphs: std.ArrayList(face.Glyph) = .empty;
+    defer glyphs.deinit(gpa);
+    try face.glyphs(gpa, &all, &glyphs);
+    const upem = face.info(0).upem;
+    for (glyphs.items, ADVANCE) |g, want| {
+        try std.testing.expectEqual(want, @divTrunc(@as(u32, g.advance) * 1000 + upem / 2, upem));
     }
 }

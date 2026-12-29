@@ -6,6 +6,7 @@
 const std = @import("std");
 const t = std.testing;
 const doc = @import("../../../entity/doc/doc.zig");
+const edit = @import("../../../entity/scene/edit.zig");
 const format = @import("../../../entity/format/format.zig");
 const session_mod = @import("../../../entity/session/session.zig");
 const ed = @import("../editor.zig");
@@ -364,4 +365,53 @@ test "a text tab whose copies fail to allocate leaves no tab and leaks nothing" 
     try text_tab.open(&f.e, "t", "/p/t.txt", "body");
     try t.expectEqual(before + 1, tabs.tabs.items.len);
     try t.expectEqualStrings("body", tabs.textView().?.body);
+}
+
+/// Gives the cell shown a pin `A`.
+fn addPin(f: *Fix) !void {
+    var reqs: apply.Reqs = .empty;
+    defer reqs.deinit(gpa);
+    const ops = try f.e.frame.allocator().alloc(doc.Op, 1);
+    const pin = try edit.pin(f.e.frame.allocator(), "A", .{ 0, 0 });
+    ops[0] = .{ .insert = .{ .rec = pin } };
+    try apply.commit(&f.e, &reqs, f.e.active().?[0], "pin", ops);
+    _ = try apply.applyReqs(&f.e, &reqs);
+}
+
+test "the symbol of a cell is saved alone, and the cell keeps its tab and its edits" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try f.run("file.save_as_symbol", "s");
+    try t.expect(std.mem.indexOf(u8, f.e.status(), "the cell has no symbol yet") != null);
+    try f.edit(f.h);
+    try addPin(&f);
+    try f.run("file.save_as_symbol", "a"); // the cell's own name: a library has it once
+    try t.expect(std.mem.indexOf(u8, f.e.status(), "a.shprim") != null);
+    try f.run("file.save_as_symbol", "s");
+    const text = try f.read("s.shprim");
+    defer gpa.free(text);
+    const want = "schemify 1 shprim\n  doc seed\n\npin A inout 0 0\n\nimpl spice spice\n";
+    try t.expectEqualStrings(want, text);
+    try t.expectEqualStrings("s.shprim", f.e.session.docs.name(f.e.active().?[0]));
+    try t.expect(f.e.project.isDirty(f.h));
+}
+
+test "a new symbol says what it lacks, and is saved once it has a pin" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try f.run("file.clear_symbol", "");
+    for ([_][2][]const u8{ .{ "file.save", "" }, .{ "file.save_as", "sym" } }) |c| {
+        try f.run(c[0], c[1]);
+        try t.expect(std.mem.startsWith(u8, f.e.status(), "Not saved: a symbol needs a pin"));
+    }
+    try f.run("file.save_as", "my sym");
+    try t.expect(std.mem.startsWith(u8, f.e.status(), "Not saved: a cell's name is one word"));
+    try addPin(&f);
+    try f.run("file.save_as", "sym");
+    const text = try f.read("sym.shprim");
+    defer gpa.free(text);
+    try t.expect(std.mem.indexOf(u8, text, "impl spice spice") != null);
+    try t.expectEqual(.symbol, f.e.active().?[1]); // it has no schematic to show
 }

@@ -12,6 +12,7 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const config = @import("../../entity/config/config.zig");
 const editor = @import("../../interactor/commands/editor.zig");
+const router = @import("../../router/dialog.zig");
 const icon = @import("../ui/icon.zig");
 const records = @import("records.zig");
 const state_rows = @import("state_rows.zig");
@@ -33,7 +34,7 @@ pub fn write(
     const r = try state_rows.build(a, e, &base, "modern", &.{});
     try tabs(w, a, e, &r);
     try status(w, a, e, &r);
-    try dialog(w, a, &r);
+    try dialog(w, a, e, &r);
     assert(w.end >= start);
     assert(w.end == start or w.buffered()[w.end - 1] == '\n'); // whole record lines
 }
@@ -127,7 +128,7 @@ fn message(a: Allocator, r: *const Rows) Allocator.Error![]const u8 {
 }
 
 /// The open dialog's title, field and rows (enter text, chooser, properties).
-fn dialog(w: *Writer, a: Allocator, r: *const Rows) Error!void {
+fn dialog(w: *Writer, a: Allocator, e: *const Editor, r: *const Rows) Error!void {
     const d = r.dialog orelse return;
     const labels = r.row_label.items;
     assert(labels.len == r.row_value.items.len);
@@ -151,23 +152,53 @@ fn dialog(w: *Writer, a: Allocator, r: *const Rows) Error!void {
         if (labels.len == 0) try w.writeAll("node dialog.choose.none label\n" ++
             "  parent dialog.choose.list\n  label \"Nothing matches\"\n" ++
             "  style palette-empty\n");
-    } else if (std.mem.eql(u8, d.kind, "props")) {
-        try line(w, "set dialog.props.title label ", d.title);
-        for (labels, r.row_value.items, 0..) |l, v, i| {
-            try w.print("node dialog.props.row.{d} panel\n  parent dialog.props.fields\n" ++
-                "  style dialog-row\n", .{i});
-            try w.print("node dialog.props.key.{d} label\n", .{i});
-            try w.print("  parent dialog.props.row.{d}\n", .{i});
-            try line(w, "  label ", l);
-            try w.writeAll("  style dialog-key\n");
-            try w.print("node dialog.props.val.{d} text_input\n", .{i});
-            try w.print("  parent dialog.props.row.{d}\n", .{i});
-            try line(w, "  value ", v);
-            try w.writeAll("  command props.ok\n  input field.typed\n");
-            try w.writeAll("  style dialog-input\n");
+    } else if (e.dialogs.open == .props) try fields(w, a, &e.dialogs.open.props);
+    assert(r.row_label.items.len == r.row_editable.items.len);
+}
+
+/// A fields dialog: a row per field with its label and what it is edited with, and the buttons of a
+/// search.
+fn fields(w: *Writer, a: Allocator, p: *const router.Props) Error!void {
+    const fmt = std.fmt.allocPrint;
+    try line(w, "set dialog.props.title label ", p.title);
+    for (p.fields, 0..) |f, i| {
+        const row = try fmt(a, "dialog.props.row.{d}", .{i});
+        const val = try fmt(a, "dialog.props.val.{d}", .{i});
+        try records.panel(w, row, "dialog.props.fields", "dialog-row");
+        try records.label(w, try fmt(a, "dialog.props.key.{d}", .{i}), row, f.label, "dialog-key");
+        switch (f.control) {
+            .text => {
+                try records.node(w, val, "text_input", row);
+                try line(w, "  value ", f.value);
+                try w.writeAll("  command props.ok\n  input field.typed\n  style dialog-input\n");
+            },
+            .flag => {
+                try records.node(w, val, "checkbox", row);
+                try records.attr(w, "label", f.label); // its name for a screen reader
+                try records.attr(w, "icon", icon.TICK);
+                try w.writeAll("  command props.field\n  style props-check\n");
+                const on = std.mem.eql(u8, f.value, "true");
+                try w.print("set {s} checked {d}\n", .{ val, @intFromBool(on) });
+            },
+            .choice => {
+                try records.node(w, val, "dropdown", row);
+                try records.attr(w, "style", "dialog-select");
+                for (f.choices, 0..) |c, k| {
+                    const on = std.mem.eql(u8, c.value, f.value);
+                    if (on) try w.print("set {s} label ", .{val});
+                    if (on) try records.quote(w, c.label);
+                    if (on) try w.writeByte('\n');
+                    try records.node(w, try fmt(a, "{s}.{d}", .{ val, k }), "item", val);
+                    try records.attr(w, "label", c.label);
+                    try w.print("  command props.field\n  checked {d}\n", .{@intFromBool(on)});
+                }
+            },
         }
     }
-    assert(r.row_label.items.len == r.row_editable.items.len);
+    if (p.of != .search) return;
+    try w.writeAll("set dialog.props.ok label Find\nset dialog.props.cancel order 1\n" ++
+        "node dialog.props.replace button\n  parent dialog.props.buttons\n" ++
+        "  label \"Replace all\"\n  command props.ok\n  style dialog-button\n");
 }
 
 /// The chooser's title by what it is for.

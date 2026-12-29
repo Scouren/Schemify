@@ -1,7 +1,7 @@
-//! The outlines a gesture draws over the scene: the symbol, label or records being placed, a
-//! selection moved with a turn, and the boxes of selected texts (they have no stroke to recolour).
-//! Out: world segments in the caller's arena, for `presenter_canvas.overlay`. Allocation failure is
-//! the only error.
+//! What a gesture draws over the scene: the symbol, label, port, text or records being placed, a
+//! selection moved with a turn, the wires that follow a move, and the boxes of selected texts. Out:
+//! world segments and lines of text in the caller's arena, for `presenter_canvas.overlay`.
+//! Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -11,6 +11,7 @@ const doc = @import("entity/doc/doc.zig");
 const format = @import("entity/format/format.zig");
 const scene = @import("entity/scene/scene.zig");
 const editor = @import("interactor/commands/editor.zig");
+const Label = @import("presenter/canvas/canvas.zig").overlay.Label;
 
 const Editor = editor.Editor;
 const Pt = scene.Pt;
@@ -18,28 +19,35 @@ const Orient = format.Orient;
 const geometry = scene.geometry;
 const xrecord = scene.xrecord;
 
-/// Half sides of the boxes drawn for a label, a pasted record and an unknown cell.
-const LABEL_HALF = scene.PIN_HALF;
+/// Half sides of the boxes drawn for a pasted record of no shape and an unknown cell.
 const RECORD_HALF = 5 * scene.UNIT;
 const CELL_HALF = 10 * scene.UNIT;
 /// Chords an arc is drawn with.
 const CHORDS = 32;
+const STAY: xrecord.Xform = .{ .m = .{ 1, 0, 0, 1 }, .t = .{ 0, 0 } };
 
-/// The segments of `e`'s gesture and selected texts.
-pub fn segments(a: Allocator, e: *Editor) Allocator.Error![]const [4]i32 {
+/// What the gesture draws.
+pub const Preview = struct { segs: []const [4]i32, texts: []const Label };
+
+/// The segments and texts of `e`'s gesture, and the boxes of its selected texts.
+pub fn preview(a: Allocator, e: *Editor) Allocator.Error!Preview {
     var out: Out = .{ .a = a };
     switch (e.g.tool) {
         .place => |p| try placing(&out, e, p),
         .shape => |sh| try shape(&out, sh.form, sh.pts, sh.to),
-        .move => |m| if (turned(e)) try moving(&out, e, m),
+        .move => |m| if (turned(e)) try moving(&out, e, m) else try following(&out, e, m),
         else => {},
     }
     if (e.scene.built != null) for (e.selected()) |k| {
-        if (k.table() != .texts and k.table() != .labels) continue;
-        if (e.scene.find(k)) |o| try out.box(e.scene.objs.bbox(o));
+        // The selection's colour alone is too near a text's own.
+        if (k.table() != .texts) continue;
+        const o = e.scene.find(k) orelse continue;
+        const b = e.scene.objs.bbox(o);
+        const pad = 2 * scene.UNIT;
+        try out.box(.{ b[0] -| pad, b[1] -| pad, b[2] +| pad, b[3] +| pad });
     };
     assert(out.segs.items.len == 0 or e.active() != null);
-    return out.segs.items;
+    return .{ .segs = out.segs.items, .texts = out.texts.items };
 }
 
 /// Whether the move in progress turns or mirrors what it carries: the presenter's ghost (the
@@ -54,6 +62,7 @@ pub fn turned(e: *const Editor) bool {
 const Out = struct {
     a: Allocator,
     segs: std.ArrayList([4]i32) = .empty,
+    texts: std.ArrayList(Label) = .empty,
 
     fn line(o: *Out, p: Pt, q: Pt) Allocator.Error!void {
         try o.segs.append(o.a, .{ p[0], p[1], q[0], q[1] });
@@ -99,7 +108,21 @@ fn placing(
     const x: xrecord.Xform = .{ .m = p.lin.m, .t = .{ 0, 0 } };
     switch (p.what) {
         .inst => |cell| try stamp(out, e, cell, xrecord.orient(x, .R0), p.at),
-        .label, .port, .text, .sym_pin => try out.square(p.at, LABEL_HALF),
+        .label => |t| try named(out, p.at, xrecord.orient(x, .R0), t, .label),
+        .port => |q| {
+            const o = xrecord.orient(x, if (q.output) .R180 else .R0);
+            try named(out, p.at, o, q.name, if (q.output) .out else .in);
+        },
+        .text => |t| {
+            const symbol_view = e.active().?[1] == .symbol;
+            const size = scene.symbols.sizeOf(null, if (symbol_view) 0.3 else 0.4);
+            try words(out, p.at, size, xrecord.orient(x, .R0).quarterTurns(), t);
+        },
+        .sym_pin => |t| {
+            try out.square(p.at, scene.PIN_HALF);
+            const beside: Pt = .{ p.at[0] +| 5 * scene.UNIT, p.at[1] -| 4 * scene.UNIT };
+            try words(out, beside, 8 * scene.UNIT, 0, t);
+        },
         .paste => |recs| {
             const to: xrecord.Xform = .{
                 .m = p.lin.m,
@@ -108,6 +131,40 @@ fn placing(
             for (recs) |r| try record(out, e, r, to);
         },
     }
+}
+
+/// A label or port as the scene draws it, at `at`.
+fn named(
+    out: *Out,
+    at: Pt,
+    o: Orient,
+    name: []const u8,
+    mark: scene.draw.Mark,
+) Allocator.Error!void {
+    var sc: scene.Scene = .{};
+    var b: scene.build_mod.Build = .{ .sc = &sc, .gpa = out.a };
+    try scene.draw.placed(&b, .init(.labels, 0), at, o, name, mark);
+    for (0.., sc.prims.lens()) |kind, n| for (0..n) |row| {
+        try prim(out, &sc.prims, .{ .kind = @intCast(kind), .row = @intCast(row) }, STAY);
+    };
+    const t = &sc.prims.texts;
+    if (t.labels.len == 0) return;
+    const l = t.labels.get(0);
+    const row: canvas.Text = .{ .x = l.x, .y = l.y, .size = l.size, .layer = l.layer };
+    try out.texts.append(out.a, .{ .row = row, .text = name });
+}
+
+/// Text `s` turned `rot` quarter turns about `at`.
+fn words(out: *Out, at: Pt, size: i32, rot: u8, s: []const u8) Allocator.Error!void {
+    const start = scene.symbols.textStart(at, size, s, rot) orelse return;
+    const row: canvas.Text = .{
+        .x = start[0][0],
+        .y = start[0][1],
+        .size = size,
+        .layer = 0,
+        .rot = start[1],
+    };
+    try out.texts.append(out.a, .{ .row = row, .text = s });
 }
 
 /// The shape the next click would make (a line's and a polygon's chain is the overlay's path).
@@ -130,8 +187,8 @@ fn shape(
     }
 }
 
-/// A pasted record through `x`: a wire or line as drawn, a rect, an instance's symbol, else a
-/// small box at its anchor.
+/// A pasted record through `x`: a wire or line as drawn, a rect, an instance's symbol, a label or
+/// port with its name, a text, else a small box at its anchor.
 fn record(out: *Out, e: *Editor, r: doc.RecordBuf, x: xrecord.Xform) Allocator.Error!void {
     var c = try r.clone(out.a);
     if (!try xrecord.transform(out.a, &c, x)) return;
@@ -145,6 +202,15 @@ fn record(out: *Out, e: *Editor, r: doc.RecordBuf, x: xrecord.Xform) Allocator.E
             const p = xrecord.anchor(&c) orelse return;
             if (at.values.len != 3 or f.len < 2) return;
             return stamp(out, e, f[1], Orient.parse(at.values[2]) catch return, p);
+        },
+        .label, .port, .text => if (f.len > 4) {
+            const p = xrecord.anchor(&c) orelse return;
+            const o = Orient.parse(f[3]) catch return;
+            if (c.kind == .text) {
+                const size = if (c.findAttr("size")) |s| s.values[0] else null;
+                return words(out, p, scene.symbols.sizeOf(size, 0.4), o.quarterTurns(), f[4]);
+            }
+            return named(out, p, o, f[4], if (c.kind == .label) .label else .inout);
         },
         else => {},
     }
@@ -194,6 +260,24 @@ fn symbol(e: *Editor, cell: []const u8) Allocator.Error!?*const scene.symbols.Sy
     return e.syms.get(row);
 }
 
+/// The wires that follow the move, where a click now would put them.
+fn following(
+    out: *Out,
+    e: *Editor,
+    m: @FieldType(@TypeOf(e.g.tool), "move"),
+) Allocator.Error!void {
+    const h, _ = e.active() orelse return;
+    var rng = e.rng; // the ids drawn here are shown to nobody
+    var ids: scene.edit.Ids = .{ .rng = &rng, .a = out.a };
+    const x = editor.xform.translate(m.to[0] -| m.from[0], m.to[1] -| m.from[1]);
+    const moved = try editor.finish.stretched(e, out.a, h, x, m.carry, &ids) orelse return;
+    for (moved.ops) |op| switch (op) {
+        .put => |p| if (p.rec.kind == .wire) try out.segs.append(out.a, seg(p.rec.fields, 1).?),
+        .insert => |i| try out.segs.append(out.a, seg(i.rec.fields, 1).?),
+        else => {},
+    };
+}
+
 /// The selection's primitives where the move's turn and offset put them.
 fn moving(
     out: *Out,
@@ -210,8 +294,17 @@ fn moving(
     try sel.set(out.a, e.scene.objs.len(), objs.items);
     var rows: std.ArrayList(scene.select.PrimRow) = .empty;
     try scene.selectedPrims(&e.scene, out.a, &sel, &rows);
-    const p = &e.scene.prims;
-    for (rows.items) |r| switch (r.kind) {
+    for (rows.items) |r| try prim(out, &e.scene.prims, r, x);
+}
+
+/// Primitive row `r` of `p` through `x`; a text is not drawn.
+fn prim(
+    out: *Out,
+    p: *const canvas.CanvasPrims,
+    r: scene.select.PrimRow,
+    x: xrecord.Xform,
+) Allocator.Error!void {
+    switch (r.kind) {
         0, 1 => {
             const t = if (r.kind == 0) p.lines.get(r.row) else p.rects.get(r.row);
             const q = xrecord.point(x, .{ t.x0, t.y0 });
@@ -237,8 +330,8 @@ fn moving(
                 try out.line(q, xrecord.point(x, .{ xs[j], ys[j] }));
             }
         },
-        else => {}, // texts: their boxes do not move with the turn
-    };
+        else => {},
+    }
 }
 
 fn degrees(milli: i32) f64 {

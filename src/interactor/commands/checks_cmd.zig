@@ -1,8 +1,9 @@
 //! The Checks pane's click: row `checks.row.<i>` of the findings table says its line in the status,
 //! and when the finding's object is drawn in the active document it becomes the whole selection and
 //! the camera fits it with a margin. A finding with no object, or one that is not drawn, only says
-//! its line. Reads `e.elab.checks` (the elab owner's table); writes the selection and the camera.
-//! Allocation failure is the only error.
+//! its line; the one of a cell that has ports and no symbol makes the symbol. Reads
+//! `e.elab.checks` (the elab owner's table); writes the selection and the camera. Allocation
+//! failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -11,6 +12,8 @@ const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const canvas_ops = @import("canvas_ops.zig");
+const queue = @import("queue.zig");
+const Cmd = @import("../../entity/commands/cmd.zig").Cmd;
 const Editor = ed.Editor;
 const ObjKey = selection.ObjKey;
 
@@ -41,7 +44,12 @@ pub fn pick(e: *Editor, node: []const u8) Allocator.Error!bool {
     const obj = c.object.items[i];
     const h, _ = e.active() orelse return true;
     const d = e.project.doc(h) orelse return true;
-    if (obj == .none) return true;
+    if (obj == .none) {
+        // A cell with ports and no symbol: the click makes it.
+        const bare = d.pins.len == 0 and d.ports.len > 0;
+        if (c.code.items[i] == .E012 and bare) try queue.command(e, Cmd.make_symbol.name(), "");
+        return true;
+    }
     const loc = d.findId(obj) orelse return true;
     const key = ObjKey.init(loc.table, @backingInt(obj));
     const at = e.scene.find(key) orelse return true;

@@ -1,23 +1,28 @@
-//! A cell's symbol rebuilt from its port list: the `cell.symbol_from_ports` as op text. Inputs on
-//! the left, outputs and inouts on the right, each side top to bottom in port order, a box `width`
-//! wide, a lead and a name a pin, the `{name}` text; the pins are written in port order. Every old
-//! pin and symbol graphic is deleted first.
-// tidy: allow-file(allocation-in-loop) op text appended to one arena-backed list
+//! A cell's symbol made from its port list: inputs on the left, outputs and inouts on the right,
+//! each side top to bottom in port order, a box at least `width` wide and wide enough for the
+//! names, a lead and a name a pin, the `{name}` text above; the pins are written in port order.
+//! Every pin lies on the 10-unit grid wires are drawn on, whatever the width.
+// tidy: allow-file(allocation-in-loop) records appended to one arena-backed list
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const doc = @import("../../../entity/doc/doc.zig");
+const scene = @import("../../../entity/scene/scene.zig");
 const lines = @import("lines.zig");
-const diff = @import("diff.zig");
 const Out = std.ArrayList(u8);
+const RecordBuf = doc.RecordBuf;
+const UNIT = scene.UNIT;
+const Pt = scene.Pt;
 
-/// Pin spacing, units.
-pub const PITCH = 20;
-/// The box width of a symbol the agent's tools generate, units. 140, not the option default 150
-/// (`symbol_width`): 150 puts the pins at x = ±75, off cktImg's 10 px grid, and a redraw that draws
-/// the cell as an instance (a sibling of `netlist.import`) then falls back to cktImg's own symbol
-/// and is refused.
+/// The grid pins lie on, and the pin spacing.
+const GRID = 10 * UNIT;
+pub const PITCH = 20 * UNIT;
+/// A pin name's `size`, its height, and the room between it and the box or the name across.
+const NAME_SIZE = "0.2";
+const NAME_H = 10 * UNIT;
+const GAP = 2 * UNIT;
+/// The box width of a symbol the agent's tools generate, units.
 pub const WIDTH = 140;
 
 /// Why a port list is refused, or null.
@@ -33,8 +38,7 @@ pub fn check(a: Allocator, ports: []const lines.Pair) Allocator.Error!?[]const u
     return null;
 }
 
-/// Appends the ops replacing `d`'s pins and symbol graphics by the symbol of `ports`
-/// (checked by `check`), the box `width` units wide.
+/// `replace` as op text, the box `width` units wide.
 pub fn ops(
     a: Allocator,
     d: *const doc.Document,
@@ -42,58 +46,109 @@ pub fn ops(
     width: i32,
     out: *Out,
 ) Allocator.Error!void {
-    assert(ports.len > 0);
-    assert(width > 0);
+    try doc.optext.opsToText(a, try replace(a, d, ports, width * UNIT), out);
+}
+
+/// The ops replacing `d`'s pins and symbol graphics by the symbol of `ports` (checked by
+/// `check`). A pin that stays keeps its attributes.
+pub fn replace(
+    a: Allocator,
+    d: *const doc.Document,
+    ports: []const lines.Pair,
+    width: i32,
+) Allocator.Error![]doc.Op {
+    var out: std.ArrayList(doc.Op) = .empty;
+    const recs = try records(a, ports, width);
     for (0..d.tableLen(.pins)) |r| {
-        const f = (try d.record(a, .at(.pins, @intCast(r)))).fields;
-        try out.appendSlice(a, "delete pin ");
-        try diff.field(a, out, f[0]);
-        try out.append(a, '\n');
+        const old = try d.record(a, .at(.pins, @intCast(r)));
+        try out.append(a, .{ .delete = .{ .kind = .pin, .key = old.fields[0] } });
+        for (recs[0..ports.len]) |*new| {
+            if (eql(new.fields[0], old.fields[0])) new.attrs = old.attrs;
+        }
     }
     // Row 0 each time: the rows of the graphics still to delete shift up.
     for (0..d.tableLen(.graphics)) |r| {
         const kind = (try d.record(a, .at(.graphics, @intCast(r)))).kind;
-        try out.print(a, "delete {t} 0\n", .{kind});
+        try out.append(a, .{ .delete = .{ .kind = kind, .key = "0" } });
     }
-    var n_left: i32 = 0;
-    var n_right: i32 = 0;
+    for (recs) |r| try out.append(a, .{ .insert = .{ .rec = r } });
+    return out.items;
+}
+
+/// The symbol of `ports`: a pin record each, in their order, then the graphics.
+pub fn records(a: Allocator, ports: []const lines.Pair, width: i32) Allocator.Error![]RecordBuf {
+    assert(ports.len > 0);
+    assert(width > 0);
+    var n = [2]i32{ 0, 0 }; // left, right
+    var widest = [2]i32{ 0, 0 };
     for (ports) |p| {
-        if (eql(p[1], "in")) n_left += 1 else n_right += 1;
+        const side = sideOf(p);
+        n[side] += 1;
+        widest[side] = @max(widest[side], scene.symbols.textSize(NAME_H, p[0])[0]);
     }
-    const n = @max(n_left, n_right);
-    const half_w: i32 = @max(@divTrunc(width, 2), 2 * PITCH);
-    const top = -@divTrunc(n * PITCH, 2) - PITCH / 2;
-    const bottom = top + (n + 1) * PITCH;
+    const room = @divTrunc(widest[0] + widest[1] + 5 * GAP, 2);
+    const half_w = onGrid(@max(@divTrunc(width, 2), room + PITCH, 2 * PITCH));
+    const rows = @max(n[0], n[1]);
+    const top = @divTrunc(-rows * PITCH - PITCH, 2);
+    const bottom = top + (rows + 1) * PITCH;
+    var out: std.ArrayList(RecordBuf) = try .initCapacity(a, 2 + 3 * ports.len);
     // Pins in port order, each at its side's next row.
-    var k_left: i32 = 0;
-    var k_right: i32 = 0;
+    var k = [2]i32{ 0, 0 };
     for (ports) |p| {
-        const left = eql(p[1], "in");
-        const k = if (left) &k_left else &k_right;
-        k.* += 1;
-        try out.appendSlice(a, "insert pin ");
-        try diff.field(a, out, p[0]);
-        const x = if (left) -half_w else half_w;
-        try out.print(a, " {s} {d} {d}\n", .{ p[1], x, top + k.* * PITCH });
+        const at = pinAt(p, &k, top, half_w);
+        out.appendAssumeCapacity(try record(a, .pin, p[0..2], &at, &.{}));
     }
-    const box = .{ -half_w + PITCH, top, half_w - PITCH, bottom };
-    try out.print(a, "insert rect {d} {d} {d} {d}\n", box);
-    try out.print(a, "insert stext 0 {d} R0 {{name}}\n  hcenter\n", .{top - 15});
-    k_left = 0;
-    k_right = 0;
+    const half_box = half_w - PITCH;
+    const box = try scene.edit.shape(a, .rect, .{ -half_box, top }, .{ half_box, bottom });
+    out.appendAssumeCapacity(box);
+    const name = try record(a, .stext, &.{}, &.{ 0, top - PITCH }, &.{ "R0", "{name}" });
+    out.appendAssumeCapacity(try name.attr(a, "hcenter", &.{}));
+    k = .{ 0, 0 };
     for (ports) |p| {
-        const left = eql(p[1], "in");
-        const k = if (left) &k_left else &k_right;
-        k.* += 1;
-        const y = top + k.* * PITCH;
-        const x0 = if (left) -half_w else half_w - PITCH;
-        try out.print(a, "insert line {d} {d} {d} {d}\n", .{ x0, y, x0 + PITCH, y });
-        const w: i32 = @intCast(std.unicode.utf8CountCodepoints(p[0]) catch p[0].len);
-        const tx = if (left) -half_w + PITCH + 2 else half_w - PITCH - 2 - 6 * w;
-        try out.print(a, "insert stext {d} {d} R0 ", .{ tx, y - 5 });
-        try diff.field(a, out, p[0]);
-        try out.appendSlice(a, "\n  size 0.2\n");
+        const at = pinAt(p, &k, top, half_w);
+        const left = sideOf(p) == 0;
+        const edge: Pt = .{ if (left) -half_box else half_box, at[1] };
+        out.appendAssumeCapacity(if (left)
+            try scene.edit.shape(a, .line, at, edge)
+        else
+            try scene.edit.shape(a, .line, edge, at));
+        const w = scene.symbols.textSize(NAME_H, p[0])[0];
+        const x = if (left) edge[0] + GAP else edge[0] - GAP - w;
+        const text = try record(a, .stext, &.{}, &.{ x, at[1] - NAME_H / 2 }, &.{ "R0", p[0] });
+        out.appendAssumeCapacity(try text.attr(a, "size", &.{NAME_SIZE}));
     }
+    return out.items;
+}
+
+/// Port `p`'s side of the box: 0 the left, for inputs, 1 the right.
+fn sideOf(p: lines.Pair) usize {
+    return @intFromBool(!eql(p[1], "in"));
+}
+
+/// Where the pin of `p` goes: the next row of its side, counted in `k`.
+fn pinAt(p: lines.Pair, k: *[2]i32, top: i32, half_w: i32) Pt {
+    const side = sideOf(p);
+    k[side] += 1;
+    return .{ if (side == 0) -half_w else half_w, top + k[side] * PITCH };
+}
+
+/// A record of `kind`: the words `before`, the coordinates `xy`, then the words `after`.
+fn record(
+    a: Allocator,
+    kind: @FieldType(RecordBuf, "kind"),
+    before: []const []const u8,
+    xy: *const Pt,
+    after: []const []const u8,
+) Allocator.Error!RecordBuf {
+    var r: RecordBuf = .init(kind);
+    for (before) |f| r = try r.field(a, f);
+    for (xy) |v| r = try r.field(a, try scene.xrecord.coord(a, v));
+    for (after) |f| r = try r.field(a, f);
+    return r;
+}
+
+fn onGrid(v: i32) i32 {
+    return @divTrunc(v + GRID - 1, GRID) * GRID;
 }
 
 fn eql(x: []const u8, y: []const u8) bool {
@@ -134,4 +189,28 @@ test "a symbol from ports: inputs left, the rest right, in port order, applied" 
     try t.expect(std.mem.indexOf(u8, text, pins) != null);
     try t.expect(std.mem.indexOf(u8, text, "rect -50 -30 50 30") != null);
     try t.expectEqual(@as(usize, 3), d.tableLen(.pins));
+}
+
+test "a generated symbol has its pins on the grid and room for its names" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const long = "a_rather_long_name_of_a_pin";
+    const cases = [_]struct { i32, []const lines.Pair }{
+        .{ 150, &.{ .{ "vin", "in" }, .{ "vout", "out" } } },
+        .{ 33, &.{.{ "a", "inout" }} },
+        .{ 150, &.{ .{ long, "in" }, .{ long ++ "2", "out" }, .{ "b", "out" } } },
+    };
+    for (cases) |c| {
+        const recs = try records(a, c[1], c[0] * UNIT);
+        for (recs) |*r| if (r.kind == .pin) {
+            for (scene.wiring.recPt(r, 2)) |v| try t.expectEqual(0, @mod(v, GRID));
+        };
+        if (c[1].len < 2) continue;
+        // After the pins, the box and the name: a lead and a name a port.
+        const left = scene.wiring.recPt(&recs[c[1].len + 3], 0)[0];
+        const right = scene.wiring.recPt(&recs[c[1].len + 5], 0)[0];
+        try t.expect(left + scene.symbols.textSize(NAME_H, c[1][0][0])[0] < right);
+    }
 }

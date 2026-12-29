@@ -33,14 +33,17 @@ inst 00002y tech:nmos
   name MN
   w 211.5n
 
-label 10002t 20 -70 R0 Y
-label 10002v -20 -100 R0 A
-label 10002w 20 -130 R0 VDD
-label 10002x 20 -100 R0 VDD
-label 10002z 20 70 R0 Y
-label 100030 -20 100 R0 A
-label 100031 20 130 R0 VSS
-label 100032 20 100 R0 VSS
+wire 100101 20 -100 60 -100
+wire 100102 20 100 60 100
+
+label 10002t 20 -70 R90 Y
+label 10002v -20 -100 R180 A
+label 10002w 20 -130 R270 VDD
+label 10002x 60 -100 R0 VDD
+label 10002z 20 70 R270 Y
+label 100030 -20 100 R180 A
+label 100031 20 130 R90 VSS
+label 100032 60 100 R0 VSS
 
 port 200033 -160 0 R0 A
 port 200034 160 0 R0 Y

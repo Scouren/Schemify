@@ -1,5 +1,5 @@
 //! Edit and Tools commands: undo and redo, the tools a key starts, the constraint and Manhattan
-//! modes, the placement dialogs, paste and the search dialog.
+//! modes, the placement dialogs and paste.
 //!
 //! The arms that compute op lists over the selection (delete, copy, cut, transforms,
 //! wire tools, connectivity, `ignore`) call `scene.edit`, `scene.wiring`, `scene.cut` and
@@ -16,10 +16,10 @@ const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const apply = @import("apply.zig");
 const xform = @import("xform.zig");
-const router = @import("../../router/dialog.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const finish = @import("finish.zig");
 const ops_mod = @import("canvas_ops.zig");
+const search_cmd = @import("search_cmd.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Reqs = apply.Reqs;
@@ -58,7 +58,10 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, node: []const u8) Allocator.Error!
         } else if (cmd == .place_in_port) {
             e.openText(.{ .port = .{ .output = false } }, "Input port");
         } else e.openText(.{ .port = .{ .output = true } }, "Output port"),
-        .insert_text => e.openText(.text, "Text"),
+        .insert_text => e.openText(.text, if (shown == .symbol)
+            "Text ({name} shows the instance's name)"
+        else
+            "Text"),
         .place_sym_pin => if (shown == .symbol) {
             e.openText(.sym_pin, "Symbol pin name");
         } else try e.refuse("symbol pins go in the symbol view (i)"),
@@ -82,7 +85,7 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, node: []const u8) Allocator.Error!
             },
         },
         .unselect_area => e.g.tool = .unselect_armed,
-        .search => try openSearch(e),
+        .search => try search_cmd.open(e, h),
         else => return selectionOps(e, reqs, h, cmd),
     }
     assert(e.opts.constrain <= 2);
@@ -308,27 +311,4 @@ fn startShape(e: *Editor, form: tool_mod.Form, ptr: Pt, row: bool) Allocator.Err
     e.g.tool = .{ .shape = .{ .form = form, .pts = pts, .to = ptr } };
     e.g.start_pending = row;
     assert(e.g.tool.shape.pts.len == 1);
-}
-
-/// Tools → Search: the search / replace fields dialog.
-fn openSearch(e: *Editor) Allocator.Error!void {
-    const s = e.dialogs.strings();
-    const rows = [_][3][]const u8{
-        .{ "field", "field (name, cell, net, text, a param, * = any)", "*" },
-        .{ "value", "value", "" },
-        .{ "replace", "replace with (empty: select matches)", "" },
-        .{ "exact", "exact match (true/false)", "false" },
-    };
-    const fields = try s.alloc(router.Field, rows.len);
-    for (fields, rows) |*f, r| {
-        f.* = .{ .key = r[0], .label = r[1], .value = r[2], .original = r[2] };
-    }
-    const d: router.Dialog = .{ .props = .{
-        .of = .search,
-        .title = "Search / replace",
-        .fields = fields,
-    } };
-    e.showDialog(d, "dialog.props");
-    e.dialogs.focus_next = "dialog.props.val.1";
-    assert(std.mem.eql(u8, fields[1].key, "value"));
 }

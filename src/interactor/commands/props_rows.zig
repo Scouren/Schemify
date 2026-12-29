@@ -361,6 +361,7 @@ fn stored(e: *const Editor, s: Allocator, rec: *const RecordBuf, r: *Row) !void 
         if (v.code == .E001 or v.code == .E008 or v.code == .E009) r.tone = .bad;
         return;
     }
+    if (r.syntax == .template) try unknownWord(e, s, st, r);
 }
 
 /// Whether a text is a number or a word as it stands: what it is worth says nothing more.
@@ -400,7 +401,8 @@ fn expression(e: *const Editor, s: Allocator, rec: *const RecordBuf, r: *Row) !v
     const st = e.elab.current(e) orelse return;
     var d: expr.Diag = .init(s);
     if (r.syntax == .template) {
-        return eval_text.checkTemplate(e.gpa, s, st, r.value, &d) catch |err| refuse(s, r, &d, err);
+        eval_text.checkTemplate(e.gpa, s, st, r.value, &d) catch |err| return refuse(s, r, &d, err);
+        return unknownWord(e, s, st, r);
     }
     const src = try eval_text.withoutUnit(s, r.value, r.unit) orelse r.value;
     const v = eval_text.eval(e.gpa, s, st, src, elab_step.funcsOf(e), &d) catch |err| {
@@ -408,6 +410,29 @@ fn expression(e: *const Editor, s: Allocator, rec: *const RecordBuf, r: *Row) !v
     };
     if (!literal(src)) r.worth = try worth(s, v);
     if (try outside(e, s, rec, r.to.attr, v)) |why| r.problem = why;
+}
+
+/// Warns of row `r` when it is a quantity (it has a unit) whose text is one word that names nothing
+/// here: it goes into the netlist as it is, where only a `.param` of a bench can give it a value.
+fn unknownWord(
+    e: *const Editor,
+    s: Allocator,
+    st: *const elab.CellState,
+    r: *Row,
+) Allocator.Error!void {
+    if (r.unit.len == 0 or r.value.len == 0 or !std.ascii.isAlphabetic(r.value[0])) return;
+    for (r.value) |c| if (!std.ascii.isAlphanumeric(c) and c != '_') return;
+    const h, _ = e.active() orelse return;
+    const d = e.project.doc(h) orelse return;
+    for (0..d.tableLen(.codes)) |i| {
+        const code = try d.record(s, .at(.codes, @intCast(i)));
+        for (code.verbatim) |line| if (std.ascii.findIgnoreCase(line, r.value) != null) return;
+    }
+    var why: expr.Diag = .init(s);
+    _ = eval_text.eval(e.gpa, s, st, r.value, elab_step.funcsOf(e), &why) catch |err| {
+        if (err == error.OutOfMemory) return error.OutOfMemory;
+        r.problem = try sentence(s, why.msg);
+    };
 }
 
 /// How `v` is outside the constant bounds of parameter `key` of instance `rec`; null when inside.

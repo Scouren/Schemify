@@ -11,7 +11,9 @@ scenes.txt   Since 2026-12-02 the ports differ from main's on purpose (the owner
              cleaner pins): a port draws by its cell pin's direction, an input pointing at the
              wire, an output away from it, an inout pointed at both ends, 16 x 8 units, the name 3
              beyond (src/entity/scene/draw.zig `placed`); regenerated with `SCHEMIFY_BLESS=1 zig
-             build test-scene`. Everything else is still
+             build test -- entity.scene.`. Since 2026-12-29 a text is as wide as its letters in the
+             canvas's face, a symbol's pin names stand outside it, and a port without a pin goes by
+             its `dir` or by how it is turned. Everything else is still
              main's `scene::build` (no elab values) of 18 scenes, dumped by a throwaway Rust
              program `scene-oracle` kept outside both repositories (scratchpad
              oracles/scene/src/main.rs; path dependencies on main's crates/model/canvas, doc
@@ -41,6 +43,9 @@ edits.txt    main's edit and wiring op lists (crates/model/editor/src/edit.rs, w
 
                  SCHEMIFY_ROOT=<main> CARGO_BUILD_JOBS=2 cargo build --release --offline
                  scene2-oracle tests/fixtures/scene
+
+             Since 2026-12-29 the stretch, kiss and ends cases keep what a stretched wire is tapped
+             at, on purpose; regenerated as scenes.txt is.
 
              Every case reopens the fixture (core, project library, dev) with ids drawn from
              `IdRng::new(7)`; selections are `schematic_keys` then the pins and graphics by row

@@ -118,7 +118,6 @@ fn restampAll(
     }
     const objs0 = sc.objs.len();
     const prims0 = build_mod.counts(sc);
-    if (!std.meta.eql(sc.extent, [4]i32{ 0, 0, 0, 0 })) b.ext = sc.extent;
     var wires: std.ArrayList([4]i32) = .empty;
     defer wires.deinit(gpa);
     try wires.ensureTotalCapacity(gpa, restamp.len);
@@ -148,8 +147,8 @@ fn restampAll(
     }
     points.shrinkRetainingCapacity(k);
     try symview.redot(b, points.items);
-    sc.extent = if (b.ext[0] > b.ext[2]) @splat(0) else b.ext;
     build_mod.fitBoxes(sc, prims0);
+    sc.extent = build_mod.extentOf(&sc.objs);
     try indexNew(sc, gpa, objs0);
     assert(sc.objs.len() >= objs0);
 }

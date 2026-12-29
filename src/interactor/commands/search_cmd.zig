@@ -1,7 +1,8 @@
-//! OK of the search dialog: the fields `field` (default `*`), `value`, `replace` and `exact`; an
-//! empty replacement selects the matches and fits them, otherwise every match is replaced in one
-//! undo step. A match is the field `shell.find` looks at: an instance's `name`, `cell` or attribute
-//! value, a label's or port's net, a text's text. Allocation failure is the only error.
+//! The search dialog: its fields `field` (default `*`), `value`, `replace` and `exact`, which it
+//! keeps for the next time. Find selects the matches and fits them, Replace all replaces every
+//! match in one undo step. A match is the field `shell.find` looks at: an instance's `name`, `cell`
+//! or attribute value, a label's or port's net, a text's text. Allocation failure is the only
+//! error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,20 +18,104 @@ const Editor = ed.Editor;
 const Query = shell.Query;
 const Op = doc.Op;
 
+const Choice = router.form.Choice;
+
+/// The last search, `gpa`-owned: what the dialog opens with.
+pub const Last = struct {
+    texts: [KEYS.len][]u8 = @splat(&.{}),
+
+    /// Frees the texts.
+    pub fn deinit(l: *Last, gpa: Allocator) void {
+        for (l.texts) |t| gpa.free(t);
+        l.* = undefined;
+    }
+
+    fn keep(l: *Last, gpa: Allocator, fields: []const router.Field) Allocator.Error!void {
+        for (&l.texts, KEYS) |*t, k| {
+            const new = try gpa.dupe(u8, get(fields, k));
+            gpa.free(t.*);
+            t.* = new;
+        }
+    }
+};
+
+const KEYS = [_][]const u8{ "field", "value", "replace", "exact" };
+
+/// Opens the dialog, with what was last searched for.
+pub fn open(e: *Editor, h: doc.open.DocHandle) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const labels = [KEYS.len][]const u8{ "Search in", "Find", "Replace with", "Whole text only" };
+    const fields = try s.alloc(router.Field, KEYS.len);
+    for (fields, KEYS, labels, &e.last_search.texts) |*f, k, l, t| {
+        const v = try s.dupe(u8, t);
+        f.* = .{ .key = k, .label = l, .value = v, .original = v };
+    }
+    fields[0].control = .choice;
+    fields[0].choices = try places(e, s, h);
+    const known = for (fields[0].choices) |c| {
+        if (std.mem.eql(u8, c.value, fields[0].value)) break true;
+    } else false;
+    if (!known) fields[0].value = fields[0].choices[0].value;
+    fields[3].control = .flag;
+    if (fields[3].value.len == 0) fields[3].value = "false";
+    e.showDialog(.{ .props = .{
+        .of = .search,
+        .title = "Find and replace",
+        .fields = fields,
+    } }, "dialog.props");
+    e.dialogs.focus_next = "dialog.props.val.1";
+}
+
+/// Where a search may look: everywhere, in what every sheet has, and in the parameters set on the
+/// instances of `h`.
+fn places(e: *Editor, s: Allocator, h: doc.open.DocHandle) Allocator.Error![]const Choice {
+    var out: std.ArrayList(Choice) = .empty;
+    try out.appendSlice(s, &.{
+        .{ .value = "*", .label = "everything" },
+        .{ .value = "name", .label = "instance names" },
+        .{ .value = "cell", .label = "cell names" },
+        .{ .value = "net", .label = "net names" },
+        .{ .value = "text", .label = "texts" },
+    });
+    const d = e.project.doc(h) orelse return out.items;
+    const fixed = out.items.len;
+    for (d.instances.items(.attrs)) |span| for (span.start..span.end()) |i| {
+        const key = d.strings.get(d.pool.attr_key.items[i]);
+        if (!doc.schematic.isOverride(key)) continue;
+        const seen = for (out.items) |c| {
+            if (std.mem.eql(u8, c.value, key)) break true;
+        } else false;
+        if (seen) continue;
+        const own = try s.dupe(u8, key);
+        try out.append(s, .{
+            .value = own,
+            .label = try std.fmt.allocPrint(s, "parameter {s}", .{own}),
+        });
+    };
+    std.mem.sort(Choice, out.items[fixed..], {}, struct {
+        fn less(_: void, x: Choice, y: Choice) bool {
+            return std.mem.order(u8, x.value, y.value) == .lt;
+        }
+    }.less);
+    return out.items;
+}
+
 /// The value of field `key` of the dialog's `fields` ("" when absent).
 fn get(fields: []const router.Field, key: []const u8) []const u8 {
     for (fields) |f| if (std.mem.eql(u8, f.key, key)) return f.value;
     return "";
 }
 
-/// Search's OK for document `h`: says what it did. Returns whether anything visible changed.
+/// Find or Replace all on document `h`: says what it did. Returns whether anything visible changed.
 pub fn ok(
     e: *Editor,
     reqs: *apply.Reqs,
     h: doc.open.DocHandle,
     fields: []const router.Field,
+    what: enum { find, replace },
 ) Allocator.Error!bool {
     assert(fields.len > 0);
+    try e.last_search.keep(e.gpa, fields);
     const field = get(fields, "field");
     const q: Query = .{
         .field = if (field.len == 0) "*" else field,
@@ -38,23 +123,24 @@ pub fn ok(
         .exact = std.mem.eql(u8, get(fields, "exact"), "true"),
     };
     if (q.value.len == 0) {
-        try e.say("search: no value");
+        try e.say("Nothing to look for: type it in Find");
         return true;
     }
     const d = e.project.doc(h) orelse return true;
     const a = e.frame.allocator();
-    const with = get(fields, "replace");
-    if (with.len == 0) {
+    if (what == .find) {
         const keys = try shell.find(a, d, q);
         if (keys.len == 0) {
-            try e.say("not found");
+            try e.sayf("{s} is not found", .{q.value});
         } else try e.sayf("{d} object(s) found", .{keys.len});
         try e.setSelection(keys);
         if (canvas_ops.selectionBox(e)) |b| canvas_ops.fit(e, b);
         return true;
     }
-    const ops = try replaceOps(a, d, q, with);
-    try e.sayf("{d} replacement(s)", .{ops.len});
+    const ops = try replaceOps(a, d, q, get(fields, "replace"));
+    if (ops.len == 0) try e.sayf("{s} is not found: nothing is replaced", .{q.value}) else {
+        try e.sayf("{d} replacement(s)", .{ops.len});
+    }
     try apply.commit(e, reqs, h, "replace", ops);
     return true;
 }

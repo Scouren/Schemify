@@ -26,6 +26,8 @@ pub const symbols = @import("symbols.zig");
 pub const build_mod = @import("build.zig");
 /// Incremental updates from the document log.
 const update_mod = @import("update.zig");
+/// One document row as primitives.
+pub const draw = @import("draw.zig");
 /// Hit tests, box selection, the selected set and marks.
 pub const select = @import("select.zig");
 /// Records through grid symmetries (transform, anchor, snap).
@@ -202,7 +204,7 @@ pub const Scene = struct {
     owner: [KINDS]std.ArrayList(u32) = @splat(.empty),
     objs: Objects = .{},
     conn: std.MultiArrayList(Conn) = .empty,
-    /// World bounds of everything drawn (`[0; 4]` when empty); an update only grows it.
+    /// World bounds of everything drawn (`[0; 4]` when empty).
     extent: [4]i32 = @splat(0),
     built: ?Built = null,
     /// +1 per build or update (wrapping).

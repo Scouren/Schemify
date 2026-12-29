@@ -137,6 +137,8 @@ return {
   { "style", "dialog", bg = "@chrome2", border_color = "@line2", radius = 6 },
   { "style", "dialog-button", bg = "@active", hover_bg = "@line2", radius = 4 },
   { "style", "dialog-note", fg = "@dim" },
+  { "style", "dialog-select", bg = "@input", border_color = "@line2", hover_bg = "@row-on",
+    active_bg = "@row-on" },
   { "style", "dialog-default", bg = "@acc-fill", hover_bg = "@acc-hover", border_color = "@acc-fill",
     radius = 4 },
   { "style", "ctx-menu", bg = "@chrome2", border_color = "@line2" },
@@ -503,8 +505,4 @@ return {
   { "style", "lay-actions", border_color = "@line" },
   { "style", "lay-button", bg = "@chrome2", fg = "@text", border_color = "@line2",
     hover_bg = "@row-on" },
-
-  -- The highlighted (cross-probed) net on the canvas: gui-3's wire highlight, Modern
-  -- only (xschem Classic keeps the core's default).
-  { "style", "canvas.dark.hilite", fg = "ffd34d" },
 }

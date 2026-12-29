@@ -1772,6 +1772,7 @@ test "Always on the card: no key presses it, with or without the keyboard on it;
             "press {s}\nframe\nframe\n";
         s = try replay.run(&w.app, try std.fmt.bufPrint(&rec, keys, .{key}));
         try still(v, r.ask.id);
+        w.sc().ed.closeDialog(); // the canvas's `a` asks about the symbol
     }
     // In the composer: every chord near Alt+Y. Alt+Y itself is Allow once, and is not pressed here.
     for ([_][]const u8{ "28 ctrl alt", "28 shift alt", "4 alt", "4 ctrl alt" }) |key| {

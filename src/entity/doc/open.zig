@@ -417,8 +417,11 @@ pub fn create(
     const o = try gpa.create(Open);
     o.* = .{ .lib = lib, .dir = dir, .stem = stem, .doc = .init(kind, p.origins.take()) };
     errdefer destroyOpen(gpa, o);
-    if (kind == .shcomp) {
-        var fields = [_][]const u8{ "sch", "schematic" };
+    if (kind != .shbench) { // what its kind cannot be saved without
+        var fields: [2][]const u8 = if (kind == .shcomp)
+            .{ "sch", "schematic" }
+        else
+            .{ "spice", "spice" };
         const rec: record.RecordBuf = .{ .kind = .impl, .fields = &fields };
         _ = try o.doc.insert(gpa, &rec, null);
     }

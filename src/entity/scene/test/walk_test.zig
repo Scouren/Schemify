@@ -194,7 +194,7 @@ fn selectionRowsMatchScans(sc: *const scene.Scene, r: *Rng) !void {
     try scene.marks(gpa, rows.items, 7, &marks);
     var want: canvas.Marks = .{};
     defer want.deinit(gpa);
-    for (0..5) |k| for (sc.owner[k].items, 0..) |o, i| {
+    for (sc.owner, 0..) |owner, k| for (owner.items, 0..) |o, i| {
         if (sel.contains(o)) try want.push(gpa, @fromBackingInt(@intCast(k)), @intCast(i), 7);
     };
     try testing.expect(marks.eql(&want));
@@ -312,6 +312,7 @@ fn walk(seed: u64, steps: usize, base: usize) !usize {
         const x = try canonical(a, &inc);
         const y = try canonical(a, &full);
         try expectSameSets(step, text, x, y);
+        try testing.expectEqual(full.extent, inc.extent); // what is gone leaves no room behind
     }
     try testing.expect(updated * 2 > steps);
     try testing.expect(revalued > 0);

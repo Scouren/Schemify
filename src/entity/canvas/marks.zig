@@ -12,8 +12,8 @@ const Allocator = std.mem.Allocator;
 const log = @import("log.zig");
 const CanvasPrims = @import("prims.zig").CanvasPrims;
 
-/// The tables a mark can recolour (labels cannot be marked); values match `log.Table`.
-pub const PrimKind = enum(u8) { line, rect, arc, polyline, polygon };
+/// The table a mark recolours a row of; values match `log.Table`.
+pub const PrimKind = enum(u8) { line, rect, arc, polyline, polygon, text };
 
 /// One mark.
 pub const Mark = struct {
@@ -35,8 +35,8 @@ pub const Marks = struct {
     /// The epoch, and the marks killed since it began.
     log: log.Log = .{},
 
-    /// Most marks: one per row of the five markable tables.
-    pub const CAPACITY: u32 = 5 * CanvasPrims.CAPACITY;
+    /// Most marks: one per row of every table.
+    pub const CAPACITY: u32 = 6 * CanvasPrims.CAPACITY;
 
     /// Frees the columns and the log.
     pub fn deinit(m: *Marks, gpa: Allocator) void {

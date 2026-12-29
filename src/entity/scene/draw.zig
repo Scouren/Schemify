@@ -54,7 +54,7 @@ pub fn oneOther(b: *Build, d: *const Document, t: doc.TableId, i: usize) !void {
             const r = if (t == .labels) d.labels.get(i) else d.ports.get(i);
             const key: ObjKey = .init(t, @backingInt(r.id));
             const name = d.strings.get(r.text);
-            const kind: Mark = if (t == .labels) .label else switch (pinDir(d, name)) {
+            const kind: Mark = if (t == .labels) .label else switch (portDir(d, i)) {
                 .in => .in,
                 .out => .out,
                 .inout => .inout,
@@ -142,13 +142,17 @@ pub fn shape(b: *Build, d: *const Document, i: usize) !void {
 /// direction of the cell's pin of its name (an input points at the wire, an output away from it).
 pub const Mark = enum { label, in, out, inout };
 
-/// The direction of the cell's pin called `name`; a port without one is `inout`.
-fn pinDir(d: *const Document, name: []const u8) doc.tables.PinDir {
-    const names = d.pins.items(.name);
-    for (names, d.pins.items(.dir)) |n, dir| {
-        if (std.mem.eql(u8, d.strings.get(n), name)) return dir;
-    }
-    return .inout;
+/// The direction of port row `i`: its pin's when the symbol has one of its name, else what the port
+/// says (`dir`), else how it is turned: an unturned one is an input, a half turn makes an output.
+pub fn portDir(d: *const Document, i: usize) doc.PinDir {
+    const p = d.ports.get(i);
+    for (d.pins.items(.name), d.pins.items(.dir)) |n, dir| if (n == p.text) return dir;
+    if (symbols.attr(d, p.attrs, "dir")) |word| return doc.PinDir.parse(word) catch .inout;
+    return switch (p.orient) {
+        .R0, .MR180 => .in,
+        .R180, .MR0 => .out,
+        else => .inout,
+    };
 }
 
 const Glyph = enum { ground, supply };

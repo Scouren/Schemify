@@ -43,6 +43,8 @@ pub const TextFor = union(enum(u8)) {
     layer_color,
     /// The name to save the docks as.
     layout_name,
+    /// The name of the cell the selection moves into (`subckt_cmd.zig`).
+    new_cell,
 };
 
 /// One row of a fields dialog.
@@ -51,6 +53,10 @@ pub const Field = struct {
     label: []const u8,
     value: []const u8,
     original: []const u8,
+    /// What it is edited with: a text field, a check box (`true` or `false`), or a dropdown of
+    /// `choices`.
+    control: enum(u8) { text, flag, choice } = .text,
+    choices: []const form.Choice = &.{},
 };
 
 /// What a fields dialog edits.
@@ -82,7 +88,7 @@ const Chooser = struct {
 /// What `dialog.ask` asks before work is lost (`asks.zig`): its two lines, the words of its first
 /// button and of the second ("" it has none), and the file of a delete with its library row.
 pub const Ask = struct {
-    what: enum { close, quit, delete },
+    what: enum { close, quit, delete, symbol },
     title: []const u8,
     why: []const u8,
     yes: []const u8,

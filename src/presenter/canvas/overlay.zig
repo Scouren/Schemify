@@ -1,18 +1,22 @@
 //! Canvas overlays beside the scene: the grid's dots and the axes drawn under it (dots, not lines:
 //! LCGF's software canvas shades every row's whole pixel box, so a line across the view costs as much
-//! as a row of the window), and drawn over it the gesture previews (the selection or zoom box, the
-//! wire being drawn, the shape being drawn) and the crosshair. Both are ranges of one LCGF instance
-//! set, each drawn by its own `Frame.canvas` node with the scene's camera: a GPU window holds four
-//! sets a frame (LCGF's `canvas_batches`), and the scene, the layout's picture and the waves are the
-//! other three. The grid's rows come first, so a preview that changes leaves them where they are.
-//! Rows are rebuilt only when their inputs hash differently (an idle frame costs a hash). Every row
-//! carries its own colour, so the palette is two fixed pens: solid and dashed, 1 px.
+//! as a row of the window) with a broad line below each highlighted wire, and drawn over it the
+//! gesture previews (the selection or zoom box, the wire or shape being drawn, what is being placed)
+//! and the crosshair. Both are ranges of one LCGF instance set, each drawn by its own `Frame.canvas`
+//! node with the scene's camera: a GPU window holds four sets a frame (LCGF's `canvas_batches`), and
+//! the scene, the layout's picture and the waves are the other three. The grid's rows come first, so a
+//! preview that changes leaves them where they are. Rows are rebuilt only when their inputs hash
+//! differently (an idle frame costs a hash). Every row carries its own colour, so the palette is two
+//! fixed pens: solid and dashed, 1 px.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const lcgf = @import("lcgf");
-const camera = @import("../../entity/canvas/canvas.zig").camera;
+const lcgf_app = @import("lcgf_app");
+const canvas = @import("../../entity/canvas/canvas.zig");
+const pack = @import("pack.zig");
+const camera = canvas.camera;
 
 const Instances = lcgf.canvas.Instances;
 
@@ -20,11 +24,13 @@ const Instances = lcgf.canvas.Instances;
 const SOLID: u8 = 0;
 const DASHED: u8 = 1;
 const DOT: u8 = 2;
+const HALO: u8 = 3;
 /// The pens every overlay row draws with; the row's colour replaces theirs.
-pub const PENS = [3]lcgf.canvas.Layer{
+pub const PENS = [4]lcgf.canvas.Layer{
     .of(.{ .stroke = .white, .fill = .white, .width = 1, .fill_on = true, .visible = true }),
     .of(.{ .stroke = .white, .fill = .white, .width = 1, .dash = .{ 4, 4 }, .fill_on = true, .visible = true }),
     .of(.{ .stroke = .white, .fill = .white, .width = 2, .fill_on = true, .visible = true }),
+    .of(.{ .stroke = .white, .fill = .white, .width = 7, .fill_on = true, .visible = true }),
 };
 /// Grid dots closer than this many px are thinned by doubling the pitch.
 const GRID_PX_MIN = 16.0;
@@ -39,6 +45,9 @@ const SEGS_MAX = 1 << 16;
 const AXES = 2;
 const AIM_MAX = 6;
 
+/// A line of text of a preview; its row's layer is not read.
+pub const Label = struct { row: canvas.Text, text: []const u8 };
+
 /// What one frame's overlays show. Colours are the palette's `0xRRGGBBAA`.
 pub const Input = struct {
     cam: camera.Camera,
@@ -49,6 +58,9 @@ pub const Input = struct {
     grid_color: u32 = 0,
     /// The colour of the x = 0 and y = 0 lines; 0 draws none.
     axes: u32 = 0,
+    /// The highlighted wires, world segments, each drawn as a broad line under the scene.
+    halo: []const [4]i32 = &.{},
+    halo_color: u32 = 0,
     /// A selection or zoom box being dragged, world corners.
     band: ?[2][2]f64 = null,
     band_color: u32 = 0,
@@ -61,6 +73,9 @@ pub const Input = struct {
     /// The crosshair at the pointer and the mark on the pin nearest to it, world segments.
     aim: []const [4]i32 = &.{},
     aim_color: u32 = 0,
+    /// The texts of what is being placed, in `seg_color`, made by the window's label maker.
+    texts: []const Label = &.{},
+    labels: lcgf_app.Labels = .{},
 };
 
 /// The rows of the grid under the scene and of the previews over it.
@@ -86,12 +101,20 @@ pub const Overlays = struct {
         if (o.ready) o.shapes.clearDirty();
         const keys = [2]u64{ gridKey(in), previewKey(in) };
         const segs: u32 = @intCast(@min(in.segs.len, SEGS_MAX));
-        const moved = try o.reserve(gpa, GRID_DOTS_MAX + AXES + PATH_MAX + 2 + segs + AIM_MAX);
+        var room: usize = GRID_DOTS_MAX + AXES + @min(in.halo.len, SEGS_MAX) + PATH_MAX + 2 + AIM_MAX;
+        room += segs;
+        for (in.texts) |t| room += t.text.len;
+        const moved = try o.reserve(gpa, @intCast(room));
         if (!moved and o.ready and std.mem.eql(u64, &keys, &o.built)) return;
         if (moved or !o.ready or keys[0] != o.built[0]) {
             o.shapes.reset();
             grid(&o.shapes, in);
             axes(&o.shapes, in);
+            const ink: lcgf.types.Color = @bitCast(@byteSwap(in.halo_color));
+            const pen: Instances.Line = .{ .layer = HALO, .color = ink, .cap = .round };
+            for (in.halo[0..@min(in.halo.len, SEGS_MAX)]) |g| {
+                _ = o.shapes.segment(g[0..2].*, g[2..4].*, pen);
+            }
             o.under = .{o.shapes.since(0)};
         }
         const first = o.under[0].count;
@@ -127,6 +150,8 @@ fn gridKey(in: Input) u64 {
     h.update(std.mem.asBytes(&in.grid));
     h.update(std.mem.asBytes(&in.grid_color));
     h.update(std.mem.asBytes(&in.axes));
+    h.update(std.mem.sliceAsBytes(in.halo[0..@min(in.halo.len, SEGS_MAX)]));
+    h.update(std.mem.asBytes(&in.halo_color));
     return h.final();
 }
 
@@ -141,6 +166,12 @@ fn previewKey(in: Input) u64 {
     h.update(std.mem.asBytes(&in.seg_color));
     h.update(std.mem.sliceAsBytes(in.aim));
     h.update(std.mem.asBytes(&in.aim_color));
+    for (in.texts) |t| {
+        h.update(std.mem.asBytes(&[4]i32{ t.row.x, t.row.y, t.row.size, t.row.rot }));
+        h.update(t.text);
+        const made: u32 = pack.labelGen(in.labels) orelse 0; // stale when the atlas starts again
+        h.update(std.mem.asBytes(&made));
+    }
     return h.final();
 }
 
@@ -188,7 +219,6 @@ fn axes(s: *Instances, in: Input) void {
 fn previews(s: *Instances, in: Input) void {
     assert(in.path.len <= PATH_MAX);
     assert(in.aim.len <= AIM_MAX);
-    assert(s.len <= GRID_DOTS_MAX + AXES); // the grid's rows
     if (in.band) |b| {
         const lo: [2]i32 = .{ worldI32(@min(b[0][0], b[1][0])), worldI32(@min(b[0][1], b[1][1])) };
         const hi: [2]i32 = .{ worldI32(@max(b[0][0], b[1][0])), worldI32(@max(b[0][1], b[1][1])) };
@@ -208,6 +238,14 @@ fn previews(s: *Instances, in: Input) void {
     const aim: lcgf.types.Color = @bitCast(@byteSwap(in.aim_color));
     const mark: Instances.Line = .{ .layer = SOLID, .color = aim };
     for (in.aim) |g| _ = s.segment(.{ g[0], g[1] }, .{ g[2], g[3] }, mark);
+    for (in.texts) |t| {
+        const first = s.len;
+        var row = t.row;
+        row.layer = SOLID;
+        // A full atlas starts again: the scene's labels are made anew and this one with them.
+        pack.writeLabel(s, in.labels, row, t.text) catch return;
+        for (first..s.len) |i| s.setColor(@intCast(i), ink);
+    }
 }
 
 /// A world coordinate as an instance coordinate, clamped into i32.

@@ -88,14 +88,19 @@ pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
             else => null,
         },
     });
-    try s.cm.overlays.present(s.gpa, try overlayInput(s, &pal));
+    try s.cm.overlays.present(s.gpa, try overlayInput(s, &pal, labels));
 }
 
 /// The grid, the axes, the crosshair and the gesture in progress, for the canvas overlays.
-fn overlayInput(s: *Screen, pal: *const canvas.Palette) !presenter_canvas.overlay.Input {
+fn overlayInput(
+    s: *Screen,
+    pal: *const canvas.Palette,
+    labels: lcgf_app.Labels,
+) !presenter_canvas.overlay.Input {
     const e = &s.ed;
     std.debug.assert(e.canvas.x1 > e.canvas.x0); // presentCanvas has checked the viewport
     const sel = pal.color[canvas.layer.SEL];
+    const made = try gesture_preview.preview(s.arena.allocator(), &s.ed);
     var in: presenter_canvas.overlay.Input = .{
         .cam = e.camera(),
         .view = e.canvas,
@@ -107,8 +112,12 @@ fn overlayInput(s: *Screen, pal: *const canvas.Palette) !presenter_canvas.overla
         .aim_color = (sel & 0xffffff00) | 0xa0,
         .band_color = sel,
         .path_color = sel,
-        .segs = try gesture_preview.segments(s.arena.allocator(), &s.ed),
+        .halo = s.ed.hl.wires.items,
+        .halo_color = (pal.color[canvas.layer.HILITE] & 0xffffff00) | 0x60,
+        .segs = made.segs,
         .seg_color = sel,
+        .texts = made.texts,
+        .labels = labels,
     };
     switch (e.g.tool) {
         .box => |b| in.band = .{ b.from, b.to },

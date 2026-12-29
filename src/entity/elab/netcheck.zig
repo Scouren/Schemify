@@ -280,7 +280,8 @@ pub fn bitFindings(
     assert(out.items.len - before <= 2);
 }
 
-/// `E012` (ports <-> own interface pins) and `E002` once when the schematic impl breaks it.
+/// `E012` (ports <-> own interface pins) and `E002` once when the schematic impl breaks it; one
+/// `E012` of no object for a cell without any pin.
 pub fn portFindings(
     gpa: Allocator,
     d: *const doc.Document,
@@ -294,6 +295,13 @@ pub fn portFindings(
     if (own.impl_name.items.len == 0 and texts.len == 0) return;
     assert(own.pin_inherit.items.len == own.pin_name.items.len);
     const before = out.items.len;
+    if (own.pin_name.items.len == 0) {
+        // No symbol at all is one finding, not one a port.
+        const detail = "the cell has ports but no symbol yet: Symbol > Make the symbol from the " ++
+            "schematic makes it";
+        const at: Violation = .{ .code = .E012, .cell = own.cell };
+        return out.append(gpa, try violations.row(gpa, names, at, "{s}", .{detail}));
+    }
     // At most one per port, one per pin, and the `E002`.
     try out.ensureUnusedCapacity(gpa, texts.len + own.pin_name.items.len + 1);
     // Each port text looked up once; the per-pin scan below compares handles only.

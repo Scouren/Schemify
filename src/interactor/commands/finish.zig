@@ -12,7 +12,6 @@ const doc = @import("../../entity/doc/doc.zig");
 const elab = @import("../../entity/elab/elab.zig");
 const tool_mod = @import("../../entity/tool/tool.zig");
 const selection = @import("../../entity/selection/selection.zig");
-const session_mod = @import("../../entity/session/session.zig");
 const ed = @import("editor.zig");
 const xform = @import("xform.zig");
 const scene = @import("../../entity/scene/scene.zig");
@@ -187,158 +186,55 @@ fn finishStretch(
     x: tool_mod.Xform,
     carry: tool_mod.Carry,
 ) Allocator.Error!void {
-    assert(carry != .copy);
     const a = e.frame.allocator();
-    const sel = e.selected();
-    var ends: std.ArrayList(End) = try .initCapacity(a, e.partialEnds().len);
-    for (e.partialEnds()) |p| {
-        const whole = std.sort.binarySearch(ObjKey, sel, p.obj, orderKey) != null;
-        if (!whole) ends.appendAssumeCapacity(p);
-    }
     const d = e.project.doc(h) orelse return;
-    if (!xform.isTranslation(x) or (carry == .plain and ends.items.len == 0)) {
-        return apply.commit(e, reqs, h, "move", try scene.edit.transform(a, d, sel, ops_mod.xf(x)));
-    }
     var ids = ops_mod.ids(e);
-    const m: scene.stretch.Moved = .{
-        .sel = sel,
-        .ends = ends.items,
-        .follow = carry != .plain,
-        .kiss = carry == .kiss,
-        .manhattan = e.opts.manhattan,
+    const out = try stretched(e, a, h, x, carry, &ids) orelse {
+        const ops = try scene.edit.transform(a, d, e.selected(), ops_mod.xf(x));
+        return apply.commit(e, reqs, h, "move", ops);
     };
-    const out = try scene.stretch.stretch(a, &e.project, h, m, ops_mod.xf(x), &ids);
     const label = switch (carry) {
         .kiss => "kissing move",
         .stretch => "stretch move",
         else => "move",
     };
     try apply.commit(e, reqs, h, label, out.ops);
-    for (ends.items) |*p| p.at = xform.point(x, p.at);
-    try e.setPartial(ends.items);
+    const ends = try looseEnds(e, a);
+    for (ends) |*p| p.at = xform.point(x, p.at);
+    try e.setPartial(ends);
     try e.sayf("{s}: {d} wire(s) followed", .{ label, out.wires.len });
 }
 
-/// A placement's click at `at` through `lin`: instances, labels, ports and texts belong in
-/// the schematic view of a non-primitive, a symbol pin in the symbol view, a paste
-/// anywhere. What was placed becomes the selection.
-pub fn finishPlace(
-    e: *Editor,
-    reqs: *apply.Reqs,
-    h: DocHandle,
-    view: session_mod.View,
-    place: @FieldType(tool_mod.Tool, "place"),
-) Allocator.Error!void {
-    const what = place.what;
-    const at = place.at;
-    const lin = place.lin;
-    const d = e.project.doc(h).?;
-    assert(d.kind == .shcomp or d.kind == .shprim or d.kind == .shbench);
-    const fits = switch (what) {
-        .port => view == .schematic and d.kind == .shcomp,
-        .inst, .label, .text => view == .schematic and d.kind != .shprim,
-        .sym_pin => view == .symbol,
-        .paste => true,
-    };
-    if (!fits) return e.refuse("that object does not belong in this view");
-    const a = e.frame.allocator();
-    const x = ops_mod.xf(lin);
-    var ids = ops_mod.ids(e);
-    var made: scene.edit.Inserted = .{};
-    const label: []const u8 = switch (what) {
-        .inst => |cell| if (elab.cells.netSymbol(cell)) blk: {
-            const id = try ids.draw(d);
-            const net: scene.edit.Net = if (std.mem.endsWith(u8, cell, "gnd")) .ground else .supply;
-            const rec = try scene.edit.netLabel(a, net, at, x, id.text);
-            made = try one(a, rec, .init(.labels, id.key));
-            break :blk "place label";
-        } else blk: {
-            const iface = if (e.project.resolve(h, cell)) |r| e.project.interface(r) else |_| null;
-            const prefix = if (iface) |i| i.headerValue("prefix") orelse "X" else "X";
-            var taken: std.StringHashMapUnmanaged(void) = .empty;
-            const name = try scene.edit.uniqueName(a, d, prefix, &taken);
-            const id = try ids.draw(d);
-            const o = scene.xrecord.orient(x, .R0);
-            made = try one(
-                a,
-                try scene.edit.instance(a, cell, at, o, name, id.text),
-                .init(.instances, id.key),
-            );
-            break :blk "place instance";
-        },
-        .label => |t| blk: {
-            made = try placed(
-                a,
-                d,
-                &ids,
-                .{ .kind = .label, .at = at, .o = scene.xrecord.orient(x, .R0), .text = t },
-            );
-            break :blk "place label";
-        },
-        .port => |p| blk: {
-            const o = scene.xrecord.orient(x, if (p.output) .R180 else .R0);
-            made = try placed(a, d, &ids, .{ .kind = .port, .at = at, .o = o, .text = p.name });
-            break :blk "place port";
-        },
-        .text => |t| blk: {
-            made = try placed(
-                a,
-                d,
-                &ids,
-                .{ .kind = .text, .at = at, .o = scene.xrecord.orient(x, .R0), .text = t },
-            );
-            break :blk "place text";
-        },
-        .sym_pin => |name| blk: {
-            const ops = try a.alloc(doc.Op, 1);
-            ops[0] = .{ .insert = .{ .rec = try scene.edit.pin(a, name, at) } };
-            made = .{ .ops = ops };
-            break :blk "place pin";
-        },
-        .paste => |recs| blk: {
-            var copies: std.ArrayList(doc.RecordBuf) = try .initCapacity(a, recs.len);
-            for (recs) |r| {
-                // A bench has no ports: the rest of a cell's drawing pastes without them.
-                if (d.kind == .shbench and r.kind == .port) continue;
-                copies.appendAssumeCapacity(try r.clone(a));
-            }
-            const to = xform.then(lin, xform.translate(at[0], at[1]));
-            made = try scene.edit.insertCopies(a, d, copies.items, ops_mod.xf(to), &ids);
-            break :blk "paste";
-        },
-    };
-    assert(made.keys.len <= made.ops.len);
-    try apply.commit(e, reqs, h, label, made.ops);
-    if (made.keys.len > 0) try e.setSelection(made.keys);
-}
-
-fn one(a: Allocator, rec: doc.RecordBuf, key: ObjKey) Allocator.Error!scene.edit.Inserted {
-    const ops = try a.alloc(doc.Op, 1);
-    ops[0] = .{ .insert = .{ .rec = rec } };
-    const keys = try a.alloc(ObjKey, 1);
-    keys[0] = key;
-    return .{ .ops = ops, .keys = keys };
-}
-
-fn placed(
+/// What moving the selection by `x` does when the wires on it follow, or wire ends alone are
+/// selected; null: it moves by itself. The ops live in `a`.
+pub fn stretched(
+    e: *const Editor,
     a: Allocator,
-    d: *const doc.Document,
+    h: DocHandle,
+    x: tool_mod.Xform,
+    carry: tool_mod.Carry,
     ids: *scene.edit.Ids,
-    s: struct {
-        kind: @import("../../entity/format/format.zig").RecordKind,
-        at: Pt,
-        o: @import("../../entity/format/format.zig").Orient,
-        text: []const u8,
-    },
-) Allocator.Error!scene.edit.Inserted {
-    const kind = s.kind;
-    const id = try ids.draw(d);
-    const table: doc.TableId = switch (kind) {
-        .label => .labels,
-        .port => .ports,
-        else => .texts,
-    };
-    return one(a, try scene.edit.placed(a, kind, s.at, s.o, s.text, id.text), .init(table, id.key));
+) Allocator.Error!?scene.stretch.Stretched {
+    if (carry == .copy or !xform.isTranslation(x)) return null;
+    const ends = try looseEnds(e, a);
+    if (carry == .plain and ends.len == 0) return null;
+    return try scene.stretch.stretch(a, &e.project, h, .{
+        .sel = e.selected(),
+        .ends = ends,
+        .follow = carry != .plain,
+        .kiss = carry == .kiss,
+        .manhattan = if (e.opts.orthogonal) scene.stretch.RIGHT_ANGLED else e.opts.manhattan,
+    }, ops_mod.xf(x), ids);
+}
+
+/// The selected ends of the wires that are not selected whole, in `a`.
+fn looseEnds(e: *const Editor, a: Allocator) Allocator.Error![]End {
+    var ends: std.ArrayList(End) = try .initCapacity(a, e.partialEnds().len);
+    for (e.partialEnds()) |p| {
+        const whole = std.sort.binarySearch(ObjKey, e.selected(), p.obj, orderKey) != null;
+        if (!whole) ends.appendAssumeCapacity(p);
+    }
+    return ends.items;
 }
 
 /// Whether a drawn polygon closes on its first point.
