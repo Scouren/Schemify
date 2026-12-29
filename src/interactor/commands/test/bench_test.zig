@@ -45,3 +45,27 @@ test "new bench writes <cell>_tb.shbench, skips a queued name and opens the benc
     const why = "sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)";
     try t.expectEqualStrings(why, f.e.status());
 }
+
+test "a new bench has the typical corner of the project's kit" {
+    var f: files_test.Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    const a = f.e.frame.allocator();
+    const none = try @import("../bench_ops.zig").kitCorners(a, &f.e.project);
+    try t.expectEqual(@as(usize, 0), none.len); // no kit: no corner that names one
+    var diags: std.ArrayList(@import("../../../entity/format/format.zig").Diagnostic) = .empty;
+    defer diags.deinit(gpa);
+    const map = "schemify 1 techmap\n  pdk asap7\n";
+    const manifest = "schemify 1 project\n\nset PDK_MODELS kit/corners.lib\n" ++
+        "lib tech map tech.map\n";
+    var p = try doc.project.Project.init(gpa, manifest, null, 7, &diags);
+    defer p.deinit(gpa);
+    var found: std.ArrayList(doc.index.PathDiag) = .empty;
+    defer found.deinit(gpa);
+    _ = try p.indexLibrary(gpa, "tech", "", &.{.{ .path = "tech.map", .bytes = map }}, &found);
+    const names = try @import("../bench_ops.zig").kitCorners(a, &p);
+    try t.expectEqual(@as(usize, 3), names.len);
+    try t.expectEqualStrings("tt", names[0]);
+    const rec = try @import("../bench_ops.zig").kitCorner(a, names[0]);
+    try t.expectEqualStrings("${PDK_MODELS}", rec.attrs[0].values[0]);
+}

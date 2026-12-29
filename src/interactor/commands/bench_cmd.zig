@@ -11,6 +11,7 @@ const abi = @import("../../abi/abi.zig");
 const doc = @import("../../entity/doc/doc.zig");
 const format = @import("../../entity/format/format.zig");
 const scene = @import("../../entity/scene/scene.zig");
+const bench_ops = @import("bench_ops.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const Editor = ed.Editor;
@@ -80,7 +81,7 @@ pub fn run(e: *Editor, h: DocHandle) Allocator.Error!bool {
 }
 
 /// The bench's text before it is parsed and written canonical: the cell as `X1`, a label on
-/// each of its pins, an `.op` block.
+/// each of its pins, the kit's typical corner, an `.op` block.
 fn benchText(
     e: *Editor,
     a: Allocator,
@@ -92,7 +93,11 @@ fn benchText(
     var ids: scene.edit.Ids = .{ .rng = &e.rng, .a = a };
     const prefix = d.headerValue("prefix") orelse "X";
     const inst = try std.fmt.allocPrint(a, "{s}1", .{prefix});
-    try out.print(a, "schemify 1 shbench\n\ninst {s} ./{s}\n  at 0 0 R0\n  name ", .{
+    // Its transistors want the kit's models: the typical corner, as the bench's own.
+    const kit = try bench_ops.kitCorners(a, &e.project);
+    try out.appendSlice(a, "schemify 1 shbench\n");
+    if (kit.len > 0) try out.print(a, "  corner {s}\n", .{kit[0]});
+    try out.print(a, "\ninst {s} ./{s}\n  at 0 0 R0\n  name ", .{
         (try ids.draw(&scratch)).text,
         stem,
     });
@@ -108,6 +113,9 @@ fn benchText(
         try abi.text.pushValue(&out, a, d.strings.get(n));
         try out.append(a, '\n');
     }
+    if (kit.len > 0) try out.print(a, "\ncorner {s}\n  lib ${{PDK_MODELS}} {s}\n", .{
+        kit[0], kit[0],
+    });
     try out.appendSlice(a, "\ncode op spice\n  | .op\n");
     assert(out.items.len > 0);
     return out.items;

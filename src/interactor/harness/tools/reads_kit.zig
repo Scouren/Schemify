@@ -16,18 +16,6 @@ const reply = @import("reply.zig");
 const Harness = call_mod.Harness;
 const Out = std.ArrayList(u8);
 
-/// The corner names of `r`'s model layout.
-fn corners(a: Allocator, r: *const pdk.recipe.Recipe) Allocator.Error![]const []const u8 {
-    return switch (r.models) {
-        .sections => |s| try a.dupe([]const u8, &s.corners),
-        .files => |cs| blk: {
-            const names = try a.alloc([]const u8, cs.len);
-            for (names, cs) |*n, c| n.* = c.name;
-            break :blk names;
-        },
-    };
-}
-
 /// Appends `,"recipe":…` and the keys after it to the open object `out`.
 pub fn append(h: *Harness, a: Allocator, out: *Out, family: []const u8) Allocator.Error!void {
     assert(out.items.len > 0);
@@ -35,7 +23,7 @@ pub fn append(h: *Harness, a: Allocator, out: *Out, family: []const u8) Allocato
     try reply.flag(a, out, "recipe", r != null);
     if (r) |x| {
         try out.appendSlice(a, ",\"corners\":");
-        try reply.writeStrs(a, out, try corners(a, x));
+        try reply.writeStrs(a, out, try pdk.recipe.corners(a, x));
         const files = try pdk.recipe.modelEntries(a, x);
         const shown = try a.alloc([]const u8, files.len);
         for (shown, files) |*s, f| s.* = try std.fmt.allocPrint(a, "<kit>/{s}", .{f});

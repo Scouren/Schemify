@@ -61,13 +61,13 @@ pub fn Res(comptime T: type) type {
     return union(enum) { ok: T, err: []const u8 };
 }
 
-/// Compiles `src`, or the expr error text (`X001 at 0..1: …`).
+/// Compiles `src`, or what is wrong with it: a person reads it beside the record's name.
 pub fn compile(a: Allocator, src: []const u8, mode: expr.Mode) Allocator.Error!Res(Program) {
     assert(src.len < std.math.maxInt(u32));
     var d = expr.Diag.init(a);
     const p = Program.compile(a, src, mode, &d) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
-        error.Expr => return .{ .err = try std.fmt.allocPrint(a, "{f}", .{d}) },
+        error.Expr => return .{ .err = d.msg },
     };
     assert(p.mode == mode);
     return .{ .ok = p };

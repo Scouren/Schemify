@@ -26,7 +26,7 @@ const q = rec.quote;
 const DOC_WIDTH = "700";
 
 /// The tick a checked box shows (16-unit icon box).
-const CHECK = "M3 8.5 L6.5 12 L13 4.5";
+pub const CHECK = "M3 8.5 L6.5 12 L13 4.5";
 
 /// A presenter's error: the writer's or the scratch arena's.
 pub const Error = Writer.Error || Allocator.Error;

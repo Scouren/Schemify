@@ -24,7 +24,16 @@ const TABLE_MAX = limits.TABLE_MAX;
 
 /// A record that cannot run as written, or a selection naming what the bench lacks;
 /// `record` is `<kind> <name>` (`sweep rsw`, `select jobs`). Displayed `record: detail`.
-pub const PlanError = struct { record: []const u8 = "", detail: []const u8 = "" };
+pub const PlanError = struct {
+    record: []const u8 = "",
+    detail: []const u8 = "",
+
+    /// `record: detail`, as a person reads it.
+    pub fn format(e: PlanError, w: *std.Io.Writer) std.Io.Writer.Error!void {
+        assert(e.detail.len > 0);
+        try w.print("{s}: {s}", .{ e.record, e.detail });
+    }
+};
 
 /// `error.Plan`: the `PlanError` passed in says which record.
 pub const Fail = error{ Plan, OutOfMemory };

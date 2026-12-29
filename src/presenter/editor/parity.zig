@@ -105,7 +105,12 @@ fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void
     comptime assert(flags.len == 24);
     for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
     assert(e.dialect < editor.DIALECTS.len);
-    try w.print("set status.mode label {s}\n", .{editor.DIALECTS[e.dialect]});
+    // A simulator that is no netlist format of ours (VACASK, a wrapper) writes its own.
+    const runs = e.store.chosen.runs;
+    const own = runs.len > 0 and editor.dialectIndex(runs) == null;
+    try w.writeAll("set status.mode label ");
+    try rec.quote(w, if (own) runs else editor.DIALECTS[e.dialect]);
+    try w.writeByte('\n');
     try w.print("set status.stretch label {d}\n", .{@intFromBool(o.stretch)});
 }
 

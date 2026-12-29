@@ -34,6 +34,39 @@ pub const PortSync = struct {
 /// The panel's editor state.
 pub const State = struct {
     sync: ?PortSync = null,
+    /// What Simulate leaves out in this window: `<bench file>\n<corner|config|sweep|mc>=<name>`,
+    /// `gpa`-owned.
+    left_out: std.ArrayList([]const u8) = .empty,
+
+    /// Frees the state.
+    pub fn deinit(s: *State, gpa: Allocator) void {
+        s.clear(gpa);
+        for (s.left_out.items) |x| gpa.free(x);
+        s.left_out.deinit(gpa);
+        s.* = undefined;
+    }
+
+    /// Whether Simulate runs `word` (`corner=ss`) of the bench at `path`.
+    pub fn simulates(s: *const State, path: []const u8, word: []const u8) bool {
+        return s.leftOut(path, word) == null;
+    }
+
+    fn leftOut(s: *const State, path: []const u8, word: []const u8) ?usize {
+        assert(std.mem.indexOfScalar(u8, word, '=') != null);
+        for (s.left_out.items, 0..) |x, i| {
+            const p, const w = std.mem.cutScalar(u8, x, '\n').?;
+            if (std.mem.eql(u8, p, path) and std.mem.eql(u8, w, word)) return i;
+        }
+        return null;
+    }
+
+    /// Ticks or unticks `word` of the bench at `path`.
+    fn tick(s: *State, gpa: Allocator, path: []const u8, word: []const u8) Err!void {
+        if (s.leftOut(path, word)) |i| return gpa.free(s.left_out.swapRemove(i));
+        try s.left_out.ensureUnusedCapacity(gpa, 1);
+        const x = try std.fmt.allocPrint(gpa, "{s}\n{s}", .{ path, word });
+        s.left_out.appendAssumeCapacity(x);
+    }
 
     /// Frees a pending sync.
     pub fn clear(s: *State, gpa: Allocator) void {
@@ -74,6 +107,9 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, arg: []const u8, node: []const u8)
         .cell_set => {
             const n, const v = if (node.len == 0) split(arg) else .{ node, arg };
             const p = ops_mod.parseField(n) orelse return false;
+            if (p.field == .bench) if (std.mem.eql(u8, p.field.bench[2], "run")) {
+                return tickRun(e, h, d, p.field.bench[0], p.field.bench[1]);
+            };
             const res = try ops_mod.setOps(a, d, p.field, p.choice orelse v);
             try commitRes(e, reqs, h, "edit cell", res);
         },
@@ -111,6 +147,22 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, arg: []const u8, node: []const u8)
         .cell_sync_cancel => e.cell.clear(e.gpa),
         else => unreachable,
     }
+    return true;
+}
+
+/// The "simulate" box of row `row` of `b`: whether Simulate runs it, a choice of this window.
+fn tickRun(
+    e: *Editor,
+    h: DocHandle,
+    d: *const doc.Document,
+    b: ops_mod.Bench,
+    row: u32,
+) Err!bool {
+    const a = e.frame.allocator();
+    const path = e.session.docs.pathOf(h) orelse return false;
+    const rec = try ops_mod.record(a, d, b.table(), row) orelse return false;
+    const word = try std.fmt.allocPrint(a, "{s}={s}", .{ b.word(), rec.fields[0] });
+    try e.cell.tick(e.gpa, path, word);
     return true;
 }
 

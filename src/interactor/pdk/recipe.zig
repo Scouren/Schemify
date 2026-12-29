@@ -237,6 +237,18 @@ pub const RECIPES = [5]Recipe{
     },
 };
 
+/// The corner names of `r`'s model library, its typical one first.
+pub fn corners(a: Allocator, r: *const Recipe) Allocator.Error![]const []const u8 {
+    switch (r.models) {
+        .sections => |*s| return a.dupe([]const u8, &s.corners),
+        .files => |cs| {
+            const names = try a.alloc([]const u8, cs.len);
+            for (names, cs) |*n, c| n.* = c.name;
+            return names;
+        },
+    }
+}
+
 /// The recipe of `family`, or null.
 pub fn recipe(family: []const u8) ?*const Recipe {
     for (&RECIPES) |*r| if (std.mem.eql(u8, r.family, family)) return r;
@@ -368,7 +380,7 @@ pub fn modelEntries(a: Allocator, r: *const Recipe) Allocator.Error![]const []co
             .ciel => |c| try std.fmt.allocPrint(a, "{s}/{s}", .{ c.variant, s.file }),
             else => s.file,
         }),
-        .files => |corners| for (corners) |c| for (c.files) |f| {
+        .files => |list| for (list) |c| for (c.files) |f| {
             if (!contains(v.items, f)) try v.append(a, f);
         },
     }

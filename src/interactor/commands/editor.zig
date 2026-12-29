@@ -344,7 +344,7 @@ pub const Editor = struct {
         e.update.deinit(gpa);
         e.theme.deinit(gpa);
         e.page.deinit(gpa);
-        e.cell.clear(gpa);
+        e.cell.deinit(gpa);
         e.trust.deinit(gpa);
         e.hl.deinit(gpa);
         e.layout.deinit(gpa);
