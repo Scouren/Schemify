@@ -132,6 +132,8 @@ pub const Inputs = struct {
     notice: []const u8 = "",
     /// The pane lies under the canvas: wide and low.
     wide: bool = false,
+    /// And so low that an ask takes the place of what waits.
+    low: bool = false,
     /// The picked model takes an effort, as far as is known.
     thinks: bool = true,
     /// The composer's menu (empty: shut), its highlighted row, and how many more names fit.
@@ -300,7 +302,7 @@ fn dock(w: *Writer, in: Inputs) Writer.Error!void {
     assert(in.pane.cards.items.len <= chat.pane.CARDS_MAX);
     try node(w, "agent.dockwrap", "panel", "agent.pane", "chat-dock-wrap");
     try node(w, "agent.dock", "panel", "agent.dockwrap", "chat-dock");
-    const room = in.menu.len == 0 and !(in.wide and in.ask != null);
+    const room = in.menu.len == 0 and !(in.low and in.ask != null);
     if (room and waits(in)) {
         const kind = if (in.ask == null or in.pane.peek.count() > 0) "scroll" else "panel";
         try node(w, "agent.over", kind, "agent.dock", "chat-over");

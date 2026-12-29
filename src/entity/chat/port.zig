@@ -35,6 +35,10 @@ pub const ChatPort = struct {
     flow: bool = false,
     /// The person just opened the pane: its message box takes the keyboard at the chat's next tick.
     opened: bool = false,
+    /// The caret is in a field of the pane (the window says it, after each frame).
+    typing: u1 = 0,
+    /// Px the pane is high, as it was last drawn (0: not yet).
+    high: f32 = 0,
     /// What of the agent a person does not see while the pane is shut: the status bar says it.
     unseen: enum { nothing, works, waits, done } = .nothing,
 
@@ -45,6 +49,11 @@ pub const ChatPort = struct {
         p.pane.deinit(gpa);
         p.clicks.deinit(gpa);
         p.* = undefined;
+    }
+
+    /// Whether the pane has a message box: not on its sign-in page, nor where agents are off.
+    pub fn hasBox(p: *const ChatPort) bool {
+        return std.mem.indexOf(u8, p.pane.items, "\nnode agent.input.") != null;
     }
 
     /// Sets the agent pane's records (whole lines); returns whether they changed.

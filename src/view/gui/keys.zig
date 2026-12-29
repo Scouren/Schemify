@@ -9,6 +9,7 @@ const lcgf = @import("lcgf");
 const keymap = @import("../../entity/keymap/keymap.zig");
 const ui = @import("../../entity/ui/ui.zig");
 const view = @import("ui.zig");
+const field = @import("field.zig");
 const keyed = @import("keyed.zig");
 
 const Input = lcgf.input.Input;
@@ -85,6 +86,7 @@ pub fn push(
         // Ctrl+C over selected chat text copied that (`select.zig`), not the canvas's objects.
         if (ch.focus == .none and (ch.select.takes(e) or ch.lines.takes(e))) continue;
         if (ch.focus == .none and keyed.own(ch, e.code)) continue; // it pressed a row of the chat
+        if (field.answers(ch, e)) continue; // the agent's question's
         // Up, Down and Enter are the list's whose row they mark (`overlay.walkList`).
         const walks = e.code == 0x52 or e.code == 0x51 or e.code == 0x28;
         if (walks and ch.hl != ui.NO_NODE) continue;

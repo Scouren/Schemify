@@ -71,6 +71,10 @@ pub fn pinned(w: *Writer, in: view.Inputs) Writer.Error!void {
         const more = view.print(&buf, "1 of {d}", .{a.waiting});
         try view.label(w, "core.agent.ask.count", head, "core.chat-ask-tool", more);
     }
+    if (in.low and in.pane.queued.len > 0) { // their list has no room (`chat.zig` `dock`)
+        const waits = view.print(&buf, "{d} queued", .{in.pane.queued.len});
+        try view.label(w, "core.agent.ask.queued", head, "core.chat-ask-tool", waits);
+    }
     // All of it: a cut argument would hide what is allowed, so it scrolls.
     const bytes = a.why.len + a.about.len + a.command.len + a.args.len;
     const lines = std.mem.countScalar(u8, a.command, '\n') + std.mem.countScalar(u8, a.args, ',');
@@ -101,9 +105,9 @@ pub fn pinned(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(w.end > start);
 }
 
-/// The answers, one to a row, or beside each other in a pane that is wide and low, all of one look:
-/// yes once, Always where the ask takes it, no, and no with the words in the box. None is picked
-/// before the person picks it. The two a key answers say which.
+/// The answers, one to a row, or in a pane that is wide and low as many to a line as fit, all of
+/// one look: yes once, Always where the ask takes it, no, and no with the words in the box. None is
+/// picked before the person picks it. The two a key answers say which.
 fn answers(w: *Writer, in: view.Inputs, a: Ask) Writer.Error!void {
     assert(a.id > 0);
     const list = if (in.wide) "core.chat-ask-list-wide" else "core.chat-ask-list";
@@ -111,41 +115,44 @@ fn answers(w: *Writer, in: view.Inputs, a: Ask) Writer.Error!void {
     var buf: [64]u8 = undefined;
     var k: u32 = 1;
     const allow = view.print(&buf, "core.agent.allow.{d}", .{a.id});
-    try answer(w, k, allow, "Yes, allow this time", "Alt+Y", "Allow this once");
+    try answer(w, in, k, .{ allow, "Yes, allow this time", "Alt+Y", "Allow this once" });
     if (a.always) |o| {
         k += 1;
         if (!in.wide) try line(w, k);
-        try always(w, k, a.id, o.words, o.hash);
+        try always(w, in, k, a.id, o.words, o.hash);
     }
     k += 1;
     if (!in.wide) try line(w, k);
     const deny = view.print(&buf, "core.agent.deny.{d}", .{a.id});
-    try answer(w, k, deny, "Deny", "Alt+N", "Refuse this call; the agent goes on without it");
+    const goes = "Refuse this call; the agent goes on without it";
+    try answer(w, in, k, .{ deny, "Deny", "Alt+N", goes });
     k += 1;
     if (!in.wide) try line(w, k);
     const words = view.print(&buf, "core.agent.deny.{d}w", .{a.id});
     const reads = "The agent reads the words in the message box, and goes on";
-    try answer(w, k, words, "Deny, and say what I typed", "", reads);
+    try answer(w, in, k, .{ words, "Deny, and say what I typed", "", reads });
     assert(k <= 4);
 }
 
-/// Answer `k`: the row `id`, whose own id is its command; a click anywhere on it answers, and so
-/// does `key` in the message box ("" none does).
-fn answer(
-    w: *Writer,
-    k: u32,
-    id: []const u8,
-    text: []const u8,
-    key: []const u8,
-    tip: []const u8,
-) !void {
-    try row(w, id, "core.chat-ask-row", tip);
+/// Answer `k`: the row `id`, whose own id is its command, its text, key and tooltip; a click
+/// anywhere on it answers, and so does the key ("" none does).
+fn answer(w: *Writer, in: view.Inputs, k: u32, x: [4][]const u8) Writer.Error!void {
+    const id, const text, const key, const tip = x;
+    try row(w, id, rowOf(in), tip);
     var buf: [32]u8 = undefined;
     const says = view.print(&buf, "core.agent.ask.o{d}.t", .{k});
-    try view.label(w, says, id, "core.chat-ask-says", text);
+    try view.label(w, says, id, saysOf(in), text);
     if (key.len == 0) return;
     const cap = view.print(&buf, "core.agent.ask.o{d}.key", .{k});
     try view.label(w, cap, id, "core.chat-ask-key", key);
+}
+
+fn rowOf(in: view.Inputs) []const u8 {
+    return if (in.wide) "core.chat-ask-row-wide" else "core.chat-ask-row";
+}
+
+fn saysOf(in: view.Inputs) []const u8 {
+    return if (in.wide) "core.chat-ask-says-wide" else "core.chat-ask-says";
 }
 
 /// An answer's row. The ids in it are the card's: those that begin as an answer's do are what a key
@@ -167,7 +174,14 @@ fn line(w: *Writer, k: u32) Writer.Error!void {
 
 /// Always: the answer, and what it grants, whole and as text (it is wider than the call above it):
 /// in its line, or under it. No key presses it.
-fn always(w: *Writer, k: u32, ask: u32, words: []const u8, hash: u64) Writer.Error!void {
+fn always(
+    w: *Writer,
+    in: view.Inputs,
+    k: u32,
+    ask: u32,
+    words: []const u8,
+    hash: u64,
+) Writer.Error!void {
     assert(words.len > 0);
     var buf: [64]u8 = undefined;
     const id = view.print(&buf, "core.agent.allow.{d}a{x:0>16}", .{ ask, hash });
@@ -175,8 +189,8 @@ fn always(w: *Writer, k: u32, ask: u32, words: []const u8, hash: u64) Writer.Err
     var says: [32]u8 = undefined;
     const title = view.print(&says, "core.agent.ask.o{d}.t", .{k});
     if (words.len <= SHORT and std.mem.indexOfScalar(u8, words, '\n') == null) {
-        try row(w, id, "core.chat-ask-row", until);
-        try view.node(w, title, "label", id, "core.chat-ask-says");
+        try row(w, id, rowOf(in), until);
+        try view.node(w, title, "label", id, saysOf(in));
         try w.writeAll("  label \"Yes, always allow ");
         try rec.escape(w, words);
         return w.writeAll(" in this chat\"\n");
@@ -188,8 +202,8 @@ fn always(w: *Writer, k: u32, ask: u32, words: []const u8, hash: u64) Writer.Err
     // Longer than that, it scrolls: the answers below stay in sight.
     const long = words.len > LONG;
     if (long) try view.node(w, "core.agent.ask.scopebox", "scroll", box, "core.chat-ask-long");
-    const in = if (long) "core.agent.ask.scopebox" else box;
-    try view.node(w, "core.agent.ask.scope", "prose", in, "core.chat-ask-text");
+    const at = if (long) "core.agent.ask.scopebox" else box;
+    try view.node(w, "core.agent.ask.scope", "prose", at, "core.chat-ask-text");
     try w.writeAll("  value \"Without asking, every call of\\n~~~\\n");
     try rows.fenced(w, words);
     try w.writeAll("\\n~~~\"\n");

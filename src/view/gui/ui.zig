@@ -141,6 +141,8 @@ pub const Open = struct {
     row: bool,
     stretch: bool,
     child: u32 = 0,
+    /// Px taken in the open line of a container that wraps (`share.zig`); null: another container.
+    line: ?f32 = null,
     /// A windowed scroll pane (`windowed`): its children `win_first..win_end` are built.
     win_first: u32 = 0,
     win_end: u32 = std.math.maxInt(u32),
@@ -286,6 +288,7 @@ fn closeTop(w: *Walk) void {
     if (o.kind == .scroll) scroll_view.scrollEnd(w, o.node);
     if (scroll_view.sideways(w, o.node)) scroll_view.sideEnd(w, o.node);
     if (o.kind == .tabs and o.row) strip_view.end(w, o.node);
+    if (o.line != null and o.child > 0) w.f.close();
     w.f.close();
     w.depth -= 1;
 }
@@ -299,6 +302,7 @@ fn node(w: *Walk, i: NodeIx) bool {
     assert(i < top.end);
     if (top.kind == .split and top.child == 1) split_view.splitDivider(w, top.node);
     if (folded(w, i, kind)) return false;
+    if (top.line != null) share_view.line(w, i);
     const p = Props.of(t, i);
     switch (kind) {
         .dialog, .window => return false, // roots draw elsewhere
@@ -315,7 +319,7 @@ fn node(w: *Walk, i: NodeIx) bool {
         },
         .label, .checkbox, .dropdown, .menu => rowNode(w, i, kind, p),
         .text_input => field_view.field(w, i, p, false),
-        .text_area => field_view.field(w, i, p, true),
+        .text_area => field_view.textArea(w, i, p),
         .graph => graphNode(w, i, p),
         .math, .prose => if (lines_view.owns(w.m.s.get(t.nodes.items(.id)[i])))
             lines_view.node(w, i, p)
@@ -394,7 +398,8 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     const top = w.parent().?;
     var s = look.sized(look.frame(p), p, inOf(top));
     const along = share_view.along(w, p, top.node);
-    if (!along) s.dir = .y;
+    const wraps = along and p.get(.wrap) != 0;
+    if (!along or wraps) s.dir = .y;
     if (kind == .split) s.gap = 0;
     if (kind == .status) s.clip = true; // a long message ends at the window's edge
     if (top.kind == .split) s = split_view.splitCell(w, top.node, i, s);
@@ -441,6 +446,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
         .scroll = s.scroll[1],
         .row = kind == .menubar or along,
         .stretch = p.get(.stretch) != 0,
+        .line = if (wraps) 0 else null,
         .win_first = win.first,
         .win_end = win.end,
         .win_total = win.total,

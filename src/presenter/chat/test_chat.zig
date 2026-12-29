@@ -417,7 +417,7 @@ test "the composer's round buttons: send or queue, and stop while a turn runs, w
     for ([_]struct { busy: bool, draft: []const u8, node: []const u8, runs: []const u8 }{
         .{ .busy = false, .draft = " \n", .node = send ++ "chat-send-off\n", .runs = "" },
         .{ .busy = false, .draft = "go", .node = send ++ "chat-send\n", .runs = "agent.send" },
-        .{ .busy = true, .draft = "", .node = send ++ "chat-send-off\n", .runs = "" },
+        .{ .busy = true, .draft = "", .node = halt, .runs = "agent.cancel" },
         .{ .busy = true, .draft = "go", .node = send ++ "chat-send\n", .runs = "agent.send" },
     }) |k| {
         try pane.setDraft(gpa, k.draft);
@@ -430,6 +430,7 @@ test "the composer's round buttons: send or queue, and stop while a turn runs, w
         try t.expectEqual(k.runs.len > 0, runs != null);
         if (runs) |x| try t.expect(std.mem.startsWith(u8, text[x + 9 ..], k.runs));
         try t.expectEqual(k.busy, has(text, halt));
+        try t.expectEqual(!k.busy or k.draft.len > 0, has(text, send));
         // The nodes the keys press are rows of the menu, exactly while a turn runs.
         try t.expectEqual(k.busy, has(text, "node agent.stop item\n  parent agent.more\n"));
         try t.expectEqual(k.busy, has(text, "node agent.send.now item\n  parent agent.more\n"));

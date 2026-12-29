@@ -1,7 +1,7 @@
 == base @ui
 edits 4232 rejects 0
 == plugin keymap @keymap
-edits 173 rejects 0
+edits 174 rejects 0
 == plugin modern @modern
 edits 719 rejects 0
 == light
@@ -1118,7 +1118,7 @@ s 613 "wave-8.light" 00000002 fg=3089794815
 s 614 "canvas.diff.add" 00000002 fg=713701375
 s 615 "canvas.diff.del" 00000002 fg=3359059455
 s 616 "canvas.diff.mod" 00000002 fg=2825126143
-keys 173
+keys 174
 k 00000020 Space 0 "tools.cycle_manhattan"
 k 00000021 ! 0 "tools.break_wires_at_selected_instance_pins"
 k 00000023 # 0 "highlight.highlight_duplicate_instance_names"
@@ -1249,6 +1249,7 @@ k 03000063 Ctrl+Shift+C 0 "tools.insert_circle"
 k 03000066 Ctrl+Shift+F 0 "view.zoom_selection"
 k 03000068 Ctrl+Shift+H 0 "symbol.make_schematic_and_symbol_from_selected"
 k 0300006a Ctrl+Shift+J 0 "view.toggle_bottom"
+k 0300006a Ctrl+Shift+J 11 "view.toggle_bottom"
 k 0300006b Ctrl+Shift+K 0 "highlight.highlight_selected_net_pins"
 k 0300006c Ctrl+Shift+L 0 "view.toggle_right"
 k 0300006c Ctrl+Shift+L 11 "view.toggle_right"

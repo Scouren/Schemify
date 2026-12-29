@@ -91,6 +91,12 @@ pub fn docsLeft(s: *Screen, intents: []const view.Intent, escaped: bool) ?[]cons
     return if (s.ed.page.field != null) "docs.var_ok" else null;
 }
 
+/// Whether the caret is in a field of the agent's pane.
+pub fn inChat(s: *const Screen) bool {
+    const id = s.chrome.focus;
+    return id != .none and std.mem.startsWith(u8, s.strings.get(id), "agent.");
+}
+
 /// Gives the toolkit's keyboard to the field `take` chose, in this frame and once more in the next:
 /// the toolkit hands it back to what had it before a dialog one frame after that is gone.
 pub fn give(s: *Screen, f: *lcgf.frame.Frame) void {

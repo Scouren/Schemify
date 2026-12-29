@@ -380,7 +380,7 @@ view.toggle_bottom	DockBottom	0	0	0	-	View	0	Show / hide the bottom dock (its la
 view.toggle_colorscheme	ToggleTheme	0	0	0	-	Settings	1	Dark / light canvas.
 view.toggle_fill_pattern	FillToggle	0	0	0	-	Settings	0	Toggle filling of filled layers.
 view.toggle_left	DockLeft	0	0	0	-	View	0	Show / hide the left dock (the sidebar the icon bar switches).
-view.toggle_right	DockRight	0	0	0	-	View	0	Show / hide the right dock (the agent chat).
+view.toggle_right	DockRight	0	0	0	-	View	0	Show the agent chat where it is docked, with the keyboard in its box; again from there, hide it.
 view.toggle_variable_line_width	VariableWidth	0	0	0	-	Settings	0	Toggle line widths that follow the zoom.
 view.ui_zoom_in	UiZoomIn	0	0	0	-	View	0	Scale the whole UI up a step (kept across restarts).
 view.ui_zoom_out	UiZoomOut	0	0	0	-	View	0	Scale the whole UI down a step.

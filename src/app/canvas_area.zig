@@ -343,7 +343,7 @@ fn around(marks: []const [4]i32, all: [4]i32) [4]i32 {
 }
 
 /// Where node `name` was laid out last frame; null when the composed tables lack it.
-fn nodeRect(s: *const Screen, f: *Frame, name: []const u8) ?lcgf.types.Rect {
+pub fn nodeRect(s: *const Screen, f: *Frame, name: []const u8) ?lcgf.types.Rect {
     const sym = s.strings.find(name) orelse return null;
     const i = s.tables.nodes.find(sym) orelse return null;
     return f.lastRect(view.ui.idOf(&s.tables, i));

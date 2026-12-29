@@ -163,6 +163,9 @@ test "a small window takes from the side panes, not from the drawing" {
         const r = try w.at(name);
         try t.expect(r.x1 - r.x0 >= 150 and r.x1 <= 800);
     }
+    const chat = try w.at("dock.right"); // the row under its message box
+    try t.expect(chat.x1 - chat.x0 >= 278);
+    try w.press("activity.agent", "activity.agent", "left");
     // Dragged past its least the pane keeps it; a double click gives it its own width back.
     const line = try w.at("dock.left");
     var buf: [256]u8 = undefined;

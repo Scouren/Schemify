@@ -15,6 +15,7 @@ const harness = @import("../../../interactor/harness/harness.zig");
 const doc = @import("../../../entity/doc/doc.zig");
 const platform = @import("../../../interactor/platform/platform.zig");
 const app_mod = @import("../../../app.zig");
+const editor = @import("../../../interactor/commands/editor.zig");
 const chat_mod = @import("../../../interactor/chat/chat.zig");
 const chat_icons = @import("../../../presenter/chat/icons.zig");
 
@@ -1416,14 +1417,17 @@ test "Alt+Y answers the ask on screen, and only one that has been there; Escape 
     w.sc().chrome.ask_at = 99.9;
     try typeAt(&w, 100, "press 28 alt\nframe\n");
     try t.expect(waits(v));
-    // Other chords, letters alone, and a key while the composer has no keyboard: nothing.
+    // Other chords and letters alone: nothing.
     try typeAt(&w, 200, "press 28\nframe\npress 28 ctrl\nframe\npress 28 shift alt\nframe\n");
     try t.expect(waits(v));
-    w.sc().chrome.focus = .none;
+    // The person draws when it comes: the key its button shows answers from there too.
+    const canvas = "frame\nviewport 800 600\nframe\npointer 200 300\nframe\nbuttons left\n" ++
+        "frame\nbuttons\nframe\n";
+    _ = try replay.run(&w.app, canvas);
+    try t.expectEqual(ui.Sym.none, w.sc().chrome.focus);
+    try t.expect(waits(v));
     const later = "frame\ntime 300\nviewport 800 600\nframe\npress 28 alt\nframe\nframe\n";
     _ = try replay.run(&w.app, later);
-    try t.expect(waits(v));
-    try typeAt(&w, 400, "press 28 alt\nframe\n");
     try t.expect(!waits(v));
     const ask = askRow(&w).?;
     for (v.rows.rows.items(.ask), v.rows.rows.items(.kind), v.rows.rows.items(.state)) |x, k, st| {
@@ -1897,6 +1901,44 @@ test "the pane opens with the keyboard in its box, and its shortcut shuts it fro
     try t.expectEqual(ui.Sym.none, w.sc().chrome.focus);
 }
 
+test "wherever the pane is docked its key opens it to write in, and moving it keeps the caret" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    const e = &w.sc().ed;
+    const START = "frame\nviewport 1000 900\nframe\n";
+    const SHORTCUT = "press 15 ctrl shift\nframe\nframe\nframe\n";
+    // The right sidebar shows another pane: the key is the agent's all the same.
+    try e.docks.moveTo(e.gpa, e.panes, "results", .right);
+    _ = try replay.run(&w.app, START ++ SHORTCUT ++ "text a\nframe\n");
+    try t.expect(e.docks.isOpen("agent"));
+    for ([_][]const u8{ "dock.right.tab.agent", "dock.right.tab.results" }) |id| {
+        try t.expect(composed(w.sc(), id)); // and leads back to it
+    }
+    var reqs: editor.apply.Reqs = .empty;
+    defer reqs.deinit(t.allocator);
+    const move = "view.pane_bottom.agent";
+    _ = try editor.dispatch.dispatch(e, &reqs, move, "", "", .user);
+    _ = try replay.run(&w.app, START ++ "frame\nframe\ntext b\nframe\n");
+    // Its divider is taken hold of and let go.
+    var s = try replay.run(&w.app, START);
+    const pane = try rectOf(&s, w.sc(), "dock.bottom");
+    var buf: [512]u8 = undefined;
+    const CANVAS = "pointer 300 150\nframe\nbuttons left\nframe\nbuttons\nframe\n";
+    const drag = START ++ CANVAS ++ SHORTCUT ++ "pointer 300 {d}\nframe\nbuttons left\n" ++
+        "frame\npointer 300 {d}\nframe\nbuttons\nframe\ntext c\nframe\n";
+    const y: i32 = @intFromFloat(pane.y0);
+    s = try replay.run(&w.app, try std.fmt.bufPrint(&buf, drag, .{ y - 2, y - 30 }));
+    try t.expect((try rectOf(&s, w.sc(), "dock.bottom")).y0 < pane.y0);
+    try t.expectEqualStrings("abc", w.chat().pane.draft.items);
+    // From the canvas the key gives the caret back; from the box it shuts the pane.
+    _ = try replay.run(&w.app, START ++ CANVAS ++ SHORTCUT ++ "text d\nframe\n" ++ SHORTCUT);
+    try t.expectEqualStrings("abcd", w.chat().pane.draft.items);
+    try t.expect(!e.docks.isOpen("agent"));
+    _ = try replay.run(&w.app, START ++ SHORTCUT);
+    try t.expect(e.docks.shown(.bottom) != null and e.docks.isOpen("agent"));
+}
+
 test "in a low pane the question gives way: its answers and the box stay in the window" {
     var w: World = undefined;
     try w.init(&.{}, true);
@@ -1910,21 +1952,26 @@ test "in a low pane the question gives way: its answers and the box stay in the 
     v.rows.rows.items(.ask)[row] = r.ask.id;
     for ([_][]const u8{ "one", "two" }) |x| try v.queue.add(v.gpa, x, false);
     const e = &w.sc().ed;
-    for ([_]bool{ false, true }) |bottom| {
-        if (bottom) {
+    // At the side, under the canvas, and there in a narrow window, where the answers take lines.
+    for ([_][3]u32{ .{ 0, 1000, 420 }, .{ 1, 1000, 420 }, .{ 1, 520, 600 } }) |c| {
+        if (c[0] == 1) {
             try e.docks.moveTo(e.gpa, e.panes, "agent", .bottom);
             w.sc().chrome.keep(w.sc().strings.find("dock.bottom.split").?, 60); // as far as it goes
         }
         e.flags.ui_stale = true;
         var s: replay.Run = undefined;
-        const FRAMES = "frame\nviewport 1000 420\nframe\nframe\nframe\nframe\n";
-        for (0..3) |_| s = try replay.runWith(&w.app, FRAMES, World.REAL);
+        const FRAMES = "frame\nviewport {d} {d}\nframe\nframe\nframe\nframe\n";
+        var rec: [80]u8 = undefined;
+        const script = try std.fmt.bufPrint(&rec, FRAMES, .{ c[1], c[2] });
+        for (0..3) |_| s = try replay.runWith(&w.app, script, World.REAL);
         const pane = try rectOf(&s, w.sc(), "agent.pane");
         var buf: [40]u8 = undefined;
         const no = try std.fmt.bufPrint(&buf, "core.agent.deny.{d}w", .{r.ask.id});
         for ([_][]const u8{ no, "agent.input.0", "agent.halt", "core.agent.ask.title" }) |id| {
             const at = try rectOf(&s, w.sc(), id);
-            if (at.y0 >= pane.y0 and at.y1 <= pane.y1 and at.y1 <= 420) continue;
+            const wide = at.x0 >= pane.x0 and at.x1 <= pane.x1;
+            const high = at.y0 >= pane.y0 and at.y1 <= pane.y1;
+            if (wide and high and at.y1 <= @as(f32, @floatFromInt(c[2]))) continue;
             std.debug.print("{s}: {any} in {any}\n", .{ id, at, pane });
             return error.OutsideThePane;
         }

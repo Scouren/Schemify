@@ -43,20 +43,24 @@ fn gapOf(split: Props) f32 {
     return @max(split.px(.gap), 4);
 }
 
+/// The divider's id in its split's.
+pub const DIVIDER = 1;
+
 /// Px a pane has at least beside another one, and above or below one: its names can be read, its
 /// head and a few rows seen. And the same of the pane that takes what room there is, the drawing's.
 const PANE_MIN = [2]f32{ 150, 80 };
 const MAIN_MIN = [2]f32{ 320, 200 };
 
-/// The agent's pane under the canvas: its composer, with a question and its answers.
-const CHAT_MIN: f32 = 300;
+/// The same of the agent's pane: the buttons under its message box, and under the canvas also a
+/// question with its answers.
+const CHAT_MIN = [2]f32{ 278, 340 };
 
 /// The px pane `kept` has at least along axis `along`.
 fn least(w: *const Walk, kept: NodeIx, along: usize) f32 {
     const t = w.m.t;
     const chat = if (w.m.s.find("agent.pane")) |s| t.nodes.find(s) orelse 0 else 0;
     const holds = chat > kept and chat < t.nodes.items(.end)[kept];
-    return if (holds and along == 1) CHAT_MIN else PANE_MIN[along];
+    return if (holds) CHAT_MIN[along] else PANE_MIN[along];
 }
 
 /// `px` of the kept pane of `split`, which is `total` px long, inside what both its panes need;
@@ -69,11 +73,12 @@ fn held(w: *const Walk, split: NodeIx, px: f32, total: f32) f32 {
     const beside = if (kept == split + 1) t.nodes.next(kept) else split + 1;
     const low = @min(least(w, kept, along), total);
     assert(beside < t.nodes.items(.end)[split]);
-    return std.math.clamp(px, low, @max(total - gapOf(sp) - need(t, beside, along), low));
+    return std.math.clamp(px, low, @max(total - gapOf(sp) - need(w, beside, along), low));
 }
 
 /// The px pane `i` needs: a split along the same axis needs those of both its panes.
-fn need(t: *const ui.UiTables, i: NodeIx, along: usize) f32 {
+fn need(w: *const Walk, i: NodeIx, along: usize) f32 {
+    const t = w.m.t;
     var px: f32 = 0;
     var at = i;
     // Bounded: a pane comes after its split.
@@ -82,7 +87,7 @@ fn need(t: *const ui.UiTables, i: NodeIx, along: usize) f32 {
         const other = if (kept == at + 1) t.nodes.next(kept) else at + 1;
         const two = other < t.nodes.items(.end)[at];
         if (two and Props.of(t, at).row() == (along == 0)) {
-            px += gapOf(Props.of(t, at)) + PANE_MIN[along];
+            px += gapOf(Props.of(t, at)) + least(w, kept, along);
         }
         assert(kept > at);
         at = if (two) other else kept;
@@ -153,7 +158,7 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const row = p.row();
     const gap = gapOf(p);
     assert(gap >= 4);
-    const id = idOf(t, split).with(1);
+    const id = idOf(t, split).with(DIVIDER);
     var s: Style = .{ .fill = p.color(.bg), .cursor = if (row) .col_resize else .row_resize };
     s.size = if (row) .{ .px(gap), .fill } else .{ .fill, .px(gap) };
     const n = w.f.leaf(id, s);

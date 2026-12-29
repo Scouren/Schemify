@@ -1,5 +1,5 @@
 == base @default
-edits 4405 rejects 0
+edits 4406 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -1083,7 +1083,7 @@ s 602 "lay-td-bad" 00004402 fg=3324520703 font=12 width=130
 s 603 "lay-why" 00000c02 fg=1886417151 font=12 pad=10
 s 604 "lay-actions" 00043800 pad=10 pad-y=8 gap=6 dir=1
 s 605 "lay-button" 00010b80 border-color=2694881535 border=1 radius=4 pad=8 height=24
-keys 173
+keys 174
 k 00000020 Space 0 "tools.cycle_manhattan"
 k 00000021 ! 0 "tools.break_wires_at_selected_instance_pins"
 k 00000023 # 0 "highlight.highlight_duplicate_instance_names"
@@ -1214,6 +1214,7 @@ k 03000063 Ctrl+Shift+C 0 "tools.insert_circle"
 k 03000066 Ctrl+Shift+F 0 "view.zoom_selection"
 k 03000068 Ctrl+Shift+H 0 "symbol.make_schematic_and_symbol_from_selected"
 k 0300006a Ctrl+Shift+J 0 "view.toggle_bottom"
+k 0300006a Ctrl+Shift+J 11 "view.toggle_bottom"
 k 0300006b Ctrl+Shift+K 0 "highlight.highlight_selected_net_pins"
 k 0300006c Ctrl+Shift+L 0 "view.toggle_right"
 k 0300006c Ctrl+Shift+L 11 "view.toggle_right"
