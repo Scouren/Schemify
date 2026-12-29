@@ -16,7 +16,6 @@ const Screen = app_mod.Screen;
 /// The window's own limits: what does not fit a frame fails the replay.
 const WINDOW: replay.Options = .{ .size = .{ 1200, 1000 }, .limits = app_mod.LIMITS };
 const START = "frame\nviewport 1200 1000\nframe\nframe\n";
-const ENTER = "press 40\nframe\nrelease 40\nframe\nframe\n";
 const BACKSPACE = "press 42\nframe\nrelease 42\nframe\nframe\n";
 
 const Rig = struct {
@@ -122,9 +121,11 @@ test "a model's body in the cell settings keeps its end" {
         defer r.deinit();
         try t.expectEqualStrings(was, try r.body());
         try r.run("view.cell", "");
-        try r.play("cell.impl.0.body", ENTER, "");
+        // Leaving the field gives its text back.
+        const next = "cell.impl.0.model";
+        try r.play("cell.impl.0.body", "", next);
         try t.expectEqualStrings(was, try r.body());
-        try r.play("cell.impl.0.body", BACKSPACE ++ ENTER, "");
+        try r.play("cell.impl.0.body", BACKSPACE, next);
         try expectEdited(was, try r.body());
     }
 }

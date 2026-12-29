@@ -32,6 +32,7 @@ const Known = struct { face: Face, ascii: [128]f32 };
 /// The regular and the bold one, read the first time either is asked for.
 // ponytail: process-global too; they are the program's own bytes.
 var faces: [2]?Known = .{ null, null };
+var mono_face: ?Face = null;
 
 /// A label's text: its size and whether it is bold.
 pub const Type = struct { px: f32, bold: bool = false };
@@ -48,6 +49,14 @@ fn advance(c: u21, bold: bool) f32 {
     if (known.* == null) known.* = read(if (bold) ui_fonts.bold else ui_fonts.noto);
     const k = &known.*.?;
     return if (c < k.ascii.len) k.ascii[c] else ofFace(&k.face, c);
+}
+
+/// The advance of the monospace face, in font sizes.
+pub fn monoAdvance() f32 {
+    if (!real_text) return MONO;
+    // tidy: allow(swallowed-error) the window parsed the same bytes to draw any text at all
+    if (mono_face == null) mono_face = Face.parse(ui_fonts.mono, 0) catch unreachable;
+    return ofFace(&mono_face.?, '0');
 }
 
 fn read(bytes: []const u8) Known {

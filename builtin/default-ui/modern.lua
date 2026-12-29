@@ -112,7 +112,7 @@ return {
   { "style", "docs-source", border_color = "@line" },
   { "style", "text-pane", bg = "@bg" },
   { "style", "text-view", bg = "@bg" },
-  { "style", "text-view-body", fg = "@text" },
+  { "style", "text-view-body", fg = "@text", accel_fg = "@dim", active_bg = "@sel" },
 
   -- --- status colours (meaning, exempt from the accent budget; retuned for dark panels) ----------
   { "style", "docs-value", fg = "6fcf7f" },
@@ -223,6 +223,7 @@ return {
   { "style", "cell-section", fg = "@accent-fg" },
   { "style", "cell-block", bg = "@raised" },
   { "style", "cell-key", fg = "@muted" },
+  { "style", "cell-button", bg = "@chrome2", border_color = "@line2" },
   { "style", "cell-input", bg = "@bg", border_color = "@line" },
   { "style", "cell-body", bg = "@bg", border_color = "@line" },
 

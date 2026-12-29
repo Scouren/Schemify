@@ -75,11 +75,11 @@ pub fn push(in: *const Input, ch: *const view.Chrome, out: *view.Intents) void {
     for (in.events) |e| {
         if (e.kind != .press and e.kind != .repeat) continue;
         // Ctrl+C over selected chat text copied that (`select.zig`), not the canvas's objects.
-        if (ch.focus == .none and ch.select.takes(e)) continue;
+        if (ch.focus == .none and (ch.select.takes(e) or ch.lines.takes(e))) continue;
         if (ch.focus == .none and keyed.own(ch, e.code)) continue; // it pressed a row of the chat
         const code = keyOf(e.code, e.mods.shift) orelse continue;
         const chord = keymap.Chord.init(modsOf(e.mods), code);
-        out.push(.{ .key = .{ .chord = chord, .typing = ch.focus != .none } });
+        out.push(.{ .key = .{ .chord = chord, .typing = ch.focus != .none or ch.typed } });
     }
 }
 

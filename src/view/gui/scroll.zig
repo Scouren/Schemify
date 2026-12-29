@@ -52,10 +52,9 @@ pub const Window = struct {
 };
 
 /// Scroll panes whose children are equal rows, built only where the scroll offset shows them
-/// (a text tab, the checks, a bench's jobs, the chooser), by node id, with the row pitch to
+/// (the checks, a bench's jobs, the chooser), by node id, with the row pitch to
 /// assume before one was measured: so 100,000 rows cost a screenful, not a list.
 pub const WINDOWED = [_]struct { id: []const u8, pitch: f32 }{
-    .{ .id = "textview", .pitch = 16 },
     .{ .id = "checks.list", .pitch = 19 },
     .{ .id = "results.jobs", .pitch = 19 },
     .{ .id = "dialog.choose.list", .pitch = 20 },

@@ -308,4 +308,9 @@ return {
   -- F1: the command palette (VS Code's F1; its Ctrl+Shift+P is xschem's output port here).
   { "key", "F1", "view.palette" },
   { "key", "Ctrl+Shift+J", "view.toggle_bottom" },
+
+  -- In a text field: saving and leaving the program need no click elsewhere first.
+  { "key", "Ctrl+S", "file.save", "when", "text-input" },
+  { "key", "Ctrl+Shift+S", "file.save_as", "when", "text-input" },
+  { "key", "Ctrl+Q", "file.quit", "when", "text-input" },
 }

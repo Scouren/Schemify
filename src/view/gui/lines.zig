@@ -1,0 +1,280 @@
+//! The text of a text tab: numbered lines in the monospace face, one wider than
+//! the pane broken at its edge, any of it marked with the mouse (Shift+click, Ctrl+A) and copied
+//! with Ctrl+C. The node stands as tall as all its rows in the scroll pane around it and builds
+//! those in sight, so a netlist of 16,000 lines costs a screenful.
+
+const std = @import("std");
+const assert = std.debug.assert;
+const lcgf = @import("lcgf");
+const ui = @import("../../entity/ui/ui.zig");
+const cut = @import("cut.zig");
+const look = @import("look.zig");
+const prose = @import("prose.zig");
+const view = @import("ui.zig");
+
+const NodeIx = ui.NodeIx;
+const Walk = view.Walk;
+const Event = std.meta.Elem(@TypeOf(@as(lcgf.input.Input, undefined).events));
+
+/// The nodes this draws: a tab's text, and the lines a search found, which carry their numbers.
+const BODY = "textview.body";
+const HITS = "textview.hits";
+/// A row's height, in font sizes.
+const PITCH = 1.35;
+/// Px between the numbers and the text.
+const GAP = 14;
+/// Rows built past each edge.
+const SPARE = 2;
+/// USB HID codes of A and C.
+const KEY_A = 0x04;
+const KEY_C = 0x06;
+
+/// What is marked of the text shown.
+pub const Mark = struct {
+    /// Bytes of the text: where the press was, where the pointer went.
+    from: u32 = 0,
+    to: u32 = 0,
+    /// The text they are bytes of: its hash (another tab's text has no marks).
+    of: u64 = 0,
+    /// The text was drawn this frame, and the last one: its keys are its own then.
+    drawn: bool = false,
+    live: bool = false,
+
+    /// Whether key event `e` is the text's (no field has the keyboard): Ctrl+C with something
+    /// marked and Ctrl+A are not the canvas's.
+    pub fn takes(m: *const Mark, e: Event) bool {
+        if (!m.live or e.kind != .press) return false;
+        if (!(e.mods.ctrl or e.mods.cmd) or e.mods.shift or e.mods.alt) return false;
+        return e.code == KEY_A or (e.code == KEY_C and m.from != m.to);
+    }
+
+    /// Starts a frame.
+    pub fn next(m: *Mark) void {
+        m.live = m.drawn;
+        m.drawn = false;
+    }
+};
+
+/// How the text lies in the pane.
+const Grid = struct {
+    /// Letters to a row, px of a letter, of a row, and before the text.
+    cols: u32,
+    wide: f32,
+    pitch: f32,
+    left: f32,
+};
+
+/// One row on the screen: its place in the text, the bytes in it, the line it begins (0: it goes
+/// on with one).
+const Row = struct { from: u32, to: u32, line: u32 };
+
+/// The rows of a text one after the other.
+const Rows = struct {
+    text: []const u8,
+    cols: u32,
+    at: u32 = 0,
+    line: u32 = 0,
+    /// Where the line being broken ends; null before a line.
+    end: ?u32 = null,
+
+    fn next(r: *Rows) ?Row {
+        const n: u32 = @intCast(r.text.len);
+        var starts = false;
+        if (r.end == null) {
+            if (r.at > n or (r.at == n and r.line > 0)) return null; // past the final newline
+            const nl = std.mem.indexOfScalarPos(u8, r.text, r.at, '\n') orelse n;
+            r.end = @intCast(nl);
+            r.line += 1;
+            starts = true;
+        }
+        const from = r.at;
+        const to = chars(r.text[0..r.end.?], from, r.cols);
+        r.at = to;
+        if (to == r.end.?) {
+            r.at = to + 1;
+            r.end = null;
+        }
+        return .{ .from = from, .to = to, .line = if (starts) r.line else 0 };
+    }
+};
+
+/// The byte `n` characters after `from`, at most the end.
+fn chars(text: []const u8, from: u32, n: u32) u32 {
+    var at: usize = from;
+    for (0..n) |_| {
+        if (at >= text.len) break;
+        at += 1;
+        while (at < text.len and text[at] & 0xc0 == 0x80) at += 1;
+    }
+    return @intCast(at);
+}
+
+/// Whether node `id` is drawn here.
+pub fn owns(id: []const u8) bool {
+    return std.mem.eql(u8, id, BODY) or std.mem.eql(u8, id, HITS);
+}
+
+/// Draws node `i`'s `value` in the scroll pane it stands in.
+pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
+    const f = w.f;
+    const m = &w.ch.lines;
+    const text = w.str(i, .value);
+    assert(text.len < std.math.maxInt(u32));
+    m.drawn = true;
+    const hash = std.hash.Wyhash.hash(0, text);
+    if (m.of != hash) m.* = .{ .of = hash, .drawn = true, .live = m.live };
+    const id = view.idOf(w.m.t, i);
+    const box = f.lastRect(id);
+    const px = p.fontPx();
+    const wide = cut.monoAdvance() * px;
+    const digits = std.fmt.count("{d}", .{std.mem.count(u8, text, "\n") + 1});
+    const numbered = std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), BODY);
+    const gutter = @round(@as(f32, @floatFromInt(@max(digits, 3))) * wide) + GAP;
+    const left = if (numbered) gutter else 0;
+    const room = @max(box.x1 - box.x0 - left, 0) / wide;
+    const g: Grid = .{
+        .cols = if (room < 8) 80 else @intFromFloat(@floor(room)), // 80: not laid out yet
+        .wide = wide,
+        .pitch = @round(px * PITCH),
+        .left = left,
+    };
+    // ponytail: the whole text is walked each frame, 256 KB at most (`text_tab.BYTES`); keep the
+    // rows' starts between frames when that shows in a profile.
+    var count: u32 = 0;
+    var it: Rows = .{ .text = text, .cols = g.cols };
+    while (it.next()) |_| count += 1;
+    const high = @as(f32, @floatFromInt(count)) * g.pitch;
+    const n = f.open(id, .{ .size = .{ .fill, .px(high) } });
+    defer f.close();
+    const r = f.interact(n, .button);
+    f.setCursor(.text, r.hovered);
+    const pane = f.lastRect(view.idOf(w.m.t, w.parent().?.node));
+    const above = @max(pane.y0 - box.y0, 0) / g.pitch;
+    const first = @as(u32, @intFromFloat(@floor(above))) -| SPARE;
+    const shown = @as(u32, @intFromFloat(@ceil((pane.y1 - pane.y0) / g.pitch))) + 2 * SPARE;
+    if (r.pressed or r.held) mark(w, r, box, pane, g, text);
+    if (w.ch.focus == .none and w.m.dialog == ui.NO_NODE) for (f.in.events) |e| {
+        if (!m.takes(e)) continue;
+        if (e.code == KEY_A) {
+            m.from, m.to = .{ 0, @intCast(text.len) };
+        } else f.ctx.platform.clipboard = text[@min(m.from, m.to)..@max(m.from, m.to)];
+    };
+    const ink: Ink = .{
+        .all = text,
+        .marked = .{ @min(m.from, m.to), @max(m.from, m.to) },
+        .grid = g,
+        .text = .{ .px = px, .font = prose.MONO, .color = p.color(.fg) },
+        .number = p.color(.@"accel-fg"),
+        .band = p.color(.@"active-bg"),
+    };
+    it = .{ .text = text, .cols = g.cols };
+    var k: u32 = 0;
+    while (it.next()) |row| : (k += 1) {
+        if (k < first) continue;
+        if (k >= first + shown) break;
+        draw(f, &ink, row, @as(f32, @floatFromInt(k)) * g.pitch);
+    }
+}
+
+const Ink = struct {
+    /// All of the text, its marks and how it lies.
+    all: []const u8,
+    marked: [2]u32,
+    grid: Grid,
+    text: lcgf.types.TextStyle,
+    number: lcgf.types.Color,
+    band: lcgf.types.Color,
+};
+
+/// One row at `y`: its marked part, its line's number, its text.
+fn draw(f: *lcgf.frame.Frame, ink: *const Ink, row: Row, y: f32) void {
+    const g, const text = .{ ink.grid, ink.all };
+    assert(row.from <= row.to);
+    const lo = @max(ink.marked[0], row.from);
+    const hi = @min(ink.marked[1], row.to + 1); // the newline marks a sliver past the end
+    if (lo < hi) {
+        const x = letters(text[row.from..lo]);
+        const past = @intFromBool(hi > row.to);
+        const n = letters(text[lo..@min(hi, row.to)]) + @as(f32, @floatFromInt(past)) / 2;
+        _ = f.leaf(.none, .{
+            .float = true,
+            .offset = .{ g.left + x * g.wide, y },
+            .size = .{ .px(n * g.wide), .px(g.pitch) },
+            .fill = ink.band,
+        });
+    }
+    const base = y + @round((g.pitch - ink.text.px * 1.1) / 2);
+    if (row.line > 0 and g.left > 0) {
+        var buf: [16]u8 = undefined;
+        const number = std.fmt.bufPrint(&buf, "{d}", .{row.line}) catch @panic("ten digits fit");
+        const x = g.left - GAP - @as(f32, @floatFromInt(number.len)) * g.wide;
+        var ts = ink.text;
+        ts.color = ink.number;
+        _ = f.textStyled(number, ts, .{ .float = true, .offset = .{ x, base } });
+    }
+    if (row.to > row.from) {
+        const at: lcgf.types.Style = .{ .float = true, .offset = .{ g.left, base } };
+        _ = f.textStyled(text[row.from..row.to], ink.text, at);
+    }
+}
+
+fn letters(text: []const u8) f32 {
+    var n: u32 = 0;
+    for (text) |c| n += @intFromBool(c & 0xc0 != 0x80);
+    return @floatFromInt(n);
+}
+
+/// The press and the drag: the mark goes to the letter under the pointer, and a drag past the
+/// pane's edge turns it.
+fn mark(
+    w: *Walk,
+    r: lcgf.types.Response,
+    box: lcgf.types.Rect,
+    pane: lcgf.types.Rect,
+    g: Grid,
+    text: []const u8,
+) void {
+    const m = &w.ch.lines;
+    const at = w.f.in.pointer;
+    const y = std.math.clamp(at[1], pane.y0, pane.y1 - 1) - box.y0;
+    const want: u32 = @intFromFloat(@max(@floor(y / g.pitch), 0));
+    const col: u32 = @intFromFloat(@max(@round((at[0] - box.x0 - g.left) / g.wide), 0));
+    var it: Rows = .{ .text = text, .cols = g.cols };
+    var k: u32 = 0;
+    m.to = while (it.next()) |row| : (k += 1) {
+        if (k == want) break chars(text[0..row.to], row.from, col);
+    } else @intCast(text.len);
+    if (r.pressed and !w.f.in.mods.shift) m.from = m.to;
+    const turn: f32 = if (at[1] < pane.y0) -1 else if (at[1] >= pane.y1) 1 else return;
+    const id = w.m.t.nodes.items(.id)[w.parent().?.node];
+    const limit = @max(box.y1 - box.y0 - (pane.y1 - pane.y0), 0);
+    w.ch.keep(id, std.math.clamp(w.ch.kept(id, 0) + turn * g.pitch, 0, limit));
+    w.f.ctx.waker.post();
+}
+
+test "rows break at the pane's width, number their lines and end at the final newline" {
+    const t = std.testing;
+    var it: Rows = .{ .text = "abcde\n\nµµ\n", .cols = 3 };
+    const want = [_]Row{
+        .{ .from = 0, .to = 3, .line = 1 }, .{ .from = 3, .to = 5, .line = 0 },
+        .{ .from = 6, .to = 6, .line = 2 }, .{ .from = 7, .to = 11, .line = 3 },
+    };
+    for (want) |x| try t.expectEqual(x, it.next().?);
+    try t.expectEqual(@as(?Row, null), it.next());
+    var none: Rows = .{ .text = "", .cols = 3 };
+    try t.expectEqual(@as(u32, 1), none.next().?.line); // an empty text is one empty line
+    try t.expect(none.next() == null);
+}
+
+test "the keys that copy and mark all are the text's while it is shown" {
+    const t = std.testing;
+    const c: Event = .{ .kind = .press, .code = KEY_C, .mods = .{ .ctrl = true } };
+    var m: Mark = .{ .from = 1, .to = 1, .drawn = true };
+    try t.expect(!m.takes(c));
+    m.next();
+    try t.expect(!m.takes(c)); // nothing marked: the canvas's
+    m.to = 4;
+    try t.expect(m.takes(c));
+    m.next(); // it was not drawn again
+    try t.expect(!m.takes(c));
+}

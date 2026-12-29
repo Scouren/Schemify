@@ -1,3 +1,4 @@
+//! A field that loses the keyboard gives its text back when its command sets a value.
 //! What a field gives back is all of its text or nothing: a value longer than the edit buffer is
 //! read only and says so, and a paste with no room for all of it is refused and said. For every
 //! kind of field, whatever its node is called.
@@ -27,15 +28,20 @@ const Rig = struct {
     /// What the field gave back, the last of it, and how much it refused.
     gave: std.ArrayList(u8) = .empty,
     times: u32 = 0,
+    commands: u32 = 0,
     refused: u32 = 0,
 
     fn init(r: *Rig, kind: []const u8, value: []const u8) !void {
+        return r.initFor(kind, value, "c");
+    }
+
+    fn initFor(r: *Rig, kind: []const u8, value: []const u8, command: []const u8) !void {
         r.* = .{};
         var text: std.Io.Writer.Allocating = .init(gpa);
         defer text.deinit();
         const w = &text.writer;
         try w.print("style box\n  width 600\nnode w window\nnode any.name {s}\n  parent w\n" ++
-            "  style box\n  command c\n  input i\n  value \"", .{kind});
+            "  style box\n  command {s}\n  input i\n  value \"", .{ kind, command });
         for (value) |b| if (b == '\n') try w.writeAll("\\n") else try w.writeByte(b);
         try w.writeAll("\"\n");
         var c: ui.Contribution = .{};
@@ -63,6 +69,13 @@ const Rig = struct {
         r.step(&.{}, "", false);
     }
 
+    /// Enter, or in a text area Ctrl+Enter: Enter starts a line there.
+    fn submit(r: *Rig, kind: []const u8) void {
+        const area = std.mem.eql(u8, kind, "text_area");
+        r.step(&.{.{ .kind = .press, .code = ENTER, .mods = .{ .ctrl = area } }}, "", false);
+        r.step(&.{.{ .kind = .release, .code = ENTER }}, "", false);
+    }
+
     fn paste(r: *Rig, text: []const u8) void {
         r.step(&.{.{ .kind = .text, .len = @intCast(text.len) }}, text, false);
         r.step(&.{}, "", false);
@@ -82,7 +95,10 @@ const Rig = struct {
         view.draw(&f, &m, &ch, &intents);
         r.out = f.end(.{});
         for (intents.slice()) |i| switch (i) {
-            .command => |c| r.take(c.arg),
+            .command => |c| {
+                r.commands += 1;
+                r.take(c.arg);
+            },
             .input => |c| r.take(c.text),
             .refused => r.refused += 1,
             else => {},
@@ -124,11 +140,11 @@ test "a field gives back all of its text or nothing" {
         var r: Rig = undefined;
         try r.init(kind, value);
         defer r.deinit();
-        r.key(ENTER); // submits it as it is
+        r.submit(kind); // as it is
         if (n > CAP) {
             for ([_]u8{ BACKSPACE, ENTER }) |k| r.key(k);
             r.paste("x");
-            r.key(ENTER);
+            r.submit(kind);
             try t.expectEqual(@as(u32, 0), r.times);
             try t.expect(r.shows("Read-only"));
             continue;
@@ -142,6 +158,32 @@ test "a field gives back all of its text or nothing" {
         const less = value.len - r.gave.items.len;
         try t.expect(less == 1 or less == 2); // a letter
     };
+}
+
+test "a field that loses the keyboard gives its text back when its command sets a value" {
+    for ([_][]const u8{ "cell.set", "agent.send" }, 0..) |command, k| {
+        var r: Rig = undefined;
+        try r.initFor("text_input", "600m", command);
+        defer r.deinit();
+        r.paste("x");
+        r.ctx.inter.focus = 0; // Tab, or a press elsewhere
+        r.step(&.{}, "", false);
+        try t.expectEqual(@as(u32, @intFromBool(k == 0)), r.commands);
+        if (k == 0) try t.expect(std.mem.indexOfScalar(u8, r.gave.items, 'x') != null);
+        r.step(&.{}, "", false);
+        try t.expect(r.commands < 2); // once
+    }
+}
+
+test "Enter starts a line in a text area, Ctrl+Enter gives it back" {
+    var r: Rig = undefined;
+    try r.init("text_area", "a");
+    defer r.deinit();
+    r.key(ENTER);
+    try t.expectEqual(@as(u32, 0), r.commands);
+    try t.expect(std.mem.indexOfScalar(u8, r.gave.items, '\n') != null);
+    r.submit("text_area");
+    try t.expectEqual(@as(u32, 1), r.commands);
 }
 
 test "a paste with no room for all of it changes nothing and is said" {

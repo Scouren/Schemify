@@ -144,7 +144,7 @@ test "the contribution is a projection in a fixed order" {
     try t.expect(std.mem.startsWith(u8, a, "remove docs.pane\n"));
     try t.expect(has(a, "set switch.schematic style viewsw-on\n"));
     try t.expect(has(a, "set switch.symbol style viewsw\nset switch.symbol disabled 0\n"));
-    try t.expect(has(a, "set status.mode label ngspice\n"));
+    try t.expect(has(a, "set status.mode label \"ngspice\"\n"));
     try t.expect(has(a, "  label \"(none)\"\n  disabled 1\n"));
     try t.expect(has(a, "set simulation.show_netlist_after_netlist_command checked 1\n"));
     try t.expect(has(a, "node tools.layout_open item\n"));
@@ -217,11 +217,8 @@ test "the context menu, layers and a text tab write their rows" {
     a = try present(&shell, &e, &m);
     try t.expect(has(a, "remove view.switch\n"));
     try t.expect(has(a, "remove canvas\n"));
-    try t.expect(has(a, "node textview.line.0 label\n  parent textview\n"));
-    try t.expect(has(a, "  label \"    1  * \\\"x\\\"\"\n"));
-    try t.expect(has(a, "node textview.line.1 label\n"));
-    try t.expect(!has(a, "textview.line.2"));
-    try t.expect(!has(a, "textview.body"));
+    try t.expect(has(a, "node textview.body prose\n  parent textview\n"));
+    try t.expect(has(a, "  value \"* \\\"x\\\"\\nR1 a b 1k\"\n"));
 }
 
 test "the palette lists, ranks and runs as the user" {

@@ -627,6 +627,7 @@ test {
     _ = @import("view/gui/keyed.zig");
     _ = @import("view/gui/keys.zig");
     _ = @import("view/gui/layout_preview.zig");
+    _ = @import("view/gui/lines.zig");
     _ = @import("view/gui/look.zig");
     _ = @import("view/gui/overlay.zig");
     _ = @import("view/gui/pictures.zig");

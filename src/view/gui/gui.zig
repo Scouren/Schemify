@@ -5,6 +5,7 @@
 
 pub const ui = @import("ui.zig");
 pub const keys = @import("keys.zig");
+pub const field = @import("field.zig");
 pub const look = @import("look.zig");
 pub const row = @import("row.zig");
 pub const cut = @import("cut.zig");
@@ -15,6 +16,7 @@ pub const waves = @import("waves.zig");
 pub const layout_preview = @import("layout_preview.zig");
 pub const prose = @import("prose.zig");
 pub const select = @import("select.zig");
+pub const lines = @import("lines.zig");
 pub const pictures = @import("pictures.zig");
 
 test {
