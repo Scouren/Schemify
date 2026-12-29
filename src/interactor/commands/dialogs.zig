@@ -26,6 +26,7 @@ const layout_cmd = @import("layout_cmd.zig");
 const saving = @import("saving.zig");
 const choose_pick = @import("choose_pick.zig");
 const search_cmd = @import("search_cmd.zig");
+const disk = @import("disk.zig");
 const docs_cmd = @import("docs_cmd.zig");
 const props_cmd = @import("props_cmd.zig");
 const script_cmd = @import("script_cmd.zig");
@@ -111,7 +112,7 @@ pub fn fieldTyped(e: *Editor, node: []const u8, text: []const u8) Allocator.Erro
 }
 
 /// The recovery dialog's answer: replays the journal's unsaved edits of its document (`recover`) or
-/// drops them, and says how it went.
+/// drops them, and says how it went; of a change on disk that meets unsaved edits, whose stand.
 fn decideRecovery(e: *Editor, recover: bool) Allocator.Error!bool {
     const h = switch (e.dialogs.open) {
         .recover => |r| r.doc,
@@ -120,6 +121,10 @@ fn decideRecovery(e: *Editor, recover: bool) Allocator.Error!bool {
     e.closeDialog();
     _ = e.session.takeOffer(h);
     if (e.project.doc(h) == null) return true; // closed meanwhile
+    if (e.project.conflicts(h) != null) {
+        try disk.settle(e, h, recover);
+        return true;
+    }
     const name = e.session.docs.name(h);
     if (recover) {
         if (e.project.recover(e.gpa, h)) |n| {
@@ -142,7 +147,7 @@ fn decideRecovery(e: *Editor, recover: bool) Allocator.Error!bool {
             }),
         }
     }
-    e.session.docs.bump(h);
+    e.changed(h);
     try saving.flushJournal(e, h);
     assert(e.session.takeOffer(h) == null);
     return true;

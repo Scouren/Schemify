@@ -271,7 +271,7 @@ test "reload reads the file again unless the document has unsaved edits" {
     try f.init(null);
     defer f.deinit();
     try f.run("file.reload", "");
-    try t.expectEqualStrings("file unchanged", f.e.status());
+    try t.expectEqualStrings("a.shcomp is as it is on disk", f.e.status());
     const other = "schemify 1 shcomp\n  doc other\n\nimpl sch schematic\n";
     try f.tmp.dir.writeFile(t.io, .{ .sub_path = "a.shcomp", .data = other });
     try f.run("file.reload", "");

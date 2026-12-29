@@ -88,6 +88,7 @@ pub const Project = struct {
     pub const saved = sync.saved;
     pub const externalChange = sync.externalChange;
     pub const conflicts = sync.conflicts;
+    pub const fileGone = sync.fileGone;
     pub const resolveConflicts = sync.resolveConflicts;
     pub const setUndoBudget = undo_budget.setUndoBudget;
 

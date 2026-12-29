@@ -17,6 +17,7 @@ const files = @import("files.zig");
 const saving = @import("saving.zig");
 const shell = @import("shell.zig");
 const chores = @import("chores.zig");
+const disk = @import("disk.zig");
 const choose_pick = @import("choose_pick.zig");
 const dialogs = @import("dialogs.zig");
 const visual_compare = @import("visual_compare.zig");
@@ -166,6 +167,8 @@ pub fn openCell(
     defer arena.deinit();
     const f = try cellFile(e, arena.allocator(), row);
     const path = f.path orelse return openBundled(e, arena.allocator(), f, then, sel);
+    // Two libraries may hold one file: it opens once.
+    if (e.session.docs.handleOf(&e.project, path)) |h| return arrived(e, h, then, sel);
     try queue(e, path, f.rel, f.lib, then, sel);
 }
 
@@ -182,7 +185,7 @@ pub fn cellFile(e: *const Editor, a: Allocator, row: u32) Allocator.Error!CellFi
     const dir = e.session.libDir(lib) orelse {
         return .{ .lib = lib, .rel = rel.written(), .path = null };
     };
-    const path = try std.fs.path.join(a, &.{ dir, rel.written() });
+    const path = try std.fs.path.resolveAlloc(a, &.{ dir, rel.written() });
     return .{ .lib = lib, .rel = rel.written(), .path = path };
 }
 
@@ -291,7 +294,7 @@ fn finish(e: *Editor, io: std.Io, r: saving.Read, bytes: []const u8) Allocator.E
             const h = (try openBytes(e, r.lib, r.path, r.rel, bytes, journal)) orelse return;
             try arrived(e, h, r.then, sel);
         },
-        .reload => |h| try reloaded(e, h, bytes),
+        .reload => |h| _ = try disk.take(e, h, bytes),
         .waves => try waves.show(e, r.rel, bytes),
         .merge, .compare, .descend => {
             const h = (try openBytes(e, r.lib, r.path, r.rel, bytes, null)) orelse return;
@@ -364,28 +367,6 @@ fn failed(e: *Editor, r: saving.Read, err: anyerror) Allocator.Error!void {
         .waves => try e.sayf("waves {s}: {t}", .{ r.rel, err }),
         .descend => try e.sayf("descend {s}: {t}", .{ r.rel, err }),
         .compare => try e.sayf("compare {s}: {t}", .{ r.rel, err }),
-    }
-}
-
-fn reloaded(e: *Editor, h: DocHandle, bytes: []const u8) Allocator.Error!void {
-    assert(e.project.doc(h) != null);
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    var diags: std.ArrayList(format.Diagnostic) = .empty;
-    defer diags.deinit(e.gpa);
-    const a = arena.allocator();
-    const r = e.project.externalChange(e.gpa, a, h, bytes, &diags) catch |err| switch (err) {
-        error.OutOfMemory => return error.OutOfMemory,
-        else => return e.sayf("reload: {t}", .{err}),
-    };
-    switch (r) {
-        .unchanged => try e.say("file unchanged"),
-        .unreadable => try e.sayf("reload: {s} does not parse", .{e.session.docs.name(h)}),
-        else => {
-            try e.sayf("reloaded ({t})", .{r});
-            e.session.docs.bump(h);
-            try saving.flushJournal(e, h);
-        },
     }
 }
 

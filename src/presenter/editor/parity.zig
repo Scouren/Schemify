@@ -164,10 +164,22 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
             try w.writeAll("\nset dialog.edit_file.text input field.typed\n");
         },
         .recover => |r| {
-            try w.writeAll("set dialog.recover.title label ");
-            try w.writeByte('"');
+            const theirs = e.project.conflicts(r.doc) != null; // it changed on disk
+            const one = r.records == 1;
+            try w.writeAll("set dialog.recover.title label \"");
             try rec.escape(w, e.session.docs.name(r.doc));
-            try w.print(": {d} unsaved edit(s) from a crash can be recovered\"\n", .{r.records});
+            try w.writeAll(if (theirs) " changed on disk" else " was not saved");
+            try w.print("\"\nset dialog.recover.why label \"{d} ", .{r.records});
+            try w.writeAll(if (theirs)
+                if (one) "change meets yours. Whose stands?" else "changes meet yours. Whose stand?"
+            else if (one)
+                "edit of the last session can be recovered."
+            else
+                "edits of the last session can be recovered.");
+            try w.writeAll("\"\n");
+            if (!theirs) return;
+            try w.writeAll("set dialog.recover.ok label \"Keep mine\"\n" ++
+                "set dialog.recover.discard label \"Take the file's\"\n");
         },
         .none, .choose, .props, .text, .plugins, .settings, .store, .palette => {},
         .chats, .chat_activity, .grants => {},

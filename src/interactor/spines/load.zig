@@ -31,7 +31,14 @@ pub const Extra = struct { path: []const u8, bytes: []const u8 };
 
 /// What a spine call borrows: the I/O, the project's allocator, the arena that holds the
 /// texts it returns, and the cell files that exist only for this call.
-pub const Ctx = struct { io: Io, gpa: Allocator, a: Allocator, extra: []const Extra = &.{} };
+pub const Ctx = struct {
+    io: Io,
+    gpa: Allocator,
+    a: Allocator,
+    extra: []const Extra = &.{},
+    /// The journal of the cell file opened, whose unsaved edits it is offered (`Opened.recovery`).
+    journal: ?[]const u8 = null,
+};
 
 /// A loaded project. Invariant: `lib_dir.len == project.libs.rows.len`.
 pub const Loaded = struct {

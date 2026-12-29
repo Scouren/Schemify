@@ -1,7 +1,8 @@
 //! The open-documents table: one row per document the session opened, with its file path, journal
 //! path and change epoch.
 //!
-//! Columns `handle`, `path`, `journal`, `epoch`, always the same length, ≤ `doc.open.DOCS_MAX`.
+//! Columns `handle`, `path`, `journal`, `epoch`, `seen`, always the same length, ≤
+//! `doc.open.DOCS_MAX`.
 //! Rows are never removed: a closed document keeps its row, so `handleOf` returns the live
 //! row only. The paths are owned (`gpa`). `epoch` wraps on every commit, undo, redo,
 //! reload, recovery decision and compaction (`bump`); the scene and symbol caches key on
@@ -13,12 +14,16 @@ const Allocator = std.mem.Allocator;
 const doc = @import("../doc/doc.zig");
 const DocHandle = doc.open.DocHandle;
 
+/// A document's file as it was last looked at (`interactor/commands/disk.zig`); all zero: never.
+pub const Seen = struct { ns: i96 = 0, size: u64 = 0, gone: bool = false };
+
 /// The open-documents table.
 pub const Docs = struct {
     handle: std.ArrayList(DocHandle) = .empty,
     path: std.ArrayList([]u8) = .empty,
     journal: std.ArrayList([]u8) = .empty,
     epoch: std.ArrayList(u32) = .empty,
+    seen: std.ArrayList(Seen) = .empty,
 
     /// Frees the rows.
     pub fn deinit(d: *Docs, gpa: Allocator) void {
@@ -31,6 +36,7 @@ pub const Docs = struct {
         d.path.deinit(gpa);
         d.journal.deinit(gpa);
         d.epoch.deinit(gpa);
+        d.seen.deinit(gpa);
         d.* = undefined;
     }
 
@@ -40,6 +46,7 @@ pub const Docs = struct {
         assert(d.path.items.len == n);
         assert(d.journal.items.len == n);
         assert(d.epoch.items.len == n);
+        assert(d.seen.items.len == n);
         return n;
     }
 
@@ -58,6 +65,7 @@ pub const Docs = struct {
         try d.path.ensureUnusedCapacity(gpa, 1);
         try d.journal.ensureUnusedCapacity(gpa, 1);
         try d.epoch.ensureUnusedCapacity(gpa, 1);
+        try d.seen.ensureUnusedCapacity(gpa, 1);
         const p = try gpa.dupe(u8, path);
         errdefer gpa.free(p);
         const j = try gpa.dupe(u8, journal);
@@ -65,6 +73,7 @@ pub const Docs = struct {
         d.path.appendAssumeCapacity(p);
         d.journal.appendAssumeCapacity(j);
         d.epoch.appendAssumeCapacity(0);
+        d.seen.appendAssumeCapacity(.{});
         assert(d.row(h).? == d.len() - 1);
     }
 
@@ -81,20 +90,18 @@ pub const Docs = struct {
         return null;
     }
 
-    /// The live document opened from `path` (`project` says which handles are live).
+    /// The live document opened from `path` (`project` says which handles are live), the first of
+    /// them: a library that names the project's own folder has a document of its own for a file.
     pub fn handleOf(
         d: *const Docs,
         project: *const doc.project.Project,
         path: []const u8,
     ) ?DocHandle {
         assert(d.path.items.len == d.len());
-        var found: ?DocHandle = null;
         for (d.path.items, d.handle.items) |p, h| {
-            if (!std.mem.eql(u8, p, path) or doc.open.doc(project, h) == null) continue;
-            assert(found == null); // one open document per file
-            found = h;
+            if (std.mem.eql(u8, p, path) and doc.open.doc(project, h) != null) return h;
         }
-        return found;
+        return null;
     }
 
     /// The file `h` was opened from.

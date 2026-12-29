@@ -21,6 +21,7 @@ const files = @import("files.zig");
 const session_mod = @import("../../entity/session/session.zig");
 const opening = @import("opening.zig");
 const chores = @import("chores.zig");
+const disk = @import("disk.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
@@ -109,6 +110,8 @@ pub const Saves = struct {
     recent_path: ?[]u8 = null,
     /// `project.reload` was asked: the app re-reads the manifest and the index.
     project_reload: bool = false,
+    /// When the open documents' files were last looked at (`disk.look`).
+    looked_ms: u64 = 0,
     /// What the pump does besides the writer: removes, listings, waits, a project switch.
     pending: chores.Pending = .{},
 
@@ -280,6 +283,7 @@ pub fn pump(e: *Editor, io: std.Io, w: anytype) Allocator.Error!void {
     while (w.takeSaved()) |sv| take(e, sv.ticket, sv.bytes, sv.err);
     try opening.answer(e, io);
     try chores.answer(e, io);
+    try disk.look(e, io);
 }
 
 fn sendPlain(e: *Editor, w: anytype, p: Plain) Allocator.Error!void {
@@ -298,6 +302,10 @@ fn send(e: *Editor, io: std.Io, w: anytype, j: *Job) Allocator.Error!void {
     if (j.kind != .doc and exists(io, j.path)) {
         const why = try e.gpa.dupe(u8, "exists, choose another name");
         j.done = .{ .bytes = bytes, .err = why };
+    } else if (j.kind == .doc) {
+        if (try disk.newer(e, io, j.doc, j.path)) |why| {
+            j.done = .{ .bytes = bytes, .err = try e.gpa.dupe(u8, why) };
+        } else j.ticket = @backingInt(try w.save(j.path, bytes));
     } else j.ticket = @backingInt(try w.save(j.path, bytes));
     j.bytes = null;
 }

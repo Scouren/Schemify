@@ -345,7 +345,7 @@ pub const Screen = struct {
             try std.fs.path.resolveAlloc(a, &.{ cwd, p })
         else
             o.file;
-        try projects.openTab(s, top, file);
+        try projects.openTab(s, top, file, o.recovery);
         try projects.loadRecent(s, ctx, a, top);
         try compose.compose(s);
         if (s.ed.active() == null) {
@@ -477,6 +477,9 @@ pub const Screen = struct {
             // still on the writer would wake nobody again.
             _ = lcgf.scheduler.timer(f, .from("sfy.wake"), secs, .repeat);
         }
+        // Another program may write an open file while nothing happens here.
+        const look = editor.disk.LOOK_MS / 1000;
+        if (s.writing == 1) _ = lcgf.scheduler.timer(f, .from("sfy.disk"), look, .repeat);
         s.owedFrame(f);
     }
 
@@ -580,7 +583,7 @@ pub const Screen = struct {
             // and the next clicks would land on top of it.
             if (s.ed.scene.objs.len() == 0) {
                 s.ed.setCamera(.{ .cx = 0, .cy = 0, .scale = 0.001 });
-            } else routed.appendAssumeCapacity(.{ .command = "view.zoom_full" });
+            } else editor.canvas_ops.fit(&s.ed, s.ed.scene.extent); // also under a dialog
         }
         _ = try editor.frame.step(&s.ed, .{
             .routed = routed.items,

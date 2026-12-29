@@ -1,7 +1,9 @@
 //! A row's label as it fits its room: whole, or cut at a character and ended with an ellipsis. The
 //! window's faces are proportional, so the room is compared with the advances of the face's own
 //! glyphs (no kerning: a fraction of a pixel a letter); the bitmap font the tests and a window with
-//! no text service draw with has one width for all.
+//! no text service draw with has one width for all. What is drawn is kerned, so it is a little
+//! narrower than the advances say (`KERN`): a row as wide as its words was measured too narrow
+//! for them, lost their end and, in a dialog, made the dialog narrower again.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -14,6 +16,11 @@ const Face = lcgf.opentype.Face;
 pub const MAX = 256;
 /// Advance of a bitmap glyph, font px (LCGF's `Mono`, which the frames measure with).
 const MONO = 0.6;
+
+/// The most kerning takes off a label: this part of it (`Tools`), and never more than this many px,
+/// which a row's own padding has.
+const KERN = 0.03;
+const KERN_MAX = 3;
 
 /// Whether the window draws text through the text service (real faces, UTF-8): `Screen.layout`
 /// sets it. The bundled bitmap font is a byte to a cell and would draw U+2026 as three cells.
@@ -73,7 +80,8 @@ pub fn extent(text: []const u8, t: Type) f32 {
 pub fn cut(label_utf8: []const u8, width: f32, t: Type, buf: *[MAX]u8) []const u8 {
     assert(t.px > 0);
     if (!real_text and !isAscii(label_utf8)) return cutCells(label_utf8, width, t.px, buf);
-    if (extent(label_utf8, t) <= width + 0.5) return label_utf8;
+    const wide = extent(label_utf8, t);
+    if (wide - @min(wide * KERN, KERN_MAX) <= width + 0.5) return label_utf8;
     var room = width - extent(ellipsis(), t);
     var it = std.unicode.Utf8View.initUnchecked(label_utf8).iterator();
     var k: usize = 0;
@@ -133,8 +141,10 @@ test "in the window's own face a label is cut by what its letters take" {
     try t.expect(extent("Agent", .{ .px = 10, .bold = true }) > extent("Agent", ten));
     const room = extent("Explorer", ten);
     try t.expectEqualStrings("Explorer", cut("Explorer", room, ten, &buf));
-    const less = cut("Explorer", room - 1, ten, &buf);
-    try t.expect(std.mem.endsWith(u8, less, "\u{2026}") and extent(less, ten) <= room - 1);
+    // As wide as it was drawn, kerned: still whole.
+    try t.expectEqualStrings("Explorer", cut("Explorer", room * (1 - KERN), ten, &buf));
+    const less = cut("Explorer", room - 3, ten, &buf);
+    try t.expect(std.mem.endsWith(u8, less, "\u{2026}") and extent(less, ten) <= room - 3);
     try t.expect(std.mem.startsWith(u8, less, "Expl"));
     try t.expectEqualStrings("\u{2026}", cut("Explorer", 3, ten, &buf));
 }

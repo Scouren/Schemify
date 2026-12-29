@@ -151,6 +151,9 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) {
         return e.sayf("{s}: exists, choose another name", .{path});
     };
+    if (e.session.docs.handleOf(&e.project, path) != null) {
+        return e.sayf("{s}: open in another tab, choose another name", .{name});
+    }
     try saving.copy(e, h, path, try d.canonical(e.gpa), symbol);
 }
 

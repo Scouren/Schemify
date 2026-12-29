@@ -84,13 +84,14 @@ save <seq> <sha256 of written bytes>
 
 ## 4. External changes
 
-Files are watched (native: OS notifications; web: OPFS writes are always ours). On change of a file open in memory:
+The files of open documents are looked at every second and before each save (`interactor/commands/disk.zig`), which writes nothing over a change. On change of a file open in memory:
 
 1. No unsaved local edits → reload silently (new `base`); the undo history of the old bytes is dropped.
 2. Unsaved local edits → `format::merge3(O = last loaded/saved bytes, A = canonical write of the in-memory document, B = new disk bytes)`:
    - clean → load the merged result; local edits remain unsaved (dirty); undo history is rebased: the unsaved transactions are replayed onto B (recomputing their inverses; those that no longer validate are dropped and counted), and when that replay differs from the merge (merge3 re-ids, orders or merges components differently) one more entry "merge external changes" takes the replay to the merged state. Undo-all then reaches B exactly. History older than the last save and the redo stack are dropped; the journal is rewritten against B. When the unsaved state is not reachable through the undo stack (undone below the save, then edited), the unsaved edits are taken as one entry: the record-level difference from O to A.
-   - conflicts → the document enters *conflict state*: each conflict block lists our and their records as canonical text, the user picks ours, theirs or edited text per block, and the result loads like a clean merge. Edits, undo, redo, saves and further external changes are refused (`E044`) until resolved.
+   - conflicts → the document enters *conflict state*: each conflict block lists our and their records as canonical text, the user picks ours, theirs or edited text per block, and the result loads like a clean merge. The window asks once for all blocks: *Keep mine* or *Take the file's*. Edits, undo, redo, saves and further external changes are refused (`E044`) until resolved.
 3. Bytes that do not parse (a git merge left markers) change nothing; the app reports them.
+4. A deleted file leaves its document unsaved, since it is the last copy: a save writes the file again.
 
 The same `merge3` backs `schemify merge-driver` (D34), so git merges and live external edits behave identically.
 

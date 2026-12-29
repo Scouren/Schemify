@@ -14,6 +14,7 @@ const spines = @import("../interactor/spines/spines.zig");
 const platform = @import("../interactor/platform/platform.zig");
 const gui = @import("../view/gui/gui.zig");
 const export_png = @import("../export_png.zig");
+const journalPath = @import("../interactor/commands/files.zig").journalPath;
 
 const answers = @import("answers.zig");
 const Screen = @import("../app.zig").Screen;
@@ -32,6 +33,7 @@ const Opening = struct {
     dirs: []const ?[]const u8,
     /// The path the untitled cell will be saved to; "" when a file was opened.
     file: []const u8 = "",
+    recovery: doc.open.Recovery = .none,
 };
 
 /// The project at `home` with `path` open, else an untitled cell: loaded through the spines
@@ -44,9 +46,21 @@ pub fn openProject(
     path: ?[]const u8,
 ) !Opening {
     assert(home.len > 0);
-    const c: spines.Ctx = .{ .io = ctx.io, .gpa = ctx.gpa, .a = a };
+    var c: spines.Ctx = .{ .io = ctx.io, .gpa = ctx.gpa, .a = a };
+    if (path) |p| {
+        const file = try std.fs.path.resolveAlloc(a, &.{ cwd, p });
+        c.journal = switch (try platform.fs.read(ctx.io, a, try journalPath(a, home, file))) {
+            .ok => |bytes| bytes,
+            .err => null,
+        };
+    }
     if (path) |p| switch (try spines.open.openIn(c, cwd, home, p, seed(ctx))) {
-        .ok => |o| return .{ .project = o.project, .top = o.top, .dirs = o.lib_dir },
+        .ok => |o| return .{
+            .project = o.project,
+            .top = o.top,
+            .dirs = o.lib_dir,
+            .recovery = o.recovery,
+        },
         .io, .design => |msg| {
             const named = std.mem.startsWith(u8, msg, p);
             std.log.err("{s}{s}{s}", .{ if (named) "" else p, if (named) "" else ": ", msg });
@@ -101,12 +115,19 @@ fn untitled(
 }
 
 /// Adds `h` as the document at `path` (its journal under the project's `.schemify`) and opens a
-/// tab on it: a primitive opens in its symbol.
-pub fn openTab(s: *Screen, h: doc.open.DocHandle, path: []const u8) !void {
-    const a = s.arena.allocator();
-    const rel = std.fs.path.basename(path);
-    const journal = try std.fs.path.join(a, &.{ s.ed.session.root, ".schemify", "journal", rel });
+/// tab on it: a primitive opens in its symbol. `recovery`: what its journal holds to offer.
+pub fn openTab(
+    s: *Screen,
+    h: doc.open.DocHandle,
+    path: []const u8,
+    recovery: doc.open.Recovery,
+) !void {
+    const journal = try journalPath(s.arena.allocator(), s.ed.session.root, path);
     try s.ed.session.docs.add(s.gpa, h, path, journal);
+    switch (recovery) {
+        .none => {},
+        .offer, .diverged => |n| try s.ed.session.offerRecovery(s.gpa, h, n),
+    }
     // A primitive has no schematic: it opens in its symbol (`opening.showOpened`).
     const kind = if (s.ed.project.doc(h)) |d| d.kind else .shcomp;
     const shown: session_mod.View = if (kind == .shprim) .symbol else .schematic;
@@ -195,7 +216,7 @@ fn switchProject(s: *Screen) !void {
     };
     if (s.chat) |c| try c.dropStaged(); // what waits is this project's
     editor.chores.replaceProject(e, o.project, session);
-    try openTab(s, o.top, file);
+    try openTab(s, o.top, file, o.recovery);
     try editor.opening.remember(e, o.top);
     editor.sim_choice.follow(e); // another project, another kit
     try e.sayf("project {s}", .{home});

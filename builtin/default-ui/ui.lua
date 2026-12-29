@@ -389,6 +389,7 @@ return {
   { "style", "dialog", bg = "d9d9d9", dir = "column", pad = 12, pad_y = 12, gap = 10, border = 1,
     border_color = "404040" },
   { "style", "dialog-input", width = 320 },
+  { "style", "dialog-note", fg = "505050" },
   { "style", "dialog-button", bg = "e4e4e4", pad = 14, border = 1, radius = 2 },
   { "style", "dialog-buttons", dir = "row", gap = 8 },
 
@@ -1198,6 +1199,8 @@ return {
   { "node", "dialog.recover", "dialog", label = "Recover unsaved edits" },
   { "node", "dialog.recover.title", "label", parent = "dialog.recover",
     label = "Unsaved edits can be recovered" },
+  { "node", "dialog.recover.why", "label", parent = "dialog.recover", label = "",
+    style = "dialog-note" },
   { "node", "dialog.recover.buttons", "panel", parent = "dialog.recover", style = "dialog-buttons" },
   { "node", "dialog.recover.ok", "button", parent = "dialog.recover.buttons", label = "Recover",
     command = "dialog.recover.ok", style = "dialog-button" },

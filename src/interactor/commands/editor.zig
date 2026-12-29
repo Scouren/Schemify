@@ -53,6 +53,7 @@ pub const store_cmd = @import("store_cmd.zig");
 pub const saving = @import("saving.zig");
 pub const opening = @import("opening.zig");
 pub const chores = @import("chores.zig");
+pub const disk = @import("disk.zig");
 pub const elab_step = @import("elab_step.zig");
 pub const eval_text = @import("eval_text.zig");
 const props_op = @import("props_op.zig");
@@ -430,6 +431,15 @@ pub const Editor = struct {
     pub fn say(e: *Editor, msg: []const u8) Allocator.Error!void {
         try e.session.tabs.say(e.gpa, msg);
         assert(e.status().len <= session_mod.tabs.STATUS_MAX);
+    }
+
+    /// Document `h` became another by other means than an edit (`apply.zig` tells of those): what
+    /// was built from it, the drawing first, is built again.
+    pub fn changed(e: *Editor, h: doc.open.DocHandle) void {
+        e.session.docs.bump(h);
+        e.generation +%= 1;
+        e.flags.ui_stale = true;
+        e.flags.sel_moved = true;
     }
 
     /// Replaces the status line with formatted text.

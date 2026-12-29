@@ -317,6 +317,7 @@ test {
     _ = @import("interactor/commands/shell.zig");
     _ = @import("interactor/commands/stage_port.zig");
     _ = @import("interactor/commands/test/all_commands_test.zig");
+    _ = @import("interactor/commands/test/app_disk_test.zig");
     _ = @import("interactor/commands/test/app_libs_test.zig");
     _ = @import("interactor/commands/test/app_save_test.zig");
     _ = @import("interactor/commands/test/app_switch_test.zig");

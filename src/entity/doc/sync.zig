@@ -205,6 +205,13 @@ pub fn saved(p: *Project, gpa: Allocator, h: DocHandle, written: []const u8) Err
     assert(o.saved_depth.? <= o.undo.len);
 }
 
+/// The file of `h` is not on disk any more: what is open is unsaved until it is written again.
+pub fn fileGone(p: *Project, h: DocHandle) void {
+    const o = p.openRef(h) orelse return;
+    o.saved_depth = null;
+    assert(open_mod.dirty(o));
+}
+
 /// The file changed on disk to `bytes`. `E040` stale, `E044` in conflict.
 pub fn externalChange(
     p: *Project,
