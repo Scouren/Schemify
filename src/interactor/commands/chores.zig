@@ -153,8 +153,7 @@ fn removed(e: *Editor, io: std.Io, a: Allocator, r: Remove) Allocator.Error!void
     _ = try platform.fs.remove(io, a, sidecar); // a cell with no journal has none to drop
     e.session.recent.remove(e.gpa, r.path);
     assert(e.session.recent.paths.items.len <= session_mod.recent.RECENT_MAX);
-    const known = std.mem.indexOfScalar(u8, e.saves.reindex.items, r.lib) != null;
-    if (!known) try e.saves.reindex.append(e.gpa, r.lib);
+    try @import("saving.zig").reindex(e, r.lib);
     try e.sayf("deleted {s}", .{r.path});
 }
 

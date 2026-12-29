@@ -365,6 +365,7 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
         try flushJournal(e, h); // the journal's `save` record
         try noteIndex(e, h);
         try e.out.saved.append(e.gpa, h); // plugins hear `Saved`
+        if (j.kind == .first) try opening.remember(e, h);
         try e.sayf("saved {s}", .{name});
     } else |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
@@ -410,8 +411,7 @@ fn landedNew(e: *Editor, j: Job) Allocator.Error!void {
     if (done.err) |msg| return e.sayf("{s}: {s}", .{ j.path, msg });
     const rel = opening.relToCells(e, j.path) orelse
         return e.sayf("{s}: outside the project", .{j.path});
-    const rows = e.saves.reindex.items;
-    if (std.mem.indexOfScalar(u8, rows, 0) == null) try e.saves.reindex.append(e.gpa, 0);
+    try reindex(e, 0);
     if (j.kind == .cell) return e.sayf("new cell {s}", .{rel});
     const new = (try opening.openBytes(e, 0, j.path, rel, done.bytes, null)) orelse return;
     try e.session.tabs.openTab(e.gpa, &e.sel, new, .schematic, false);
@@ -423,10 +423,14 @@ fn landedNew(e: *Editor, j: Job) Allocator.Error!void {
 fn noteIndex(e: *Editor, h: DocHandle) Allocator.Error!void {
     const o = e.project.openRef(h) orelse return;
     if (e.project.cells.find(o.lib, o.dir, o.stem, o.doc.kind) != null) return;
+    try reindex(e, o.lib);
+}
+
+/// Queues library row `lib` to be indexed again.
+pub fn reindex(e: *Editor, lib: u8) Allocator.Error!void {
     const rows = e.saves.reindex.items;
     assert(rows.len <= session_mod.LIBS_MAX);
-    for (rows) |r| if (r == o.lib) return;
-    try e.saves.reindex.append(e.gpa, o.lib);
+    if (std.mem.indexOfScalar(u8, rows, lib) == null) try e.saves.reindex.append(e.gpa, lib);
 }
 
 /// Whether any tab level shows `h`.

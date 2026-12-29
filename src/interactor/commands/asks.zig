@@ -13,6 +13,7 @@ const ed = @import("editor.zig");
 const files = @import("files.zig");
 const queue = @import("queue.zig");
 const saving = @import("saving.zig");
+const script_cmd = @import("script_cmd.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
@@ -101,6 +102,22 @@ pub fn beforeDelete(e: *Editor, path: []const u8, lib: u8, users: usize) Allocat
     });
 }
 
+/// Says that the project file does not read, for `why` (it names the file and the line), and offers
+/// to mend it.
+pub fn brokenProject(e: *Editor, why: []const u8) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = std.mem.sliceTo(why, ':');
+    const rest = std.mem.trimStart(u8, why[name.len..], ": ");
+    const line = "Line {s}. The project is open without its libraries until this is right.";
+    open(e, .{
+        .what = .broken,
+        .title = try std.fmt.allocPrint(s, "{s} has a mistake", .{name}),
+        .why = try std.fmt.allocPrint(s, line, .{rest}),
+        .yes = "Edit the file",
+        .path = try std.fs.path.join(s, &.{ e.session.root, name }),
+    });
+}
+
 fn unsaved(e: *Editor) Allocator.Error![]const DocHandle {
     var all: std.ArrayList(DocHandle) = .empty;
     try e.project.handles(e.frame.allocator(), &all);
@@ -153,6 +170,7 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
             for (lost) |h| try discard(e, h);
             try files.leave(e);
         },
+        .broken => try script_cmd.edit(e, e.frame.allocator(), path),
     }
     return true;
 }

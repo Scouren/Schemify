@@ -321,6 +321,7 @@ test {
     _ = @import("interactor/commands/test/app_libs_test.zig");
     _ = @import("interactor/commands/test/app_save_test.zig");
     _ = @import("interactor/commands/test/app_switch_test.zig");
+    _ = @import("interactor/commands/test/app_window_test.zig");
     _ = @import("interactor/commands/test/bench_test.zig");
     _ = @import("interactor/commands/test/checks_test.zig");
     _ = @import("interactor/commands/test/choosers_test.zig");

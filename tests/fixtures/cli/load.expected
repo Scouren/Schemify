@@ -112,7 +112,8 @@ cell 23 2 vswitch.shprim
 == badcell
 dir 0 <F>/load/badcell
 dir 1 -
-note /dup.shcomp: E025 .shcomp needs exactly one schematic impl
+note /dup.shcomp: line 1: kind rule violated: .shcomp needs exactly one schematic impl
+note /z.shcomp: line 1: kind rule violated: .shcomp needs exactly one schematic impl
 lib 0 - project
 lib 1 core builtin
 cell 0 0 a.shcomp

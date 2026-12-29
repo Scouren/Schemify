@@ -71,7 +71,7 @@ pub const Cells = struct {
             .err => |m| return try std.fmt.allocPrint(c.a, "{s}: {s}", .{ rel, m }),
         };
         if (try opening.openBytes(e, lib, cb.path, rel, cb.bytes, null) != null) return null;
-        return try std.fmt.allocPrint(c.a, "{s}: cannot open: {s}", .{ rel, e.status() });
+        return try c.a.dupe(u8, e.status()); // why it did not
     }
 };
 

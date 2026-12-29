@@ -16,9 +16,10 @@
 //!
 //! Around the spine (`Screen.present`, `Screen.frame`) the files of `app/` hold what it calls:
 //! `compose` (the UI presented and composed), `canvas_area` (the canvas, waves and layout
-//! presenters), `projects` (opening, switching, saves and the state files), `answers` (the files
-//! a pane reads, links), `boot` (start-up and the plugin host's wiring), `doors` (the plugin
-//! ports), `focus` (the field with the keyboard) and `dev` (dev builds' frame hooks).
+//! presenters), `projects` (opening, switching, saves), `window_state` (what the next window opens
+//! with), `answers` (the files a pane reads, links), `boot` (start-up and the plugin host's
+//! wiring), `doors` (the plugin ports), `focus` (the field with the keyboard) and `dev` (dev
+//! builds' frame hooks).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -53,6 +54,7 @@ const dev = @import("app/dev.zig");
 const doors = @import("app/doors.zig");
 const focus = @import("app/focus.zig");
 const projects = @import("app/projects.zig");
+const window_state = @import("app/window_state.zig");
 const view = struct {
     const ui = gui.ui;
     const keys = gui.keys;
@@ -297,6 +299,8 @@ pub const Screen = struct {
     writing: u1 = 0,
     /// The person closed the window: the next frame runs `file.quit` (`App.closing`).
     closing: bool = false,
+    /// What the state files hold of the panes and the tabs (`window_state.keep`).
+    kept: window_state.Kept = .{},
     /// The process context `create` took (a project switch opens the other project with it).
     ctx: ?*const platform.Context = null,
 
@@ -318,14 +322,12 @@ pub const Screen = struct {
             cwd,
             try spines.load.projectRoot(ctx, a, cwd, probe),
         );
-        const o = try projects.openProject(ctx, a, cwd, home, path);
-        const project = o.project;
-        const top = o.top;
+        const o = try projects.openProject(ctx, a, home, path != null);
         const session = try session_mod.Session.init(gpa, home, o.dirs);
         const s = try gpa.create(Screen);
         s.* = .{
             .gpa = gpa,
-            .ed = .init(gpa, project, session),
+            .ed = .init(gpa, o.project, session),
             .pm = .init(gpa),
             .arena = .init(gpa),
         };
@@ -340,18 +342,12 @@ pub const Screen = struct {
             try s.strings.intern(gpa, "core.state"),
             try s.strings.intern(gpa, "core.state.data"),
         };
+        try window_state.load(s, ctx, a);
         // The documents are keyed by absolute path (the agent's stage port finds them so).
-        const file = if (path) |p|
-            try std.fs.path.resolveAlloc(a, &.{ cwd, p })
-        else
-            o.file;
-        try projects.openTab(s, top, file, o.recovery);
-        try projects.loadRecent(s, ctx, a, top);
+        const file = if (path) |p| try std.fs.path.resolveAlloc(a, &.{ cwd, p }) else null;
+        try projects.fill(s, &o, file);
         try compose.compose(s);
-        if (s.ed.active() == null) {
-            std.log.err("no document opened: {s}", .{s.ed.status()});
-            return error.OpenFailed;
-        }
+        assert(s.ed.active() != null);
         return s;
     }
 
@@ -426,7 +422,7 @@ pub const Screen = struct {
         const vm = s.model();
         view.ui.draw(f, &vm, &s.chrome, &intents);
         s.ed.store.output.held = s.chrome.output_held;
-        if (s.chrome.sized != .none and !f.in.buttons.left) try projects.saveSplit(s);
+        if (s.chrome.sized != .none and !f.in.buttons.left) try window_state.saveSplit(s);
         view.keys.push(f.in, &s.chrome, &intents);
         // Escape leaves a page field, after the keymap saw it as typing (a dialog's closes the
         // dialog): its text goes back to the node's value.

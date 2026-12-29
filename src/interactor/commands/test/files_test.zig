@@ -263,7 +263,7 @@ test "open and open recent read the file in a tab and keep the recent list" {
     try f.run("file.open_recent", "x");
     try t.expect(std.mem.indexOf(u8, f.e.status(), "not a recent-file index") != null);
     try f.run("file.open", "missing.shcomp");
-    try t.expect(std.mem.startsWith(u8, f.e.status(), "file.open missing.shcomp: "));
+    try t.expectEqualStrings("missing.shcomp: there is no such file", f.e.status());
 }
 
 test "reload reads the file again unless the document has unsaved edits" {

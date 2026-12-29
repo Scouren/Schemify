@@ -139,12 +139,40 @@ pub const Diag = struct {
     detail: []const u8,
 };
 
+/// Why the cell file `bytes`, whose first finding is `d`, does not open, in words for a person: what
+/// happened to it before what the reader met. In `a`.
+pub fn explain(a: std.mem.Allocator, bytes: []const u8, d: Diag) ![]const u8 {
+    if (std.mem.trim(u8, bytes, " \t\r\n").len == 0) return "the file is empty";
+    var it = std.mem.splitScalar(u8, bytes, '\n');
+    var n: usize = 1;
+    while (it.next()) |line| : (n += 1) if (std.mem.startsWith(u8, line, "<<<<<<<")) {
+        const why = "line {d} has the marks of a merge conflict: settle it in a text editor";
+        return std.fmt.allocPrint(a, why, .{n});
+    };
+    if (!std.mem.startsWith(u8, bytes, "schemify ")) return "it is not a Schemify file";
+    return std.fmt.allocPrint(a, "line {d}: {s}: {s}", .{ d.line, d.code.meaning(), d.detail });
+}
+
 /// One `name = value` pair (a project `set` entry, a corner's `set` line, a job var).
 /// The texts are borrowed from whoever owns the pair.
 pub const Assignment = struct {
     name: []const u8,
     value: []const u8,
 };
+
+test "a damaged file is explained by what happened to it" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const d: Diag = .{ .code = .E028, .line = 3, .detail = "expected a word" };
+    const ours = "schemify 1 shcomp\n<<<<<<< HEAD\n";
+    for ([_][2][]const u8{
+        .{ "\n", "the file is empty" },
+        .{ ours, "line 2 has the marks of a merge conflict: settle it in a text editor" },
+        .{ "\x7fELF", "it is not a Schemify file" },
+        .{ "schemify 1 shcomp\n", "line 3: malformed line: expected a word" },
+    }) |x| try std.testing.expectEqualStrings(x[1], try explain(a, x[0], d));
+}
 
 test "codes round trip through errors and format" {
     for (std.enums.values(Code)) |c| {

@@ -60,14 +60,15 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
         const pdk = sec == .pdk;
         var some = pdk and e.explorer.kits.items.len > 0;
         for (1..p.libs.rows.len) |l| {
-            const listed = span(rows, @intCast(1 + l)).len > 0;
-            if (listed and kitLib(e, @intCast(l)) == pdk) some = true;
+            if (shows(e, rows, @intCast(l)) and kitLib(e, @intCast(l)) == pdk) some = true;
         }
         if (!some or !try section(w, a, e, sec, "")) continue;
         for (p.libs.rows.items(.name)[1..], 1..) |lib, l| {
             const g: u16 = @intCast(1 + l);
-            const in = span(rows, g);
-            if (in.len > 0 and kitLib(e, @intCast(l)) == pdk) try ctx.group(g, lib, in);
+            const row: u8 = @intCast(l);
+            if (!shows(e, rows, row) or kitLib(e, row) != pdk) continue;
+            try ctx.group(g, lib, span(rows, g));
+            if (e.session.problem(row, "")) |why| try bad(w, a, g, lib, why);
         }
         if (pdk) for (e.explorer.kits.items, 0..) |dir, i| {
             const g = X.KIT0 + @as(u16, @intCast(i));
@@ -78,6 +79,21 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
         try outline(w, a, e, "");
     }
     assert(w.end > start); // the pane writes its nodes
+}
+
+/// Whether library row `l` is listed: it has cells, or something is wrong with it.
+fn shows(e: *const Editor, rows: []const Row, l: u8) bool {
+    return span(rows, 1 + @as(u16, l)).len > 0 or e.session.problem(l, "") != null;
+}
+
+/// Marks the header of group `g`, library `lib`, which cannot be used for `why`.
+fn bad(w: *Writer, a: Allocator, g: u16, lib: []const u8, why: []const u8) Error!void {
+    const id = try fmt(a, "explorer.group.{d}", .{g});
+    try w.print("set {s}.mark label missing\nset {s}.mark style tree-bad\nset {s} tooltip ", .{
+        id, id, id,
+    });
+    try rec.quote(w, try fmt(a, "{s}: {s}", .{ lib, why }));
+    try w.writeByte('\n');
 }
 
 /// The index rows by group: a project cell in a kit folder goes to the folder's group, and a
@@ -333,7 +349,13 @@ const Ctx = struct {
             else
                 null;
             const folder: ?[]const u8 = if (g < 2 and dir.len > 0) dir else null;
-            const mark: ?[]const u8 = if (staged) X.STAGED_MARK else badge orelse folder;
+            const wrong = c.e.session.problem(p.cells.rows.items(.lib)[row.r], rel);
+            const mark: ?[]const u8 = if (staged)
+                X.STAGED_MARK
+            else if (wrong) |why|
+                if (std.mem.startsWith(u8, why, "it cannot be read")) "unreadable" else "damaged"
+            else
+                badge orelse folder;
             const id = try fmt(a, "{s}{d}", .{ X.ROW, row.r });
             const stem = p.strings.get(p.cells.rows.items(.stem)[row.r]);
             try markedRow(w, a, .{
@@ -344,8 +366,11 @@ const Ctx = struct {
                 .mark = mark,
             });
             const own = g < 2 or g >= X.KIT0;
-            try rec.attr(w, "tooltip", if (own) rel else try fmt(a, "{s}:{s}", .{ name, rel }));
+            const file = if (own) rel else try fmt(a, "{s}:{s}", .{ name, rel });
+            const tip = if (wrong) |why| try fmt(a, "{s}: {s}", .{ file, why }) else file;
+            try rec.attr(w, "tooltip", tip);
             if (c.active == row.r) try rec.attr(w, "checked", "1");
+            if (wrong != null and !staged) try w.print("set {s}.mark style tree-bad\n", .{id});
         }
         if (rows.len > X.ROWS_MAX) {
             try rec.node(w, try fmt(a, "explorer.more.{d}", .{g}), "label", "explorer.list");

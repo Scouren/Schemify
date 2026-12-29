@@ -24,6 +24,7 @@ const visual_compare = @import("visual_compare.zig");
 const descend_cmd = @import("descend_cmd.zig");
 const waves = @import("waves.zig");
 const panes = @import("../../entity/panes/panes.zig");
+const platform = @import("../platform/platform.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
@@ -53,6 +54,9 @@ pub fn openBytes(
 ) Allocator.Error!?DocHandle {
     assert(path.len > 0);
     assert(rel.len > 0);
+    var arena: std.heap.ArenaAllocator = .init(e.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(e.gpa);
     const name = e.project.libs.rows.items(.name)[lib];
@@ -62,15 +66,24 @@ pub fn openBytes(
             try e.sayf("{s}: already open", .{rel});
             return null;
         },
-        else => {
-            try e.sayf("{s}: cannot open: {t}", .{ rel, err });
+        error.Invalid => {
+            const d = diags.items[0];
+            const first: doc.Diag = .{
+                .code = .fromFormat(d.code),
+                .line = d.line,
+                .detail = d.detail,
+            };
+            try unusable(e, lib, rel, try doc.code.explain(a, bytes, first));
+            return null;
+        },
+        else => |c| {
+            try unusable(e, lib, rel, doc.Code.fromError(c).meaning());
             return null;
         },
     };
     e.gpa.free(o.diags);
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    const sidecar = try files.journalPath(arena.allocator(), e.session.root, path);
+    e.session.dropProblems(e.gpa, lib, rel);
+    const sidecar = try files.journalPath(a, e.session.root, path);
     try e.session.docs.add(e.gpa, o.handle, path, sidecar);
     switch (o.recovery) {
         .none => {},
@@ -80,6 +93,59 @@ pub fn openBytes(
         },
     }
     return o.handle;
+}
+
+/// File `rel` of library row `lib` cannot be used: said, and marked in the Explorer.
+fn unusable(e: *Editor, lib: u8, rel: []const u8, why: []const u8) Allocator.Error!void {
+    try e.session.addProblem(e.gpa, .{ .lib = lib, .rel = rel, .why = why });
+    e.flags.ui_stale = true;
+    try e.sayf("{s} cannot be opened: {s}", .{ rel, why });
+}
+
+/// The library whose folder holds file `path` the most deeply, and the file's name in it (the
+/// frame's arena); null when none does.
+const InLib = struct { lib: u8, rel: []const u8 };
+
+fn libOf(e: *Editor, path: []const u8) Allocator.Error!?InLib {
+    const a = e.frame.allocator();
+    var best: ?InLib = null;
+    var deep: usize = 0;
+    for (e.session.lib_dir.items, 0..) |d, lib| {
+        const dir = try platform.paths.normal(a, d orelse continue);
+        const rel = try platform.paths.relPath(a, dir, path) orelse continue;
+        if (rel.len == 0 or (best != null and dir.len <= deep)) continue;
+        best = .{ .lib = @intCast(lib), .rel = rel };
+        deep = dir.len;
+    }
+    return best;
+}
+
+/// Opens the project's file `path` (absolute) for `then`; false: no library's folder holds it.
+pub fn openHere(e: *Editor, path: []const u8, then: saving.Then) Allocator.Error!bool {
+    assert(path[0] == '/');
+    if (e.session.docs.handleOf(&e.project, path)) |h| {
+        try opened(e, h);
+        return true;
+    }
+    const at = try libOf(e, path) orelse return false;
+    try queue(e, path, at.rel, at.lib, then, null);
+    return true;
+}
+
+/// The document of the project's file `path`, opened at once and in no tab; null when no library
+/// holds it, it is not there or does not open.
+pub fn openQuiet(e: *Editor, io: std.Io, path: []const u8) Allocator.Error!?DocHandle {
+    if (e.session.docs.handleOf(&e.project, path)) |h| return h;
+    const at = try libOf(e, path) orelse return null;
+    const read = std.Io.Dir.cwd().readFileAlloc(io, path, e.gpa, .limited(READ_MAX));
+    const bytes = read catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return null,
+    };
+    defer e.gpa.free(bytes);
+    const journal = try readJournal(e, io, path);
+    defer if (journal) |j| e.gpa.free(j);
+    return openBytes(e, at.lib, path, at.rel, bytes, journal);
 }
 
 /// Shows `h` in a tab in its default view, remembered as recent.
@@ -94,10 +160,12 @@ pub fn showOpened(e: *Editor, h: DocHandle) Allocator.Error!void {
     assert(e.active() != null);
 }
 
-/// Puts `h`'s file first in the recent list and queues the list's file.
+/// Puts `h`'s file first in the recent list and queues the list's file. A cell that was never saved
+/// has none, and a bundled one is the program's.
 pub fn remember(e: *Editor, h: DocHandle) Allocator.Error!void {
     const path = e.session.docs.pathOf(h) orelse return;
-    if (std.mem.startsWith(u8, path, "<builtin>")) return;
+    const o = e.project.openRef(h) orelse return;
+    if (path[0] != '/' or o.disk.len == 0) return;
     try e.session.recent.push(e.gpa, path);
     try writeRecent(e);
 }
@@ -145,10 +213,7 @@ pub fn openNamed(e: *Editor, name: []const u8) Allocator.Error!void {
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const path = try std.fs.path.resolveAlloc(arena.allocator(), &.{ e.session.cellRoot(), name });
-    const rel = relToCells(e, path) orelse
-        return e.sayf("file.open {s}: outside the project", .{name});
-    if (e.session.docs.handleOf(&e.project, path)) |h| return opened(e, h);
-    try queue(e, path, rel, 0, .open, null);
+    if (!try openHere(e, path, .open)) try chores.requestSwitch(e, path);
 }
 
 /// Opens indexed cell `row` for `then` (what happens once it is a document): at once when it
@@ -212,9 +277,7 @@ pub fn openRecent(e: *Editor, i: usize) Allocator.Error!void {
     const list = e.session.recent.paths.items;
     if (i >= list.len) return e.say("no recent file");
     const path = list[i];
-    if (e.session.docs.handleOf(&e.project, path)) |h| return opened(e, h);
-    const rel = relToCells(e, path) orelse return chores.requestSwitch(e, path);
-    try queue(e, path, rel, 0, .{ .recent = @intCast(i) }, null);
+    if (!try openHere(e, path, .{ .recent = @intCast(i) })) try chores.requestSwitch(e, path);
 }
 
 fn opened(e: *Editor, h: DocHandle) Allocator.Error!void {
@@ -352,21 +415,21 @@ fn readJournal(e: *Editor, io: std.Io, path: []const u8) Allocator.Error!?[]u8 {
 }
 
 fn failed(e: *Editor, r: saving.Read, err: anyerror) Allocator.Error!void {
+    if (r.then == .recent and err == error.FileNotFound) {
+        e.session.recent.remove(e.gpa, r.path);
+        try writeRecent(e);
+        return e.sayf("{s}: no longer exists", .{r.path});
+    }
     switch (r.then) {
-        .recent => {
-            if (err == error.FileNotFound) {
-                e.session.recent.remove(e.gpa, r.path);
-                try writeRecent(e);
-                return e.sayf("{s}: no longer exists", .{r.path});
-            }
-            try e.sayf("{s}: {t}", .{ r.path, err });
+        .open, .recent, .merge, .descend, .compare => if (err == error.FileNotFound) {
+            try saving.reindex(e, r.lib); // the list that offered it is old
+            try e.sayf("{s}: there is no such file", .{r.rel});
+        } else try unusable(e, r.lib, r.rel, platform.osText(err)),
+        .reload => {
+            const name = std.fs.path.basename(r.path);
+            try e.sayf("{s} cannot be reloaded: {s}", .{ name, platform.osText(err) });
         },
-        .open => try e.sayf("file.open {s}: {t}", .{ r.rel, err }),
-        .reload => try e.sayf("reload: {s}: {t}", .{ r.path, err }),
-        .merge => try e.sayf("merge {s}: {t}", .{ r.rel, err }),
-        .waves => try e.sayf("waves {s}: {t}", .{ r.rel, err }),
-        .descend => try e.sayf("descend {s}: {t}", .{ r.rel, err }),
-        .compare => try e.sayf("compare {s}: {t}", .{ r.rel, err }),
+        .waves => try e.sayf("{s} cannot be read: {s}", .{ r.rel, platform.osText(err) }),
     }
 }
 

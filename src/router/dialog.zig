@@ -79,10 +79,11 @@ const Chooser = struct {
     note: []const u8 = "",
 };
 
-/// What `dialog.ask` asks before work is lost (`asks.zig`): its two lines, the words of its first
-/// button and of the second ("" it has none), and the file of a delete with its library row.
+/// What `dialog.ask` asks, before work is lost or where something is wrong (`asks.zig`): its two
+/// lines, the words of its first button and of the second ("" it has none), and the file it is
+/// about, a delete's with its library row.
 pub const Ask = struct {
-    what: enum { close, quit, delete },
+    what: enum { close, quit, delete, broken },
     title: []const u8,
     why: []const u8,
     yes: []const u8,
