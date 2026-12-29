@@ -92,7 +92,7 @@ fn readJob(e: *Editor, t: sim_state.results.Tables, j: u32) Allocator.Error!void
     const default_raw: []const []const u8 = &.{run_entity.limits.RAW};
     const raws = if (t.live) s.run.?.runner.cfg.sim.raw else default_raw;
     var plots: std.ArrayList(wave.RawPlot) = .empty;
-    var why: []const u8 = "the job wrote no waveforms; its output says why";
+    var why: []const u8 = "this job wrote no waveforms";
     for (raws) |name| {
         const at = try std.fmt.allocPrint(a, "{s}/{s}", .{ dir, name });
         const bytes = switch (try platform.fs.read(ctx.io, a, at)) {

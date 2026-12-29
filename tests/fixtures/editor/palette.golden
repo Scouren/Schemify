@@ -1,4 +1,4 @@
-entries 231
+entries 234
 0	file.clear_schematic	File: New schematic	Ctrl+N
 1	file.clear_symbol	File: New symbol	Ctrl+Shift+N
 2	file.create_new_window_tab	File: New tab	X
@@ -189,47 +189,50 @@ entries 231
 187	simulation.view_last_job_errors	Simulation: Last errors	
 188	simulation.list_running_sub_processes	Simulation: Running programs	
 189	simulation.send_highlighted_nets_to_viewer	Simulation: Plot the highlighted nets	Ctrl+Shift+X
-190	simulation.graphs.add_waveform_graph	Graphs: Add a graph to the schematic	
+190	simulation.graphs.add_waveform_graph	Graphs: Add a graph to the docs page	
 191	simulation.graphs.annotate_operating_point_into_schematic	Graphs: Write the operating point on the schematic	
 192	simulation.graphs.auto_highlight_plotted_nets	Graphs: Highlight plotted nets	
-193	simulation.changelog_from_current_hierarchy	Simulation: Changelog of the cells below	
-194	waves.load.op	Waves: Operating point…	
-195	waves.load.dc	Waves: DC sweep…	
-196	waves.load.ac	Waves: AC…	
-197	waves.load.tran	Waves: Transient…	
-198	waves.load.noise	Waves: Noise…	
-199	waves.load.sp	Waves: S-parameters…	
-200	waves.load.spectrum	Waves: Spectrum…	
+193	simulation.changelog_from_current_hierarchy	Simulation: Files of the cells below	
+194	waves.load.op	Waves: Operating point	
+195	waves.load.dc	Waves: DC sweep	
+196	waves.load.ac	Waves: AC	
+197	waves.load.tran	Waves: Transient	
+198	waves.load.noise	Waves: Noise	
+199	waves.load.sp	Waves: S-parameters	
+200	waves.load.spectrum	Waves: Spectrum	
 201	waves.op_annotate	Waves: Show the operating point on the schematic	
-202	waves.external_viewer	Waves: Open in your own viewer	
-203	waves.clear	Waves: Clear	
-204	help.help	Help: First steps	?
-205	help.guide	Help: Manual on the web	
-206	help.check_updates	Help: Check for updates	
-207	help.about	Help: About Schemify	
-208	git.diff	Git: diff	
-209	Hello	Hello	
-210	view.layout.wide	Layout: wide	
-211	tools.cycle_manhattan	tools.cycle_manhattan	Space
-212	layers.draw_all_layers	layers.draw_all_layers	<
-213	layers.draw_current_layer_only	layers.draw_current_layer_only	>
-214	edit.unselect_under_mouse	edit.unselect_under_mouse	D
-215	tools.close_polygon	tools.close_polygon	Enter
-216	view.pan_left	view.pan_left	Left
-217	view.pan_right	view.pan_right	Right
-218	view.pan_up	view.pan_up	Up
-219	view.pan_down	view.pan_down	Down
-220	view.line_width_increase	view.line_width_increase	Ctrl++
-221	view.line_width_decrease	view.line_width_decrease	Ctrl+-
-222	view.toggle_fill_pattern	view.toggle_fill_pattern	Ctrl+=
-223	file.component_browser	file.component_browser	Ctrl+I
-224	tab.prev	tab.prev	Ctrl+Left
-225	tab.next	tab.next	Ctrl+Right
-226	edit.unselect_area	edit.unselect_area	Shift+D
-227	view.pan_center	view.pan_center	Shift+P
-228	view.zoom_selection	view.zoom_selection	Ctrl+Shift+F
-229	options.cycle_netlist_format	options.cycle_netlist_format	Ctrl+Shift+V
-230	symbol.show_symbols.cycle	symbol.show_symbols.cycle	Alt+B
+202	waves.load	Waves: Open a waveform file…	
+203	waves.external_viewer	Waves: Open in your own viewer	
+204	waves.save.csv	Waves: Save the data	
+205	waves.save.svg	Waves: Save the picture	
+206	waves.clear	Waves: Clear	
+207	help.help	Help: First steps	?
+208	help.guide	Help: Manual on the web	
+209	help.check_updates	Help: Check for updates	
+210	help.about	Help: About Schemify	
+211	git.diff	Git: diff	
+212	Hello	Hello	
+213	view.layout.wide	Layout: wide	
+214	tools.cycle_manhattan	tools.cycle_manhattan	Space
+215	layers.draw_all_layers	layers.draw_all_layers	<
+216	layers.draw_current_layer_only	layers.draw_current_layer_only	>
+217	edit.unselect_under_mouse	edit.unselect_under_mouse	D
+218	tools.close_polygon	tools.close_polygon	Enter
+219	view.pan_left	view.pan_left	Left
+220	view.pan_right	view.pan_right	Right
+221	view.pan_up	view.pan_up	Up
+222	view.pan_down	view.pan_down	Down
+223	view.line_width_increase	view.line_width_increase	Ctrl++
+224	view.line_width_decrease	view.line_width_decrease	Ctrl+-
+225	view.toggle_fill_pattern	view.toggle_fill_pattern	Ctrl+=
+226	file.component_browser	file.component_browser	Ctrl+I
+227	tab.prev	tab.prev	Ctrl+Left
+228	tab.next	tab.next	Ctrl+Right
+229	edit.unselect_area	edit.unselect_area	Shift+D
+230	view.pan_center	view.pan_center	Shift+P
+231	view.zoom_selection	view.zoom_selection	Ctrl+Shift+F
+232	options.cycle_netlist_format	options.cycle_netlist_format	Ctrl+Shift+V
+233	symbol.show_symbols.cycle	symbol.show_symbols.cycle	Alt+B
 == 	
 56
 58
@@ -286,15 +289,15 @@ entries 231
 5
 7
 6
-208
+211
 190
 192
 191
+212
+210
 209
 207
-206
-204
-205
+208
 167
 163
 162
@@ -338,7 +341,7 @@ entries 231
 108
 109
 110
-210
+213
 63
 61
 60
@@ -362,9 +365,9 @@ entries 231
 90
 91
 93
-193
 185
 182
+193
 187
 186
 180
@@ -433,35 +436,38 @@ entries 231
 73
 70
 196
-203
+206
 195
 198
 202
+203
 194
 199
+204
+205
 201
 200
 197
-226
-214
-223
-212
-213
 229
-230
-225
-224
-215
-211
-221
-220
-227
-219
-216
 217
-218
-222
+226
+215
+216
+232
+233
 228
+227
+218
+214
+224
+223
+230
+222
+219
+220
+221
+225
+231
 == 	edit.undo,file.save_as
 21
 6
@@ -518,15 +524,15 @@ entries 231
 8
 5
 7
-208
+211
 190
 192
 191
+212
+210
 209
 207
-206
-204
-205
+208
 167
 163
 162
@@ -570,7 +576,7 @@ entries 231
 108
 109
 110
-210
+213
 63
 61
 60
@@ -594,9 +600,9 @@ entries 231
 90
 91
 93
-193
 185
 182
+193
 187
 186
 180
@@ -665,35 +671,38 @@ entries 231
 73
 70
 196
-203
+206
 195
 198
 202
+203
 194
 199
+204
+205
 201
 200
 197
-226
-214
-223
-212
-213
 229
-230
-225
-224
-215
-211
-221
-220
-227
-219
-216
 217
-218
-222
+226
+215
+216
+232
+233
 228
+227
+218
+214
+224
+223
+230
+222
+219
+220
+221
+225
+231
 == save	
 5
 6
@@ -705,10 +714,13 @@ entries 231
 186
 189
 40
+202
 51
 190
 181
-202
+204
+205
+203
 98
 38
 39
@@ -724,10 +736,13 @@ entries 231
 186
 189
 40
+202
 51
 190
 181
-202
+204
+205
+203
 98
 38
 39
@@ -773,13 +788,14 @@ entries 231
 134
 138
 140
-202
+203
+205
 84
 82
 83
 191
-221
-220
+224
+223
 173
 92
 183
@@ -791,7 +807,7 @@ entries 231
 136
 52
 31
-202
+203
 30
 51
 190
@@ -807,19 +823,19 @@ entries 231
 92
 75
 65
-218
-210
+221
+213
 94
 74
 2
 93
 71
+222
 219
-216
 72
-217
+220
 90
-227
+230
 1
 67
 70
@@ -835,14 +851,14 @@ entries 231
 80
 89
 73
-228
+231
 49
 81
 91
 85
 55
 82
-223
+226
 174
 50
 187
@@ -851,9 +867,9 @@ entries 231
 83
 39
 97
-221
-220
-222
+224
+223
+225
 45
 79
 40
@@ -869,16 +885,16 @@ entries 231
 88
 56
 179
+193
 86
 189
 183
-193
 == zoom	
 71
 72
 70
 73
-228
+231
 82
 83
 84
@@ -886,7 +902,7 @@ entries 231
 == undo	edit.redo
 21
 38
-214
+217
 40
 158
 157
@@ -895,7 +911,7 @@ entries 231
 61
 == x	
 80
-225
+228
 92
 126
 104
@@ -907,7 +923,7 @@ entries 231
 17
 16
 158
-202
+203
 12
 99
 15
@@ -940,7 +956,7 @@ entries 231
 152
 154
 98
-225
+228
 0
 57
 125
@@ -956,16 +972,16 @@ entries 231
 99
 15
 179
-54
 193
+54
 140
 89
 163
 49
-223
+226
 50
-221
-220
+224
+223
 30
 88
 183
@@ -973,27 +989,27 @@ entries 231
 130
 127
 131
-216
+219
 129
 126
-227
+230
 128
-124
-226
-184
 197
+124
+229
+184
 4
 187
 186
 123
 33
 39
-214
+217
 35
 41
 40
 170
-229
+232
 36
 37
 9
@@ -1018,7 +1034,7 @@ entries 231
 159
 42
 45
-230
+233
 151
 158
 156
@@ -1035,11 +1051,11 @@ entries 231
 157
 91
 7
-211
+214
 105
 123
 63
-229
+232
 == open	file.open_recent
 52
 51
@@ -1047,9 +1063,10 @@ entries 231
 4
 45
 44
-229
+232
 63
 202
+203
 146
 194
 62
@@ -1063,7 +1080,7 @@ entries 231
 54
 144
 148
-222
+225
 175
 192
 171
@@ -1072,7 +1089,7 @@ entries 231
 100
 13
 140
-223
+226
 149
 201
 15
@@ -1134,19 +1151,19 @@ entries 231
 154
 98
 191
-226
+229
 49
 55
 50
 39
-214
+217
 136
 40
 52
 133
 58
 59
-229
+232
 60
 62
 169
@@ -1163,12 +1180,12 @@ entries 231
 184
 76
 163
-223
+226
 4
 187
 186
-221
-220
+224
+223
 79
 175
 31
@@ -1184,9 +1201,9 @@ entries 231
 166
 == copy	
 24
-215
+218
 == pal	
-216
+219
 140
 146
 147
@@ -1201,10 +1218,11 @@ entries 231
 52
 36
 192
+202
 168
 77
 59
-205
+208
 50
 37
 63
@@ -1223,11 +1241,11 @@ entries 231
 66
 78
 64
-215
+218
 55
 42
 135
-222
+225
 79
 41
 156
@@ -1242,8 +1260,8 @@ entries 231
 76
 163
 49
-33
 194
+33
 151
 52
 47
@@ -1264,12 +1282,12 @@ entries 231
 155
 153
 100
+193
 165
 189
 160
 161
 54
-193
 61
 168
 166
@@ -1290,14 +1308,14 @@ entries 231
 16
 == hl	
 99
-209
+212
 90
-204
 207
+210
 163
 4
-206
-205
+209
+208
 174
 33
 39
@@ -1332,7 +1350,7 @@ entries 231
 85
 87
 42
-230
+233
 35
 52
 133
@@ -1346,11 +1364,11 @@ entries 231
 15
 179
 100
+193
 183
 143
 137
 54
-193
 181
 142
 141
@@ -1384,11 +1402,11 @@ entries 231
 102
 105
 101
-212
-213
+215
+216
 86
 == git	git.diff
-208
+211
 42
 41
 191
@@ -1402,9 +1420,9 @@ entries 231
 48
 65
 163
-174
-222
 194
+174
+225
 175
 151
 170

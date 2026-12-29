@@ -139,7 +139,11 @@ fn jobRows(w: *Writer, a: Allocator, e: *const Editor, t: rs.Tables) Error!void 
 fn errors(w: *Writer, a: Allocator, res: anytype) Error!void {
     var said: [ERRORS_MAX]struct { msg: []const u8, jobs: std.ArrayList(u32) = .empty } = undefined;
     var n: usize = 0;
-    for (res.error_job.items, res.error_message.items) |j, msg| {
+    for (res.error_job.items, res.error_message.items) |j, whole| {
+        // Where its files are: they are under the tabs below, and each job's are elsewhere.
+        const see = std.mem.lastIndexOf(u8, whole, " (see ") orelse whole.len;
+        const ours = std.mem.indexOfPos(u8, whole, see, "/runs/") != null;
+        const msg = if (ours) whole[0..see] else whole;
         const at = for (said[0..n], 0..) |s, i| {
             if (std.mem.eql(u8, s.msg, msg)) break i;
         } else n;
@@ -582,7 +586,8 @@ test "jobs that failed for one reason are one line, in the theme's error colour"
     // As they end: not in order. Job 1 has two messages, and one of them twice.
     const why = "x.va:7: 'gmm' was not found";
     for ([_]struct { u32, []const u8 }{
-        .{ 3, why }, .{ 1, "no raw file" }, .{ 0, why }, .{ 2, why }, .{ 1, why }, .{ 1, why },
+        .{ 3, why ++ " (see /p/.schemify/runs/aa/3)" }, .{ 1, "no raw file" }, .{ 0, why },
+        .{ 2, why },                                    .{ 1, why },           .{ 1, why },
     }) |f| try got.results.addError(t.allocator, f[0], std.math.maxInt(u16), f[1]);
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
