@@ -178,6 +178,10 @@ pub fn save(e: *Editor, h: DocHandle) Allocator.Error!Outcome {
     const made = e.project.save(e.gpa, h) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         else => |c| {
+            if (c == error.E025) if (files.missing(e.project.doc(h).?)) |why| {
+                try e.sayf("Not saved: {s}", .{why});
+                return .refused;
+            };
             const code = doc.Code.fromError(c);
             try e.sayf("save refused: {s} {s}", .{ code.asStr(), code.meaning() });
             return .refused;
@@ -384,11 +388,12 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
 fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
     const done = j.done.?;
     assert(j.kind == .copy);
-    if (done.err) |msg| return e.sayf("{s}: {s}", .{ j.path, msg });
     const rel = opening.relToCells(e, j.path) orelse
         return e.sayf("{s}: outside the project", .{j.path});
-    const view: session_mod.View = if (j.symbol) .symbol else .schematic;
+    if (done.err) |msg| return e.sayf("{s}: {s}", .{ rel, msg });
     const new = (try opening.openBytes(e, 0, j.path, rel, done.bytes, null)) orelse return;
+    const alone = e.project.doc(new).?.kind == .shprim; // it has no schematic to show
+    const view: session_mod.View = if (j.symbol or alone) .symbol else .schematic;
     const tabs = &e.session.tabs;
     if (tabs.tabs.items[tabs.active].depth == 1) {
         e.flags.sel_moved = tabs.show(&e.sel, new, view, false) or e.flags.sel_moved;
@@ -399,7 +404,7 @@ fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
     try opening.remember(e, new);
     try noteIndex(e, new);
     e.g.tool = .idle;
-    try e.sayf("saved as {s}", .{j.path});
+    try e.sayf("saved as {s}", .{rel});
 }
 
 /// A new cell or bench file landed: its library is indexed again (an instance in the parent
@@ -407,9 +412,9 @@ fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
 fn landedNew(e: *Editor, j: Job) Allocator.Error!void {
     const done = j.done.?;
     assert(j.kind == .cell or j.kind == .bench);
-    if (done.err) |msg| return e.sayf("{s}: {s}", .{ j.path, msg });
     const rel = opening.relToCells(e, j.path) orelse
         return e.sayf("{s}: outside the project", .{j.path});
+    if (done.err) |msg| return e.sayf("{s}: {s}", .{ rel, msg });
     const rows = e.saves.reindex.items;
     if (std.mem.indexOfScalar(u8, rows, 0) == null) try e.saves.reindex.append(e.gpa, 0);
     if (j.kind == .cell) return e.sayf("new cell {s}", .{rel});

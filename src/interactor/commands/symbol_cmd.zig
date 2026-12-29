@@ -2,8 +2,7 @@
 //! names), Make schematic from symbol (a port per pin without one), Attach net labels to the pins
 //! of the selected instances, symbol pins from the selected ports, and labels or ports from the
 //! highlighted nets attached to the pointer. Each edit is one undo entry; a command with nothing to
-//! do says so. Allocation failure is the only error. ponytail: `symbol.make_subcircuit` is not
-//! ported; it stays the stub's refusal.
+//! do says so. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,24 +14,30 @@ const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const apply = @import("apply.zig");
+const asks = @import("asks.zig");
 const highlight_cmd = @import("highlight_cmd.zig");
+const symbol_gen = @import("../netlist/draw/draw.zig").symbol_gen;
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Orient = format.Orient;
 const RecordBuf = doc.RecordBuf;
+const Pair = [2][]const u8;
 const Pt = selection.Pt;
+const DocHandle = doc.open.DocHandle;
 const UNIT = scene.UNIT;
 
-/// Pin pitch of generated symbols and port columns.
-pub const PITCH: i32 = 20 * UNIT;
+/// The step of a column of ports or labels.
+const PITCH: i32 = 20 * UNIT;
+/// The argument of `symbol.make_symbol_from_schematic` that says yes to what it asks.
+pub const REPLACE = "replace";
 
 /// Runs the owned `cmd`. Returns whether anything visible changed.
-pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd) Allocator.Error!bool {
+pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(e.active() != null);
     const h, _ = e.active().?;
     const a = e.frame.allocator();
     switch (cmd) {
-        .make_symbol => try apply.commit(e, reqs, h, "make symbol", try makeSymbol(e, a, h)),
+        .make_symbol => try makeSymbol(e, reqs, h, std.mem.eql(u8, arg, REPLACE)),
         .make_schematic => {
             const ops = try makeSchematic(e, a, h, e.pointerWorld());
             if (ops.len == 0) try e.say("every pin already has a port");
@@ -56,32 +61,72 @@ pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd) Allocator.Error!bool {
 
 /// Symbol → Make symbol from schematic: pins from the ports (inputs left, outputs and
 /// inouts right), a box, the cell name and pin names; replaces the cell's pins and symbol
-/// graphics.
-fn makeSymbol(e: *Editor, a: Allocator, h: doc.open.DocHandle) Allocator.Error![]doc.Op {
-    assert(e.project.doc(h) != null);
+/// graphics, which it asks about first unless `sure`.
+fn makeSymbol(e: *Editor, reqs: *apply.Reqs, h: DocHandle, sure: bool) Allocator.Error!void {
+    const a = e.frame.allocator();
     const d = e.project.doc(h).?;
-    if (d.kind != .shcomp) {
-        try e.say("make symbol: only a .shcomp has a symbol and a schematic");
-        return &.{};
+    if (d.kind != .shcomp) return e.say("Only a cell with a schematic can make its symbol from it");
+    const ports = try portList(a, d);
+    if (ports.len == 0) {
+        return e.say("The schematic has no ports to make a symbol from: add them with Symbol > " ++
+            "Input port and Output port");
     }
-    const p = d.ports.slice();
-    const ports = try a.alloc(Port, p.len);
-    for (ports, 0..) |*o, i| o.* = .{
-        .name = try a.dupe(u8, d.strings.get(p.items(.text)[i])),
-        .o = p.items(.orient)[i],
-        .at = .{ p.items(.x)[i], p.items(.y)[i] },
+    const ops = try symbol_gen.replace(a, d, ports, e.opts.symbol_width);
+    const has = d.pins.len + d.graphics.len > 0;
+    if (has and try isDrawn(a, d, ops)) return e.say("The symbol already is what the ports make");
+    const person = if (e.who) |w| w == .user else false;
+    if (has and person and !sure) return asks.beforeSymbol(e, h);
+    try e.sayf("{s} the symbol with {d} pin(s)", .{ if (has) "Replaced" else "Made", ports.len });
+    try apply.commit(e, reqs, h, "make symbol", ops);
+}
+
+/// Whether the symbol of `d` is the records `ops` would put in its place, in whatever order: an
+/// insert goes after the last of its kind.
+fn isDrawn(a: Allocator, d: *const doc.Document, ops: []const doc.Op) Allocator.Error!bool {
+    var left: std.ArrayList(RecordBuf) = .empty;
+    for ([_]doc.TableId{ .pins, .graphics }) |t| for (0..d.tableLen(t)) |r| {
+        try left.append(a, try d.record(a, .at(t, @intCast(r))));
     };
-    const recs = try symbolRecords(a, ports, e.opts.symbol_width);
-    if (recs.len == 0) {
-        try e.say("make symbol: the schematic has no ports");
-        return &.{};
-    }
-    return replaceSymbolOps(a, d, recs);
+    for (ops) |*op| if (op.* == .insert) {
+        const k = for (left.items, 0..) |*old, k| {
+            if (old.eql(&op.insert.rec)) break k;
+        } else return false;
+        _ = left.swapRemove(k);
+    };
+    return left.items.len == 0;
+}
+
+/// The ports of `d` by name and direction, each name once: the inputs before the rest, each from
+/// the top of the sheet to its foot.
+fn portList(a: Allocator, d: *const doc.Document) Allocator.Error![]const Pair {
+    const order = try a.alloc(usize, d.ports.len);
+    for (order, 0..) |*o, i| o.* = i;
+    const By = struct {
+        d: *const doc.Document,
+        fn less(c: @This(), x: usize, y: usize) bool {
+            const p, const q = .{ c.d.ports.get(x), c.d.ports.get(y) };
+            return if (p.y != q.y) p.y < q.y else p.x < q.x;
+        }
+    };
+    std.mem.sort(usize, order, By{ .d = d }, By.less);
+    var out: std.ArrayList(Pair) = try .initCapacity(a, order.len);
+    for ([_]bool{ true, false }) |inputs| for (order) |i| {
+        const dir = scene.draw.portDir(d, i);
+        const name = d.strings.get(d.ports.items(.text)[i]);
+        if ((dir == .in) != inputs or listed(out.items, name)) continue;
+        out.appendAssumeCapacity(.{ try a.dupe(u8, name), dir.asStr() });
+    };
+    return out.items;
+}
+
+fn listed(ports: []const Pair, name: []const u8) bool {
+    for (ports) |p| if (std.mem.eql(u8, p[0], name)) return true;
+    return false;
 }
 
 /// Symbol → Make schematic from symbol: a port for every pin without one, in a column at
 /// `at` (inputs R0, outputs R180).
-fn makeSchematic(e: *Editor, a: Allocator, h: doc.open.DocHandle, at: Pt) Allocator.Error![]doc.Op {
+fn makeSchematic(e: *Editor, a: Allocator, h: DocHandle, at: Pt) Allocator.Error![]doc.Op {
     const d = e.project.doc(h).?;
     if (d.kind != .shcomp) {
         try e.say("make schematic: the active cell is not a .shcomp");
@@ -108,7 +153,7 @@ fn makeSchematic(e: *Editor, a: Allocator, h: doc.open.DocHandle, at: Pt) Alloca
 
 /// Symbol → Attach net labels: a label named after the pin on every pin of the selected
 /// instances that touches nothing else.
-fn attachLabels(e: *Editor, a: Allocator, h: doc.open.DocHandle) Allocator.Error![]doc.Op {
+fn attachLabels(e: *Editor, a: Allocator, h: DocHandle) Allocator.Error![]doc.Op {
     assert(e.project.doc(h) != null);
     const d = e.project.doc(h).?;
     const conn = e.scene.conn.slice();
@@ -152,7 +197,7 @@ fn orderPt(q: Pt, x: Pt) std.math.Order {
 }
 
 /// Symbol → Create symbol pins from selected schematic ports: one pin per selected port
-/// whose name has no pin yet, at the port's position (R180/MR0 ports are outputs).
+/// whose name has no pin yet, at the port's position.
 fn pinsFromPorts(
     a: Allocator,
     d: *const doc.Document,
@@ -168,10 +213,7 @@ fn pinsFromPorts(
             if (std.mem.eql(u8, d.strings.get(n), name)) break true;
         } else false;
         if (have or made.contains(name)) continue;
-        const o = s.rec.fields[3];
-        const dir: []const u8 = if (std.mem.eql(u8, o, "R180") or std.mem.eql(u8, o, "MR0"))
-            "out"
-        else if (std.mem.eql(u8, o, "R0") or std.mem.eql(u8, o, "MR180")) "in" else "inout";
+        const dir = scene.draw.portDir(d, s.loc.row).asStr();
         const rec = try fieldsOf(a, .pin, &.{ name, dir, s.rec.fields[1], s.rec.fields[2] });
         try ops.append(a, .{ .insert = .{ .rec = rec } });
         try made.put(a, name, {});
@@ -198,89 +240,6 @@ fn fromNets(e: *Editor, cmd: Cmd) Allocator.Error!void {
     e.g.tool = .{ .place = .{ .what = .{ .paste = recs }, .at = at, .lin = .identity } };
 }
 
-// ---- generated symbols ----
-
-/// A schematic port as the symbol generator reads it.
-pub const Port = struct { name: []const u8, o: Orient, at: Pt };
-
-const Right = struct { name: []const u8, dir: []const u8 };
-
-/// A generated symbol for `ports` (Symbol → Make symbol): pins first (inputs, `R0` and
-/// `MR180` ports, on the left; outputs, `R180` and `MR0`, and inouts on the right, each side
-/// top to bottom in the ports' (y, x) order, one per name), then the graphics (a box `width`
-/// wide, pin leads, pin names, the `{name}` text). Empty with no ports.
-pub fn symbolRecords(a: Allocator, ports: []const Port, width: i32) Allocator.Error![]RecordBuf {
-    const order = try a.alloc(usize, ports.len);
-    for (order, 0..) |*o, i| o.* = i;
-    const By = struct {
-        ports: []const Port,
-        fn less(c: @This(), x: usize, y: usize) bool {
-            const p, const q = .{ c.ports[x].at, c.ports[y].at };
-            return ptLess({}, .{ p[1], p[0] }, .{ q[1], q[0] });
-        }
-    };
-    std.mem.sort(usize, order, By{ .ports = ports }, By.less);
-    var left: std.ArrayList([]const u8) = .empty;
-    var right: std.ArrayList(Right) = .empty;
-    for (order) |i| {
-        const name = ports[i].name;
-        if (listed(left.items, right.items, name)) continue;
-        switch (ports[i].o) {
-            .R0, .MR180 => try left.append(a, name),
-            .R180, .MR0 => try right.append(a, .{ .name = name, .dir = "out" }),
-            else => try right.append(a, .{ .name = name, .dir = "inout" }),
-        }
-    }
-    if (left.items.len == 0 and right.items.len == 0) return &.{};
-    const n: i32 = @intCast(@max(left.items.len, right.items.len));
-    const half_w: i32 = @max(@divTrunc(width, 2), 2 * PITCH);
-    const top = @divTrunc(-(n * PITCH), 2) - @divTrunc(PITCH, 2);
-    const bottom = top + (n + 1) * PITCH;
-    var pins: std.ArrayList(RecordBuf) = .empty;
-    var gfx: std.ArrayList(RecordBuf) = .empty;
-    try gfx.append(a, try fieldsOf(a, .rect, &.{
-        try scene.xrecord.coord(a, -half_w + PITCH), try scene.xrecord.coord(a, top),
-        try scene.xrecord.coord(a, half_w - PITCH),  try scene.xrecord.coord(a, bottom),
-    }));
-    try gfx.append(a, try (try fieldsOf(a, .stext, &.{
-        "0", try scene.xrecord.coord(a, top - 15 * UNIT), "R0", "{name}",
-    })).attr(a, "hcenter", &.{}));
-    for (left.items, 0..) |name, k| {
-        const y = top + (@as(i32, @intCast(k)) + 1) * PITCH;
-        try pins.append(a, try pinRec(a, name, "in", -half_w, y));
-        try gfx.append(a, try scene.edit.shape(a, .line, .{ -half_w, y }, .{ -half_w + PITCH, y }));
-        try gfx.append(a, try labelRec(a, name, -half_w + PITCH + 2 * UNIT, y));
-    }
-    for (right.items, 0..) |r, k| {
-        const y = top + (@as(i32, @intCast(k)) + 1) * PITCH;
-        try pins.append(a, try pinRec(a, r.name, r.dir, half_w, y));
-        try gfx.append(a, try scene.edit.shape(a, .line, .{ half_w - PITCH, y }, .{ half_w, y }));
-        const chars = std.unicode.utf8CountCodepoints(r.name) catch r.name.len;
-        const w: i32 = @intCast(chars * 6 * UNIT);
-        try gfx.append(a, try labelRec(a, r.name, half_w - PITCH - 2 * UNIT - w, y));
-    }
-    assert(gfx.items.len == 2 + 2 * pins.items.len);
-    try pins.appendSlice(a, gfx.items);
-    return pins.items;
-}
-
-fn listed(left: []const []const u8, right: []const Right, name: []const u8) bool {
-    for (left) |l| if (std.mem.eql(u8, l, name)) return true;
-    for (right) |r| if (std.mem.eql(u8, r.name, name)) return true;
-    return false;
-}
-
-fn pinRec(a: Allocator, name: []const u8, dir: []const u8, x: i32, y: i32) !RecordBuf {
-    const xs = try scene.xrecord.coord(a, x);
-    return fieldsOf(a, .pin, &.{ name, dir, xs, try scene.xrecord.coord(a, y) });
-}
-
-fn labelRec(a: Allocator, name: []const u8, x: i32, y: i32) !RecordBuf {
-    const xs = try scene.xrecord.coord(a, x);
-    const ys = try scene.xrecord.coord(a, y - 5 * UNIT);
-    return (try fieldsOf(a, .stext, &.{ xs, ys, "R0", name })).attr(a, "size", &.{"0.2"});
-}
-
 /// A record of `kind` with positional `fields`.
 fn fieldsOf(a: Allocator, kind: format.RecordKind, fields: []const []const u8) !RecordBuf {
     var r: RecordBuf = .init(kind);
@@ -288,26 +247,4 @@ fn fieldsOf(a: Allocator, kind: format.RecordKind, fields: []const []const u8) !
     for (own, fields) |*o, f| o.* = try a.dupe(u8, f);
     r.fields = own;
     return r;
-}
-
-/// Ops replacing every pin and symbol graphic of `d` with `recs`.
-fn replaceSymbolOps(
-    a: Allocator,
-    d: *const doc.Document,
-    recs: []const RecordBuf,
-) Allocator.Error![]doc.Op {
-    assert(recs.len > 0);
-    var ops: std.ArrayList(doc.Op) = .empty;
-    for (d.pins.items(.name)) |n| {
-        const key = try a.dupe(u8, d.strings.get(n));
-        try ops.append(a, .{ .delete = .{ .kind = .pin, .key = key } });
-    }
-    // Row 0 each time: the rows of the graphics still to delete shift up.
-    for (d.graphics.items(.shape)) |kind| {
-        try ops.append(a, .{ .delete = .{ .kind = kind, .key = "0" } });
-    }
-    const deletes = ops.items.len;
-    for (recs) |r| try ops.append(a, .{ .insert = .{ .rec = r } });
-    assert(ops.items.len > deletes);
-    return ops.items;
 }

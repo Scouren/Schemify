@@ -129,7 +129,8 @@ pub fn run(
         if (e.activeKind()) |kind| if (!cmd.accepts(kind)) {
             var a: std.Io.Writer.Allocating = .init(e.gpa);
             defer a.deinit();
-            caller_mod.kindRefusal(cmd, kind, &a.writer) catch return error.OutOfMemory;
+            const to = e.who orelse .stream;
+            caller_mod.kindRefusal(cmd, kind, to, &a.writer) catch return error.OutOfMemory;
             try e.say(a.written());
             return true;
         };

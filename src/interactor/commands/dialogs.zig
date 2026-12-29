@@ -30,6 +30,7 @@ const search_cmd = @import("search_cmd.zig");
 const disk = @import("disk.zig");
 const docs_cmd = @import("docs_cmd.zig");
 const props_cmd = @import("props_cmd.zig");
+const queue = @import("queue.zig");
 const script_cmd = @import("script_cmd.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
@@ -464,6 +465,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
         .layout_name => {
             return layout_cmd.save(e, txt);
         },
+        .new_cell => return queue.command(e, Cmd.make_subcircuit.name(), txt),
     };
     e.g.tool = .{ .place = .{ .what = what, .at = e.pointerWorld(), .lin = .identity } };
     assert(!e.dialogs.modal());

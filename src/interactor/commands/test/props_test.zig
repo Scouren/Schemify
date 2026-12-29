@@ -855,7 +855,8 @@ test "label, port, wire, text, pin, line, rect and stext rows come from the sche
     try labelsAre(f, &.{"Net"});
     try t.expectEqualStrings("tail", f.title);
     try x.openOn(.ports, 0);
-    try labelsAre(f, &.{"Net"});
+    try labelsAre(f, &.{ "Net", "Direction" });
+    try t.expectEqualStrings("inout", x.row("Direction").value); // its pin's, however it is turned
     try x.openOn(.wires, 0);
     try labelsAre(f, &.{"Bus"});
     try x.openOn(.texts, 0);
@@ -891,14 +892,40 @@ test "label, port, wire, text, pin, line, rect and stext rows come from the sche
     try t.expect(try x.has("stext 0 0 R0 {name}\n  size 0.2\n  layer 7\n"));
 }
 
-test "a bad layer says what the file reader says" {
+test "the direction of a port is its pin's when the symbol has one, else its own" {
+    var x: Bed = undefined;
+    try x.initTop(DRAWN);
+    defer x.deinit();
+    try x.openOn(.ports, 0);
+    try x.pick("Direction", 1);
+    try x.press("ok");
+    try t.expect(try x.has("pin out out 0 0\n") and try x.has("port p00001 0 200 R0 out\n"));
+    try x.command("edit.undo");
+    try x.command("view.symbol");
+    try x.b.e.setSelection(&.{.init(.pins, 0)});
+    try x.command("edit.delete");
+    try x.command("view.schematic");
+    try x.openOn(.ports, 0);
+    try t.expectEqualStrings("in", x.row("Direction").value); // unturned: an input
+    try x.pick("Direction", 1);
+    try x.press("ok");
+    try t.expect(try x.has("port p00001 0 200 R0 out\n  dir out\n"));
+}
+
+test "a layer, width, dash or size that is not drawn is refused, and says what is" {
     var x: Bed = undefined;
     try x.initTop(DRAWN);
     defer x.deinit();
     try x.openOn(.shapes, 0);
     try x.typeIn("Layer", "red");
     try t.expectEqual(.bad, x.row("Layer").tone);
-    try t.expect(std.mem.startsWith(u8, x.row("Layer").problem, "Expected a number"));
+    try t.expectEqualStrings("Type a whole number from 0 to 21", x.row("Layer").problem);
+    for ([_][2][]const u8{ .{ "Layer", "99" }, .{ "Width", "9" }, .{ "Dash", "1.5" } }) |c| {
+        try x.typeIn(c[0], c[1]);
+        try t.expectEqual(.bad, x.row(c[0]).tone);
+        try x.typeIn(c[0], "");
+    }
+    try x.typeIn("Width", "0");
     try x.press("ok");
     try t.expectEqual(@as(usize, 0), x.history());
 }

@@ -26,6 +26,7 @@ const node_id = @import("node_id.zig");
 const props_merge = @import("props_merge.zig");
 const props_net = @import("props_net.zig");
 const props_op = @import("props_op.zig");
+const props_record = @import("props_record.zig");
 const props_rows = @import("props_rows.zig");
 const props_targets = @import("props_targets.zig");
 const work_cmd = @import("work_cmd.zig");
@@ -185,7 +186,7 @@ fn read(e: *Editor) Allocator.Error!bool {
     const keys = try still(a, d, f.targets);
     if (keys.len == 0) return false;
     const recs = try a.alloc(doc.RecordBuf, keys.len);
-    for (recs, keys) |*r, k| r.* = try d.record(a, scene.edit.locOf(d, k).?);
+    for (recs, keys) |*r, k| r.* = try props_targets.recordAt(a, d, scene.edit.locOf(d, k).?);
     if (!props_rows.editable(recs[0].kind)) return false;
     const kept = try typedRows(a, f, d);
     const picked, const objs = .{ try still(a, d, f.picked), try still(a, d, f.objs) };
@@ -340,7 +341,7 @@ fn set(e: *Editor, r: *Row, value: []const u8) Allocator.Error!void {
     assert(r.control != .fixed);
     const d = e.project.doc(f.doc) orelse return;
     const loc = scene.edit.locOf(d, f.targets[0]) orelse return;
-    const rec = try d.record(e.frame.allocator(), loc);
+    const rec = try props_targets.recordAt(e.frame.allocator(), d, loc);
     r.value = value;
     try props_rows.check(e, f.arena.allocator(), f.doc, &rec, r);
     e.flags.ui_stale = true;
@@ -464,7 +465,7 @@ fn changes(e: *Editor) Allocator.Error![]doc.Op {
     var ops: std.ArrayList(doc.Op) = .empty;
     for (f.targets) |key| {
         const loc = scene.edit.locOf(d, key) orelse continue;
-        const rec = try d.record(a, loc);
+        const rec = try props_targets.recordAt(a, d, loc);
         const t = try scene.edit.target(a, &rec, loc);
         // A pin is found by its name, which is its first field: that one is written last.
         for (0..f.rows.len) |k| {
@@ -472,7 +473,14 @@ fn changes(e: *Editor) Allocator.Error![]doc.Op {
             if (r.to == .field and differs(&rec, r)) try ops.append(a, try change(a, t, r));
         }
         for (f.rows) |*r| {
-            if (r.to == .attr and differs(&rec, r)) try ops.append(a, try change(a, t, r));
+            if (r.to != .attr or !differs(&rec, r)) continue;
+            const dir = std.mem.eql(u8, r.to.attr, props_record.DIR);
+            const pin = if (dir) props_targets.pinOf(d, &rec) else null;
+            try ops.append(a, if (pin) |name| .{ .set_field = .{
+                .target = .{ .kind = .pin, .key = try a.dupe(u8, name) },
+                .index = 1,
+                .value = try a.dupe(u8, r.want()),
+            } } else try change(a, t, r));
         }
     }
     assert(ops.items.len <= f.rows.len * f.targets.len);

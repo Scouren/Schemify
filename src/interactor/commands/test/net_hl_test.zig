@@ -157,13 +157,19 @@ test "make symbol puts the ports on the box and replaces the pins" {
     defer arena.deinit();
     try base.open(&b, arena.allocator(), null);
     defer b.deinit();
+    // The cell has a symbol: the window asks before it is replaced.
     try base.run(&b, "symbol.make_symbol_from_schematic", "");
+    try t.expect(b.e.dialogs.open.ask.what == .symbol);
+    try base.run(&b, "dialog.ask.yes", "");
+    _ = try ed.frame.step(&b.e, .{}, 3); // the answer runs the command again
     const s = try text(&b);
     defer gpa.free(s);
-    try t.expect(std.mem.indexOf(u8, s, "pin IN in -75 ") != null);
-    try t.expect(std.mem.indexOf(u8, s, "pin OUT out 75 ") != null);
+    try t.expect(std.mem.indexOf(u8, s, "pin IN in -80 ") != null);
+    try t.expect(std.mem.indexOf(u8, s, "pin OUT out 80 ") != null);
     try t.expectEqual(@as(usize, 1), std.mem.count(u8, s, "\nrect "));
     try t.expect(std.mem.indexOf(u8, s, "{name}") != null);
+    try base.run(&b, "symbol.make_symbol_from_schematic", "");
+    try t.expect(!b.e.dialogs.modal()); // it is what the ports make: nothing to ask
     try base.run(&b, "edit.undo", "");
     const back = try text(&b);
     defer gpa.free(back);

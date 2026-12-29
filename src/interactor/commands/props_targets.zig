@@ -10,6 +10,7 @@ const router = @import("../../router/dialog.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
+const props_record = @import("props_record.zig");
 const props_rows = @import("props_rows.zig");
 const Editor = ed.Editor;
 const Document = doc.Document;
@@ -106,4 +107,26 @@ pub fn sideFor(e: *const Editor, keys: []const ObjKey) router.form.Side {
     const right = x1 > c.x1 - room;
     const left = x0 < c.x0 + room;
     return if (right and !left) .left else .right;
+}
+
+/// The record at `loc` as the form shows it: a port has the direction it is drawn with, whatever
+/// says so (`scene.draw.portDir`).
+pub fn recordAt(a: Allocator, d: *const doc.Document, loc: doc.Loc) Allocator.Error!doc.RecordBuf {
+    const rec = try d.record(a, loc);
+    if (rec.kind != .port) return rec;
+    var out = rec;
+    out.attrs = &.{};
+    for (rec.attrs) |at| {
+        if (!std.mem.eql(u8, at.key, props_record.DIR)) out = try out.attr(a, at.key, at.values);
+    }
+    return out.attr(a, props_record.DIR, &.{scene.draw.portDir(d, loc.row).asStr()});
+}
+
+/// The name of the symbol's pin port `rec` stands for, which then says its direction.
+pub fn pinOf(d: *const doc.Document, rec: *const doc.RecordBuf) ?[]const u8 {
+    if (rec.kind != .port) return null;
+    for (d.pins.items(.name)) |n| {
+        if (std.mem.eql(u8, d.strings.get(n), rec.fields[4])) return rec.fields[4];
+    }
+    return null;
 }

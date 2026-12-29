@@ -90,7 +90,7 @@ fn build(
             try w.writeAll(rest);
         }
         why.clearRetainingCapacity();
-        try editor.caller.kindRefusal(cmd, kind, &why.writer);
+        try editor.caller.kindRefusal(cmd, kind, .user, &why.writer);
         try rec.quote(w, why.written());
         try w.writeByte('\n');
     }

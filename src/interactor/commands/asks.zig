@@ -1,7 +1,7 @@
 //! What the window asks before work is lost (`dialog.ask`): a tab closed or the window quit with
-//! unsaved changes, a cell file deleted. Save goes on with what was asked once the saves landed;
-//! Don't save takes the cells back to their files, so that nothing of it returns when they are
-//! opened again. Allocation failure is the only error.
+//! unsaved changes, a cell file deleted, a drawn symbol replaced. Save goes on with what was asked
+//! once the saves landed; Don't save takes the cells back to their files, so that nothing of it
+//! returns when they are opened again. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,11 +13,13 @@ const ed = @import("editor.zig");
 const files = @import("files.zig");
 const queue = @import("queue.zig");
 const saving = @import("saving.zig");
+const symbol_cmd = @import("symbol_cmd.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
 fn open(e: *Editor, a: router.Ask) void {
-    assert(a.title.len > 0 and a.yes.len > 0);
+    assert(a.title.len > 0);
+    assert(a.yes.len > 0);
     e.showDialog(.{ .ask = a }, "dialog.ask");
 }
 
@@ -101,6 +103,18 @@ pub fn beforeDelete(e: *Editor, path: []const u8, lib: u8, users: usize) Allocat
     });
 }
 
+/// Asks about the symbol of `h`, which one made from the schematic would replace.
+pub fn beforeSymbol(e: *Editor, h: DocHandle) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = std.fs.path.stem(e.session.docs.name(h));
+    open(e, .{
+        .what = .symbol,
+        .title = try std.fmt.allocPrint(s, "Replace the symbol of {s}?", .{name}),
+        .why = "It is drawn anew from the schematic's ports. Undo brings the old one back.",
+        .yes = "Replace",
+    });
+}
+
 fn unsaved(e: *Editor) Allocator.Error![]const DocHandle {
     var all: std.ArrayList(DocHandle) = .empty;
     try e.project.handles(e.frame.allocator(), &all);
@@ -136,6 +150,7 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
     if (!yes and q.no.len == 0) return false;
     e.closeDialog();
     switch (what) {
+        .symbol => try queue.command(e, Cmd.make_symbol.name(), symbol_cmd.REPLACE),
         .delete => {
             const own = try e.gpa.dupe(u8, path);
             errdefer e.gpa.free(own);
@@ -160,7 +175,9 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
 /// Saves `all`, and runs `then` again once they landed: one that did not is asked about again.
 fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool {
     for (all) |h| if (try saving.save(e, h) == .refused) return true; // it said why
-    if (e.saves.busy()) e.saves.pending.wait = then.name() else try queue.command(e, then.name(), "");
+    if (e.saves.busy()) {
+        e.saves.pending.wait = then.name();
+    } else try queue.command(e, then.name(), "");
     return true;
 }
 

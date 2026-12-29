@@ -143,6 +143,8 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     } else if (!std.mem.eql(u8, have[1..], ext)) {
         return e.sayf("{s}: a {s} keeps its extension", .{ name, ext });
     }
+    const why = nameProblem(std.fs.path.stem(name)) orelse missing(d);
+    if (why) |w| return e.sayf("Not saved: {s}", .{w});
     const rel = if (name[0] == '/') name else try e.project.place(a, name);
     const path = try std.fs.path.resolveAlloc(a, &.{ e.session.cellRoot(), rel });
     if (std.mem.eql(u8, e.session.docs.pathOf(h) orelse "", path)) {
@@ -150,12 +152,40 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     }
     if (opening.relToCells(e, path) == null) return e.sayf("{s}: outside the project", .{path});
     for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) {
-        return e.sayf("{s}: exists, choose another name", .{path});
+        return e.sayf("{s}: exists, choose another name", .{name});
     };
     if (e.session.docs.handleOf(&e.project, path) != null) {
         return e.sayf("{s}: open in another tab, choose another name", .{name});
     }
     try saving.copy(e, h, path, try d.canonical(e.gpa), symbol);
+}
+
+/// Why `stem` cannot name a cell, null when it can: the name is a subcircuit's in every netlist,
+/// where a space or a sign of the simulator's own ends it.
+pub fn nameProblem(stem: []const u8) ?[]const u8 {
+    if (stem.len == 0) return "a cell needs a name";
+    for (stem) |c| {
+        const fits = std.ascii.isAlphanumeric(c) or c >= 0x80 or c == '_' or c == '-' or
+            c == '.' or c == '+';
+        if (!fits) return "a cell's name is one word of letters, digits, _ - + and .";
+    }
+    return null;
+}
+
+/// What `d` lacks to be a file of its kind (`E025`), and where to add it; null: nothing.
+pub fn missing(d: *const doc.Document) ?[]const u8 {
+    if (d.kindRulesOk()) return null;
+    if (d.kind == .shprim and d.pins.len == 0) {
+        return "a symbol needs a pin: place one with Symbol > Symbol pin";
+    }
+    if (d.impls.len == 0) return "it needs an implementation: add one in its Settings view";
+    if (d.impls.len > 1 and d.headerValue("default") == null) {
+        return "it has several implementations: choose the default one in its Settings view";
+    }
+    return if (d.kind == .shprim)
+        "a symbol on its own has no schematic: remove that implementation in its Settings view"
+    else
+        "a cell has exactly one schematic implementation: see its Settings view";
 }
 
 /// Closes document `h` everywhere: its tabs, then the document itself, discarding its

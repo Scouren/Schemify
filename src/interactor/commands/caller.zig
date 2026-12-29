@@ -65,11 +65,21 @@ pub fn refuse(cmd: Cmd, name: []const u8, caller: Caller, user_only: bool, out: 
 }
 
 /// The status line for `cmd` refused on a file of `kind`: what the command needs
-/// (`<name>: needs a .shbench file (this is a .shcomp)`).
-pub fn kindRefusal(cmd: Cmd, kind: FileKind, out: *Writer) !void {
+/// (`<name>: needs a .shbench file (this is a .shcomp)`), in a person's words when `to` is `.user`.
+pub fn kindRefusal(cmd: Cmd, kind: FileKind, to: Caller, out: *Writer) !void {
     const want = cmd.fileKinds();
     assert(!want.isAny());
     assert(!cmd.accepts(kind));
+    if (to == .user) {
+        try out.writeAll("This needs ");
+        var n: usize = 0;
+        for ([_]FileKind{ .shcomp, .shprim, .shbench }) |k| {
+            if (!want.accepts(k)) continue;
+            try out.print("{s}{s}", .{ if (n > 0) " or " else "", calledBy(k) });
+            n += 1;
+        }
+        return out.print(", and here is {s}", .{calledBy(kind)});
+    }
     try out.print("{s}: needs a ", .{cmd.name()});
     var first = true;
     for ([_]FileKind{ .shcomp, .shprim, .shbench }) |k| {
@@ -79,6 +89,16 @@ pub fn kindRefusal(cmd: Cmd, kind: FileKind, out: *Writer) !void {
         first = false;
     }
     try out.print(" file (this is a .{s})", .{@tagName(kind)});
+}
+
+/// What a person calls a file of `kind`.
+fn calledBy(kind: FileKind) []const u8 {
+    return switch (kind) {
+        .shcomp => "a cell with a schematic",
+        .shprim => "a symbol on its own",
+        .shbench => "a bench",
+        else => "another file",
+    };
 }
 
 /// Whether a chat command's click came from its own node: the staged bar's answer only `<name>`

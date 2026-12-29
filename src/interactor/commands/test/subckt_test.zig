@@ -8,6 +8,7 @@ const std = @import("std");
 const t = std.testing;
 const doc = @import("../../../entity/doc/doc.zig");
 const scene = @import("../../../entity/scene/scene.zig");
+const frame = @import("../frame.zig");
 const sim = @import("sim_test.zig");
 const net = @import("net_test.zig");
 const gpa = t.allocator;
@@ -35,8 +36,15 @@ test "the selected instance moves into a new cell and an instance of it replaces
         }
     } else unreachable;
     try b.e.setSelection(&.{x2});
+    // A person is asked what the cell is called; a name no netlist takes is refused.
     try net.run(&b, CMD, "");
-    try t.expect(std.mem.indexOf(u8, b.e.status(), "top_sub1.shcomp with 4 port(s)") != null);
+    try t.expect(b.e.dialogs.open.text.purpose == .new_cell);
+    try t.expectEqualStrings("top_sub1", b.e.dialogs.open.text.typed);
+    try net.run(&b, "dialog.enter_text.ok", "my cell");
+    _ = try frame.step(&b.e, .{}, 3);
+    try t.expectEqual(@as(usize, 0), b.e.saves.jobs.items.len);
+    try net.run(&b, CMD, "top_sub1");
+    try t.expectEqualStrings("new cell top_sub1 with 4 port(s)", b.e.status());
     const jobs = b.e.saves.jobs.items;
     try t.expectEqual(@as(usize, 1), jobs.len);
     try t.expect(std.mem.endsWith(u8, jobs[0].path, "/top_sub1.shcomp"));

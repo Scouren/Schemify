@@ -368,7 +368,7 @@ test "sim.simulate refuses a cell, a second run and a bad selection by name" {
     defer b.deinit();
     try b.command("sim.simulate", "");
     try t.expectEqualStrings(
-        "sim.simulate: needs a .shbench file (this is a .shcomp)",
+        "This needs a bench, and here is a cell with a schematic",
         b.e.status(),
     );
     try t.expect(!b.e.sim.running);

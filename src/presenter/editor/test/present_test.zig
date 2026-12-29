@@ -176,7 +176,7 @@ test "a bench greys out what needs a cell, cached by key" {
     const a = try present(&shell, &e, &m);
     try t.expect(has(a, "set switch.symbol style viewsw-off\nset switch.symbol disabled 1\n"));
     try t.expect(has(a, " disabled 1\nset "));
-    try t.expect(has(a, "file (this is a .shbench)\"\n"));
+    try t.expect(has(a, ", and here is a bench\"\n"));
     const key = m.kind.key.?;
     _ = try present(&shell, &e, &m);
     try t.expectEqual(key, m.kind.key.?);
