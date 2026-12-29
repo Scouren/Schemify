@@ -80,7 +80,7 @@ test "every row kind, a staged card and an ask card" {
     try t.expect(has(text, "node agent.r2.detail panel"));
     try t.expect(has(text, "node agent.r2.detail.result prose"));
     try t.expect(!has(text, "node agent.r3.detail"));
-    try t.expect(has(text, "label \"netlist.stage edits top.shcomp: allow?\""));
+    try t.expect(has(text, "value \"netlist.stage edits top.shcomp: allow?\""));
     try t.expect(has(text, "node core.agent.allow.7 panel"));
     try t.expect(has(text, "command \"core.agent.deny.7\""));
     try t.expect(has(text, "command \"core.agent.approve.s0_1_0000000000000000_0\""));

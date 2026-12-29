@@ -41,13 +41,15 @@ pub const Look = struct {
     }
 };
 
-/// `agent.toggle.<arg>` of the find bar: `find` opens or shuts it, `find_next` and `find_prev`
-/// step (next is the newer match), round the ends. False: not one of them.
+/// `agent.toggle.<arg>` of the find bar: `find` opens or shuts it, `find_on` opens it, or gives the
+/// caret back to the open one, `find_next` and `find_prev` step (next is the newer match), round the
+/// ends. False: not one of them.
 pub fn click(c: *Chat, e: *editor.Editor, arg: []const u8) !bool {
     const l = &c.look;
-    if (std.mem.eql(u8, arg, "find")) {
-        l.on = !l.on;
-        l.back = null;
+    const on = std.mem.eql(u8, arg, "find_on");
+    if (on or std.mem.eql(u8, arg, "find")) {
+        if (!on or !l.on) l.back = null;
+        l.on = on or !l.on;
         if (l.on) e.dialogs.focus_next = "agent.find.text" else try c.focusInput(e);
     } else if (std.mem.eql(u8, arg, "find_prev")) {
         l.back = if (l.back) |b| (if (b + 1 < l.all) b + 1 else 0) else 0;

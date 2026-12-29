@@ -1504,7 +1504,8 @@ test "Alt+N denies; Up takes the last words back, Shift+Tab cycles the mode, Ctr
     try t.expectEqual(.off, w.chat().pane.allow);
     try typeAt(&w, 300, "press 82\nframe\nframe\n");
     try t.expectEqualStrings("make M1 wider", w.chat().pane.draft.items);
-    try typeAt(&w, 300, "press 9 ctrl\nframe\nframe\n");
+    // From the box it goes to the bar, also when that is open already.
+    for (0..2) |_| try typeAt(&w, 300, "press 9 ctrl\nframe\nframe\n");
     try t.expect(composed(w.sc(), "agent.find.text"));
     try t.expectEqual(w.sc().strings.find("agent.find.text").?, w.sc().chrome.focus);
 }

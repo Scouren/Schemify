@@ -40,7 +40,7 @@ fn more(w: *Writer, in: view.Inputs) Writer.Error!void {
     try rec.attr(w, "label", "More");
     try rec.attr(w, "icon", icons.ICON_MORE);
     try rec.attr(w, "tooltip", "More");
-    try view.item(w, "agent.more.find", "Find in this chat (Ctrl+F)", "agent.toggle.find");
+    try view.item(w, "agent.more.find", "Find in this chat (Ctrl+F)", "agent.toggle.find_on");
     try ask_mod.grants(w, in);
     try composer.keys(w, in);
     try view.node(w, "agent.more.sep", "separator", "agent.more", "chat-sep");

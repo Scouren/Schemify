@@ -38,8 +38,9 @@ pub const Granted = struct { id: []const u8, words: []const u8 };
 /// Bytes and lines of what is asked past which it scrolls in a box of a fixed height.
 const LONG = 400;
 const LINES = 8;
-/// Bytes of a question that is the card's title.
-const LINE = 48;
+/// Bytes of a question that is the card's title: under the canvas, and at the side, where the pane
+/// may be narrow.
+const LINE = [2]usize{ 48, 28 };
 /// Bytes of what Always grants that stand in its answer's own words.
 const SHORT = 36;
 /// The box of the answers: the one place a key looks for one.
@@ -59,7 +60,8 @@ pub fn pinned(w: *Writer, in: view.Inputs) Writer.Error!void {
     const head = "core.agent.ask.head";
     try view.node(w, head, "panel", card, "core.chat-ask-head");
     // A question of a line is the head; one that says more stands under it.
-    const line_ = std.mem.indexOfAny(u8, a.why, "\n`*") == null and a.why.len <= LINE;
+    const line_ = std.mem.indexOfAny(u8, a.why, "\n`*") == null and
+        a.why.len <= LINE[@intFromBool(!in.wide)];
     const title = if (line_) a.why else "Permission";
     try view.label(w, "core.agent.ask.title", head, "core.chat-ask-title", title);
     try rec.attr(w, "icon", icons.ICON_SHIELD);

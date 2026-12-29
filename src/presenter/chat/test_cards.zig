@@ -399,7 +399,7 @@ test "find: what holds the words, the bar, and the row the log goes to" {
     try t.expectEqual(1, find.count(&f.r, "netlist."));
     try t.expectEqual(0, find.count(&f.r, ""));
     try f.draw(IN);
-    try t.expect(!f.has("agent.find.text") and f.has("command \"agent.toggle.find\""));
+    try t.expect(!f.has("agent.find.text") and f.has("command \"agent.toggle.find_on\""));
     var in = IN;
     in.look = .{ .words = "ta\"il", .at = 2, .all = 2, .node = "agent.r1", .nth = 1 };
     try f.draw(in);
