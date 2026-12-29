@@ -251,6 +251,7 @@ pub fn presentGraphs(s: *Screen, f: *Frame) !void {
         .plot = if (p.data) |*data| data else some, // no node, so no size: never drawn
         .shown = &.{},
         .size = .{ 0, 0 },
+        .runs = p.runs,
     };
     const nodes = &s.tables.nodes;
     var lags = false;

@@ -630,6 +630,7 @@ test {
     _ = @import("presenter/waves/dock.zig");
     _ = @import("presenter/waves/svg.zig");
     _ = @import("presenter/waves/test.zig");
+    _ = @import("presenter/waves/ticks.zig");
     _ = @import("presenter/waves/waves.zig");
     _ = @import("router/dialog.zig");
     _ = @import("router/form.zig");

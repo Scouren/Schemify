@@ -10,7 +10,9 @@ const std = @import("std");
 const t = std.testing;
 const frame = @import("../frame.zig");
 const sim = @import("sim_test.zig");
+const opening = @import("../opening.zig");
 const rs = @import("../results_state.zig");
+const waves = @import("../waves.zig");
 
 const RC = [_][]const u8{ "res.shprim", "cap.shprim", "tb.shbench" };
 
@@ -119,21 +121,86 @@ const RAW = "Title: t\nDate: d\nPlotname: DC transfer characteristic\nFlags: rea
     "Title: t\nDate: d\nPlotname: Operating Point\nFlags: real\n" ++
     "No. Variables: 1\nNo. Points: 1\nVariables:\n\t0\tv(in)\tvoltage\nValues:\n 0\t0.5\n";
 
+/// A saved run directory `name` of bench `bench`, both jobs with waves.
+fn saveWaves(b: *sim.Bed, name: []const u8, bench: []const u8) !void {
+    try saveRun(b, name, bench);
+    for ([_][]const u8{ "0", "1" }) |j| {
+        var buf: [64]u8 = undefined;
+        const dir = try std.fmt.bufPrint(&buf, ".schemify/runs/{s}/{s}", .{ name, j });
+        try b.tmp.dir.createDirPath(t.io, dir);
+        var raw: [80]u8 = undefined;
+        const path = try std.fmt.bufPrint(&raw, "{s}/out.raw", .{dir});
+        try b.tmp.dir.writeFile(t.io, .{ .sub_path = path, .data = RAW });
+    }
+}
+
+test "a bench that comes back shows the run, the job and the cursors it had" {
+    var b: sim.Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const rc = try sim.fixtures(a, "rc", &RC);
+    const all = try std.mem.concat(a, [2][]const u8, &.{ rc, &.{.{ "other.shbench", rc[2][1] }} });
+    try b.init(all, "tb.shbench");
+    defer b.deinit();
+    try saveWaves(&b, "aa11bb22cc33dd44", "tb");
+    try saveWaves(&b, "bb11bb22cc33dd44", "tb");
+    try saveWaves(&b, "cc11bb22cc33dd44", "other");
+    const s = &b.e.sim;
+    _ = try frame.step(&b.e, .{}, 1);
+    try go(&b, "results.history", "results.hist.1", "");
+    const dir = try a.dupe(u8, s.view().?.dir);
+    try go(&b, "results.pick", "results.row.1", "");
+    try go(&b, "results.waves", "", "");
+    try go(&b, "waves.signal", "waves.sig.1", "");
+    try go(&b, "waves.view", "", "a 1");
+    const path = try std.fs.path.join(a, &.{ b.root, "other.shbench" });
+    const other = (try opening.openQuiet(&b.e, t.io, path)).?;
+    try b.e.session.tabs.openTab(t.allocator, &b.e.sel, other, .schematic, false);
+    _ = try frame.step(&b.e, .{}, 2);
+    try t.expectEqualStrings("other", s.front_name.items);
+    try t.expect(s.selected == 0 and s.wv.at[0] == null);
+    try go(&b, "waves.signal", "waves.sig.1", ""); // its own: the other bench's stay
+    b.e.session.tabs.switchTab(0);
+    _ = try frame.step(&b.e, .{}, 3);
+    try t.expectEqualStrings("tb", s.front_name.items);
+    try t.expectEqualStrings(dir, s.view().?.dir);
+    try t.expectEqual(1, s.selected);
+    try t.expectEqual(1, s.waves_job.?);
+    try t.expectEqual(1, s.wv.at[0].?);
+    try t.expectEqualSlices(u32, &.{2}, s.shown.items);
+}
+
+test "a job's own waves come back over a file opened by hand; one point has no curve" {
+    var b: sim.Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    try b.init(try sim.fixtures(arena.allocator(), "rc", &RC), "tb.shbench");
+    defer b.deinit();
+    try saveWaves(&b, "aa11bb22cc33dd44", "tb");
+    const s = &b.e.sim;
+    _ = try frame.step(&b.e, .{}, 1);
+    try waves.show(&b.e, "mine.raw", RAW);
+    try t.expectEqualStrings("mine.raw", s.wv.file.items);
+    try go(&b, "results.log", "results.log.waves", "");
+    try t.expectEqualStrings("waves of job 0", b.e.status());
+    try t.expectEqual(0, s.wv.file.items.len);
+    // With the operating point in view, a signal is no curve and takes none away.
+    try go(&b, "waves.signal", "waves.sig.1", "");
+    try go(&b, "waves.load.op", "", "");
+    try go(&b, "waves.signal", "", "v(in)");
+    try t.expect(std.mem.startsWith(u8, b.e.status(), "an operating point is one value"));
+    try go(&b, "waves.load", "waves.plot.0", "");
+    try t.expectEqualSlices(u32, &.{2}, s.shown.items);
+}
+
 test "the waves follow the job picked and keep what was picked to see" {
     var b: sim.Bed = undefined;
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     try b.init(try sim.fixtures(arena.allocator(), "rc", &RC), "tb.shbench");
     defer b.deinit();
-    try saveRun(&b, "aa11bb22cc33dd44", "tb");
-    for ([_][]const u8{ "0", "1" }) |j| {
-        var buf: [64]u8 = undefined;
-        const dir = try std.fmt.bufPrint(&buf, ".schemify/runs/aa11bb22cc33dd44/{s}", .{j});
-        try b.tmp.dir.createDirPath(t.io, dir);
-        var raw: [80]u8 = undefined;
-        const path = try std.fmt.bufPrint(&raw, "{s}/out.raw", .{dir});
-        try b.tmp.dir.writeFile(t.io, .{ .sub_path = path, .data = RAW });
-    }
+    try saveWaves(&b, "aa11bb22cc33dd44", "tb");
     const s = &b.e.sim;
     _ = try frame.step(&b.e, .{}, 1);
     try go(&b, "results.waves", "", "");

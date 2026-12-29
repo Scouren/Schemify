@@ -1,7 +1,8 @@
 //! The Checks pane's click: row `checks.row.<i>` of the findings table says its line in the status,
 //! and when the finding's object is drawn in the active document it becomes the whole selection and
-//! the camera fits it with a margin. A finding with no object, or one that is not drawn, only says
-//! its line; the one of a cell that has ports and no symbol makes the symbol. Reads
+//! the camera fits it with a margin; the object of a cell below opens that cell. A finding with no
+//! object, or one that is not drawn, only says its line; the one of a cell that has ports and no
+//! symbol makes the symbol. Reads
 //! `e.elab.checks` (the elab owner's table); writes the selection and the camera. Allocation
 //! failure is the only error.
 
@@ -13,6 +14,7 @@ const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const canvas_ops = @import("canvas_ops.zig");
+const opening = @import("opening.zig");
 const queue = @import("queue.zig");
 const Cmd = @import("../../entity/commands/cmd.zig").Cmd;
 const Editor = ed.Editor;
@@ -34,10 +36,21 @@ pub fn line(w: *std.Io.Writer, e: *const Editor, i: usize) std.Io.Writer.Error!v
     try w.print(": {s}", .{detail});
 }
 
-/// The name of instance `obj` of the document the findings are of; null for any other object.
+/// The open document that holds object `obj`: the one the findings are of, else a cell below it.
+fn holder(e: *const Editor, obj: doc.ObjId) ?doc.open.DocHandle {
+    if (obj == .none or obj.isAlias()) return null;
+    if (e.elab.checks.doc) |h| if (e.project.doc(h)) |d| if (d.findId(obj) != null) return h;
+    for (e.project.slots.items, 0..) |s, i| {
+        const o = s.open orelse continue;
+        if (o.doc.findId(obj) == null) continue;
+        return .{ .index = @intCast(i), .generation = s.generation };
+    }
+    return null;
+}
+
+/// The name of instance `obj`; null for any other object.
 fn part(e: *const Editor, obj: doc.ObjId) ?[]const u8 {
-    if (obj == .none) return null;
-    const d = e.project.doc(e.elab.checks.doc orelse return null) orelse return null;
+    const d = e.project.doc(holder(e, obj) orelse return null) orelse return null;
     const loc = d.findId(obj) orelse return null;
     if (loc.table != .instances) return null;
     return d.strings.get(d.instances.items(.name)[loc.row]);
@@ -62,7 +75,12 @@ pub fn pick(e: *Editor, node: []const u8) Allocator.Error!bool {
         if (c.code.items[i] == .E012 and bare) try queue.command(e, Cmd.make_symbol.name(), "");
         return true;
     }
-    const loc = d.findId(obj) orelse return true;
+    const loc = d.findId(obj) orelse {
+        const at = holder(e, obj) orelse return true;
+        const path = e.session.docs.pathOf(at) orelse return true;
+        if (try opening.openHere(e, path, .open)) try e.say(text.written());
+        return true;
+    };
     const key = ObjKey.init(loc.table, @backingInt(obj));
     const at = e.scene.find(key) orelse return true;
     try e.setSelection(&.{key});

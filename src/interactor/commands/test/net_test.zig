@@ -113,6 +113,31 @@ test "an expression error blocks the netlist and writes nothing" {
     try t.expect(b.e.session.tabs.textView() == null);
 }
 
+test "the errors of a cell below are listed when they block the netlist, and a click opens it" {
+    var b: sim.Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const all = try files(a, null);
+    all[1][1] = try std.mem.replaceOwned(u8, a, all[1][1], "./pmos", "./gone");
+    try b.init(all, "top.shcomp");
+    defer b.deinit();
+    _ = try frame.step(&b.e, .{}, 1);
+    const c = &b.e.elab.checks;
+    try t.expectEqual(0, c.count(.err));
+    try run(&b, "sim.netlist", "");
+    try t.expect(std.mem.indexOf(u8, b.e.status(), "blocked") != null);
+    try t.expect(c.count(.err) > 0);
+    const i = for (c.code.items, 0..) |code, i| {
+        if (code.severity() == .err) break i;
+    } else unreachable;
+    try t.expectEqualStrings("inv", c.cell.items[i]);
+    const node = try std.fmt.allocPrint(a, "checks.row.{d}", .{i});
+    _ = try frame.step(&b.e, .{ .routed = &.{.{ .command = "checks.pick", .node = node }} }, 3);
+    const h, _ = b.e.active().?;
+    try t.expect(std.mem.endsWith(u8, b.e.session.docs.pathOf(h).?, "/inv.shcomp"));
+}
+
 test "find in the netlist tab lists the numbered lines containing the text" {
     var b: sim.Bed = undefined;
     var arena: std.heap.ArenaAllocator = .init(gpa);

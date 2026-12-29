@@ -16,6 +16,7 @@ const dialogs = @import("dialogs.zig");
 const highlight_cmd = @import("highlight_cmd.zig");
 const props_op = @import("props_op.zig");
 const sim_follow = @import("sim_follow.zig");
+const sim_state = @import("sim_state.zig");
 const waves = @import("waves.zig");
 const waves_state = @import("waves_state.zig");
 const Cmd = commands.Cmd;
@@ -88,6 +89,7 @@ fn signal(e: *Editor, arg: []const u8, node: []const u8) Allocator.Error!void {
     }
     if (s.plots.items.len == 0) return e.say("no waves are open");
     const p = &s.plots.items[s.plot];
+    if (p.n == 1) return e.say(NO_CURVES);
     const row = "waves.sig.";
     const col = if (std.mem.startsWith(u8, node, row))
         std.fmt.parseInt(usize, node[row.len..], 10) catch return
@@ -97,6 +99,8 @@ fn signal(e: *Editor, arg: []const u8, node: []const u8) Allocator.Error!void {
     if (col == 0 or col >= p.vars.len) return;
     try add(e, p.vars[col].name, true);
 }
+
+const NO_CURVES = "an operating point is one value of each signal: it has no curve to plot";
 
 /// Adds signal `name` of the plot shown to the traces; `away`: takes it out when it has one.
 pub fn add(e: *Editor, name: []const u8, away: bool) Allocator.Error!void {
@@ -299,6 +303,11 @@ pub fn plotNets(e: *Editor, selected: bool) Allocator.Error!bool {
     if (s.plots.items.len == 0) return true; // said why
     s.rv.tab = .waves;
     try waves.showResults(e);
+    const at = curvesOf(s, names.items) orelse {
+        try e.say(NO_CURVES);
+        return true;
+    };
+    if (at != s.plot) try waves.pickPlot(e, at);
     const p = &s.plots.items[s.plot];
     var done: std.ArrayList(u8) = .empty;
     var missing: std.ArrayList(u8) = .empty;
@@ -315,6 +324,21 @@ pub fn plotNets(e: *Editor, selected: bool) Allocator.Error!bool {
         try e.sayf(lacks ++ "{s}", .{missing.items});
     } else try e.sayf("plotted {s}; " ++ lacks ++ "{s}", .{ done.items, missing.items });
     return true;
+}
+
+/// The plot with curves that has the most of `nets`, the one shown when no other has more; null:
+/// the file holds single points alone.
+fn curvesOf(s: *const sim_state.Sim, nets: []const []const u8) ?usize {
+    var best: ?usize = null;
+    var most: usize = 0;
+    for (s.plots.items, 0..) |*p, i| {
+        if (p.n < 2) continue;
+        var n: usize = 0;
+        for (nets) |net| n += @intFromBool(p.findSignal(.v, net) != null);
+        const better = best == null or n > most or (n == most and i == s.plot);
+        if (better) best, most = .{ i, n };
+    }
+    return best;
 }
 
 /// `waves.external_viewer`: the raw file shown, or the picked job's, opens in the program the

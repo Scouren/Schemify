@@ -27,6 +27,22 @@ pub const SUBMIT_PER_FRAME: u32 = 8;
 /// The run's poll period while it is driven (ms).
 pub const POLL_MS: u32 = 25;
 
+/// How the results of a bench were looked at when another one came to the front: the run shown (its
+/// directory), the job picked and the waves.
+pub const Look = struct {
+    bench: doc.open.DocHandle,
+    dir: []u8,
+    job: u32,
+    wv: waves_state.View,
+
+    /// Frees it.
+    pub fn deinit(l: *Look, gpa: Allocator) void {
+        gpa.free(l.dir);
+        l.wv.deinit(gpa);
+        l.* = undefined;
+    }
+};
+
 /// The run a `Sim` drives (its tables are `run_entity`'s).
 pub const Run = run_mod.Run;
 
@@ -49,6 +65,8 @@ pub const Sim = struct {
     /// name as its runs are saved under. Null: no bench was opened yet.
     front: ?doc.open.DocHandle = null,
     front_name: std.ArrayList(u8) = .empty,
+    /// How the other open benches' results were looked at.
+    looks: std.ArrayList(Look) = .empty,
     /// Counts the tables the pane showed (a run started, an earlier one loaded), and
     /// `Editor.generation` when the last ones came: what an edit since makes of the results.
     runs: u32 = 0,
@@ -96,6 +114,8 @@ pub const Sim = struct {
             s.shown.deinit(c.gpa);
             s.wv.deinit(c.gpa);
             s.front_name.deinit(c.gpa);
+            for (s.looks.items) |*l| l.deinit(c.gpa);
+            s.looks.deinit(c.gpa);
             s.rv.deinit(c.gpa);
             s.door.deinit(c.gpa);
         }

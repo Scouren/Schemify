@@ -79,7 +79,9 @@ fn log(e: *Editor, node: []const u8) Allocator.Error!void {
     const word = node_id.afterLast(node, '.');
     const tab = std.meta.stringToEnum(rs.Tab, word) orelse
         return e.sayf("results.log: `{s}` is not a log tab", .{word});
-    if (tab == .waves and e.sim.waves_job == null) return waves.openJob(e);
+    const s = &e.sim;
+    // The job's own waves, not a file's opened by hand.
+    if (tab == .waves and (s.waves_job == null or s.wv.file.items.len > 0)) return waves.openJob(e);
     e.sim.rv.tab = tab;
     try readJob(e);
     changed(e);
@@ -197,8 +199,8 @@ fn overwritten(line: []const u8) []const u8 {
     return if (std.mem.lastIndexOfScalar(u8, l, '\r')) |i| l[i + 1 ..] else l;
 }
 
-/// Most bytes of a line shown.
-const LINE_MAX = 400;
+/// Most bytes of a line shown: a longer one is data written into it, a source's points.
+const LINE_MAX = 4096;
 
 /// `line` and a newline, with bytes that are no text as `?`, and a longer one cut.
 fn appendClean(gpa: Allocator, out: *std.ArrayList(u8), line: []const u8) Allocator.Error!void {

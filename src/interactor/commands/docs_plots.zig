@@ -1,7 +1,8 @@
 //! The graphs of the docs page: each ```` ```plot ```` fence of the shown cell's page holds one
 //! calculator expression (`db(v(out))`), evaluated here over the results the Results pane shows, a
-//! curve per finished job. The page's presenter splits its text with the same `splitPlots`, so
-//! graph `i` of the page is `State.plots[i]`; the window draws them as it draws the waves.
+//! curve per finished job, named by what tells the jobs apart. The page's presenter splits its text
+//! with the same `splitPlots`, so graph `i` of the page is `State.plots[i]`; the window draws them
+//! as it draws the waves.
 //!
 //! Built again when the page, its text, or the run shown changed, never while a run goes on.
 //! Allocation failure is the only error; what cannot be drawn says why (`Plot.why`).
@@ -17,6 +18,7 @@ const wave = @import("../../entity/wave/wave.zig");
 const ed = @import("editor.zig");
 const docs_cmd = @import("docs_cmd.zig");
 const props_op = @import("props_op.zig");
+const rs = @import("results_state.zig");
 const work_cmd = @import("work_cmd.zig");
 const Editor = ed.Editor;
 
@@ -27,8 +29,13 @@ const JOBS_MAX = 16;
 /// Shown for a graph with no results to draw.
 pub const NO_RESULTS = "no results yet: simulate the bench to fill this graph";
 
-/// One graph: its data, a column of x and one of y, a sweep step per job; or why it has none.
-pub const Plot = struct { data: ?wave.RawPlot = null, why: []const u8 = "" };
+/// One graph: its data, a column of x and one of y, a sweep step per job, and the jobs when there
+/// are several; or why it has none.
+pub const Plot = struct {
+    data: ?wave.RawPlot = null,
+    runs: []const wave.Run = &.{},
+    why: []const u8 = "",
+};
 
 const Key = struct { doc: doc.open.DocHandle, text: u32, run: u32, done: u32 };
 
@@ -98,10 +105,12 @@ pub fn step(e: *Editor) Allocator.Error!void {
     e.flags.ui_stale = true;
 }
 
-/// The plots of raw files, one after the other: file `i` ends before `ends[i]`.
+/// The plots of raw files, one after the other: file `i` ends before `ends[i]` and is of the job
+/// `names[i]` (none: there is one).
 const Files = struct {
     plots: std.ArrayList(wave.RawPlot) = .empty,
     ends: std.ArrayList(u32) = .empty,
+    names: []const []const u8 = &.{},
 
     /// Adds raw file `bytes`; false when it does not read. The ends are in `a`.
     fn add(f: *Files, gpa: Allocator, a: Allocator, bytes: []const u8) Allocator.Error!bool {
@@ -119,8 +128,8 @@ const Files = struct {
     }
 };
 
-/// The raw files of the finished jobs shown, the picked job's first; none when the page's cell is
-/// not of their bench. The plots are in `e.gpa`.
+/// The raw files of the finished jobs shown, the picked job's among them; none when the page's
+/// cell is not of their bench. The plots are in `e.gpa`.
 fn read(e: *Editor, a: Allocator) Allocator.Error!Files {
     var out: Files = .{};
     const v = e.sim.view() orelse return out;
@@ -132,18 +141,43 @@ fn read(e: *Editor, a: Allocator) Allocator.Error!Files {
     else
         &.{run_entity.limits.RAW};
     const n = v.jobs.len();
-    for (0..n + 1) |k| {
-        if (out.ends.items.len == JOBS_MAX) break;
-        const j: usize = if (k == 0) e.sim.selected else k - 1;
-        if (j >= n or (k > 0 and j == e.sim.selected)) continue;
+    var jobs: std.ArrayList(u32) = .empty;
+    for (0..n) |j| {
+        const room = JOBS_MAX - out.ends.items.len;
+        if (room == 0) break;
+        if (room == 1 and j < e.sim.selected) continue; // the picked one's
         if (v.jobs.state.items[j] != .done) continue;
         for (names) |name| {
             const path = try std.fmt.allocPrint(a, "{s}/{d}/{s}", .{ v.dir, j, name });
             switch (try platform.fs.read(ctx.io, a, path)) {
-                .ok => |bytes| if (try out.add(e.gpa, a, bytes)) break,
+                .ok => |bytes| if (try out.add(e.gpa, a, bytes)) {
+                    try jobs.append(a, @intCast(j));
+                    break;
+                },
                 .err => {},
             }
         }
+    }
+    if (jobs.items.len > 1) out.names = try namesOf(a, v, jobs.items);
+    return out;
+}
+
+/// What tells each of `jobs` of `t` from the others (`ff`, `sch tt`, `r=1k`), in `a`.
+// tidy: allow-fn(allocation-in-loop) a few words for each of at most `JOBS_MAX` jobs
+fn namesOf(a: Allocator, t: rs.Tables, jobs: []const u32) Allocator.Error![]const []const u8 {
+    assert(jobs.len > 1);
+    const out = try a.alloc([]const u8, jobs.len);
+    @memset(out, "");
+    const texts = try a.alloc([]const u8, jobs.len);
+    for (std.enums.values(rs.Key)) |key| {
+        var differ = false;
+        for (texts, jobs) |*x, j| {
+            x.* = std.mem.trimStart(u8, try rs.keyText(a, t, j, key) orelse "-", " ");
+            differ = differ or !std.mem.eql(u8, x.*, texts[0]);
+        }
+        if (differ) for (out, texts) |*o, x| {
+            o.* = try std.mem.join(a, if (o.len > 0) " " else "", &.{ o.*, x });
+        };
     }
     return out;
 }
@@ -154,14 +188,16 @@ const Curves = struct {
     x: std.ArrayList(f64) = .empty,
     re: std.ArrayList(f64) = .empty,
     im: std.ArrayList(f64) = .empty,
+    runs: std.ArrayList(wave.Run) = .empty,
     axis: wave.Variable = .{ .name = "", .kind = .other },
     why: []const u8 = "",
 
-    /// Adds what `prog` is over `p`; false when that is no curve, and why.
+    /// Adds what `prog` is over `p` of the run `name`; false when that is no curve, and why.
     fn add(
         c: *Curves,
         prog: *const expr.Program,
         p: *const wave.RawPlot,
+        name: []const u8,
         diag: *expr.Diag,
     ) Allocator.Error!bool {
         var s: expr.Scratch = .init(c.a);
@@ -182,6 +218,7 @@ const Curves = struct {
         const mixed = c.x.items.len > 0 and (y.im.len > 0) != (c.im.items.len > 0);
         if (x.len != y.re.len or mixed) return false;
         if (y.axis == null) c.axis = p.vars[0];
+        try c.runs.append(c.a, .{ .name = name, .from = @intCast(c.x.items.len) });
         try c.x.appendSlice(c.a, x);
         try c.re.appendSlice(c.a, y.re);
         try c.im.appendSlice(c.a, y.im);
@@ -226,13 +263,19 @@ fn plotOf(
     defer prog.deinit(gpa);
     var c: Curves = .{ .a = a };
     var from: u32 = 0;
-    for (files.ends.items) |end| {
+    for (files.ends.items, 0..) |end, i| {
+        const name = if (files.names.len > 0) try kept.dupe(u8, files.names[i]) else "";
         var k = end;
-        while (k > from) : (k -= 1) if (try c.add(&prog, &files.plots.items[k - 1], &diag)) break;
+        while (k > from) : (k -= 1) {
+            if (try c.add(&prog, &files.plots.items[k - 1], name, &diag)) break;
+        }
         from = end;
     }
     if (c.x.items.len == 0) return .{ .why = try kept.dupe(u8, c.why) };
-    return c.plot(gpa, src);
+    const runs = if (files.names.len > 0) try kept.dupe(wave.Run, c.runs.items) else &.{};
+    var out = try c.plot(gpa, src);
+    out.runs = runs;
+    return out;
 }
 
 /// Splits `src` at ```` ```plot ```` fences, so the page puts a graph where the fence is and
@@ -303,6 +346,11 @@ test "a graph is a curve per job; an unknown signal says so" {
     try t.expectEqual(2, p.data.?.steps.len);
     try t.expectEqual(6, p.data.?.n);
     try t.expectEqual(1, p.data.?.col(1)[1]);
+    try t.expectEqual(0, p.runs.len); // nothing tells the two apart
+    files.names = &.{ "ff", "tt" };
+    var q = try plotOf(t.allocator, a, a, "v(out)", &files);
+    defer q.data.?.deinit(t.allocator);
+    try t.expectEqualDeep(wave.Run{ .name = "tt", .from = 3 }, q.runs[1]);
     const none = try plotOf(t.allocator, a, a, "v(nope)", &files);
     try t.expect(none.data == null and std.mem.indexOf(u8, none.why, "nope") != null);
 }

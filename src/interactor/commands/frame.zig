@@ -127,6 +127,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     const door = try doorStep(e);
     changed = (door and !e.sim.running) or changed; // a run in flight reports its own
     changed = try sim_cmd.step(e) or changed;
+    if (changed) try net_cmd.followProcesses(e);
     try docs_plots.step(e);
     changed = try layout_bridge_cmd.step(e) or changed;
     // 19. compose is the presenter's (`ui_stale`); 20. the scene; 21–22 marks, snapshot (the

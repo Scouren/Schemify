@@ -199,6 +199,7 @@ fn begin(e: *Editor, arg: []const u8, optimize: bool, only: []const u8) Allocato
     s.running = true;
     s.cancel = false;
     if (s.selected >= jobs) s.selected = 0;
+    if (s.wv.file.items.len > 0) waves.clear(s, ctx.gpa); // it is of no run: this one's come
     s.wv.is.stale = s.waves_job != null; // the next ones come with the job's end
     _ = try sim_follow.step(e);
     try sim_follow.refresh(e); // the one that ran before is an earlier one now
