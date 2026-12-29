@@ -224,7 +224,7 @@ pub fn listFiles(
     skip: []const []const u8,
     out: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
-    return list(io, a, dir, skip, true, out, null);
+    return list(io, a, dir, skip, out, .{ .follow = true });
 }
 
 /// The folders `listFiles` looks in, `dir` first.
@@ -236,7 +236,7 @@ pub fn listFolders(
     out: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
     var files: std.ArrayList([]const u8) = .empty;
-    try list(io, a, dir, skip, true, &files, out);
+    try list(io, a, dir, skip, &files, .{ .follow = true, .folders = out });
 }
 
 /// `listFiles` of a directory other code writes to: links and special files are left out.
@@ -247,7 +247,7 @@ pub fn listOwn(
     out: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
     const k = kindOf(io, dir) orelse return;
-    if (k == .directory) try list(io, a, dir, &.{}, false, out, null);
+    if (k == .directory) try list(io, a, dir, &.{}, out, .{});
 }
 
 /// Whether link `p` leads out of the real directory `root`; a broken one leads nowhere.
@@ -269,13 +269,13 @@ fn list(
     a: Allocator,
     dir: []const u8,
     skip: []const []const u8,
-    follow: bool,
     out: *std.ArrayList([]const u8),
-    folders: ?*std.ArrayList([]const u8),
+    /// Whether links are followed, and where the folders gone through are listed too.
+    how: struct { follow: bool = false, folders: ?*std.ArrayList([]const u8) = null },
 ) Allocator.Error!void {
     assert(dir.len > 0);
     const first = out.items.len;
-    if (folders) |f| try f.append(a, dir);
+    if (how.folders) |f| try f.append(a, dir);
     var buf: [std.fs.max_path_bytes]u8 = undefined;
     const root = buf[0 .. cwd.realPathFile(io, dir, &buf) catch 0];
     var stack: [platform.LIST_DEPTH_MAX + 1]Frame = undefined;
@@ -299,14 +299,14 @@ fn list(
         const is_dir = switch (kindOf(io, p) orelse continue) {
             .file => false,
             .directory => true,
-            .sym_link => if (!follow or leaves(io, root, p)) continue else isDir(io, p),
-            else => if (!follow) continue else false,
+            .sym_link => if (!how.follow or leaves(io, root, p)) continue else isDir(io, p),
+            else => if (!how.follow) continue else false,
         };
         if (!is_dir) {
             try out.append(a, p);
         } else if (top.depth < platform.LIST_DEPTH_MAX) {
             assert(depth <= platform.LIST_DEPTH_MAX);
-            if (folders) |f| try f.append(a, p);
+            if (how.folders) |f| try f.append(a, p);
             stack[depth] = .{
                 .dir = p,
                 .names = try children(io, a, p),

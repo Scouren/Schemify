@@ -547,10 +547,9 @@ pub const Screen = struct {
         var routed: std.ArrayList(Request) = try .initCapacity(a, intents.len + 2);
         if (first) |name| routed.appendAssumeCapacity(.{ .command = name });
         if (s.closing) routed.appendAssumeCapacity(.{ .command = "file.quit" });
-        var typed = s.closing;
+        var typed, var closed = .{ s.closing, false };
         s.closing = false;
         var events: std.ArrayList(editor.gesture.InputEvent) = try .initCapacity(a, intents.len);
-        var closed = false;
         for (intents) |i| switch (i) {
             .command => |c| routed.appendAssumeCapacity(s.request(c.node, .command, c.arg)),
             .input => |c| routed.appendAssumeCapacity(s.request(c.node, .input, c.text)),
@@ -561,8 +560,7 @@ pub const Screen = struct {
                 .arg = try std.fmt.allocPrint(a, "{s} {s}", .{ s.place(x.node), s.place(x.to) }),
             }),
             .refused => |r| {
-                const fmt = "no room for that text ({d} bytes): a field holds {d} KB. Nothing " ++
-                    "was put in";
+                const fmt = "no room for that text ({d} bytes): a field holds {d} KB at most";
                 try s.ed.refusef(fmt, .{ r.bytes, ui.FIELD_MAX >> 10 });
             },
             .canvas => |p| events.appendAssumeCapacity(pointerEvent(p)),

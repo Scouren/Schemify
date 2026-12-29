@@ -454,8 +454,8 @@ pub fn written(e: *Editor, io: std.Io, path: []const u8, bytes: []const u8) Allo
     try exported(e, path, "");
 }
 
-/// Says that `path` is written, without the kit in `kit` if any: the name first, since the folder of
-/// a file outside the project may be longer than the line.
+/// Says that `path` is written, without the kit in `kit` if any: the name first, since the folder
+/// of a file outside the project may be longer than the line.
 fn exported(e: *Editor, path: []const u8, kit: []const u8) Allocator.Error!void {
     const shown = files.shownPath(e, path);
     const outside = shown.len == path.len;
