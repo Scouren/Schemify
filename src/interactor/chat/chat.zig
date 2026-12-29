@@ -685,7 +685,7 @@ pub const Chat = struct {
         if (std.mem.startsWith(u8, arg, "f")) return staged.decide(c, e, arg, yes);
         if (std.mem.startsWith(u8, arg, "s")) return stacks.decide(c, e, arg, yes);
         if (cmd == .agent_approve) return;
-        if (cmd == .agent_allow and try danger.click(c, arg)) return;
+        if (cmd == .agent_allow and try danger.click(c, arg)) return c.focusInput(e);
         return answers.decide(c, e, arg, yes);
     }
 

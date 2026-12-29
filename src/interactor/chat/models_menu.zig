@@ -14,12 +14,13 @@ const Editor = editor.Editor;
 
 const WORD = "/model ";
 
-/// The word behind `/model` that ends at the caret; null: the draft is no such list.
+/// The words behind `/model` that end at the caret (a name has blanks); null: the draft is no such
+/// list.
 pub fn wordOf(text: []const u8, caret: usize) ?[]const u8 {
     assert(caret <= text.len);
     if (caret < WORD.len or !std.mem.startsWith(u8, text, WORD)) return null;
     const word = std.mem.trim(u8, text[WORD.len..caret], " ");
-    return if (std.mem.indexOfAny(u8, word, " \n") == null) word else null;
+    return if (std.mem.indexOfScalar(u8, word, '\n') == null) word else null;
 }
 
 /// The person typed: the word is `word`. Returns whether the rows changed.
@@ -67,6 +68,7 @@ pub fn pick(c: *Chat, e: *Editor, k: u32) !void {
 test "the word behind /model, and the rows it lists" {
     const t = std.testing;
     try t.expectEqualStrings("son", wordOf("/model son", 10).?);
+    try t.expectEqualStrings("haiku 4", wordOf("/model haiku 4", 14).?);
     try t.expect(wordOf("/model", 6) == null and wordOf("/models x", 9) == null);
     var m: Menu = .init(t.allocator);
     defer m.deinit();
