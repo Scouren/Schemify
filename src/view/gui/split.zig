@@ -25,6 +25,10 @@ pub fn splitCell(w: *const Walk, split: NodeIx, i: NodeIx, s: Style) Style {
     const kept = keptPane(t, split);
     const beside = if (kept == split + 1) t.nodes.next(kept) else split + 1;
     if (i != kept or beside >= t.nodes.items(.end)[split]) return out;
+    const dir: usize = if (Props.of(t, split).row()) 0 else 1;
+    if (total > 0 and out.size[dir].kind == .px) {
+        out.size[dir].v = @max(out.size[dir].v, least(w, split, kept, total));
+    }
     if (t.nodes.items(.kind)[beside] != .scroll) return out;
     // Beside a scroll pane the kept one does not give way: LCGF sizes the column by all the
     // scroll pane's rows and would take that overflow from this pane, down to nothing. It is
@@ -45,6 +49,17 @@ fn gapOf(split: Props) f32 {
 
 /// Px a drag leaves each pane of a split.
 const SPLIT_MIN: f32 = 48;
+/// Px the agent's pane keeps under the canvas: its composer, with a question and its answers.
+const CHAT_MIN: f32 = 300;
+
+/// The least px of split `split`'s pane `kept`, of the `total` there are.
+fn least(w: *const Walk, split: NodeIx, kept: NodeIx, total: f32) f32 {
+    const t = w.m.t;
+    const chat = if (w.m.s.find("agent.pane")) |s| t.nodes.find(s) orelse 0 else 0;
+    const holds = chat > kept and chat < t.nodes.items(.end)[kept];
+    const min = if (holds and !Props.of(t, split).row()) CHAT_MIN else SPLIT_MIN;
+    return std.math.clamp(total - SPLIT_MIN, @min(SPLIT_MIN, total), min);
+}
 
 /// The style `s` of pane `i` of split `split` as the split lays it out with chrome `ch`; it was
 /// `total` px long last frame (0: not laid out yet).
@@ -128,7 +143,7 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const at = w.f.in.pointer[a];
     const px = if (lead) at - lo - gap / 2 else hi - at - gap / 2;
     const total = hi - lo;
-    const min = @min(SPLIT_MIN, total);
+    const min = least(w, split, kept, total);
     const most = @max(total - gap - SPLIT_MIN, min);
     w.ch.keep(t.nodes.items(.id)[split], std.math.clamp(px, min, most));
 }

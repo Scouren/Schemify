@@ -66,6 +66,7 @@ return {
   { "style", "status", bg = "@chrome", height = 24, pad = 6, gap = 8 },
   { "style", "status-field", bg = "@input", border_color = "@line2", width = 46, font = 12 },
   { "style", "status-right", fg = "@dim", font = 12 },
+  { "style", "status-agent", fg = "@diff.mod", hover_bg = "@active" },
   { "style", "status-staged", fg = "@ok", font = 12 },
   { "style", "text_input", bg = "@input", border_color = "@line2" },
   { "style", "text_area", bg = "@input", border_color = "@line2" },

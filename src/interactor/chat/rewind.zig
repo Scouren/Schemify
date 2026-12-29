@@ -50,6 +50,7 @@ pub fn follow(c: *Chat, e: *Editor) !void {
 pub fn edit(c: *Chat, e: *Editor, arg: []const u8) !bool {
     if (std.mem.eql(u8, arg, "cancel")) {
         c.pane.back = null;
+        try c.focusInput(e); // by Escape in the box: the person writes on
         return true;
     }
     if (std.mem.eql(u8, arg, "design")) {
@@ -62,6 +63,8 @@ pub fn edit(c: *Chat, e: *Editor, arg: []const u8) !bool {
     if (!of(v, row)) return true;
     c.pane.back = if (c.pane.back == row) null else row;
     c.pane.back_design = true; // the design with it, unless the person unticks it this time
+    c.pane.back_has = try changed(c, e, row);
+    try c.focusInput(e); // Escape there shuts it
     const a = e.frame.allocator();
     var out: std.ArrayList(u8) = .empty;
     try effects(v, row, a, &out);
@@ -69,6 +72,18 @@ pub fn edit(c: *Chat, e: *Editor, arg: []const u8) !bool {
     @memcpy(c.pane.back_buf[0..n], out.items[0..n]);
     c.pane.back_len = @intCast(n);
     return true;
+}
+
+/// Whether the agent changed anything of the design since the message at `row` that can be taken
+/// back.
+fn changed(c: *Chat, e: *Editor, row: u32) !bool {
+    const cp = for (c.checkpoints.items) |*k| {
+        if (k.row == row) break &k.cp;
+    } else return false;
+    const undos = c.h.undos.items;
+    for (undos[@min(cp.mark, undos.len)..]) |x| if (x != .note) return true;
+    const a = e.frame.allocator();
+    return (try cp.restore(a, try c.docsNow(e, a))).requests.len > 0;
 }
 
 /// Whether `row` is a message of the person's.
@@ -86,7 +101,7 @@ pub fn click(c: *Chat, e: *Editor, arg: []const u8) !void {
     const v = &c.conv;
     if (!chat_mod.drew(e, .agent_restore, arg) or !of(v, row)) return;
     if (what == 'b' and !checkpointed(c, row)) {
-        return e.say("restore: no checkpoint for that message");
+        return e.say("The design as it was at that message is no longer kept.");
     }
     stop(c, v);
     const a = e.frame.allocator();

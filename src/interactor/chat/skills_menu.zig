@@ -86,7 +86,8 @@ fn note(a: Allocator, s: *const skills.Skill, now: u64) Allocator.Error![]const 
 
 /// The rows for `word`: the best of the list, and behind them the one that makes a skill.
 fn narrow(m: *Menu, word: []const u8) Allocator.Error!void {
-    m.n = @min(menu.best(m.all, word, &m.shown), menu.SHOWN - 1);
+    m.n, m.more = menu.best(m.all, word, &m.shown);
+    m.n = @min(m.n, menu.SHOWN - 1);
     const a = m.arena.allocator();
     m.shown[m.n] = if (word.len == 0)
         .{ .label = NEW, .note = "Type its name behind /skills" }

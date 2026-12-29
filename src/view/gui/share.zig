@@ -6,6 +6,7 @@ const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const ui = @import("../../entity/ui/ui.zig");
 const look = @import("look.zig");
+const scroll = @import("scroll.zig");
 const view = @import("ui.zig");
 
 const NodeIx = ui.NodeIx;
@@ -14,36 +15,49 @@ const Walk = view.Walk;
 const idOf = view.idOf;
 const NO_NODE = ui.NO_NODE;
 
-/// Lays the two props of class `p` over the style `s` of a container in container `top`: it is as
-/// wide as its content up to its share (its first frame has no cap), and unseen, its room kept,
-/// unless it is revealed.
-pub fn box(w: *const Walk, p: Props, top: NodeIx, s: *lcgf.types.Style) void {
+/// Lays the two props of class `p` over the style `s` of container `i` in container `top`: it is as
+/// wide in a row, or as tall in a column, as its content up to its share (its first frame has no
+/// cap), and unseen, its room kept, unless it is revealed.
+pub fn box(w: *const Walk, i: NodeIx, p: Props, top: NodeIx, s: *lcgf.types.Style) void {
     const part = p.px(.@"max-share");
     assert(part <= 100);
     const all = w.f.lastRect(idOf(w.m.t, top));
-    if (part > 0 and all.x1 > all.x0) s.max[0] = @round((all.x1 - all.x0) * part / 100);
+    const down = !Props.of(w.m.t, top).row();
+    if (part > 0 and down) {
+        const most = room(w, i, top, p, .y);
+        if (most > 0) s.max[1] = most;
+    } else if (part > 0 and all.x1 > all.x0) s.max[0] = @round((all.x1 - all.x0) * part / 100);
     if (p.get(.reveal) != 0 and !revealed(w, top)) s.opacity = 0;
 }
 
-/// Px row `i` may take of its parent's row of children: its `max-share`, less what the others took
-/// last frame (a spacer gives way, so it takes nothing).
+/// Px row `i` may take of its parent's row of children.
 pub fn row(w: *const Walk, i: NodeIx, p: Props) f32 {
+    return room(w, i, w.parent().?.node, p, .x);
+}
+
+/// Px child `i` of `top` may take along `axis`: its `max-share` of the room, less what the others
+/// took last frame (what grows gives way, so it takes nothing); 0 before there was one.
+fn room(w: *const Walk, i: NodeIx, top: NodeIx, p: Props, axis: enum { x, y }) f32 {
     const t = w.m.t;
-    const top = w.parent().?.node;
-    const all = w.f.lastRect(idOf(t, top));
-    assert(p.px(.@"max-share") <= 100);
-    if (all.x1 <= all.x0) return 0;
     const o = Props.of(t, top);
-    const inner = all.x1 - all.x0 - 2 * (@min(o.px(.pad), 127) + o.px(.border));
+    assert(p.px(.@"max-share") <= 100);
+    const length = struct {
+        fn of(r: lcgf.types.Rect, a: @TypeOf(axis)) f32 {
+            return if (a == .x) r.x1 - r.x0 else r.y1 - r.y0;
+        }
+    }.of;
+    const all = length(w.f.lastRect(idOf(t, top)), axis);
+    if (all <= 0) return 0;
+    const pad = if (axis == .x) o.px(.pad) else o.px(.@"pad-y");
+    const inner = all - 2 * (@min(pad, 127) + o.px(.border));
     var left = inner * p.px(.@"max-share") / 100;
     const gap = o.px(.gap);
     var c: NodeIx = top + 1;
     while (c < t.nodes.items(.end)[top]) : (c = t.nodes.next(c)) {
-        if (c == i) continue;
+        if (c == i or scroll.jumps(w, c)) continue; // that floats
         left -= gap;
         if (Props.of(t, c).get(.grow) > 0) continue;
-        const r = w.f.lastRect(idOf(t, c));
-        left -= r.x1 - r.x0;
+        left -= length(w.f.lastRect(idOf(t, c)), axis);
     }
     return @max(left, 1);
 }

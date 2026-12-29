@@ -133,6 +133,8 @@ pub const Out = struct {
     lua: std.ArrayList(LuaCall) = .empty,
     /// URLs to open in the browser (`help.guide`).
     urls: std.ArrayList([]u8) = .empty,
+    /// The text for the system's clipboard, until the window took it.
+    clipboard: std.ArrayList(u8) = .empty,
     /// Pointer events for a plugin tool.
     pointer: std.ArrayList(PointerEvent) = .empty,
     /// Documents an applied edit changed (a plugin `DocChanged` event each).
@@ -150,6 +152,7 @@ pub const Out = struct {
         o.lua.deinit(gpa);
         for (o.urls.items) |x| gpa.free(x);
         o.urls.deinit(gpa);
+        o.clipboard.deinit(gpa);
         o.doc_changed.deinit(gpa);
         o.saved.deinit(gpa);
         o.pointer.deinit(gpa);

@@ -23,6 +23,8 @@ pub const Look = struct {
     len: u16 = 0,
     /// The match shown, counted from the newest; null: none yet.
     back: ?u32 = null,
+    /// How many there were last.
+    all: u32 = 0,
     node: [32]u8 = undefined,
 
     /// The words looked for.
@@ -42,17 +44,17 @@ pub const Look = struct {
 };
 
 /// `agent.toggle.<arg>` of the find bar: `find` opens or shuts it, `find_next` and `find_prev`
-/// step (next is the newer match). False: not one of them.
-pub fn click(c: *Chat, e: *editor.Editor, arg: []const u8) bool {
+/// step (next is the newer match), round the ends. False: not one of them.
+pub fn click(c: *Chat, e: *editor.Editor, arg: []const u8) !bool {
     const l = &c.look;
     if (std.mem.eql(u8, arg, "find")) {
         l.on = !l.on;
         l.back = null;
-        if (l.on) e.dialogs.focus_next = "agent.find.text";
+        if (l.on) e.dialogs.focus_next = "agent.find.text" else try c.focusInput(e);
     } else if (std.mem.eql(u8, arg, "find_prev")) {
-        l.back = if (l.back) |b| b + 1 else 0;
+        l.back = if (l.back) |b| (if (b + 1 < l.all) b + 1 else 0) else 0;
     } else if (std.mem.eql(u8, arg, "find_next")) {
-        l.back = if (l.back) |b| b -| 1 else 0;
+        l.back = if (l.back) |b| (if (b > 0) b - 1 else l.all -| 1) else 0;
     } else return false;
     return true;
 }
@@ -69,6 +71,7 @@ pub fn view(c: *Chat) ?presenter.Look {
     const v = &c.conv;
     var buf: [ROWS_MAX]u32 = undefined;
     const found = presenter.find.matches(&v.rows, l.text(), &buf);
+    l.all = @intCast(found.len);
     if (found.len == 0) return .{ .words = l.text() };
     const back = @min(l.back orelse 0, @as(u32, @intCast(found.len - 1)));
     if (l.back != null) l.back = back;

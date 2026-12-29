@@ -254,8 +254,9 @@ pub const Screen = struct {
     shown_size: [2]f32 = .{ 0, 0 },
     shown_scale: f32 = 1,
     shot: std.ArrayList(u32) = .empty,
-    /// The field `focus.take` chose in `present`, for `keyboard` in the frame.
+    /// The field `focus.take` chose in `present`, for `focus.give` in the frame and in the next.
     toolkit_focus: ?lcgf.types.Id = null,
+    toolkit_again: ?lcgf.types.Id = null,
     /// `Form.serial` of the rows the window shows: with other ones, the field that has the
     /// keyboard edits its own row's text, never what was typed in another's.
     form_serial: u32 = 0,
@@ -419,7 +420,7 @@ pub const Screen = struct {
     fn frame(s: *Screen, f: *Frame, labels: lcgf_app.Labels) !void {
         if (f.ctx.canvas_hook == null) f.ctx.enableCanvas(&s.rows);
         var intents: view.ui.Intents = .{};
-        s.keyboard(f);
+        focus.give(s, f);
         s.wd.labels = labels;
         try canvas_area.presentWaves(s, f);
         try canvas_area.presentLayout(s, f);
@@ -445,6 +446,10 @@ pub const Screen = struct {
         }
         s.ed.g.mods = view.keys.modsOf(f.in.mods); // Shift/Ctrl/Alt for this frame's gestures
         try s.interact(intents.slice(), @intFromFloat(@max(f.in.time, 0) * 1000));
+        if (s.ed.out.clipboard.items.len > 0) { // the frame's, which the window reads after it
+            f.ctx.platform.clipboard = try s.arena.allocator().dupe(u8, s.ed.out.clipboard.items);
+            s.ed.out.clipboard.clearRetainingCapacity();
+        }
         if (s.chat) |c| {
             assert(c.stage.e == &s.ed); // the chat drives this screen's editor
             // A running turn is polled every 50 ms until it ends (its stream and tools land
@@ -534,13 +539,6 @@ pub const Screen = struct {
             .waves = if (s.wd.ready()) &s.wd else null,
             .layout = if (s.lv.ready()) &s.lv else null,
         };
-    }
-
-    /// Gives the toolkit's keyboard to the field `focus.take` chose (it needs the frame's context).
-    fn keyboard(s: *Screen, f: *Frame) void {
-        const id = s.toolkit_focus orelse return;
-        s.toolkit_focus = null;
-        f.ctx.inter.focus = @backingInt(id);
     }
 
     /// Hands this frame's intents to the editor's frame spine.

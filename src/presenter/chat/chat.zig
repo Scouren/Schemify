@@ -86,9 +86,12 @@ const QUIET_MIN = 3;
 
 /// What became of an ask or a change that Dangerously Allow took.
 pub const AUTO = "accepted automatically";
+/// What took an ask that the person answered with Always.
+pub const KEPT = "allowed for this chat";
 
-/// A past conversation: its title, how long ago it was, and its number (`agent.history.<n>`).
-pub const Past = struct { title: []const u8, when: []const u8, n: u32 = 0 };
+/// A past conversation: its title, how long ago it was, its number (`agent.history.<n>`) and its
+/// file's (`agent.history.name<ms>`, `drop<ms>`).
+pub const Past = struct { title: []const u8, when: []const u8, n: u32 = 0, ms: u64 = 0 };
 
 /// A row of the composer's `@` or `/` menu: the name it writes, and a word about it.
 pub const Choice = struct { label: []const u8, note: []const u8 = "" };
@@ -119,11 +122,22 @@ pub const Inputs = struct {
     project: []const u8 = "",
     find: []const u8 = "",
     open_past: ?u32 = null,
+    /// Another number for each conversation shown.
+    chat_no: u32 = 0,
+    /// The one of `past` whose name is edited.
+    naming: ?u32 = null,
+    /// What the shown conversation is called.
+    title: []const u8 = "New chat",
+    /// What the pane says of the person's last click ("" nothing).
+    notice: []const u8 = "",
+    /// The pane lies under the canvas: wide and low.
+    wide: bool = false,
     /// The picked model takes an effort, as far as is known.
     thinks: bool = true,
-    /// The composer's menu (empty: shut) and its highlighted row.
+    /// The composer's menu (empty: shut), its highlighted row, and how many more names fit.
     menu: []const Choice = &.{},
     menu_at: u32 = 0,
+    menu_more: u32 = 0,
     /// The wall clock, Unix ms (what a running call's time is counted to); 0: no times run.
     now_ms: i64 = 0,
     /// The log as it was written last (null: it is written whole), and a number the caller
@@ -160,20 +174,27 @@ pub fn records(w: *Writer, given: Inputs) Writer.Error!void {
     try find.bar(w, in);
     const n = if (in.rows) |r| r.len() else 0;
     if (n == 0 and in.pane.cards.items.len == 0) {
-        try hello(w);
+        try hello(w, in);
         if (in.busy or going(in) > 0) {
             try node(w, "agent.foot", "panel", "agent.pane", "chat-foot");
             try status(w, in, "agent.foot");
         }
     } else {
         try node(w, "agent.log", "scroll", "agent.pane", "chat-log");
-        if (in.look) |l| try find.show(w, l);
+        var no: [12]u8 = undefined; // another chat is read from its end (`view/gui/tall.zig`)
+        try rec.attr(w, "label", print(&no, "{d}", .{in.chat_no}));
+        if (in.pane.back) |i| {
+            var id: [32]u8 = undefined; // its question is seen whole
+            try rec.attr(w, "value", print(&id, "agent.r{d}", .{i}));
+        } else if (in.look) |l| try find.show(w, l);
         try log(w, in);
     }
     if (n > 0) {
-        // Drawn over the log while it is not at its end, with how much is below
-        // (`view/gui/scroll.zig`).
+        // Drawn over the log while it is not at its end, with how many messages came since it left
+        // it (`view/gui/scroll.zig` counts from `value`).
         try node(w, "agent.jump", "button", "agent.pane", "chat-jump");
+        var count: [12]u8 = undefined;
+        try rec.attr(w, "value", print(&count, "{d}", .{messages(in.rows.?)}));
         try rec.attr(w, "label", "Scroll to bottom");
         try rec.attr(w, "icon", icons.ICON_DOWN);
         try rec.attr(w, "tooltip", "Scroll to bottom");
@@ -184,6 +205,13 @@ pub fn records(w: *Writer, given: Inputs) Writer.Error!void {
 }
 
 // ---- private ----
+
+/// The messages of `r`, the person's and the agent's.
+fn messages(r: *const Transcript) u32 {
+    var n: u32 = 0;
+    for (r.rows.items(.kind)) |k| n += @intFromBool(k == .user or k == .text);
+    return n;
+}
 
 /// What is in the log: its turns, the cards behind them, and while a turn
 /// runs its plan and what it is doing, always last.
@@ -201,19 +229,27 @@ fn log(w: *Writer, in: Inputs) Writer.Error!void {
     try status(w, in, "agent.log");
 }
 
-/// An empty conversation: the greeting, and what to ask, in the middle of the pane.
-fn hello(w: *Writer) Writer.Error!void {
+/// An empty conversation: the greeting, and what to ask, in the middle of the pane; two of them to
+/// a row where it is low.
+fn hello(w: *Writer, in: Inputs) Writer.Error!void {
     const start = w.end;
-    try node(w, "agent.empty", "panel", "agent.pane", "chat-empty");
+    try node(w, "agent.empty", "scroll", "agent.pane", "chat-empty");
     try node(w, "agent.empty.top", "panel", "agent.empty", "spacer");
-    try node(w, "agent.empty.mark", "label", "agent.empty", "chat-empty-mark");
-    try rec.attr(w, "icon", icons.ICON_SPARK);
+    if (!in.wide) {
+        try node(w, "agent.empty.mark", "label", "agent.empty", "chat-empty-mark");
+        try rec.attr(w, "icon", icons.ICON_SPARK);
+    }
     try label(w, "agent.hello", "agent.empty", "chat-empty-title", HELLO);
     try label(w, "agent.hello.sub", "agent.empty", "chat-empty-sub", HELLO_SUB);
     var id: [32]u8 = undefined;
+    var row: []const u8 = "agent.empty";
     for (SUGGESTIONS, 0..) |text, k| {
+        if (in.wide and k % 2 == 0) {
+            row = if (k == 0) "agent.empty.row0" else "agent.empty.row2";
+            try node(w, row, "panel", "agent.empty", "chat-suggest-row");
+        }
         const name = print(&id, "agent.pick.{d}", .{k});
-        try node(w, name, "button", "agent.empty", "chat-suggest");
+        try node(w, name, "button", row, if (in.wide) "chat-suggest-half" else "chat-suggest");
         try rec.attr(w, "label", text);
         try rec.attr(w, "command", name);
     }
@@ -255,20 +291,48 @@ fn status(w: *Writer, in: Inputs, parent: []const u8) Writer.Error!void {
     try rows_mod.value(w, "agent.working", "label", text);
 }
 
-/// Over the composer what waits or holds (Dangerously Allow, staged changes, the queue), and it.
+/// Over the composer what waits or holds (Dangerously Allow, staged changes, the queue), the ask
+/// that waits, and what the last click had to say. In a low pane one of them gives way and scrolls:
+/// the ask's text, else what waits; the answers and the composer never do. While the composer's
+/// menu is up, or an ask in a pane that is low, it stands in the place of what waits.
 fn dock(w: *Writer, in: Inputs) Writer.Error!void {
     assert(in.gate != .off);
     assert(in.pane.cards.items.len <= chat.pane.CARDS_MAX);
     try node(w, "agent.dockwrap", "panel", "agent.pane", "chat-dock-wrap");
     try node(w, "agent.dock", "panel", "agent.dockwrap", "chat-dock");
+    const room = in.menu.len == 0 and !(in.wide and in.ask != null);
+    if (room and waits(in)) {
+        const kind = if (in.ask == null or in.pane.peek.count() > 0) "scroll" else "panel";
+        try node(w, "agent.over", kind, "agent.dock", "chat-over");
+        try danger.bar(w, in);
+        try cards.bar(w, in);
+        try queue.list(w, in);
+    }
     try ask_mod.pinned(w, in);
-    try danger.bar(w, in);
-    try cards.bar(w, in);
-    try queue.list(w, in);
+    try says(w, in, "agent.dock");
     try @import("composer.zig").draw(w, in);
     // More room under the composer than over it.
     try node(w, "agent.dock.end", "panel", "agent.dockwrap", "chat-drawer-end");
     assert(w.buffer[w.end - 1] == '\n');
+}
+
+/// Whether a list over the composer is unfolded.
+pub fn unfolded(in: Inputs, list: chat.pane.Fold) bool {
+    return if (in.ask != null) in.pane.peek.contains(list) else !in.pane.shut.contains(list);
+}
+
+/// What the last click had to say, in `parent`.
+pub fn says(w: *Writer, in: Inputs, parent: []const u8) Writer.Error!void {
+    if (in.notice.len == 0) return;
+    try node(w, "agent.notice", "prose", parent, "chat-notice");
+    try rec.attr(w, "value", in.notice);
+    try rec.attr(w, "command", "agent.pick"); // a click on a link in it: its address
+}
+
+fn waits(in: Inputs) bool {
+    if (in.pane.allow != .off or in.pane.queued.len > 0) return true;
+    for (in.pane.cards.items) |c| if (c.state == .open) return true;
+    return false;
 }
 
 /// The pane without the assistant.

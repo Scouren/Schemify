@@ -9,9 +9,9 @@ const Allocator = std.mem.Allocator;
 const editor = @import("../commands/editor.zig");
 const Fold = @import("../../entity/chat/port.zig").pane.Fold;
 const harness = @import("../harness/harness.zig");
-const platform = @import("../platform/platform.zig");
 const presenter = @import("../../presenter/chat/chat.zig");
 const chat_mod = @import("chat.zig");
+const wants = @import("../agent/wants.zig");
 const changes = @import("changes.zig");
 const look = @import("look.zig");
 const menu = @import("menu.zig");
@@ -27,8 +27,9 @@ const Thread = @import("../agent/thread.zig").Thread;
 pub fn toggle(c: *Chat, e: *Editor, arg: []const u8) !bool {
     assert(arg.len < 1 << 24);
     if (std.meta.stringToEnum(Fold, arg)) |f| {
-        c.pane.shut.toggle(f);
-    } else if (look.click(c, e, arg)) {
+        const waits = presenter.log_rows.waiting(&c.conv.rows) != null;
+        if (waits) c.pane.peek.toggle(f) else c.pane.shut.toggle(f);
+    } else if (try look.click(c, e, arg)) {
         return true;
     } else if (arg.len == 0) {
         return true;
@@ -48,10 +49,20 @@ pub fn toggle(c: *Chat, e: *Editor, arg: []const u8) !bool {
     return true;
 }
 
-/// `agent.pick.<arg>` that is no row of a menu: the words looked for (`find?<words>`) or Retry on
-/// a failed call (`r<row>`). False: it is another's.
+/// `agent.pick.<arg>` that is no row of a menu: the words looked for (`find?<words>`), a link of an
+/// answer (`url?<address>`: a page, never a file) or Retry on a failed call (`r<row>`). False: it
+/// is another's.
 pub fn pick(c: *Chat, e: *Editor, arg: []const u8) !bool {
     assert(arg.len < 1 << 24);
+    if (std.mem.cutPrefix(u8, arg, "url?")) |url| {
+        const page = for ([_][]const u8{ "https://", "http://" }) |x| {
+            if (std.mem.startsWith(u8, url, x)) break true;
+        } else false;
+        if (!page) {
+            try e.sayf("Not a web address: {s}", .{url});
+        } else try e.out.urls.append(e.gpa, try e.gpa.dupe(u8, url));
+        return true;
+    }
     const words = "find?";
     if (std.mem.startsWith(u8, arg, words)) {
         c.look.say(arg[words.len..]);
@@ -90,20 +101,19 @@ fn requeue(c: *Chat, e: *Editor, drop: bool, arg: []const u8) !void {
     assert(arg.len > 0); // a number, or `unqueue`
     if (!drop and arg[0] == 'n') return v.queue.hurry(id);
     if (arg[0] != 'q' and !newest) return;
-    const words = v.queue.take(id) orelse return;
+    const edits = !drop and !newest;
+    const words = (if (edits) v.queue.lift(id) else v.queue.take(id)) orelse return;
     defer c.gpa.free(words);
-    if (!drop and !newest) try c.compose(e, words);
+    if (edits) try c.compose(e, words);
 }
 
-/// Copies row `row` of the shown conversation, whole, to the system clipboard.
+/// Copies row `row` of the shown conversation, whole, to the system clipboard, through the window.
 pub fn copyRow(c: *Chat, e: *Editor, row: u32) !void {
     const v = &c.conv;
     if (row >= v.rows.len()) return;
-    const text = v.rows.textOf(row);
-    if (try platform.clipboard.set(c.ctx, e.frame.allocator(), text)) |why| {
-        return e.sayf("copy: {s}", .{why});
-    }
-    try e.say("Copied the message");
+    e.out.clipboard.clearRetainingCapacity();
+    try e.out.clipboard.appendSlice(e.gpa, v.rows.textOf(row));
+    try c.tell("Copied the message.");
 }
 
 /// Stop on a running job's line: what `task.cancel` asks of it, by the person.
@@ -205,22 +215,26 @@ pub fn askOf(a: Allocator, v: *const Thread) !?presenter.Ask {
     var out: presenter.Ask = .{ .id = id, .why = why, .waiting = n };
     for (v.asks.items) |x| if (x.n == id) { // the program's own tool
         const q = &x.q;
-        out.tool = try staged.visible(a, q.tool);
-        out.args = try staged.visible(a, q.args);
+        try called(a, &out, q.tool, q.args);
         if (q.always.len > 0) out.always = .{
             .words = try staged.visible(a, q.grants),
             .hash = std.hash.Wyhash.hash(0, q.always),
         };
         return out;
     };
-    for (v.h.asks.items) |q| if (q.id == id) {
-        out.tool = try staged.visible(a, q.name);
-        out.args = try staged.visible(a, q.args);
-    };
+    for (v.h.asks.items) |q| if (q.id == id) try called(a, &out, q.name, q.args);
     if (try v.h.mayAlways(a, id)) |o| {
         out.always = .{ .words = try staged.visible(a, o.words), .hash = o.hash };
     }
     return out;
+}
+
+fn called(a: Allocator, out: *presenter.Ask, tool: []const u8, args: []const u8) !void {
+    const w = try wants.of(a, args);
+    out.tool = try staged.visible(a, tool);
+    out.command = w.command;
+    out.about = w.about;
+    out.args = w.args;
 }
 
 /// The click on an ask's button (`yes`: `core.agent.allow.<arg>`, else deny's): Allow or Deny of
@@ -228,6 +242,8 @@ pub fn askOf(a: Allocator, v: *const Thread) !?presenter.Ask {
 /// taken back (`g<id>`).
 pub fn decide(c: *Chat, e: *Editor, arg: []const u8, yes: bool) !void {
     const v = &c.conv;
+    try c.focusInput(e); // the person writes on
+    c.pane.peek = .empty;
     if (yes and offerOf(arg) != null) {
         _ = try always(e, v, arg);
         return;
@@ -237,7 +253,7 @@ pub fn decide(c: *Chat, e: *Editor, arg: []const u8, yes: bool) !void {
     assert(arg.len > 0); // it holds a number
     const words = arg[arg.len - 1] == 'w';
     if (words and std.mem.trim(u8, c.pane.draft.items, " \t\r\n").len == 0) {
-        return e.say("Type what the agent should do instead, then Deny, saying what I typed.");
+        return e.say("Type here what the agent should do instead, then click that again.");
     }
     try v.answer(id, if (yes) .yes else .no);
     // Only Deny takes words: behind the denied call's result.
@@ -263,8 +279,11 @@ pub fn always(e: *Editor, v: *Thread, arg: []const u8) !bool {
         try v.h.always(e.frame.allocator(), id, hash);
     if (!same) {
         // The click draws the card again (`Chat.click`), without the button when it has none now.
-        try e.say("Always: that is not what it would allow any more: look at it again.");
+        try e.say("What this would allow has changed: look at it again.");
         return false;
+    }
+    for (v.rows.rows.items(.kind), v.rows.rows.items(.ask), 0..) |k, n, i| {
+        if (k == .ask and n == id) try v.rows.takenBy(v.gpa, @intCast(i), presenter.KEPT);
     }
     try v.answer(id, if (own) .always else .yes);
     return true;
@@ -282,20 +301,36 @@ pub fn offerOf(arg: []const u8) ?struct { u32, u64 } {
     return if (std.mem.eql(u8, same, arg)) .{ n, hash } else null;
 }
 
-/// The click on a ⋮ menu row that takes an Always back (`core.agent.deny.g<id>`). Whether there
-/// was one of that number.
+/// The click on a ⋮ menu row that takes an Always back: of one of Schemify's tools
+/// (`core.agent.deny.g<id>`), or all that the agent program was given (`gp`). Whether there was
+/// one.
 pub fn revoke(c: *Chat, e: *Editor, arg: []const u8) !bool {
+    if (std.mem.eql(u8, arg, "gp")) {
+        if (c.conv.grants.items.len == 0) return false;
+        try e.say(if (c.conv.takeBack())
+            "Taken back: the agent asks again."
+        else
+            "Taken back: the agent asks again from your next message on.");
+        return true;
+    }
     if (arg.len < 2 or arg[0] != 'g' or !std.ascii.isDigit(arg[1])) return false;
     const gone = c.h.grants.drop(c.h.gpa, chat_mod.num(arg[1..]) orelse return false);
     if (gone) try e.say("Taken back: the agent asks again.");
     return gone;
 }
 
-/// Each Always of Schemify's own tools, for the ⋮ menu, in `a`.
+/// Each Always of Schemify's own tools, and in one row those of the agent program's, for the ⋮
+/// menu, in `a`.
 pub fn granted(a: Allocator, c: *const Chat) ![]const presenter.Granted {
-    const list = c.h.grants.list();
-    const out = try a.alloc(presenter.Granted, list.len);
-    for (out, list) |*o, g| o.* = .{ .id = g.id, .words = try staged.visible(a, g.words) };
-    assert(out.len == list.len);
-    return out;
+    var out: std.ArrayList(presenter.Granted) = .empty;
+    for (c.h.grants.list()) |g| try out.append(a, .{
+        .id = try std.fmt.allocPrint(a, "g{d}", .{g.id}),
+        .words = try staged.visible(a, g.words),
+    });
+    const own = c.conv.grants.items;
+    if (own.len > 0) try out.append(a, .{
+        .id = "gp",
+        .words = try staged.visible(a, try std.mem.replaceOwned(u8, a, own, "\n", ", ")),
+    });
+    return out.items;
 }

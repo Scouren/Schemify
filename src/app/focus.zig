@@ -4,6 +4,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const lcgf = @import("lcgf");
 const ui = @import("../entity/ui/ui.zig");
 const view = @import("../view/gui/gui.zig").ui;
 const Screen = @import("../app.zig").Screen;
@@ -27,7 +28,7 @@ pub fn take(s: *Screen) void {
         s.form_serial = s.ed.form.serial;
         if (formField(s)) |i| {
             const value = s.strings.get(s.tables.nodes.prop(.value)[i]);
-            if (!std.mem.eql(u8, s.chrome.edit.text(), value)) s.chrome.edit.set(value);
+            if (!std.mem.eql(u8, s.chrome.edit.text(), value)) s.chrome.setEdit(value);
         }
     }
     if (s.form_visit != s.ed.form.visit) {
@@ -41,12 +42,31 @@ pub fn take(s: *Screen) void {
         return;
     };
     s.ed.dialogs.focus_next = null;
-    s.toolkit_focus = view.idOf(&s.tables, i); // the toolkit's keyboard (`Screen.keyboard`)
+    s.toolkit_focus = view.idOf(&s.tables, i); // the toolkit's keyboard (`give`)
     s.chrome.focus = sym;
     s.chrome.revealed = .none; // scrolled into view, though it was there before
-    s.chrome.edit.set(s.strings.get(s.tables.nodes.prop(.value)[i]));
-    // The form opens to change a value: what is typed replaces it.
-    if (formField(s) != null) s.chrome.edit.editor().anchor = 0;
+    s.chrome.setEdit(s.strings.get(s.tables.nodes.prop(.value)[i]));
+    // The form opens to change a value, a chat's find bar and name to write another: what is typed
+    // replaces what is there.
+    const whole = for ([_][]const u8{ "agent.find.text", "dialog.chats.name" }) |x| {
+        if (std.mem.eql(u8, s.strings.get(sym), x)) break true;
+    } else formField(s) != null;
+    if (whole) s.chrome.edit.editor().anchor = 0;
+}
+
+/// Gives the toolkit's keyboard to the field `take` chose, in this frame and once more in the next:
+/// the toolkit hands it back to what had it before a dialog one frame after that is gone.
+pub fn give(s: *Screen, f: *lcgf.frame.Frame) void {
+    const again = s.toolkit_again;
+    s.toolkit_again = s.toolkit_focus;
+    if (s.toolkit_focus) |id| {
+        s.toolkit_focus = null;
+        f.ctx.inter.focus = @backingInt(id);
+        f.ctx.waker.post();
+    } else if (again) |id| {
+        const still = s.chrome.focus != .none and id == view.ROOT.with(@backingInt(s.chrome.focus));
+        if (still) f.ctx.inter.focus = @backingInt(id);
+    }
 }
 
 /// The node of the properties form's field that has the keyboard, if one has.

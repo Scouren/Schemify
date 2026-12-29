@@ -7,9 +7,9 @@
 //! `GUESS` before any). The offset is px over those heights, so the window is the rows whose
 //! running sum crosses it, and the pane shows `rest` px into the first. An offset at the
 //! bottom stays at the bottom as rows are measured or added, and a pane opens at the bottom
-//! (a chat shows its newest message). A pane whose `value` names a node inside it goes to that
-//! node's row, once for each value (find). One pane at a time
-//! keeps heights (`Heights.pane`); switching panes measures again.
+//! (a chat shows its newest message), and so do other rows in it (another `label`). A pane whose
+//! `value` names a node inside it goes to that node's row, once for each value (find). One pane at
+//! a time keeps heights (`Heights.pane`); switching panes measures again.
 // ponytail: rows past `ROWS_MAX` all count as the mean, and a row whose height changes while
 // off screen (a card that collapsed) is remeasured only when it shows again: the scroll bar's
 // length is off by that much until then.
@@ -36,9 +36,13 @@ pub const Heights = struct {
     /// Last frame's largest offset: an offset there follows the bottom (a pane opens there,
     /// on the newest row).
     max: f32 = 0,
-    /// The node the pane was last sent to (its `value`), and the rows below what it shows.
+    /// The node the pane was last sent to (its `value`), what its rows are of (its `label`), and
+    /// how many messages there were when it was last at its end (`scroll.zig` `jump`).
     sent: ui.Sym = .none,
-    below: u32 = 0,
+    /// Frames it is still sent there: what just grew in the row is measured in the next one.
+    sending: u2 = 0,
+    of: ui.Sym = .none,
+    seen: u32 = 0,
 };
 
 /// What `window` builds: children `first..end` of `count`, `rest` px into the first, over
@@ -66,7 +70,9 @@ pub fn window(
 ) Window {
     const off, const gap, const pad = .{ place.off, place.gap, place.pad };
     const ends = t.nodes.items(.end);
-    if (hs.pane != t.nodes.items(.id)[i]) hs.* = .{ .pane = t.nodes.items(.id)[i] };
+    const of = t.nodes.items(.label)[i];
+    const same = hs.pane == t.nodes.items(.id)[i] and hs.of == of;
+    if (!same) hs.* = .{ .pane = t.nodes.items(.id)[i], .of = of };
     var count: u32 = 0;
     var moved = false;
     var j = i + 1;
@@ -79,9 +85,6 @@ pub fn window(
         }
         j = ends[j];
     }
-    // A row measured otherwise than assumed moves the window: one more frame settles it
-    // (an idle window would keep this frame's guess).
-    if (moved) f.ctx.waker.post();
     const kept = @min(count, ROWS_MAX);
     @memset(hs.h[kept..], 0); // a shorter list (a new chat): its old rows go
     var known: f32 = 0;
@@ -98,8 +101,10 @@ pub fn window(
     // At the bottom last frame, it stays there as rows grow or arrive (a chat follows its
     // newest message); else the offset holds.
     const max = @max(total - room, 0);
-    const pinned = off >= hs.max - 0.5;
+    const pinned = !same or off >= hs.max - 0.5;
     const to = sentTo(t, i, hs, mean + gap, gap);
+    // A row measured otherwise than assumed moves the window: one more frame settles it.
+    if (moved or hs.sending > 0) f.ctx.waker.post();
     const at = if (pinned and to == null) max else std.math.clamp(to orelse off, 0, max);
     hs.max = max;
     var acc: f32 = 0;
@@ -121,7 +126,6 @@ pub fn window(
     }
     hs.first = first;
     hs.end = end;
-    hs.below = count - end;
     assert(first <= end);
     assert(end <= count);
     const rest = at - acc;
@@ -132,7 +136,9 @@ pub fn window(
 /// measured are `pitch` apart.
 fn sentTo(t: *const ui.UiTables, i: ui.NodeIx, hs: *Heights, pitch: f32, gap: f32) ?f32 {
     const to = t.nodes.prop(.value)[i];
-    if (to == hs.sent) return null;
+    if (to != hs.sent) hs.sending = 3;
+    if (hs.sending == 0) return null;
+    hs.sending -= 1;
     hs.sent = to;
     const k = rowOf(t, i, to) orelse return null;
     var top: f32 = 0;

@@ -303,6 +303,7 @@ return {
   -- panel. Ctrl+B and Ctrl+J are xschem's, so the VS Code keys move to Ctrl+Shift.
   { "key", "Ctrl+Shift+B", "view.toggle_left" },
   { "key", "Ctrl+Shift+L", "view.toggle_right" },
+  { "key", "Ctrl+Shift+L", "view.toggle_right", "when", "text-input" }, -- shuts it from its box too
   { "key", "Ctrl+,", "view.settings" },
 
   -- F1: the command palette (VS Code's F1; its Ctrl+Shift+P is xschem's output port here).

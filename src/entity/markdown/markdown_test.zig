@@ -97,6 +97,15 @@ test "links nest emphasis and notes number" {
     try t.expectEqual(md.Span{ .start = 9, .end = 11, .style = md.ITALIC | md.LINK }, st[2]);
     try t.expectEqual(md.Span{ .start = 11, .end = 16, .style = md.LINK }, st[3]);
     try t.expectEqual(@as(usize, 4), st.len);
+    // The address of the link a place of the text is in.
+    for ([_]struct { u32, []const u8 }{ .{ 3, "" }, .{ 4, "u" }, .{ 15, "u" }, .{ 16, "" } }) |x| {
+        s = .{ .text = &text, .spans = &spans, .probe = x[0] };
+        md.inlines(src, &.{ "a", "b" }, &s);
+        try t.expectEqualStrings(x[1], s.target);
+    }
+    s = .{ .text = &text, .spans = &spans, .probe = 0 };
+    md.inlines("[all](https://a.b/c)", &.{}, &s);
+    try t.expectEqualStrings("https://a.b/c", s.target);
     // Negative space: `[x]` without a target and an unclosed `[` are literal.
     s = .{ .text = &text, .spans = &spans };
     md.inlines("[x] and [y", &.{}, &s);

@@ -38,7 +38,7 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
         .off => return,
         .asking => {
             // Core styles: a theme hides neither what the button means nor the way back.
-            try view.node(w, "agent.danger", "panel", "agent.dock", "core.chat-danger");
+            try view.node(w, "agent.danger", "panel", "agent.over", "core.chat-danger");
             const says = "agent.danger.says";
             try view.node(w, says, "prose", "agent.danger", "core.chat-danger-says");
             try rec.attr(w, "value", SAYS);
@@ -50,7 +50,7 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
         },
         .on => {
             const row = "agent.danger";
-            try view.node(w, row, "panel", "agent.dock", "chat-danger");
+            try view.node(w, row, "panel", "agent.over", "chat-danger");
             // A core style: a theme cannot hide that it is on.
             try view.label(w, "core.agent.danger.chip", row, "core.diff-del", NAME ++ " is on");
             try rec.attr(w, "tooltip", "Every ask is allowed and every change accepted, unseen");

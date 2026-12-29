@@ -27,8 +27,7 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     try view.node(w, "agent.find.text", "text_input", row, "chat-find");
     try rec.attr(w, "value", l.words);
     try rec.attr(w, "label", "Find in this chat");
-    try rec.attr(w, "input", "agent.pick");
-    try rec.attr(w, "command", "agent.toggle");
+    try rec.attr(w, "input", "agent.pick"); // its keys press the buttons (`view/gui/field.zig`)
     var buf: [32]u8 = undefined;
     const said = if (l.words.len == 0)
         ""
@@ -38,9 +37,9 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
         view.print(&buf, "{d} of {d}", .{ l.at, l.all });
     try view.label(w, "agent.find.count", row, "chat-step-metric", said);
     for ([_][4][]const u8{
-        .{ "agent.find.prev", "Previous", icons.ICON_CARET_UP, "agent.toggle.find_prev" },
-        .{ "agent.find.next", "Next", icons.ICON_CARET, "agent.toggle.find_next" },
-        .{ "agent.find.close", "Close", icons.ICON_BAD, "agent.toggle.find" },
+        .{ "agent.find.prev", "Previous (Enter)", icons.ICON_CARET_UP, "agent.toggle.find_prev" },
+        .{ "agent.find.next", "Next (Shift+Enter)", icons.ICON_CARET, "agent.toggle.find_next" },
+        .{ "agent.find.close", "Close (Esc)", icons.ICON_BAD, "agent.toggle.find" },
     }) |b| {
         try view.node(w, b[0], "button", row, "chat-icon-sm");
         try rec.attr(w, "label", b[1]);
@@ -66,7 +65,8 @@ pub fn matches(r: *const Transcript, words: []const u8, out: []u32) []u32 {
         const i: u32 = @intCast(k);
         if (todo.wrote(r, i)) continue; // it has no line to go to
         const show_of = r.showOf(i);
-        const hay = [_][]const u8{ r.textOf(i), show_of.target, show_of.sum };
+        const what = if (r.kindOf(i) == .ask) r.askedOf(i).what else "";
+        const hay = [_][]const u8{ r.textOf(i), show_of.target, show_of.sum, what };
         for (hay) |h| {
             if (std.ascii.findIgnoreCase(h, words) == null) continue;
             out[n] = i;

@@ -93,13 +93,15 @@ pub fn statusLine(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
 }
 
 fn message(a: Allocator, r: *const Rows) Allocator.Error![]const u8 {
+    // One line high, whatever was said.
+    const said = std.mem.trim(u8, r.message, "\n");
     return std.fmt.allocPrint(a, "{s}mouse = {s} {s}  selected: {d}  path: {s}  {s}", .{
         banner(r.tool),
         try coord(a, r.pointer[0]),
         try coord(a, r.pointer[1]),
         r.selected,
         r.path,
-        r.message,
+        try std.mem.replaceOwned(u8, a, said, "\n", " · "),
     });
 }
 

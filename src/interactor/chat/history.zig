@@ -44,8 +44,18 @@ pub fn pathOf(a: Allocator, root: []const u8, ms: u64) Allocator.Error![]const u
 /// `t` as a file's bytes, in `a`.
 pub fn encode(a: Allocator, t: *const Transcript) Allocator.Error![]const u8 {
     var e: Enc = .{};
-    const text = try e.update(a, t);
+    const text = try e.update(a, t, harness.transcript.title(t));
     return std.mem.concat(a, u8, &.{ text, END });
+}
+
+/// The file `bytes` with the title `name`, in `a`; null when they are no conversation's.
+pub fn renamed(a: Allocator, bytes: []const u8, name: []const u8) Allocator.Error!?[]const u8 {
+    const end = titleEnd(bytes) orelse return null;
+    var out: std.ArrayList(u8) = .empty;
+    try out.appendSlice(a, HEAD);
+    try json.writeStr(name, a, &out);
+    try out.appendSlice(a, bytes[end..]);
+    return out.items;
 }
 
 /// What ends a file, behind its rows.
@@ -76,14 +86,19 @@ pub const Enc = struct {
         e.epoch = 0;
     }
 
-    /// `t`'s file but for `END`, until the next call.
-    pub fn update(e: *Enc, gpa: Allocator, t: *const Transcript) Allocator.Error![]const u8 {
+    /// The file of `t`, titled `title`, but for `END`, until the next call.
+    pub fn update(
+        e: *Enc,
+        gpa: Allocator,
+        t: *const Transcript,
+        title: []const u8,
+    ) Allocator.Error![]const u8 {
         assert(t.rows.len <= harness.transcript.ROWS_MAX + 1);
         errdefer e.clear();
         var head: std.ArrayList(u8) = .empty;
         defer head.deinit(gpa);
         try head.appendSlice(gpa, HEAD);
-        try json.writeStr(harness.transcript.title(t), gpa, &head);
+        try json.writeStr(title, gpa, &head);
         try head.appendSlice(gpa, ",\"rows\":[");
         const same = e.head > 0 and e.head == head.items.len and t.epoch >= e.epoch and
             std.mem.eql(u8, e.text.items[0..e.head], head.items);
@@ -262,14 +277,19 @@ fn msOf(name: []const u8) ?u64 {
     return std.fmt.parseInt(u64, name[0..DIGITS], 10) catch null;
 }
 
-/// The title in a file's first bytes; null when they are not a conversation's.
-fn titleIn(a: Allocator, head: []const u8) Allocator.Error!?[]const u8 {
+/// Where the title in a file's first bytes ends; null when they are not a conversation's.
+fn titleEnd(head: []const u8) ?usize {
     if (!std.mem.startsWith(u8, head, HEAD ++ "\"")) return null;
     var end: usize = HEAD.len + 1;
     while (end < head.len and head[end] != '"') end += if (head[end] == '\\') 2 else 1;
-    if (end >= head.len) return null;
+    return if (end < head.len) end + 1 else null;
+}
+
+/// The title in a file's first bytes; null when they are not a conversation's.
+pub fn titleIn(a: Allocator, head: []const u8) Allocator.Error!?[]const u8 {
+    const end = titleEnd(head) orelse return null;
     var tree: json.Tree = .empty;
-    return switch (try json.parse(&tree, a, head[HEAD.len .. end + 1])) {
+    return switch (try json.parse(&tree, a, head[HEAD.len..end])) {
         .ok => |n| tree.asStr(n),
         .err => null,
     };
@@ -308,6 +328,10 @@ test "a conversation reads back as it was written, and nothing read back still w
     try t.expectEqualStrings("args: {}\n\nresult: µ", back.detailOf(1));
     try t.expectEqual(State.failed, back.rows.items(.state)[2]);
     try t.expectEqualStrings("size \"M1\"", (try titleIn(a, bytes)).?);
+    const other = (try renamed(a, bytes, "The \"tail\"")).?;
+    try t.expectEqualStrings("The \"tail\"", (try titleIn(a, other)).?);
+    try t.expectEqualStrings(bytes, (try renamed(a, other, "size \"M1\"")).?); // but for its name
+    try t.expect(try renamed(a, "{\"v\":2}", "x") == null);
     var bad: Transcript = .{};
     defer bad.deinit(t.allocator);
     for ([_][]const u8{ "", "{", "[]", "{\"v\":2,\"rows\":[]}", "{\"v\":1,\"rows\":7}" }) |x| {
@@ -385,7 +409,7 @@ test "a file written from the rows that changed is the file written whole" {
         var arena: std.heap.ArenaAllocator = .init(gpa);
         defer arena.deinit();
         const whole = try encode(arena.allocator(), &rows);
-        const got = try e.update(gpa, &rows);
+        const got = try e.update(gpa, &rows, harness.transcript.title(&rows));
         try t.expectEqualStrings(whole[0 .. whole.len - END.len], got);
     }
 }

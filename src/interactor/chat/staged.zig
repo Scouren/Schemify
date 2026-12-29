@@ -251,28 +251,8 @@ fn common(x: []const u8, y: []const u8) [2]usize {
     return .{ head, tail };
 }
 
-/// `text` with what would not be seen, or would reorder what is (controls, marks that turn the
-/// direction of writing, blanks of no width), written as `‹U+202E›`.
-pub fn visible(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
-    if (!std.unicode.utf8ValidateSlice(text)) return "(not text)";
-    var out: std.ArrayList(u8) = .empty;
-    var from: usize = 0;
-    var i: usize = 0;
-    while (i < text.len) {
-        const n = std.unicode.utf8ByteSequenceLength(text[i]) catch 1;
-        const c = std.unicode.utf8Decode(text[i..][0..n]) catch 0xfffd;
-        if (harness.transcript.hidden(c)) {
-            try out.appendSlice(a, text[from..i]);
-            try out.print(a, "‹U+{X:0>4}›", .{c});
-            from = i + n;
-        }
-        i += n;
-    }
-    assert(i == text.len);
-    if (from == 0) return text;
-    try out.appendSlice(a, text[from..]);
-    return out.items;
-}
+/// `text` with nothing hidden in it.
+pub const visible = harness.transcript.visible;
 
 test "a card's body: whole, what differs, cut, not text, nothing hidden" {
     const t = std.testing;

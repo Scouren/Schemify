@@ -18,6 +18,7 @@ const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const ui = @import("../../entity/ui/ui.zig");
 const icon = @import("../../presenter/ui/icon.zig");
+const keyed = @import("keyed.zig");
 const look = @import("look.zig");
 const row_mod = @import("row.zig");
 const scroll = @import("scroll.zig");
@@ -206,8 +207,8 @@ pub fn panelId(t: *const ui.UiTables, m: NodeIx) Id {
 
 /// Popup `k` of the chain: below its title (or dropdown), kept inside the window as a tooltip is
 /// (`tipOffset`: above the dropdown when it would run off the bottom), or beside the popup its
-/// cascade row is in (`cascadeOffset`). One taller than its room is cut to it and scrolls (`turn`). Its first frame lays
-/// it out off screen to learn its size and asks for the next.
+/// cascade row is in (`cascadeOffset`). One taller than its room is cut to it and scrolls (`turn`).
+/// Its first frame lays it out off screen to learn its size and asks for the next.
 fn panel(w: *view.Walk, k: u8) void {
     const t = w.m.t;
     assert(k < w.ch.menus_len);
@@ -345,7 +346,9 @@ fn keyboard(w: *view.Walk) bool {
         ch.hl = ui.NO_NODE;
         return false;
     };
-    if (enter and hl != ui.NO_NODE) {
+    // What takes a click only is not run by a key: the list stays open.
+    const runs = hl != ui.NO_NODE and !keyed.clickOnly(w.m.s.get(t.nodes.items(.id)[hl]));
+    if (enter and runs) {
         if (t.nodes.items(.command)[hl] != .none) w.out.push(.{ .command = .{ .node = hl } });
         ch.menus_len = 0;
         ch.hl = ui.NO_NODE;
@@ -444,7 +447,8 @@ test "cascadeOffset: beside its popup, at the side with room, never over it whil
     const last: lcgf.types.Rect = .{ .x0 = 594, .y0 = 570, .x1 = 786, .y1 = 594 };
     try t.expectEqual([2]f32{ 390, 450 }, cascadeOffset(edge, last, size, vp));
     // Room at neither side: over a part of it.
-    const o = cascadeOffset(.{ .x0 = 150, .y0 = 0, .x1 = 290, .y1 = 90 }, last, size, .{ 380, 600 });
+    const low: lcgf.types.Rect = .{ .x0 = 150, .y0 = 0, .x1 = 290, .y1 = 90 };
+    const o = cascadeOffset(low, last, size, .{ 380, 600 });
     try t.expectEqual(@as(f32, 0), o[0]);
 }
 
@@ -466,8 +470,21 @@ test "tipOffset: below the row, flipped left and up at the window's edges, never
 
 /// Row `i` answered `r`: while the pointer rests on it, its tooltip (if it has one) is timed.
 pub fn tipTarget(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
-    const t = w.m.t;
-    if (!r.hovered or t.nodes.items(.tooltip)[i] == .none) return;
+    if (w.m.t.nodes.items(.tooltip)[i] != .none) rest(w, i, r);
+}
+
+/// The pointer is on a link of text node `i`: its address, which the text does not say, is timed as
+/// a tooltip under it.
+pub fn tipLink(w: *view.Walk, i: NodeIx, address: []const u8) void {
+    assert(address.len > 0);
+    const r = w.f.ctx.inter.response(view.idOf(w.m.t, i));
+    if (!r.hovered) return;
+    w.ch.tip_link = address;
+    rest(w, i, r);
+}
+
+fn rest(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
+    if (!r.hovered) return;
     if (w.ch.tip_node != i) {
         w.ch.tip_node = i;
         w.ch.tip = .{};
@@ -489,6 +506,7 @@ pub fn tipTarget(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
 pub fn tooltip(w: *view.Walk) void {
     const ch = w.ch;
     defer ch.tip_seen = false;
+    defer ch.tip_link = "";
     if (!ch.tip_seen) {
         ch.tip_node = ui.NO_NODE;
         ch.tip = .{};
@@ -498,12 +516,17 @@ pub fn tooltip(w: *view.Walk) void {
     const t = w.m.t;
     const i = ch.tip_node;
     assert(i < t.nodes.len());
-    assert(t.nodes.items(.tooltip)[i] != .none);
+    const says = if (ch.tip_link.len > 0) ch.tip_link else w.str(i, .tooltip);
+    assert(says.len > 0);
     const p = popupProps(w, i);
     const th: lcgf.widgets_base.Theme = .{ .gap = 4 };
     var face = look.frame(p);
     face.dir = .x;
-    const at = w.f.lastRect(view.idOf(t, i));
+    var at = w.f.lastRect(view.idOf(t, i));
+    if (ch.tip_link.len > 0) { // the line it is in, not the whole text
+        const v = w.f.in.pointer;
+        at = .{ .x0 = v[0], .y0 = v[1] - 8, .x1 = v[0] + 1, .y1 = v[1] + 12 };
+    }
     const id = tipId(t, i);
     const was = w.f.lastRect(id);
     var placed = tooltip_w.bubbleStyle(&th, at);
@@ -512,15 +535,12 @@ pub fn tooltip(w: *view.Walk) void {
     if (was.x1 > was.x0) {
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
         placed.offset = tipOffset(placed.offset, at, size, w.f.in.viewport, th.gap);
-        // A text area's: over it, clear of what belongs to it below.
-        const over = t.nodes.items(.kind)[i] == .text_area and at.y0 > size[1] + th.gap;
-        if (over) placed.offset[1] = at.y0 - th.gap - size[1];
     } else {
         placed.offset = .{ -OFF_SCREEN, -OFF_SCREEN };
         _ = lcgf.scheduler.timer(w.f, .from("sfy.tip.fit"), 0.001, .once);
     }
     const b = w.f.open(id, popover.anchored(face, placed));
     w.f.tree().c.role[b.ix()] = @backingInt(tooltip_w.role);
-    _ = w.f.text(w.m.s.get(t.nodes.items(.tooltip)[i]), look.text(p, p.color(.fg)));
+    _ = w.f.text(says, look.text(p, p.color(.fg)));
     w.f.close();
 }

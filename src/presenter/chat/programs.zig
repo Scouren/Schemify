@@ -43,7 +43,7 @@ pub fn screen(w: *Writer, in: view.Inputs, need: Need) Writer.Error!void {
     try view.node(w, "agent.more", "dropdown", "agent.head", "chat-icon");
     try rec.attr(w, "label", "More");
     try rec.attr(w, "icon", icons.ICON_MORE);
-    try view.item(w, "agent.move", "Move or close the panel…", "view.pane_menu.agent");
+    try view.item(w, "agent.move", "Move or close this pane…", "view.pane_menu.agent");
     try view.node(w, SELF, "panel", "agent.pane", "chat-empty");
     try view.node(w, SELF ++ ".top", "panel", SELF, "spacer");
     try view.node(w, SELF ++ ".mark", "label", SELF, "chat-empty-mark");
@@ -82,6 +82,7 @@ pub fn screen(w: *Writer, in: view.Inputs, need: Need) Writer.Error!void {
         try choice(w, id, text, view.print(&cmd, "agent.model.a{d}", .{k}), "chat-suggest");
         if (!p.here) try rec.attr(w, "tooltip", p.site);
     }
+    try view.says(w, in, SELF);
     try view.node(w, SELF ++ ".end", "panel", SELF, "spacer");
     assert(w.end > start);
 }

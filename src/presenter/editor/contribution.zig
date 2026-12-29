@@ -238,7 +238,14 @@ fn status(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void {
     var staged: usize = 0;
     for (hs.items) |h| staged += e.project.stages(h).len;
     const linked = "KLayout linked";
+    const agent: []const u8 = switch (e.chat.unseen) {
+        .nothing => "",
+        .works => "The agent works…",
+        .waits => "The agent waits for your answer",
+        .done => "The agent has answered",
+    };
     const segments = [_]struct { []const u8, []const u8 }{
+        .{ "status.agent", agent },
         .{ "status.staged", if (staged > 0) try fmt(a, "staged: {d}", .{staged}) else "" },
         .{ "status.pdk", in.pdk },
         .{ "status.host", if (in.ssh_host.len > 0) try fmt(a, "ssh {s}", .{in.ssh_host}) else "" },
@@ -295,8 +302,19 @@ fn docks(w: *Writer, a: Allocator, e: *const Editor, filled: []const u8) Error!v
         };
         try w.print("set {s}.pane parent dock.{s}\n", .{ id, dn });
     }
+    // The settings and the Marketplace fill the window: then their button is the one that is on.
+    const page: []const u8 = switch (e.dialogs.open) {
+        .settings => "settings",
+        .store => "packages",
+        else => "",
+    };
     for (e.panes) |p| {
-        try w.print("set activity.{s} checked {d}\n", .{ p.id, @intFromBool(d.isOpen(p.id)) });
+        const on = page.len == 0 and d.isOpen(p.id);
+        try w.print("set activity.{s} checked {d}\n", .{ p.id, @intFromBool(on) });
+    }
+    for ([_][]const u8{ "settings", "packages" }) |x| {
+        const on = std.mem.eql(u8, x, page);
+        try w.print("set activity.{s} checked {d}\n", .{ x, @intFromBool(on) });
     }
     for (std.enums.values(Dock)) |dock| {
         const on = @intFromBool(d.shown(dock) != null);

@@ -105,7 +105,7 @@ test "Accept keeps the lines the person changed since a body was staged" {
     const got = try body(&w);
     try t.expect(std.mem.indexOf(u8, got, "x = 2;") != null);
     try t.expect(std.mem.indexOf(u8, got, "gain, mine") != null);
-    try t.expect(std.mem.indexOf(u8, w.ed().status(), "your own changes of body va") != null);
+    try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "your own changes of body va") != null);
     try t.expect(std.mem.indexOf(u8, w.chat().h.told.items, "merged with lines") != null);
 }
 
@@ -122,7 +122,7 @@ test "lines both changed: Accept refuses once, says where, and tells the agent" 
     try accept(&w);
     try t.expectEqual(@as(usize, 1), waiting(&w));
     try t.expect(std.mem.indexOf(u8, try body(&w), "x = mine;") != null);
-    try t.expect(std.mem.indexOf(u8, w.ed().status(), "the same lines of body va") != null);
+    try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "the same lines of body va") != null);
     try t.expect(std.mem.indexOf(u8, w.chat().h.told.items, "was not accepted") != null);
     try t.expect(w.chat().pane.cards.items[0].hash != old); // another button
     // Told to read it again, the agent reads the person's line, not its own over it.
@@ -202,7 +202,8 @@ test "a model or script that changed since it was shown is not written; shown ag
         try w.click(.agent_approve, try w.mark());
         try t.expectEqualStrings("mine\ntwo\nthree\n", w.file(name).?);
         try t.expectEqual(@as(usize, 1), w.chat().h.files.items.len);
-        try t.expect(std.mem.indexOf(u8, w.ed().status(), "it changed since it was shown") != null);
+        const said = w.chat().notice.items;
+        try t.expect(std.mem.indexOf(u8, said, "it changed since it was shown") != null);
         try w.click(.agent_accept_all, "");
         try t.expectEqualStrings("one\ntwo\n3\n", w.file(name).?);
     }

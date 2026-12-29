@@ -1,5 +1,6 @@
 //! What other programs do to the files of an open window, through the screen's own pump: a file
-//! written while it is open, also under unsaved edits, one deleted, and one whose window was killed.
+//! written while it is open, also under unsaved edits, one deleted, and one whose window was
+//! killed.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 
 const std = @import("std");
@@ -134,7 +135,8 @@ test "where both changed one wire the person is asked whose stands" {
         defer w.deinit();
         const h, _ = w.ed().active().?;
         try w.edit("put wire aaaaaa aaaaaa 0 0 20 0\n");
-        try w.write("schemify 1 shcomp\n  doc seed\n\nimpl sch schematic\n\nwire aaaaaa 0 0 30 0\n");
+        try w.write("schemify 1 shcomp\n  doc seed\n\nimpl sch schematic\n\n" ++
+            "wire aaaaaa 0 0 30 0\n");
         try w.look();
         try t.expect(w.ed().project.conflicts(h) != null);
         try w.run("");

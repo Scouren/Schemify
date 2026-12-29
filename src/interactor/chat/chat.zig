@@ -33,6 +33,7 @@ const stacks = @import("stacks.zig");
 const danger = @import("danger.zig");
 const picks = @import("picks.zig");
 const answers = @import("answers.zig");
+const chats = @import("chats.zig");
 const look = @import("look.zig");
 const plan = @import("plan.zig");
 const rewind = @import("rewind.zig");
@@ -42,6 +43,7 @@ const agent_session = @import("../agent/session.zig");
 const agents = @import("../../entity/agent/agents.zig");
 const thread = @import("../agent/thread.zig");
 const Thread = thread.Thread;
+const recap = @import("../agent/recap.zig").of;
 const queue = @import("../agent/queue.zig");
 
 const Editor = editor.Editor;
@@ -50,8 +52,11 @@ const Setup = setup.Setup;
 
 /// What a message past the queue's room is told.
 pub const FULL = "16 messages wait for this turn already.";
+const UNSAVED = "This chat could not be saved: {s}";
 /// Turns whose checkpoint is kept for Restore.
 pub const CHECKPOINTS_MAX = 64;
+/// The hash of no draft (`Chat.draft_key`).
+const NO_DRAFT = std.hash.Wyhash.hash(0, "");
 
 /// The chat of one editor screen: its pane state, its harness and conversation, the doors
 /// into the editor, and each turn's checkpoint.
@@ -86,6 +91,15 @@ pub const Chat = struct {
     /// The shown conversation's file (its ms; 0: none yet) and the rows it holds.
     file_ms: u64 = 0,
     saved: u32 = 0,
+    /// The name the person gave it ("" its first words), the draft its file has (a hash), and the
+    /// draft of the new chat while another is shown (`chats.zig`).
+    name: std.ArrayList(u8) = .empty,
+    draft_key: u64 = NO_DRAFT,
+    fresh: std.ArrayList(u8) = .empty,
+    /// Another one for each conversation shown.
+    chat_no: u32 = 0,
+    /// What the pane says of the person's last click ("" nothing).
+    notice: std.ArrayList(u8) = .empty,
     /// The composer's `@` and `/` menu.
     menu: menu.Menu,
     /// The file as it was written last (`history.Enc`), and what writes it.
@@ -141,6 +155,7 @@ pub const Chat = struct {
             .runtime_dir = ctx.environ.get("XDG_RUNTIME_DIR") orelse "",
         });
         try programs.look(c, e.frame.allocator());
+        try chats.load(c);
         try c.listPast();
         try c.present(e);
         return c;
@@ -152,7 +167,7 @@ pub const Chat = struct {
         const gpa = c.gpa;
         assert(c.checkpoints.items.len <= CHECKPOINTS_MAX);
         // A window closed mid-turn still keeps what was said. Nothing is left to tell.
-        _ = c.keep() catch {};
+        chats.quit(c) catch {};
         c.enc.deinit(gpa);
         if (c.writer) |w| {
             w.deinit(); // what was queued lands first
@@ -162,6 +177,7 @@ pub const Chat = struct {
         c.menu.deinit();
         c.picker.deinit(gpa);
         c.activity.query.deinit(gpa);
+        for ([_]*std.ArrayList(u8){ &c.name, &c.fresh, &c.notice }) |x| x.deinit(gpa);
         c.conv.deinit();
         c.programs.deinit();
         if (c.agent) |s| s.destroy();
@@ -209,7 +225,9 @@ pub const Chat = struct {
         // A turn, or an earlier one shown again: what is typed from here on may be the model's.
         const env: store_jobs.Env = .{ .ctx = c.ctx, .root = c.setup.root, .state = c.setup.state };
         try c.store.jobs.advance(e, env);
-        for (clicks) |k| try c.click(e, k.cmd, k.arg);
+        try c.clicked(e, clicks);
+        if (e.chat.opened) try c.focusInput(e);
+        e.chat.opened = false;
         try plan.frame(c);
         try picker.poll(c, e);
         try programs.poll(c);
@@ -222,6 +240,7 @@ pub const Chat = struct {
         try c.h.tick(); // a job outlives the turn that started it
         if (c.agent) |s| try s.frame(&c.h);
         v.cfg.trusted = c.h.ports.trusted;
+        c.lend(); // whether the model takes an effort is known once the program said it
         try v.tick();
         try c.stamp();
         try c.giveBack(e);
@@ -233,7 +252,8 @@ pub const Chat = struct {
         try staged.follow(c, e);
         try danger.cards(c, e);
         try rewind.follow(c, e);
-        try c.save(e);
+        try c.save();
+        c.seen(e);
         try c.present(e);
         try c.devLog();
         assert(c.reqs.items.len == 0); // every door call applied its requests
@@ -241,10 +261,50 @@ pub const Chat = struct {
         return v.busy or c.h.jobs.items.len > 0 or out or c.store.jobs.polling();
     }
 
+    /// The person's clicks. What one has to say is said in the pane, where the click was, and stays
+    /// until the next, or until they type; what the status bar says stands.
+    fn clicked(c: *Chat, e: *Editor, clicks: []const chat.Click) !void {
+        if (clicks.len == 0) return;
+        const was = try e.session.tabs.takeStatus(c.gpa);
+        defer c.gpa.free(was);
+        try c.tell("");
+        for (clicks) |k| try c.click(e, k.cmd, k.arg);
+        if (e.status().len > 0) try c.tell(e.status());
+        try e.say(was);
+    }
+
+    /// Says `text` over the message box ("" nothing) until the next click, or the end of the turn.
+    pub fn tell(c: *Chat, text: []const u8) !void {
+        if (std.mem.eql(u8, c.notice.items, text)) return;
+        c.notice.clearRetainingCapacity();
+        try c.notice.appendSlice(c.gpa, std.mem.trim(u8, text, "\n"));
+        c.key +%= 1;
+    }
+
+    /// `tell`, formatted.
+    pub fn tellf(c: *Chat, comptime f: []const u8, args: anytype) !void {
+        const text = try std.fmt.allocPrint(c.gpa, f, args);
+        defer c.gpa.free(text);
+        try c.tell(text);
+    }
+
+    /// What the status bar says of the agent while its pane is shut.
+    fn seen(c: *Chat, e: *Editor) void {
+        const v = &c.conv;
+        const was = e.chat.unseen;
+        e.chat.unseen = if (e.docks.isOpen("agent"))
+            .nothing
+        else if (v.busy)
+            if (presenter.log_rows.waiting(&v.rows) != null) .waits else .works
+        else if (was == .nothing) .nothing else .done;
+        if (e.chat.unseen != was) e.flags.ui_stale = true;
+    }
+
     /// The times of messages and answers the rows do not have yet (`answers.stamp`).
     fn stamp(c: *Chat) !void {
         const v = &c.conv;
         const ended = c.ran and !v.busy;
+        if (ended) try c.tell(""); // that it runs is no reason any more
         c.ran = v.busy;
         if (v.busy or ended) try answers.stamp(v, c.wallMs(), ended, c.pane.past);
     }
@@ -330,7 +390,15 @@ pub const Chat = struct {
 
     fn lend(c: *Chat) void {
         c.conv.cfg.model = c.pane.model();
-        c.conv.cfg.effort = c.pane.effort;
+        c.conv.cfg.effort = if (c.thinks()) c.pane.effort else 0;
+    }
+
+    /// Whether the picked model can be told how hard to think, as far as is known.
+    fn thinks(c: *const Chat) bool {
+        for (offers.of(c, c.conv.cfg.which)) |*m| {
+            if (std.mem.eql(u8, m.id, c.pane.model())) return m.thinks;
+        }
+        return true;
     }
 
     /// Writes the person's conversation to its file if it changed since; null, or why it could
@@ -346,13 +414,18 @@ pub const Chat = struct {
         if (c.file_ms == 0) {
             c.file_ms = c.wallMs();
             for (c.past) |p| c.file_ms = @max(c.file_ms, p.ms + 1); // one file each
+            try chats.sent(c);
         }
         var arena: std.heap.ArenaAllocator = .init(c.gpa);
         defer arena.deinit();
         const a = arena.allocator();
         const path = try history.pathOf(a, c.setup.root, c.file_ms);
-        const bytes = try picks.write(c.ctx.gpa, c.pick(), try c.enc.update(c.gpa, &v.rows));
-        try history.listed(c, harness.transcript.title(&v.rows));
+        const title = c.titled();
+        var with = c.pick();
+        with.draft = c.pane.draft.items;
+        c.draft_key = std.hash.Wyhash.hash(0, with.draft);
+        const bytes = try picks.write(c.ctx.gpa, with, try c.enc.update(c.gpa, &v.rows, title));
+        try history.listed(c, title);
         const w = try c.writerOf() orelse {
             defer c.ctx.gpa.free(bytes);
             const why = try platform.fs.writeAtomic(c.ctx.io, a, path, bytes) orelse return null;
@@ -362,16 +435,21 @@ pub const Chat = struct {
         return null;
     }
 
+    /// What the shown conversation is called.
+    fn titled(c: *const Chat) []const u8 {
+        return if (c.name.items.len > 0) c.name.items else harness.transcript.title(&c.conv.rows);
+    }
+
     /// One frame: the file is written when a turn ends, and what failed since is said.
-    fn save(c: *Chat, e: *Editor) !void {
+    fn save(c: *Chat) !void {
         if (c.writer) |w| while (w.takeSaved()) |x| { // bounded: the saves queued
             c.ctx.gpa.free(x.bytes);
             const why = x.err orelse continue;
             defer c.ctx.gpa.free(why);
-            try e.sayf("chat history: {s}", .{why});
+            try c.tellf(UNSAVED, .{why});
         };
         if (c.conv.busy) return;
-        if (try c.keep()) |why| try e.sayf("chat history: {s}", .{why});
+        if (try c.keep()) |why| try c.tellf(UNSAVED, .{why});
     }
 
     fn writing(c: *const Chat) bool {
@@ -392,7 +470,7 @@ pub const Chat = struct {
     }
 
     /// Waits for what was queued: the person asks for what may be in it.
-    fn flush(c: *Chat) Allocator.Error!void {
+    pub fn flush(c: *Chat) Allocator.Error!void {
         const w = c.writer orelse return;
         if (try w.flush()) |why| {
             std.log.warn("chat history: {s}", .{why});
@@ -416,19 +494,22 @@ pub const Chat = struct {
     pub fn leave(c: *Chat, e: *Editor) !bool {
         const v = &c.conv;
         if (v.busy) {
-            try e.say("Stop the running turn before leaving this conversation.");
+            try e.say("The agent is still working in this chat. Stop it first, then open another.");
             return false;
         }
-        if (try c.keep()) |why| try e.sayf("chat history: {s}", .{why});
+        try chats.putDown(c);
+        if (try c.keep()) |why| try e.sayf(UNSAVED, .{why});
         c.menu.close();
         v.clear();
         staged.leave(c);
         c.pane.reset(c.gpa);
-        c.pane.draft.clearRetainingCapacity();
         c.pane.sent +%= 1;
         c.checkpoints.clearRetainingCapacity();
         _ = c.cp_arena.reset(.retain_capacity);
         c.file_ms = 0;
+        c.chat_no +%= 1;
+        c.name.clearRetainingCapacity();
+        try chats.takeUp(c);
         c.enc.clear();
         c.saved = v.rows.epoch;
         try c.focusInput(e);
@@ -461,20 +542,26 @@ pub const Chat = struct {
         const path = try history.pathOf(a, c.setup.root, ms);
         const limit: std.Io.Limit = .limited(history.FILE_MAX);
         const bytes = std.Io.Dir.cwd().readFileAlloc(c.ctx.io, path, a, limit) catch |err| {
-            return e.sayf("chat history: {t}", .{err});
+            return e.sayf("This chat could not be opened: {t}", .{err});
         };
         var rows: harness.transcript.Transcript = .{};
         defer rows.deinit(c.gpa);
-        if (!try history.decode(c.gpa, bytes, &rows)) return e.say("chat history: not a conversation");
+        if (!try history.decode(c.gpa, bytes, &rows)) {
+            return e.say("This chat could not be opened: its file is damaged.");
+        }
         if (!try c.leave(e)) return;
         const v = &c.conv;
         for (0..rows.len()) |i| try history.copy(c.gpa, &v.rows, &rows, @intCast(i));
-        assert(c.pane.draft.items.len == 0); // it was left for an empty one
         c.pane.past = v.rows.len();
         const p = try picks.of(a, bytes);
         try c.take(p);
+        try c.pane.setDraft(c.gpa, p.draft);
+        c.draft_key = std.hash.Wyhash.hash(0, p.draft);
+        const title = try history.titleIn(a, bytes) orelse "";
+        const own = harness.transcript.title(&v.rows);
+        if (!std.mem.eql(u8, title, own)) try c.name.appendSlice(c.gpa, title);
         v.prelude.clearRetainingCapacity(); // `use` may have written one of the rows it saw
-        if (!try v.resumeWith(p.session)) try thread.recap(&v.rows, c.gpa, &v.prelude);
+        if (!try v.resumeWith(p.session)) try recap(&v.rows, c.gpa, &v.prelude);
         c.file_ms = ms;
         c.saved = v.rows.epoch;
     }
@@ -540,13 +627,19 @@ pub const Chat = struct {
             .agent_model => try c.modelClick(e, arg),
             else => {},
         }
+        // A button that has nothing to do with the canvas does not leave the keyboard to it.
+        const box = switch (cmd) {
+            .agent_new, .agent_copy, .agent_model, .agent_drop, .agent_edit => true,
+            else => false,
+        };
+        if (box and e.dialogs.focus_next == null and !e.dialogs.modal()) try c.focusInput(e);
         c.key +%= 1;
         assert(c.pane.cards.items.len <= chat.pane.CARDS_MAX);
     }
 
     /// Navigate among project conversations, the activity drawer and child threads.
     fn historyClick(c: *Chat, e: *Editor, arg: []const u8) !void {
-        if (try activity.click(c, e, arg)) return;
+        if (try activity.click(c, e, arg) or try chats.click(c, e, arg)) return;
         if (std.mem.eql(u8, arg, "list")) return picker.open(c, e, false);
         if (std.mem.eql(u8, arg, "search")) return picker.open(c, e, true);
         if (std.mem.startsWith(u8, arg, "?")) return c.picker.search(c.gpa, arg[1..]);
@@ -630,6 +723,7 @@ pub const Chat = struct {
         // `/clear`, whatever follows it, is New chat: the conversation stays in the history.
         const what = harness.compose.parse(text);
         if (what == .clear) {
+            c.pane.draft.clearRetainingCapacity();
             _ = try c.leave(e);
             return;
         }
@@ -679,10 +773,10 @@ pub const Chat = struct {
     /// Restore at the person's row `row`: the reverts of the turns from that message on.
     pub fn restore(c: *Chat, e: *Editor, row: u32) !void {
         assert(c.checkpoints.items.len <= CHECKPOINTS_MAX);
-        if (c.conv.busy) return e.say("Stop the running turn before restoring.");
+        if (c.conv.busy) return e.say("The agent is still working. Stop it first.");
         const cp = for (c.checkpoints.items) |k| {
             if (k.row == row) break k.cp;
-        } else return e.say("restore: no checkpoint for that message");
+        } else return e.say("The design as it was at that message is no longer kept.");
         const a = e.frame.allocator();
         const handles = e.session.docs.handle.items;
         const r = try cp.restore(a, try c.docsNow(e, a));
@@ -697,7 +791,10 @@ pub const Chat = struct {
         assert(c.reqs.items.len == 0);
         var said: std.ArrayList(u8) = .empty;
         try harness.undo.restoreTo(&c.h, a, cp.mark, &said);
-        try e.sayf("Restored: {d} change(s) taken back\n{s}", .{ r.requests.len, said.items });
+        const n = r.requests.len;
+        try e.sayf("{d} change{s} of the design taken back.{s}{s}", .{
+            n, if (n == 1) "" else "s", if (said.items.len > 0) "\n" else "", said.items,
+        });
     }
 
     /// The editor's open documents as checkpoint rows (`handle` = the session row).
@@ -736,6 +833,7 @@ pub const Chat = struct {
             (@as(u64, v.queue.epoch) << 32) +% c.h.grants.list().len;
         key = key *% 31 +% v.models.len *% 8 +% @backingInt(v.lack);
         key = key *% 31 +% @backingInt(std.meta.activeTag(e.dialogs.open));
+        key = key *% 31 +% @intFromBool(wide(e)) +% v.grants.items.len;
         for (c.h.tasks.rows.items) |*k| {
             key = key *% 31 +% @intFromBool(k.state == .running); // the line that counts them
         }
@@ -762,7 +860,8 @@ pub const Chat = struct {
         for (c.past, 0..) |p, i| {
             if (p.ms == c.file_ms) open_past = @intCast(i);
             if (!picking or !c.picker.has(i)) continue;
-            past[n] = .{ .title = p.title, .when = presenter.log_rows.ago(&whens[n], at, p.ms), .n = @intCast(i) };
+            const when = presenter.log_rows.ago(&whens[n], at, p.ms);
+            past[n] = .{ .title = p.title, .when = when, .n = @intCast(i), .ms = p.ms };
             n += 1;
         }
         defer c.pane.queued = &.{};
@@ -771,16 +870,13 @@ pub const Chat = struct {
         const a = e.frame.allocator();
         var rows: [agents.ALL.len]presenter.Program = undefined;
         const models = offers.of(c, v.cfg.which);
-        const model = for (models) |*m| {
-            if (std.mem.eql(u8, m.id, c.pane.model())) break m;
-        } else null;
         try presenter.records(&c.out.writer, .{
             .pane = &c.pane,
             .gate = programs.gate(c),
             .rows = &v.rows,
             .busy = v.busy,
             .models = models,
-            .thinks = if (model) |m| m.thinks else true,
+            .thinks = c.thinks(),
             .efforts = agents.of(v.cfg.which).efforts,
             .programs = programs.rows(c, &rows),
             .login_said = if (c.programs.said.len > 0) c.programs.said else v.lack_why.items,
@@ -794,6 +890,12 @@ pub const Chat = struct {
             .open_past = open_past,
             .menu = c.menu.rows(),
             .menu_at = c.menu.hl,
+            .menu_more = if (c.menu.open) c.menu.more else 0,
+            .title = c.titled(),
+            .chat_no = c.chat_no,
+            .notice = c.notice.items,
+            .naming = if (picking) c.picker.naming else null,
+            .wide = wide(e),
             .now_ms = @intCast(at),
             .tasks = &c.h.tasks,
             .ask = try answers.askOf(a, v),
@@ -808,6 +910,11 @@ pub const Chat = struct {
         if (try e.chat.setPane(c.gpa, c.out.written())) e.flags.ui_stale = true;
     }
 };
+
+/// Whether the pane lies under the canvas, where it is wide and low.
+fn wide(e: *const Editor) bool {
+    return e.docks.dockOf(e.panes, "agent") == .bottom;
+}
 
 /// Whether the pane as the editor shows it holds the chat's own node `<cmd>.<arg>` (`<cmd>` for
 /// no argument). The pane's texts are quoted on one line each, so none can look like a node.

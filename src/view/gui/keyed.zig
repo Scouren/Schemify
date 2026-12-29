@@ -1,8 +1,8 @@
-//! Keyboard focus on the chat's rows, cards and buttons and on the
-//! properties form's buttons, check boxes and dropdowns: Tab moves it
-//! (the toolkit's), a ring shows where it is, Enter or Space presses what has it. A press is the
-//! person's key event on a node drawn this frame, and leaves as the click on it does. What
-//! allows more than one ask (Dangerously Allow, Always in this chat) takes a click only.
+//! Keyboard focus on the rows, cards, buttons and dropdowns of the chat, and on the properties
+//! form's buttons, check boxes and dropdowns: Tab moves it (the toolkit's), a ring shows where it
+//! is, Enter or Space presses what has it. A press is the person's key event on a node drawn this
+//! frame, and leaves as the click on it does. What allows more than one ask (Dangerously Allow,
+//! Always in this chat) takes a click only, in a dropdown's list too (`takes`).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -33,10 +33,10 @@ pub fn pressed(w: *Walk, i: NodeIx, r: lcgf.types.Response) bool {
     return false;
 }
 
-/// Whether a key of this frame opens dropdown `i` or folds section `i`, whose response is `r`: one
-/// of the properties form. The chat's hold what takes a click only.
-pub fn opens(w: *Walk, i: NodeIx, r: lcgf.types.Response) bool {
-    return inForm(w, i) and pressed(w, i, r);
+/// What row `i` with a command senses: Tab does not stop at one that only a click runs.
+pub fn sense(w: *const Walk, i: NodeIx) lcgf.types.Sense {
+    const name = w.m.s.get(w.m.t.nodes.items(.id)[i]);
+    return if (clickOnly(name)) .{ .hover = true, .click = true } else .button;
 }
 
 /// Whether node `i` is the properties form's.
@@ -55,32 +55,45 @@ fn live(w: *const Walk) bool {
     return w.m.dialog == ui.NO_NODE and w.ch.menus_len == 0;
 }
 
-/// Whether a key may press node `name`. Of the nodes that give a yes to an ask, only the plain
-/// Allow of one ask (`<number>`): what allows more than once takes a click, whatever it is called.
+/// Whether a key may press node `name`.
 fn takes(name: []const u8) bool {
-    if (std.mem.startsWith(u8, name, ALLOW)) {
-        const ask = name[ALLOW.len..];
-        for (ask) |c| if (!std.ascii.isDigit(c)) return false;
-        return ask.len > 0;
-    }
+    if (clickOnly(name)) return false;
     for ([_][]const u8{ "agent.", "core.agent.", FORM }) |x| {
         if (std.mem.startsWith(u8, name, x)) return true;
     }
     return false;
 }
 
-/// The ring around the node that has the keyboard, over the page.
+/// Whether only a click runs node `name`. Of the nodes that give a yes to an ask, a key takes the
+/// plain Allow of one ask (`<number>`) and no other: what allows more than once, whatever it is
+/// called.
+pub fn clickOnly(name: []const u8) bool {
+    const ask = std.mem.cutPrefix(u8, name, ALLOW) orelse return false;
+    for (ask) |c| if (!std.ascii.isDigit(c)) return true;
+    return ask.len == 0;
+}
+
+/// The ring around the node that has the keyboard, over the page, where its scroll panes show it.
 pub fn ring(w: *Walk) void {
     if (w.ch.keyed == ui.NO_NODE) return;
-    const r = w.f.lastRect(view.idOf(w.m.t, w.ch.keyed));
-    if (r.x1 <= r.x0 or r.y1 <= r.y0) return;
+    const t = w.m.t;
+    var r = w.f.lastRect(view.idOf(t, w.ch.keyed));
+    r = .{ .x0 = r.x0 - 1, .y0 = r.y0 - 1, .x1 = r.x1 + 1, .y1 = r.y1 + 1 };
+    var i = t.nodes.items(.parent)[w.ch.keyed];
+    while (i != ui.NO_NODE) : (i = t.nodes.items(.parent)[i]) { // bounded: a parent is before it
+        if (t.nodes.items(.kind)[i] != .scroll) continue;
+        const pane = w.f.lastRect(view.idOf(t, i));
+        r.y0 = @max(r.y0, pane.y0);
+        r.y1 = @min(r.y1, pane.y1);
+    }
+    if (r.x1 - r.x0 <= 2 or r.y1 - r.y0 <= 2) return;
     const sym = w.m.s.find("chat-focus");
     const row = if (sym) |s| w.m.t.styles.row(s) else ui.NO_STYLE;
     const p = @import("look.zig").Props.ofClass(w.m.t, row, .panel);
     _ = w.f.leaf(.none, .{
         .float = true,
-        .offset = .{ r.x0 - 1, r.y0 - 1 },
-        .size = .{ .px(r.x1 - r.x0 + 2), .px(r.y1 - r.y0 + 2) },
+        .offset = .{ r.x0, r.y0 },
+        .size = .{ .px(r.x1 - r.x0), .px(r.y1 - r.y0) },
         .border = 2,
         .border_color = p.color(.@"border-color"),
         .radius = 4,
@@ -94,7 +107,7 @@ test "a key presses the chat's nodes, never those that turn Dangerously Allow on
         "agent.r3", "core.agent.allow.7", "core.agent.accept.0", "props.form.ok",
     };
     for (pressed_) |n| {
-        try t.expect(takes(n));
+        try t.expect(takes(n) and !clickOnly(n));
     }
     const never = ALLOW ++ "dangerous|" ++ ALLOW ++ "everything|" ++ ALLOW ++ "|" ++
         ALLOW ++ "7a0123456789abcdef|" ++ ALLOW ++ "7w|" ++ ALLOW ++ "7a|" ++

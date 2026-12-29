@@ -44,7 +44,7 @@ pub fn click(c: *Chat, arg: []const u8) !bool {
     c.pane.allow = .on;
     c.pane.mode = .agent;
     c.h.ports.ask_mode = false;
-    _ = try c.conv.rows.push(c.gpa, .note, .ok, ON, "");
+    _ = try c.conv.rows.push(c.gpa, .note, .failed, ON, ""); // in red: nothing asks any more
     return true;
 }
 
@@ -75,7 +75,7 @@ pub fn asks(c: *Chat) !void {
             } else false;
             if (own or try c.h.mayAnswer(arena.allocator(), n)) break .{ n, i };
         } else return;
-        try rows.patch(c.gpa, @intCast(i), null, null, presenter.AUTO);
+        try rows.takenBy(c.gpa, @intCast(i), presenter.AUTO);
         try v.answer(id, .yes);
     }
 }

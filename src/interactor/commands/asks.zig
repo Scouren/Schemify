@@ -1,7 +1,7 @@
 //! What the window asks before work is lost (`dialog.ask`): a tab closed or the window quit with
-//! unsaved changes, a cell file deleted. Save goes on with what was asked once the saves landed;
-//! Don't save takes the cells back to their files, so that nothing of it returns when they are
-//! opened again. Allocation failure is the only error.
+//! unsaved changes, a cell file or a chat deleted. Save goes on with what was asked once the saves
+//! landed; Don't save takes the cells back to their files, so that nothing of it returns when they
+//! are opened again. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,7 +17,8 @@ const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
 fn open(e: *Editor, a: router.Ask) void {
-    assert(a.title.len > 0 and a.yes.len > 0);
+    assert(a.title.len > 0);
+    assert(a.yes.len > 0);
     e.showDialog(.{ .ask = a }, "dialog.ask");
 }
 
@@ -101,6 +102,19 @@ pub fn beforeDelete(e: *Editor, path: []const u8, lib: u8, users: usize) Allocat
     });
 }
 
+/// Asks about the agent's chat `title`, kept as `ms`.
+pub fn beforeChat(e: *Editor, title: []const u8, ms: u64) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = try s.dupe(u8, title); // the list may be read again under the dialog
+    open(e, .{
+        .what = .chat,
+        .title = try std.fmt.allocPrint(s, "Delete the chat \"{s}\"?", .{name}),
+        .why = "What was said in it is gone for good. The design stays as it is.",
+        .yes = "Delete",
+        .path = try std.fmt.allocPrint(s, "{d}", .{ms}),
+    });
+}
+
 fn unsaved(e: *Editor) Allocator.Error![]const DocHandle {
     var all: std.ArrayList(DocHandle) = .empty;
     try e.project.handles(e.frame.allocator(), &all);
@@ -141,6 +155,10 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
             errdefer e.gpa.free(own);
             try e.saves.pending.removes.append(e.gpa, .{ .path = own, .lib = lib });
         },
+        .chat => {
+            const arg = try std.mem.concat(e.frame.allocator(), u8, &.{ "gone", path });
+            _ = try e.chat.pushClick(e.gpa, .agent_history, arg);
+        },
         .close => {
             const lost = try lostWithTab(e);
             if (yes) return saveThen(e, lost, .close);
@@ -160,7 +178,9 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
 /// Saves `all`, and runs `then` again once they landed: one that did not is asked about again.
 fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool {
     for (all) |h| if (try saving.save(e, h) == .refused) return true; // it said why
-    if (e.saves.busy()) e.saves.pending.wait = then.name() else try queue.command(e, then.name(), "");
+    if (!e.saves.busy()) try queue.command(e, then.name(), "") else {
+        e.saves.pending.wait = then.name();
+    }
     return true;
 }
 

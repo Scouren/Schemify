@@ -257,8 +257,8 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     var files: u32 = 0;
     for (in.pane.cards.items) |c| files += @intFromBool(c.state == .open);
     if (files == 0) return;
-    const open = !in.pane.shut.contains(.changes);
-    try view.node(w, BAR, "panel", "agent.dock", "chat-changes");
+    const open = view.unfolded(in, .changes);
+    try view.node(w, BAR, "panel", "agent.over", "chat-changes");
     var buf: [64]u8 = undefined;
     var k: u32 = 0;
     if (open) for (in.pane.cards.items) |c| if (c.state == .open and k < LISTED_MAX) {
@@ -276,7 +276,7 @@ pub fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     try rec.attr(w, "tooltip", if (open) "Fold the files" else "Show the files");
     try rec.attr(w, "command", "agent.toggle.changes");
     const s = if (files == 1) "" else "s";
-    const text = view.print(&buf, "{d} File{s} With Changes", .{ files, s });
+    const text = view.print(&buf, "{d} file{s} with changes", .{ files, s });
     try view.label(w, BAR ++ ".text", fold, "chat-changes-text", text);
     try rec.attr(w, "icon", icons.ICON_FILE);
     try view.node(w, BAR ++ ".arrow", "label", fold, "chat-chev");

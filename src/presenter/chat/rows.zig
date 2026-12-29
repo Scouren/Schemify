@@ -107,43 +107,14 @@ pub fn waiting(r: *const Transcript) ?u32 {
     return null;
 }
 
-/// How much a note matters, by how it begins: what the app says about itself is quiet, what
-/// stopped the turn is not.
-const Tone = enum { quiet, warn, bad };
-const NOTES = [_]struct { []const u8, Tone }{
-    .{ "**Dangerously Allow is on", .bad },
-    .{ "Dangerously Allow is off", .quiet },
-    .{ "Stopped.", .quiet },
-    .{ "Retrying", .quiet },
-    .{ "Restored", .quiet },
-    .{ "Compact", .quiet },
-    .{ "The connection broke off; the step", .quiet },
-    .{ "Stopped", .warn },
-    .{ "The answer was cut", .warn },
-    .{ "The model's answer was cut", .warn },
-    .{ "The model declined", .warn },
-    .{ "This conversation is too long", .warn },
-    .{ "The assistant's session ended", .bad },
-};
-
-fn toneOf(text: []const u8) Tone {
-    for (NOTES) |n| if (std.mem.startsWith(u8, text, n[0])) return n[1];
-    // A refusal or an outage in the gateway's words.
-    for ([_][]const u8{ "reach", "refused", "denied", "failed", "error" }) |x| {
-        if (std.ascii.findIgnoreCase(text, x) != null) return .bad;
-    }
-    return .quiet;
-}
-
-/// A note row.
+/// A note row: what went wrong in red, a longer text to read as an answer's, and what the app says
+/// of itself dim.
 fn note(w: *Writer, r: *const Transcript, i: u32, id: []const u8) !void {
     assert(r.kindOf(i) == .note);
     const text = r.textOf(i);
-    const style: []const u8 = switch (toneOf(text)) {
-        .quiet => "chat-note",
-        .warn => "chat-note-warn",
-        .bad => "chat-note-bad",
-    };
+    const style: []const u8 = if (r.rows.items(.state)[i] == .failed)
+        "chat-note-bad"
+    else if (std.mem.indexOfScalar(u8, text, '\n') != null) "chat-text" else "chat-note";
     try view.node(w, id, "prose", "agent.log", style);
     try rec.attr(w, "value", text);
 }
@@ -196,6 +167,7 @@ pub fn row(
         .text => {
             if (text.len == 0) return;
             try view.node(w, id, "prose", "agent.log", "chat-text");
+            try rec.attr(w, "command", "agent.pick"); // a click on a link: its address
             // A streaming text is a value (`set`), so a delta composes no tree.
             if (state == .running) return value(w, id, "value", text);
             try rec.attr(w, "value", text);
@@ -206,8 +178,8 @@ pub fn row(
     }
 }
 
-/// Ask row `i`, once it is answered: what became of the harness's question, in one line. While it
-/// waits the question is the pinned card's alone (`ask.zig`).
+/// Ask row `i`, once it is answered: what became of it and what it was for, in a line that opens to
+/// the whole call. While it waits the question is the pinned card's alone (`ask.zig`).
 fn asked(
     w: *Writer,
     in: view.Inputs,
@@ -216,18 +188,39 @@ fn asked(
     id: []const u8,
 ) Writer.Error!void {
     assert(r.kindOf(i) == .ask);
-    const auto = std.mem.eql(u8, r.detailOf(i), view.AUTO);
+    const x = r.askedOf(i);
     const said: []const u8 = switch (r.rows.items(.state)[i]) {
-        .ok => if (auto) view.AUTO else "Allowed",
+        .ok => if (std.mem.eql(u8, x.how, view.AUTO))
+            "Allowed automatically"
+        else if (std.mem.eql(u8, x.how, view.KEPT)) "Allowed for this chat" else "Allowed",
         .failed => "Denied",
         .running => if (in.busy) return else "Not answered",
     };
-    const text = r.textOf(i);
-    try view.node(w, id, "label", "agent.log", "chat-thought-line");
-    try w.print("  label \"{s}: ", .{said});
-    try rec.escape(w, std.mem.sliceTo(text, '\n'));
-    try w.writeAll("\"\n");
-    try rec.attr(w, "tooltip", text);
+    var buf: [48]u8 = undefined;
+    if (x.tool.len == 0 or i >= chat.pane.OPEN_MAX) { // of an older file: its question
+        const text = r.textOf(i);
+        try view.node(w, id, "label", "agent.log", "chat-thought-line");
+        try w.print("  label \"{s}: ", .{said});
+        try rec.escape(w, std.mem.sliceTo(text, '\n'));
+        try w.writeAll("\"\n");
+        return rec.attr(w, "tooltip", text);
+    }
+    const open = in.open.isSet(i);
+    try view.node(w, id, "panel", "agent.log", "chat-step");
+    try rec.attr(w, "command", view.print(&buf, "agent.toggle.{d}", .{i}));
+    try view.label(w, view.print(&buf, "{s}.verb", .{id}), id, "chat-step-verb", said);
+    try view.label(w, view.print(&buf, "{s}.tool", .{id}), id, "chat-step-verb", x.tool);
+    const json = x.what.len > 0 and x.what[0] == '{';
+    const about = if (json) target(null, x.what) else std.mem.sliceTo(x.what, '\n');
+    try view.label(w, view.print(&buf, "{s}.name", .{id}), id, "chat-step-name", about);
+    if (x.what.len == 0) return;
+    try view.node(w, view.print(&buf, "{s}.arrow", .{id}), "label", id, "chat-chev");
+    try rec.attr(w, "icon", if (open) icons.ICON_OPEN else icons.ICON_SHUT);
+    if (!open) return;
+    var box_buf: [48]u8 = undefined;
+    const box = view.print(&box_buf, "{s}.detail", .{id});
+    try view.node(w, box, "panel", "agent.log", "chat-detail");
+    try code(w, view.print(&buf, "{s}.whole", .{id}), box, x.what);
 }
 
 /// How long before `now` (ms) `then` was, as a list or a message says it, in `buf`.

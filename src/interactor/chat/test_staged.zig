@@ -185,7 +185,7 @@ test "Accept all writes no file that was not shown, and none whose card is cut u
     const id = w.chat().h.files.items[1].id;
     try w.click(.agent_accept_all, "");
     try t.expect(w.file("late.py") != null and w.file("long.py") == null);
-    try t.expect(std.mem.indexOf(u8, w.ed().status(), "longer than their cards") != null);
+    try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "longer than their cards") != null);
     try w.click(.agent_toggle, try std.fmt.allocPrint(a, "f{d}", .{id})); // Open
     const tabs = &w.ed().session.tabs;
     const view = tabs.tabs.items[tabs.active].text.?;
@@ -295,7 +295,7 @@ test "Dangerously Allow: two clicks turn it on; asks and changes go through, sho
     try w.frame();
     const got = World.ask(v, id);
     try t.expectEqual(.ok, got[0]);
-    try t.expectEqualStrings(presenter.AUTO, got[1]);
+    try t.expectEqualStrings(presenter.AUTO ++ "\n\n", got[1]);
     try t.expectEqual(@as(usize, 0), c.h.waiting());
     // A file and a document's change: accepted with their cards, through the journal and undo.
     try w.ok("file.stage", GEN);
@@ -305,7 +305,8 @@ test "Dangerously Allow: two clicks turn it on; asks and changes go through, sho
     try t.expect(w.drawn("+ print(1)"));
     // Both cards, and the ask.
     const said = std.mem.count(u8, w.ed().chat.pane.items, "label \"" ++ presenter.AUTO);
-    try t.expectEqual(@as(usize, 3), said);
+    try t.expectEqual(@as(usize, 2), said);
+    try t.expect(w.drawn("label \"Allowed automatically: "));
     try t.expectEqual(@as(usize, 1), c.h.undos.items.len);
     const h = w.ed().session.docs.handle.items[0];
     const o = w.ed().project.openRef(h).?;

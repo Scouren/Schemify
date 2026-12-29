@@ -50,7 +50,9 @@ pub fn runLayout(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     if (work_cmd.isOld(pane)) return work_cmd.oldPane(e, cmd);
     e.flags.tree_stale = true; // opening a pane may show the Explorer: list again
     const menu = cmd == .pane_menu and pane.len > 0 and e.docks.dockOf(e.panes, pane) != null;
+    const had = e.docks.isOpen("agent");
     const done = write(e, cmd, pane, menu);
+    if (!had and e.docks.isOpen("agent")) e.chat.opened = true;
     if (menu) {
         const id = try e.dialogs.strings().dupe(u8, pane);
         e.dialogs.showAt(.{ .pane_menu = id }, "dialog.ctx", e.window_at);

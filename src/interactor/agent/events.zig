@@ -7,6 +7,8 @@ const Allocator = std.mem.Allocator;
 const agents = @import("../../entity/agent/agents.zig");
 const mcp = @import("../../entity/agent/mcp.zig");
 const job_rows = @import("job_rows.zig");
+const visible = @import("../../entity/harness/harness.zig").transcript.visible;
+const wants = @import("wants.zig");
 const Thread = @import("thread.zig").Thread;
 
 /// Schemify's tools as an agent names them: the server's name, and the program's own prefix.
@@ -52,7 +54,7 @@ pub fn apply(c: *Thread, a: Allocator, e: agents.Event) Allocator.Error!void {
             c.freeAsk(q);
             return;
         },
-        .note => |text| try c.note(text),
+        .note => |text| try c.note(.failed, text),
         .signed_out => |why| {
             c.lack = .login;
             c.lack_why.clearRetainingCapacity();
@@ -127,8 +129,8 @@ fn ask(c: *Thread, q: agents.Ask) Allocator.Error!void {
     const design = std.mem.eql(u8, q.tool, "Edit") and designFile(q.args);
     if (c.reach() != .all or design) {
         if (c.cli) |x| try x.send(q.no);
-        if (design) try c.note("A direct change of a design file was refused: it goes through " ++
-            "the editor, as a staged change.");
+        if (design) try c.note(.ok, "A direct change of a design file was refused: it goes " ++
+            "through the editor, as a staged change.");
         return;
     }
     const n = c.h.next_id;
@@ -146,7 +148,7 @@ fn ask(c: *Thread, q: agents.Ask) Allocator.Error!void {
     const who = agents.of(c.cfg.which).name;
     const why = try std.fmt.allocPrint(c.gpa, "{s} wants to use its tool {s}.", .{ who, q.tool });
     defer c.gpa.free(why);
-    try askRow(c, n, why);
+    try askRow(c, n, why, q.tool, q.args);
 }
 
 /// Whether a change's arguments name a design file.
@@ -157,10 +159,23 @@ fn designFile(args: []const u8) bool {
     return false;
 }
 
-fn askRow(c: *Thread, n: u32, why: []const u8) Allocator.Error!void {
+/// The row of ask `n`: its question, and the call it is about for the record.
+fn askRow(
+    c: *Thread,
+    n: u32,
+    why: []const u8,
+    tool: []const u8,
+    args: []const u8,
+) Allocator.Error!void {
     assert(n > 0);
+    var arena: std.heap.ArenaAllocator = .init(c.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const what = try (try wants.of(a, args)).whole(a);
+    const name = try std.mem.replaceOwned(u8, a, try visible(a, tool), "\n", " ");
+    const detail = try std.fmt.allocPrint(a, "\n{s}\n{s}", .{ name, what });
     c.whole();
-    const i = try c.rows.push(c.gpa, .ask, .running, why, "") orelse return;
+    const i = try c.rows.push(c.gpa, .ask, .running, why, detail) orelse return;
     c.rows.rows.items(.ask)[i] = n;
 }
 
@@ -168,7 +183,10 @@ fn askRow(c: *Thread, n: u32, why: []const u8) Allocator.Error!void {
 pub fn asked(c: *Thread) Allocator.Error!void {
     const d = c.door orelse return;
     for (d.asked.items) |q| {
-        try askRow(c, q.id, q.why);
+        const tool, const args = for (c.h.asks.items) |x| {
+            if (x.id == q.id) break .{ x.name, x.args };
+        } else .{ "", "" };
+        try askRow(c, q.id, q.why, tool, args);
         d.gpa.free(q.why);
     }
     d.asked.clearRetainingCapacity();
@@ -198,14 +216,28 @@ pub fn link(c: *Thread) Allocator.Error!void {
     }
 }
 
+/// Says that the turn failed, for `why` as the program says it ("" it does not); not what was said
+/// already: the plan's limit is reached.
+pub fn failed(c: *Thread, why: []const u8) Allocator.Error!void {
+    const n = c.rows.len();
+    const told = n > 0 and c.rows.kindOf(n - 1) == .note and
+        c.rows.rows.items(.state)[n - 1] == .failed;
+    if (told) return;
+    if (why.len == 0) return c.note(.failed, "The agent could not finish.");
+    const dot = if (std.mem.endsWith(u8, why, ".")) "" else ".";
+    const text = try std.mem.concat(c.gpa, u8, &.{ "The agent could not finish: ", why, dot });
+    defer c.gpa.free(text);
+    try c.note(.failed, text);
+}
+
 fn limited(c: *Thread, a: Allocator, until: i64) Allocator.Error!void {
     const who = agents.of(c.cfg.which).name;
-    if (until <= 0) return c.note(try std.fmt.allocPrint(
+    if (until <= 0) return c.note(.failed, try std.fmt.allocPrint(
         a,
         "{s}: your plan's limit is reached.",
         .{who},
     ));
     const left = @max(until - @divFloor(job_rows.wallMs(c), 1000), 0);
-    try c.note(try std.fmt.allocPrint(a, "{s}: your plan's limit is reached. It ends in " ++
-        "{d} h {d} min.", .{ who, @divFloor(left, 3600), @divFloor(@mod(left, 3600), 60) }));
+    try c.note(.failed, try std.fmt.allocPrint(a, "{s}: your plan's limit is reached. It ends " ++
+        "in {d} h {d} min.", .{ who, @divFloor(left, 3600), @divFloor(@mod(left, 3600), 60) }));
 }

@@ -61,18 +61,20 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     const ed = if (focused) &w.ch.edit else &w.ch.idle;
     if (focused) keepWhole(ed, value, long) else show(ed, value);
     ed.editor().mode.read_only = long;
+    if (focused and ed.ed.history.c.at.len == 0) ed.ed.history = w.ch.undo.history();
     const th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
     const rows: lcgf.widgets_textarea.Options = .{
         .rows = .{ .min = 1, .max = AREA_ROWS },
         .enter = .submit,
     };
-    // The area does not see the keys the composer's menu and chat take.
+    // The field does not see the keys the composer's menu, the chat and its find bar take.
     const in = w.f.in;
     defer w.f.in = in;
     var evs: [64]KeyEvent = undefined;
     var mine: lcgf.input.Input = in.*;
-    if (area and focused and chatKeys(w, in.events, &evs)) {
-        mine.events = evs[0..@min(in.events.len, evs.len)];
+    if (focused) {
+        const took = if (area) chatKeys(w, in.events, &evs) else findKeys(w, in.events, &evs);
+        mine.events = typing(if (took) evs[0..@min(in.events.len, evs.len)] else in.events, &evs);
         w.f.in = &mine;
     }
     if (focused and !long and !fits(ed, in.text)) {
@@ -85,7 +87,8 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
         lcgf.widgets_textarea.textareaFace(w.f, &th, lid, ed, rows, w.str(i, .label), face)
     else
         lcgf.widgets_textfield.textfieldFace(w.f, &th, lid, ed, hint(w, i, p, &cut_buf), face);
-    if (ed.text().len == 0) overlay.tipTarget(w, i, r); // not over what is being written
+    // Not while it is written in: the pointer rests where it was clicked, over what stands around.
+    if (ed.text().len == 0 and !focused) overlay.tipTarget(w, i, r);
     if (!area and r.held and cut.real_text) {
         pointed(w.f, ed, r, w.f.lastRect(lid).x0 + face.pad[0], p.fontPx());
     }
@@ -140,6 +143,31 @@ fn note(w: *Walk, id: ui.Sym, p: Props, len: usize) void {
 /// A field's edit buffer.
 const Edit = @FieldType(view.Chrome, "edit");
 
+/// Edits of the focused field that Ctrl+Z takes back, at most.
+const STEPS_MAX = 512;
+/// The memory of those edits, and of their text. Another text in the field has none of them.
+pub const Undo = struct {
+    kinds: [STEPS_MAX]History.Kind = undefined,
+    nums: [6][STEPS_MAX]u32 = undefined,
+    bytes: [ui.FIELD_MAX]u8 = undefined,
+
+    /// A history over it, empty.
+    fn history(u: *Undo) History {
+        const at, const len, const from, const group, const caret, const anchor =
+            .{ &u.nums[0], &u.nums[1], &u.nums[2], &u.nums[3], &u.nums[4], &u.nums[5] };
+        return .{ .bytes = &u.bytes, .c = .{
+            .kind = &u.kinds,
+            .at = at,
+            .len = len,
+            .from = from,
+            .group = group,
+            .caret = caret,
+            .anchor = anchor,
+        } };
+    }
+};
+const History = lcgf.text_history.History;
+
 /// Shows `value` (its beginning, when it is too long) in `ed`, as a field without the keyboard.
 fn show(ed: *Edit, value: []const u8) void {
     ed.ed = .{ .b = .{ .buf = &ed.bytes } };
@@ -155,6 +183,7 @@ fn show(ed: *Edit, value: []const u8) void {
 fn keepWhole(ed: *Edit, value: []const u8, long: bool) void {
     const was = ed.editor().mode.read_only;
     if (long == was and (!long or std.mem.startsWith(u8, value, ed.text()))) return;
+    ed.ed.history = .{};
     ed.set(value);
     assert(long or ed.text().len == value.len);
 }
@@ -165,6 +194,21 @@ fn fits(ed: *Edit, typed: []const u8) bool {
     const kept = ed.text().len - (sel[1] - sel[0]);
     assert(kept <= ui.FIELD_MAX);
     return typed.len <= ui.FIELD_MAX - kept;
+}
+
+/// Copies `events` to `out` without the presses of the keys that type a character: the editor does
+/// nothing at one but end what one Ctrl+Z takes back. A blank ends it, so that is a word.
+fn typing(events: []const KeyEvent, out: *[64]KeyEvent) []const KeyEvent {
+    const n = @min(events.len, out.len);
+    for (events[0..n], out[0..n]) |e, *o| {
+        const types = switch (e.code) {
+            0x04...0x27, 0x2d...0x38 => !e.mods.ctrl and !e.mods.alt and !e.mods.cmd,
+            else => false,
+        };
+        const press = e.kind == .press or e.kind == .repeat;
+        o.* = if (types and press) .{ .kind = .release } else e;
+    }
+    return out[0..n];
 }
 
 /// Copies `events` to `out` with the typed text taken out (an event keeps its place, which the
@@ -200,7 +244,7 @@ const CHAT_KEYS = [_]struct { u8, u8, []const u8, bool }{
 /// Enter does, and in an empty box it sends the oldest message that waits.
 const NOW = "agent.send.now";
 const SEND = "agent.send";
-const QUEUE = "agent.queue";
+const QUEUED = "agent.send.queued";
 /// Keys that turn the log: Page Up and Down, and with Ctrl Home and End.
 const PAGE_KEYS = [_]struct { u8, u8, f32 }{
     .{ 0x4b, 0, -1 },
@@ -245,6 +289,8 @@ fn chatKeys(w: *Walk, events: []const KeyEvent, out: *[64]KeyEvent) bool {
         };
         for (CHAT_KEYS) |key| if (e.code == key[0] and mods == key[1]) {
             if (key[3] and w.ch.edit.text().len > 0) continue;
+            // While an ask waits Shift+Tab goes back, to its answers.
+            if (mods == SHIFT and nodeOf(w, ASK_ROW) != null) continue;
             const alt_enter = mods == ALT;
             const n = if (alt_enter) immediate(w) orelse {
                 out[k].code = 0; // it is this key all the same: no new line
@@ -262,20 +308,34 @@ fn chatKeys(w: *Walk, events: []const KeyEvent, out: *[64]KeyEvent) bool {
     return true;
 }
 
+/// The find bar's field, its keys (USB HID) with their modifiers, and the nodes they press: Enter
+/// goes to the match before, Shift+Enter to the one after, Escape shuts the bar.
+const FIND = "agent.find.text";
+const FIND_KEYS = [_]struct { u8, u8, []const u8 }{
+    .{ 0x28, 0, "agent.find.prev" }, .{ 0x58, 0, "agent.find.prev" },
+    .{ 0x52, 0, "agent.find.prev" }, .{ 0x28, SHIFT, "agent.find.next" },
+    .{ 0x51, 0, "agent.find.next" }, .{ 0x29, 0, "agent.find.close" },
+};
+
+/// `chatKeys` of the find bar, which keeps the keyboard. False: the field is another.
+fn findKeys(w: *Walk, events: []const KeyEvent, out: *[64]KeyEvent) bool {
+    if (!std.mem.eql(u8, w.m.s.get(w.ch.focus), FIND) or w.m.dialog != NO_NODE) return false;
+    for (events[0..@min(events.len, out.len)], 0..) |e, k| {
+        out[k] = e;
+        for (FIND_KEYS) |key| if (e.code == key[0] and @as(u8, @bitCast(e.mods)) == key[1]) {
+            out[k].code = 0;
+            if (e.kind != .press and e.kind != .repeat) break;
+            if (nodeOf(w, key[2])) |n| w.out.push(.{ .command = .{ .node = n } });
+        };
+    }
+    return true;
+}
+
 /// What Alt+Enter presses: the words in the box go into the running turn now (or are sent, with
 /// none running); in an empty box the first waiting message that is not on its way does.
 fn immediate(w: *const Walk) ?NodeIx {
-    if (std.mem.trim(u8, w.ch.edit.text(), " \t\r\n").len > 0) {
-        return nodeOf(w, NOW) orelse nodeOf(w, SEND);
-    }
-    const t = w.m.t;
-    const list = nodeOf(w, QUEUE) orelse return null;
-    for (list + 1..t.nodes.items(.end)[list]) |k| {
-        const name = w.m.s.get(t.nodes.items(.id)[k]);
-        if (!std.mem.startsWith(u8, name, QUEUE ++ ".q")) continue;
-        if (std.mem.endsWith(u8, name, ".now")) return @intCast(k);
-    }
-    return null;
+    const empty = std.mem.trim(u8, w.ch.edit.text(), " \t\r\n").len == 0;
+    return if (empty) nodeOf(w, QUEUED) else nodeOf(w, NOW) orelse nodeOf(w, SEND);
 }
 
 /// The pinned ask's button `<prefix><number>`; null when it has none drawn.

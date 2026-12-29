@@ -116,8 +116,10 @@ pub const Pane = struct {
     /// Step rows whose details are open.
     opens: Rows = .empty,
     allow: Allow = .off,
-    /// The lists over the composer that are folded.
+    /// The lists over the composer that are folded; under an ask that waits they all are, but for
+    /// those the person opened since.
     shut: std.EnumSet(Fold) = .empty,
+    peek: std.EnumSet(Fold) = .empty,
     /// How hard the person asked the model to think (an index of `Agent.efforts`).
     effort: u3 = 0,
     /// The input node's id suffix: a send, a new conversation or a picked suggestion makes a
@@ -132,8 +134,10 @@ pub const Pane = struct {
     /// The person's message whose choices (restore the design, the chat, both) are open, and what
     /// none of them takes back ("" nothing).
     back: ?u32 = null,
-    /// Going back takes the agent's design changes with it (the person unticks it).
+    /// Going back takes the agent's design changes with it (the person unticks it), when there are
+    /// any since.
     back_design: bool = true,
+    back_has: bool = false,
     back_buf: [BACK_MAX]u8 = undefined,
     back_len: u8 = 0,
     /// The text in the field, as the person types it (`agent.draft`).
@@ -257,6 +261,7 @@ pub const Pane = struct {
         p.opens = .empty;
         p.allow = .off;
         p.shut = .empty;
+        p.peek = .empty;
         p.past = 0;
         p.back = null;
         assert(p.cards.items.len == 0);

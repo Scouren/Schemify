@@ -46,7 +46,8 @@ pub fn row(
     const most = shown(text);
     const folds = most < text.len and i < chat.pane.OPEN_MAX;
     const open = !folds or in.open.isSet(i);
-    try view.node(w, view.print(&buf, "{s}.text", .{id}), "prose", box, "chat-user-text");
+    // As they typed it, a pasted netlist's lines too: no Markdown (`view/gui/prose_node.zig`).
+    try view.node(w, view.print(&buf, "{s}.said", .{id}), "prose", box, "chat-user-text");
     try rec.attr(w, "value", if (open) text else text[0..most]);
     if (folds) {
         try view.node(w, view.print(&buf, "{s}.more", .{id}), "button", box, "chat-said-more");

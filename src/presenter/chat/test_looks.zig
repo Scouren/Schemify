@@ -100,8 +100,8 @@ test "a consent card reads in both, and Deny looks as Allow does" {
     const t = std.testing;
     for ([_][]const u8{ DARK, LIGHT }) |core| {
         // The words are on the card, the answers in the box on it.
-        const on_card = [2][]const u8{ "core.chat-ask", "title|tool|why" };
-        const in_box = [2][]const u8{ "core.chat-ask-list", "text|says|n" };
+        const on_card = [2][]const u8{ "core.chat-ask", "title|tool|why|about" };
+        const in_box = [2][]const u8{ "core.chat-ask-list", "text|says|key" };
         for ([_][2][]const u8{ on_card, in_box }) |x| {
             var names = std.mem.splitScalar(u8, x[1], '|');
             while (names.next()) |n| {
