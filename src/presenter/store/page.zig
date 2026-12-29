@@ -56,10 +56,7 @@ pub fn packagePage(
 /// words, else the package name.
 pub fn title(a: Allocator, it: *const Item) Allocator.Error![]const u8 {
     if (it.have == .builtin and it.theme != null) {
-        if (std.mem.eql(u8, it.theme.?, "modern")) return "Modern Dark";
-        if (std.mem.eql(u8, it.theme.?, "xschem") or std.mem.eql(u8, it.theme.?, "default")) {
-            return "xschem Classic";
-        }
+        if (store.items.bundledTitle(it.theme.?)) |name| return name;
     }
     if (it.kind != .theme) return it.name;
     // `solarized-dark` → `Solarized Dark`, as the mockups title a theme.

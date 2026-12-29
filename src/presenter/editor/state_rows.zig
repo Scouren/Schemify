@@ -140,7 +140,10 @@ pub fn status(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
     var path: std.Io.Writer.Allocating = .init(a);
     e.session.tabs.hierPath(&path.writer) catch return error.OutOfMemory;
     r.path = path.written();
-    r.message = e.status();
+    // One line of the window, whatever a program it ran said.
+    const said = try a.dupe(u8, e.status());
+    std.mem.replaceScalar(u8, said, '\n', ' ');
+    r.message = said;
 }
 
 /// Fills `r`'s tab columns from `e`'s tabs, in tab order.

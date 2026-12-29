@@ -23,10 +23,10 @@ const FORM = "props.form.";
 /// that wait for Tab, as Space and Enter are the canvas's while the pointer works there.
 const CHAT = [_][]const u8{ "agent.", "core.agent.", FORM };
 const TABBED = [_][]const u8{
-    "dialog.", "core.store.", "activity.", "explorer.", "search.", "docs.", "cell.",
+    "dialog.", "core.store.", "activity.", "dock.", "explorer.", "search.", "docs.", "cell.",
 };
 /// The lists the arrows walk, one stop for Tab.
-const LISTS = [_][]const u8{ "explorer.list", "search.list" };
+const LISTS = [_][]const u8{ "explorer.list", "explorer.cell", "search.list" };
 /// Down, Up, Right, Left, Home and End: a list's.
 const LIST_KEYS = [_]u8{ 0x51, 0x52, 0x4f, 0x50, 0x4a, 0x4d };
 const Focus = lcgf.focus.Focus;

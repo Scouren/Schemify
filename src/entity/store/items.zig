@@ -286,8 +286,9 @@ pub fn rank(
         if (!tab.lists(it.kind)) continue;
         if (category) |c| if (!it.in(c)) continue;
         const name = try std.ascii.allocLowerString(a, it.name);
+        const shown = if (it.theme) |id| bundledTitle(id) orelse "" else "";
         const rest = try std.ascii.allocLowerString(a, try std.mem.join(a, " ", &.{
-            it.summary, it.publisher, try std.mem.join(a, " ", it.categories),
+            shown, it.summary, it.publisher, try std.mem.join(a, " ", it.categories),
         }));
         var sum: u32 = 0;
         var words = std.mem.tokenizeAny(u8, q, &std.ascii.whitespace);
@@ -419,6 +420,12 @@ fn eql(x: []const u8, y: []const u8) bool {
 
 fn byName(_: void, x: Item, y: Item) bool {
     return std.mem.order(u8, x.name, y.name) == .lt;
+}
+
+/// What a bundled theme is called; null: it is none.
+pub fn bundledTitle(id: []const u8) ?[]const u8 {
+    if (eql(id, "modern")) return "Modern Dark";
+    return if (eql(id, "xschem") or eql(id, "default")) "xschem Classic" else null;
 }
 
 /// A bundled theme's one line.

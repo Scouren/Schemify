@@ -44,6 +44,13 @@ test "search ranks name over summary and filters tab and category" {
     try expectRank(&list, .plugin, null, "zzz", &.{});
 }
 
+test "a bundled theme is found by the name it is shown with" {
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const got = try items_mod.items(arena.allocator(), .{ .bundled = &.{ "modern", "xschem" } });
+    try expectRank(got, .plugin, null, "xschem classic", &.{1});
+}
+
 test "hand-written specs win and updates come from the index" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
