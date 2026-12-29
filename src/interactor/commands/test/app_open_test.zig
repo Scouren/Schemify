@@ -154,6 +154,10 @@ test "cells that come, go or change in the project's folders are listed by thems
     try look(&w);
     try t.expect(w.has("late"));
     try t.expect(w.ed().session.problem(0, "sub/deep/late.shcomp") != null);
+    // Mended in place, which its folder does not show.
+    try w.tmp.dir.writeFile(t.io, .{ .sub_path = "p/sub/deep/late.shcomp", .data = SEED });
+    try look(&w);
+    try t.expect(w.ed().session.problem(0, "sub/deep/late.shcomp") == null);
     // Its own save is no news.
     try edit(&w);
     try look(&w);

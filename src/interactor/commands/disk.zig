@@ -63,7 +63,10 @@ fn lookAtFolders(e: *Editor, io: std.Io) Allocator.Error!void {
     var any = false;
     for (e.saves.folders.items) |*f| {
         const ns = changedAt(io, f.path);
-        if (ns == f.ns) continue;
+        const bad = for (e.session.problems.items) |x| {
+            if (x.lib == f.lib and x.rel.len > 0) break true; // somebody may be mending it
+        } else false;
+        if (ns == f.ns and !bad) continue;
         f.ns = ns; // a save of an open document does this too, and leaves the sum
         const sum = try holds(e, io, f.path);
         if (sum == f.sum) continue;
