@@ -284,7 +284,7 @@ symbol.list_of_nets.create_labels_from_highlight_nets_with_i	LabelsFromNetsI	0	0
 symbol.list_of_nets.create_pins_from_highlight_nets	PortsFromNets	0	0	0	-	Commit	0	Attach one port per highlighted net to the pointer.
 symbol.list_of_nets.print_list_of_highlight_nets	ListNets	0	0	0	-	View	1	List the highlighted nets in a text tab.
 symbol.list_of_nets.print_list_of_highlight_nets_with_buses	ListNetsBuses	0	0	0	-	View	1	List the highlighted nets, buses expanded per bit.
-symbol.make_schematic_and_symbol_from_selected	MakeSubcircuit	0	0	0	shcomp,shbench	Commit	0	Move the selection into a new cell and put an instance of it in its place.
+symbol.make_schematic_and_symbol_from_selected	MakeSubcircuit	0	0	0	shcomp,shbench	Commit	0	Move the selection into a new cell and put an instance of it in its place. The argument is its name (`<cell>_sub<k>` when none is given).
 symbol.make_schematic_from_symbol	MakeSchematic	0	0	0	shcomp	Commit	0	Add a schematic port for every symbol pin that has none.
 symbol.make_symbol_from_schematic	MakeSymbol	0	0	0	shcomp	Commit	0	Rebuild the cell's symbol (pins, box, name) from its schematic ports.
 symbol.place_net_pin_label	PlaceLabel	0	0	0	-	Commit	0	Place a net label (xschem `lab_pin`).
