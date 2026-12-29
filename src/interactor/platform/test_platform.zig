@@ -394,6 +394,13 @@ test "environment, clock, clipboard table" {
     try testing.expectEqualStrings("pbpaste", c.tools(.macos, false)[0].read[0]);
 }
 
+test "a path too long to be there, as a person may type it, is not there" {
+    const long: [2 * std.fs.max_path_bytes]u8 = @splat('x');
+    try testing.expect(!fs.exists(io, &long));
+    try testing.expect(!fs.isDir(io, &long));
+    try testing.expect(!fs.readOnly(io, &long));
+}
+
 test "a file written over keeps its permissions" {
     var tmp = Tmp.init();
     defer tmp.t.cleanup();

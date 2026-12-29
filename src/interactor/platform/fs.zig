@@ -101,9 +101,9 @@ pub fn readOwn(
     };
 }
 
-/// Whether `path` exists (following links).
+/// Whether `path` exists (following links); one too long to be there, as a person may type it, does
+/// not.
 pub fn exists(io: Io, path: []const u8) bool {
-    assert(path.len < std.fs.max_path_bytes);
     assert(path.len > 0);
     _ = cwd.statFile(io, path, .{}) catch return false;
     return true;
@@ -119,9 +119,8 @@ pub fn readOnly(io: Io, path: []const u8) bool {
     return false;
 }
 
-/// Whether `path` is a directory (following links).
+/// Whether `path` is a directory (following links); one too long to be there is none.
 pub fn isDir(io: Io, path: []const u8) bool {
-    assert(path.len < std.fs.max_path_bytes);
     assert(path.len > 0);
     const st = cwd.statFile(io, path, .{}) catch return false;
     return st.kind == .directory;
@@ -225,7 +224,19 @@ pub fn listFiles(
     skip: []const []const u8,
     out: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
-    return list(io, a, dir, skip, true, out);
+    return list(io, a, dir, skip, true, out, null);
+}
+
+/// The folders `listFiles` looks in, `dir` first.
+pub fn listFolders(
+    io: Io,
+    a: Allocator,
+    dir: []const u8,
+    skip: []const []const u8,
+    out: *std.ArrayList([]const u8),
+) Allocator.Error!void {
+    var files: std.ArrayList([]const u8) = .empty;
+    try list(io, a, dir, skip, true, &files, out);
 }
 
 /// `listFiles` of a directory other code writes to: links and special files are left out.
@@ -236,7 +247,7 @@ pub fn listOwn(
     out: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
     const k = kindOf(io, dir) orelse return;
-    if (k == .directory) try list(io, a, dir, &.{}, false, out);
+    if (k == .directory) try list(io, a, dir, &.{}, false, out, null);
 }
 
 /// Whether link `p` leads out of the real directory `root`; a broken one leads nowhere.
@@ -260,9 +271,11 @@ fn list(
     skip: []const []const u8,
     follow: bool,
     out: *std.ArrayList([]const u8),
+    folders: ?*std.ArrayList([]const u8),
 ) Allocator.Error!void {
     assert(dir.len > 0);
     const first = out.items.len;
+    if (folders) |f| try f.append(a, dir);
     var buf: [std.fs.max_path_bytes]u8 = undefined;
     const root = buf[0 .. cwd.realPathFile(io, dir, &buf) catch 0];
     var stack: [platform.LIST_DEPTH_MAX + 1]Frame = undefined;
@@ -293,6 +306,7 @@ fn list(
             try out.append(a, p);
         } else if (top.depth < platform.LIST_DEPTH_MAX) {
             assert(depth <= platform.LIST_DEPTH_MAX);
+            if (folders) |f| try f.append(a, p);
             stack[depth] = .{
                 .dir = p,
                 .names = try children(io, a, p),

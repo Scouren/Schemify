@@ -1,5 +1,5 @@
 == base @default
-edits 4118 rejects 0
+edits 4126 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -21,7 +21,7 @@ e set "file.save" label "Save!!"
 edits 1 rejects 0
 e remove "menu.file"
 == compose light=false
-strings 1496 live 0
+strings 1500 live 0
 owners "" "plugin0" "plugin1" "plugin2"
 nodes 427
 n 0 "window" window - 322 0 -

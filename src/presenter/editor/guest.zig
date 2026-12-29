@@ -73,6 +73,7 @@ fn status(w: *Writer, a: Allocator, r: *const Rows) Error!void {
     if (num(r, "snap")) |snap| try line(w, "set status.snap value ", try coord(a, snap));
     if (num(r, "grid")) |grid| try line(w, "set status.grid value ", try coord(a, grid));
     try line(w, "set status.msg label ", try message(a, r));
+    try line(w, "set status.msg tooltip ", r.message); // whole, where the window cuts the line
     if (r.option_name.items.len == 0) return;
     const flags = [_]struct { []const u8, bool }{
         .{ "options.draw_grid", is(r, "show_grid", "1") },
@@ -158,7 +159,9 @@ fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8
     const p = d.purpose;
     if (eq(u8, p, "insert"))
         return "Insert a part: type its name or what it is; Enter takes the first";
-    if (eq(u8, p, "open")) return "Open cell";
+    if (eq(u8, p, "open")) return "Open a cell: type its name, or a path that starts with / or ~";
+    if (eq(u8, p, "project")) return "Open a project: its folder, or a cell in it";
+    if (eq(u8, p, "import")) return "Import xschem drawings: their folder";
     if (eq(u8, p, "waves") and d.note.len > 0) {
         const f = "Open waveform file for {s} (.raw; or type a path + Enter)";
         return std.fmt.allocPrint(a, f, .{d.note});

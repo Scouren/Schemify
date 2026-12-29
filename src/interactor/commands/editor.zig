@@ -54,6 +54,7 @@ pub const saving = @import("saving.zig");
 pub const opening = @import("opening.zig");
 pub const chores = @import("chores.zig");
 pub const asks = @import("asks.zig");
+pub const import_cmd = @import("import_cmd.zig");
 pub const disk = @import("disk.zig");
 pub const elab_step = @import("elab_step.zig");
 pub const eval_text = @import("eval_text.zig");
@@ -391,13 +392,13 @@ pub const Editor = struct {
         e.saves.created.clearRetainingCapacity();
         e.saves.resave.clearRetainingCapacity();
         e.saves.reindex.clearRetainingCapacity();
+        e.saves.dropFolders(gpa);
         e.session.deinit(gpa);
         e.session = next;
         e.project.deinit(gpa);
         e.project = project;
         e.generation +%= 1;
-        if (e.saves.pending.switch_to) |s| gpa.free(s);
-        e.saves.pending.switch_to = null;
+        e.saves.pending.dropSwitch(gpa);
         e.flags.ui_stale = true;
         e.flags.tree_stale = true;
         e.flags.sel_moved = true;
@@ -417,6 +418,11 @@ pub const Editor = struct {
         const d = e.project.doc(h) orelse return null;
         assert(d.kind != .project);
         return d.kind;
+    }
+
+    /// Whether the person ran the command at hand, so that it may ask them.
+    pub fn byHand(e: *const Editor) bool {
+        return if (e.who) |w| w == .user else false;
     }
 
     /// The status line.

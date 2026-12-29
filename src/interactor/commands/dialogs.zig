@@ -19,6 +19,8 @@ const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
 const asks = @import("asks.zig");
+const browse = @import("browse.zig");
+const import_cmd = @import("import_cmd.zig");
 const view = @import("view.zig");
 const files = @import("files.zig");
 const shell = @import("shell.zig");
@@ -212,7 +214,7 @@ pub fn openChooserFor(
 }
 
 /// The rows' storage: what each shows and picks, in the dialog's arena (`refill` rebuilds it).
-const Rows = struct {
+pub const Rows = struct {
     s: Allocator,
     labels: std.ArrayList([]const u8) = .empty,
     abouts: std.ArrayList([]const u8) = .empty,
@@ -222,7 +224,7 @@ const Rows = struct {
         return r.labels.items.len == router.CHOOSER_ROWS;
     }
 
-    fn insert(
+    pub fn insert(
         r: *Rows,
         at: usize,
         label: []const u8,
@@ -261,7 +263,9 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     _ = e.dialogs.arena.reset(.retain_capacity);
     const s = e.dialogs.strings();
     var r: Rows = .{ .s = s };
-    if (purpose == .waves or purpose == .deck) {
+    if (browse.browses(purpose, filter)) {
+        try browse.rows(e, purpose, filter, &r);
+    } else if (purpose == .waves or purpose == .deck) {
         try rawRows(e, filter, &r);
     } else try cellRows(e, purpose, filter, &r);
     const c = &e.dialogs.open.choose;
@@ -296,7 +300,8 @@ fn cellRows(
             .insert => c.kind == .shbench,
             .merge, .compare => c.kind == .shprim, // only files with a schematic
             .delete => e.session.libDir(c.lib) == null, // not the bundled core library
-            .open, .waves, .deck => false,
+            .open => false,
+            .waves, .deck, .project, .import => unreachable, // they list no cell
         };
         if (skip) continue;
         var w: std.Io.Writer.Allocating = .init(r.s);
@@ -361,6 +366,10 @@ fn choosePick(e: *Editor, i: ?usize) Allocator.Error!bool {
     const purpose = c.purpose;
     switch (pick) {
         .cell => |row| assert(row < e.project.cells.rows.len),
+        .folder => |f| {
+            try browse.enter(e, try e.frame.allocator().dupe(u8, f));
+            return true;
+        },
         // The chooser's strings go with the close.
         .file => |f| pick = .{ .file = try e.frame.allocator().dupe(u8, f) },
     }
@@ -449,17 +458,20 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
     const a = e.toolArena();
     const txt = try a.dupe(u8, std.mem.trim(u8, if (arg.len == 0) t.typed else arg, " \t\r\n"));
     const purpose = t.purpose;
-    if (purpose == .save_as) {
-        const as = purpose.save_as;
-        if (try files.saveAs(e, as, txt, false)) |why| { // the dialog stays, and says why
-            const s = e.dialogs.strings();
-            e.dialogs.open.text.note = try s.dupe(u8, why);
-            e.dialogs.open.text.typed = try s.dupe(u8, txt);
-            e.flags.ui_stale = true;
-        } else if (e.dialogs.open == .text) e.closeDialog(); // else it asks about a file there
+    const refused: ?[]const u8 = switch (purpose) {
+        .save_as => |as| try files.saveAs(e, as, txt, false),
+        .import_to => |src| try import_cmd.start(e, src, txt),
+        .export_to => if (txt.len == 0) "Type a name" else null,
+        else => null,
+    };
+    if (refused) |why| { // the dialog stays, and says why
+        const s = e.dialogs.strings();
+        e.dialogs.open.text.note = try s.dupe(u8, why);
+        e.dialogs.open.text.typed = try s.dupe(u8, txt);
+        e.flags.ui_stale = true;
         return;
     }
-    if (purpose == .export_to and txt.len == 0) return; // it waits for a name
+    if (e.dialogs.open == .ask) return; // about a file that is there
     e.closeDialog();
     if (txt.len == 0) return; // xschem: empty text places nothing
     const what: tool_mod.Placement = switch (purpose) {
@@ -472,7 +484,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
             _ = try view.run(e, .layer_color, txt);
             return;
         },
-        .save_as => unreachable, // above
+        .save_as, .import_to => return, // above
         .export_to => |c| return export_cmd.to(e, c, txt),
         .layout_name => {
             return layout_cmd.save(e, txt);

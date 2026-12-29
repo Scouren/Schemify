@@ -109,11 +109,7 @@ pub fn run(
     assert(@backingInt(cmd) < commands.ROWS.len);
     const fam = family_mod.family(cmd);
     if (cmd == .field_typed) return dialogs.fieldTyped(e, node, arg);
-    const menu = switch (e.dialogs.open) {
-        .ctx, .pane_menu, .view_menu => true,
-        else => false,
-    };
-    if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
+    if (menuOpen(e) and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
     if (e.dialogs.modal() and !dialogCmd(e, cmd, fam)) return false; // xschem: no-ops
     if (fam == .trust and !std.mem.eql(u8, node, cmd.name())) {
         try e.sayf("{s}: answers only its dialog's button", .{cmd.name()});
@@ -241,6 +237,21 @@ fn luaCall(e: *Editor, name: []const u8, arg: []const u8) Allocator.Error!void {
 /// Whether the user config's Lua answers `name`: a keymap function.
 fn isLua(e: *const Editor, name: []const u8) bool {
     return e.cfg != null and std.mem.startsWith(u8, name, config.table.FN_COMMAND);
+}
+
+/// Whether what is open is a menu: any command closes it and runs.
+fn menuOpen(e: *const Editor) bool {
+    return switch (e.dialogs.open) {
+        .ctx, .pane_menu, .view_menu => true,
+        else => false,
+    };
+}
+
+/// Whether the open dialog keeps core command `name` from running.
+pub fn behindDialog(e: *const Editor, name: []const u8) bool {
+    if (!e.dialogs.modal() or menuOpen(e)) return false;
+    const target, _ = e.commands.resolveArg(keymap.commands.current(name));
+    return target == .core and !dialogCmd(e, target.core, family_mod.family(target.core));
 }
 
 /// Whether `cmd` may run while the open dialog is up.

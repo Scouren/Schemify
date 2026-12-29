@@ -109,7 +109,8 @@ fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void
     try w.print("set status.stretch label {d}\n", .{@intFromBool(o.stretch)});
 }
 
-/// Open Recent: one row per remembered file, else a disabled `(none)`.
+/// Open Recent: one row per remembered file, with the folder it is in when that is not this
+/// project's, else a disabled `(none)`.
 fn recentRows(w: *Writer, e: *const Editor) Writer.Error!void {
     const start = w.end;
     const paths = e.session.recent.paths.items;
@@ -122,11 +123,36 @@ fn recentRows(w: *Writer, e: *const Editor) Writer.Error!void {
         try w.print("node file.open_recent.{d} item\n", .{i});
         try w.writeAll("  parent menu.file.open_recent\n  label ");
         try rec.quote(w, if (base.len == 0) p else base);
+        const folder = recentFolder(e.session.root, p);
+        if (folder.len > 0) {
+            try w.writeAll("\n  accel ");
+            try rec.quote(w, folder);
+        }
         try w.print("\n  command file.open_recent.{d}\n  tooltip ", .{i});
         try rec.quote(w, p);
         try w.writeByte('\n');
     }
     assert(w.end > start); // a row or `(none)`
+}
+
+/// Where the recent file `path` is, for one name in two folders: from the project at `root` for one
+/// of its files ("": in the folder itself), else the last two folders.
+fn recentFolder(root: []const u8, path: []const u8) []const u8 {
+    const dir = std.fs.path.dirname(path) orelse return "";
+    if (std.mem.cutPrefix(u8, dir, root)) |rest| {
+        if (rest.len == 0 or rest[0] == '/') return std.mem.trimStart(u8, rest, "/");
+    }
+    const up = std.mem.lastIndexOfScalar(u8, dir, '/') orelse return dir;
+    const from = std.mem.lastIndexOfScalar(u8, dir[0..up], '/') orelse return dir;
+    return dir[from + 1 ..];
+}
+
+test "a recent file's folder tells it from its namesakes" {
+    const t = std.testing;
+    try t.expectEqualStrings("", recentFolder("/w/amp", "/w/amp/a.shcomp"));
+    try t.expectEqualStrings("sub", recentFolder("/w/amp", "/w/amp/sub/a.shcomp"));
+    try t.expectEqualStrings("w/amp2", recentFolder("/w/amp", "/w/amp2/a.shcomp"));
+    try t.expectEqualStrings("/w", recentFolder("/w/amp", "/w/a.shcomp"));
 }
 
 /// Canvas-only view removes the chrome; a hidden toolbar removes the toolbar.

@@ -579,7 +579,7 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .active = open or ((kind == .tab or kind == .button) and w.flag(i, .checked)),
         .clickable = opens or t.nodes.items(.command)[i] != .none,
         .rests = t.nodes.items(.tooltip)[i] != .none and
-            (w.flag(i, .disabled) or (kind == .label and keyed.inForm(w, i))),
+            (w.flag(i, .disabled) or (kind == .label and (keyed.inForm(w, i) or top.kind == .status))),
         .arrow = if (drops) .down else .none,
         .arrow_icon = if (w.ch.icons) |ic| ic.get(icon.CARET) else null,
         .icon = iconOf(w, i, kind),

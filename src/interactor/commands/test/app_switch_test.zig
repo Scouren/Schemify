@@ -32,7 +32,7 @@ fn inSecond(x: *Screen) bool {
 }
 
 fn said(x: *Screen) bool {
-    return std.mem.indexOf(u8, x.ed.status(), "another project; save or undo") != null;
+    return std.mem.indexOf(u8, x.ed.status(), "another project: save or undo") != null;
 }
 
 test "a recent file of another project switches the project" {
@@ -80,7 +80,7 @@ test "a recent file of another project switches the project" {
     try editor.queue.command(&sc.ed, "file.open_recent", "0");
     try frames(&app, sc, struct {
         fn done(x: *Screen) bool {
-            return std.mem.indexOf(u8, x.ed.status(), "no longer exists") != null;
+            return std.mem.indexOf(u8, x.ed.status(), "is not there any more") != null;
         }
     }.done);
     try t.expect(!inSecond(sc));

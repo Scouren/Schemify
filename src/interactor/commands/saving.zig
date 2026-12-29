@@ -112,8 +112,9 @@ pub const Saves = struct {
     recent_path: ?[]u8 = null,
     /// `project.reload` was asked: the app re-reads the manifest and the index.
     project_reload: bool = false,
-    /// When the open documents' files were last looked at (`disk.look`).
+    /// When the project's files were last looked at (`disk.look`), and the libraries' folders.
     looked_ms: u64 = 0,
+    folders: std.ArrayList(disk.Folder) = .empty,
     /// What the pump does besides the writer: removes, listings, waits, a project switch.
     pending: chores.Pending = .{},
 
@@ -134,7 +135,15 @@ pub const Saves = struct {
         s.reindex.deinit(gpa);
         if (s.recent_path) |p| gpa.free(p);
         s.pending.deinit(gpa);
+        s.dropFolders(gpa);
+        s.folders.deinit(gpa);
         s.* = undefined;
+    }
+
+    /// Forgets the folders of the libraries.
+    pub fn dropFolders(s: *Saves, gpa: Allocator) void {
+        for (s.folders.items) |f| gpa.free(f.path);
+        s.folders.clearRetainingCapacity();
     }
 
     /// Whether anything waits on the writer or the pump (the window wakes to poll it).

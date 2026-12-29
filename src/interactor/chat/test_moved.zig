@@ -43,6 +43,7 @@ fn mine(w: *World, ops: []const u8) !void {
     defer reqs.deinit(t.allocator);
     const got = try doc.optext.opsFromText(w.arena.allocator(), ops, .shcomp);
     const tx: doc.Transaction = .{ .label = "mine", .ops = got.ok };
+    try e.say("");
     try editor.apply.pushReq(e, &reqs, e.session.docs.handle.items[0], .{ .tx = tx });
     _ = try editor.apply.applyReqs(e, &reqs);
     try t.expectEqualStrings("", e.status());

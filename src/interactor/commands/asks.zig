@@ -10,6 +10,7 @@ const Cmd = @import("../../entity/commands/cmd.zig").Cmd;
 const doc = @import("../../entity/doc/doc.zig");
 const router = @import("../../router/dialog.zig");
 const ed = @import("editor.zig");
+const chores = @import("chores.zig");
 const export_cmd = @import("export_cmd.zig");
 const files = @import("files.zig");
 const queue = @import("queue.zig");
@@ -92,6 +93,45 @@ pub fn beforeQuit(e: *Editor) Allocator.Error!bool {
     return true;
 }
 
+/// Whether the window may go to the project at `home` now (`Pending.switch_to`). Else the person is
+/// asked, and the request waits in the question, or it said why not, and the request is gone.
+pub fn beforeSwitch(e: *Editor, home: []const u8) Allocator.Error!bool {
+    const p = &e.saves.pending;
+    const to = p.switch_to.?;
+    const name = std.fs.path.basename(home);
+    const lost = try unsaved(e);
+    if (to.who == .sure and lost.len == 0 and !e.sim.running) return true;
+    if (e.sim.running or (to.who == .nobody and lost.len > 0)) {
+        try e.sayf("{s} is another project: {s}", .{ name, if (e.sim.running)
+            "stop the simulation first"
+        else
+            "save or undo what you changed here first" });
+        p.dropSwitch(e.gpa);
+        return false;
+    }
+    if (to.who == .nobody) return true;
+    const s = e.dialogs.strings();
+    const title = "Save {s} before opening {s}?";
+    const back = "The cells of {s} close. They come back when you open it again.";
+    const here = std.fs.path.basename(e.session.root);
+    open(e, .{
+        .what = .leave,
+        .title = if (lost.len > 0)
+            try std.fmt.allocPrint(s, title, .{ try names(e, lost), name })
+        else
+            try std.fmt.allocPrint(s, "Open the project {s}?", .{name}),
+        .why = if (lost.len > 0)
+            "What you changed since the last save is lost otherwise."
+        else
+            try std.fmt.allocPrint(s, back, .{here}),
+        .yes = if (lost.len == 0) "Open" else if (lost.len == 1) "Save" else "Save all",
+        .no = if (lost.len == 0) "" else "Don't save",
+        .path = try s.dupe(u8, to.path),
+    });
+    p.dropSwitch(e.gpa);
+    return false;
+}
+
 /// Asks about the cell file at `path` of library row `lib`; `users`: the cells that place it.
 pub fn beforeDelete(e: *Editor, path: []const u8, lib: u8, users: usize) Allocator.Error!void {
     const s = e.dialogs.strings();
@@ -107,8 +147,8 @@ pub fn beforeDelete(e: *Editor, path: []const u8, lib: u8, users: usize) Allocat
     });
 }
 
-/// Asks before the save `as` writes over the file at `path`: its own, which is read-only, or another
-/// that is there.
+/// Asks before the save `as` writes over the file at `path`: its own, which is read-only, or
+/// another that is there.
 pub fn beforeOver(e: *Editor, as: router.SaveAs, path: []const u8) Allocator.Error!void {
     const s = e.dialogs.strings();
     const name = files.shownPath(e, path);
@@ -224,15 +264,22 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
             for (lost) |h| try discard(e, h);
             try files.leave(e);
         },
+        .leave => {
+            const lost = try unsaved(e);
+            try chores.requestSwitch(e, path, true);
+            if (yes) return saveThen(e, lost, null);
+            for (lost) |h| try discard(e, h);
+        },
         .broken => try script_cmd.edit(e, e.frame.allocator(), path),
     }
     return true;
 }
 
-/// Saves `all`, and runs `then` again once they landed: one that did not is asked about again. What
-/// one of them needs to know first (`files.askFirst`) comes before any.
-fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool {
-    for (all) |h| if (try files.askFirst(e, h, then.name())) {
+/// Saves `all`, and runs `then` (if any) again once they landed: one that did not is asked about
+/// again. What one of them needs to know first (`files.askFirst`) comes before any.
+fn saveThen(e: *Editor, all: []const DocHandle, then: ?Cmd) Allocator.Error!bool {
+    const next = if (then) |c| c.name() else "";
+    for (all) |h| if (try files.askFirst(e, h, next)) {
         const tabs = &e.session.tabs;
         for (tabs.tabs.items, 0..) |tab, i| for (tabs.levelsOf(tab)) |level| {
             if (level.doc.eql(h)) tabs.switchTab(i); // what is asked about is in sight
@@ -240,7 +287,8 @@ fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool 
         return true;
     };
     for (all) |h| if (try saving.save(e, h) == .refused) return true; // it said why
-    if (e.saves.busy()) e.saves.pending.wait = then.name() else try queue.command(e, then.name(), "");
+    if (next.len == 0) return true; // a project waits, which the pump looks at
+    if (e.saves.busy()) e.saves.pending.wait = next else try queue.command(e, next, "");
     return true;
 }
 

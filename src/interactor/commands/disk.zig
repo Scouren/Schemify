@@ -1,8 +1,10 @@
-//! The files of the open documents as other programs change them: looked at every `LOOK_MS` and
-//! before a save, so that none writes over the other. What came is taken in (`externalChange`):
-//! the document reloads, or its unsaved edits are merged with it, and where both changed one thing
-//! the person is asked whose stands. The document of a deleted file becomes an unsaved one, for it
-//! is the last copy. Allocation failure is the only error.
+//! The files of the project as other programs change them. The open documents' are looked at every
+//! `LOOK_MS` and before a save, so that none writes over the other. What came is taken in
+//! (`externalChange`): the document reloads, or its unsaved edits are merged with it, and where
+//! both changed one thing the person is asked whose stands. The document of a deleted file becomes
+//! an unsaved one, for it is the last copy. A library is indexed again when a cell came to one of
+//! its folders, went or became another (`watch`), so the Explorer and the choosers list what is
+//! there. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -13,15 +15,23 @@ const Seen = @import("../../entity/session/docs.zig").Seen;
 const ed = @import("editor.zig");
 const opening = @import("opening.zig");
 const saving = @import("saving.zig");
+const platform = @import("../platform/platform.zig");
+const spines = @import("../spines/spines.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
 pub const LOOK_MS = 1000;
 
-/// Looks at the files of the open documents, once the last time is long enough ago.
+/// A folder of library row `lib` (`path` `gpa`-owned) as it was last: when an entry of it came or
+/// went, and what cells and folders it held (`holds`).
+pub const Folder = struct { lib: u8, path: []u8, ns: i96, sum: u64 };
+
+/// Looks at the libraries' folders and the files of the open documents, once the last time is long
+/// enough ago.
 pub fn look(e: *Editor, io: std.Io) Allocator.Error!void {
     if (e.now_ms -| e.saves.looked_ms < LOOK_MS) return;
     e.saves.looked_ms = e.now_ms;
+    try lookAtFolders(e, io);
     for (e.session.docs.handle.items, 0..) |h, i| {
         const o = e.project.openRef(h) orelse continue; // closed
         if (o.disk.len == 0 or o.conflict != null or e.saves.isSaving(h)) continue;
@@ -45,6 +55,86 @@ pub fn look(e: *Editor, io: std.Io) Allocator.Error!void {
         defer e.gpa.free(bytes);
         if (!std.mem.eql(u8, bytes, o.disk)) _ = try take(e, h, bytes);
     }
+}
+
+// ponytail: a cell written over in place, in no editor that makes a temporary file beside it, is
+// seen with the next change of its folder; a look at every file would find it at a cost per cell.
+fn lookAtFolders(e: *Editor, io: std.Io) Allocator.Error!void {
+    var any = false;
+    for (e.saves.folders.items) |*f| {
+        const ns = changedAt(io, f.path);
+        if (ns == f.ns) continue;
+        f.ns = ns; // a save of an open document does this too, and leaves the sum
+        const sum = try holds(e, io, f.path);
+        if (sum == f.sum) continue;
+        try saving.reindex(e, f.lib);
+        any = true;
+    }
+    if (any) try watch(e, io); // there may be other folders now; the index reads after it
+}
+
+/// Notes the folders of every library as they are. Call it after the libraries' own folders
+/// changed; what changes from here on is noticed.
+pub fn watch(e: *Editor, io: std.Io) Allocator.Error!void {
+    e.saves.dropFolders(e.gpa);
+    var arena: std.heap.ArenaAllocator = .init(e.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for (e.session.lib_dir.items, 0..) |d, lib| {
+        var all: std.ArrayList([]const u8) = .empty;
+        const dir = try platform.paths.normal(a, d orelse continue);
+        try platform.fs.listFolders(io, a, dir, try nested(a, e, dir), &all);
+        try e.saves.folders.ensureUnusedCapacity(e.gpa, all.items.len);
+        for (all.items) |path| {
+            const ns = changedAt(io, path);
+            const sum = try holds(e, io, path);
+            const own = try e.gpa.dupe(u8, path);
+            e.saves.folders.appendAssumeCapacity(.{
+                .lib = @intCast(lib),
+                .path = own,
+                .ns = ns,
+                .sum = sum,
+            });
+        }
+    }
+}
+
+/// The folders of the other libraries, which the library in `dir` leaves to them.
+pub fn nested(a: Allocator, e: *const Editor, dir: []const u8) Allocator.Error![]const []const u8 {
+    const dirs = e.session.lib_dir.items;
+    var out: std.ArrayList([]const u8) = try .initCapacity(a, dirs.len);
+    for (dirs[1..]) |d| {
+        const other = try platform.paths.normal(a, d orelse continue);
+        if (!std.mem.eql(u8, other, dir)) out.appendAssumeCapacity(other);
+    }
+    return out.items;
+}
+
+/// When an entry of folder `path` came or went; 0: it is gone.
+fn changedAt(io: std.Io, path: []const u8) i96 {
+    const st = std.Io.Dir.cwd().statFile(io, path, .{}) catch return 0;
+    return st.mtime.nanoseconds;
+}
+
+/// A hash of the cells and folders in `dir`: their names, and of a cell no document is open of also
+/// its size and time.
+fn holds(e: *const Editor, io: std.Io, dir: []const u8) Allocator.Error!u64 {
+    var arena: std.heap.ArenaAllocator = .init(e.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var h: std.hash.Wyhash = .init(0);
+    for (try platform.fs.children(io, a, dir)) |name| {
+        const path = try std.fs.path.join(a, &.{ dir, name });
+        const cell = spines.load.isCellFile(name);
+        if (!cell and (name[0] == '.' or !platform.fs.isDir(io, path))) continue;
+        h.update(name);
+        h.update("/");
+        if (!cell or e.session.docs.handleOf(&e.project, path) != null) continue;
+        const st = std.Io.Dir.cwd().statFile(io, path, .{}) catch continue; // a link to nowhere
+        h.update(std.mem.asBytes(&st.mtime.nanoseconds));
+        h.update(std.mem.asBytes(&st.size));
+    }
+    return h.final();
 }
 
 /// Before document `h` is written to `path`: why it may not be, since another program wrote the

@@ -3,9 +3,9 @@
 //! the look (`opts` and the view palette), the file name, and queues the bytes. The editor does no
 //! I/O: files wait in `Queue` for the pump (`answer`, with `io`), which writes them and says
 //! `exported <path>`. The person is asked where each goes (`ask`); a script or the agent names the
-//! file or gets it in `.schemify/export/`. PNGs wait for the window app's raster (`src/export_png.zig`); the
-//! hierarchical PDF opens the cells below the active one in the pump. A refusal is the status line;
-//! allocation failure is the only error.
+//! file or gets it in `.schemify/export/`. PNGs wait for the window app's raster
+//! (`src/export_png.zig`); the hierarchical PDF opens the cells below the active one in the pump. A
+//! refusal is the status line; allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -115,12 +115,11 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(owns(cmd));
     const a = e.frame.allocator();
     const given = std.mem.trim(u8, arg, " \t\r\n");
-    const by_hand = if (e.who) |w| w == .user else false;
     if (cmd == .export_eps and e.selected().len == 0) {
         try e.say("nothing is selected: select what goes in the picture");
     } else if (given.len > 0) {
         try start(e, cmd, try std.fs.path.resolveAlloc(a, &.{ e.session.root, given }));
-    } else if (!by_hand) {
+    } else if (!e.byHand()) {
         const dir = &.{ e.session.root, ".schemify", "export", try named(e, cmd) };
         try start(e, cmd, try std.fs.path.join(a, dir));
     } else if (cmd == .export_project) {
@@ -432,10 +431,7 @@ pub fn answer(e: *Editor, io: std.Io) Allocator.Error!void {
         if (try platform.project.exportProject(io, a, e.session.root, path)) |m| {
             return e.sayf("export project: {s}", .{m});
         }
-        const kit = try kitLeftOut(e, a);
-        const without = "exported {s} without the kit in {s}";
-        if (kit.len > 0) return e.sayf(without, .{ files.shownPath(e, path), kit });
-        try e.sayf("exported {s}", .{files.shownPath(e, path)});
+        try exported(e, path, try kitLeftOut(e, a));
     }
 }
 
@@ -446,5 +442,19 @@ pub fn written(e: *Editor, io: std.Io, path: []const u8, bytes: []const u8) Allo
     if (try platform.project.exportBytes(io, arena.allocator(), path, bytes)) |m| {
         return e.sayf("export: {s}", .{m});
     }
-    try e.sayf("exported {s}", .{files.shownPath(e, path)});
+    try exported(e, path, "");
+}
+
+/// Says that `path` is written, without the kit in `kit` if any: the name first, since the folder of
+/// a file outside the project may be longer than the line.
+fn exported(e: *Editor, path: []const u8, kit: []const u8) Allocator.Error!void {
+    const shown = files.shownPath(e, path);
+    const outside = shown.len == path.len;
+    try e.sayf("exported {s}{s}{s}{s}{s}", .{
+        if (outside) std.fs.path.basename(path) else shown,
+        if (kit.len > 0) " without the kit in " else "",
+        kit,
+        if (outside) ", to " else "",
+        if (outside) std.fs.path.dirname(path).? else "",
+    });
 }
