@@ -195,6 +195,8 @@ pub const Chrome = struct {
     output_held: bool = false,
     /// Where a held scroll bar was grabbed, px below its thumb's top.
     grab: f32 = 0,
+    /// The box that scrolls sideways: how far it is, and how wide its rows are (`scroll.sideEnd`).
+    side: struct { off: f32 = 0, wide: f32 = 0 } = .{},
     /// This frame shows rows no earlier one measured (the UI was composed, the window or a
     /// divider moved): every row is built. Else a scroll pane builds the rows it shows
     /// (`culled`). The app sets it; a host that never does builds every row.
@@ -393,6 +395,7 @@ fn closeTop(w: *Walk) void {
     assert(w.depth > 1);
     const o = w.stack[w.depth - 1];
     if (o.kind == .scroll) scroll_view.scrollEnd(w, o.node);
+    if (scroll_view.sideways(w, o.node)) scroll_view.sideEnd(w, o.node);
     if (o.kind == .tabs and o.row) strip_view.end(w, o.node);
     w.f.close();
     w.depth -= 1;
@@ -505,6 +508,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     var win: scroll_view.Window = .{};
     if (kind == .scroll) win = scroll_view.paneFrame(w, i, p, top, &s);
     if (kind == .tabs and p.row()) strip_view.frame(w, i, &s);
+    scroll_view.sideFrame(w, i, top.node, &s);
     const n = w.f.open(idOf(w.m.t, i), s);
     if (kind == .scroll or kind == .tabs) _ = w.f.interact(n, .{ .hover = true });
     // What floats on the canvas takes the presses between its own rows: they are not the canvas's.
@@ -584,13 +588,8 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .label = w.str(i, .label),
         .accel = if (kind == .dropdown) w.str(i, .accel) else "",
         .beside = true,
-        .room = if (kind == .label and overlay.fits(w, top.node))
-            w.f.in.viewport[0] * 0.9
-        else
-            row_mod.room(w.f.lastRect(idOf(t, i)), p),
-        .cap = if (p.get(.@"max-share") > 0)
-            share_view.row(w, i, p)
-        else if (kind == .tab) strip_view.TAB_MAX else 0,
+        .room = overlay.room(w, top.node, kind) orelse row_mod.room(w.f.lastRect(idOf(t, i)), p),
+        .cap = if (kind == .tab) strip_view.TAB_MAX else share_view.row(w, i, p),
         .check = if (checkable) w.flag(i, .checked) else null,
         .disabled = w.flag(i, .disabled),
         .active = open or ((kind == .tab or kind == .button) and w.flag(i, .checked)),

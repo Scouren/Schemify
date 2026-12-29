@@ -101,7 +101,7 @@ return {
   { "style", "tree-cell-shut", dir = "column" },
   { "style", "tree-rule", fg = "d0d0d0", height = 13 },
   { "style", "tree-arrow", pad = 0, width = 16, height = 23 },
-  { "style", "tree-mark", fg = "555555", font = 11, pad = 16, height = 23 },
+  { "style", "tree-mark", fg = "555555", font = 11, pad = 16, height = 23, max_share = 60 },
 
   -- --- end ui-shell dock rows ---
   -- ===== ui-chat: the agent chat (the `agent` pane) =======

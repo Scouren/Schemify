@@ -307,7 +307,7 @@ test "the wheel over a list's clickable rows scrolls the list, and only that one
     const s = try replay.run(&app, settle);
     const row = replay.center(try rectOf(&s, sc, "explorer.section.project"));
     var rec: [256]u8 = undefined;
-    const records = "frame\nviewport 800 226\npointer {d} {d}\nframe\n" ++
+    const records = "frame\nviewport 800 226\nframe\nframe\npointer {d} {d}\nframe\n" ++
         "pointer {d} {d}\nwheel 0 -1\nframe\nwheel 0 0\nframe\n";
     const wheel = try std.fmt.bufPrint(&rec, records, .{ row[0], row[1], row[0] + 1, row[1] });
     _ = try replay.run(&app, wheel);

@@ -74,9 +74,13 @@ pub fn dispatch(
     const arg = if (arg0.len == 0) suffix else arg0;
     const out: Ran = switch (target) {
         .core => |cmd| try core(e, reqs, cmd, .{ .command = name, .node = node, .arg = arg }, who),
-        .plugin => |id| if (try tabGate(e, name, node, who)) .{ .changed = true } else .{
-            .changed = true,
-            .plugin = try pluginEvent(e, id, name, suffix, arg),
+        .plugin => |id| if (try tabGate(e, name, node, who)) .{ .changed = true } else blk: {
+            const pages = std.mem.startsWith(u8, name, keymap.commands.TAB_PREFIX);
+            if (!pages and pageOf(e) != null and pressed(e, node)) try leavePage(e);
+            break :blk .{
+                .changed = true,
+                .plugin = try pluginEvent(e, id, name, suffix, arg),
+            };
         },
         .user => if (who == .agent) blk: {
             try e.sayf("{s}: a user command runs only for you, not the agent", .{name});
@@ -243,21 +247,35 @@ fn isLua(e: *const Editor, name: []const u8) bool {
     return e.cfg != null and std.mem.startsWith(u8, name, config.table.FN_COMMAND);
 }
 
-/// The person pressed `node`, beside the page that is open (Settings, the Marketplace: menus, the
-/// toolbar and the icon bar stay live): the page goes and `cmd` runs. True when that was all: the
-/// page's own icon only closes it.
-fn besidePage(e: *Editor, cmd: Cmd, fam: Family, node: []const u8) Allocator.Error!bool {
-    const own: Cmd = switch (e.dialogs.open) {
+/// The command of the page that is open (Settings, the Marketplace), which covers the drawing: the
+/// menus, the toolbar and the icon bar beside it stay live. Null without one.
+fn pageOf(e: *const Editor) ?Cmd {
+    return switch (e.dialogs.open) {
         .settings => .settings,
         .store => .store,
-        else => return false,
+        else => null,
     };
-    const icon = cmd == own and std.mem.startsWith(u8, node, "activity.");
-    const person = if (e.who) |w| w == .user else false;
-    if (!person or node.len == 0 or (!icon and dialogCmd(e, cmd, fam))) return false;
-    if (cmd == own and !icon) return true; // its menu row: it is open
-    if (own == .settings) try settings_cmd.cancel(e) else e.closeDialog();
+}
+
+/// Whether the command that runs now is the person's press on `node`.
+fn pressed(e: *const Editor, node: []const u8) bool {
+    return node.len > 0 and e.who != null and e.who.? == .user;
+}
+
+fn leavePage(e: *Editor) Allocator.Error!void {
+    assert(pageOf(e) != null);
+    if (e.dialogs.open == .settings) try settings_cmd.cancel(e) else e.closeDialog();
     assert(!e.dialogs.modal());
+}
+
+/// What was pressed beside a page takes it away and runs. True when that was all: the page's own
+/// icon only closes it, and its menu row finds it open.
+fn besidePage(e: *Editor, cmd: Cmd, fam: Family, node: []const u8) Allocator.Error!bool {
+    const own = pageOf(e) orelse return false;
+    const icon = cmd == own and std.mem.startsWith(u8, node, "activity.");
+    if (!pressed(e, node) or (!icon and dialogCmd(e, cmd, fam))) return false;
+    if (cmd == own and !icon) return true;
+    try leavePage(e);
     return icon;
 }
 

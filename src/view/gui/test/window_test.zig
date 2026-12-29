@@ -145,6 +145,52 @@ test "a job list keeps its rows above a long log in the same scroll pane" {
     try t.expect(long >= 3 * 15);
 }
 
+test "a table wider than its pane goes sideways, its header and its rows together" {
+    const src = "node w window\n  style w\nnode results.list scroll\n  parent w\n" ++
+        "  style pane\nnode head panel\n  parent results.list\n  style line\n" ++
+        "node results.jobs scroll\n  parent results.list\n  style jobs\n" ++
+        "node row panel\n  parent results.jobs\n  style line\n" ++
+        "node head.a label\n  parent head\n  label a\n  style cell\n" ++
+        "node head.b label\n  parent head\n  label b\n  style cell\n" ++
+        "node row.a label\n  parent row\n  label 1\n  style cell\n" ++
+        "node row.b label\n  parent row\n  label 2\n  style cell\n" ++
+        "style w\n  dir column\nstyle pane\n  dir column\n  grow 1\nstyle jobs\n  height 60\n" ++
+        "style line\n  dir row\n  height 20\nstyle cell\n  width 200\n";
+    var strings: ui.Strings = .{};
+    defer strings.deinit(gpa);
+    var c: ui.Contribution = .{};
+    defer c.deinit(gpa);
+    var rej: std.ArrayList(ui.Reject) = .empty;
+    defer rej.deinit(gpa);
+    try ui.records.parse(gpa, &strings, src, &c, &rej);
+    try t.expectEqual(@as(usize, 0), rej.items.len);
+    var tables = try ui.compose(gpa, &strings, &c, &.{}, false);
+    defer tables.deinit(gpa);
+    var ctx = try lcgf.context.Context.init(&Rig.buf, limits);
+    var ch: view.Chrome = .{};
+    var out: lcgf.context.Output = undefined;
+    for (0..8) |k| {
+        const turned: f32 = if (k == 4) -20 else 0; // far past the end
+        const in: lcgf.input.Input = .{
+            .viewport = .{ 300, 200 },
+            .pointer = .{ 50, 30 },
+            .wheel = .{ turned, 0 },
+        };
+        const m: view.Model = .{ .t = &tables, .s = &strings };
+        var intents: view.Intents = .{};
+        var f = ctx.begin(&in);
+        view.draw(&f, &m, &ch, &intents);
+        out = f.end(.{});
+    }
+    // 400 px of cells in 300: the last column ends at the pane's edge, in both.
+    for ([_][]const u8{ "head.b", "row.b" }) |name| {
+        const i = tables.nodes.find(strings.find(name).?).?;
+        const r = out.tree.rect(out.tree.find(view.idOf(&tables, i)));
+        try t.expectApproxEqAbs(@as(f32, 300), r.x1, 1);
+        try t.expectApproxEqAbs(@as(f32, 200), r.x1 - r.x0, 1);
+    }
+}
+
 /// A chat input's box (`text_area`, style `chat-input`) and the width of the pane around it.
 const Box = struct { w: f32, h: f32, room: f32 };
 

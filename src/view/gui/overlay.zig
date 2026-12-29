@@ -97,13 +97,14 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     assert(w.depth == 0);
 }
 
-/// Whether container `i` is a dialog as wide as its words: a label in it is not cut to the width
-/// its last words made it.
-pub fn fits(w: *const view.Walk, i: NodeIx) bool {
+/// Px a row of kind `kind` has in container `i` when that is a dialog as wide as its words and the
+/// row a label: it is not cut to the width its last words made the dialog. Null for any other.
+pub fn room(w: *const view.Walk, i: NodeIx, kind: ui.Kind) ?f32 {
     const t = w.m.t;
-    if (t.nodes.items(.kind)[i] != .dialog) return false;
+    if (kind != .label or t.nodes.items(.kind)[i] != .dialog) return null;
     const p = Props.of(t, i);
-    return p.px(.width) == 0 and p.get(.grow) == 0;
+    if (p.px(.width) != 0 or p.get(.grow) != 0) return null;
+    return w.f.in.viewport[0] * 0.9;
 }
 
 /// Dialog `d` as a page, laid out by `face`: the menus, the toolbar and the icon bar beside it

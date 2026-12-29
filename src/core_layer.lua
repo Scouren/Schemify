@@ -10,8 +10,9 @@ return {
   { "style", "core.button", fg = "d0d3d8", bg = "2f343c", hover_bg = "3a4049", hover_fg = "ffffff",
     border = 1, border_color = "3f444d", radius = 4, pad = 14, height = 24, font = 12,
     active_bg = "2c4a80", active_fg = "ffffff" },
+  -- Both say their height: a bar on the canvas stands by it, and a toolbar's own would cut them.
   { "style", "core.diff-bar", dir = "column", bg = "24272d", fg = "d0d3d8", pad = 6, pad_y = 4,
-    gap = 4, border = 1, border_color = "3f444d", radius = 6 },
+    gap = 4, height = 34, border = 1, border_color = "3f444d", radius = 6 },
   { "style", "core.diff-bar-open", dir = "column", bg = "24272d", fg = "d0d3d8", pad = 6,
     pad_y = 4, gap = 4, height = 150, border = 1, border_color = "3f444d", radius = 6 },
   { "style", "core.diff-head", dir = "row", gap = 6, bg = "24272d" },

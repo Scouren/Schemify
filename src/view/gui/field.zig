@@ -57,8 +57,9 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     // LCGF's own field style clips its scrolled text; a face of ours must say so too.
     face.clip = true;
     if (w.flag(i, .disabled)) {
-        _ = w.f.textStyled(w.str(i, .value), look.text(p, look.dimmed(p.color(.fg))), face);
-        return;
+        _ = w.f.open(lid, face);
+        _ = w.f.text(w.str(i, .value), look.text(p, look.dimmed(p.color(.fg))));
+        return w.f.close();
     }
     const value = w.str(i, .value);
     const long = value.len > ui.FIELD_MAX;

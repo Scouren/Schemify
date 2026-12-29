@@ -1,5 +1,5 @@
 == base @default
-edits 4133 rejects 0
+edits 4134 rejects 0
 == plugin modern @modern
 edits 577 rejects 0
 == compose light=false
@@ -553,7 +553,7 @@ s 60 "tree-cell" 00050000 height=250 dir=0
 s 61 "tree-cell-shut" 00040000 dir=0
 s 62 "tree-rule" 00010002 fg=741291775 height=13
 s 63 "tree-arrow" 00014806 fg=2324732671 hover-bg=488580351 pad=0 width=16 height=23
-s 64 "tree-mark" 00110c02 fg=2324732671 font=11 pad=16 height=23 face=3
+s 64 "tree-mark" 01110c02 fg=2324732671 font=11 pad=16 height=23 face=3 max-share=60
 s 65 "chat-pane" 00060001 bg=404232447 grow=1 dir=0
 s 66 "chat-head" 00050800 pad=8 height=48 dir=1
 s 67 "chat-head-right" 00042000 gap=4 dir=1

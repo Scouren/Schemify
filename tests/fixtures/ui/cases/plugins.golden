@@ -1,5 +1,5 @@
 == base @default
-edits 4133 rejects 0
+edits 4134 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -535,7 +535,7 @@ s 60 "tree-cell" 00050000 height=250 dir=0
 s 61 "tree-cell-shut" 00040000 dir=0
 s 62 "tree-rule" 00010002 fg=3503345919 height=13
 s 63 "tree-arrow" 00014800 pad=0 width=16 height=23
-s 64 "tree-mark" 00010c02 fg=1431655935 font=11 pad=16 height=23
+s 64 "tree-mark" 01010c02 fg=1431655935 font=11 pad=16 height=23 max-share=60
 s 65 "chat-pane" 00060001 bg=4177066239 grow=1 dir=0
 s 66 "chat-head" 00050800 pad=8 height=48 dir=1
 s 67 "chat-head-right" 00042000 gap=4 dir=1

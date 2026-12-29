@@ -283,7 +283,7 @@ pub fn scrollEnd(w: *Walk, i: NodeIx) void {
     const id = t.nodes.items(.id)[i];
     const cur = w.ch.kept(id, 0);
     var off = cur;
-    const dy = w.f.in.wheel[1];
+    const dy = if (w.f.in.mods.shift) 0 else w.f.in.wheel[1]; // with Shift it goes sideways
     if (dy != 0 and takesWheel(w.f, idOf(t, i))) off -= dy * WHEEL_PX;
     const o = w.parent().?;
     const view = w.f.lastRect(idOf(t, i));
@@ -363,6 +363,72 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     if (!r.held or room <= h) return null;
     const at = (w.f.in.pointer[1] - view.y0 - w.ch.grab) / (room - h);
     return std.math.clamp(at, 0, 1) * limit;
+}
+
+/// The box whose rows may be wider than it is: a table with a column per output. The wheel turned
+/// sideways, or with Shift held, moves it, and so does a bar at its bottom.
+// ponytail: one such box a window (`Chrome.side`); a second one needs a row each, as `kept` has.
+const SIDEWAYS = "results.list";
+
+/// Whether container `i` is that box.
+pub fn sideways(w: *const Walk, i: NodeIx) bool {
+    return std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), SIDEWAYS);
+}
+
+/// The style `s` of container `i` in container `top`: the box moved by its offset, and what is in
+/// it as wide as its widest row, so that a list in it does not cut its rows.
+pub fn sideFrame(w: *const Walk, i: NodeIx, top: NodeIx, s: *Style) void {
+    if (sideways(w, i)) {
+        s.clip = true;
+        s.scroll[0] = w.ch.side.off;
+    } else if (sideways(w, top)) s.min[0] = @max(s.min[0], w.ch.side.wide);
+}
+
+/// After the rows of box `i`: how wide they are, and its offset for the next frame.
+pub fn sideEnd(w: *Walk, i: NodeIx) void {
+    const t = w.m.t;
+    const ends = t.nodes.items(.end);
+    const at = &w.ch.side;
+    const view = w.f.lastRect(idOf(t, i));
+    var wide: f32 = 0;
+    var c = i + 1;
+    while (c < ends[i]) : (c = ends[c]) { // the rows among its children: the header is one
+        if (ends[c] == c + 1 or !Props.of(t, c).row()) continue;
+        var last = c + 1;
+        while (ends[last] < ends[c]) last = ends[last];
+        const from = w.f.lastRect(idOf(t, c + 1));
+        wide = @max(wide, w.f.lastRect(idOf(t, last)).x1 - from.x0);
+    }
+    const p = Props.of(t, i);
+    const pad = @min(p.px(.pad), 127);
+    const room = view.x1 - view.x0 - 2 * pad;
+    const limit = @max(wide - room, 0);
+    const in = w.f.in;
+    const x, const y = in.pointer;
+    const over = x >= view.x0 and x < view.x1 and y >= view.y0 and y < view.y1;
+    var off = at.off;
+    if (over and w.m.dialog == ui.NO_NODE and w.ch.menus_len == 0) {
+        off -= (in.wheel[0] + if (in.mods.shift) in.wheel[1] else 0) * WHEEL_PX + in.scroll[0];
+    }
+    if (limit >= 1 and room > 0) {
+        const long = @max(room * room / wide, BAR_MIN);
+        const n = w.f.leaf(idOf(t, i).with(5), .{
+            .float = true,
+            .offset = .{
+                at.off / limit * (room - long) + at.off,
+                view.y1 - view.y0 - BAR_PX - @min(p.px(.@"pad-y"), 127) + w.parent().?.scroll,
+            },
+            .size = .{ .px(long), .px(BAR_PX) },
+        });
+        const r = w.f.interact(n, .any);
+        const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
+        w.f.setFill(n, .hex(BAR_COLORS[state]));
+        if (r.pressed) w.ch.grab = x - w.f.lastRect(idOf(t, i).with(5)).x0;
+        if (r.held and room > long) off = (x - view.x0 - pad - w.ch.grab) / (room - long) * limit;
+    }
+    off = std.math.clamp(off, 0, limit);
+    if (off != at.off or wide != at.wide) w.f.ctx.waker.post();
+    at.* = .{ .off = off, .wide = wide };
 }
 
 /// Whether scroll pane `id` is the innermost one around the hovered widget (or is it): LCGF

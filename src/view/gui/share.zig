@@ -26,8 +26,9 @@ pub fn box(w: *const Walk, p: Props, top: NodeIx, s: *lcgf.types.Style) void {
 }
 
 /// Px row `i` may take of its parent's row of children: its `max-share`, less what the others took
-/// last frame (a spacer gives way, so it takes nothing).
+/// last frame (a spacer gives way, so it takes nothing). 0: its class has no share.
 pub fn row(w: *const Walk, i: NodeIx, p: Props) f32 {
+    if (p.get(.@"max-share") == 0) return 0;
     const t = w.m.t;
     const top = w.parent().?.node;
     const all = w.f.lastRect(idOf(t, top));
