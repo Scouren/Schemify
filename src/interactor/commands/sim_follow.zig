@@ -1,7 +1,8 @@
 //! Whose results the pane shows: the bench's in front, at the bottom of the open hierarchy. When
-//! another bench comes to the front its run of this session shows again, else its newest saved run
-//! (`.schemify/runs/<hex>/` with a matching `bench` sidecar), so a project opened tomorrow reads
-//! what was simulated today. A cell opened on its own leaves the pane as it is: it may be one of
+//! another bench comes to the front the run, the job and the waves last looked at of it show again
+//! (`Sim.looks`), else its run of this session, else its newest saved run (`.schemify/runs/<hex>/`
+//! with a matching `bench` sidecar), so a project opened tomorrow reads what was simulated today. A
+//! cell opened on its own leaves the pane as it is: it may be one of
 //! the bench's. `results.history` lists the saved runs, `results.hist.<i>` loads one.
 //!
 //! Disk reads happen when the bench in front changes, a run ends or the person asks, never in an
@@ -41,6 +42,7 @@ pub fn step(e: *Editor) Allocator.Error!bool {
     const h = bench(e) orelse return false;
     const ctx = s.ctx orelse return false;
     if (s.front) |f| if (f.eql(h)) return false;
+    try keepLook(e, ctx.gpa);
     s.front = h;
     s.runs +%= 1; // other tables are shown
     var arena: std.heap.ArenaAllocator = .init(ctx.gpa);
@@ -53,9 +55,50 @@ pub fn step(e: *Editor) Allocator.Error!bool {
     s.selected = 0;
     s.note = "";
     try refresh(e);
-    if (!s.ownRun() and s.rv.history.items.len > 0) _ = try load(e, 0);
+    if (!try lookAgain(e, ctx.gpa, h)) {
+        if (!s.ownRun() and s.rv.history.items.len > 0) _ = try load(e, 0);
+    }
     try show(e);
     return true;
+}
+
+/// Keeps how the results shown are looked at, for when their bench is in front again.
+fn keepLook(e: *Editor, gpa: Allocator) Allocator.Error!void {
+    const s = &e.sim;
+    var i = s.looks.items.len;
+    while (i > 0) { // those of closed benches go
+        i -= 1;
+        if (e.project.doc(s.looks.items[i].bench) != null) continue;
+        s.looks.items[i].deinit(gpa);
+        _ = s.looks.swapRemove(i);
+    }
+    const front = s.front orelse return;
+    const t = s.view() orelse return;
+    if (e.project.doc(front) == null) return;
+    try s.looks.ensureUnusedCapacity(gpa, 1);
+    var wv = try s.wv.copy(gpa);
+    errdefer wv.deinit(gpa);
+    const dir = try gpa.dupe(u8, t.dir);
+    s.looks.appendAssumeCapacity(.{ .bench = front, .dir = dir, .job = s.selected, .wv = wv });
+}
+
+/// Shows the run and the job of bench `h` that were last looked at, as they were; false when they
+/// were not or that run is gone.
+fn lookAgain(e: *Editor, gpa: Allocator, h: DocHandle) Allocator.Error!bool {
+    const s = &e.sim;
+    const i = for (s.looks.items, 0..) |l, i| {
+        if (l.bench.eql(h)) break i;
+    } else return false;
+    var look = s.looks.swapRemove(i);
+    defer look.deinit(gpa);
+    s.selected = look.job;
+    const own = s.ownRun() and std.mem.eql(u8, s.run.?.runner.cfg.dir, look.dir);
+    const found = own or for (s.rv.history.items, 0..) |r, k| {
+        if (std.mem.eql(u8, r.dir, look.dir)) break try load(e, @intCast(k));
+    } else false;
+    if (!found or s.selected >= s.view().?.jobs.len()) s.selected = 0;
+    if (found) std.mem.swap(@TypeOf(s.wv), &s.wv, &look.wv);
+    return found;
 }
 
 /// The name the runs of bench `h` are saved under: `lib:dir/stem`, else the file's stem.

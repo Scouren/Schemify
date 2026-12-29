@@ -395,9 +395,34 @@ fn openedCell(e: *Editor, a: Allocator, row: u32) Allocator.Error!?doc.open.DocH
     return e.project.openHandle(row);
 }
 
-/// Simulation → list running sub-processes: the jobs of the run that have not ended, with the
-/// simulator's last word.
+/// Simulation → list running sub-processes: a tab with them, which `followProcesses` keeps true.
 fn listProcesses(e: *Editor) Allocator.Error!void {
+    const text = try processes(e);
+    if (text.len == 0) return e.say("nothing is running");
+    try text_tab.show(e, "Running programs", PROCESSES, text);
+}
+
+const PROCESSES = "processes";
+
+/// Brings the tab of the running programs, when there is one, up to what runs now; it stays where
+/// it is.
+pub fn followProcesses(e: *Editor) Allocator.Error!void {
+    const tabs = &e.session.tabs;
+    const old = for (tabs.tabs.items) |*t| {
+        const v = t.text orelse continue;
+        if (std.mem.endsWith(u8, v.path, "/.schemify/text/" ++ PROCESSES)) break v.body;
+    } else return;
+    const now = try processes(e);
+    const text = if (now.len > 0) now else "Nothing is running.\n";
+    if (std.mem.eql(u8, old, text)) return;
+    const front = tabs.active;
+    try text_tab.show(e, "Running programs", PROCESSES, text);
+    tabs.active = front;
+}
+
+/// The jobs of the run that have not ended, with the simulator's last word, and what else runs; in
+/// the frame's arena, "" for nothing.
+fn processes(e: *Editor) Allocator.Error![]const u8 {
     const a = e.frame.allocator();
     const s = &e.sim;
     var body: std.ArrayList(u8) = .empty;
@@ -413,8 +438,7 @@ fn listProcesses(e: *Editor) Allocator.Error!void {
         try body.print(a, "In the background: {s}\n", .{r.label});
     };
     if (s.door.job != null) try body.appendSlice(a, "A plugin's job\n");
-    if (body.items.len == 0) return e.say("nothing is running");
-    try text_tab.show(e, "processes", "processes", body.items);
+    return body.items;
 }
 
 /// Simulation → Last output / Last errors: what the selected job's simulator printed. A job that

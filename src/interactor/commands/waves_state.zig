@@ -47,6 +47,20 @@ pub const View = struct {
         v.* = undefined;
     }
 
+    /// A copy of how it is looked at, the file opened by hand left out.
+    pub fn copy(v: *const View, gpa: Allocator) Allocator.Error!View {
+        var out: View = .{ .x = v.x, .x_log = v.x_log, .at = v.at, .is = v.is };
+        errdefer out.deinit(gpa);
+        out.is.stale = false;
+        for (v.names.items) |n| {
+            try out.names.ensureUnusedCapacity(gpa, 1);
+            out.names.appendAssumeCapacity(try gpa.dupe(u8, n));
+        }
+        try out.analysis.appendSlice(gpa, v.analysis.items);
+        try out.find.appendSlice(gpa, v.find.items);
+        return out;
+    }
+
     /// Drops the picked signals.
     pub fn forget(v: *View, gpa: Allocator) void {
         for (v.names.items) |n| gpa.free(n);

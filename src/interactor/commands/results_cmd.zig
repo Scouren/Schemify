@@ -79,7 +79,9 @@ fn log(e: *Editor, node: []const u8) Allocator.Error!void {
     const word = node_id.afterLast(node, '.');
     const tab = std.meta.stringToEnum(rs.Tab, word) orelse
         return e.sayf("results.log: `{s}` is not a log tab", .{word});
-    if (tab == .waves and e.sim.waves_job == null) return waves.openJob(e);
+    const s = &e.sim;
+    // The job's own waves, not a file's opened by hand.
+    if (tab == .waves and (s.waves_job == null or s.wv.file.items.len > 0)) return waves.openJob(e);
     e.sim.rv.tab = tab;
     try readJob(e);
     changed(e);
