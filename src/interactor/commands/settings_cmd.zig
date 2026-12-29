@@ -208,7 +208,8 @@ pub fn write(e: *Editor, scope: settings.Scope, key: []const u8, lit: ?[]const u
         var text: std.ArrayList(u8) = .empty;
         if (e.sim.ctx) |ctx| {
             // The file may hold more than was read of it: comments, a colleague's change.
-            const old = platform.fs.read(ctx.io, a, try std.fs.path.join(a, &.{ d, settings.FILE }));
+            const file = try std.fs.path.join(a, &.{ d, settings.FILE });
+            const old = platform.fs.read(ctx.io, a, file);
             const now = switch (try old) {
                 .ok => |b| b,
                 .err => "", // none yet

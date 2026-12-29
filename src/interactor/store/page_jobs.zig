@@ -1,9 +1,9 @@
-//! The store overlay's media jobs: a picked page's README and changelog with its icon, banner, screenshots and
-//! listed README images, and the icons of every listed item, each fetched on a lent task through
-//! `media.zig` (sha-checked, kept in the state directory's `store-media` cache) and handed to the
-//! editor's store rows (`page_md`, `page_media`, `icons`) when done. A task copies the index rows
-//! it reads, so a refresh that drops the index under it is safe. Allocation failure is the only
-//! error.
+//! The store overlay's media jobs: a picked page's README and changelog with its icon, banner,
+//! screenshots and listed README images, and the icons of every listed item, each fetched on a lent
+//! task through `media.zig` (sha-checked, kept in the state directory's `store-media` cache) and
+//! handed to the editor's store rows (`page_md`, `page_media`, `icons`) when done. A task copies
+//! the index rows it reads, so a refresh that drops the index under it is safe. Allocation failure
+//! is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;

@@ -108,7 +108,8 @@ pub fn openTabs(s: *Screen, io: std.Io) !void {
         var words = std.mem.splitScalar(u8, key, '.'); // `tab.<i>.schematic[.shown]`
         if (!std.mem.eql(u8, words.first(), "tab")) continue;
         _ = words.next();
-        const view = std.meta.stringToEnum(session_mod.View, words.next() orelse "") orelse continue;
+        const word = words.next() orelse continue;
+        const view = std.meta.stringToEnum(session_mod.View, word) orelse continue;
         const path = try std.fs.path.resolve(a, &.{ root, rel });
         const h = try editor.opening.openQuiet(e, io, path) orelse continue;
         try e.session.tabs.openTab(s.gpa, &e.sel, h, view, false);

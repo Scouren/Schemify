@@ -36,7 +36,8 @@ pub fn contribute(w: *Writer, a: Allocator, v: *const TextView) !void {
     }
     try w.writeAll("node textview scroll\n  parent textview.pane\n  style text-view\n");
     const diff = std.mem.endsWith(u8, v.title, "(diff)"); // a version control package's
-    const id = if (v.found != null) "textview.hits" else if (diff) "textview.diff" else "textview.body";
+    const all = if (diff) "textview.diff" else "textview.body";
+    const id = if (v.found != null) "textview.hits" else all;
     try records.node(w, id, "prose", "textview");
     try records.attr(w, "style", "text-view-body");
     try records.attr(w, "value", try plain(a, if (v.found) |f| f.lines else v.body));

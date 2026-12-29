@@ -90,16 +90,6 @@ fn kindWord(k: FileKind) []const u8 {
     };
 }
 
-/// What a person calls a file of `kind`.
-fn calledBy(kind: FileKind) []const u8 {
-    return switch (kind) {
-        .shcomp => "a cell with a schematic",
-        .shprim => "a symbol on its own",
-        .shbench => "a bench",
-        else => "another file",
-    };
-}
-
 /// Whether a chat command's click came from its own node: the staged bar's answer only `<name>`
 /// plus one of `""`, `.pane`, `.card`, `.bar`, `.settings` with no argument; every other chat
 /// command only `<name>.<arg>` with a non-empty argument.

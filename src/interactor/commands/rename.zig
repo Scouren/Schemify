@@ -326,14 +326,10 @@ fn follow(e: *Editor, io: std.Io, a: Allocator, w: Want) Allocator.Error!void {
         std.Io.Dir.renameAbsolute(old, new, io) catch {};
     }
     const docs = &e.session.docs;
-    const stem = path_of.stem(w.to);
     for (docs.path.items, docs.handle.items) |path, h| {
-        const o = e.project.openRef(h) orelse continue;
-        if (!std.mem.eql(u8, path, w.from)) continue;
+        if (e.project.openRef(h) == null or !std.mem.eql(u8, path, w.from)) continue;
         const lib, const rel = try home(e, a, w.to);
-        o.lib = lib;
-        o.dir = try e.project.strings.intern(e.gpa, path_of.dirname(rel) orelse "");
-        o.stem = try e.project.strings.intern(e.gpa, stem);
+        try e.project.rename(e.gpa, h, lib, rel);
         try docs.move(e.gpa, h, w.to, new);
         e.changed(h);
         try opening.remember(e, h);

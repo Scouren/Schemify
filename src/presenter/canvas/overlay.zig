@@ -1,13 +1,13 @@
 //! Canvas overlays beside the scene: the grid's dots and the axes drawn under it (dots, not lines:
-//! LCGF's software canvas shades every row's whole pixel box, so a line across the view costs as much
-//! as a row of the window) with a broad line below each highlighted wire, and drawn over it the
-//! gesture previews (the selection or zoom box, the wire or shape being drawn, what is being placed)
-//! and the crosshair. Both are ranges of one LCGF instance set, each drawn by its own `Frame.canvas`
-//! node with the scene's camera: a GPU window holds four sets a frame (LCGF's `canvas_batches`), and
-//! the scene, the layout's picture and the waves are the other three. The grid's rows come first, so a
-//! preview that changes leaves them where they are. Rows are rebuilt only when their inputs hash
-//! differently (an idle frame costs a hash). Every row carries its own colour, so the palette is two
-//! fixed pens: solid and dashed, 1 px.
+//! LCGF's software canvas shades every row's whole pixel box, so a line across the view costs as
+//! much as a row of the window) with a broad line below each highlighted wire, and drawn over it
+//! the gesture previews (the selection or zoom box, the wire or shape being drawn, what is being
+//! placed) and the crosshair. Both are ranges of one LCGF instance set, each drawn by its own
+//! `Frame.canvas` node with the scene's camera: a GPU window holds four sets a frame (LCGF's
+//! `canvas_batches`), and the scene, the layout's picture and the waves are the other three. The
+//! grid's rows come first, so a preview that changes leaves them where they are. Rows are rebuilt
+//! only when their inputs hash differently (an idle frame costs a hash). Every row carries its own
+//! colour, so the palette is two fixed pens: solid and dashed, 1 px.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -101,7 +101,8 @@ pub const Overlays = struct {
         if (o.ready) o.shapes.clearDirty();
         const keys = [2]u64{ gridKey(in), previewKey(in) };
         const segs: u32 = @intCast(@min(in.segs.len, SEGS_MAX));
-        var room: usize = GRID_DOTS_MAX + AXES + @min(in.halo.len, SEGS_MAX) + PATH_MAX + 2 + AIM_MAX;
+        const halo = @min(in.halo.len, SEGS_MAX);
+        var room: usize = GRID_DOTS_MAX + AXES + halo + PATH_MAX + 2 + AIM_MAX;
         room += segs;
         for (in.texts) |t| room += t.text.len;
         const moved = try o.reserve(gpa, @intCast(room));

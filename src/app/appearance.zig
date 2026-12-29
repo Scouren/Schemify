@@ -1,7 +1,7 @@
 //! `theme_mode = "system"`: whether the system asks its programs to be light. LCGF's macOS and
-//! Windows windows say so with their input. On Linux it is the desktop's settings portal that knows,
-//! asked over D-Bus by the desktop's own programs, off the frame. A desktop that does not answer
-//! leaves the window dark.
+//! Windows windows say so with their input. On Linux it is the desktop's settings portal that
+//! knows, asked over D-Bus by the desktop's own programs, off the frame. A desktop that does not
+//! answer leaves the window dark.
 
 const std = @import("std");
 const builtin = @import("builtin");

@@ -118,7 +118,8 @@ pub fn run(
                 return true;
             }
             if (!as.symbol and try askName(e, h, "")) return true;
-            e.openText(.{ .save_as = as }, if (as.symbol) "Save the symbol alone as" else "Save as");
+            const title = if (as.symbol) "Save the symbol alone as" else "Save as";
+            e.openText(.{ .save_as = as }, title);
             const s = e.dialogs.strings();
             const rel = shownPath(e, e.session.docs.pathOf(h) orelse "");
             const stem = rel[0 .. rel.len - std.fs.path.extension(rel).len];
@@ -222,7 +223,7 @@ pub fn saveAs(
         return null;
     };
     if (new and !as.symbol) {
-        try e.project.rename(e.gpa, as.doc, inside);
+        try e.project.rename(e.gpa, as.doc, 0, inside);
         const journal = try journalPath(a, e.session.root, path);
         try e.session.docs.move(e.gpa, as.doc, path, journal);
         if (try saving.saveOver(e, as.doc, replace) == .refused) return e.status();

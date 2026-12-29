@@ -3,9 +3,9 @@
 //! the look (`opts` and the view palette), the file name, and queues the bytes. The editor does no
 //! I/O: files wait in `Queue` for the pump (`answer`, with `io`), which writes them and says
 //! `exported <path>`. The person is asked where each goes (`ask`); a script or the agent names the
-//! file or gets it in `.schemify/export/`. PNGs wait for the window app's raster (`src/export_png.zig`); the
-//! hierarchical PDF opens the cells below the active one in the pump. A refusal is the status line;
-//! allocation failure is the only error.
+//! file or gets it in `.schemify/export/`. PNGs wait for the window app's raster
+//! (`src/export_png.zig`); the hierarchical PDF opens the cells below the active one in the pump. A
+//! refusal is the status line; allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;

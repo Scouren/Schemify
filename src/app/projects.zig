@@ -33,7 +33,12 @@ const Opening = struct {
 /// The project at `home`, loaded through the spines (manifest libraries, installed kits, the
 /// built-in `core`), so every library is indexed. `file`: it is opened for one of its files.
 /// Nothing in the folder keeps a window from opening: what is wrong is in the `Opening`.
-pub fn openProject(ctx: *const platform.Context, a: Allocator, home: []const u8, file: bool) !Opening {
+pub fn openProject(
+    ctx: *const platform.Context,
+    a: Allocator,
+    home: []const u8,
+    file: bool,
+) !Opening {
     assert(home.len > 0);
     var broken: []const u8 = "";
     const c: spines.Ctx = .{ .io = ctx.io, .gpa = ctx.gpa, .a = a, .broken = &broken };

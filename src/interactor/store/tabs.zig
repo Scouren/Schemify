@@ -333,7 +333,8 @@ pub const Tabs = struct {
             .family = t.adding[0..at],
             .path = t.adding[at + 1 ..],
         } };
-        const why = try sims.save(in.ctx, arena.allocator(), in.user_root, e.cfg, row) orelse return;
+        const a = arena.allocator();
+        const why = try sims.save(in.ctx, a, in.user_root, e.cfg, row) orelse return;
         try e.sayf("{s}: {s}", .{ t.adding[0..at], why });
     }
 

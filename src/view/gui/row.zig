@@ -1,7 +1,7 @@
 //! The one place every label, button, item, tab, checkbox, dropdown and menu row is painted: a
-//! framed row of [check] [swatch] [icon] [text] [accel] [arrow] with colours picked from its state. LCGF's
-//! own buttons paint from one page theme, so a row builds its nodes from tier-0 calls with the
-//! colours of its class.
+//! framed row of [check] [swatch] [icon] [text] [accel] [arrow] with colours picked from its state.
+//! LCGF's own buttons paint from one page theme, so a row builds its nodes from tier-0 calls with
+//! the colours of its class.
 //!
 //! Colour pick: active (a checked tab or button, an open menu) → `active-*`; hovered and
 //! clickable → `hover-*`; a pick whose alpha is 0 falls back to `bg`/`fg`. Disabled: fg alpha

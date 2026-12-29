@@ -1,6 +1,6 @@
-//! What a window makes of a project: the tabs and panes it had come back, a file that cannot be read
-//! or is damaged costs the others nothing and is marked, and a project file with a mistake in it
-//! opens all the same and is asked about.
+//! What a window makes of a project: the tabs and panes it had come back, a file that cannot be
+//! read or is damaged costs the others nothing and is marked, and a project file with a mistake in
+//! it opens all the same and is asked about.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 
 const std = @import("std");
@@ -30,7 +30,8 @@ pub const World = struct {
         w.ctx = .{ .io = t.io, .gpa = t.allocator, .environ = &w.env };
         const top = try w.tmp.dir.realPathFileAlloc(t.io, ".", w.arena.allocator());
         w.root = try std.fs.path.join(w.arena.allocator(), &.{ top, "p" });
-        try w.env.put("XDG_STATE_HOME", try std.fs.path.join(w.arena.allocator(), &.{ top, "state" }));
+        const state = try std.fs.path.join(w.arena.allocator(), &.{ top, "state" });
+        try w.env.put("XDG_STATE_HOME", state);
         try w.env.put("HOME", try std.fs.path.join(w.arena.allocator(), &.{ top, "home" }));
         try w.tmp.dir.createDirPath(t.io, "p");
         for (files) |f| try w.write(f[0], f[1]);
@@ -127,7 +128,8 @@ test "a new cell nobody saved is no recent file, and leaves nothing in the proje
 test "one bad file costs the others nothing, and says what is wrong with it" {
     var w: World = undefined;
     const half = "schemify 1 shcomp\n<<<<<<< HEAD\n";
-    try w.init(&.{ .{ "a.shcomp", SEED }, .{ "bad.shcomp", half }, .{ "body.shcomp", SEED ++ "wire\n" } });
+    const body = SEED ++ "wire\n";
+    try w.init(&.{ .{ "a.shcomp", SEED }, .{ "bad.shcomp", half }, .{ "body.shcomp", body } });
     try w.tmp.dir.symLink(t.io, "/nonexistent/x.shcomp", "p/gone.shcomp", .{});
     try w.start("");
     defer w.deinit();

@@ -205,6 +205,27 @@ pub fn saved(p: *Project, gpa: Allocator, h: DocHandle, written: []const u8) Err
     assert(o.saved_depth.? <= o.undo.len);
 }
 
+/// Whether no file ever held `h`, nor a journal: its name is free to change.
+pub fn isNew(p: *const Project, h: DocHandle) bool {
+    const o = p.openRef(h) orelse return false;
+    return o.disk.len == 0 and !o.journal.started;
+}
+
+/// Gives document `h` the name `relpath` in library row `lib`.
+pub fn rename(
+    p: *Project,
+    gpa: Allocator,
+    h: DocHandle,
+    lib: u8,
+    relpath: []const u8,
+) Allocator.Error!void {
+    assert(relpath.len > 0);
+    const o = p.openRef(h).?;
+    o.lib = lib;
+    o.dir = try p.strings.intern(gpa, std.fs.path.dirname(relpath) orelse "");
+    o.stem = try p.strings.intern(gpa, std.fs.path.stem(relpath));
+}
+
 /// Takes `h` back to its file: what is unsaved goes, with the history, the staged changes and the
 /// journal. False for a document that never had a file. `E040` stale.
 pub fn revert(p: *Project, gpa: Allocator, h: DocHandle) Error!bool {

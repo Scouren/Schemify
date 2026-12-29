@@ -54,6 +54,7 @@ const compose = @import("app/compose.zig");
 const dev = @import("app/dev.zig");
 const doors = @import("app/doors.zig");
 const focus = @import("app/focus.zig");
+const polls = @import("app/polls.zig");
 const projects = @import("app/projects.zig");
 const window_state = @import("app/window_state.zig");
 const view = struct {
@@ -461,42 +462,12 @@ pub const Screen = struct {
             f.ctx.platform.clipboard = try s.arena.allocator().dupe(u8, s.ed.out.clipboard.items);
             s.ed.out.clipboard.clearRetainingCapacity();
         }
-        if (s.chat) |c| {
-            assert(c.stage.e == &s.ed); // the chat drives this screen's editor
-            // A running turn is polled every 50 ms until it ends (its stream and tools land
-            // with no input), and new pane records want the next frame (`owedFrame`).
-            // The composer draws the draft from the records when it has no keyboard, and a key
-            // does not present them (`commands/chat.zig`): they are presented when focus moves.
-            if (s.chat_focus != s.chrome.focus) c.key +%= 1;
-            s.chat_focus = s.chrome.focus;
-            const more = try c.frame(&s.ed);
-            if (more) _ = lcgf.scheduler.timer(f, .from("sfy.chat"), 0.05, .repeat);
-            if (c.agent) |agent| {
-                const secs = @as(f32, @floatFromInt(agent.wakeMs())) / 1000;
-                _ = lcgf.scheduler.timer(f, .from("sfy.agent"), secs, .repeat);
-            }
-        }
-        if (s.store) |st| {
-            // A fetch or an install runs on a lent task: poll it every 50 ms until it lands.
-            if (try st.frame(&s.ed)) _ = lcgf.scheduler.timer(f, .from("sfy.store"), 0.05, .repeat);
-        }
-        if (s.update) |u| {
-            // An update check runs on a lent task: poll it every 50 ms until it lands.
-            if (try u.frame(&s.ed)) _ = lcgf.scheduler.timer(f, .from("sfy.update"), 0.05, .repeat);
-        }
+        try polls.jobs(s, f);
         try projects.pump(s);
         try appearance.follow(s, f);
         try canvas_area.presentCanvas(s, labels);
         dev.devHooks(s);
-        if (editor.frame.wakeMs(&s.ed, .{})) |ms| {
-            const secs = @as(f32, @floatFromInt(ms)) / 1000;
-            // A repeat, not a one-shot: a one-shot that fires is dropped, so a save that is
-            // still on the writer would wake nobody again.
-            _ = lcgf.scheduler.timer(f, .from("sfy.wake"), secs, .repeat);
-        }
-        // Another program may write an open file while nothing happens here.
-        const look = editor.disk.LOOK_MS / 1000;
-        if (s.writing == 1) _ = lcgf.scheduler.timer(f, .from("sfy.disk"), look, .repeat);
+        polls.wakes(s, f);
         s.owedFrame(f);
         // A split's panes are sized by the room it had last frame.
         if (s.settled == 0) f.ctx.waker.post();

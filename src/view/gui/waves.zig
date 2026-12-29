@@ -202,7 +202,6 @@ pub const Draw = struct {
     }
 };
 
-
 fn world(v: [2]f32) [2]i32 {
     const x = std.math.clamp(v[0] * SCALE, -1e9, 1e9);
     const y = std.math.clamp(v[1] * SCALE, -1e9, 1e9);

@@ -8,8 +8,8 @@
 //! (`State.stale` asks it to) and scales the window by `Editor.opts.ui_zoom`. The editor does
 //! no I/O: the view file leaves as `Editor.saves.plain`. Allocation failure is the only error.
 //!
-//! The window is light or dark by `theme_mode` (`isLight`; the app asks the system for `system`), and
-//! the canvas with it, until the person turns the canvas alone over (`light`, Shift+O).
+//! The window is light or dark by `theme_mode` (`isLight`; the app asks the system for `system`),
+//! and the canvas with it, until the person turns the canvas alone over (`light`, Shift+O).
 
 const std = @import("std");
 const assert = std.debug.assert;

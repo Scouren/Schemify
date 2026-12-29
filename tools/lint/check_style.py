@@ -246,10 +246,10 @@ def dead(files):
 def records():
     """A row per repeated or unused name in the app's own UI records."""
     sheets = [p for p in SHEETS if os.path.exists(os.path.join(REPO, p))]
-    listed = subprocess.run(["git", "-C", REPO, "ls-files", "-co", "--exclude-standard", "src", "builtin"],
+    listed = subprocess.run(["git", "-C", REPO, "ls-files", "-co", "--exclude-standard", "src", "builtin", "sdk"],
                             capture_output=True, text=True).stdout.split("\n")
     used, rows, defs = set(), [], []
-    for p in sheets + [p for p in listed if p.endswith((".zig", ".lua", ".py")) and p not in sheets]:
+    for p in sheets + [p for p in listed if p.endswith((".zig", ".lua", ".py", ".rs")) and p not in sheets]:
         if not os.path.exists(os.path.join(REPO, p)):
             continue
         seen = set()

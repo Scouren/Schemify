@@ -19,8 +19,8 @@ const Walk = view.Walk;
 
 /// A math or prose node: a box with the node's id (so its rect can be found) around its
 /// Markdown drawn as blocks (`prose.zig`; a `math` node's value is one display formula), inside
-/// its style's frame (`pad`, `bg`, border). One with a command runs it on a click, but text that can
-/// be selected on a click on a word that names something.
+/// its style's frame (`pad`, `bg`, border). One with a command runs it on a click, but text that
+/// can be selected on a click on a word that names something.
 pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     assert(w.depth > 0);
     const id = view.idOf(w.m.t, i);

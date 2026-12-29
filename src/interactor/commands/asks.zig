@@ -138,8 +138,8 @@ pub fn beforeChat(e: *Editor, title: []const u8, ms: u64) Allocator.Error!void {
     });
 }
 
-/// Asks before the save `as` writes over the file at `path`: its own, which is read-only, or another
-/// that is there.
+/// Asks before the save `as` writes over the file at `path`: its own, which is read-only, or
+/// another that is there.
 pub fn beforeOver(e: *Editor, as: router.SaveAs, path: []const u8) Allocator.Error!void {
     const s = e.dialogs.strings();
     const name = files.shownPath(e, path);

@@ -139,8 +139,8 @@ pub const Diag = struct {
     detail: []const u8,
 };
 
-/// Why the cell file `bytes`, whose first finding is `d`, does not open, in words for a person: what
-/// happened to it before what the reader met. In `a`.
+/// Why the cell file `bytes`, whose first finding is `d`, does not open, in words for a person:
+/// what happened to it before what the reader met. In `a`.
 pub fn explain(a: std.mem.Allocator, bytes: []const u8, d: Diag) ![]const u8 {
     if (std.mem.trim(u8, bytes, " \t\r\n").len == 0) return "the file is empty";
     var it = std.mem.splitScalar(u8, bytes, '\n');

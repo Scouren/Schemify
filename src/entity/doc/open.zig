@@ -431,21 +431,6 @@ pub fn create(
     return h;
 }
 
-/// Whether no file ever held `h`, nor a journal: its name is free to change.
-pub fn isNew(p: *const Project, h: DocHandle) bool {
-    const o = p.openRef(h) orelse return false;
-    return o.disk.len == 0 and !o.journal.started;
-}
-
-/// Gives the new document `h` (`isNew`) the name `relpath` in its library.
-pub fn rename(p: *Project, gpa: Allocator, h: DocHandle, relpath: []const u8) Allocator.Error!void {
-    assert(isNew(p, h));
-    const o = p.openRef(h).?;
-    const path = splitPath(relpath);
-    o.dir = try p.strings.intern(gpa, path.dir);
-    o.stem = try p.strings.intern(gpa, path.stem);
-}
-
 /// Closes a document; returns whether it was dirty. `E040` stale.
 pub fn close(p: *Project, gpa: Allocator, h: DocHandle) CodeError!bool {
     const s = slotMut(p, h) orelse return error.E040;

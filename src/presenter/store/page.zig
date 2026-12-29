@@ -165,7 +165,10 @@ fn strip(w: *Writer, in: v.Inputs, it: *const Item, a: Allocator) Error!void {
         },
         .builtin => |on| if (it.kind == .theme) {
             try useTheme(w, in.theme, it);
-        } else if (!it.always) try core(w, s, if (on) "core.store.disable" else "core.store.enable", if (on) "Disable" else "Enable"),
+        } else if (!it.always) {
+            const turn = if (on) "core.store.disable" else "core.store.enable";
+            try core(w, s, turn, if (on) "Disable" else "Enable");
+        },
         .hand => if (it.canDisable()) try onOff(w, s, it),
     }
     const note: []const u8 = switch (it.have) {

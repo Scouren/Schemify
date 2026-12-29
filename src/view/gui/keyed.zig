@@ -1,9 +1,9 @@
-//! Keyboard focus on the page's buttons, check boxes, dropdowns and rows, and on the chat's rows and
-//! cards: Tab moves it (the toolkit's), the arrows move it inside a list, a ring shows where it is,
-//! Enter or Space presses what has it. A press is the person's key event on a node drawn this frame,
-//! and leaves as the click on it does. What says yes to more than one ask (Dangerously Allow, Always
-//! in this chat) or trusts something (`core.trust`, `core.grants`) takes a click only, in a
-//! dropdown's list too (`takes`).
+//! Keyboard focus on the page's buttons, check boxes, dropdowns and rows, and on the chat's rows
+//! and cards: Tab moves it (the toolkit's), the arrows move it inside a list, a ring shows where it
+//! is, Enter or Space presses what has it. A press is the person's key event on a node drawn this
+//! frame, and leaves as the click on it does. What says yes to more than one ask (Dangerously
+//! Allow, Always in this chat) or trusts something (`core.trust`, `core.grants`) takes a click
+//! only, in a dropdown's list too (`takes`).
 
 const std = @import("std");
 const assert = std.debug.assert;

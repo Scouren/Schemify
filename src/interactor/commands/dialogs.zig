@@ -369,7 +369,8 @@ const Cells = struct {
 fn rawRows(e: *Editor, filter: []const u8, out: *std.ArrayList(Row)) Allocator.Error!void {
     for (e.saves.pending.raw.items) |f| {
         const m = Match.of(filter, f.path, std.fs.path.stem(f.path), f.about) orelse continue;
-        const row: Row = .{ .label = f.path, .about = f.about, .match = m, .pick = .{ .file = f.path } };
+        const pick: router.Pick = .{ .file = f.path };
+        const row: Row = .{ .label = f.path, .about = f.about, .match = m, .pick = pick };
         try out.append(e.dialogs.strings(), row);
     }
 }

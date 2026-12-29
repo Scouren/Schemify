@@ -113,7 +113,8 @@ pub fn save(e: *Editor, typed: []const u8) Allocator.Error!void {
     assert(typed.len < 1 << 16);
     const cfg = e.cfg orelse return e.say("layout: no config in this session");
     var buf: [NAME_MAX]u8 = undefined;
-    const name = wordOf(&buf, typed) orelse return e.say("a layout's name needs a letter or a digit");
+    const name = wordOf(&buf, typed) orelse
+        return e.say("a layout's name needs a letter or a digit");
     const a = cfg.arena_state.allocator(); // the table keeps `l`: its texts live as long
     var l: layout.Layout = .{ .name = try a.dupe(u8, name) };
     for (std.enums.values(Dock)) |d| {

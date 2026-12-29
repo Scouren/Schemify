@@ -4,8 +4,8 @@
 //! sampling its cell, tinted with the row's text colour (`lcgf.widgets_icon`).
 //!
 //! Filled when the tables are composed (`fill`), read while drawing (`get`, no writes). Icons
-//! are keyed by their text: a recompose re-rasterises nothing it already placed, but in another size of
-//! the interface. A full atlas places nothing more (those rows show their labels).
+//! are keyed by their text: a recompose re-rasterises nothing it already placed, but in another
+//! size of the interface. A full atlas places nothing more (those rows show their labels).
 
 const std = @import("std");
 const assert = std.debug.assert;

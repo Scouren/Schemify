@@ -190,7 +190,8 @@ pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
     }
 }
 
-/// The colour of line `s` of a diff, by its first character; the heads that name the files are text.
+/// The colour of line `s` of a diff, by its first character; the heads that name the files are
+/// text.
 fn lineColor(w: *const Walk, p: look.Props, s: []const u8) lcgf.types.Color {
     const plain = p.color(.fg);
     if (s.len == 0) return plain;

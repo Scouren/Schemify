@@ -53,19 +53,7 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     const id = t.nodes.items(.id)[i];
     assert(id != .none);
     const lid = idOf(t, i);
-    var face = look.sized(look.frame(p), p, .{ .row = w.parent().?.row, .stretch = true });
-    if (p.get(.width) == 0 and face.size[0].kind == .fit) face.size[0] = .px(120);
-    face.min[1] = p.fontPx() + 8;
-    if (area) face.size[1] = .fit; // its lines size it, between the area's own min and max
-    // A line that its bar stretches stands in the middle, with its caret.
-    if (!area) {
-        const high = w.f.lastRect(lid).y1 - w.f.lastRect(lid).y0;
-        const line = p.fontPx() * (lcgf.protocol.Mono{}).line;
-        const over = (high - line) / 2 - face.border;
-        if (over > face.pad[1]) face.pad[1] = @round(over);
-    }
-    // LCGF's own field style clips its scrolled text; a face of ours must say so too.
-    face.clip = true;
+    const face = faceOf(w, lid, p, area);
     if (w.flag(i, .disabled)) {
         _ = w.f.open(lid, face);
         _ = w.f.text(w.str(i, .value), look.text(p, look.dimmed(p.color(.fg))));
@@ -125,6 +113,24 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     // the shortcuts are the canvas's again.
     if (focused and !r.pressed and !r.focused) w.ch.focus = .none;
     if (w.ch.focus == id and !long) give(w, i, area); // a value's beginning is never given back
+}
+
+/// The box of field `lid` of class `p`.
+fn faceOf(w: *const Walk, lid: lcgf.types.Id, p: Props, area: bool) lcgf.types.Style {
+    var face = look.sized(look.frame(p), p, .{ .row = w.parent().?.row, .stretch = true });
+    if (p.get(.width) == 0 and face.size[0].kind == .fit) face.size[0] = .px(120);
+    face.min[1] = p.fontPx() + 8;
+    // LCGF's own field style clips its scrolled text; a face of ours must say so too.
+    face.clip = true;
+    if (area) {
+        face.size[1] = .fit; // its lines size it, between the area's own min and max
+        return face;
+    }
+    // A line that its bar stretches stands in the middle, with its caret.
+    const high = w.f.lastRect(lid).y1 - w.f.lastRect(lid).y0;
+    const over = (high - p.fontPx() * (lcgf.protocol.Mono{}).line) / 2 - face.border;
+    if (over > face.pad[1]) face.pad[1] = @round(over);
+    return face;
 }
 
 /// What the focused field `i` gives back this frame: a change and a submit, each with its text.
