@@ -306,12 +306,11 @@ test "sky130: an rla inverter checked by magic and netgen, klayout, and refusals
     }
     if (onPath(&fx.env, "klayout")) {
         try t.expect(has(try fx.check("layout.drc", "klayout"), "\"verdict\":\"pass\""));
-        // The kit's KLayout LVS runset gives its own verdict, read back, never invented. Under the
-        // plugin's sandbox sky130.lvs dies in its memory logger (it runs `pmap`, which reads
-        // /proc): the answer is no verdict, with the runset's own error as the reason.
+        // An older kit's sky130.lvs dies under the plugin's sandbox in its memory logger (it runs
+        // `pmap`, which reads /proc): no verdict, with the runset's own error as the reason.
         const lvs = try fx.check("layout.lvs", "klayout");
-        const said = has(lvs, "\"verdict\":\"pass\"") or has(lvs, "\"verdict\":\"fail\"");
-        try t.expect(said or (has(lvs, "\"verdict\":\"open\"") and has(lvs, "sky130.lvs")));
+        const open = has(lvs, "\"verdict\":\"open\"") and has(lvs, "sky130.lvs");
+        try t.expect(has(lvs, "\"verdict\":\"pass\"") or open);
         try t.expect(has(try fx.check("layout.pex", "klayout"), "no PEX script configured"));
         try t.expect(has(try fx.check("layout.erc", "klayout"), "no KLayout ERC script"));
     }

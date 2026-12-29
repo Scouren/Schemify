@@ -222,22 +222,24 @@ def open_nets(path):
     return sorted(out) if devices else None
 
 
-# What turns KLayout's comparison of W, L and the like off or changes it, and a script part that
-# lies outside the script's own directory (so it is not read here).
-UNCOMPARED = re.compile(r"ignore_parameter|disable_parameter|equal_parameters|EqualDeviceParameters"
-                        r"|%include\s+(?:/|\S*\.\.)")
+# What turns KLayout's comparison of W, L and the like off or changes it (for the one device it names,
+# if any), and a script part that lies outside the script's own directory (so it is not read here).
+UNCOMPARED = re.compile(r"""ignore_parameter(?:\(\s*["']([^"']+)["'])?|disable_parameter|equal_parameters"""
+                        r"|EqualDeviceParameters|%include\s+(?:/|\S*\.\.)")
 
 
-def compares_properties(script):
-    """Whether the KLayout LVS script compares device properties: its default, unless it or a script
-    beside it changes that. One too big to look through does not count as comparing."""
+def compares_properties(script, netlist):
+    """Whether the KLayout LVS script compares the properties of the devices in `netlist` (its text):
+    its default, unless it or a script beside it changes that. One too big to look through does not
+    count as comparing."""
     texts = [read(script)]
     for base, _, names in os.walk(os.path.dirname(script)):
         texts += [read(os.path.join(base, n)) for n in names
                   if n.endswith((".lvs", ".lylvs", ".rb", ".lym"))][:501]
         if len(texts) > 500:
             return False
-    return bool(texts[0]) and not any(UNCOMPARED.search(t) for t in texts)
+    off = [m.group(1) for t in texts for m in UNCOMPARED.finditer(t)]
+    return bool(texts[0]) and not any(name is None or name.lower() in netlist.lower() for name in off)
 
 
 def traces_properties(*texts):
@@ -275,6 +277,42 @@ def klayout_command(klayout, path, stage, gds, top, report, netlist, work):
         argv += ["-rd", "schematic=" + netlist,
                  "-rd", "target_netlist=" + os.path.join(work, top + "_extracted.cir")]
     return argv
+
+
+# SKY130's KLayout LVS script reads a subcircuit card as a device and a size as µm only when asked,
+# and merges the netlist's parallel devices, as it does the layout's, only when asked too.
+SKY130_LVS = ["-rd", "convert_subckts=true", "-rd", "scale=true", "-rd", "schematic_simplify=true"]
+
+
+def sky130_cards(text):
+    """Netlist `text` with its SKY130 devices as the kit's KLayout LVS script knows them. The kit's
+    symbols write subcircuits (`XC1 a b sky130_fd_pr__cap_mim_m3_1 W=2 L=2 m=1`); the script takes
+    the device's kind from the letter after the X, whatever the model, and compares the area and
+    perimeter of a capacitor or a diode and the emitters of a bipolar, which it does not find in
+    `W`, `L`, `area`, `perim` and `m`. A size that is no number leaves its card as it is: no match."""
+    kinds = (("fet", "M"), ("_res_", "R"), ("diode", "D"), ("pnp", "Q"), ("npn", "Q"), ("cap", "C"))
+    renamed = {"special_nfet_01v8": "nfet_01v8", "cap_mim_m3_1": "model__cap_mim",
+               "cap_mim_m3_2": "model__cap_mim_m4"}
+
+    def card(m):
+        name, nets, model, rest = m.groups()
+        kind = next((k for part, k in kinds if part in "_" + model.lower()), None)
+        p = {k.lower(): v for k, v in re.findall(r"(\w+)\s*=\s*(\S+)", rest)}
+        try:
+            n = float(p.get("m", 1))
+            if kind == "C" and "w" in p:
+                w, l = float(p["w"]), float(p["l"])
+                rest = " A=%.12g P=%.12g" % (n * w * l, n * 2 * (w + l))
+            elif kind == "D":  # the kit's are µm² times 1e12 and µm times 1e6
+                rest = " A=%.12g P=%.12g" % (n * float(p["area"]) / 1e12, n * float(p["perim"]) / 1e6)
+            elif kind == "Q":
+                rest = " NE=%.12g" % (n * float(p.get("ne", 1)))
+        except (KeyError, ValueError):
+            return m.group(0)
+        model = renamed.get(model.lower(), model)
+        return "%s%s %s sky130_fd_pr__%s%s" % (kind, name, nets, model, rest) if kind else m.group(0)
+
+    return re.sub(r"(?im)^x(\S+) +(.*?) +sky130_fd_pr__(\S+)(.*)$", card, re.sub(r"\n\+", " ", text))
 
 
 def lyrdb_counts(path):
@@ -383,7 +421,13 @@ def klayout_check(job):
     log = os.path.join(job["work"], "%s.%s.log" % (job["top"], stage))
     extracted = os.path.join(job["work"], job["top"] + "_extracted.cir")
     forget(extracted)
-    argv = klayout_command(klayout, path, stage, job["gds"], job["top"], report, job["netlist"], job["work"])
+    netlist, sky130 = job["netlist"], stage == "lvs" and "$convert_subckts" in read(path)
+    if sky130:
+        netlist = os.path.join(job["work"], job["top"] + ".klayout.spice")
+        with open(netlist, "w", encoding="utf-8") as f:
+            f.write(sky130_cards(read(job["netlist"])))
+    argv = klayout_command(klayout, path, stage, job["gds"], job["top"], report, netlist, job["work"])
+    argv += SKY130_LVS if sky130 else []
     code = run(argv, job["work"], log)
     text, rel = read(log), job["rel"]
     if stage in ("drc", "erc"):
@@ -404,7 +448,7 @@ def klayout_check(job):
                     % (code, rel(log), (": " + " | ".join(cause)) if cause else ""),
                     "log": rel(log), "script": path}
         # A property difference is a mismatch to KLayout's comparer: a match that compared has none.
-        facts = lvs_facts(verdict, False, compares_properties(path), extracted)
+        facts = lvs_facts(verdict, False, compares_properties(path, read(netlist)), extracted)
         if verdict and os.path.isfile(extracted) and "opens" not in facts:
             return {"clean": None, "why": "the script found no device in the layout, so it compared "
                     "nothing (log: %s)" % rel(log), "log": rel(log), "script": path}

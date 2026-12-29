@@ -195,6 +195,28 @@ def main():
     assert plugin.lvsdb_pins(ground % (s + g + d, pairs), "inv") == ["pin S is labelled d in the layout"]
     assert plugin.lvsdb_pins("", "inv") is None and plugin.lvsdb_pins(db % (s, pairs), "nand") is None
 
+    # SKY130's KLayout script gets cards of the kinds and sizes it compares, and the switches to read
+    # them; any other script gets the netlist as it is.
+    kit, own = "sky130_fd_pr__", ".subckt dp a b\nX1 a b dp2 w=1\n.ends\n"
+    for card, want in (("XM1 d g s b %snfet_01v8 L=0.15 W=1\n+ nf=2 m=3", "MM1 d g s b %snfet_01v8 L=0.15 W=1  nf=2 m=3"),
+                       ("xsw d g s b %sspecial_nfet_01v8 w=1 l=1", "Msw d g s b %snfet_01v8 w=1 l=1"),
+                       ("XC1 a b %scap_mim_m3_1 W=2 L=3 m=4", "CC1 a b %smodel__cap_mim A=24 P=40"),
+                       ("XC1 a b %scap_mim_m3_1 W=wide L=3", "XC1 a b %scap_mim_m3_1 W=wide L=3"),
+                       ("XD1 a b %sdiode_pd2nw_05v5 area=1.5e+13 perim=16000000", "DD1 a b %sdiode_pd2nw_05v5 A=15 P=16"),
+                       ("XR1 a b s %sres_xhigh_po_0p35 L=2 mult=1 m=1", "RR1 a b s %sres_xhigh_po_0p35 L=2 mult=1 m=1"),
+                       ("XQ1 c b e %spnp_05v5_W3p40L3p40 m=8", "QQ1 c b e %spnp_05v5_W3p40L3p40 NE=8")):
+        assert plugin.sky130_cards(own + card % kit + "\n") == own + want % kit + "\n", card
+    kl, net = os.path.join(root, "kl"), {"netlist": "x.net", "programs": {"klayout": {"path": os.path.join(root, "kl")}}}
+    for name, text in (("kl", "#!/bin/sh\necho \"$*\"\n"), ("x.net", "XC1 a b sky130_fd_pr__cap_mim_m3_1 W=1 L=1\n"),
+                       ("a.lvs", "if $convert_subckts\n"), ("b.lvs", "schematic($schematic)\n")):
+        with open(os.path.join(root, name), "w") as f:
+            f.write(text)
+    os.chmod(kl, 0o755)
+    for deck, there in (("a.lvs", True), ("b.lvs", False)):
+        said = plugin.read(os.path.join(root, plugin.check(dict(req, stage="lvs", deck=deck, **net), root)["log"]))
+        assert ("scale=true" in said) is there and ("schematic=%s/x.net" % os.path.realpath(root) in said) is not there, said
+    assert "\nCC1" in "\n" + plugin.read(os.path.join(root, ".schemify/tools/lvs/dp/work/dp.klayout.spice"))
+
     # The top cell reaches Tcl and file names: name characters only.
     refused(lambda: plugin.check(dict(req, top="dp; exec sh"), root), "is not a cell name")
     refused(lambda: plugin.check(dict(req, top="dp\n"), root), "is not a cell name")
@@ -217,11 +239,13 @@ def main():
     lvs = os.path.join(root, "kit", "x.lvs")
     os.makedirs(os.path.join(root, "kit", "rule_decks"))
     for name, text, want in (("x.lvs", "compare\n", True), ("y.rb", "# fine\n", True),
-                             ("rule_decks/z.lvs", 'ignore_parameter("m", "w")\n', False)):
+                             ("rule_decks/z.lvs", 'ignore_parameter("NPN_1", "AE")\n', True),
+                             ("rule_decks/z.lvs", 'ignore_parameter("NPN_1", "AE")\nignore_parameter("nmos", "w")\n', False),
+                             ("rule_decks/z.lvs", 'ignore_parameter(name, "w")\n', False)):
         with open(os.path.join(root, "kit", name), "w") as f:
             f.write(text)
-        assert plugin.compares_properties(lvs) is want, name
-    assert not plugin.compares_properties(os.path.join(root, "kit", "none.lvs"))
+        assert plugin.compares_properties(lvs, "M1 d g s b NMOS w=1") is want, text
+    assert not plugin.compares_properties(os.path.join(root, "kit", "none.lvs"), "")
 
     # Markers: the first boxes of a rule, um to nm; another cell's and nonsense are left out.
     db = os.path.join(root, "x.lyrdb")

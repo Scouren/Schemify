@@ -29,7 +29,10 @@ An LVS is clean only when the devices, their sizes and the pins of the top cell 
 that do not touch is a mismatch too: its netlist joins them by name, so Netgen cannot see it. KLayout matches the wiring
 alone, so the plugin compares the pins' names itself, from the database the script writes to `$report`
 (all but the substrate's, which the script names). A comparison that
-found no device in the layout, or wrote no such database, gives no verdict. GPurify's LVS does not look at the pins'
+found no device in the layout, or wrote no such database, gives no verdict. SKY130's KLayout script reads the cards the
+kit's symbols write (`XM1 d g s b sky130_fd_pr__nfet_01v8 L=0.15 W=1`) only with `convert_subckts=true scale=true`, which
+the plugin gives it, and its capacitors, diodes and bipolars only by area, perimeter and emitters: the plugin gives it a
+copy of the netlist with those (`work/<cell>.klayout.spice`). GPurify's LVS does not look at the pins'
 names.
 
 A check a tool cannot run is refused, naming the tools that can. KLayout scripts get `-rd
