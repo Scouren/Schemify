@@ -11,7 +11,7 @@
     self.submodules = true;
     # The native CLI `schemify-interop` (PDK installs through ciel, xschem import/export; the
     # app finds it on PATH only), pinned to Interoperate's `main`.
-    interop.url = "github:Scouren/Interoperate/e8aadb7163bcb2a750d4542dddb18a3a65d884ef";
+    interop.url = "github:Scouren/Interoperate/799613f91becdf9e58436cfb060028f3232ee873";
     interop.inputs.nixpkgs.follows = "nixpkgs";
     # SPRack's own flake (the submodule): VACASK and openvaf-r for the dev shell.
     sprack.url = "path:./deps/sprack";
