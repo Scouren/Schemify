@@ -155,7 +155,7 @@ return {
   { "style", "viewsw-rest", bg = "@active", fg = "@text", hover_bg = "@active", radius = 0,
     pad = 11, height = 22, font = 12 },
   { "style", "view-head", bg = "@raised" },
-  { "style", "results-logerr", fg = "@error" },
+  { "style", "results-logerr", fg = "@error", active_bg = "@sel" },
   { "style", "lay-none-why", fg = "@text" },
   { "style", "lay-none-from", fg = "@dim" },
   { "style", "canvas-start-step", fg = "8a909a", accel_fg = "8a909a", hover_bg = "24272d" },
@@ -276,7 +276,7 @@ return {
   { "style", "results-note", fg = "@dim" },
   { "style", "results-why", fg = "@error" },
   { "style", "results-yield", fg = "@accent-fg" },
-  { "style", "results-code", fg = "@text-2" },
+  { "style", "results-code", fg = "@text-2", active_bg = "@sel" },
   { "style", "results-tab", bg = "@raised" },
   { "style", "results-tab-on", bg = "@accent-bg", hover_bg = "@accent-bg" },
   { "style", "results-pick", bg = "@raised" },
@@ -341,6 +341,7 @@ return {
   { "style", "canvas.light.15", fg = "4e0a5c" },
   { "style", "canvas.light.17", fg = "5c180a" },
   { "style", "canvas.light.21", fg = "878704" },
+  { "style", "canvas.light.annot", fg = "00708c" }, -- the values a run writes on the schematic
 
   -- --- cell settings panel --------------------------------------------------------------------------
   { "style", "cell-pane", bg = "@surface", border_color = "@line" },

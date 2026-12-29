@@ -36,16 +36,18 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor, t: ?rs.Tables) Err
     try rec.attr(w, "style", "results-log");
     if (rv.log_job == null) return;
     assert(rv.log_fail <= rv.log.items.len);
-    var at: usize = 0;
-    var n: usize = 0;
-    while (at < rv.log.items.len) : (n += 1) {
-        const end = std.mem.indexOfScalarPos(u8, rv.log.items, at, '\n') orelse rv.log.items.len;
-        const bad = rv.tab == .output and rv.log_fail > 0 and at >= rv.log_fail;
-        const id = try fmt(a, "results.logline.{d}", .{n});
-        const style = if (bad) "results-logerr" else "results-code";
-        try rec.label(w, id, "results.log", rv.log.items[at..end], style);
-        at = end + 1;
+    try text(w, "results.log", rv.log.items, "results-code");
+    // Where the simulator's own errors begin: `gui/lines.zig` draws them so.
+    if (rv.tab == .output and rv.log_fail > 0) {
+        try rec.attr(w, "label", try fmt(a, "{d}", .{rv.log_fail}));
     }
+}
+
+/// `said` in pane `parent` as the view's lines, to mark and copy (`gui/lines.zig`).
+pub fn text(w: *Writer, comptime parent: []const u8, said: []const u8, style: []const u8) !void {
+    try rec.node(w, parent ++ ".text", "prose", parent);
+    try rec.attr(w, "value", said);
+    try rec.attr(w, "style", style);
 }
 
 fn tabs(w: *Writer, a: Allocator, e: *const Editor) Error!void {
@@ -134,7 +136,8 @@ const TRACES = [_][]const u8{
 fn bar(w: *Writer, a: Allocator, e: *const Editor, p: *const wave.RawPlot) Error!void {
     const s = &e.sim;
     const v = &s.wv;
-    try rec.panel(w, "waves.bar", "waves.right", "waves-bar");
+    try rec.node(w, "waves.bar", "tabs", "waves.right"); // it scrolls in a narrow pane
+    try rec.attr(w, "style", "waves-bar");
     if (v.file.items.len > 0) {
         const name = std.fs.path.basename(v.file.items);
         try rec.label(w, "waves.file", "waves.bar", name, "waves-name");
@@ -175,11 +178,11 @@ fn bar(w: *Writer, a: Allocator, e: *const Editor, p: *const wave.RawPlot) Error
     }
     if (v.at[0]) |x0| if (v.at[1]) |x1| if (x0 != x1) {
         const unit = p.vars[0].kind.unit();
-        var text: []const u8 = try fmt(a, "B-A {s}", .{try results.value(a, x1 - x0, unit)});
-        if (p.vars[0].kind == .time) text = try fmt(a, "{s}, {s}", .{
-            text, try results.value(a, 1 / @abs(x1 - x0), "Hz"),
+        var apart: []const u8 = try fmt(a, "B-A {s}", .{try results.value(a, x1 - x0, unit)});
+        if (p.vars[0].kind == .time) apart = try fmt(a, "{s}, {s}", .{
+            apart, try results.value(a, 1 / @abs(x1 - x0), "Hz"),
         });
-        try rec.label(w, "waves.apart", "waves.bar", text, "waves-name");
+        try rec.label(w, "waves.apart", "waves.bar", apart, "waves-name");
     };
 }
 
@@ -192,13 +195,13 @@ fn values(w: *Writer, a: Allocator, p: *const wave.RawPlot) Error!void {
     try rec.node(w, "waves.values", "scroll", "waves.right");
     try rec.attr(w, "style", "results-log");
     var n: usize = 0;
+    var out: std.ArrayList(u8) = .empty;
     for (p.vars, 0..) |v, col| {
         if (n == LISTED) break;
         if (unknown(p, col)) continue;
         n += 1;
         const x = try results.value(a, p.col(col)[0], v.kind.unit());
-        const text = try fmt(a, "{s:<24} {s}", .{ v.name, x });
-        const id = try fmt(a, "waves.value.{d}", .{col});
-        try rec.label(w, id, "waves.values", text, "results-code");
+        try out.print(a, "{s:<24} {s}\n", .{ v.name, x });
     }
+    try text(w, "waves.values", out.items, "results-code");
 }

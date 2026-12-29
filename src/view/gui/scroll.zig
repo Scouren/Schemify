@@ -57,9 +57,7 @@ pub const Window = struct {
 pub const WINDOWED = [_]struct { id: []const u8, pitch: f32 }{
     .{ .id = "checks.list", .pitch = 19 },
     .{ .id = "results.jobs", .pitch = 19 },
-    .{ .id = "results.log", .pitch = 15 },
     .{ .id = "waves.signals", .pitch = 18 },
-    .{ .id = "waves.values", .pitch = 15 },
     .{ .id = "dialog.choose.list", .pitch = 22 },
     .{ .id = "dialog.palette.list", .pitch = 22 },
 };
@@ -415,6 +413,8 @@ pub fn sideFrame(w: *const Walk, i: NodeIx, top: NodeIx, s: *Style) void {
     if (sideways(w, i)) {
         s.clip = true;
         s.scroll[0] = w.ch.side.off;
+        const bar = w.f.lastRect(idOf(w.m.t, i).with(5));
+        if (bar.y1 > bar.y0) s.pad[3] += BAR_PX; // under the rows, not over the last one
     } else if (sideways(w, top)) s.min[0] = @max(s.min[0], w.ch.side.wide);
 }
 
@@ -446,7 +446,10 @@ pub fn sideEnd(w: *Walk, i: NodeIx) void {
     }
     if (limit >= 1 and room > 0) {
         const long = @max(room * room / wide, BAR_MIN);
-        const n = w.f.leaf(idOf(t, i).with(5), .{
+        const id = idOf(t, i).with(5);
+        const was = w.f.lastRect(id);
+        if (was.y1 <= was.y0) w.f.ctx.waker.post(); // new: the rows make room for it next
+        const n = w.f.leaf(id, .{
             .float = true,
             .offset = .{
                 at.off / limit * (room - long) + at.off,
@@ -457,7 +460,7 @@ pub fn sideEnd(w: *Walk, i: NodeIx) void {
         const r = w.f.interact(n, .any);
         const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
         w.f.setFill(n, .hex(BAR_COLORS[state]));
-        if (r.pressed) w.ch.grab = x - w.f.lastRect(idOf(t, i).with(5)).x0;
+        if (r.pressed) w.ch.grab = x - was.x0;
         if (r.held and room > long) off = (x - view.x0 - pad - w.ch.grab) / (room - long) * limit;
     }
     off = std.math.clamp(off, 0, limit);

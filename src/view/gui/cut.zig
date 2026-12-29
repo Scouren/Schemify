@@ -61,6 +61,41 @@ pub fn monoAdvance() f32 {
     return ofFace(&mono_face.?, '0');
 }
 
+/// The byte of `text`, `to` at most, up to which from `from` on the monospace face has every
+/// character.
+pub fn monoEnd(text: []const u8, from: usize, to: usize) usize {
+    assert(from <= to);
+    assert(to <= text.len);
+    if (!real_text) return to;
+    _ = monoAdvance();
+    var at = from;
+    while (at < to) {
+        const n = std.unicode.utf8ByteSequenceLength(text[at]) catch 1;
+        if (n == 1) {
+            at += 1;
+            continue;
+        }
+        const c = std.unicode.utf8Decode(text[at..@min(at + n, to)]) catch return at;
+        if (mono_face.?.cmap.glyph(c) == 0) return at;
+        at += n;
+    }
+    return to;
+}
+
+/// How much lower a row of the window's own face has its baseline than one of the monospace face,
+/// in font sizes.
+pub fn monoDrop() f32 {
+    if (!real_text) return 0;
+    _ = extent("0", .{ .px = 1 });
+    _ = monoAdvance();
+    return rise(&faces[0].?.face) - rise(&mono_face.?);
+}
+
+fn rise(f: *const Face) f32 {
+    const up: f32 = @floatFromInt(f.ascender);
+    return up / @as(f32, @floatFromInt(f.units_per_em));
+}
+
 fn read(bytes: []const u8) Known {
     assert(bytes.len > 0);
     // tidy: allow(swallowed-error) the window parsed the same bytes to draw any text at all
@@ -187,6 +222,15 @@ test "a long name of one word keeps its end, which is what tells it from the nex
     const words = cut("Stop at the next junction of it", 60, ten, &buf);
     try t.expect(std.mem.endsWith(u8, words, "..."));
     try t.expectEqualStrings("...", cut(a, 3, ten, &buf));
+}
+
+test "the monospace face ends before a character it lacks" {
+    const t = std.testing;
+    real_text = true;
+    defer real_text = false;
+    try t.expectEqual(3, monoEnd("4.2\u{b5}A", 0, 6));
+    try t.expectEqual(6, monoEnd("4.2\u{b5}A", 5, 6));
+    try t.expect(monoDrop() > 0);
 }
 
 test "in the window's own face a label is cut by what its letters take" {

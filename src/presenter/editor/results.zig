@@ -155,11 +155,13 @@ fn errors(w: *Writer, a: Allocator, res: anytype) Error!void {
         try said[at].jobs.append(a, j);
     }
     assert(n <= ERRORS_MAX);
-    for (said[0..n], 0..) |s, i| {
-        const text = try fmt(a, "{s}: {s}", .{ try jobList(a, s.jobs.items), s.msg });
-        const id = try fmt(a, "results.err.{d}", .{i});
-        try rec.prose(w, a, id, "results.pane", text, "results-why");
+    if (n == 0) return;
+    var out: std.ArrayList(u8) = .empty;
+    for (said[0..n]) |s| {
+        try out.print(a, "{s}: {s}\n", .{ try jobList(a, s.jobs.items), s.msg });
     }
+    try rec.panel(w, "results.errs", "results.pane", "results-why");
+    try job_view.text(w, "results.errs", out.items, "results-logerr");
 }
 
 /// Runs of jobs a list names; the rest is counted.
@@ -264,7 +266,8 @@ fn history(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const rv = &e.sim.rv;
     assert(rv.history.items.len <= rs.HISTORY_MAX);
     if (rv.history.items.len == 0 and rv.loaded == null) return;
-    try rec.panel(w, "results.hist", "results.pane", "results-tools");
+    try rec.node(w, "results.hist", "tabs", "results.pane"); // it scrolls when they are many
+    try rec.attr(w, "style", "results-tools");
     try rec.label(w, "results.hist.title", "results.hist", "Runs:", "results-note");
     if (e.sim.ownRun()) {
         try rec.node(w, "results.hist.now", "button", "results.hist");
@@ -574,7 +577,7 @@ test "the table sorts by a column and again reversed, filters by text and failur
     try t.expect(std.mem.indexOf(u8, tt, "node results.row.2 ") == null);
 }
 
-test "jobs that failed for one reason are one line, in the theme's error colour" {
+test "jobs that failed for one reason are one line, in the theme's error colour, to be copied" {
     const t = std.testing;
     var diags: std.ArrayList(T.format.Diagnostic) = .empty;
     defer diags.deinit(t.allocator);
@@ -594,12 +597,10 @@ test "jobs that failed for one reason are one line, in the theme's error colour"
     var buf: [1 << 15]u8 = undefined;
     const out = try pane(&e, &arena, &buf);
     try t.expectEqual(1, std.mem.count(u8, out, "was not found"));
-    try t.expect(std.mem.indexOf(u8, out, "jobs 0\\\\-3\\\\: x\\\\.va\\\\:7") != null);
-    try t.expect(std.mem.indexOf(u8, out, "job 1\\\\: no raw file") != null);
-    const line = "node results.err.0 prose\n  parent results.pane\n";
-    const at = std.mem.indexOf(u8, out, line) orelse return error.NoLine;
-    const end = std.mem.indexOfPos(u8, out, at + line.len, "node ") orelse out.len;
-    try t.expect(std.mem.indexOf(u8, out[at..end], "style \"results-why\"\n") != null);
+    const want = "node results.errs.text prose\n  parent results.errs\n" ++
+        "  value \"jobs 0-3: " ++ why ++ "\\njob 1: no raw file\\n\"\n" ++
+        "  style \"results-logerr\"\n";
+    try t.expect(std.mem.indexOf(u8, out, want) != null);
 }
 
 test "a list of jobs: runs, alone, and no longer than a line" {

@@ -1,5 +1,5 @@
 == base @default
-edits 4405 rejects 0
+edits 4407 rejects 0
 == compose light=false
 strings 1557 live 0
 owners ""
@@ -741,23 +741,23 @@ s 241 "results-pass-wide" 00004802 fg=7340287 pad=5 width=180
 s 242 "results-fail-wide" 00004802 fg=3221225727 pad=5 width=180
 s 243 "results-dim" 00004802 fg=2425393407 pad=5 width=90
 s 244 "results-note" 00000802 fg=1886417151 pad=3
-s 245 "results-why" 00001c02 fg=3221225727 font=12 pad=9 pad-y=3
+s 245 "results-why" 00041c02 fg=3221225727 font=12 pad=9 pad-y=3 dir=0
 s 246 "results-few" 00042800 pad=6 gap=1 dir=0
 s 247 "results-few-rows" 00042000 gap=1 dir=0
 s 248 "results-many" 00052800 pad=6 gap=1 height=138 dir=0
 s 249 "results-rows" 00062000 gap=1 grow=1 dir=0
 s 250 "results-log" 00061800 pad=9 pad-y=4 grow=1 dir=0
-s 251 "results-code" 00110402 fg=808464639 font=12 height=15 face=3
+s 251 "results-code" 00000412 fg=808464639 active-bg=3033923327 font=12
 s 252 "results-tab" 00010801 bg=3907578111 pad=6 height=16
 s 253 "results-tab-on" 00010801 bg=2431553791 pad=6 height=16
-s 254 "results-tools" 00052800 pad=3 gap=6 height=26 dir=1
+s 254 "results-tools" 00052801 bg=0 pad=3 gap=6 height=26 dir=1
 s 255 "results-filter" 00004000 width=220
 s 256 "results-dock" 00020000 grow=1
 s 257 "docs-graph" 00010000 height=170
 s 258 "waves" 000e0000 grow=1 dir=1 stretch=1
-s 259 "waves-left" 00044001 bg=4294967295 width=200 dir=0
+s 259 "waves-left" 01044001 bg=4294967295 width=200 dir=0 max-share=30
 s 260 "waves-right" 00060000 grow=1 dir=0
-s 261 "waves-bar" 00052800 pad=6 gap=6 height=24 dir=1
+s 261 "waves-bar" 00052801 bg=0 pad=6 gap=6 height=24 dir=1
 s 262 "waves-name" 00000400 font=12
 s 263 "waves-find" 00010000 height=22
 s 264 "waves-signals" 00061801 bg=4294967295 pad=4 pad-y=2 grow=1 dir=0
@@ -773,7 +773,7 @@ s 273 "wave-5" 00010402 fg=2320110335 font=12 height=18
 s 274 "wave-6" 00010402 fg=1781907711 font=12 height=18
 s 275 "wave-7" 00010402 fg=525320447 font=12 height=18
 s 276 "wave-8" 00010402 fg=3089794815 font=12 height=18
-s 277 "results-logerr" 00110402 fg=3221225727 font=12 height=15 face=3
+s 277 "results-logerr" 00000412 fg=3221225727 active-bg=3033923327 font=12
 s 278 "results-yield" 00000002 fg=440044287
 s 279 "results-pick" 00014801 bg=3907578111 pad=2 width=50 height=16
 s 280 "results-pick-sel" 00014801 bg=2431553791 pad=2 width=50 height=16

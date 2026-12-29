@@ -197,8 +197,8 @@ fn overwritten(line: []const u8) []const u8 {
     return if (std.mem.lastIndexOfScalar(u8, l, '\r')) |i| l[i + 1 ..] else l;
 }
 
-/// Most bytes of a line shown.
-const LINE_MAX = 400;
+/// Most bytes of a line shown: a longer one is data written into it, a source's points.
+const LINE_MAX = 4096;
 
 /// `line` and a newline, with bytes that are no text as `?`, and a longer one cut.
 fn appendClean(gpa: Allocator, out: *std.ArrayList(u8), line: []const u8) Allocator.Error!void {
