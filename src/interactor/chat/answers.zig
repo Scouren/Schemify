@@ -293,8 +293,7 @@ pub fn addBlock(c: *Chat, e: *Editor, arg: []const u8) !void {
     const cell = if (arg.len > 0) arg else std.mem.trimStart(u8, own, "/");
     const block = std.fs.path.stem(cell);
     if (try harness.gates.addBlock(&c.h, a, block, cell)) |why| return e.say(why);
-    try e.sayf("{s} is a block of the design flow: the agent checks its steps off, from " ++
-        "schematic to layout", .{block});
+    try e.sayf("{s} is a block of the design flow: the agent checks its steps off", .{block});
 }
 
 /// The click on a ⋮ menu row that takes an Always back (`core.agent.deny.g<id>`). Whether there

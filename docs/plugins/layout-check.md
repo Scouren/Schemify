@@ -47,7 +47,9 @@ it. A deck's own layout, source and report statements are left out of its copy t
 wrapper names those), the reports come back the same way, and the directory is removed. A deck
 path that is not on this machine is the host's own and never leaves it. The checks child sees
 `~/.ssh` read only (the app adds it to the sandbox, never the home directory), `SSH_AUTH_SOCK`
-and the network.
+and the network. A project's PDK is often a link in its `kits/`: the child reads what such a link points
+to, but no home, no directory around the project and nothing hidden in the home (`.volare` and `.ciel`
+excepted).
 
 ### The step rows
 
