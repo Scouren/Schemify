@@ -26,8 +26,8 @@ const todo = @import("todo.zig");
 const turn = @import("turn.zig");
 const queue = @import("queue.zig");
 const ask_mod = @import("ask.zig");
-/// Find's bar and its scan of the rows.
 pub const activity = @import("activity.zig");
+/// Find's bar and its scan of the rows.
 pub const find = @import("find.zig");
 const icons = @import("icons.zig");
 const agents = @import("../../entity/agent/agents.zig");
@@ -40,6 +40,8 @@ pub const Look = find.Look;
 /// What the calls' and the other rows' records are made of.
 pub const call_rows = calls;
 pub const log_rows = rows_mod;
+/// A message of the person's, which may be folded.
+pub const said_rows = @import("said.zig");
 /// Dangerously Allow's nodes (the interactor answers them).
 pub const danger = @import("danger.zig");
 
@@ -132,6 +134,8 @@ pub const Inputs = struct {
     notice: []const u8 = "",
     /// The pane lies under the canvas: wide and low.
     wide: bool = false,
+    /// And so low that an ask takes the place of what waits.
+    low: bool = false,
     /// The picked model takes an effort, as far as is known.
     thinks: bool = true,
     /// The composer's menu (empty: shut), its highlighted row, and how many more names fit.
@@ -300,7 +304,7 @@ fn dock(w: *Writer, in: Inputs) Writer.Error!void {
     assert(in.pane.cards.items.len <= chat.pane.CARDS_MAX);
     try node(w, "agent.dockwrap", "panel", "agent.pane", "chat-dock-wrap");
     try node(w, "agent.dock", "panel", "agent.dockwrap", "chat-dock");
-    const room = in.menu.len == 0 and !(in.wide and in.ask != null);
+    const room = in.menu.len == 0 and !(in.low and in.ask != null);
     if (room and waits(in)) {
         const kind = if (in.ask == null or in.pane.peek.count() > 0) "scroll" else "panel";
         try node(w, "agent.over", kind, "agent.dock", "chat-over");

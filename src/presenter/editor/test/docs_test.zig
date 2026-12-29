@@ -138,8 +138,17 @@ test "a new block has the keyboard, what is typed is kept, and Escape drops it" 
     try runNode(&e, "docs.var_ok", "", "");
     try t.expectEqualStrings("ib_ref", Named.is(&e, row));
     for ([_][]const u8{ "gm_target", "2x", "" }) |no| { // taken, not a word, blank
+        e.dialogs.focus_next = null;
         try runNode(&e, "docs.var_ok", no, name);
         try t.expectEqualStrings("ib_ref", Named.is(&e, row));
+        try t.expectEqualStrings(name, e.dialogs.focus_next.?); // to write another
+    }
+    // Enter in the name goes to the value, and there it stays: never to the canvas.
+    var expr_buf: [32]u8 = undefined;
+    const expr = try std.fmt.bufPrint(&expr_buf, "docs.b.{d}.expr", .{row});
+    for ([_][2][]const u8{ .{ "ib_ref", name }, .{ "5u", expr } }) |x| {
+        try runNode(&e, "docs.var_ok", x[0], x[1]);
+        try t.expectEqualStrings(expr, e.dialogs.focus_next.?);
     }
     try runNode(&e, "field.typed", "other", name);
     editor.docs_cmd.drop(&e);

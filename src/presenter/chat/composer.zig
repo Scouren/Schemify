@@ -104,12 +104,13 @@ fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(w.end > start);
 }
 
-/// Send, or while a turn runs Stop and Queue.
+/// Send, or while a turn runs Stop, and once there are words Queue.
 fn buttons(w: *Writer, in: view.Inputs) Writer.Error!void {
     const has = std.mem.trim(u8, in.pane.draft.items, " \t\r\n").len > 0;
     if (in.busy) {
         const halt = "Stop (Esc or Ctrl+D)";
         try round(w, "agent.halt", "chat-stopping", halt, icons.ICON_STOP, "agent.cancel");
+        if (!has) return;
     }
     const name = if (in.busy)
         "Send when the agent is done (Enter) · at once (Alt+Enter)"

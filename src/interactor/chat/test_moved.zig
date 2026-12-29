@@ -112,6 +112,30 @@ test "Accept keeps the lines the person changed since a body was staged" {
     try t.expect(std.mem.indexOf(u8, w.chat().h.told.items, "merged with lines") != null);
 }
 
+test "the design alone taken back: the question shuts, and the cards say so" {
+    var w: World = undefined;
+    try start(&w);
+    defer w.deinit();
+    const c = w.chat();
+    _ = try c.conv.rows.push(t.allocator, .user, .ok, "size it", "");
+    try w.frame(); // which takes the checkpoint of that message
+    try stage(&w, try with(&w, 3, "    x = 2;"), "theirs");
+    try w.ok("file.stage", "{\"path\":\"a.py\",\"text\":\"x = 1\\n\",\"label\":\"gen\"}");
+    try w.frame();
+    try accept(&w);
+    try w.click(.agent_approve, try w.mark());
+    try t.expect(w.file("a.py") != null);
+    for (c.pane.cards.items) |x| try t.expectEqual(.accepted, x.state);
+    try w.click(.agent_edit, "0");
+    try t.expect(w.drawn("node core.agent.restore.0 button\n"));
+    try w.click(.agent_restore, "0");
+    try t.expect(c.pane.back == null and w.file("a.py") == null);
+    try t.expect(std.mem.indexOf(u8, try body(&w), "x = 1;") != null);
+    try t.expectEqual(2, c.pane.cards.items.len);
+    for (c.pane.cards.items) |x| try t.expectEqual(.undone, x.state);
+    try t.expect(w.drawn("label \"Taken back\"") and !w.drawn("label \"Accepted\""));
+}
+
 test "lines both changed: Accept refuses once, says where, and tells the agent" {
     var w: World = undefined;
     try start(&w);

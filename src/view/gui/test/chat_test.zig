@@ -15,6 +15,7 @@ const harness = @import("../../../interactor/harness/harness.zig");
 const doc = @import("../../../entity/doc/doc.zig");
 const platform = @import("../../../interactor/platform/platform.zig");
 const app_mod = @import("../../../app.zig");
+const editor = @import("../../../interactor/commands/editor.zig");
 const chat_mod = @import("../../../interactor/chat/chat.zig");
 const chat_icons = @import("../../../presenter/chat/icons.zig");
 
@@ -477,6 +478,18 @@ test "going back to a message by the mouse: Undo under it, Escape, the tick off,
         }
     }.f);
     try t.expect(!composed(w.sc(), "core.agent.restore.b0"));
+    // The design alone: it is taken back, and the question is answered.
+    try t.expectEqual(1, w.chat().h.undos.items.len);
+    s = try w.click(&s, "core.agent.restore.0");
+    try t.expectEqual(0, w.chat().h.undos.items.len);
+    try t.expectEqual(null, w.chat().pane.back);
+    try t.expectEqual(@as(u32, 2), rows(&w).len());
+    s = try w.click(&s, "agent.edit.0");
+    s = try w.until(struct {
+        fn f(x: *World) bool {
+            return composed(x.sc(), "core.agent.restore.c0") and !x.sc().ed.flags.ui_stale;
+        }
+    }.f);
     _ = try w.click(&s, "core.agent.restore.c0");
     try t.expectEqual(@as(u32, 0), rows(&w).len());
     try t.expectEqualStrings("size it", w.chat().pane.draft.items);
@@ -1416,14 +1429,17 @@ test "Alt+Y answers the ask on screen, and only one that has been there; Escape 
     w.sc().chrome.ask_at = 99.9;
     try typeAt(&w, 100, "press 28 alt\nframe\n");
     try t.expect(waits(v));
-    // Other chords, letters alone, and a key while the composer has no keyboard: nothing.
+    // Other chords and letters alone: nothing.
     try typeAt(&w, 200, "press 28\nframe\npress 28 ctrl\nframe\npress 28 shift alt\nframe\n");
     try t.expect(waits(v));
-    w.sc().chrome.focus = .none;
+    // The person draws when it comes: the key its button shows answers from there too.
+    const canvas = "frame\nviewport 800 600\nframe\npointer 200 300\nframe\nbuttons left\n" ++
+        "frame\nbuttons\nframe\n";
+    _ = try replay.run(&w.app, canvas);
+    try t.expectEqual(ui.Sym.none, w.sc().chrome.focus);
+    try t.expect(waits(v));
     const later = "frame\ntime 300\nviewport 800 600\nframe\npress 28 alt\nframe\nframe\n";
     _ = try replay.run(&w.app, later);
-    try t.expect(waits(v));
-    try typeAt(&w, 400, "press 28 alt\nframe\n");
     try t.expect(!waits(v));
     const ask = askRow(&w).?;
     for (v.rows.rows.items(.ask), v.rows.rows.items(.kind), v.rows.rows.items(.state)) |x, k, st| {
@@ -1488,7 +1504,8 @@ test "Alt+N denies; Up takes the last words back, Shift+Tab cycles the mode, Ctr
     try t.expectEqual(.off, w.chat().pane.allow);
     try typeAt(&w, 300, "press 82\nframe\nframe\n");
     try t.expectEqualStrings("make M1 wider", w.chat().pane.draft.items);
-    try typeAt(&w, 300, "press 9 ctrl\nframe\nframe\n");
+    // From the box it goes to the bar, also when that is open already.
+    for (0..2) |_| try typeAt(&w, 300, "press 9 ctrl\nframe\nframe\n");
     try t.expect(composed(w.sc(), "agent.find.text"));
     try t.expectEqual(w.sc().strings.find("agent.find.text").?, w.sc().chrome.focus);
 }
@@ -1537,6 +1554,40 @@ test "a long log: Page Up, Jump to latest with what came since, and find goes to
     const row = try rectOf(&s, w.sc(), "agent.r7");
     const pane = try rectOf(&s, w.sc(), "agent.log");
     try t.expect(row.y0 >= pane.y0 - 1 and row.y1 <= pane.y1 + 1);
+}
+
+test "find goes to the match itself, in an answer longer than the pane and in a folded message" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    _ = try openPane(&w);
+    const c = &w.chat().conv;
+    var said: std.Io.Writer.Allocating = .init(w.arena.allocator());
+    for (0..60) |i| try said.writer.print("line {d}.\n\n", .{i});
+    _ = try c.rows.push(t.allocator, .user, .ok, said.written(), "");
+    _ = try c.rows.push(t.allocator, .text, .ok, said.written(), "");
+    try t.expect(try w.sc().ed.chat.pushClick(t.allocator, .agent_toggle, "find"));
+    // The answer's, then the message's, which opens for it; then a word both have 60 times.
+    const steps = [_][3][]const u8{
+        .{ "find?line 40.", "agent.r1", "2 of 2" }, .{ "find_prev", "agent.r0", "1 of 2" },
+        .{ "find?line", "agent.r1", "120 of 120" }, .{ "find_next", "agent.r0", "1 of 120" },
+    };
+    for (steps) |x| {
+        const typed = std.mem.startsWith(u8, x[0], "find?");
+        const cmd: editor.Cmd = if (typed) .agent_pick else .agent_toggle;
+        try t.expect(try w.sc().ed.chat.pushClick(t.allocator, cmd, x[0]));
+        // In one recording: a new one lays the window out anew.
+        const four = "frame\nframe\nframe\nframe\n";
+        const script = "frame\nviewport 800 600\n" ++ four ++ four ++ four ++ four;
+        const s = try replay.runWith(&w.app, script, World.REAL);
+        try t.expectEqualStrings(x[2], labelOf(w.sc(), "agent.find.count"));
+        const pane = try rectOf(&s, w.sc(), "agent.log");
+        const y = (try rectOf(&s, w.sc(), x[1])).y0 + w.sc().chrome.select.mark.?.y;
+        if (y >= pane.y0 and y + 16 <= pane.y1) continue;
+        std.debug.print("{s}: {d} in {any}\n", .{ x[0], y, pane });
+        return error.OutOfSight;
+    }
+    try t.expect(w.chat().pane.opened().isSet(0));
 }
 
 test "a click on the round button scrolls and opens nothing under it" {
@@ -1823,9 +1874,10 @@ test "Alt+Y with Always on the card allows once and grants nothing" {
     const row = (try v.rows.push(v.gpa, .ask, .running, r.ask.why, "")).?;
     v.rows.rows.items(.ask)[row] = r.ask.id;
     for (0..4) |_| _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n");
+    const always = w.sc().tables.nodes.find(w.sc().strings.find("core.agent.ask.o2.said").?).?;
     try t.expectEqualStrings(
         "Yes, always allow tools.list in this chat",
-        labelOf(w.sc(), "core.agent.ask.o2.t"),
+        w.sc().strings.get(w.sc().tables.nodes.items(.value)[always]),
     );
     try typeAt(&w, 100, "frame\n");
     try typeAt(&w, 200, "press 28 alt\nframe\n");
@@ -1897,6 +1949,44 @@ test "the pane opens with the keyboard in its box, and its shortcut shuts it fro
     try t.expectEqual(ui.Sym.none, w.sc().chrome.focus);
 }
 
+test "wherever the pane is docked its key opens it to write in, and moving it keeps the caret" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    const e = &w.sc().ed;
+    const START = "frame\nviewport 1000 900\nframe\n";
+    const SHORTCUT = "press 15 ctrl shift\nframe\nframe\nframe\n";
+    // The right sidebar shows another pane: the key is the agent's all the same.
+    try e.docks.moveTo(e.gpa, e.panes, "results", .right);
+    _ = try replay.run(&w.app, START ++ SHORTCUT ++ "text a\nframe\n");
+    try t.expect(e.docks.isOpen("agent"));
+    for ([_][]const u8{ "dock.right.tab.agent", "dock.right.tab.results" }) |id| {
+        try t.expect(composed(w.sc(), id)); // and leads back to it
+    }
+    var reqs: editor.apply.Reqs = .empty;
+    defer reqs.deinit(t.allocator);
+    const move = "view.pane_bottom.agent";
+    _ = try editor.dispatch.dispatch(e, &reqs, move, "", "", .user);
+    _ = try replay.run(&w.app, START ++ "frame\nframe\ntext b\nframe\n");
+    // Its divider is taken hold of and let go.
+    var s = try replay.run(&w.app, START);
+    const pane = try rectOf(&s, w.sc(), "dock.bottom");
+    var buf: [512]u8 = undefined;
+    const CANVAS = "pointer 300 150\nframe\nbuttons left\nframe\nbuttons\nframe\n";
+    const drag = START ++ CANVAS ++ SHORTCUT ++ "pointer 300 {d}\nframe\nbuttons left\n" ++
+        "frame\npointer 300 {d}\nframe\nbuttons\nframe\ntext c\nframe\n";
+    const y: i32 = @intFromFloat(pane.y0);
+    s = try replay.run(&w.app, try std.fmt.bufPrint(&buf, drag, .{ y - 2, y - 30 }));
+    try t.expect((try rectOf(&s, w.sc(), "dock.bottom")).y0 < pane.y0);
+    try t.expectEqualStrings("abc", w.chat().pane.draft.items);
+    // From the canvas the key gives the caret back; from the box it shuts the pane.
+    _ = try replay.run(&w.app, START ++ CANVAS ++ SHORTCUT ++ "text d\nframe\n" ++ SHORTCUT);
+    try t.expectEqualStrings("abcd", w.chat().pane.draft.items);
+    try t.expect(!e.docks.isOpen("agent"));
+    _ = try replay.run(&w.app, START ++ SHORTCUT);
+    try t.expect(e.docks.shown(.bottom) != null and e.docks.isOpen("agent"));
+}
+
 test "in a low pane the question gives way: its answers and the box stay in the window" {
     var w: World = undefined;
     try w.init(&.{}, true);
@@ -1910,21 +2000,26 @@ test "in a low pane the question gives way: its answers and the box stay in the 
     v.rows.rows.items(.ask)[row] = r.ask.id;
     for ([_][]const u8{ "one", "two" }) |x| try v.queue.add(v.gpa, x, false);
     const e = &w.sc().ed;
-    for ([_]bool{ false, true }) |bottom| {
-        if (bottom) {
+    // At the side, under the canvas, and there in a narrow window, where the answers take lines.
+    for ([_][3]u32{ .{ 0, 1000, 420 }, .{ 1, 1000, 420 }, .{ 1, 520, 600 } }) |c| {
+        if (c[0] == 1) {
             try e.docks.moveTo(e.gpa, e.panes, "agent", .bottom);
             w.sc().chrome.keep(w.sc().strings.find("dock.bottom.split").?, 60); // as far as it goes
         }
         e.flags.ui_stale = true;
         var s: replay.Run = undefined;
-        const FRAMES = "frame\nviewport 1000 420\nframe\nframe\nframe\nframe\n";
-        for (0..3) |_| s = try replay.runWith(&w.app, FRAMES, World.REAL);
+        const FRAMES = "frame\nviewport {d} {d}\nframe\nframe\nframe\nframe\n";
+        var rec: [80]u8 = undefined;
+        const script = try std.fmt.bufPrint(&rec, FRAMES, .{ c[1], c[2] });
+        for (0..3) |_| s = try replay.runWith(&w.app, script, World.REAL);
         const pane = try rectOf(&s, w.sc(), "agent.pane");
         var buf: [40]u8 = undefined;
         const no = try std.fmt.bufPrint(&buf, "core.agent.deny.{d}w", .{r.ask.id});
         for ([_][]const u8{ no, "agent.input.0", "agent.halt", "core.agent.ask.title" }) |id| {
             const at = try rectOf(&s, w.sc(), id);
-            if (at.y0 >= pane.y0 and at.y1 <= pane.y1 and at.y1 <= 420) continue;
+            const wide = at.x0 >= pane.x0 and at.x1 <= pane.x1;
+            const high = at.y0 >= pane.y0 and at.y1 <= pane.y1;
+            if (wide and high and at.y1 <= @as(f32, @floatFromInt(c[2]))) continue;
             std.debug.print("{s}: {any} in {any}\n", .{ id, at, pane });
             return error.OutsideThePane;
         }

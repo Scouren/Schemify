@@ -159,7 +159,7 @@ pub fn present(e: *const Editor, in: Inputs, m: *Model, scratch: Allocator) Erro
     if (e.chat.flow and has(in, "menu.simulation")) try w.writeAll(GATE_ITEM);
     const chat = e.docks.isOpen("agent") and e.chat.pane.items.len > 0;
     if (chat) try w.writeAll(e.chat.pane.items);
-    try docks(w, scratch, e, if (chat) "agent" else "");
+    try docks(w, scratch, e, in, if (chat) "agent" else "");
     assert(m.text().len > 0);
     assert(m.text()[m.text().len - 1] == '\n'); // whole record lines
 }
@@ -272,25 +272,27 @@ fn integration(w: *Writer, a: Allocator, e: *const Editor) Error!void {
 }
 
 /// 7. The docks (last: they re-parent the panes' content written above): each dock's head
-/// and pane, the bottom dock's tabs, then the icon bar's and View menu's check marks.
-/// `filled` names a pane that draws its own head (the chat), or is empty.
-fn docks(w: *Writer, a: Allocator, e: *const Editor, filled: []const u8) Error!void {
+/// and pane, then the icon bar's and View menu's check marks. `filled` names a pane that draws its
+/// own head (the chat), or is empty: over it stand only the tabs of a dock it shares.
+fn docks(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    in: Inputs,
+    filled: []const u8,
+) Error!void {
     const d = &e.docks;
     const start = w.end;
     assert(filled.len == 0 or d.isOpen(filled));
     for (std.enums.values(Dock)) |dock| {
         const dn = @tagName(dock);
         const id = d.shown(dock) orelse "";
-        const title = titleOf(e.panes, id) orelse {
-            try w.print("remove dock.{s}\n", .{dn});
-            continue;
-        };
-        if (d.dockOf(e.panes, id) != dock) {
+        if (titleOf(e.panes, id) == null or d.dockOf(e.panes, id) != dock) {
             try w.print("remove dock.{s}\n", .{dn});
             continue;
         }
         const own = std.mem.eql(u8, id, filled);
-        if (!own) try dockHead(w, a, e, dock, id, title);
+        if (!own or try shares(a, e, in, dock)) try dockHead(w, a, e, in, dock);
         for (panes.docks.NOTES) |note| if (!own and std.mem.eql(u8, note[0], id)) {
             try w.print("node {s}.pane panel\n  style dock-pane\n", .{id});
             try w.print("node {s}.note prose\n  parent {s}.pane\n  value ", .{ id, id });
@@ -314,31 +316,39 @@ fn docks(w: *Writer, a: Allocator, e: *const Editor, filled: []const u8) Error!v
         try w.print("set activity.{s} checked {d}\n", .{ id, @intFromBool(on) });
     }
     for (std.enums.values(Dock)) |dock| {
-        const on = @intFromBool(d.shown(dock) != null);
+        // The right one's item is the agent's, wherever that is docked.
+        const on = @intFromBool(if (dock == .right) d.isOpen("agent") else d.shown(dock) != null);
         try w.print("set view.toggle_{s} checked {d}\n", .{ @tagName(dock), on });
     }
     assert(w.end > start); // every dock writes a line
 }
 
-fn dockHead(
-    w: *Writer,
-    a: Allocator,
-    e: *const Editor,
-    dock: Dock,
-    id: []const u8,
-    title: []const u8,
-) Error!void {
-    assert(id.len > 0);
+/// Whether several panes dock at `dock` and one of them has no icon in the icon bar: then only tabs
+/// on the dock's head lead from one to another.
+fn shares(a: Allocator, e: *const Editor, in: Inputs, dock: Dock) Error!bool {
+    var n: usize = 0;
+    var bare = false;
+    for (e.panes) |p| {
+        if (e.docks.dockOf(e.panes, p.id) != dock) continue;
+        n += 1;
+        bare = bare or !has(in, try fmt(a, "activity.{s}", .{p.id}));
+    }
+    return n > 1 and bare;
+}
+
+/// The head of `dock` over the pane it shows: its title or the tabs, and the pane's menu.
+fn dockHead(w: *Writer, a: Allocator, e: *const Editor, in: Inputs, dock: Dock) Error!void {
+    const id = e.docks.shown(dock).?;
+    const title = titleOf(e.panes, id).?;
     assert(e.docks.dockOf(e.panes, id) == dock);
     const dn = @tagName(dock);
     try w.print("node dock.{s}.bar panel\n  parent dock.{s}\n", .{ dn, dn });
     try w.writeAll("  style dock-bar\n  order -1\n");
-    if (dock == .bottom) {
-        // The bottom dock has no icon bar: its panes are tabs on its header.
+    if (dock == .bottom or try shares(a, e, in, dock)) {
         for (e.panes) |p| {
-            if (e.docks.dockOf(e.panes, p.id) != .bottom) continue;
-            try w.print("node dock.bottom.tab.{s} button\n", .{p.id});
-            try w.writeAll("  parent dock.bottom.bar\n  label ");
+            if (e.docks.dockOf(e.panes, p.id) != dock) continue;
+            try w.print("node dock.{s}.tab.{s} button\n", .{ dn, p.id });
+            try w.print("  parent dock.{s}.bar\n  label ", .{dn});
             try records.quote(w, try std.ascii.allocUpperString(a, p.title));
             try w.print("\n  command view.pane.{s}\n  checked {d}\n  style dock-tab\n", .{
                 p.id,

@@ -15,6 +15,7 @@ const look = @import("look.zig");
 const overlay = @import("overlay.zig");
 const row_mod = @import("row.zig");
 const scroll_view = @import("scroll.zig");
+const split_view = @import("split.zig");
 const view = @import("ui.zig");
 
 const Frame = lcgf.frame.Frame;
@@ -115,6 +116,15 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     if (w.ch.focus == id and !long) give(w, i, area); // a value's beginning is never given back
 }
 
+/// `field` with room for lines. The toolkit places one caret a frame, and an area asks for its own
+/// without the keyboard too: that of the field that has it stays.
+pub fn textArea(w: *Walk, i: NodeIx, p: Props) void {
+    const k = w.f.ctx.kept orelse return field(w, i, p, true);
+    const caret = .{ k.caret_node, k.caret_key, k.caret_at };
+    field(w, i, p, true);
+    if (w.ch.focus != w.m.t.nodes.items(.id)[i]) k.caret_node, k.caret_key, k.caret_at = caret;
+}
+
 /// The box of field `lid` of class `p`.
 fn faceOf(w: *const Walk, lid: lcgf.types.Id, p: Props, area: bool) lcgf.types.Style {
     var face = look.sized(look.frame(p), p, .{ .row = w.parent().?.row, .stretch = true });
@@ -180,10 +190,13 @@ pub fn unsaved(m: *const view.Model, ch: *Chrome) ?view.Intent {
 }
 
 /// Before the rows are drawn: the field that lost the toolkit's keyboard (Tab, a press elsewhere)
-/// gives its text back, from a copy: the next field takes the edit buffer in this same frame.
+/// gives its text back, from a copy: the next field takes the edit buffer in this same frame. A
+/// press that takes hold of a divider or a scroll bar leaves the caret where it is.
 pub fn leave(w: *Walk) void {
     if (w.focus == NO_NODE) return;
-    if (w.f.ctx.inter.focus == @backingInt(idOf(w.m.t, w.focus))) return;
+    const id = @backingInt(idOf(w.m.t, w.focus));
+    if (w.f.ctx.inter.focus != id and gripped(w)) w.f.ctx.inter.focus = id;
+    if (w.f.ctx.inter.focus == id) return;
     var out = unsaved(w.m, w.ch) orelse return;
     const text = out.command.arg;
     assert(text.len <= w.ch.left.len);
@@ -191,6 +204,22 @@ pub fn leave(w: *Walk) void {
     out.command.arg = w.ch.left[0..text.len];
     w.out.push(out);
     w.ch.focus = .none;
+}
+
+/// Whether this frame's press is on a split's divider or a scroll bar.
+fn gripped(w: *const Walk) bool {
+    const at = w.f.ctx.inter.pressed;
+    if (at == 0) return false;
+    for (w.m.t.nodes.items(.kind), 0..) |kind, i| {
+        const id = idOf(w.m.t, @intCast(i));
+        const grip = switch (kind) {
+            .split => id.with(split_view.DIVIDER),
+            .scroll => id.with(scroll_view.BAR),
+            else => continue,
+        };
+        if (@backingInt(grip) == at) return true;
+    }
+    return false;
 }
 
 /// The line under field `id`'s value of `len` bytes: why it cannot be edited, and what to do.
@@ -327,7 +356,7 @@ const PAGE_KEYS = [_]struct { u8, u8, f32 }{
     .{ 0x4a, CTRL, -std.math.floatMax(f32) },
     .{ 0x4d, CTRL, std.math.floatMax(f32) },
 };
-/// Alt+Y and Alt+N answer the pinned ask: they press its Allow or Deny.
+/// Alt+Y and Alt+N answer the pinned ask, wherever the keyboard is: they press its Allow or Deny.
 const ASK_KEYS = [_]struct { u8, []const u8 }{
     .{ 0x1c, "core.agent.allow." }, .{ 0x11, "core.agent.deny." },
 };
@@ -374,11 +403,7 @@ fn chatKeys(w: *Walk, events: []const KeyEvent, out: *[64]KeyEvent) bool {
             out[k].code = 0;
             if (e.kind == .press) w.out.push(.{ .command = .{ .node = n } });
         };
-        if (mods == ALT) for (ASK_KEYS) |key| if (e.code == key[0]) {
-            const n = askButton(w, key[1]) orelse continue;
-            out[k].code = 0;
-            if (e.kind == .press) w.out.push(.{ .command = .{ .node = n } });
-        };
+        if (answers(w.ch, e)) out[k].code = 0;
     }
     return true;
 }
@@ -447,11 +472,25 @@ test "a key answers one ask, and no other form of the answer" {
     try t.expect(!oneAsk(allow, "core.agent.deny.7"));
 }
 
-/// Notes since when the ask that is pinned now has been on the screen (each frame).
+/// Whether key event `e` is the pinned ask's, wherever the keyboard is.
+pub fn answers(ch: *const Chrome, e: KeyEvent) bool {
+    if (ch.ask_for == .none or @as(u8, @bitCast(e.mods)) != ALT) return false;
+    return e.code == ASK_KEYS[0][0] or e.code == ASK_KEYS[1][0];
+}
+
+/// Notes since when the ask that is pinned now has been on the screen (each frame), and presses the
+/// answer a key of this frame gives.
 pub fn askShown(w: *Walk) void {
     const i = askNode(w, "core.agent.allow.");
     const id = if (i) |n| w.m.t.nodes.items(.id)[n] else .none;
-    if (id == w.ch.ask_for) return;
+    if (id == w.ch.ask_for) {
+        for (w.f.in.events) |e| if (e.kind == .press and answers(w.ch, e)) {
+            for (ASK_KEYS) |key| if (e.code == key[0]) {
+                if (askButton(w, key[1])) |n| w.out.push(.{ .command = .{ .node = n } });
+            };
+        };
+        return;
+    }
     w.ch.ask_for = id;
     w.ch.ask_at = w.f.in.time;
 }

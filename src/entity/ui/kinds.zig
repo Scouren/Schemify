@@ -123,6 +123,8 @@ pub const StyleProp = enum(u8) {
     /// A `dir row` container in a parent narrower than this lays its children in a column (0:
     /// never).
     stack,
+    /// 1: a `dir row` container whose children have no room beside each other lays them in lines.
+    wrap,
 
     /// Number of style props; one bit each in a `u32` set mask.
     pub const COUNT = @typeInfo(StyleProp).@"enum".field_names.len;
@@ -149,7 +151,7 @@ pub const StyleProp = enum(u8) {
 
     /// Parses a style value for this prop: a colour as RGBA8 (red in the top byte, six
     /// digits get alpha `ff`), a `face`/`align` index, `dir` 1 = row, else a length
-    /// ≤ `LENGTH_MAX` (`max-share` ≤ 100, `reveal` ≤ 1). Null when malformed.
+    /// ≤ `LENGTH_MAX` (`max-share` ≤ 100, `reveal` and `wrap` ≤ 1). Null when malformed.
     pub fn parseValue(p: StyleProp, s: []const u8) ?u32 {
         assert(@backingInt(p) < COUNT);
         assert(s.len < 1 << 30);
@@ -162,7 +164,7 @@ pub const StyleProp = enum(u8) {
         }
         const max: u32 = switch (p) {
             .@"max-share" => 100,
-            .reveal => 1,
+            .reveal, .wrap => 1,
             else => LENGTH_MAX,
         };
         const length = parseInt(u32, s) orelse return null;
@@ -187,7 +189,7 @@ comptime {
     assert(StyleProp.COUNT <= 32); // `UiStyles.set` holds one bit per prop
     assert(@backingInt(StyleProp.dir) > @backingInt(StyleProp.@"border-color"));
     assert(@backingInt(StyleProp.border) > @backingInt(StyleProp.@"border-color"));
-    assert(StyleProp.COUNT == 27);
+    assert(StyleProp.COUNT == 28);
     assert(Kind.COUNT == 25);
     assert(Prop.COUNT == 10);
 }

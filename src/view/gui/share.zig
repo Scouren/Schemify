@@ -1,6 +1,6 @@
 //! What a node takes of its parent by its class's `max-share`, whether one with `reveal` is seen,
-//! and whether one with `stack` has room for a row. They read last frame's rects: what they say
-//! follows the layout by a frame.
+//! whether one with `stack` has room for a row, and the lines of one with `wrap`. They read last
+//! frame's rects: what they say follows the layout by a frame.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -46,6 +46,33 @@ pub fn along(w: *const Walk, p: Props, top: NodeIx) bool {
     if (!p.row() or p.get(.stack) == 0) return p.row();
     const all = rectOf(w, top);
     return all.x1 <= all.x0 or all.x1 - all.x0 >= p.px(.stack);
+}
+
+/// Before child `i` of the open container, which wraps: its first line, or the next one where the
+/// px `i` had last frame have no room beside the children before it.
+pub fn line(w: *Walk, i: NodeIx) void {
+    const o = &w.stack[w.depth - 1];
+    const p = Props.of(w.m.t, o.node);
+    const id = idOf(w.m.t, o.node);
+    const all = w.f.lastRect(id);
+    const was = w.f.lastRect(idOf(w.m.t, i));
+    const wide = was.x1 - was.x0;
+    if (wide <= 0) w.f.ctx.waker.post(); // not laid out yet: the next frame breaks the lines
+    const inner = all.x1 - all.x0 - 2 * (@min(p.px(.pad), 127) + p.px(.border));
+    const taken = o.line.? + p.px(.gap) + wide;
+    if (o.child > 0) {
+        if (inner <= 0 or taken <= inner + 0.5) {
+            o.line = taken;
+            return;
+        }
+        w.f.close();
+    }
+    o.line = wide;
+    _ = w.f.open(id.with(o.child + 1), .{
+        .dir = .x,
+        .gap = p.px(.gap),
+        .size = .{ .fill, .fit },
+    });
 }
 
 /// Px row `i` may take of its parent's row of children; 0: its class has no share, so all it needs.

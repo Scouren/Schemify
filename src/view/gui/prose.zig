@@ -325,10 +325,13 @@ const Painter = struct {
             return;
         }
         const wide = p.px() * 4;
+        const high = p.px() * 1.6;
+        // In a block of one line, on that line.
+        const top = @min((r.y1 - r.y0 - high) / 2 - p.px() * 0.5, 0);
         const n = f.open(id.with(1), .{
             .float = true,
-            .offset = .{ r.x1 - r.x0 - wide - p.px(), 0 },
-            .size = .{ .px(wide), .px(p.px() * 1.6) },
+            .offset = .{ r.x1 - r.x0 - wide - p.px(), top },
+            .size = .{ .px(wide), .px(high) },
             .main = .center,
             .cross = .center,
             .radius = 4,

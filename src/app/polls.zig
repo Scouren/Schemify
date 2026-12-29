@@ -6,6 +6,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const editor = @import("../interactor/commands/editor.zig");
+const canvas_area = @import("canvas_area.zig");
+const focus = @import("focus.zig");
 const Screen = @import("../app.zig").Screen;
 const Frame = lcgf.frame.Frame;
 
@@ -19,6 +21,8 @@ pub fn jobs(s: *Screen, f: *Frame) !void {
         // does not present them (`commands/chat.zig`): they are presented when focus moves.
         if (s.chat_focus != s.chrome.focus) c.key +%= 1;
         s.chat_focus = s.chrome.focus;
+        s.ed.chat.typing = @intFromBool(focus.inChat(s));
+        if (canvas_area.nodeRect(s, f, "agent.pane")) |r| s.ed.chat.high = r.y1 - r.y0;
         const more = try c.frame(&s.ed);
         if (more) _ = lcgf.scheduler.timer(f, .from("sfy.chat"), 0.05, .repeat);
         if (c.agent) |agent| {

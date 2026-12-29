@@ -187,7 +187,7 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
     if (p.get(.grow) != 0 and p.get(.height) != 0) s.max[1] = p.px(.height);
     s.scroll[1] = w.ch.kept(w.m.t.nodes.items(.id)[i], 0);
     // Beside its bar, once it has one: a key at a row's right edge is not under it.
-    const bar = w.f.lastRect(idOf(w.m.t, i).with(3));
+    const bar = w.f.lastRect(idOf(w.m.t, i).with(BAR));
     if (bar.y1 > bar.y0) s.pad[2] = @max(s.pad[2], BAR_PX);
     const pitch = windowPitch(w, i);
     if (pitch > 0) {
@@ -205,7 +205,18 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
     } else if (tall.windowed(w.m.s.get(w.m.t.nodes.items(.id)[i]))) {
         const off = w.ch.kept(w.m.t.nodes.items(.id)[i], 0);
         const pad = 2 * @min(p.px(.@"pad-y"), 127);
-        const place: tall.Place = .{ .off = off, .gap = p.px(.gap), .pad = pad };
+        const found, _ = lookOf(w);
+        const seen = w.ch.select.mark;
+        const mark = if (seen) |m| (if (m.look == found) m.y else null) else null;
+        const place: tall.Place = .{
+            .off = off,
+            .gap = p.px(.gap),
+            .pad = pad,
+            // By its text: a value may be another handle of the same words than the node's id.
+            .to = w.m.s.find(w.str(i, .value)) orelse .none,
+            .look = found,
+            .mark = mark,
+        };
         const v = tall.window(w.f, w.m.t, i, &w.ch.tall, place);
         if (v.at != off) w.ch.keep(w.m.t.nodes.items(.id)[i], v.at);
         // The scroll range is the rows' with the padding (`scrollEnd` against the rect).
@@ -213,6 +224,23 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
         s.scroll[1] = win.rest;
     }
     return win;
+}
+
+/// Which match the chat's find bar shows, as a number no other has, and which of its row's it is;
+/// zeros while the bar is shut.
+pub fn lookOf(w: *const Walk) struct { u64, u32 } {
+    const said = struct {
+        fn of(x: *const Walk, id: []const u8) ?[]const u8 {
+            return x.str(x.m.t.nodes.find(x.m.s.find(id) orelse return null) orelse return null, .value);
+        }
+    }.of;
+    const nth = said(w, "agent.find") orelse return .{ 0, 0 };
+    var h: std.hash.Wyhash = .init(1);
+    for ([_][]const u8{ nth, said(w, LOG) orelse "", said(w, "agent.find.text") orelse "" }) |x| {
+        h.update(x);
+        h.update("\n");
+    }
+    return .{ h.final(), std.fmt.parseInt(u32, nth, 10) catch 0 };
 }
 
 /// The box of what an install prints.
@@ -377,6 +405,9 @@ fn toSee(w: *const Walk, i: NodeIx) ?NodeIx {
     return if (w.ch.keyed != ui.NO_NODE or keyed.reveals(w, at)) at else null;
 }
 
+/// A scroll bar's id in its pane's.
+pub const BAR = 3;
+
 /// Pane `i`'s scroll bar over its right edge when its rows overflow it by `limit` px: a thumb
 /// at offset `off` in `view`. Returns the offset it is dragged to, null when not dragged.
 fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?f32 {
@@ -384,7 +415,7 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     if (limit < 1) return null;
     const room = view.y1 - view.y0;
     const p = Props.of(w.m.t, i);
-    const id = idOf(w.m.t, i).with(3);
+    const id = idOf(w.m.t, i).with(BAR);
     const s = thumb(p, off, limit, view, w.parent().?.scroll);
     const h = s.size[1].v;
     const n = w.f.leaf(id, s);

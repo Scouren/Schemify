@@ -61,6 +61,17 @@ pub const Select = struct {
     // ---- the words looked for, marked in the node's texts
     find: []const u8 = "",
     tint: Color = .transparent,
+    /// The match that is shown: its colour, which of its row's it is, the top of that row in the
+    /// window (null: this node is in another), and which match it is of all (`tall.zig`).
+    strong: Color = .transparent,
+    nth: u32 = 0,
+    row_top: ?f32 = null,
+    look: u64 = 0,
+    /// Matches of that row drawn this frame and the last, and where the shown one is: px under the
+    /// row's top.
+    drawn: u32 = 0,
+    drawn_was: u32 = 0,
+    mark: ?struct { look: u64, y: f32 } = null,
     keeps: bool = false,
     /// Texts with a match that are not laid out yet, this frame and the last.
     missed: u32 = 0,
@@ -74,6 +85,8 @@ pub const Select = struct {
         if (s.missed != s.missed_was) f.ctx.waker.post();
         s.missed_was = s.missed;
         s.missed = 0;
+        s.drawn_was = s.drawn;
+        s.drawn = 0;
     }
 
     /// Whether anything is selected.
@@ -99,6 +112,7 @@ pub const Select = struct {
         s.leaf = 0;
         s.over = null;
         s.find = "";
+        s.row_top = null;
         s.hit = .{};
         s.near = std.math.inf(f32);
         s.len = 0;
@@ -115,17 +129,11 @@ pub const Select = struct {
         _ = f.open(id, style);
         const k = s.leaf;
         s.leaf += 1;
-        const finds = s.find.len > 0 and std.ascii.findIgnoreCase(text, s.find) != null;
+        const finds = s.holds(f, id, text);
         s.keeps = s.live or finds;
         if (!s.keeps) return;
         const run = f.keptRun(runKey(s.node, k), text);
-        if (finds and run == null) s.missed += 1;
-        if (finds) if (run) |lines| {
-            var at: usize = 0;
-            while (std.ascii.findIgnoreCasePos(text, at, s.find)) |i| : (at = i + s.find.len) {
-                bands(f, lines, text, i, i + s.find.len, s.tint);
-            }
-        };
+        if (finds) s.found(f, f.lastRect(id).y0, text, run);
         if (!s.live) return;
         s.aim(f, f.lastRect(id), k, text, run);
         if (s.key != s.node or !s.any()) return;
@@ -136,6 +144,44 @@ pub const Select = struct {
         if (a >= b) return;
         if (s.copy) s.take(text[a..b]);
         if (run) |lines| bands(f, lines, text, a, b, band);
+    }
+
+    /// Whether leaf `text` in box `id` holds a match to mark: one in the window, or the one shown.
+    /// The toolkit keeps few runs, so it is not asked for what is out of sight.
+    fn holds(s: *Select, f: *const Frame, id: Id, text: []const u8) bool {
+        if (s.find.len == 0) return false;
+        var n: u32 = 0;
+        var at: usize = 0;
+        while (std.ascii.findIgnoreCasePos(text, at, s.find)) |i| : (at = i + s.find.len) n += 1;
+        if (n == 0) return false;
+        const box = f.lastRect(id);
+        const new = box.y1 <= box.y0; // not laid out yet
+        if (new or (box.y1 > 0 and box.y0 < f.in.viewport[1])) return true;
+        if (s.row_top == null) return false;
+        const shown = s.goal() >= s.drawn and s.goal() < s.drawn + n;
+        if (!shown) s.drawn += n;
+        return shown;
+    }
+
+    /// Which of its row's matches is the one shown. The row may draw fewer than were counted.
+    fn goal(s: *const Select) u32 {
+        return if (s.drawn_was > 0) @min(s.nth, s.drawn_was - 1) else s.nth;
+    }
+
+    /// Marks the matches in `text`, whose box begins at `top` and is laid out as `run`.
+    fn found(s: *Select, f: *Frame, top: f32, text: []const u8, run: ?lcgf.kept.Kept.Run) void {
+        if (run == null) s.missed += 1;
+        var at: usize = 0;
+        while (std.ascii.findIgnoreCasePos(text, at, s.find)) |i| : (at = i + s.find.len) {
+            const shown = s.row_top != null and s.drawn == s.goal();
+            s.drawn += @intFromBool(s.row_top != null);
+            const lines = run orelse continue;
+            bands(f, lines, text, i, i + s.find.len, if (shown) s.strong else s.tint);
+            if (!shown) continue;
+            var line = lines.starts.len - 1;
+            while (line > 0 and lines.starts[line] > i) line -= 1;
+            s.mark = .{ .look = s.look, .y = top + lines.tops[line] - s.row_top.? };
+        }
     }
 
     /// The text leaf of the box just opened is `n`.

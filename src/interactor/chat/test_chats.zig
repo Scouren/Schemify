@@ -54,6 +54,25 @@ test "a chat is renamed in the drawer, the shown one and another, and keeps its 
     try t.expectEqualStrings("Bias point", c.past[0].title);
 }
 
+test "the chat used last is on top, with the time of what was last said in it" {
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    const c = w.chat();
+    const one = try made(&w, "one");
+    const two = try made(&w, "two");
+    try c.listPast();
+    try t.expectEqual(two, c.past[0].ms);
+    try c.openPast(w.ed(), 1);
+    // The words of a row look like its times: they are not.
+    const more = (try c.conv.rows.push(t.allocator, .user, .ok, "x,\"t\":[9,9]", "")).?;
+    c.conv.rows.rows.items(.start_ms)[more] = @intCast(two + 60_000);
+    try w.frame();
+    try c.listPast();
+    try t.expectEqual(one, c.past[0].ms);
+    try t.expectEqual(two + 60_000, c.past[0].used);
+}
+
 test "a chat is deleted once the person says yes, and the shown one leaves a new chat" {
     var w: World = undefined;
     try w.init();

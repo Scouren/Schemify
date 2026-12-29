@@ -97,7 +97,11 @@ pub fn click(c: *Chat, e: *Editor, arg: []const u8) !void {
     const what = arg[0];
     const digits = arg[@intFromBool(what == 'c' or what == 'b')..];
     const row = std.fmt.parseInt(u32, digits, 10) catch return;
-    if (what != 'c' and what != 'b') return c.restore(e, row);
+    if (what != 'c' and what != 'b') {
+        try c.restore(e, row);
+        c.pane.back = null; // it is answered, and the person writes on
+        return c.focusInput(e);
+    }
     const v = &c.conv;
     if (!chat_mod.drew(e, .agent_restore, arg) or !of(v, row)) return;
     if (what == 'b' and !checkpointed(c, row)) {

@@ -8,8 +8,9 @@
 //! running sum crosses it, and the pane shows `rest` px into the first. An offset at the
 //! bottom stays at the bottom as rows are measured or added, and a pane opens at the bottom
 //! (a chat shows its newest message), and so do other rows in it (another `label`). A pane whose
-//! `value` names a node inside it goes to that node's row, once for each value (find). One pane at
-//! a time keeps heights (`Heights.pane`); switching panes measures again.
+//! `value` names a node inside it goes to that node's row, once for each value, or to the match of
+//! find's words in that row (`Place.look`), unless that is in sight. One pane at a time keeps heights
+//! (`Heights.pane`); switching panes measures again.
 // ponytail: rows past `ROWS_MAX` all count as the mean, and a row whose height changes while
 // off screen (a card that collapsed) is remeasured only when it shows again: the scroll bar's
 // length is off by that much until then.
@@ -36,11 +37,13 @@ pub const Heights = struct {
     /// Last frame's largest offset: an offset there follows the bottom (a pane opens there,
     /// on the newest row).
     max: f32 = 0,
-    /// The node the pane was last sent to (its `value`), what its rows are of (its `label`), and
-    /// how many messages there were when it was last at its end (`scroll.zig` `jump`).
+    /// The node the pane was last sent to (its `value`) and find's match there, what its rows are of
+    /// (its `label`), and how many messages there were when it was last at its end (`scroll.zig`
+    /// `jump`).
     sent: ui.Sym = .none,
+    look: u64 = 0,
     /// Frames it is still sent there: what just grew in the row is measured in the next one.
-    sending: u2 = 0,
+    sending: u3 = 0,
     of: ui.Sym = .none,
     seen: u32 = 0,
 };
@@ -56,8 +59,16 @@ pub fn windowed(name: []const u8) bool {
 }
 
 /// Where a pane is scrolled: `off` px, its rows `gap` apart inside `pad` px of top and bottom
-/// padding.
-pub const Place = struct { off: f32, gap: f32, pad: f32 };
+/// padding. The node it goes to (its `value`), and the match of find's words there (0: none), with
+/// how far under its row's top that was drawn last (null: it was not).
+pub const Place = struct {
+    off: f32,
+    gap: f32,
+    pad: f32,
+    to: ui.Sym = .none,
+    look: u64 = 0,
+    mark: ?f32 = null,
+};
 
 /// The window of pane `i` at `place`: measures the rows built last frame into `hs`, then
 /// walks the heights. O(rows).
@@ -102,7 +113,7 @@ pub fn window(
     // newest message); else the offset holds.
     const max = @max(total - room, 0);
     const pinned = !same or off >= hs.max - 0.5;
-    const to = sentTo(t, i, hs, mean + gap, gap);
+    const to = sentTo(t, i, hs, mean, place, room);
     // A row measured otherwise than assumed moves the window: one more frame settles it.
     if (moved or hs.sending > 0) f.ctx.waker.post();
     const at = if (pinned and to == null) max else std.math.clamp(to orelse off, 0, max);
@@ -132,20 +143,40 @@ pub fn window(
     return .{ .first = first, .end = end, .count = count, .rest = rest, .total = total, .at = at };
 }
 
-/// The offset of the row pane `i`'s `value` names, when it names another than before: rows not
-/// measured are `pitch` apart.
-fn sentTo(t: *const ui.UiTables, i: ui.NodeIx, hs: *Heights, pitch: f32, gap: f32) ?f32 {
-    const to = t.nodes.prop(.value)[i];
-    if (to != hs.sent) hs.sending = 3;
+/// The offset of the row pane `i`'s `value` names, when it names another than before, or another
+/// match in it: the match in the upper part of the `room`, or the offset the pane has while the
+/// match is in sight. Rows not measured are `mean` high.
+fn sentTo(
+    t: *const ui.UiTables,
+    i: ui.NodeIx,
+    hs: *Heights,
+    mean: f32,
+    place: Place,
+    room: f32,
+) ?f32 {
+    const to = place.to;
+    if (to != hs.sent or place.look != hs.look) hs.sending = SENDING;
     if (hs.sending == 0) return null;
     hs.sending -= 1;
     hs.sent = to;
+    hs.look = place.look;
     const k = rowOf(t, i, to) orelse return null;
     var top: f32 = 0;
-    for (0..k) |j| top += rowH(hs, @intCast(j), pitch - gap) + gap;
+    for (0..k) |j| top += rowH(hs, @intCast(j), mean) + place.gap;
     assert(top >= 0);
-    return top;
+    const mark = place.mark orelse {
+        // Built, it says in the next frames where the match is; a call's line never does.
+        const built = place.look > 0 and k >= hs.first and k < hs.end;
+        return if (built and hs.sending >= SENDING / 2) place.off else top;
+    };
+    const at = top + mark;
+    const seen = at >= place.off and at + LINE <= place.off + room;
+    return if (seen) place.off else top + @max(mark - room / 3, 0);
 }
+
+/// Frames a pane is sent to a row, and what of a match's line must be in sight, px.
+const SENDING = 6;
+const LINE = 24;
 
 /// The child of pane `i` that is or holds the node named `to`; null when none does.
 fn rowOf(t: *const ui.UiTables, i: ui.NodeIx, to: ui.Sym) ?u32 {

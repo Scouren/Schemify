@@ -85,7 +85,7 @@ pub const Chat = struct {
     out: std.Io.Writer.Allocating,
     /// The log's records as written last (`presenter.Log`).
     log: presenter.Log,
-    /// Past conversations (`history.list`), newest first; strings in `past_arena`.
+    /// Past conversations (`history.list`), the one used last first; strings in `past_arena`.
     past: []const history.Past = &.{},
     past_arena: std.heap.ArenaAllocator,
     /// The shown conversation's file (its ms; 0: none yet) and the rows it holds.
@@ -798,6 +798,7 @@ pub const Chat = struct {
         assert(c.reqs.items.len == 0);
         var said: std.ArrayList(u8) = .empty;
         try harness.undo.restoreTo(&c.h, a, cp.mark, &said);
+        try staged.undone(c, e);
         const n = r.requests.len;
         try e.sayf("{d} change{s} of the design taken back.{s}{s}", .{
             n, if (n == 1) "" else "s", if (said.items.len > 0) "\n" else "", said.items,
@@ -841,6 +842,7 @@ pub const Chat = struct {
         key = key *% 31 +% v.models.len *% 8 +% @backingInt(v.lack);
         key = key *% 31 +% @backingInt(std.meta.activeTag(e.dialogs.open));
         key = key *% 31 +% @intFromBool(wide(e)) +% v.grants.items.len;
+        key = key *% 31 +% @intFromBool(low(e));
         for (c.h.tasks.rows.items) |*k| {
             key = key *% 31 +% @intFromBool(k.state == .running); // the line that counts them
         }
@@ -867,7 +869,7 @@ pub const Chat = struct {
         for (c.past, 0..) |p, i| {
             if (p.ms == c.file_ms) open_past = @intCast(i);
             if (!picking or !c.picker.has(i)) continue;
-            const when = presenter.log_rows.ago(&whens[n], at, p.ms);
+            const when = presenter.log_rows.ago(&whens[n], at, p.used);
             past[n] = .{ .title = p.title, .when = when, .n = @intCast(i), .ms = p.ms };
             n += 1;
         }
@@ -903,6 +905,7 @@ pub const Chat = struct {
             .notice = c.notice.items,
             .naming = if (picking) c.picker.naming else null,
             .wide = wide(e),
+            .low = low(e),
             .now_ms = @intCast(at),
             .tasks = &c.h.tasks,
             .ask = try answers.askOf(a, v),
@@ -921,6 +924,13 @@ pub const Chat = struct {
 /// Whether the pane lies under the canvas, where it is wide and low.
 fn wide(e: *const Editor) bool {
     return e.docks.dockOf(e.panes, "agent") == .bottom;
+}
+
+/// Px under which such a pane has no room for what waits beside the agent's question.
+const LOW = 360;
+
+fn low(e: *const Editor) bool {
+    return wide(e) and e.chat.high > 0 and e.chat.high < LOW;
 }
 
 /// Whether the pane as the editor shows it holds the chat's own node `<cmd>.<arg>` (`<cmd>` for

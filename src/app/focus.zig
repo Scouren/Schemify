@@ -91,6 +91,12 @@ pub fn docsLeft(s: *Screen, intents: []const view.Intent, escaped: bool) ?[]cons
     return if (s.ed.page.field != null) "docs.var_ok" else null;
 }
 
+/// Whether the caret is in a field of the agent's pane.
+pub fn inChat(s: *const Screen) bool {
+    const id = s.chrome.focus;
+    return id != .none and std.mem.startsWith(u8, s.strings.get(id), "agent.");
+}
+
 /// The Tab key (USB HID).
 const TAB = 0x2b;
 

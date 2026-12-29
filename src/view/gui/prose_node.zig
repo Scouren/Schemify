@@ -82,17 +82,20 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     w.f.close();
 }
 
-/// The words looked for in the chat are marked in message `name`, stronger in the one shown.
+/// The words looked for in the chat are marked in message `name`, stronger the match shown.
 fn marks(w: *const Walk, x: *select.Select, name: []const u8) void {
     const t = w.m.t;
     const field = t.nodes.find(w.m.s.find("agent.find.text") orelse return) orelse return;
     const log = t.nodes.find(w.m.s.find("agent.log") orelse return) orelse return;
+    x.find = w.str(field, .value);
+    x.tint = classProp(w, "chat-found", .bg) orelse .transparent;
+    x.strong = classProp(w, "chat-found", .@"active-bg") orelse .transparent;
     const at = w.str(log, .value);
     const here = at.len > 0 and std.mem.startsWith(u8, name, at) and
         (name.len == at.len or name[at.len] == '.');
-    x.find = w.str(field, .value);
-    const prop: ui.StyleProp = if (here) .@"active-bg" else .bg;
-    x.tint = classProp(w, "chat-found", prop) orelse .transparent;
+    const row = if (here) t.nodes.find(w.m.s.find(at).?) else null;
+    x.row_top = if (row) |r| w.f.lastRect(view.idOf(t, r)).y0 else null;
+    x.look, x.nth = scroll.lookOf(w);
 }
 
 /// The text colour of class `class`; null when the UI has none of that name.

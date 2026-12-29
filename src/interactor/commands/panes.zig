@@ -46,14 +46,17 @@ pub fn runLayout(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     const pane: []const u8 = switch (cmd) {
         .checks_toggle, .erc_window => "checks",
         .results_toggle => "results",
+        .dock_right => AGENT,
         else => std.mem.trim(u8, arg, " \t\r\n"),
     };
     if (work_cmd.isOld(pane)) return work_cmd.oldPane(e, cmd);
     e.flags.tree_stale = true; // opening a pane may show the Explorer: list again
     const menu = cmd == .pane_menu and pane.len > 0 and e.docks.dockOf(e.panes, pane) != null;
-    const had = e.docks.isOpen("agent");
+    const had = e.docks.isOpen(AGENT);
     const done = write(e, cmd, pane, menu);
-    if (!had and e.docks.isOpen("agent")) e.chat.opened = true;
+    // Asked for or moved, the agent is there to be written to.
+    const asked = cmd != .pane_menu and std.mem.eql(u8, pane, AGENT);
+    if (e.docks.isOpen(AGENT) and (asked or !had)) e.chat.opened = true;
     if (menu) {
         const id = try e.dialogs.strings().dupe(u8, pane);
         e.dialogs.showAt(.{ .pane_menu = id }, "dialog.ctx", e.window_at);
@@ -75,6 +78,9 @@ pub fn runLayout(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     e.flags.ui_stale = true;
     return true;
 }
+
+/// The agent chat's pane, which `view.toggle_right` shows wherever it is docked.
+const AGENT = "agent";
 
 /// The field of the Search pane.
 pub const SEARCH = "search.query";
@@ -114,7 +120,12 @@ fn write(e: *Editor, cmd: Cmd, pane: []const u8, menu: bool) panes_mod.docks.Err
     assert(!menu or cmd == .pane_menu);
     assert(e.panes.len <= panes_mod.docks.MOVED_MAX);
     switch (cmd) {
-        .dock_left, .dock_right, .dock_bottom => try e.docks.toggleDock(gpa, e.panes, dockOf(cmd)),
+        .dock_left, .dock_bottom => try e.docks.toggleDock(gpa, e.panes, dockOf(cmd)),
+        // Only from its own box does it go: from anywhere else the caret goes there.
+        .dock_right => {
+            const here = e.chat.typing == 1 or !e.chat.hasBox();
+            if (here or !e.docks.isOpen(AGENT)) _ = try e.docks.toggle(gpa, e.panes, AGENT);
+        },
         .pane_to_left, .pane_to_right, .pane_to_bottom => {
             if (pane.len == 0) return error.UnknownPane;
             try e.docks.moveTo(gpa, e.panes, pane, dockOf(cmd));
@@ -129,7 +140,7 @@ fn write(e: *Editor, cmd: Cmd, pane: []const u8, menu: bool) panes_mod.docks.Err
 
 fn dockOf(cmd: Cmd) Dock {
     return switch (cmd) {
-        .dock_right, .pane_to_right => .right,
+        .pane_to_right => .right,
         .dock_bottom, .pane_to_bottom => .bottom,
         else => .left,
     };
