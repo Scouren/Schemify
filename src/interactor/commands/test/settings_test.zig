@@ -120,7 +120,7 @@ test "open, change by each control, save, reopen, reset, cancel" {
     try t.expectEqualStrings("Canvas", e.settings.group.?);
     var a2: std.heap.ArenaAllocator = .init(gpa);
     defer a2.deinit();
-    const r = try rows.row(a2.allocator(), &cfg, .user, rowOf("snap"));
+    const r = try rows.row(a2.allocator(), &cfg, settings_cmd.live(&e), .user, rowOf("snap"));
     try t.expect(r.modified);
     try run(&e, try cmdFor(&buf, "settings.reset", "snap"), "", "", .user);
     try t.expect(std.mem.indexOf(u8, lastWrite(&e), "schemify.opt.snap") == null);
@@ -331,4 +331,46 @@ test "a project's step written by Settings is the program checkWord picks, over 
     try t.expectEqualStrings("klayout", (try layout.setup.checkWord(a, back, .drc)).?);
     try t.expectEqual(null, try again.setStep(.project, .drc, null, a));
     try t.expectEqualStrings("magic", (try layout.setup.checkWord(a, back, .drc)).?);
+}
+
+test "Settings shows what is on, whoever set it, and Reset brings the default back" {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var reqs: std.ArrayList(config.Request) = .empty;
+    var cfg = try config.Config.fromSource(gpa, "", "/cfg", &.{}, a, &reqs);
+    defer cfg.deinit();
+    var e = try open();
+    defer e.deinit();
+    settings_cmd.attach(&e, &cfg);
+    const light = struct {
+        fn row(x: *const Editor, in: std.mem.Allocator) !rows.Row {
+            return rows.row(in, x.cfg.?, settings_cmd.live(x), .user, rowOf("light"));
+        }
+    }.row;
+    var buf: [64]u8 = undefined;
+    // Shift+O and the menu change no file, and the rows follow.
+    try run(&e, "view.toggle_colorscheme", "", "", .user);
+    try run(&e, "view.ui_zoom_in", "", "", .user);
+    try t.expectEqualStrings("Interface size: 110%", e.status());
+    try run(&e, "view.settings", "", "", .user);
+    try t.expect(e.opts.light);
+    try t.expect((try light(&e, a)).control.check and (try light(&e, a)).modified);
+    try t.expectEqual(110, settings_cmd.live(&e).now.ui_zoom);
+    try run(&e, try cmdFor(&buf, "settings.reset", "light"), "", "", .user);
+    try run(&e, try cmdFor(&buf, "settings.reset", "ui_zoom"), "", "", .user);
+    try t.expect(!e.opts.light and e.opts.ui_zoom == 100);
+    // A light window has a light canvas of its own accord; Reset turns both dark.
+    const mode = rowOf("theme_mode");
+    try run(&e, try std.fmt.bufPrint(&buf, "settings.pick.{d}-1", .{mode}), "", "", .user);
+    try t.expect(e.opts.light and !(try light(&e, a)).modified);
+    try run(&e, try std.fmt.bufPrint(&buf, "settings.reset.{d}", .{mode}), "", "", .user);
+    try t.expect(!e.opts.light and e.opts.theme_mode == 0);
+    // A layer's box takes it off the canvas; its colour is the field's.
+    const pins = rowOf("hidden");
+    try run(&e, try std.fmt.bufPrint(&buf, "settings.toggle.{d}-5", .{pins}), "", "", .user);
+    try t.expectEqual(1 << 5, e.opts.hidden);
+    const pal = ed.export_cmd.viewPalette(&e, 0.001);
+    try t.expectEqual(0, pal.color[5] & 0xff);
+    try t.expectEqual(0xff, pal.color[1] & 0xff);
 }

@@ -327,7 +327,8 @@ pub fn saveSplit(s: *Screen) !void {
         .ok => |bytes| bytes,
         .err => "", // the first divider dragged
     };
-    const px = s.chrome.kept(id, 0);
+    const dock = std.mem.startsWith(u8, s.strings.get(id), "dock.");
+    const px = @round(s.chrome.kept(id, 0) / if (dock) s.docks_size else 1);
     try e.saves.plain.ensureUnusedCapacity(s.gpa, 1);
     const path = try s.gpa.dupe(u8, file);
     errdefer s.gpa.free(path);

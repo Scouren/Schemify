@@ -59,13 +59,30 @@ const PANE_MENU = [4][2][]const u8{
     .{ "Close", "view.pane" },
 };
 
-/// Named canvas layers (index = layer); the rest are numbered.
-pub const LAYER_NAMES = [_][]const u8{ "BG", "WIRE", "GRID", "TEXT", "", "PIN" };
+/// Named canvas layers (index = layer), as the Layers menu names them; the rest are numbered.
+pub const LAYER_NAMES = [_][]const u8{
+    "Background", "Wires", "Grid", "Text", "Symbols", "Pins",
+};
+/// The Layers menu's named rows; the rest are `layers.<n>`.
+const LAYER_ROWS = [_][]const u8{ "0_bg", "1_wire", "2_grid", "3_text", "4", "5_pin" };
 
-/// Appends the parity records; `theme` is the active theme's id.
-pub fn contribute(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void {
+/// The colour of canvas layer `l`, `rrggbb`, shown or not.
+pub fn layerColor(e: *const Editor, l: usize) u24 {
+    const p = editor.export_cmd.viewPalette(e, e.camera().scale);
+    return @truncate((if (l == 2) p.grid else p.color[l]) >> 8);
+}
+
+/// Appends the parity records.
+pub fn contribute(w: *Writer, e: *const Editor) Writer.Error!void {
     const start = w.end;
-    try menuChecks(w, e, theme);
+    try menuChecks(w, e);
+    for (0..editor.USER_LAYERS) |l| for ([_]bool{ true, false }) |mark| {
+        try w.writeAll("set layers.");
+        if (l < LAYER_ROWS.len) try w.writeAll(LAYER_ROWS[l]) else try w.print("{d}", .{l});
+        if (mark) {
+            try w.print(" checked {d}\n", .{@intFromBool(l == e.opts.layer)});
+        } else try w.print(" value {x:0>6}\n", .{layerColor(e, l)});
+    };
     try recentRows(w, e);
     try chromeRemovals(w, e);
     try dialogRows(w, e);
@@ -74,7 +91,7 @@ pub fn contribute(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!
 }
 
 /// Menu check marks, then the status bar's mode and stretch labels.
-fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void {
+fn menuChecks(w: *Writer, e: *const Editor) Writer.Error!void {
     const o = e.opts;
     const flags = [_]struct { []const u8, bool }{
         .{ "options.auto_join_trim_wires", o.auto_trim },
@@ -100,7 +117,7 @@ fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void
         .{ "symbol.show_symbols.show_symbol_details", o.show_symbols == 0 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_subcirc", o.show_symbols == 1 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_all_sym", o.show_symbols == 2 },
-        .{ "view.theme.xschem", std.mem.eql(u8, theme, "xschem") },
+        .{ "view.theme.xschem", std.mem.eql(u8, e.theme.id(), "xschem") },
     };
     comptime assert(flags.len == 24);
     for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
@@ -157,7 +174,7 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
         },
         .pane_menu => |pane| for (PANE_MENU, 0..) |r, i| try menuRow(w, i, r[0], r[1], pane),
         .view_menu => |n| try work.menu(w, e, @fromBackingInt(n)),
-        .layers => try layerRows(w, e.opts.hidden),
+        .layers => try layerRows(w, e),
         .file => |text| {
             try w.writeAll("set dialog.edit_file.text value ");
             try rec.quoteMultiline(w, text);
@@ -218,15 +235,17 @@ fn menuRow(
     });
 }
 
-/// The layers dialog: layers 1..21 `NN-name`, checked while shown.
-fn layerRows(w: *Writer, hidden: u22) Writer.Error!void {
+/// The layers dialog: layers 1..21 as the Layers menu writes them, checked while shown.
+fn layerRows(w: *Writer, e: *const Editor) Writer.Error!void {
+    const hidden = e.opts.hidden;
     const start = w.end;
     comptime assert(editor.USER_LAYERS <= 22);
     for (1..editor.USER_LAYERS) |l| {
         const name = if (l < LAYER_NAMES.len) LAYER_NAMES[l] else "";
         try w.print("node dialog.layers.row.{d} item\n  parent dialog.layers.list\n  label ", .{l});
         // Plain ASCII: the label needs no escape.
-        try w.print("\"{d:0>2}{s}{s}\"", .{ l, if (name.len > 0) "-" else "", name });
+        try w.print("\"{d}{s}{s}\"", .{ l, if (name.len > 0) "  " else "", name });
+        try w.print("\n  value {x:0>6}", .{layerColor(e, l)});
         const shown = hidden & (@as(u22, 1) << @intCast(l)) == 0;
         try w.print("\n  command layers.toggle.{d}\n  checked {d}\n  style list-row\n", .{
             l,

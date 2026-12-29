@@ -26,7 +26,7 @@ const NONE = scene.NONE;
 /// the document no longer holds are skipped): a revalued instance no write touched keeps
 /// its rows and has its texts rewritten in place when each keeps its length and box.
 /// Falls back to `build`, returning false, when the scene was built for another document,
-/// view or symbol cache, the log no longer reaches the scene's cursor, most of the
+/// view, symbol cache or look, the log no longer reaches the scene's cursor, most of the
 /// document changed, or dead rows pass a quarter of the tables.
 /// Cost: O((touched + revalued) · (log rows + their primitives)).
 pub fn update(sc: *Scene, gpa: Allocator, src: Src, revalued: []const ObjKey) !bool {
@@ -35,7 +35,7 @@ pub fn update(sc: *Scene, gpa: Allocator, src: Src, revalued: []const ObjKey) !b
     for (revalued) |k| assert(k.table() == .instances); // values change on instances only
     const b0 = sc.built;
     const current = if (b0) |b| std.meta.eql(b.h, src.h) and b.view == .schematic and
-        b.symbols == src.syms.epoch else false;
+        b.symbols == src.syms.epoch and std.meta.eql(b.look, src.look) else false;
     const changes = if (current and sc.cursor != null) d.changesSince(sc.cursor.?) else null;
     const log = changes orelse return rebuild(sc, gpa, src);
     var s = src;
@@ -75,7 +75,8 @@ pub fn update(sc: *Scene, gpa: Allocator, src: Src, revalued: []const ObjKey) !b
         if (!keep) restamp.appendAssumeCapacity(key);
     }
     try restampAll(&b, &s, d, restamp.items, &st);
-    sc.built = .{ .h = src.h, .view = .schematic, .epoch = src.epoch, .symbols = src.syms.epoch };
+    sc.built = b0; // the same document, view, symbols and look
+    sc.built.?.epoch = src.epoch;
     sc.cursor = d.cursor();
     sc.touched_keys.deinit(gpa);
     sc.touched_keys = restamp;

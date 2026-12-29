@@ -149,24 +149,41 @@ test "a wasm plugin with no grant adds its UI, and its live rows never reach the
     try t.expectEqualStrings("alt.state", sc.strings.get(sc.refused.items[0].owner));
 }
 
-test "the light switch composes the light variants; the zoom is the window's scale" {
+test "the canvas turns light alone, the window with its canvas; the interface grows as a whole" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();
     var app = try editorApp(&env);
     defer app.deinit();
     _ = try replay.run(&app, settle);
     const sc = app.ed.?;
-    const dark = sc.pal.background;
-    try t.expect(!sc.composed_light);
+    const sheet = sc.pal.background;
+    const bar = styleOf(sc, "menubar", .bg);
     try run(&app, "view.toggle_colorscheme", "");
-    try t.expect(sc.composed_light);
-    try t.expect(sc.pal.background != dark);
-    try t.expectEqual(@as(u16, 100), app.zoom());
-    try run(&app, "view.ui_zoom_in", "");
-    try run(&app, "view.ui_zoom_in", "");
-    try t.expectEqual(@as(u16, 120), app.zoom());
+    const light_sheet = sc.pal.background;
+    try t.expect(light_sheet != sheet);
+    try t.expectEqual(bar, styleOf(sc, "menubar", .bg));
+    try run(&app, "view.toggle_colorscheme", "");
+    try t.expectEqual(sheet, sc.pal.background);
+    // `theme_mode = "system"`, and the system turns light. The test says so, not this desktop.
+    sc.ctx = null;
+    sc.ed.opts.theme_mode = editor.theme_cmd.SYSTEM;
+    try editor.theme_cmd.systemIs(&sc.ed, true);
+    _ = try replay.run(&app, settle);
+    try t.expectEqual(light_sheet, sc.pal.background);
+    try t.expect(styleOf(sc, "menubar", .bg) >> 24 > 0xe0);
+    try t.expect(styleOf(sc, "*", .fg) >> 24 < 0x40);
+    const high = styleOf(sc, "menubar", .height);
+    const font = styleOf(sc, "*", .font);
+    for (0..5) |_| try run(&app, "view.ui_zoom_in", "");
+    try t.expectEqual(high * 3 / 2, styleOf(sc, "menubar", .height));
+    try t.expectEqual((font * 3 + 1) / 2, styleOf(sc, "*", .font));
     try run(&app, "view.ui_zoom_reset", "");
-    try t.expectEqual(@as(u16, 100), app.zoom());
+    try t.expectEqual(high, styleOf(sc, "menubar", .height));
+}
+
+fn styleOf(sc: anytype, selector: []const u8, p: ui.StyleProp) u32 {
+    const s = &sc.tables.styles;
+    return s.lookup(s.row(sc.strings.find(selector).?), p).?;
 }
 
 test "the Updates dialog and the diff bar are nodes while they are shown" {

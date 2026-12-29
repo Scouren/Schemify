@@ -101,31 +101,33 @@ pub fn run(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!
     return true;
 }
 
-/// The look the vector exports draw with: the theme's palette (`Editor.canvas_palette`, set by the
-/// app) with the user's layer colours, hidden layers, dimming, the fill switch and the line width,
-/// which follows the zoom with `variable_width`.
-fn viewPalette(e: *const Editor) canvas.Palette {
-    return paletteOf(e, e.opts.variable_width);
-}
-
-/// `viewPalette`; `variable`: the line width scales with the zoom (`scale / 0.01`, clamped to
-/// 0.5..4). A PNG leaves that to the renderer, which scales strokes by the same rule.
-fn paletteOf(e: *const Editor, variable: bool) canvas.Palette {
+/// What the canvas and the exports draw with under a camera of `scale`: the theme's palette
+/// (`Editor.canvas_palette`, set by the app) with the user's layer colours, hidden layers, dimming,
+/// the fill switch and the line width, which with `variable_width` is a unit's at that zoom, from
+/// half to four times its own.
+pub fn viewPalette(e: *const Editor, scale: f64) canvas.Palette {
     assert(e.opts.width_tenths >= 1);
     var p = e.canvas_palette;
     for (e.layer_colors.items) |lc| {
         if (lc[0] < canvas.LAYERS) p.color[lc[0]] = (lc[1] << 8) | 0xff;
+        if (lc[0] == canvas.layer.GRID) p.grid = p.color[lc[0]];
+        if (lc[0] == canvas.layer.BG) p.background = p.color[lc[0]];
     }
     const probing = e.opts.only_probes and e.hl.keys.items.len > 0;
     const dim: u32 = if (probing) 70 else e.opts.dim;
     if (dim > 0) dimToward(&p, dim);
     var l: u5 = 0;
     while (l < 22) : (l += 1) { // USER_LAYERS
-        if (e.opts.hidden & (@as(u22, 1) << l) != 0) p.color[l] &= ~@as(u32, 0xff);
+        if (e.opts.hidden & (@as(u22, 1) << l) == 0) continue;
+        p.color[l] &= ~@as(u32, 0xff);
+        if (l == canvas.layer.GRID) p.grid &= ~@as(u32, 0xff);
     }
+    // A junction and a bus are wires.
+    p.color[canvas.layer.JUNCTION] = p.color[canvas.layer.WIRE];
+    p.color[canvas.layer.BUS] = p.color[canvas.layer.WIRE];
     if (!e.opts.fill) p.fill = 0;
     var w = @as(f32, @floatFromInt(e.opts.width_tenths)) / 10.0;
-    if (variable) w *= @floatCast(std.math.clamp(e.camera().scale / 0.01, 0.5, 4.0));
+    if (e.opts.variable_width) w *= @floatCast(std.math.clamp(scale * scene.UNIT, 0.5, 4.0));
     for (&p.width) |*x| x.* *= w;
     return p;
 }
@@ -150,7 +152,7 @@ fn dimToward(p: *canvas.Palette, dim: u32) void {
 
 fn look(e: *const Editor) exports.Look {
     return .{
-        .palette = viewPalette(e),
+        .palette = viewPalette(e, e.camera().scale),
         .color = e.opts.export_color,
         .transparent = e.opts.export_transparent,
     };
@@ -322,12 +324,15 @@ fn png(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!void
     defer arena.deinit();
     const path = try e.gpa.dupe(u8, try exportPath(e, arena.allocator(), h, arg, "png"));
     errdefer e.gpa.free(path);
+    const k = @as(f64, @floatFromInt(e.opts.png_scale)) / 100.0;
+    var pal = viewPalette(e, size.cam.scale / k);
+    for (&pal.width) |*x| x.* *= @floatCast(k); // at twice the pixels a line is as thick
     try e.saves.pending.exports.pngs.append(e.gpa, .{
         .path = path,
         .cam = size.cam,
         .w = size.w,
         .h = size.h,
-        .pal = paletteOf(e, false),
+        .pal = pal,
         .grid = if (e.opts.show_grid) e.opts.grid else 0,
     });
 }

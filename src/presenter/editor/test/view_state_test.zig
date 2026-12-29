@@ -36,7 +36,7 @@ test "the settings overlay lists the themes and previews a click" {
     const a = try gpa.dupe(u8, try pt.present(&shell, &e, &m));
     defer gpa.free(a);
     try t.expect(pt.has(a, "node dialog.settings.theme.0 item\n"));
-    const modern = "  label \"Modern Dark\"\n  command settings.theme.0\n  checked 1\n";
+    const modern = "  label \"Modern\"\n  command settings.theme.0\n  checked 1\n";
     try t.expect(pt.has(a, modern));
     const classic = "  label \"xschem Classic\"\n  command settings.theme.1\n  checked 0\n";
     try t.expect(pt.has(a, classic));

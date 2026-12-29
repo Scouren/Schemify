@@ -184,7 +184,13 @@ pub fn buildOf(sc: *Scene, gpa: Allocator, src: Src, d: ?*const Document, view: 
     }
     try sc.conn_grid.build(gpa, sc.conn.slice());
     try sc.obj_grid.build(gpa, &sc.objs);
-    sc.built = .{ .h = src.h, .view = view, .epoch = src.epoch, .symbols = src.syms.epoch };
+    sc.built = .{
+        .h = src.h,
+        .view = view,
+        .epoch = src.epoch,
+        .symbols = src.syms.epoch,
+        .look = src.look,
+    };
     checkTables(sc);
     assert(sc.dead == 0); // a build compacts
     assert(sc.generation == generation);

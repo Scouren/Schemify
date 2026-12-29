@@ -450,6 +450,11 @@ pub const Table = struct {
         return null;
     }
 
+    /// Whether anyone assigned `OPTIONS[row]`: else it has its default.
+    pub fn assigned(t: *const Table, row: usize) bool {
+        return t.layerOf(row) != .default;
+    }
+
     /// The highest layer that assigned `OPTIONS[row]`.
     pub fn layerOf(t: *const Table, row: usize) settings.Layer {
         assert(row < 64);

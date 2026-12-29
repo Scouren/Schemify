@@ -11,6 +11,7 @@ test {
     _ = @import("abi/test_text.zig");
     _ = @import("abi/vocab.zig");
     _ = @import("app/answers.zig");
+    _ = @import("app/appearance.zig");
     _ = @import("entity/agent/acp.zig");
     _ = @import("entity/agent/agents.zig");
     _ = @import("entity/agent/claude.zig");

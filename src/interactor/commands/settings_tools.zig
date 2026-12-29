@@ -96,7 +96,7 @@ pub fn sim(e: *Editor, arg: []const u8) Allocator.Error!void {
     if (!listed) return e.sayf("settings.sim: `{s}` is not installed here", .{name});
     const a = e.frame.allocator();
     const r = simulatorRow();
-    const row = try rows.row(a, cfg, e.settings.scope, r);
+    const row = try rows.row(a, cfg, settings_cmd.live(e), e.settings.scope, r);
     if (row.lock) |why| return e.sayf("simulator: {s}", .{why});
     var lit: std.ArrayList(u8) = .empty;
     try config.settings.quote(a, &lit, name);

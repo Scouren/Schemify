@@ -367,3 +367,30 @@ test "compose fails cleanly on every allocation failure" {
         }
     }.run, .{ &s, &b });
 }
+
+test "a light window takes a token's light value, and a later plain one over it" {
+    const base = "color a 101010\ncolor a.light f0f0f0\ncolor b 202020\ncolor b.light e0e0e0\n" ++
+        "style *\n  font 13\nstyle menubar\n  bg @a\n  fg @b\n  height 25\n  border 1\n";
+    const theme: ui.Set = .{ .name = "package", .body = "color b 303030\n" };
+    for ([_]bool{ false, true }) |light| {
+        var s: Strings = .{};
+        defer s.deinit(gpa);
+        var rej: [2]std.ArrayList(Reject) = @splat(.empty);
+        var tb = try ui.composeSets(gpa, &s, .{
+            .base = base,
+            .sets = &.{theme},
+            .light = light,
+        }, &rej);
+        defer tb.deinit(gpa);
+        const bar = tb.styles.row(s.find("menubar").?);
+        const a: u32 = if (light) 0xf0f0f0ff else 0x101010ff;
+        try t.expectEqual(a, tb.styles.lookup(bar, .bg));
+        try t.expectEqual(0x303030ff, tb.styles.lookup(bar, .fg)); // the package's, in both
+        // Larger: every length grows, a line stays whole.
+        tb.styles.scale(150);
+        try t.expectEqual(38, tb.styles.lookup(bar, .height));
+        try t.expectEqual(1, tb.styles.lookup(bar, .border));
+        try t.expectEqual(20, tb.styles.get(bar, .menubar, .font));
+        try t.expectEqual(a, tb.styles.lookup(bar, .bg));
+    }
+}

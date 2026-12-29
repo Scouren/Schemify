@@ -622,6 +622,8 @@ return {
   { "node", "menu.view.sep19", "separator", parent = "menu.view" },
   { "node", "view.toggle_colorscheme", "item", parent = "menu.view",
     label = "Light or dark canvas", command = "view.toggle_colorscheme" },
+  { "node", "view.settings.appearance", "item", parent = "menu.view",
+    label = "Light or dark window…", command = "view.settings.appearance" },
   { "node", "view.theme.xschem", "item", parent = "menu.view", label = "Classic theme",
     command = "view.theme.xschem", checked = 0 },
   { "node", "view.store.theme", "item", parent = "menu.view", label = "More themes…",
@@ -1681,14 +1683,17 @@ return {
     active_bg = "ffffff", radius = 3 },
   { "style", "lay-fold", width = 22, height = 22, hover_bg = "f4f4f4", radius = 3 },
 
-  -- What stands in the picture's place, on its dark ground in every theme.
-  -- What to do first, over an empty schematic.
+  -- What to do first, over an empty schematic: on a dark sheet, and on a light one.
   { "style", "canvas-start", dir = "column", width = 260, gap = 2 },
-  { "style", "canvas-start-step", font = 13, pad = 10, height = 28, radius = 4, fg = "6a6a6a",
-    accel_fg = "8a8a8a", hover_bg = "e4e4e4" },
+  { "style", "canvas-start-step", font = 13, pad = 10, height = 28, radius = 4, fg = "9a9a9a",
+    accel_fg = "9a9a9a", hover_bg = "242424" },
+  { "style", "canvas-start-lit", font = 13, pad = 10, height = 28, radius = 4, fg = "5a5a5a",
+    accel_fg = "5a5a5a", hover_bg = "e4e4e4" },
+
+  -- What stands in the picture's place, on its dark ground in every theme.
   { "style", "lay-none", dir = "column", width = 260, gap = 4 },
-  { "style", "lay-none-why", font = 14, fg = "303030" },
-  { "style", "lay-none-from", font = 12, fg = "606060" },
+  { "style", "lay-none-why", font = 14, fg = "d0d3d8" },
+  { "style", "lay-none-from", font = 12, fg = "8a909a" },
 
   -- The file and what opens it, floating in the picture's top corners (a row over it, no fill).
   { "style", "lay-top", dir = "row", gap = 8 },

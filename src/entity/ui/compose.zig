@@ -2,7 +2,8 @@
 //! every override is a health row, nothing is rejected silently, and bad contributions never trip
 //! an assert.
 //!
-//! Order: tokens first (the last `color`/`size` of a name wins wherever it sits), then the
+//! Order: tokens first (the last `color`/`size` of a name wins wherever it sits; of `X.light` in a
+//! light window too), then the
 //! edits in contribution order (owner 0 = base), then the `.light` variants, the style rows
 //! and the pre-order tree (sibling order (order, declaration seq); explicit stack, so no
 //! recursion on input depth; ancestor walks bounded by the row count). Scratch lives in an
@@ -104,7 +105,8 @@ const Composer = struct {
 
 /// Composes `base ⊕ plugin₁ ⊕ … ⊕ pluginₙ` into fresh tables the caller owns. Style values written
 /// `@<token>` take the last token of that name in any contribution, parsed for the prop that
-/// references it. With `light`, every selector `X.light` lays its props over `X`. Asserts fewer
+/// references it. With `light`, every selector `X.light` lays its props over `X`, and a token
+/// `X.light` is the next value of `X`: a later `X`, a package's over the app's, wins. Asserts fewer
 /// than 255 plugins. O(E + N log N) for E edits and N nodes.
 pub fn compose(
     gpa: Allocator,
@@ -134,8 +136,9 @@ pub fn compose(
     for (0..plugins.len + 1) |o| {
         for (contribution(base, plugins, o).edits.items) |e| switch (e) {
             .token => |t| {
-                try c.tokens.put(c.scratch, t.name, t.value);
-                if (c.from(@intCast(o)) == .app) try c.app_tokens.put(c.scratch, t.name, t.value);
+                const name = tokenOf(strings, t.name, light) orelse continue;
+                try c.tokens.put(c.scratch, name, t.value);
+                if (c.from(@intCast(o)) == .app) try c.app_tokens.put(c.scratch, name, t.value);
             },
             else => {},
         };
@@ -424,6 +427,16 @@ fn isCore(strings: *const Strings, name: Sym) bool {
     return std.mem.startsWith(u8, strings.get(name), CORE_PREFIX);
 }
 
+const LIGHT = ".light";
+
+/// The token a definition of `name` sets: `X` for the light value `X.light` in a light window, null
+/// in a dark one, and for one nothing refers to.
+fn tokenOf(strings: *const Strings, name: Sym, light: bool) ?Sym {
+    const text = strings.get(name);
+    if (!std.mem.endsWith(u8, text, LIGHT)) return name;
+    return if (light) strings.find(text[0 .. text.len - LIGHT.len]) else null;
+}
+
 fn tokenValue(c: *const Composer, tokens: *const Tokens, name: Sym, prop: StyleProp) ?u32 {
     const value = tokens.get(name) orelse return null;
     return prop.parseValue(c.strings.get(value));
@@ -436,7 +449,7 @@ fn findLooks(c: *Composer) Allocator.Error!void {
         const star = k == Kind.COUNT;
         const name = if (star) "*" else @tagName(@as(Kind, @fromBackingInt(@intCast(k))));
         // tidy: allow(swallowed-error) a kind's name is a short word
-        const lit = std.fmt.bufPrint(&buf, "{s}.light", .{name}) catch unreachable;
+        const lit = std.fmt.bufPrint(&buf, "{s}" ++ LIGHT, .{name}) catch unreachable;
         for ([_][]const u8{ name, lit }, [_]bool{ false, true }) |s, light| {
             const sym = c.strings.find(s) orelse continue; // no record names it
             try c.look_at.put(c.scratch, sym, .{ .light = light, .k = @intCast(k) });
@@ -539,8 +552,8 @@ fn lightVariants(c: *Composer) Allocator.Error!void {
     assert(before == c.selector_row.count());
     for (0..before) |i| {
         const name = c.strings.get(c.selectors.items[i].name);
-        if (!std.mem.endsWith(u8, name, ".light")) continue;
-        const base = c.strings.find(name[0 .. name.len - ".light".len]) orelse continue;
+        if (!std.mem.endsWith(u8, name, LIGHT)) continue;
+        const base = c.strings.find(name[0 .. name.len - LIGHT.len]) orelse continue;
         const v = c.selectors.items[i];
         const s = &c.selectors.items[try selectorRow(c, base)];
         for (0..StyleProp.COUNT) |p| {

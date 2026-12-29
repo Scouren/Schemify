@@ -7,8 +7,9 @@
 //! (`State.installed`, the app's rows); the app composes the UI with the active theme's records
 //! (`State.stale` asks it to) and scales the window by `Editor.opts.ui_zoom`. The editor does
 //! no I/O: the view file leaves as `Editor.saves.plain`. Allocation failure is the only error.
-//! ponytail: `theme_mode = "system"` stays dark: the X11 shell reports no appearance (LCGF's
-//! `Input.appearance` is the default there); follow it once a shell reads it.
+//!
+//! The window is light or dark by `theme_mode` (`isLight`; the app asks the system for `system`), and
+//! the canvas with it, until the person turns the canvas alone over (`light`, Shift+O).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -26,9 +27,12 @@ const options = config.options;
 pub const VIEW_FILE = "view";
 /// The options the view state keeps.
 pub const KEPT = [_][]const u8{ "theme", "theme_mode", "light", "ui_zoom" };
-/// The bundled themes: the default first (`modern`, "Modern Dark"), then `xschem` (the default
+/// The bundled themes: the default first (`modern`, "Modern"), then `xschem` (the default
 /// UI alone, "xschem Classic").
 pub const BUNDLED = [_][]const u8{ "modern", "xschem" };
+/// `theme_mode`'s values: light, and what the system asks for.
+const LIGHT: u2 = 1;
+pub const SYSTEM: u2 = 2;
 /// One UI zoom step, percent.
 pub const ZOOM_STEP: i32 = 10;
 /// The former id of the default theme (a view state written before `modern` was default).
@@ -43,6 +47,8 @@ pub const State = struct {
     installed: []const []const u8 = &.{},
     /// The theme changed: the app composes the UI again (it clears this).
     stale: bool = false,
+    /// The system asks for light windows (the app's, `app/appearance.zig`).
+    system_light: bool = false,
     /// The state directory holding the view file (`gpa`-owned); null: nowhere to keep it.
     dir: ?[]u8 = null,
 
@@ -91,9 +97,30 @@ pub const State = struct {
     }
 };
 
+/// Whether the window is light: its menus, panes and dialogs, and the canvas unless the person
+/// turned it over.
+pub fn isLight(e: *const Editor) bool {
+    return switch (e.opts.theme_mode) {
+        LIGHT => true,
+        SYSTEM => e.theme.system_light,
+        else => false,
+    };
+}
+
+/// The system asks for light windows, or for dark ones: with `theme_mode` following it the window
+/// and its canvas do.
+pub fn systemIs(e: *Editor, light: bool) Allocator.Error!void {
+    if (e.theme.system_light == light) return;
+    e.theme.system_light = light;
+    if (e.opts.theme_mode != SYSTEM) return;
+    e.opts.light = light;
+    e.flags.ui_stale = true;
+    try saveView(e);
+}
+
 /// The name a theme picker shows for theme `id`: the bundled themes' titles, else the id.
 pub fn title(id: []const u8) []const u8 {
-    if (std.mem.eql(u8, id, "modern")) return "Modern Dark";
+    if (std.mem.eql(u8, id, "modern")) return "Modern";
     if (std.mem.eql(u8, id, "xschem")) return "xschem Classic";
     return id;
 }
@@ -134,7 +161,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
             };
             const lo, const hi = zoomRange();
             e.opts.ui_zoom = @intCast(std.math.clamp(next, lo, hi));
-            try e.sayf("UI zoom: {d}%", .{e.opts.ui_zoom});
+            try e.sayf("Interface size: {d}%", .{e.opts.ui_zoom});
         },
         else => unreachable,
     }
@@ -231,7 +258,12 @@ fn applyOne(e: *Editor, key: []const u8, value: []const u8) void {
     const row = options.find(key).?;
     if (e.cfg) |c| {
         const project = c.table.opts_src[config.settings.Layer.project_settings.bit()];
-        if ((c.table.opts_set | project) & (@as(u64, 1) << @intCast(row)) != 0) return;
+        var own = @as(u64, 1) << @intCast(row);
+        // The canvas goes with a theme mode the config sets, whatever was last picked.
+        if (std.mem.eql(u8, key, "light")) {
+            own |= @as(u64, 1) << @intCast(options.find("theme_mode").?);
+        }
+        if ((c.table.opts_set | project) & own != 0) return;
     }
     const kind = options.OPTIONS[row].kind;
     const v = options.valueOf(value, kind, .release) orelse return;
@@ -239,9 +271,9 @@ fn applyOne(e: *Editor, key: []const u8, value: []const u8) void {
         setChecked(&e.theme, v.name);
     } else if (std.mem.eql(u8, key, "theme_mode")) {
         e.opts.theme_mode = @intCast(v.int);
-        e.opts.light = e.opts.light or e.opts.theme_mode == 1;
+        e.opts.light = isLight(e);
     } else if (std.mem.eql(u8, key, "light")) {
-        e.opts.light = v.bool or e.opts.theme_mode == 1;
+        e.opts.light = v.bool;
     } else e.opts.ui_zoom = @intCast(v.int);
 }
 

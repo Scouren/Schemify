@@ -79,14 +79,19 @@ pub fn find(rows: []const Row, id: []const u8) Row {
     return .{ .id = id, .text = "" };
 }
 
-/// Whether the chat is light under theme text `text`: the last `chat-card` it names is, and the
-/// default UI's own (it names none) is. The canvas is light or dark on its own.
+/// Whether the chat is light under theme text `text` in a `light` or dark window: the last
+/// `chat-card` it names for one is, and the default UI's own (it names none) is. The canvas is
+/// light or dark on its own.
 // ponytail: a plugin that sets `chat-card` is not read; its colour only picks between two sets of
 // buttons that each bring their own background.
-pub fn lightChat(text: []const u8) bool {
+pub fn lightChat(text: []const u8, light: bool) bool {
     const key = "\ncolor chat-card ";
-    const at = std.mem.lastIndexOf(u8, text, key) orelse return true;
-    const hex = std.mem.sliceTo(text[at + key.len ..], '\n');
+    const lit = "\ncolor chat-card.light ";
+    const own = if (std.mem.lastIndexOf(u8, text, key)) |at| at + key.len else 0;
+    const its = if (std.mem.lastIndexOf(u8, text, lit)) |at| at + lit.len else 0;
+    const at = if (light) @max(own, its) else own;
+    if (at == 0) return true;
+    const hex = std.mem.sliceTo(text[at..], '\n');
     const rgba = ui.StyleProp.bg.parseValue(std.mem.trim(u8, hex, " \t\r\"")) orelse return true;
     const sum = ((rgba >> 24) & 0xff) + ((rgba >> 16) & 0xff) + ((rgba >> 8) & 0xff);
     return sum >= 3 * 128;
@@ -94,14 +99,17 @@ pub fn lightChat(text: []const u8) bool {
 
 test "the chat is as light as the theme's card, the default UI's is light" {
     const t = std.testing;
-    try t.expect(lightChat(""));
-    try t.expect(!lightChat(default_ui.modern));
-    try t.expect(lightChat("\ncolor chat-card 111111\ncolor chat-card \"#fafafa\"\n"));
-    try t.expect(lightChat("\ncolor chat-card @x\n"));
+    try t.expect(lightChat("", false));
+    try t.expect(!lightChat(default_ui.modern, false));
+    try t.expect(lightChat(default_ui.modern, true));
+    const own = "\ncolor chat-card 111111\ncolor chat-card \"#fafafa\"\n";
+    try t.expect(lightChat(own, false));
+    try t.expect(lightChat("\ncolor chat-card @x\n", false));
 }
 
 /// The canvas palette the composed tables' `canvas.<dark|light>.<layer>`, `.grid`, `.sel`, the
-/// decor and `canvas.diff.*` styles give over xschem's.
+/// roles (`canvas.bg`, `canvas.wire`, ...), the decor and `canvas.diff.*` styles give over
+/// xschem's.
 pub fn palette(t: *const ui.UiTables, strings: *const ui.Strings, light: bool) canvas.Palette {
     const mode = if (light) "light" else "dark";
     var st: canvas.Styles = .{};
@@ -109,11 +117,23 @@ pub fn palette(t: *const ui.UiTables, strings: *const ui.Strings, light: bool) c
     for (&st.layer, 0..) |*c, l| c.* = fg(t, strings, name(&buf, "canvas.{s}.{d}", .{ mode, l }));
     st.grid = fg(t, strings, name(&buf, "canvas.{s}.grid", .{mode}));
     st.sel = fg(t, strings, name(&buf, "canvas.{s}.sel", .{mode}));
+    const roles = [_][]const u8{ "bg", "wire", "text", "symbol", "pin" };
+    for (&st.role, roles) |*c, w| c.* = role(t, strings, w, light);
+    st.role_grid = role(t, strings, "grid", light);
+    st.role_select = role(t, strings, "select", light);
     const decor = [_][]const u8{ "hilite", "error", "warning", "info", "annot" };
     for (&st.decor, decor) |*c, w| c.* = fg(t, strings, name(&buf, "canvas.{s}.{s}", .{ mode, w }));
     const diff = [_][]const u8{ "add", "del", "mod" };
     for (&st.diff, diff) |*c, w| c.* = fg(t, strings, name(&buf, "canvas.diff.{s}", .{w}));
     return canvas.Palette.themed(&st).palette;
+}
+
+/// What canvas role `word` is on a light or a dark sheet.
+fn role(t: *const ui.UiTables, strings: *const ui.Strings, word: []const u8, light: bool) ?u32 {
+    var buf: [48]u8 = undefined;
+    const own = fg(t, strings, name(&buf, "canvas.{s}", .{word}));
+    if (!light) return own;
+    return fg(t, strings, name(&buf, "canvas.{s}.light", .{word})) orelse own;
 }
 
 fn name(buf: []u8, comptime f: []const u8, args: anytype) []const u8 {

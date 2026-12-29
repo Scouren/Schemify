@@ -101,13 +101,13 @@ Options, one row of `OPTIONS` in `src/entity/config/option_rows.zig` each (that 
 | `grid` | number in [0.001, 1000000] | `20` | Grid step, schematic units. |
 | `show_grid` | boolean | `true` | Draw the grid. |
 | `grid_axes` | boolean | `false` | Draw the x = 0 and y = 0 axes. |
-| `light` | boolean | `false` | Light canvas colours (View → Light); also on with `theme_mode = "light"`. |
-| `theme` | name | `"modern"` | The theme: `modern` (Modern Dark, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu. |
-| `theme_mode` | `"dark"`, `"light"`, `"system"` | `"dark"` | Dark or light chrome and canvas, or follow the system's choice. Kept across restarts. |
-| `ui_zoom` | number in [0.5, 3] | `1` | Scale of the whole UI over the system's (View → Zoom UI in, out, reset), stored in percent. Kept across restarts. |
-| `layer_colors` | table `{ [layer] = "rrggbb" }` | `{}` | Canvas colour per layer `0`–`21` over the theme's (View → Change current layer color); `"#rrggbb"` is accepted. Assign the whole table: reading returns a copy, so changing one of its entries sets nothing. |
-| `dim` | number in [0, 1] | `0` | Dims the canvas toward its background (View → Dim colors), stored in percent. |
-| `line_width` | number in [0.1, 10] | `1` | Canvas line width in pixels (View → Set line width), stored in tenths of a pixel. |
+| `light` | boolean | `false` | A light canvas. It goes with `theme_mode` until it is turned over (View, Light or dark canvas). |
+| `theme` | name | `"modern"` | The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu. |
+| `theme_mode` | `"dark"`, `"light"`, `"system"` | `"dark"` | A dark or a light window, its canvas with it, or whichever the system asks for. Kept across restarts. |
+| `ui_zoom` | number in [0.5, 3] | `1` | Size of the menus, panes and texts over the system's (View, Larger interface), stored in percent. Kept across restarts. |
+| `layer_colors` | table `{ [layer] = "rrggbb" }` | `{}` | Canvas colour per layer `0`–`21` over the theme's (View, Colour of the current layer); `"#rrggbb"` is accepted. In Lua, assign the whole table: reading returns a copy, so changing one of its entries sets nothing. |
+| `dim` | number in [0, 1] | `0` | Dims the canvas toward its background (View, Dim the colours), stored in percent. |
+| `line_width` | number in [0.1, 10] | `1` | Canvas line width in pixels (View, Line width), stored in tenths of a pixel. |
 | `variable_width` | boolean | `false` | Line width follows the zoom. |
 | `layer` | number in [0, 21] | `4` | Current drawing layer of lines, rectangles, polygons and arcs. |
 | `hidden` | number in [0, 4194303] | `0` | Hidden canvas layers, bit `l` for layer `l`. |
@@ -324,12 +324,12 @@ return {                                    -- config/theme.lua
 }
 ```
 
-`name` is one word of `A–Z a–z 0–9 . _ -`. The rows are ordinary UI records (plugin-abi §7: `node`, `set`, `remove`, `style`, and the tokens `color <name> <hex>` and `size <name> <px>`) with a `-` in a key written `_`, so a theme may restyle and rearrange the whole UI. The editor composes the active theme after every plugin and before the user's keymaps (D8 last wins); any edit of it that touches `core.*` is dropped and counted, as a plugin's is (plugin-abi §1). A theme grants nothing and requests nothing.
+`name` is one word of `A–Z a–z 0–9 . _ -`. The rows are ordinary UI records (plugin-abi §7: `node`, `set`, `remove`, `style`, and the tokens `color <name> <hex>` and `size <name> <px>`) with a `-` in a key written `_`, so a theme may restyle and rearrange the whole UI. The editor composes a bundled theme before every plugin, so that what a plugin restyles shows, and a package's theme after them; the user's keymaps come last (D8 last wins); any edit of it that touches `core.*` is dropped and counted, as a plugin's is (plugin-abi §1). A theme grants nothing and requests nothing.
 
-- **Bundled:** `modern` ("Modern Dark", the default dark look, `builtin/default-ui/modern.lua`) and `xschem` ("xschem Classic": the default UI alone, light-grey chrome over xschem's black canvas). The former id `default` reads as `modern`.
+- **Bundled:** `modern` ("Modern", the default, dark and light, `builtin/default-ui/modern.lua`) and `xschem` ("xschem Classic": the default UI alone, light-grey chrome over xschem's black canvas). The former id `default` reads as `modern`.
 - **Choice:** `schemify.opt.theme = "<id>"` (§3), the settings overlay's theme picker, or View → Classic theme (`view.theme.xschem`, `view.theme.<id>` in general; picking the active theme again goes back to `modern`). An id no theme has leaves `modern` and says so on the status line.
 - **Tokens:** a style value `@<name>` takes the value of the last `color`/`size` token of that name in any contribution, parsed for the prop that references it, once when the UI is composed; an unknown token, or a colour token on a length, leaves the prop as it was and is a health row.
-- **Light chrome:** while the canvas is light (`light`, `theme_mode`), every selector `X.light` lays its props over `X`.
+- **Light:** in a light window (`theme_mode`) the token `X.light` gives `X` its value, and every selector `X.light` lays its props over `X`. The canvas reads `canvas.light.*` or `canvas.dark.*` by `light` alone.
 - **Canvas roles:** `canvas.bg`, `canvas.wire`, `canvas.text`, `canvas.symbol`, `canvas.pin`, `canvas.grid` and `canvas.select` (`fg`, with `.light` variants) colour layers 0, 1, 3, 4 and 5, the grid and the selection over the numbered `canvas.<dark|light>.<layer>` selectors.
 
 ### Capabilities

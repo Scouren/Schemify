@@ -138,7 +138,7 @@ test "the list: sections, tiles, the picked page and its strip" {
     text = try records(a, &e);
     try t.expect(has(text, "node core.store.back tab"));
     try t.expect(!has(text, "core.store.tab."));
-    try t.expect(has(text, "label \"Modern Dark\""));
+    try t.expect(has(text, "label \"Modern\""));
 }
 
 test "a package page says who answers for a shared capability and offers the other one" {

@@ -158,7 +158,7 @@ test "a theme pick and the zoom keep the view state; the config's own values win
     // Zoom steps by 10 inside 50..300, and reset goes back to 100.
     for (0..3) |_| try run(&e, "view.ui_zoom_in", "", .user);
     try t.expectEqual(@as(u16, 130), e.opts.ui_zoom);
-    try t.expectEqualStrings("UI zoom: 130%", e.status());
+    try t.expectEqualStrings("Interface size: 130%", e.status());
     try t.expect(std.mem.indexOf(u8, lastWrite(&e).bytes, "ui_zoom 1.3\n") != null);
     for (0..40) |_| try run(&e, "view.ui_zoom_out", "", .user);
     try t.expectEqual(@as(u16, 50), e.opts.ui_zoom);

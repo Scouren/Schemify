@@ -295,6 +295,15 @@ pub const UiStyles = struct {
         return @intCast(i);
     }
 
+    /// Makes every length `percent` of what its records say, for a larger or smaller interface. A
+    /// line stays whole pixels and at least one.
+    pub fn scale(s: *UiStyles, percent: u32) void {
+        assert(percent > 0);
+        if (percent == 100) return;
+        for (s.rows.items(.value)) |*v| scaleLengths(v, percent);
+        for (&s.app) |*l| scaleLengths(&l.value, percent);
+    }
+
     /// Resolves `prop` for a node with class row `class` and kind `kind`; 0 when no
     /// selector sets it. Asserts `class` is `NO_STYLE` or a row.
     pub fn get(s: *const UiStyles, class: u16, kind: Kind, p: StyleProp) u32 {
@@ -318,6 +327,15 @@ pub const UiStyles = struct {
         return s.rows.items(.value)[r][@backingInt(p)];
     }
 };
+
+fn scaleLengths(value: *[StyleProp.COUNT]u32, percent: u32) void {
+    for (std.enums.values(StyleProp)) |p| {
+        const v = &value[@backingInt(p)];
+        if (!p.isLength() or v.* == 0) continue;
+        const line = p == .border or p == .underline or p == .mark;
+        v.* = @max(1, if (line) v.* * percent / 100 else (v.* * percent + 50) / 100);
+    }
+}
 
 /// One declared pane: its content node is `<id>.pane`, hosted in the dock `dock.<side>`.
 pub const Pane = struct { id: Sym, title: Sym, size: u16, dock: Dock };

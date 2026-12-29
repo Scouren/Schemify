@@ -59,7 +59,7 @@ pub fn simulator(
 ) Error!void {
     assert(e.dialogs.open == .settings);
     const r = tools.simulatorRow();
-    const row = try rows.row(a, cfg, e.settings.scope, r);
+    const row = try rows.row(a, cfg, editor.settings_cmd.live(e), e.settings.scope, r);
     const id = "dialog.settings.simpick";
     const col = try settings.rowOpen(w, a, id, row.modified);
     try head(w, id, .{

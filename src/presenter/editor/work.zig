@@ -46,7 +46,8 @@ const TIGHT = "style view-switch\n  pad 0\n  gap 0\n" ++
 /// Whether the strips are drawn tight: one of the panes on screen is too narrow for the usual.
 pub fn tight(e: *const Editor) bool {
     assert(e.narrowest >= 0);
-    return e.narrowest > 0 and e.narrowest < STRIP_WIDTH;
+    const size: f64 = @floatFromInt(e.opts.ui_zoom);
+    return e.narrowest > 0 and e.narrowest < STRIP_WIDTH * size / 100;
 }
 
 /// The node a pane is, under `work`.

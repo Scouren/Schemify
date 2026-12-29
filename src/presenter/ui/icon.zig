@@ -19,6 +19,8 @@ const paths = lcgf.paths;
 pub const CROSS = "M 4 4 L 12 12 M 12 4 L 4 12";
 /// It opens a list: a dropdown's, after its text (`view/gui/row.zig`).
 pub const CARET = "M 5 6.5 L 8 9.5 L 11 6.5";
+/// It is on: a checked menu item, a ticked box.
+pub const TICK = "M3 8.5 L6.5 12 L13 4.5";
 /// There is more behind it: a cascade's, and a shut row's.
 pub const SHUT = "M 6 3.5 L 10.5 8 L 6 12.5";
 

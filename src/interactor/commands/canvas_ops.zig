@@ -32,13 +32,15 @@ pub fn refresh(e: *Editor) Allocator.Error!void {
         .syms = &e.syms,
         .epoch = e.generation,
         .values = e.elab.current(e),
+        .look = look(e),
     };
     if (try visual_cmd.sceneFor(e, src, view)) return; // a diff under review draws its own
     const b = e.scene.built;
     const op = op_marks.wanted(e);
     // The operating point's texts are nobody's: with them the scene is only built whole.
     const marked = e.op.drawn.done or op.done;
-    const same = b != null and b.?.h.eql(h) and b.?.view == view and std.meta.eql(op, e.op.drawn);
+    const same = b != null and b.?.h.eql(h) and b.?.view == view and
+        std.meta.eql(op, e.op.drawn) and std.meta.eql(b.?.look, src.look);
     if (same and b.?.epoch == e.generation) return; // idle: zero work
     // Before an update too: a placed or pasted instance of a cell not drawn yet needs its
     // symbol, else it draws as the missing-cell placeholder. Cached cells cost a compare.
@@ -48,6 +50,11 @@ pub fn refresh(e: *Editor) Allocator.Error!void {
     e.op.drawn = op;
     if (op.done) try op_marks.draw(e);
     assert(e.scene.built == null or e.scene.built.?.h.eql(h));
+}
+
+/// How the canvas draws instances (Symbol, Draw symbols as; View, Show, Text in symbols).
+pub fn look(e: *const Editor) scene.Look {
+    return .{ .boxes = @fromBackingInt(e.opts.show_symbols), .texts = e.opts.symbol_text };
 }
 
 /// The instances of `h` with an override that is an expression (`2*wunit`): what they show may

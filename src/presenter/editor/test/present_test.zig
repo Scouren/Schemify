@@ -204,8 +204,13 @@ test "the context menu, layers and a text tab write their rows" {
     e.opts.hidden = 1 << 5;
     a = try present(&shell, &e, &m);
     try t.expect(has(a, "node dialog.layers.row.5 item\n  parent dialog.layers.list\n" ++
-        "  label \"05-PIN\"\n  command layers.toggle.5\n  checked 0\n"));
-    try t.expect(has(a, "label \"21\"\n  command layers.toggle.21\n  checked 1\n"));
+        "  label \"5  Pins\"\n  value bb2200\n  command layers.toggle.5\n  checked 0\n"));
+    try t.expect(has(a, "label \"21\"\n  value ffc040\n  command layers.toggle.21\n" ++
+        "  checked 1\n"));
+    e.opts.layer = 5;
+    a = try present(&shell, &e, &m);
+    try t.expect(has(a, "set layers.5_pin checked 1\nset layers.5_pin value bb2200\n" ++
+        "set layers.6 checked 0\n"));
     try t.expect(!has(a, "layers.row.22"));
     e.closeDialog();
     const v: session_mod.tabs.TextView = .{

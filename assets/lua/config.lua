@@ -12,13 +12,13 @@ schemify = {}
 ---@field grid number Grid step, schematic units.
 ---@field show_grid boolean Draw the grid.
 ---@field grid_axes boolean Draw the x = 0 and y = 0 axes.
----@field light boolean Light canvas colours (View → Light); also on with `theme_mode = "light"`.
----@field theme string The theme: `modern` (Modern Dark, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu.
----@field theme_mode "dark"|"light"|"system" Dark or light chrome and canvas, or follow the system's choice. Kept across restarts.
----@field ui_zoom number Scale of the whole UI over the system's (View → Zoom UI in, out, reset), stored in percent. Kept across restarts.
----@field layer_colors table<integer, string> Canvas colour per layer `0`–`21` over the theme's (View → Change current layer color); `"#rrggbb"` is accepted. Assign the whole table: reading returns a copy, so changing one of its entries sets nothing.
----@field dim number Dims the canvas toward its background (View → Dim colors), stored in percent.
----@field line_width number Canvas line width in pixels (View → Set line width), stored in tenths of a pixel.
+---@field light boolean A light canvas. It goes with `theme_mode` until it is turned over (View, Light or dark canvas).
+---@field theme string The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu.
+---@field theme_mode "dark"|"light"|"system" A dark or a light window, its canvas with it, or whichever the system asks for. Kept across restarts.
+---@field ui_zoom number Size of the menus, panes and texts over the system's (View, Larger interface), stored in percent. Kept across restarts.
+---@field layer_colors table<integer, string> Canvas colour per layer `0`–`21` over the theme's (View, Colour of the current layer); `"#rrggbb"` is accepted. In Lua, assign the whole table: reading returns a copy, so changing one of its entries sets nothing.
+---@field dim number Dims the canvas toward its background (View, Dim the colours), stored in percent.
+---@field line_width number Canvas line width in pixels (View, Line width), stored in tenths of a pixel.
 ---@field variable_width boolean Line width follows the zoom.
 ---@field layer integer Current drawing layer of lines, rectangles, polygons and arcs.
 ---@field hidden integer Hidden canvas layers, bit `l` for layer `l`.

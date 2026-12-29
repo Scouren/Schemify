@@ -6,6 +6,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const ui = @import("../entity/ui/ui.zig");
 const keymap = @import("../entity/keymap/keymap.zig");
+const editor = @import("../interactor/commands/editor.zig");
 const presenter_editor = @import("../presenter/editor/contribution.zig");
 const presenter_store = @import("../presenter/store/store.zig");
 const canvas = @import("../entity/canvas/canvas.zig");
@@ -42,6 +43,17 @@ const CORE_LAYER = @embedFile("core_layer.records");
 /// The consent buttons of a light chat, laid over the core layer's dark ones. Like those, plain
 /// colours: no token of a theme or a plugin reaches what a person says yes with.
 const CORE_LIGHT = CORE_LAYER ++ @embedFile("core_light.records");
+
+/// What the tables were composed for beside their records: a light or dark window, a light or dark
+/// canvas, and the size of the interface, percent.
+pub const Look = bitpack struct(u18) { light: bool = false, sheet: bool = false, zoom: u16 = 100 };
+
+/// The look the options ask for now.
+pub fn lookOf(s: *const Screen) Look {
+    const e = &s.ed;
+    const light = editor.theme_cmd.isLight(e);
+    return .{ .light = light, .sheet = e.opts.light, .zoom = e.opts.ui_zoom };
+}
 
 /// Presents the editor's state contribution: its values patched in place while its tree
 /// records and the plugins' are unchanged, else the tables composed again.
@@ -136,11 +148,18 @@ fn pluginSets(s: *Screen, ta: std.mem.Allocator) !u64 {
     return h.final();
 }
 
-/// The sets over the base in `ta`: each loaded plugin's ui and keymap, then their state
-/// projections, then the theme and the core layer. What the app ships says so here (`From`), by
-/// where it was loaded; all else is a package's.
+/// The sets over the base in `ta`: the app's own theme, each loaded plugin's ui and keymap, then
+/// their state projections, then a theme package's records and the core layer. So a plugin's look
+/// stands over the app's, and a theme the person picked over both. What the app ships says so here
+/// (`From`), by where it was loaded; all else is a package's.
 fn setsOf(s: *Screen, ta: std.mem.Allocator) ![]const ui.Set {
     var sets: std.ArrayList(ui.Set) = .empty;
+    const theme = theme_rows.find(s.themes, s.ed.theme.id());
+    if (theme.from == .app) try sets.append(ta, .{
+        .name = "theme",
+        .body = theme.text,
+        .from = .app,
+    });
     if (s.host) |h| {
         for (try h.uiSets(ta)) |p| try sets.append(ta, .{ .name = p.name, .body = p.body });
         for (try h.stateSets(ta)) |p| try sets.append(ta, .{ .name = p.name, .body = p.body });
@@ -151,20 +170,19 @@ fn setsOf(s: *Screen, ta: std.mem.Allocator) ![]const ui.Set {
         .body = t.body.text,
         .from = .package,
     });
-    const theme = theme_rows.find(s.themes, s.ed.theme.id());
-    const theme_name = if (theme.from == .app) "theme" else try std.fmt.allocPrint(
-        ta,
-        "theme {s}",
-        .{theme.id},
-    );
-    try sets.append(ta, .{ .name = theme_name, .body = theme.text, .from = theme.from });
+    if (theme.from == .package) try sets.append(ta, .{
+        .name = try std.fmt.allocPrint(ta, "theme {s}", .{theme.id}),
+        .body = theme.text,
+        .from = .package,
+    });
     if (s.ed.cfg) |cfg| { // the person's own keys, after everyone's
         var keys: std.ArrayList(u8) = .empty;
         try cfg.table.records(ta, &keys);
         try sets.append(ta, .{ .name = "init.lua", .body = keys.items });
         s.keymaps_epoch = cfg.table.keymaps_epoch;
     }
-    const core = if (theme_rows.lightChat(theme.text)) CORE_LIGHT else CORE_LAYER;
+    const lit = theme_rows.lightChat(theme.text, editor.theme_cmd.isLight(&s.ed));
+    const core = if (lit) CORE_LIGHT else CORE_LAYER;
     try sets.append(ta, .{ .name = "core.layer", .body = core, .from = .app });
     assert(sets.items.len >= 2);
     return sets.items;
@@ -185,19 +203,21 @@ pub fn compose(s: *Screen) !void {
         .{ .name = s.state_names[0], .contribution = &s.state[0], .from = .app },
         .{ .name = s.state_names[1], .contribution = &s.state[1], .from = .app },
     };
-    const next = try ui.composeSets(gpa, &s.strings, .{
+    const look = lookOf(s);
+    var next = try ui.composeSets(gpa, &s.strings, .{
         .base = BASE,
         .sets = sets,
         .tail = &tail,
-        .light = s.ed.opts.light,
+        .light = look.light,
     }, rej);
+    next.styles.scale(look.zoom);
     s.chrome.fresh = true;
     s.chrome.moveTo(&s.tables, &next);
     s.tables.deinit(gpa);
     s.tables = next;
-    s.composed_light = s.ed.opts.light;
+    s.composed_look = look;
     s.composed_sets = try pluginSets(s, ta);
-    s.pal = theme_rows.palette(&s.tables, &s.strings, s.composed_light);
+    s.pal = theme_rows.palette(&s.tables, &s.strings, look.sheet);
     s.ed.visual.tint_colors = .{
         s.pal.color[canvas.layer.DIFF_ADD],
         s.pal.color[canvas.layer.DIFF_MOD],
@@ -227,6 +247,7 @@ pub fn compose(s: *Screen) !void {
     s.ed.ui_strings = &s.strings;
     s.ed.ui_tables = &s.tables;
     s.ed.panes = s.panes.items;
+    s.icons.size(look.zoom);
     s.icons.fill(&s.tables, &s.strings);
     try fillPictures(s);
     try sayRefused(s);

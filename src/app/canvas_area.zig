@@ -68,13 +68,14 @@ pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
     sc.prims.stamp(&s.epochs);
     s.ed.hl.marks.stamp(&s.epochs); // the highlighted nets' wires (`highlight_cmd.zig`)
     s.ed.visual.tint.stamp(&s.epochs); // the visual diff's tint (`visual_draw.zig`)
-    try s.sel.refresh(&s.ed, s.pal.color[canvas.layer.SEL], &s.epochs);
+    const pal = editor.export_cmd.viewPalette(&s.ed, s.ed.camera().scale);
+    try s.sel.refresh(&s.ed, pal.color[canvas.layer.SEL], &s.epochs);
     try presenter_canvas.present(&s.cm, s.gpa, .{
         .prims = &sc.prims,
         .marks = &s.ed.hl.marks,
         .tint = &s.ed.visual.tint,
         .sel = if (s.sel.ready) &s.sel.marks else null,
-        .palette = &s.pal,
+        .palette = &pal,
         .cam = s.ed.camera(),
         .view = s.ed.canvas,
         .labels = labels,
@@ -86,20 +87,23 @@ pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
             else => null,
         },
     });
-    try s.cm.overlays.present(s.gpa, try overlayInput(s));
+    try s.cm.overlays.present(s.gpa, try overlayInput(s, &pal));
 }
 
-/// The grid and the gesture in progress, for the canvas overlays.
-fn overlayInput(s: *Screen) !presenter_canvas.overlay.Input {
+/// The grid, the axes, the crosshair and the gesture in progress, for the canvas overlays.
+fn overlayInput(s: *Screen, pal: *const canvas.Palette) !presenter_canvas.overlay.Input {
     const e = &s.ed;
     std.debug.assert(e.canvas.x1 > e.canvas.x0); // presentCanvas has checked the viewport
-    const sel = s.pal.color[canvas.layer.SEL];
+    const sel = pal.color[canvas.layer.SEL];
     var in: presenter_canvas.overlay.Input = .{
         .cam = e.camera(),
         .view = e.canvas,
         .grid = if (e.opts.show_grid) e.opts.grid else 0,
         // The grid colour faded so the drawing stays in front.
-        .grid_color = (s.pal.grid & 0xffffff00) | 0x90,
+        .grid_color = if (pal.grid & 0xff == 0) 0 else (pal.grid & 0xffffff00) | 0x90,
+        .axes = if (e.opts.grid_axes) (pal.color[canvas.layer.TEXT] & 0xffffff00) | 0x60 else 0,
+        .aim = try aimAt(s),
+        .aim_color = (sel & 0xffffff00) | 0xa0,
         .band_color = sel,
         .path_color = sel,
         .segs = try gesture_preview.segments(s.arena.allocator(), &s.ed),
@@ -112,7 +116,7 @@ fn overlayInput(s: *Screen) !presenter_canvas.overlay.Input {
             const pts = try s.arena.allocator().alloc([2]i32, 3);
             const n = editor.finish.manhattanPoints(e, w.from, w.to, pts[0..3]);
             in.path = pts[0..n];
-            in.path_color = s.pal.color[canvas.layer.WIRE];
+            in.path_color = pal.color[canvas.layer.WIRE];
         },
         .shape => |sh| if (sh.form == .line or sh.form == .poly) {
             const pts = try s.arena.allocator().alloc([2]i32, sh.pts.len + 1);
@@ -124,6 +128,41 @@ fn overlayInput(s: *Screen) !presenter_canvas.overlay.Input {
     }
     return in;
 }
+
+/// The crosshair at the snapped pointer (Options, Crosshair): `crosshair_px` each way, 0 across the
+/// canvas; and a diamond on the pin or wire end nearest to it. None while the pointer is elsewhere.
+fn aimAt(s: *Screen) ![]const [4]i32 {
+    const e = &s.ed;
+    const o = &e.opts;
+    const x, const y = e.window_at;
+    const v = e.canvas;
+    const over = x >= v.x0 and x < v.x1 and y >= v.y0 and y < v.y1;
+    if (!over or e.dialogs.modal()) return &.{};
+    const p = e.pointerWorld();
+    const px = 1 / e.camera().scale; // world units
+    var out: std.ArrayList([4]i32) = try .initCapacity(s.arena.allocator(), 6);
+    if (o.crosshair) {
+        const wide = @max(v.width(), v.height());
+        const side: f64 = if (o.crosshair_px == 0) wide else @floatFromInt(o.crosshair_px);
+        const r = canvas.camera.satI32(side * px);
+        out.appendAssumeCapacity(.{ p[0] -| r, p[1], p[0] +| r, p[1] });
+        out.appendAssumeCapacity(.{ p[0], p[1] -| r, p[0], p[1] +| r });
+    }
+    if (o.snap_cursor) if (e.scene.nearestConn(p)) |q| {
+        const r = canvas.camera.satI32(DIAMOND_PX * px);
+        const at = [4][2]i32{
+            .{ q[0] -| r, q[1] }, .{ q[0], q[1] -| r }, .{ q[0] +| r, q[1] }, .{ q[0], q[1] +| r },
+        };
+        for (at, 0..) |a, k| {
+            const b = at[(k + 1) % 4];
+            out.appendAssumeCapacity(.{ a[0], a[1], b[0], b[1] });
+        }
+    };
+    return out.items;
+}
+
+/// Half a diagonal of the diamond on the nearest pin, px.
+const DIAMOND_PX = 8;
 
 /// The waves dock for the Results pane's plot, at the size its node had last frame and
 /// the cursor the view left; a frame is owed while the dock lags the pointer or the size.
