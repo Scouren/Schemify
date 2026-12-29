@@ -40,28 +40,30 @@ pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.E
     return true;
 }
 
-/// Insert: the cell becomes an instance on the tool, at the pointer, by the first cellref of
-/// `./<stem>`, `<lib>:<stem>` that resolves back to that row.
-fn insert(e: *Editor, row: u32) Allocator.Error!void {
-    const h, _ = e.active() orelse return;
+/// The cellref by which the active document places index row `row`, in `a`: `./<stem>` beside it,
+/// else `<lib>:<stem>` at the top of a named library. Null: none reaches it.
+pub fn refOf(e: *const Editor, a: Allocator, row: u32) Allocator.Error!?[]const u8 {
     const p = &e.project;
-    assert(row < p.cells.rows.len);
+    const h, _ = e.active() orelse return null;
+    const o = p.openRef(h) orelse return null;
     const c = p.cells.rows.get(row);
-    const lib = p.libs.rows.items(.name)[c.lib];
+    if (c.kind == .shbench) return null;
     const stem = p.strings.get(c.stem);
-    var bufs: [2][512]u8 = undefined;
-    const local = std.fmt.bufPrint(&bufs[0], "./{s}", .{stem}) catch "";
-    const named = std.fmt.bufPrint(&bufs[1], "{s}:{s}", .{ lib, stem }) catch "";
-    for ([_][]const u8{ local, named }) |ref| {
-        if (ref.len == 0) continue;
-        const found = p.resolve(h, ref) catch continue;
-        if (found != row) continue;
-        const kept = try e.toolArena().dupe(u8, ref);
-        const what: tool.Placement = .{ .inst = kept };
+    if (c.lib == o.lib and c.dir == o.dir) return try std.fmt.allocPrint(a, "./{s}", .{stem});
+    const lib = p.libs.rows.items(.name)[c.lib];
+    const top = if (std.mem.eql(u8, lib, doc.library.TECH_LIB)) "core" else "";
+    if (lib.len == 0 or !std.mem.eql(u8, p.strings.get(c.dir), top)) return null;
+    return try std.fmt.allocPrint(a, "{s}:{s}", .{ lib, stem });
+}
+
+/// Insert: the cell becomes an instance on the tool, at the pointer.
+fn insert(e: *Editor, row: u32) Allocator.Error!void {
+    if (try refOf(e, e.toolArena(), row)) |ref| {
+        const what: tool.Placement = .{ .inst = ref };
         e.g.tool = .{ .place = .{ .what = what, .at = e.pointerWorld(), .lin = .identity } };
         return;
     }
-    try e.say("that cell is not referenceable from here (lib:cell or ./cell)");
+    try e.say("that cell cannot be placed here: its folder is no library of schemify.lua");
 }
 
 /// Merge, once cell `h` is open: its schematic records, relative to their snapped anchor centroid,

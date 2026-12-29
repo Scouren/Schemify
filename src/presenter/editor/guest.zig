@@ -120,14 +120,14 @@ fn dialog(w: *Writer, a: Allocator, r: *const Rows) Error!void {
             try w.print("node dialog.choose.row.{d} item\n  parent dialog.choose.list\n", .{i});
             try line(w, "  label ", l);
             if (about.len > 0) try line(w, "  accel ", about);
-            // Enter takes the first row of what was typed.
-            const top = i == 0 and d.text.len > 0;
-            const style = if (top) "palette-row-top" else "palette-row";
-            try w.print("  command choose.pick\n  style {s}\n", .{style});
+            try w.writeAll("  command choose.pick\n  style palette-row\n");
         }
-        if (labels.len == 0) try w.writeAll("node dialog.choose.none label\n" ++
-            "  parent dialog.choose.list\n  label \"Nothing matches\"\n" ++
-            "  style palette-empty\n");
+        if (labels.len == 0) {
+            try w.writeAll("node dialog.choose.none label\n  parent dialog.choose.list\n");
+            const why = std.mem.eql(u8, d.purpose, "insert") and d.note.len > 0;
+            try line(w, "  label ", if (why) d.note else "Nothing matches");
+            try w.writeAll("  style palette-empty\n");
+        }
     } else if (std.mem.eql(u8, d.kind, "props")) {
         try line(w, "set dialog.props.title label ", d.title);
         for (labels, r.row_value.items, 0..) |l, v, i| {
@@ -153,7 +153,7 @@ fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8
     assert(eq(u8, d.kind, "choose"));
     const p = d.purpose;
     if (eq(u8, p, "insert"))
-        return "Insert a part: type its name or what it is; Enter takes the first";
+        return "Insert a part: type its name or what it is; Enter takes the marked one";
     if (eq(u8, p, "open")) return "Open cell";
     if (eq(u8, p, "waves") and d.note.len > 0) {
         const f = "Open waveform file for {s} (.raw; or type a path + Enter)";

@@ -58,7 +58,8 @@ pub const WINDOWED = [_]struct { id: []const u8, pitch: f32 }{
     .{ .id = "textview", .pitch = 16 },
     .{ .id = "checks.list", .pitch = 19 },
     .{ .id = "results.jobs", .pitch = 19 },
-    .{ .id = "dialog.choose.list", .pitch = 20 },
+    .{ .id = "dialog.choose.list", .pitch = 22 },
+    .{ .id = "dialog.palette.list", .pitch = 22 },
 };
 
 /// Whether child `i` of the container on top of the stack is outside its window: counted, and
@@ -152,6 +153,22 @@ fn windowPitch(w: *const Walk, i: NodeIx) f32 {
     const name = w.m.s.get(w.m.t.nodes.items(.id)[i]);
     for (WINDOWED) |e| if (std.mem.eql(u8, e.id, name)) return e.pitch;
     return 0;
+}
+
+/// Scrolls windowed pane `i` so that its child `row` is in sight.
+pub fn show(w: *Walk, i: NodeIx, row: NodeIx) void {
+    const t = w.m.t;
+    const pitch = windowPitch(w, i);
+    const view = w.f.lastRect(idOf(t, i));
+    if (pitch == 0 or view.y1 <= view.y0) return; // it opens at its first row
+    var k: f32 = 0;
+    var j = i + 1;
+    while (j < row) : (j = t.nodes.next(j)) k += 1;
+    assert(j == row);
+    const id = t.nodes.items(.id)[i];
+    const off = w.ch.kept(id, 0);
+    const last = (k + 1) * pitch - (view.y1 - view.y0);
+    w.ch.keep(id, std.math.clamp(off, @max(last, 0), @max(k * pitch, last, 0)));
 }
 
 /// Scroll pane `i`'s style `s` and its window of built rows (`top` holds it): a viewport that

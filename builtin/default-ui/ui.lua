@@ -1145,8 +1145,7 @@ return {
   { "node", "dialog.choose.title", "label", parent = "dialog.choose", label = "Choose" },
   { "node", "dialog.choose.filter", "text_input", parent = "dialog.choose",
     command = "choose.filter", style = "palette-search" },
-  { "node", "dialog.choose.box", "scroll", parent = "dialog.choose", style = "palette-list" },
-  { "node", "dialog.choose.list", "panel", parent = "dialog.choose.box", style = "dialog-list" },
+  { "node", "dialog.choose.list", "scroll", parent = "dialog.choose", style = "palette-list" },
   { "node", "dialog.choose.buttons", "panel", parent = "dialog.choose", style = "dialog-buttons" },
   { "node", "dialog.choose.cancel", "button", parent = "dialog.choose.buttons", label = "Cancel",
     command = "dialog.close", style = "dialog-button" },
@@ -1331,23 +1330,20 @@ return {
 
   -- --- command palette (`view.palette`, F1; customization.md P2). This UI declares the frame; the app
   -- adds the ranked rows under `dialog.palette.list` as `item` nodes (title, current key as `accel`,
-  -- command `palette.run.<row>`; classes palette-row, palette-row-top, palette-empty). Enter in the
-  -- search field runs the first row. ---------------------------------------------------------------
+  -- command `palette.run.<row>`; classes palette-row, palette-empty). Up and Down walk them, Enter
+  -- runs the marked one (`active_bg`), the first of what was typed. --------------------------------
   { "node", "dialog.palette", "dialog", label = "Command palette", style = "palette" },
   { "node", "dialog.palette.search", "text_input", parent = "dialog.palette",
     input = "palette.search", command = "palette.run",
-    tooltip = "Type to search every command; Enter runs the first", style = "palette-search" },
-  { "node", "dialog.palette.box", "scroll", parent = "dialog.palette", style = "palette-list" },
-  { "node", "dialog.palette.list", "panel", parent = "dialog.palette.box", style = "dialog-list" },
+    label = "Type what it does; Enter runs the marked one", style = "palette-search" },
+  { "node", "dialog.palette.list", "scroll", parent = "dialog.palette", style = "palette-list" },
   { "node", "dialog.palette.count", "label", parent = "dialog.palette", style = "palette-count" },
   { "style", "palette", bg = "ececec", dir = "column", pad = 8, pad_y = 8, gap = 6, border = 1,
-    border_color = "404040", min_width = 620 },
-  { "style", "palette-search", width = 604, pad = 8, pad_y = 5, border = 1 },
-  { "style", "palette-list", dir = "column", height = 420, min_width = 604 },
+    border_color = "404040", width = 720, height = 520 },
+  { "style", "palette-search", width = 0, pad = 8, pad_y = 5, border = 1 },
+  { "style", "palette-list", dir = "column", grow = 1 },
   { "style", "palette-row", font = 12, pad = 8, height = 22, hover_bg = "d0d0d0",
-    accel_fg = "505050" },
-  { "style", "palette-row-top", font = 12, pad = 8, height = 22, bg = "c3d3f0",
-    hover_bg = "d0d0d0", accel_fg = "404040" },
+    active_bg = "c3d3f0", accel_fg = "505050" },
   { "style", "palette-empty", font = 12, fg = "606060", pad = 8 },
   { "style", "palette-count", font = 11, fg = "505050" },
 

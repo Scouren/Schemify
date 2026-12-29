@@ -240,12 +240,16 @@ test "the palette lists, ranks and runs as the user" {
         try t.expect(!std.mem.startsWith(u8, x.name, "canvas."));
     }
     var a = try present(&shell, &e, &m);
-    try t.expect(has(a, "node dialog.palette.row.59 item\n"));
-    try t.expect(!has(a, "dialog.palette.row.60 "));
+    const all = try std.fmt.allocPrint(gpa, "node dialog.palette.row.{d} item\n", .{
+        e.palette.list.len - 1,
+    });
+    defer gpa.free(all);
+    try t.expect(has(a, all));
     try run(&e, "palette.search", "zzzzqq");
     a = try present(&shell, &e, &m);
     try t.expect(has(a, "label \"No command matches\"\n"));
     try t.expect(has(a, "set dialog.palette.count label \"0 of "));
+    for (e.palette.list) |x| try t.expect(!std.mem.eql(u8, x.name, x.title)); // no command's id
     try run(&e, "palette.search", "show grid");
     try t.expect(e.palette.ranked.items.len > 0);
     const first = try gpa.dupe(u8, e.palette.pick(0).?);

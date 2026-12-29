@@ -444,9 +444,24 @@ test "the chooser's list stays inside its box above Cancel however many rows it 
     sc.ed.flags.ui_stale = true;
     const s = try replay.run(&app, "frame\nviewport 1280 800\nframe\npointer 400 300\nframe\n");
     try t.expect(sc.ed.dialogs.open == .choose);
-    const list = try rectOf(&s, sc, "dialog.choose.box");
+    const list = try rectOf(&s, sc, "dialog.choose.list");
     const cancel = try rectOf(&s, sc, "dialog.choose.cancel");
     try t.expect(list.y1 - list.y0 > 100); // the rows have room
-    try t.expect(list.y1 - list.y0 <= 420); // the box's height, not the rows' (120 x 20 px)
+    try t.expect(list.y1 - list.y0 < 520); // the box's height, not the rows' (120 x 22 px)
     try t.expect(list.y1 <= cancel.y0); // Cancel is under the list, not behind it
+    // Up from the first row is the last one, in sight; Down again the first.
+    const up = "frame\nviewport 700 420\nframe\npress 82\nframe\nframe\n";
+    const small = try replay.run(&app, up);
+    try t.expectEqualStrings("dialog.choose.row.119", hot(sc));
+    const last = try rectOf(&small, sc, "dialog.choose.row.119");
+    const box = try rectOf(&small, sc, "dialog.choose.list");
+    try t.expect(last.y0 >= box.y0 and last.y1 <= box.y1 + 1);
+    try t.expect((try rectOf(&small, sc, "dialog.choose.cancel")).y1 <= 420); // in the window
+    _ = try replay.run(&app, "frame\nviewport 700 420\nframe\npress 81\nframe\nframe\n");
+    try t.expectEqualStrings("dialog.choose.row.0", hot(sc));
+}
+
+/// The row of the open list the keyboard marks.
+fn hot(sc: *const Screen) []const u8 {
+    return sc.strings.get(sc.tables.nodes.items(.id)[sc.chrome.hl]);
 }

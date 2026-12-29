@@ -10,8 +10,9 @@
 //! hovering another menubar title while a menu is open switches to it. The keyboard walks the
 //! deepest popup (APG menu): Up and Down move the highlight over its enabled items, Right opens a
 //! cascade (or the next menubar menu), Left closes one (or opens the previous menubar menu), Enter
-//! runs the highlighted item. A dialog is centred unless shown at a point; a backdrop click closes
-//! only a light or placed one.
+//! runs the highlighted item; the rows of a dialog's list and of a context menu are walked the same
+//! way. A dialog is centred unless shown at a point; a backdrop click closes only a light or placed
+//! one.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -47,6 +48,9 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     face.max[1] = vp[1] * 0.9;
     face.min[0] = @min(p.px(.@"min-width"), vp[0] * 0.96);
     face.clip = true;
+    // One of a size of its own keeps it whatever its rows say, as far as the window has room.
+    if (p.px(.width) > 0) face.size[0] = .px(@min(p.px(.width), vp[0] * 0.96));
+    if (p.px(.height) > 0) face.size[1] = .px(@min(p.px(.height), face.max[1]));
     if (p.get(.grow) != 0) cover(w, &face);
     if (w.m.dialog_at) |at| {
         // At the pointer, moved up and left by what last frame's panel stuck out of the
@@ -75,13 +79,52 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     }
     const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
     if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
+    walkList(w, d);
+    const typing = w.ch.focus != .none; // Enter is the field's then
     view.walkChildren(w, d);
-    const enter = popover.keyPressed(w.f.in, popover.keys.enter);
-    if (enter and w.ch.focus == .none) if (defaultOf(w, d)) |b| {
+    const at = if (w.ch.hl != ui.NO_NODE) w.ch.hl else defaultOf(w, d);
+    if (!typing and popover.keyPressed(w.f.in, popover.keys.enter)) if (at) |b| {
         w.out.push(.{ .command = .{ .node = b } });
     };
     dialog_w.end(w.f);
     assert(w.depth == 0);
+}
+
+/// The rows of dialog `d` that Up and Down walk: its `<id>.list`, or its own (a context menu).
+fn listOf(w: *const view.Walk, d: NodeIx) NodeIx {
+    var buf: [64]u8 = undefined;
+    const id = w.m.s.get(w.m.t.nodes.items(.id)[d]);
+    const name = std.fmt.bufPrint(&buf, "{s}.list", .{id}) catch return d;
+    return w.m.t.nodes.find(w.m.s.find(name) orelse return d) orelse d;
+}
+
+/// Moves the highlight of dialog `d` (`Chrome.hl`) over its rows. A list that scrolls under a field
+/// to type in always has one, at first the first row, which is what Enter in the field takes.
+fn walkList(w: *view.Walk, d: NodeIx) void {
+    const t = w.m.t;
+    const ch = w.ch;
+    const list = listOf(w, d);
+    if (ch.hl != ui.NO_NODE and t.nodes.items(.parent)[ch.hl] != list) ch.hl = ui.NO_NODE;
+    const down = popover.keyCount(w.f.in, popover.keys.down, .{}, false);
+    const up = popover.keyCount(w.f.in, popover.keys.up, .{}, false);
+    const filtered = t.nodes.items(.kind)[list] == .scroll;
+    if (filtered and ch.hl == ui.NO_NODE) {
+        ch.hl = step(t, w.m.s, list, ui.NO_NODE, true);
+        if (ch.hl != ui.NO_NODE) scroll.show(w, list, ch.hl);
+    }
+    for (0..down) |_| ch.hl = step(t, w.m.s, list, ch.hl, true);
+    for (0..up) |_| ch.hl = step(t, w.m.s, list, ch.hl, false);
+    if (filtered and down + up > 0 and ch.hl != ui.NO_NODE) scroll.show(w, list, ch.hl);
+    assert(ch.hl == ui.NO_NODE or t.nodes.items(.parent)[ch.hl] == list);
+}
+
+/// Whether Enter in the dialog's field takes the row the person walked to, not the field's own
+/// first match.
+pub fn walked(w: *const view.Walk) bool {
+    const hl = w.ch.hl;
+    if (w.m.dialog == ui.NO_NODE or hl == ui.NO_NODE) return false;
+    const list = w.m.t.nodes.items(.parent)[hl];
+    return hl != step(w.m.t, w.m.s, list, ui.NO_NODE, true);
 }
 
 /// The button of dialog `d` that Enter presses: the first of class `dialog-default`.
@@ -206,8 +249,8 @@ pub fn panelId(t: *const ui.UiTables, m: NodeIx) Id {
 
 /// Popup `k` of the chain: below its title (or dropdown), kept inside the window as a tooltip is
 /// (`tipOffset`: above the dropdown when it would run off the bottom), or beside the popup its
-/// cascade row is in (`cascadeOffset`). One taller than its room is cut to it and scrolls (`turn`). Its first frame lays
-/// it out off screen to learn its size and asks for the next.
+/// cascade row is in (`cascadeOffset`). One taller than its room is cut to it and scrolls (`turn`).
+/// Its first frame lays it out off screen to learn its size and asks for the next.
 fn panel(w: *view.Walk, k: u8) void {
     const t = w.m.t;
     assert(k < w.ch.menus_len);
@@ -264,10 +307,10 @@ fn turn(w: *view.Walk, k: u8, was: lcgf.types.Rect) void {
     const over = in.pointer[0] >= was.x0 and in.pointer[0] < was.x1 and
         in.pointer[1] >= was.y0 and in.pointer[1] < was.y1;
     if (over) off.* -= in.wheel[1] * scroll.WHEEL_PX + in.scroll[1];
-    const walked = popover.keyPressed(in, popover.keys.down) or
+    const moved = popover.keyPressed(in, popover.keys.down) or
         popover.keyPressed(in, popover.keys.up);
     const hl = w.ch.hl;
-    if (walked and hl != ui.NO_NODE and t.nodes.items(.parent)[hl] == m) {
+    if (moved and hl != ui.NO_NODE and t.nodes.items(.parent)[hl] == m) {
         const r = w.f.lastRect(view.idOf(t, hl));
         if (r.y0 < was.y0 + pad) off.* -= was.y0 + pad - r.y0;
         if (r.y1 > was.y1 - pad) off.* += r.y1 + pad - was.y1;
@@ -354,23 +397,26 @@ fn keyboard(w: *view.Walk) bool {
     return false;
 }
 
-/// The next (or previous) enabled item of popup `m` after `from`, wrapping; `from` outside
-/// the popup starts at its first (or last) item.
+/// The next (or previous) enabled item of popup or list `m` after `from`, wrapping; `from` outside
+/// it starts at its first (or last) item.
 fn step(t: *const ui.UiTables, s: *const ui.Strings, m: NodeIx, from: NodeIx, down: bool) NodeIx {
-    var items: [256]NodeIx = undefined;
-    var n: usize = 0;
-    var at: ?usize = null;
+    var first = ui.NO_NODE;
+    var last = ui.NO_NODE;
+    var before = ui.NO_NODE;
+    var after = ui.NO_NODE;
+    var met = false;
     var c: NodeIx = m + 1;
-    while (c < t.nodes.items(.end)[m] and n < items.len) : (c = t.nodes.next(c)) {
+    while (c < t.nodes.items(.end)[m]) : (c = t.nodes.next(c)) {
         const kind = t.nodes.items(.kind)[c];
-        if (kind == .separator or t.nodes.isTrue(s, c, .disabled)) continue;
-        if (c == from) at = n;
-        items[n] = c;
-        n += 1;
+        if ((kind != .item and kind != .menu) or t.nodes.isTrue(s, c, .disabled)) continue;
+        if (first == ui.NO_NODE) first = c;
+        if (c == from) before = last else if (met and after == ui.NO_NODE) after = c;
+        met = met or c == from;
+        last = c;
     }
-    if (n == 0) return ui.NO_NODE;
-    const i = at orelse return items[if (down) 0 else n - 1];
-    return items[if (down) (i + 1) % n else (i + n - 1) % n];
+    const next = if (down) after else before;
+    if (met and next != ui.NO_NODE) return next;
+    return if (down) first else last; // wrapped, or from outside
 }
 
 /// The menubar title beside `title` (`dir` -1 left, 1 right), wrapping; null outside a menubar.
@@ -444,7 +490,8 @@ test "cascadeOffset: beside its popup, at the side with room, never over it whil
     const last: lcgf.types.Rect = .{ .x0 = 594, .y0 = 570, .x1 = 786, .y1 = 594 };
     try t.expectEqual([2]f32{ 390, 450 }, cascadeOffset(edge, last, size, vp));
     // Room at neither side: over a part of it.
-    const o = cascadeOffset(.{ .x0 = 150, .y0 = 0, .x1 = 290, .y1 = 90 }, last, size, .{ 380, 600 });
+    const mid: lcgf.types.Rect = .{ .x0 = 150, .y0 = 0, .x1 = 290, .y1 = 90 };
+    const o = cascadeOffset(mid, last, size, .{ 380, 600 });
     try t.expectEqual(@as(f32, 0), o[0]);
 }
 

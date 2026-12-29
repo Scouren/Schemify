@@ -33,9 +33,15 @@ pub fn extra(e: *const Editor, a: Allocator) Allocator.Error![]const [2][]const 
     return rows.items;
 }
 
-/// One palette command; `arg` is the search text or the row (empty: the first). Returns
-/// whether anything visible changed.
-pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
+/// One palette command; `arg` is the row (empty: the first), or from the search field `node` its
+/// text. Returns whether anything visible changed.
+pub fn run(
+    e: *Editor,
+    reqs: *apply.Reqs,
+    cmd: Cmd,
+    arg: []const u8,
+    node: []const u8,
+) Allocator.Error!bool {
     assert(cmd == .palette or cmd == .palette_search or cmd == .palette_run);
     const p = &e.palette;
     switch (cmd) {
@@ -50,9 +56,9 @@ pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd, arg: []const u8) Allocator.E
         .palette_search => if (e.dialogs.open == .palette) try p.search(e.gpa, arg),
         else => {
             if (e.dialogs.open != .palette) return false;
-            // A row's number (`palette.run.<row>`), else Enter in the search field, whose
-            // argument is the typed text: the first row.
-            const row = std.fmt.parseInt(usize, arg, 10) catch 0;
+            // Enter in the search field takes the first row, whatever number was typed there.
+            const typed = std.mem.eql(u8, node, "dialog.palette.search");
+            const row = if (typed) 0 else std.fmt.parseInt(usize, arg, 10) catch 0;
             const picked = p.pick(row) orelse return false;
             const name = try e.gpa.dupe(u8, picked); // the next open drops the entries
             defer e.gpa.free(name);

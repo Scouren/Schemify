@@ -31,6 +31,7 @@ fn index(f: *Fix, names: []const []const u8, bytes: []const []const u8) !void {
     var list: std.ArrayList(doc.index.File) = .empty;
     defer list.deinit(gpa);
     for (names, bytes) |n, b| {
+        if (std.fs.path.dirname(n)) |d| try f.tmp.dir.createDirPath(t.io, d);
         try f.tmp.dir.writeFile(t.io, .{ .sub_path = n, .data = b });
         try list.append(gpa, .{ .path = n, .bytes = b });
     }
@@ -78,6 +79,32 @@ test "a part is found by what it is, and Enter takes the one whose name starts a
     try t.expectEqualStrings("N-channel MOSFET, 4 terminals", c.abouts[0]);
     try runNode(&f, "choose.filter", "dialog.choose.filter", "res");
     try t.expectEqualStrings("./res", f.e.g.tool.place.what.inst);
+}
+
+test "Insert offers what it can place, each once, the exact name first" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    const nmos = doc.core_lib.coreFile("nmos4").?;
+    // The kit's own copy lies in a folder of the project that no library names.
+    try index(&f, &.{ "a.shcomp", "nmos_x.shprim", "kit/nmos.shprim" }, &.{ SEED, nmos, nmos });
+    try runNode(&f, "tools.insert_symbol", "", "");
+    try runNode(&f, "field.typed", "dialog.choose.filter", "nmos");
+    const c = &f.e.dialogs.open.choose;
+    try t.expectEqual(@as(usize, 1), c.labels.len);
+    try t.expectEqualStrings("nmos_x", c.labels[0]);
+    try runNode(&f, "field.typed", "dialog.choose.filter", "kit/");
+    try t.expectEqual(@as(usize, 0), c.labels.len);
+    try t.expect(std.mem.indexOf(u8, c.note, "schemify.lua") != null); // it says why
+    try runNode(&f, "choose.filter", "dialog.choose.filter", "zz");
+    try t.expect(f.e.dialogs.open == .choose); // nothing to take
+    try t.expectEqualStrings("", c.note);
+    f.e.closeDialog();
+    // Open lists both files, the whole name before the one that starts with it.
+    try runNode(&f, "file.open", "", "");
+    try runNode(&f, "field.typed", "dialog.choose.filter", "nmos");
+    try t.expectEqual(@as(usize, 2), c.labels.len);
+    try t.expectEqualStrings("kit/nmos.shprim", c.labels[0]);
 }
 
 test "Insert writes a net's label for a ground and for a supply, never an instance" {

@@ -172,6 +172,14 @@ pub const CellRow = struct {
     stem: Sym,
     lib: u8,
     kind: FileKind,
+    /// What a bench says about itself (`doc`): it has no interface to ask.
+    about: ?Sym = null,
+
+    /// What the cell says about itself in its header; empty when nothing.
+    pub fn text(c: *const CellRow, strings: *const strings_mod.Strings) []const u8 {
+        if (c.iface) |*x| return x.headerValue("doc") orelse "";
+        return if (c.about) |s| strings.get(s) else "";
+    }
 };
 
 /// The library index. Row indices are invalid after any `indexLibrary`.
