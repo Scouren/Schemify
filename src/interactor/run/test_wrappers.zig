@@ -206,7 +206,7 @@ test "runner: a fake deck step and simulator record values; failures name their 
     try std.testing.expectApproxEqAbs(0.5e-3, results.valueOf(0, v1m).?, 1e-12);
     try std.testing.expectEqual(run_entity.State.failed, jobs.state.items[1]);
     const msg = results.error_message.items[0];
-    const want = "deck.py exited with exit status: 3: no sprack here (see ";
+    const want = "no netlist: no sprack here";
     try std.testing.expect(std.mem.startsWith(u8, msg, want));
     try std.testing.expectEqual(run_entity.State.done, jobs.state.items[2]);
     try std.testing.expectApproxEqAbs(2e-3, results.valueOf(2, v1m).?, 1e-12);

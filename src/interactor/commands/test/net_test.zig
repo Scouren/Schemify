@@ -141,7 +141,11 @@ test "edit netlist, changelog, processes, About and Help open their tabs" {
     try open(&b, arena.allocator(), null);
     defer b.deinit();
     try run(&b, "simulation.edit_netlist", "");
-    try t.expectEqualStrings("top.spice (netlist)", view(&b.e).title);
+    // The program of this computer opens the file, which is there by then.
+    try t.expectEqual(@as(usize, 1), b.e.out.urls.items.len);
+    const url = b.e.out.urls.items[0];
+    try t.expect(std.mem.endsWith(u8, url, "/.schemify/netlist/top.spice"));
+    try std.Io.Dir.cwd().access(t.io, url["file://".len..], .{});
     try run(&b, "simulation.changelog_from_current_hierarchy", "");
     try t.expect(std.mem.indexOf(u8, view(&b.e).body, "top.shcomp") != null);
     try t.expect(std.mem.indexOf(u8, view(&b.e).body, "inv.shcomp") != null);

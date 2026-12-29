@@ -287,7 +287,7 @@ pub fn prepare(
     defer script.deinit(gpa);
     var map: netlist.NameMap = .{};
     defer map.deinit(gpa);
-    try netlist.emitScript(gpa, a, &e, .{ .source = dialect }, &script, &map);
+    try netlist.emitScript(gpa, a, &e, .{ .source = dialect, .target = sim.name }, &script, &map);
     var cards: std.ArrayList(u8) = .empty;
     try cards.appendSlice(s, try opCards(gpa, s, results, j, &map, sim));
     const implied = op_save.implied(&e);

@@ -59,14 +59,14 @@ pub const Run = struct {
 
     /// Reads the plan, expands the selection, gates and hashes the design for the chosen
     /// simulator and creates the results and the runner; jobs are not prepared yet. The
-    /// refusal text: `bench: PlanError { … }`, `cells not open: rows [..]`, `run blocked: …`.
+    /// refusal text: `<record>: <what is wrong>`, `cells not open: rows [..]`, `run blocked: …`.
     pub fn start(ctx: *const platform.Context, a: Allocator, s: Start) !Res(Run) {
         const gpa = ctx.gpa;
         const in = s.design;
         const bench = in.project.doc(in.top).?;
         var perr: run_entity.PlanError = .{};
         const plan = run_entity.plan.read(a, bench, &perr) catch |e| switch (e) {
-            error.Plan => return .{ .err = try planText(a, perr) },
+            error.Plan => return .{ .err = try std.fmt.allocPrint(a, "{f}", .{perr}) },
             else => |x| return x,
         };
         var jobs = Jobs.init(gpa);
@@ -75,7 +75,7 @@ pub const Run = struct {
             switch (e) {
                 error.Plan => {
                     jobs.deinit(gpa);
-                    return .{ .err = try planText(a, perr) };
+                    return .{ .err = try std.fmt.allocPrint(a, "{f}", .{perr}) };
                 },
                 else => |x| return x,
             };
@@ -234,32 +234,3 @@ pub const Run = struct {
         return .{ .ok = dir };
     }
 };
-
-/// Rust `{:?}` of a `PlanError` behind `bench: `.
-fn planText(a: Allocator, e: run_entity.PlanError) Allocator.Error![]const u8 {
-    const t = try std.fmt.allocPrint(
-        a,
-        "bench: PlanError {{ record: {s}, detail: {s} }}",
-        .{ try debugStr(a, e.record), try debugStr(a, e.detail) },
-    );
-    assert(t.len > e.record.len + e.detail.len);
-    return t;
-}
-
-/// Rust `str` Debug: quoted, `"` `\` and the common control characters escaped.
-fn debugStr(a: Allocator, s: []const u8) Allocator.Error![]const u8 {
-    var out: std.ArrayList(u8) = .empty;
-    try out.append(a, '"');
-    for (s) |c| switch (c) {
-        '"' => try out.appendSlice(a, "\\\""),
-        '\\' => try out.appendSlice(a, "\\\\"),
-        '\n' => try out.appendSlice(a, "\\n"),
-        '\t' => try out.appendSlice(a, "\\t"),
-        '\r' => try out.appendSlice(a, "\\r"),
-        else => try out.append(a, c),
-    };
-    try out.append(a, '"');
-    assert(out.items[0] == '"');
-    assert(out.items.len >= s.len + 2);
-    return out.items;
-}

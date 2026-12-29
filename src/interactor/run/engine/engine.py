@@ -17,6 +17,7 @@ Requests run one at a time, in order (a deck changes the working directory and t
 streams). Bulk data goes by files; a deck's own output goes to `deck.log` beside it. An answer
 over the protocol's line (64 KiB) is an `err`, and a deck's stdin is /dev/null.
 """
+import ast
 import json
 import os
 import re
@@ -89,9 +90,44 @@ def tail(path):
 
 # ---- netlist.emit -------------------------------------------------------------------------
 
-def run_deck(deck, python_path, log):
+def spice_line(call):
+    """The SPICE line a builder call of a deck stands for (`c.dc("VIN", "0")`: `.dc VIN 0`), so an
+    error names what the person wrote; the call as it is when it is no plain one."""
+    try:
+        node = ast.parse(call.strip()).body[0].value
+        name = node.func.attr
+        words = [str(ast.literal_eval(a)) for a in node.args]
+        words += ["%s=%s" % (k.arg, ast.literal_eval(k.value)) for k in node.keywords]
+    except (SyntaxError, ValueError, AttributeError, IndexError):
+        return call.strip()
+    if len(name) == 1 and words:  # an element: its letter and its name are one word
+        return " ".join([name + words[0]] + words[1:])
+    return " ".join(["." + name] + words)
+
+
+def blamed(e, deck):
+    """What exception `e` of `deck` says, a line for each problem: the SPICE line it is in, then
+    what is wrong with it."""
+    with open(deck, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+
+    def of(n, why):
+        why = re.sub(r"^\w+: no (\w+) form of this statement can say ", r"\1 cannot say ", why)
+        return "%s: %s" % (spice_line(lines[n - 1]), why) if 0 < n <= len(lines) else why
+
+    said = [m.strip() for m in plain(e).splitlines() if m.strip()] or [type(e).__name__]
+    at = [re.match(r"- line (\d+): (.*)", m) for m in said]
+    if any(at):
+        return [of(int(m[1]), m[2]) for m in at if m]
+    calls = [f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == deck]
+    text = re.sub(r"; by name: .*|_Scope\.|\bpositional ", "", said[-1])
+    return [of(calls[-1], text) if calls else text]
+
+
+def run_deck(deck, python_path, log, ours=False):
     """Runs `deck` as `__main__` in its directory, its output in `log`; the exit code (0, or 1
-    after an exception or a nonzero `sys.exit`, whose traceback is the log's last lines)."""
+    after an exception or a nonzero `sys.exit`: what is wrong is the log's last lines, for a deck
+    of `ours` in the words of the bench it was made from)."""
     here = (os.getcwd(), sys.path[:], sys.argv)
     code = 0
     with open(log, "w", encoding="utf-8", errors="replace") as out:
@@ -105,8 +141,10 @@ def run_deck(deck, python_path, log):
             code = 0 if e.code in (None, 0) else 1
             if code:
                 print("exit %s" % (e.code,), file=out)
-        except BaseException:
+        except BaseException as e:
             traceback.print_exc(file=out)
+            if ours:
+                print("", *blamed(e, deck), sep="\n", file=out)
             code = 1
         finally:
             sys.stdout = sys.stderr = sys.__stderr__
@@ -122,7 +160,7 @@ def netlist_emit(args):
         raise Bad("no deck.py in %s" % d)
     paths = [p for p in args.get("python_path") or [] if isinstance(p, str)]
     log = os.path.join(d, "deck.log")
-    code = run_deck(deck, paths, log)
+    code = run_deck(deck, paths, log, ours=True)
     return {"exit": code, "why": tail(log)}
 
 

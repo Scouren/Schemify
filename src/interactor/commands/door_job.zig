@@ -15,6 +15,10 @@ const platform = @import("../platform/platform.zig");
 const ed = @import("editor.zig");
 const Editor = ed.Editor;
 
+/// What is done with a netlist once it is written: nothing more, a text tab, or the program this
+/// computer opens it with.
+pub const Then = enum { nothing, show, edit };
+
 /// What the answer is for.
 pub const Kind = enum { netlist, script };
 
@@ -30,8 +34,7 @@ pub const Job = struct {
     out: []const u8,
     /// netlist: the simulator's name; script: the script's file name.
     what: []const u8,
-    /// netlist: open it in a text tab.
-    show: bool,
+    then: Then,
     arena: std.heap.ArenaAllocator.State,
 };
 
@@ -43,7 +46,7 @@ pub const Start = struct {
     dir: []const u8,
     out: []const u8,
     what: []const u8,
-    show: bool = false,
+    then: Then = .nothing,
 };
 
 /// The owner state (`Sim.door`).
@@ -87,7 +90,7 @@ pub fn start(e: *Editor, in: Start) Allocator.Error!?[]const u8 {
         .dir = try a.dupe(u8, in.dir),
         .out = try a.dupe(u8, in.out),
         .what = try a.dupe(u8, in.what),
-        .show = in.show,
+        .then = in.then,
         .arena = arena.state,
     };
     assert(s.job != null);
@@ -100,7 +103,7 @@ pub const Answer = struct {
     dir: []const u8,
     out: []const u8,
     what: []const u8,
-    show: bool,
+    then: Then,
     res: platform.Res([]const u8),
 };
 
@@ -117,7 +120,7 @@ pub fn step(e: *Editor) Allocator.Error!?Answer {
         .dir = try a.dupe(u8, j.dir),
         .out = try a.dupe(u8, j.out),
         .what = try a.dupe(u8, j.what),
-        .show = j.show,
+        .then = j.then,
         .res = res, // in the frame arena already
     };
     assert(done.what.len > 0);
