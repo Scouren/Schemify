@@ -267,7 +267,8 @@ pub fn presentGraphs(s: *Screen, f: *Frame) !void {
     if (lags or packed_now) _ = lcgf.scheduler.timer(f, .from("sfy.graphs"), 0.01, .once);
 }
 
-/// The layout's picture, at the size its node had last frame; a frame is owed while it lags.
+/// The layout's picture as the workspace's camera sees it in the room its node had last frame; a
+/// frame is owed while it lags. A comparison lies over the whole layout.
 pub fn presentLayout(s: *Screen, f: *Frame) !void {
     const b = &s.ed.layout.b;
     const review = s.ed.layout.review != null;
@@ -275,23 +276,70 @@ pub fn presentLayout(s: *Screen, f: *Frame) !void {
         &x.flat
     else if (b.preview.flat) |*x| x else return s.lv.clear();
     const r = nodeRect(s, f, gui.canvas.LAYOUT) orelse return s.lv.clear();
-    const size = [2]f32{ r.x1 - r.x0, r.y1 - r.y0 };
+    const under = if (review) if (b.preview.flat) |*x| x else null else null;
     var top = r.y0;
     for ([_][]const u8{ "view.switch", "view.switch.2", "layout.head", "layout.tools" }) |n| {
         const over = nodeRect(s, f, n) orelse continue;
         const inside = over.x0 >= r.x0 and over.x1 <= r.x1 and over.y0 >= r.y0 and over.y1 < r.y1;
         if (inside) top = @max(top, over.y1);
     }
-    const packed_now = try s.lv.present(s.gpa, flat, .{
-        .top = top - r.y0 + 10,
+    const y0 = @min(top + 10, r.y1);
+    const room: @TypeOf(b.room) = .{ .x0 = r.x0, .y0 = y0, .x1 = r.x1, .y1 = r.y1 };
+    if (room.width() < 24 or room.height() < 24) return s.lv.clear();
+    const marks = if (review) &.{} else try b.marks(s.arena.allocator());
+    const packed_now = try s.lv.present(s.gpa, flat, under, .{
         .net = if (review) "" else b.net.get(),
-        .size = size,
         .epoch = b.epoch,
         .review = review,
+        .marks = marks,
+        .under_scale = if (s.ed.layout.review) |*x| if (under) |u| u.dbu / x.dbu else 1 else 1,
     });
-    // It was packed for where the node lay last frame, which may have moved in this one.
-    const lags = size[0] == 0 or packed_now;
+    // It was laid out for where the node lay last frame, which may have moved in this one.
+    const lags = packed_now or !std.meta.eql(room, b.room);
     if (lags) _ = lcgf.scheduler.timer(f, .from("sfy.layout"), 0.01, .once);
+    b.room = room;
+    switch (b.follow) {
+        .all => b.cam.fit(room, s.lv.bounds),
+        .marks => b.cam.fit(room, around(marks, s.lv.bounds)),
+        .person => {},
+    }
+    const m = room.center();
+    s.lv.shot = .{
+        .center = .{ b.cam.cx, b.cam.cy },
+        .at = .{ m[0] - r.x0, m[1] - r.y0 },
+        .scale = b.cam.scale,
+    };
+}
+
+/// The wheel zooms the layout's picture around the pointer, a drag moves it.
+pub fn layoutPointer(s: *Screen, p: view.ui.Pointer) void {
+    const b = &s.ed.layout.b;
+    switch (p) {
+        .wheel => |w| b.zoom(w.at, w.dy),
+        .down => |d| b.drag = d.at,
+        .move => |at| {
+            if (std.meta.eql(at, b.drag)) return;
+            b.pan(at[0] - b.drag[0], at[1] - b.drag[1]);
+            b.drag = at;
+        },
+        .up => {},
+    }
+    s.ed.flags.status_stale = true; // the next frame shows it
+}
+
+/// The box of `marks` with some of the layout around it, a sixteenth of it on each side at least,
+/// so the place of a small one is told, and never more than all of it.
+fn around(marks: []const [4]i32, all: [4]i32) [4]i32 {
+    if (marks.len == 0) return all;
+    var b = marks[0];
+    for (marks) |m| b = .{
+        @min(b[0], m[0]), @min(b[1], m[1]), @max(b[2], m[2]), @max(b[3], m[3]),
+    };
+    const wide = @max(b[2] -| b[0], b[3] -| b[1], (all[2] -| all[0]) >> 4, (all[3] -| all[1]) >> 4);
+    return .{
+        @max(b[0] -| wide, @min(b[0], all[0])), @max(b[1] -| wide, @min(b[1], all[1])),
+        @min(b[2] +| wide, @max(b[2], all[2])), @min(b[3] +| wide, @max(b[3], all[3])),
+    };
 }
 
 /// Where node `name` was laid out last frame; null when the composed tables lack it.

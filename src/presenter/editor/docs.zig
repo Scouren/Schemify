@@ -164,8 +164,7 @@ fn editing(p: Page, id: []const u8, row: u32) Error!void {
     try rec.attr(w, "value", if (blank) "*(empty: applying deletes this block)*" else shown);
     try rec.attr(w, "style", "docs-preview");
     try rec.node(w, try p.id("{s}.hint", .{id}), "label", id);
-    try rec.attr(w, "label", "Markdown with $math$ and $$display math$$; Enter applies, " ++
-        "Shift+Enter a new line");
+    try rec.attr(w, "label", "Markdown with $math$ and $$display math$$; Ctrl+Enter applies");
     try rec.attr(w, "style", "docs-hint");
 }
 

@@ -102,7 +102,7 @@ def gpurify(root, req):
     assert skipped["clean"] is None and "m1.1" in skipped["why"], skipped
     pex = check(".subckt dp a b\nC1 a b 2f\n.ends", 0, stage="pex")
     assert pex["caps"]["coupling"] == 1 and pex["netlist"].endswith("dp.gpurify.spice"), pex
-    refused(lambda: plugin.check(dict(req, tool="gpurify", deck=None, pdk="x"), root), "carries no deck for the kit x")
+    refused(lambda: plugin.check(dict(req, tool="gpurify", deck=None, pdk="x"), root), "No DRC deck is set, and the kit x has none for GPurify")
     print("ok: GPurify")
 
 
@@ -154,13 +154,13 @@ def main():
     # Refusals name the fix: another program, a missing PEX or ERC script, a path outside.
     refused(lambda: plugin.check(dict(req, tool="spice"), root), "add it with schemify.tool")
     refused(lambda: plugin.check(dict(req, tool="klayout", stage="pex", deck=None, kit_dir=root), root),
-            "no PEX script configured")
+            "KLayout has no extractor of its own")
     refused(lambda: plugin.check(dict(req, tool="magic", stage="erc"), root), "klayout, gpurify, calibre can")
     refused(lambda: plugin.check(dict(req, tool="klayout", stage="erc", deck=None, kit_dir=root), root),
-            "no KLayout ERC script")
+            "No ERC deck is set. Choose one in Settings, Layout: ERC, Deck.")
     refused(lambda: plugin.check(dict(req, tool="calibre"), root), "calibre runs on a licensed host")
     refused(lambda: plugin.check(dict(req, tool="calibre", deck=None, host="h", pdk="kit"), root),
-            "no Calibre DRC deck")
+            "No Calibre DRC deck is set, and the kit kit has none")
     caps = plugin.caps_of("C1 a b 2f\nC2 a 0 1.5f\nC3 a vss 1e-15\n")
     assert (caps["coupling"], caps["ground"]) == (1, 2), caps
     assert abs(caps["coupling_f"] - 2e-15) < 1e-20 and abs(caps["ground_f"] - 2.5e-15) < 1e-20, caps
@@ -193,6 +193,20 @@ def main():
         "pin G is not in the layout"]
     ground = db.replace(" W(inv)\n", " W(inv)\n G(l2 s)\n")  # the script's own name for the substrate
     assert plugin.lvsdb_pins(ground % (s + g + d, pairs), "inv") == ["pin S is labelled d in the layout"]
+    lone = ("J(\n X(inv\n  N(1 I(Y))\n  D(1 D$NMOS NMOS\n   E(W 0.081)\n   E(AS 0.002)\n   T(D 1)\n  )\n )\n)\n"
+            "H(\n X(INV\n  N(4 I(%s))\n  D(7 NMOS\n   I(MN)\n   E(W %s)\n   E(AS 0)\n   T(D 4)\n  )\n )\n)\n"
+            "Z(\n X(inv INV X\n  Z(\n   D(() 7 0)\n   D(1 () 0)\n  )\n )\n)\n")
+    assert plugin.lvsdb_differences(lone % ("Y", "0.054"), "inv") == [
+        "MN (NMOS): W is 0.054 µm in the schematic and 0.081 µm in the layout"]
+    assert plugin.lvsdb_differences(lone % ("Z", "0.081"), "inv") == [
+        "MN (NMOS): D is on net Z in the schematic and on Y in the layout"]
+    assert plugin.lvsdb_differences(lone.replace("D(7 NMOS", "D(7 PMOS") % ("Y", "1"), "inv") == [
+        "MN (PMOS) is not in the layout", "the layout has a NMOS that the schematic has not"]
+    paired = lone.replace("   D(() 7 0)\n   D(1 () 0)\n", "   D(1 7 W)\n") % ("Y", "0.054")
+    assert plugin.lvsdb_differences(paired, "inv") == [
+        "MN (NMOS): W is 0.054 µm in the schematic and 0.081 µm in the layout"]
+    assert plugin.lvsdb_differences(paired.replace("1 7 W", "1 7 1"), "inv") == []
+    assert plugin.lvsdb_differences("", "inv") == []
     assert plugin.lvsdb_pins("", "inv") is None and plugin.lvsdb_pins(db % (s, pairs), "nand") is None
 
     # SKY130's KLayout script gets cards of the kinds and sizes it compares, and the switches to read

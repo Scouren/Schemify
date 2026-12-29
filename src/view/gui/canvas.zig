@@ -88,7 +88,7 @@ pub fn canvasNode(w: *Walk, i: NodeIx, p: Props) bool {
     if (drawn) s.fill = layout_view.ground;
     const n = w.f.open(id, s);
     if (drawn) _ = layout_view.node(w.f, id.with(0), w.m.layout.?);
-    if (!picture) {
+    if (picture) layoutPointer(w, n) else {
         if (w.m.canvas) |cm| if (cm.scene.ready) {
             _ = draw(w.f, id.with(0), cm);
         };
@@ -274,5 +274,27 @@ fn canvasPointer(w: *Walk, n: lcgf.types.Node) void {
     // LCGF's wheel is positive up, as the gesture's `dy` (up zooms in).
     if (hovered and in.wheel[1] != 0) {
         w.out.push(.{ .canvas = .{ .wheel = .{ .at = at, .dy = in.wheel[1] } } });
+    }
+}
+
+/// Pointer rows over the layout's picture: the wheel, and a drag of the left or the middle button.
+fn layoutPointer(w: *Walk, n: lcgf.types.Node) void {
+    const in = w.f.in;
+    const r = w.f.interact(n, .any);
+    const hovered = r.hovered and w.m.dialog == NO_NODE and w.ch.menus_len == 0;
+    const at = in.pointer;
+    if (hovered and in.wheel[1] != 0) {
+        w.out.push(.{ .layout = .{ .wheel = .{ .at = at, .dy = in.wheel[1] } } });
+    }
+    if (w.ch.layout_held) |b| {
+        w.out.push(.{ .layout = .{ .move = at } });
+        if (!w.ch.ptr.buttons[b]) w.ch.layout_held = null;
+        return;
+    }
+    for ([_]u8{ 0, 1 }) |b| {
+        if (!hovered or !w.ch.ptr.pressed[b]) continue;
+        w.ch.layout_held = b;
+        w.out.push(.{ .layout = .{ .down = .{ .at = at, .button = b } } });
+        return;
     }
 }

@@ -417,7 +417,7 @@ return {
   { "style", "results-pick-sel", width = 50, height = 16, pad = 2, bg = "90ee90" },
   { "style", "text-pane", grow = 1, dir = "column", bg = "ffffff" },
   { "style", "text-view", grow = 1, dir = "column", bg = "ffffff", pad = 12, pad_y = 8 },
-  { "style", "text-view-body", font = 13, fg = "202020" },
+  { "style", "text-view-body", font = 13, fg = "202020", accel_fg = "808080", active_bg = "b4d5fe" },
   { "style", "text_area", bg = "ffffff", border = 1, pad = 6, pad_y = 6, font = 13 },
   { "style", "status", bg = "d9d9d9", dir = "row", height = 26, pad = 4, gap = 6 },
   { "style", "status-field", bg = "98fb98", width = 52, pad = 4, pad_y = 1, border = 1 },
@@ -449,9 +449,12 @@ return {
   { "style", "cell-block", dir = "column", gap = 2, pad = 6, pad_y = 4, bg = "f4f4f4" },
   { "style", "cell-row", dir = "row", gap = 6, height = 24 },
   { "style", "cell-key", width = 110, font = 12, fg = "404040" },
-  { "style", "cell-input", bg = "ffffff", border = 1, border_color = "d0d0d0", grow = 1, pad = 4 },
+  { "style", "cell-input", bg = "ffffff", border = 1, border_color = "d0d0d0", grow = 1, pad = 4,
+    height = 24 },
   { "style", "cell-title", font = 13, pad_y = 2 },
   { "style", "cell-bar", dir = "row", gap = 4 },
+  { "style", "cell-button", pad = 5, height = 24, font = 12, radius = 3, border = 1,
+    border_color = "c0c0c0" },
   { "style", "cell-body", bg = "ffffff", border = 1, border_color = "d0d0d0", font = 12,
     height = 120 },
 
@@ -1183,12 +1186,11 @@ return {
   { "node", "status.refused", "label", parent = "status", style = "status-refused" },
 
   -- ui-shell (area A): the mockup's status segments. The core sets their text (staged edits,
-  -- the active PDK and version, the remote simulator host, a linked KLayout) or removes them.
+  -- the active PDK and version, the remote simulator host) or removes them.
   { "node", "status.staged", "label", parent = "status", style = "status-staged" },
   { "node", "status.spacer", "panel", parent = "status", style = "spacer" },
   { "node", "status.pdk", "label", parent = "status", style = "status-right" },
   { "node", "status.host", "label", parent = "status", style = "status-right" },
-  { "node", "status.klayout", "label", parent = "status", style = "status-right" },
 
   -- --- end ui-shell status ---
   -- --- dialogs (roots; shown by UiState::set_dialog) --------------------------------------------------
@@ -1732,6 +1734,8 @@ return {
   { "style", "pkg-bad", font = 13, fg = "c62828" },
   { "style", "lay-ok", pad = 14, height = 23, font = 13, fg = "2e7d32" },
   { "style", "lay-bad", pad = 14, height = 23, font = 13, fg = "c62828" },
+  { "style", "lay-dim", pad = 14, height = 23, font = 13, fg = "707070" },
+  { "style", "lay-rule-on", pad = 14, height = 23, font = 13, fg = "c62828", bg = "c8d6ec" },
 
   -- The Layout view: its head, the picture, and the checks' line with the open one's list under it.
   { "style", "lay-area", bg = "f4f4f4", dir = "column", grow = 1 },

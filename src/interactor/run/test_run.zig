@@ -243,7 +243,7 @@ test "spine: cancel drops unsubmitted jobs; a refused selection names the plan e
     for (0..6) |j| try std.testing.expectEqual(run_entity.State.cancelled, r.jobs.state.items[j]);
     s.select = .{ .corners = &.{"nope"} };
     const refused = (try run.Run.start(&ctx, a, s)).err;
-    try std.testing.expect(std.mem.startsWith(u8, refused, "bench: PlanError { record: \""));
+    try std.testing.expect(std.mem.startsWith(u8, refused, "select "));
 }
 
 // The square law: a level-1 NMOS in saturation (vgs 0.9, vt

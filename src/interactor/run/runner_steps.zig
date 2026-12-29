@@ -127,8 +127,7 @@ pub fn drain(r: *Runner) void {
     }
 }
 
-/// After the deck step: its failure (`deck.py exited with …`, `deck.py wrote no
-/// netlist.cir`), else the simulator started in the same slot.
+/// After the deck step: why there is no netlist, else the simulator started in the same slot.
 fn afterDeck(
     r: *const Runner,
     a: Allocator,
@@ -138,16 +137,13 @@ fn afterDeck(
     assert(dir.len > 0);
     assert(r.running.items.len <= r.cfg.workers);
     const io = r.ctx.io;
-    if (ans.exit != 0) return .{ .err = try std.fmt.allocPrint(
-        a,
-        "{s} exited with exit status: {d}: {s} (see {s})",
-        .{ L.DECK, ans.exit, ans.why, dir },
-    ) };
     const netlist = try join(a, dir, L.NETLIST);
-    Io.Dir.cwd().access(io, netlist, .{}) catch return .{ .err = try std.fmt.allocPrint(
+    const wrote = if (Io.Dir.cwd().access(io, netlist, .{})) |_| true else |_| false;
+    // No job's directory in it: jobs that fail alike say it once (`presenter/editor/results.zig`).
+    if (ans.exit != 0 or !wrote) return .{ .err = try std.fmt.allocPrint(
         a,
-        "{s} wrote no {s}: {s} (see {s})",
-        .{ L.DECK, L.NETLIST, ans.why, dir },
+        "no netlist: {s}",
+        .{if (ans.why.len > 0) ans.why else "its script wrote none"},
     ) };
     if (r.cfg.sim.post.len > 0) if (try post(
         io,

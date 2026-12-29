@@ -58,6 +58,7 @@ const projects = @import("app/projects.zig");
 const view = struct {
     const ui = gui.ui;
     const keys = gui.keys;
+    const field = gui.field;
     const canvas = gui.canvas;
 };
 
@@ -574,6 +575,7 @@ pub const Screen = struct {
         const a = s.arena.allocator();
         var routed: std.ArrayList(Request) = try .initCapacity(a, intents.len + 2);
         if (s.closing) routed.appendAssumeCapacity(.{ .command = "file.quit" });
+        var typed = s.closing;
         s.closing = false;
         var events: std.ArrayList(editor.gesture.InputEvent) = try .initCapacity(a, intents.len);
         var closed = false;
@@ -592,8 +594,10 @@ pub const Screen = struct {
                 try s.ed.refusef(fmt, .{ r.bytes, ui.FIELD_MAX >> 10 });
             },
             .canvas => |p| events.appendAssumeCapacity(pointerEvent(p)),
+            .layout => |p| canvas_area.layoutPointer(s, p),
             .key => |k| if (s.keyCommand(k.chord, k.typing)) |name| {
                 if (try editor.work_cmd.refusesKey(&s.ed, name)) continue;
+                typed = typed or k.typing;
                 routed.appendAssumeCapacity(.{ .command = name });
             },
         };
@@ -613,6 +617,11 @@ pub const Screen = struct {
                 s.ed.setCamera(.{ .cx = 0, .cy = 0, .scale = 0.001 });
             } else editor.canvas_ops.fit(&s.ed, s.ed.scene.extent); // also under a dialog
         }
+        // Saving or leaving from inside a field keeps what the field holds, a step before.
+        if (typed) if (view.field.unsaved(&s.model(), &s.chrome)) |x| {
+            const kept = s.request(x.command.node, .command, x.command.arg);
+            _ = try editor.frame.step(&s.ed, .{ .routed = &.{kept} }, now);
+        };
         if (s.ed.flags.reveal and drawn and !fresh) editor.canvas_ops.reveal(&s.ed);
         if (drawn) s.ed.flags.reveal = false;
         _ = try editor.frame.step(&s.ed, .{

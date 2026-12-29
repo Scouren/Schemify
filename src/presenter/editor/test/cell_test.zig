@@ -169,3 +169,56 @@ test "a bench's sources and analyses are its own rows: added, changed, deleted" 
     try runNode(&e, "cell.add_bench", "", "cell.add.code.fft");
     try t.expectEqualStrings("a bench has no block `fft` to add", e.status());
 }
+
+test "a bench's corners, configs, sweeps and Monte Carlo runs are its own rows" {
+    var shell: pt.Shell = .{};
+    try shell.init();
+    defer shell.deinit();
+    var e = try pt.open(&shell, "ota_ac.shbench");
+    defer e.deinit();
+    const h, _ = e.active().?;
+    const Rec = struct {
+        fn attr(ed: *editor.Editor, hh: anytype, table: anytype, k: usize, i: usize) ![]const u8 {
+            const d = ed.project.doc(hh).?;
+            const r = try d.record(ed.frame.allocator(), .at(table, @intCast(k)));
+            const vals = r.attrs[i].values;
+            return std.mem.join(ed.frame.allocator(), " ", vals);
+        }
+    };
+    const had = e.project.doc(h).?.corners.len;
+    try runNode(&e, "cell.add_bench", "", "cell.add.corner");
+    // Sorted by name: `corner<k>` may stand before the bench's own.
+    const names = try editor.cell_ops.names(e.frame.allocator(), e.project.doc(h).?, .corners);
+    try t.expectEqual(had + 1, names.len);
+    const at = for (names, 0..) |n, k| {
+        if (std.mem.startsWith(u8, n, "corner")) break k;
+    } else return error.NotAdded;
+    var buf: [64]u8 = undefined;
+    // Two sections of one library share the line's first value, and both stay.
+    const lib = try std.fmt.bufPrint(&buf, "cell.corner.{d}.library", .{at});
+    try runNode(&e, "cell.set", "a dir/m.lib tt; a dir/m.lib mc", lib);
+    try t.expectEqualStrings("a dir/m.lib tt", try Rec.attr(&e, h, .corners, at, 0));
+    try t.expectEqualStrings("a dir/m.lib mc", try Rec.attr(&e, h, .corners, at, 1));
+    try runNode(&e, "cell.set", "m.lib", lib);
+    try t.expect(pt.has(e.status(), "library: write two words"));
+    const run = try std.fmt.bufPrint(&buf, "cell.corner.{d}.run", .{at});
+    const path = e.session.docs.pathOf(h).?;
+    const word = try std.fmt.allocPrint(gpa, "corner={s}", .{names[at]});
+    defer gpa.free(word);
+    try t.expect(e.cell.simulates(path, word));
+    try runNode(&e, "cell.set", "", run);
+    try t.expect(!e.cell.simulates(path, word));
+    try runNode(&e, "cell.set", "", run);
+    try t.expect(e.cell.simulates(path, word));
+    try runNode(&e, "docs.add_var", "", "docs.add_var");
+    const sweeps = e.project.doc(h).?.sweeps.len;
+    try runNode(&e, "cell.add_bench", "", "cell.add.sweep");
+    try t.expectEqual(sweeps + 1, e.project.doc(h).?.sweeps.len);
+    try runNode(&e, "cell.set", "1 2 5", "cell.sweep.0.points");
+    try t.expectEqualStrings("1 2 5", try Rec.attr(&e, h, .sweeps, 0, 1));
+    try runNode(&e, "cell.set", "lin 0 1", "cell.sweep.0.points");
+    try t.expect(pt.has(e.status(), "points: write"));
+    try runNode(&e, "cell.add_bench", "", "cell.add.mc");
+    try runNode(&e, "cell.set", "0", "cell.mc.0.samples");
+    try t.expectEqualStrings("samples must be a whole number over 0", e.status());
+}

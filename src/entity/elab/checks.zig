@@ -2,7 +2,8 @@
 //! elab state, rebuilt only when a check pass moved.
 //!
 //! Columns `code`, `object`, `cell`, `path`, `param`, `detail` are one row per violation, in
-//! the state's order (errors by key). The texts are copies in the table's own arena, so a
+//! the state's order (errors by key), but for the net of an unconnected pin, which says the same
+//! as the pin's own row under a made-up name. The texts are copies in the table's own arena, so a
 //! pane's row ids stay valid while the state is rebuilt. `epoch` is bumped on every
 //! rebuild, `pass` names the check pass the rows came from (0: none), and `doc` the
 //! document. Capacity: `violations.VIOLATIONS_MAX` rows. Failure: allocation only.
@@ -72,6 +73,9 @@ pub const Checks = struct {
         st: *const state.CellState,
     ) Allocator.Error!void {
         const rows = st.violations.rows.items;
+        // The unconnected pins' nets, by their generated names.
+        var alone: std.StringHashMapUnmanaged(void) = .empty;
+        defer alone.deinit(gpa);
         c.reset(gpa);
         var arena = c.arena.promote(gpa);
         defer c.arena = arena.state;
@@ -80,6 +84,12 @@ pub const Checks = struct {
             try @field(c, f).ensureTotalCapacity(gpa, rows.len);
         }
         for (rows) |v| {
+            if (v.code != .W004 or v.object.isAlias()) continue;
+            var id: [13]u8 = undefined;
+            try alone.put(gpa, try a.dupe(u8, v.object.str(undefined, &id)), {});
+        }
+        for (rows) |v| {
+            if (v.code == .W016 and alone.contains(pinOf(st.names.get(v.param)))) continue;
             c.code.appendAssumeCapacity(v.code);
             c.object.appendAssumeCapacity(v.object);
             c.cell.appendAssumeCapacity(try text(a, &st.names, v.cell));
@@ -89,8 +99,8 @@ pub const Checks = struct {
         }
         c.pass = st.pass;
         c.doc = h;
-        assert(c.len() == rows.len);
-        assert(c.detail.items.len == rows.len);
+        assert(c.len() <= rows.len);
+        assert(c.detail.items.len == c.len());
     }
 
     /// Drops the rows (no document is checked); bumps the epoch unless already empty.
@@ -112,6 +122,14 @@ pub const Checks = struct {
         c.epoch +%= 1;
     }
 };
+
+/// The instance id of a net named for one of its pins (`net_<instance id>_<pin>`,
+/// `nets.writeKey`); "" for any other.
+fn pinOf(net: []const u8) []const u8 {
+    const key = std.mem.cutPrefix(u8, net, "net_") orelse return "";
+    const id, _ = std.mem.cutScalar(u8, key, '_') orelse return "";
+    return id;
+}
 
 /// A name's text copied into `a`; "" for no name.
 fn text(a: Allocator, names: *const names_mod.Names, n: names_mod.Name) Allocator.Error![]const u8 {

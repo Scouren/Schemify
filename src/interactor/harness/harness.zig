@@ -31,6 +31,8 @@ pub const command = @import("tools/command.zig");
 pub const editor_stage = @import("tools/editor_stage.zig");
 pub const editor_ui = @import("tools/editor_ui.zig");
 pub const gate_state = @import("tools/gate_state.zig");
+/// The design flow's blocks and their gates.
+pub const gates = @import("tools/gates.zig");
 /// The project as it is on disk, and its privacy.
 pub const design = @import("tools/design.zig");
 /// Paths of the project the agent may read.

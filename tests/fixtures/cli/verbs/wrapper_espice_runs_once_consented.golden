@@ -13,7 +13,7 @@ schemify 1 results
 job 0 done
 -- stderr
 == .schemify/runs/*/0/netlist.cir
-tb (schemify ngspice)
+tb (schemify espice)
 X1 a 0 amp
 V1 a 0 dc 1
 .subckt amp IN OUT

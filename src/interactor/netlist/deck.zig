@@ -108,16 +108,20 @@ pub fn frame(a: Allocator, e: *const Elab, d: Dialect) Allocator.Error!layout.De
     }
     const globals = try a.alloc([]const u8, e.globals.items.len);
     for (globals, e.globals.items) |*g, n| g.* = e.names.get(n);
-    const top = if (e.cells.items.len > 0) e.names.get(e.cells.items[0].cell) else "top";
-    const title = try std.fmt.allocPrint(a, "{s} (schemify {s})", .{ top, d.asStr() });
     assert(setup.len == b.corner_kind.items.len);
     return .{
-        .title = title,
+        .title = try title(a, e, d.asStr()),
         .globals = globals,
         .setup = setup,
         .code = code,
         .top = .{ .params = params },
     };
+}
+
+/// The first line of `e`'s netlist for simulator `word`.
+pub fn title(a: Allocator, e: *const Elab, word: []const u8) Allocator.Error![]const u8 {
+    const top = if (e.cells.items.len > 0) e.names.get(e.cells.items[0].cell) else "top";
+    return std.fmt.allocPrint(a, "{s} (schemify {s})", .{ top, word });
 }
 
 /// Definition `def`'s parameter tuple, CDL's `.SUBCKT` line.

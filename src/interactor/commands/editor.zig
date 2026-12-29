@@ -362,7 +362,7 @@ pub const Editor = struct {
         e.theme.deinit(gpa);
         e.page.deinit(gpa);
         e.plots.deinit(gpa);
-        e.cell.clear(gpa);
+        e.cell.deinit(gpa);
         e.trust.deinit(gpa);
         e.hl.deinit(gpa);
         e.last_search.deinit(gpa);

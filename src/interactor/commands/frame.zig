@@ -30,6 +30,7 @@ const script_cmd = @import("script_cmd.zig");
 const sim_state = @import("sim_state.zig");
 const host_port = @import("host_port.zig");
 const visual_cmd = @import("visual_cmd.zig");
+const dialogs = @import("dialogs.zig");
 const settings_cmd = @import("settings_cmd.zig");
 const docs_cmd = @import("docs_cmd.zig");
 const docs_plots = @import("docs_plots.zig");
@@ -62,7 +63,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     // 11); the store reopens (store spec).
     // 2. the UI closed its dialog: ours goes too (settings cancel: settings spec).
     if (in.ui_closed_dialog) {
-        if (e.dialogs.open == .settings) try settings_cmd.cancel(e) else e.closeDialog();
+        if (e.dialogs.open == .settings) try settings_cmd.cancel(e) else try dialogs.dismiss(e);
     }
     // 3. store preview (store spec).
     var reqs: apply.Reqs = .empty;

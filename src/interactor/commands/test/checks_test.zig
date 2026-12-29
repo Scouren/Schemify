@@ -75,3 +75,30 @@ test "a click past the table or on a finding with no object only says nothing" {
     _ = try dispatch.dispatch(&e, &reqs, "checks.pick", "", "checks.row.9999", .user);
     try t.expectEqual(@as(usize, 0), e.selected().len);
 }
+
+fn lost(a: std.mem.Allocator, text: []const u8) ![]const u8 {
+    const part = "\ninst 0zz001 ./nmos\n  at 9000 9000 R0\n  name MLOST\n";
+    const at = std.mem.indexOf(u8, text, "\ninst ").?;
+    return std.mem.concat(a, u8, &.{ text[0..at], part, text[at..] });
+}
+
+test "an unconnected pin is one row, and names its part" {
+    const net = @import("net_test.zig");
+    var b: @import("sim_test.zig").Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    try net.open(&b, arena.allocator(), lost);
+    defer b.deinit();
+    _ = try frame.step(&b.e, .{}, 2);
+    const c = &b.e.elab.checks;
+    var pins: usize = 0;
+    for (0..c.len()) |i| {
+        var line: std.Io.Writer.Allocating = .init(arena.allocator());
+        try ed.checks_cmd.line(&line.writer, &b.e, i);
+        const said = line.written();
+        if (c.code.items[i] == .W016) try t.expect(std.mem.indexOf(u8, said, "net_0zz001") == null);
+        if (c.code.items[i] != .W004) continue;
+        pins += @intFromBool(std.mem.indexOf(u8, said, " MLOST: pin `") != null);
+    }
+    try t.expectEqual(@as(usize, 4), pins); // d g s b
+}

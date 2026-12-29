@@ -22,6 +22,7 @@ const Id = lcgf.types.Id;
 const NodeIx = ui.NodeIx;
 const Props = look.Props;
 const Walk = view.Walk;
+const Chrome = view.Chrome;
 const idOf = view.idOf;
 const NO_NODE = ui.NO_NODE;
 
@@ -34,10 +35,17 @@ const LONG_FILE = "Change it in its file, with another program.";
 /// Lines a text area grows to with its wrapped text before it scrolls (a chat input's cap).
 pub const AREA_ROWS = 8;
 
+/// Commands that set one value. Leaving their field runs them as Enter does, so what was typed is
+/// never dropped without a word; any other field's command acts (sends, picks, searches), and only
+/// Enter runs it.
+const SETS = [_][]const u8{
+    "cell.set", "docs.var_ok", "settings.set", "settings.step", "view.set_grid", "view.set_snap",
+};
+
 /// A text field (`area`: a text area, which wraps and grows from one line to `AREA_ROWS`, then
-/// scrolls; Shift+Enter a newline): the focused one edits the chrome's buffer; the others show
-/// their `value` and take the keyboard on a click. A change runs `input`; Enter runs `command`
-/// with the text.
+/// scrolls): the focused one edits the chrome's buffer; the others show their `value` and take the
+/// keyboard on a click. A change runs `input`; Enter runs `command` with the text. In a text area
+/// Ctrl+Enter does and Enter starts a line, but in the chat's, where Enter sends.
 pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     const t = w.m.t;
     const id = t.nodes.items(.id)[i];
@@ -72,7 +80,7 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     const th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
     const rows: lcgf.widgets_textarea.Options = .{
         .rows = .{ .min = 1, .max = AREA_ROWS },
-        .enter = .submit,
+        .enter = if (inChat(w, id)) .submit else .newline,
     };
     // The area does not see the keys the composer's menu and chat take.
     const in = w.f.in;
@@ -136,10 +144,43 @@ fn give(w: *Walk, i: NodeIx, area: bool) void {
     assert(w.ch.focus == .none or w.ch.focus == id);
 }
 
+fn inChat(w: *const Walk, id: ui.Sym) bool {
+    return std.mem.startsWith(u8, w.m.s.get(id), "agent.");
+}
+
+/// What the field with the keyboard holds that its value does not have yet, when its command sets
+/// one (`SETS`): the command that would keep it.
+pub fn unsaved(m: *const view.Model, ch: *Chrome) ?view.Intent {
+    if (ch.focus == .none) return null;
+    const nodes = &m.t.nodes;
+    const i = nodes.find(ch.focus) orelse return null;
+    const command = m.s.get(nodes.items(.command)[i]);
+    for (SETS) |set| {
+        if (std.mem.eql(u8, set, command)) break;
+    } else return null;
+    const value = m.s.get(nodes.prop(.value)[i]);
+    if (value.len > ui.FIELD_MAX or std.mem.eql(u8, value, ch.edit.text())) return null;
+    return .{ .command = .{ .node = i, .arg = ch.edit.text() } };
+}
+
+/// Before the rows are drawn: the field that lost the toolkit's keyboard (Tab, a press elsewhere)
+/// gives its text back, from a copy: the next field takes the edit buffer in this same frame.
+pub fn leave(w: *Walk) void {
+    if (w.focus == NO_NODE) return;
+    if (w.f.ctx.inter.focus == @backingInt(idOf(w.m.t, w.focus))) return;
+    var out = unsaved(w.m, w.ch) orelse return;
+    const text = out.command.arg;
+    assert(text.len <= w.ch.left.len);
+    @memcpy(w.ch.left[0..text.len], text);
+    out.command.arg = w.ch.left[0..text.len];
+    w.out.push(out);
+    w.ch.focus = .none;
+}
+
 /// The line under field `id`'s value of `len` bytes: why it cannot be edited, and what to do.
 fn note(w: *Walk, id: ui.Sym, p: Props, len: usize) void {
     assert(len > ui.FIELD_MAX);
-    const chat = std.mem.startsWith(u8, w.m.s.get(id), "agent.");
+    const chat = inChat(w, id);
     var buf: [LONG.len + LONG_FILE.len + 40]u8 = undefined;
     const args = .{ len >> 10, ui.FIELD_MAX >> 10, if (chat) LONG_CHAT else LONG_FILE };
     const line = std.fmt.bufPrint(&buf, LONG, args) catch @panic("two numbers fit");
@@ -149,7 +190,7 @@ fn note(w: *Walk, id: ui.Sym, p: Props, len: usize) void {
 }
 
 /// A field's edit buffer.
-const Edit = @FieldType(view.Chrome, "edit");
+const Edit = @FieldType(Chrome, "edit");
 
 /// Shows `value` (its beginning, when it is too long) in `ed`, as a field without the keyboard.
 fn show(ed: *Edit, value: []const u8) void {

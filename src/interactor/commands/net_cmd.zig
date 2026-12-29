@@ -50,16 +50,19 @@ const CHANGELOG_ROWS = 1 << 12;
 
 /// Which cell of the active tab a netlist is made of.
 const Of = enum { top, level };
+/// What is done with a netlist once it is written.
+const Then = door_job.Then;
 
 /// Runs the owned `cmd`. Returns whether anything visible changed.
 pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(e.active() != null);
     if (cmd == .netlist or cmd == .netlist_top or cmd == .edit_netlist) toSchematic(e);
+    const then: Then = if (e.flags.show_netlist) .show else .nothing;
     switch (cmd) {
-        .netlist => try netlistOf(e, .top, null, e.flags.show_netlist),
-        .netlist_top => try netlistOf(e, .level, null, e.flags.show_netlist),
-        .edit_netlist => try netlistOf(e, .top, null, true),
-        .export_cdl => try netlistOf(e, .top, ed.dialectIndex("cdl").?, e.flags.show_netlist),
+        .netlist => try netlistOf(e, .top, null, then),
+        .netlist_top => try netlistOf(e, .level, null, then),
+        .edit_netlist => try netlistOf(e, .top, null, .edit),
+        .export_cdl => try netlistOf(e, .top, ed.dialectIndex("cdl").?, then),
         .script_edit, .script_run => try script_cmd.run(e, cmd, arg),
         .text_find => try text_tab.find(e, arg),
         .list_nets, .list_nets_buses => try listNets(e, cmd == .list_nets_buses),
@@ -91,8 +94,8 @@ fn toSchematic(e: *Editor) void {
 
 /// `n` (the tab's top cell) / `Shift+N` (the cell at this level): elaborates, gates on
 /// errors, emits in dialect `fixed` (an index of `ed.DIALECTS`; null: the active
-/// simulator's, see the file doc), queues the file and shows it in a text tab when `show`.
-fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
+/// simulator's, see the file doc), and hands it to `written`.
+fn netlistOf(e: *Editor, of: Of, fixed: ?u8, then: Then) Allocator.Error!void {
     assert(fixed == null or fixed.? < spines.DIALECTS.len);
     const levels = net_elab.stack(e);
     if (levels.len == 0) return e.say("netlist: no schematic tab");
@@ -102,7 +105,7 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
     defer arena.deinit();
     const a = arena.allocator();
     if (fixed == null) if (try scriptSim(e, a)) |picked| {
-        return netlistScript(e, &arena, h, path, picked, show);
+        return netlistScript(e, &arena, h, path, picked, then);
     };
     const row = spines.DIALECTS[fixed orelse e.dialect];
     var made = switch (try net_elab.elaborate(e, a, h, row.dialect)) {
@@ -121,9 +124,36 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, show: bool) Allocator.Error!void {
         try netlist.emit(e.gpa, &arena, &made, row.dialect, &text, &map);
     }
     const out = try spines.netlistFile(a, e.session.root, std.fs.path.stem(path), row.dialect);
-    try saving.write(e, out, text.items);
-    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ row.word, out, lineCount(text.items) });
-    if (show) try showNetlist(e, a, out, text.items);
+    try written(e, a, row.word, out, text.items, then);
+}
+
+/// Netlist `text` of simulator `word` goes to file `path`, then into a text tab or to the program
+/// this computer opens it with.
+fn written(
+    e: *Editor,
+    a: Allocator,
+    word: []const u8,
+    path: []const u8,
+    text: []const u8,
+    then: Then,
+) Allocator.Error!void {
+    assert(path.len > 0);
+    const shown = if (std.mem.cutPrefix(u8, path, e.session.root)) |p| p[1..] else path;
+    if (then != .edit) {
+        try saving.write(e, path, text);
+        try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ word, shown, lineCount(text) });
+        if (then == .show) try showNetlist(e, a, path, text);
+        return;
+    }
+    // On the disk before the other program looks for it.
+    if (e.sim.ctx) |ctx| if (try platform.fs.writeAtomic(ctx.io, a, path, text)) |why| {
+        return e.sayf("netlist ({s}): {s}", .{ word, why });
+    };
+    const file: std.Uri.Component = .{ .raw = path };
+    const url = try std.fmt.allocPrint(e.gpa, "file://{f}", .{std.fmt.alt(file, .formatPath)});
+    errdefer e.gpa.free(url);
+    try e.out.urls.append(e.gpa, url);
+    try e.sayf("{s}: opened in your editor; the next netlist or run writes it anew", .{shown});
 }
 
 /// The simulator Simulate would start, when it is no core SPICE dialect (its netlist is
@@ -149,7 +179,7 @@ fn netlistScript(
     h: doc.open.DocHandle,
     path: []const u8,
     picked: sim_pick.Ok,
-    show: bool,
+    then: Then,
 ) Allocator.Error!void {
     const a = arena.allocator();
     const ctx = e.sim.ctx.?; // `scriptSim` needs it
@@ -167,7 +197,8 @@ fn netlistScript(
     defer script.deinit(e.gpa);
     var map: netlist.NameMap = .{};
     defer map.deinit(e.gpa);
-    try netlist.emitScript(e.gpa, arena, &made, .{ .source = source }, &script, &map);
+    const as: netlist.script.Options = .{ .source = source, .target = name };
+    try netlist.emitScript(e.gpa, arena, &made, as, &script, &map);
     if (script.gaps.items.len > 0) return e.sayf("netlist ({s}): untranslated: {s}", .{
         name, std.mem.trimEnd(u8, script.gaps.items, "\n"),
     });
@@ -189,7 +220,7 @@ fn netlistScript(
         .dir = dir,
         .out = base,
         .what = name,
-        .show = show,
+        .then = then,
     });
     if (why) |m| return e.sayf("netlist ({s}): {s}", .{ name, m });
     try e.sayf("netlist ({s}): SpiceRack is writing it...", .{name});
@@ -212,9 +243,7 @@ pub fn netlistDone(e: *Editor, done: door_job.Answer) Allocator.Error!void {
         .ok => |b| b,
         .err => |m| return e.sayf("netlist ({s}): {s}", .{ done.what, m }),
     };
-    try saving.write(e, done.out, body);
-    try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ done.what, done.out, lineCount(body) });
-    if (done.show) try showNetlist(e, a, done.out, body);
+    try written(e, a, done.what, done.out, body, done.then);
 }
 
 /// A gated netlist: how many errors, and the Checks pane.
@@ -370,21 +399,36 @@ fn listProcesses(e: *Editor) Allocator.Error!void {
     try text_tab.show(e, "processes", "processes", body.items);
 }
 
-/// Simulation → view last job data / errors: the selected job's `stdout.log` / `stderr.log`.
+/// Simulation → Last output / Last errors: what the selected job's simulator printed. A job that
+/// did not come so far says why, and shows the log of the step it failed in.
 fn jobLog(e: *Editor, errors: bool) Allocator.Error!void {
     const tables = e.sim.view() orelse return e.say("nothing simulated yet");
     const ctx = e.sim.ctx orelse return e.say("nothing simulated yet");
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const a = arena.allocator();
-    const file = if (errors) "stderr.log" else "stdout.log";
-    const path = try std.fmt.allocPrint(a, "{s}/{d}/{s}", .{ tables.dir, e.sim.selected, file });
-    const body = switch (try platform.fs.read(ctx.io, a, path)) {
-        .ok => |b| b,
-        .err => |m| m,
-    };
+    const job = e.sim.selected;
+    var body: std.ArrayList(u8) = .empty;
+    const res = tables.results;
+    for (res.error_job.items, res.error_message.items) |j, why| {
+        if (j == job) try body.print(a, "job {d}: {s}\n\n", .{ job, why });
+    }
+    const limits = run_entity.limits;
+    for ([_][]const u8{ if (errors) limits.STDERR else limits.STDOUT, limits.DECK_LOG }) |file| {
+        const path = try std.fmt.allocPrint(a, "{s}/{d}/{s}", .{ tables.dir, job, file });
+        const text = switch (try platform.fs.read(ctx.io, a, path)) {
+            .ok => |b| b,
+            .err => continue,
+        };
+        try body.appendSlice(a, text_tab.cut(text));
+        break;
+    }
+    if (std.mem.trim(u8, body.items, " \n").len == 0) {
+        const what = if (errors) "errors" else "output";
+        try body.print(a, "job {d} printed no {s}\n", .{ job, what });
+    }
     const title = if (errors) "job errors" else "job output";
-    try text_tab.show(e, title, title, body);
+    try text_tab.show(e, title, title, body.items);
 }
 
 fn about(e: *Editor) Allocator.Error!void {

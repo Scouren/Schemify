@@ -1,9 +1,11 @@
 //! LCGF only: draws the Layout view's picture of the block's GDS as one `Frame.canvas` node. `Draw`
 //! packs the flat shapes (`layout.shapes.Flat`: polygons on drawing roles, sorted so wells draw
 //! first; any type with its `shapes`, `points` and `labels` lists and `pts`) into canvas instance
-//! rows, 8 world units to a px, fit with a margin, centred, y up. A metal shape whose box holds a
-//! label of the probed net (same layer, case insensitive) is filled yellow with a ring at each such
-//! label. It repacks only when the shapes, the node's size or the net changed. Reads no entity.
+//! rows in database units, y down as the canvas has it; the camera (`Shot`) places them, so a zoom
+//! or a pan packs nothing. A metal shape whose box holds a label of the probed net (same layer,
+//! case insensitive) is filled yellow with a ring at each such label. A comparison's shapes lie
+//! over the outlines of the whole layout. It repacks only when the shapes, the marks or the net
+//! changed. Reads no entity.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -22,19 +24,19 @@ const METAL1 = 5;
 const METAL2 = 6;
 const OTHER = 7;
 
-/// World units per logical px (sub-pixel vertices keep their place).
-const SCALE = 8;
 /// A picture's background, in every theme: the kits' colours are lost on white. The page without
 /// one has the theme's.
 pub const ground: Color = .hex(0x121418ff);
-/// The margin round the fitted picture, px.
-const MARGIN: f32 = 12;
-/// The probe's ring radius, px.
-const RING_PX: u32 = 9;
-/// The palette: one row per role, then the probed metal and the ring.
+/// The probe's ring radius, px, and the rings drawn at most.
+const RING_PX: f32 = 9;
+const RINGS_MAX = 64;
+const RING_COLOR: Color = .hex(0xe06c66ff);
+/// The palette: one row per role, then the probed metal, the layout under a comparison and the
+/// marks of a rule.
 const PROBED: u8 = 8;
-const RING: u8 = 9;
-const LAYERS = 10;
+const UNDER: u8 = 9;
+const MARK: u8 = 10;
+const LAYERS = 11;
 const DIRTY = 4;
 /// Colours per role as `0xRRGGBBAA`: well, diff, poly, cut, local, metal 1, metal 2, other.
 const ROLE_COLORS = [8]u32{
@@ -45,13 +47,13 @@ const ROLE_COLORS = [8]u32{
 pub const Input = struct {
     /// The probed net; empty: none.
     net: []const u8 = "",
-    /// The node's size, px.
-    size: [2]f32,
-    /// What floats over its top (the view strip, the head), px.
-    top: f32 = 40,
-    /// The workspace's epoch: a new read of the file repacks.
+    /// The workspace's epoch: a new read of the file, or of what is marked, repacks.
     epoch: u32 = 0,
     review: bool = false,
+    /// Boxes to mark (x0, y0, x1, y1), database units, y down.
+    marks: []const [4]i32 = &.{},
+    /// How long a unit of the layout under a comparison is in the comparison's.
+    under_scale: f64 = 1,
 };
 
 /// What `present` redraws for.
@@ -62,9 +64,12 @@ const Key = struct {
     shapes: usize = 0,
     points: usize = 0,
     net: u64 = 0,
-    size: [2]f32 = .{ 0, 0 },
-    top: f32 = 0,
+    marks: usize = 0,
 };
+
+/// Where the picture stands in its node: the point (database units, y down) at `at`, px from the
+/// node's corner, and px in a unit.
+pub const Shot = struct { center: [2]f64 = .{ 0, 0 }, at: [2]f64 = .{ 0, 0 }, scale: f64 = 1 };
 
 /// The picture and its packed rows.
 pub const Draw = struct {
@@ -73,6 +78,12 @@ pub const Draw = struct {
     layers: [LAYERS]cv.Layer = @splat(.{ .stroke = 0, .fill = 0, .width = 0, .flags = 0 }),
     pal: cv.Palette = .{ .layers = &.{} },
     ranges: [1]cv.Range = .{.{ .first = 0, .count = 0 }},
+    rings: [RINGS_MAX]Pt = undefined,
+    rings_len: u32 = 0,
+    /// The box of all that is drawn, database units, y down.
+    bounds: [4]i32 = .{ 0, 0, 1, 1 },
+    /// Set by the app each frame.
+    shot: Shot = .{},
     key: ?Key = null,
 
     /// Frees the rows.
@@ -91,9 +102,15 @@ pub const Draw = struct {
         d.key = null;
     }
 
-    /// Brings the rows up to date with `flat` and `in`; a call with the same inputs does
-    /// nothing. Returns whether it repacked.
-    pub fn present(d: *Draw, gpa: Allocator, flat: anytype, in: Input) Allocator.Error!bool {
+    /// Brings the rows up to date with `flat`, what lies under it and `in`; a call with the same
+    /// inputs does nothing. Returns whether it repacked.
+    pub fn present(
+        d: *Draw,
+        gpa: Allocator,
+        flat: anytype,
+        under: ?@TypeOf(flat),
+        in: Input,
+    ) Allocator.Error!bool {
         const key: Key = .{
             .epoch = in.epoch,
             .review = in.review,
@@ -101,24 +118,25 @@ pub const Draw = struct {
             .shapes = flat.shapes.items.len,
             .points = flat.points.items.len,
             .net = std.hash.Wyhash.hash(0, in.net),
-            .size = in.size,
-            .top = in.top,
+            .marks = in.marks.len,
         };
         if (d.key) |k| if (std.meta.eql(k, key)) return false;
         d.key = null;
-        if (in.size[0] <= 2 * MARGIN or in.size[1] <= in.top + MARGIN) return false;
-        try d.pack(gpa, flat, in);
+        try d.pack(gpa, flat, under, in);
         d.key = key;
         return true;
     }
 
-    fn pack(d: *Draw, gpa: Allocator, f: anytype, in: Input) Allocator.Error!void {
-        assert(in.size[0] > 2 * MARGIN);
-        assert(in.size[1] > in.top + MARGIN);
-        const rows: u32 = @intCast(@max(64, f.shapes.items.len + f.labels.items.len + 8));
-        var corners: usize = 0; // a box is a row; only another outline has vertices
-        for (f.shapes.items) |s| corners += if (boxOf(f.pts(s)) == null) s.len else 0;
-        const verts: u32 = @intCast(corners);
+    fn pack(
+        d: *Draw,
+        gpa: Allocator,
+        f: anytype,
+        under: ?@TypeOf(f),
+        in: Input,
+    ) Allocator.Error!void {
+        const below: usize = if (under) |u| u.shapes.items.len else 0;
+        const rows: u32 = @intCast(@max(64, f.shapes.items.len + below + in.marks.len));
+        const verts: u32 = @intCast(corners(f) + if (under) |u| corners(u) else 0);
         if (d.buf.len == 0 or d.shapes.cap < rows or d.shapes.vert_cap < verts) {
             const o: cv.Instances.Options = .{};
             const bytes = cv.Instances.requiredBytes(rows, verts, DIRTY, o);
@@ -129,52 +147,96 @@ pub const Draw = struct {
             d.shapes = cv.Instances.init(&carver, rows, verts, DIRTY, o);
         }
         d.shapes.reset();
-        const fit = fitOf(f, in.size, in.top);
-        var pts: std.ArrayList([2]i32) = .empty;
-        defer pts.deinit(gpa);
+        var ink: Ink = .{ .gpa = gpa, .to = &d.shapes };
+        defer ink.pts.deinit(gpa);
+        ink.scale = in.under_scale;
+        if (under) |u| for (u.shapes.items) |s| try ink.shape(u.pts(s), UNDER, false);
+        ink.scale = 1;
         for (f.shapes.items) |s| {
-            const probed = isProbed(f, s, in.net);
             const role: u8 = @backingInt(s.role);
-            const layer: u8 = if (probed) PROBED else role;
-            if (boxOf(f.pts(s))) |b| {
-                const u = fit.map(.{ b[0], b[1] });
-                const v = fit.map(.{ b[2], b[3] });
-                _ = d.shapes.rect(
-                    .{ @min(u[0], v[0]), @min(u[1], v[1]) },
-                    .{ @max(u[0], v[0]), @max(u[1], v[1]) },
-                    .{ .layer = layer, .fill = role != OTHER or probed, .stroke = true },
-                );
-                continue;
-            }
-            pts.clearRetainingCapacity();
-            for (f.pts(s)) |p| try pts.append(gpa, fit.map(p));
-            _ = d.shapes.polygon(pts.items, .{
-                .layer = layer,
-                .fill = role != OTHER or probed,
-                .stroke = true,
-            });
+            const probed = isProbed(f, s, in.net);
+            try ink.shape(f.pts(s), if (probed) PROBED else role, role != OTHER or probed);
         }
+        if (ink.lo[0] <= ink.hi[0]) d.bounds = ink.lo ++ ink.hi;
+        for (in.marks) |b| {
+            const how: cv.Instances.Box = .{ .layer = MARK, .fill = true, .stroke = true };
+            _ = d.shapes.rect(.{ b[0], b[1] }, .{ b[2], b[3] }, how);
+        }
+        var rings: u32 = 0;
         for (f.labels.items) |l| {
             if (in.net.len == 0 or !std.ascii.eqlIgnoreCase(l.text, in.net)) continue;
-            const at = fit.map(.{ l.x, l.y });
-            _ = d.shapes.circle(at, RING_PX * SCALE, .{ .layer = RING, .fill = false });
+            if (rings == RINGS_MAX) break;
+            d.rings[rings] = .{ l.x, -%l.y };
+            rings += 1;
         }
+        d.rings_len = rings;
         assert(!d.shapes.overflow);
+        d.colors(in.review);
+        d.ranges = .{.{ .first = 0, .count = d.shapes.len }};
+    }
+
+    fn colors(d: *Draw, review: bool) void {
         for (ROLE_COLORS, 0..) |c, i| {
             const other = i == OTHER;
             const stroke: Color = if (other) .hex(0x5d626bff) else .hex(c | 0xff);
             d.layers[i] = .of(.{ .stroke = stroke, .fill = .hex(c), .fill_on = !other });
         }
-        if (in.review) {
+        if (review) {
             d.layers[1] = .of(.{ .stroke = .hex(0x56d983ff), .fill = .hex(0x45b76ee6) });
             d.layers[2] = .of(.{ .stroke = .hex(0xff716eff), .fill = .hex(0xe95150e6) });
         }
         d.layers[PROBED] = .of(.{ .stroke = .hex(0xffd34dff), .fill = .hex(0xffd34de6) });
-        d.layers[RING] = .of(.{ .stroke = .hex(0xe06c66ff), .width = 1.5, .fill_on = false });
+        d.layers[UNDER] = .of(.{ .stroke = .hex(0x5d626b90), .fill_on = false });
+        const mark: Color = .hex(0xff716eff);
+        d.layers[MARK] = .of(.{ .stroke = mark, .fill = .hex(0xff716e50), .width = 2 });
         d.pal = .{ .layers = &d.layers };
-        d.ranges = .{.{ .first = 0, .count = d.shapes.len }};
     }
 };
+
+/// Adds outlines to the canvas rows, y turned down, and keeps the box around them.
+const Ink = struct {
+    gpa: Allocator,
+    to: *cv.Instances,
+    pts: std.ArrayList(Pt) = .empty,
+    scale: f64 = 1,
+    lo: [2]i32 = @splat(std.math.maxInt(i32)),
+    hi: [2]i32 = @splat(std.math.minInt(i32)),
+
+    fn shape(k: *Ink, outline: []const Pt, layer: u8, fill: bool) Allocator.Error!void {
+        if (boxOf(outline)) |b| {
+            const u, const v = .{ k.map(.{ b[0], b[1] }), k.map(.{ b[2], b[3] }) };
+            _ = k.to.rect(.{ u[0], v[1] }, .{ v[0], u[1] }, .{
+                .layer = layer,
+                .fill = fill,
+                .stroke = true,
+            });
+            return;
+        }
+        k.pts.clearRetainingCapacity();
+        for (outline) |p| try k.pts.append(k.gpa, k.map(p));
+        _ = k.to.polygon(k.pts.items, .{ .layer = layer, .fill = fill, .stroke = true });
+    }
+
+    fn map(k: *Ink, p: Pt) Pt {
+        var out: Pt = .{ p[0], -%p[1] };
+        if (k.scale != 1) for (&out) |*v| {
+            const x = @round(@as(f64, @floatFromInt(v.*)) * k.scale);
+            v.* = @intFromFloat(std.math.clamp(x, -2e9, 2e9));
+        };
+        for (0..2) |i| {
+            k.lo[i] = @min(k.lo[i], out[i]);
+            k.hi[i] = @max(k.hi[i], out[i]);
+        }
+        return out;
+    }
+};
+
+/// Vertices `f`'s outlines take: a box is a row, only another outline has them.
+fn corners(f: anytype) usize {
+    var n: usize = 0;
+    for (f.shapes.items) |s| n += if (boxOf(f.pts(s)) == null) s.len else 0;
+    return n;
+}
 
 /// The box (x0, y0, x1, y1) a four-point outline with upright sides is; null for any other.
 fn boxOf(p: []const Pt) ?[4]i32 {
@@ -189,47 +251,6 @@ fn boxOf(p: []const Pt) ?[4]i32 {
     assert(lo[0] <= hi[0]);
     assert(lo[1] <= hi[1]);
     return .{ lo[0], lo[1], hi[0], hi[1] };
-}
-
-/// Database units to world units: the picture fit in the node, y up.
-const Fit = struct {
-    lo: [2]f64,
-    scale: f64,
-    off: [2]f64,
-    height: f64,
-
-    fn map(t: Fit, p: Pt) [2]i32 {
-        const x = t.off[0] + (@as(f64, @floatFromInt(p[0])) - t.lo[0]) * t.scale;
-        const y = t.height - (t.off[1] + (@as(f64, @floatFromInt(p[1])) - t.lo[1]) * t.scale);
-        return .{ world(x), world(y) };
-    }
-};
-
-fn fitOf(f: anytype, size: [2]f32, top: f32) Fit {
-    assert(size[0] > 2 * MARGIN);
-    assert(size[1] > top + MARGIN);
-    var lo: [2]f64 = .{ std.math.inf(f64), std.math.inf(f64) };
-    var hi: [2]f64 = .{ -std.math.inf(f64), -std.math.inf(f64) };
-    for (f.points.items) |p| for (0..2) |k| {
-        const v: f64 = @floatFromInt(p[k]);
-        lo[k] = @min(lo[k], v);
-        hi[k] = @max(hi[k], v);
-    };
-    if (lo[0] > hi[0]) lo, hi = .{ .{ 0, 0 }, .{ 1, 1 } };
-    const bw = @max(hi[0] - lo[0], 1);
-    const bh = @max(hi[1] - lo[1], 1);
-    const scale = @min((size[0] - 2 * MARGIN) / bw, (size[1] - top - MARGIN) / bh);
-    return .{
-        .lo = lo,
-        .scale = scale,
-        .off = .{ (size[0] - bw * scale) / 2, MARGIN + (size[1] - top - MARGIN - bh * scale) / 2 },
-        .height = size[1],
-    };
-}
-
-fn world(v: f64) i32 {
-    const x = std.math.clamp(v * SCALE, -1e9, 1e9);
-    return @intFromFloat(@round(x));
 }
 
 /// A metal shape whose box holds a label of the probed net on its layer.
@@ -250,15 +271,40 @@ fn isProbed(f: anytype, s: anytype, net: []const u8) bool {
     return false;
 }
 
-/// The canvas node `id` drawing `d`, filling its parent.
+/// The canvas node `id` drawing `d`, filling its parent, the probe's rings over it.
 pub fn node(f: *Frame, id: Id, d: *const Draw) lcgf.types.Node {
     assert(f.ctx.canvas_hook != null);
     assert(d.ready());
-    return f.canvas(id, .{ .size = .{ .fill, .fill }, .fill = ground }, &d.shapes, .{
-        .camera = .{ .scale = 1.0 / @as(f32, SCALE) },
+    const c = d.shot;
+    assert(c.scale > 0);
+    // Measured from a whole point near the centre: f32 px stay exact however deep the zoom is.
+    const near = [2]i64{ @intFromFloat(@round(c.center[0])), @intFromFloat(@round(c.center[1])) };
+    var offset: [2]f32 = undefined;
+    for (0..2) |k| {
+        const from = @as(f64, @floatFromInt(near[k])) - c.center[k];
+        offset[k] = @floatCast(c.at[k] + from * c.scale);
+    }
+    const n = f.canvas(id, .{ .size = .{ .fill, .fill }, .fill = ground }, &d.shapes, .{
+        .camera = .{ .origin = near, .scale = @floatCast(c.scale), .offset = offset },
         .palette = &d.pal,
         .ranges = &d.ranges,
     });
+    for (d.rings[0..d.rings_len]) |p| {
+        var at: [2]f32 = undefined;
+        for (0..2) |k| {
+            const from = @as(f64, @floatFromInt(p[k])) - c.center[k];
+            at[k] = @floatCast(std.math.clamp(c.at[k] + from * c.scale - RING_PX, -1e5, 1e5));
+        }
+        _ = f.leaf(.none, .{
+            .float = true,
+            .offset = at,
+            .size = .{ .px(2 * RING_PX), .px(2 * RING_PX) },
+            .radius = RING_PX,
+            .border = 1.5,
+            .border_color = RING_COLOR,
+        });
+    }
+    return n;
 }
 
 /// Tests: `layout.shapes`' tables, which the view does not import.
@@ -297,17 +343,17 @@ test "boxes take a row each and no vertices; another outline keeps its points" {
     }
     var d: Draw = .{};
     defer d.deinit(t.allocator);
-    try t.expect(try d.present(t.allocator, &flat, .{ .size = .{ 800, 600 } }));
+    try t.expect(try d.present(t.allocator, &flat, null, .{}));
     try t.expectEqual(@as(u32, N), d.shapes.len);
     try t.expectEqual(@as(u32, 0), d.shapes.vert_len);
     const at: u32 = @intCast(flat.points.items.len);
     flat.points.appendSliceAssumeCapacity(&.{ .{ 0, 0 }, .{ 90, 0 }, .{ 0, 90 } });
     flat.shapes.appendAssumeCapacity(.{ .layer = l1, .role = .metal1, .start = at, .len = 3 });
-    try t.expect(try d.present(t.allocator, &flat, .{ .size = .{ 800, 600 } }));
+    try t.expect(try d.present(t.allocator, &flat, null, .{}));
     try t.expectEqual(@as(u32, 3), d.shapes.vert_len);
 }
 
-test "a preview packs once and again only when the net or the size moves" {
+test "a preview packs once and again only when the net or what is marked moves" {
     const t = std.testing;
     const l1: testing_flat.Layer = .{ .l = 68, .d = 20 };
     var flat: testing_flat.Flat = .{};
@@ -320,16 +366,22 @@ test "a preview packs once and again only when the net or the size moves" {
     try flat.labels.append(t.allocator, .{ .text = "OUT", .layer = l1, .x = 500, .y = 250 });
     var d: Draw = .{};
     defer d.deinit(t.allocator);
-    const in: Input = .{ .size = .{ 380, 300 } };
-    try t.expect(try d.present(t.allocator, &flat, in));
+    const in: Input = .{};
+    try t.expect(try d.present(t.allocator, &flat, null, in));
     try t.expect(d.ready());
     try t.expectEqual(@as(u32, 1), d.shapes.len);
-    try t.expect(!try d.present(t.allocator, &flat, in));
+    try t.expectEqual([4]i32{ 0, -500, 1000, 0 }, d.bounds); // y down
+    try t.expect(!try d.present(t.allocator, &flat, null, in));
     var probed = in;
     probed.net = "out";
-    try t.expect(try d.present(t.allocator, &flat, probed));
-    try t.expectEqual(@as(u32, 2), d.shapes.len); // the shape and the ring
-    probed.size = .{ 10, 10 };
-    try t.expect(!try d.present(t.allocator, &flat, probed)); // too small to draw
-    try t.expect(!d.ready());
+    try t.expect(try d.present(t.allocator, &flat, null, probed));
+    try t.expectEqual(@as(u32, 1), d.rings_len);
+    probed.marks = &.{.{ 5000, 0, 6000, 10 }};
+    try t.expect(try d.present(t.allocator, &flat, null, probed));
+    try t.expectEqual(@as(u32, 2), d.shapes.len); // the shape and the mark
+    try t.expectEqual([4]i32{ 0, -500, 1000, 0 }, d.bounds); // the layout's, not the mark's
+    // A comparison lies over the whole layout, whose units are half as long.
+    const over: Input = .{ .review = true, .under_scale = 0.5 };
+    try t.expect(try d.present(t.allocator, &flat, &flat, over));
+    try t.expectEqual(@as(u32, 2), d.shapes.len);
 }

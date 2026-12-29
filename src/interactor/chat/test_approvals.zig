@@ -192,3 +192,16 @@ test "a grant is forgotten with the project; a click of the Always form grants n
     try t.expect(!try allowed(&w));
     try t.expectEqual(@as(usize, 0), w.chat().h.grants.list().len);
 }
+
+test "Add as a design-flow block adds the cell on the screen, and says so" {
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    const e = w.ed();
+    try w.click(.gate_add_block, "");
+    try t.expect(std.mem.indexOf(u8, e.status(), "is a block of the design flow") != null);
+    const path = try std.fs.path.join(w.arena.allocator(), &.{ e.session.root, GATES });
+    try std.Io.Dir.cwd().access(t.io, path, .{});
+    try w.click(.gate_add_block, "");
+    try t.expect(std.mem.indexOf(u8, e.status(), "is already block") != null);
+}

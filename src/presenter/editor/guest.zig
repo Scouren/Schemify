@@ -211,6 +211,7 @@ fn chooseTitle(d: state_rows.DialogRow) []const u8 {
     if (eq(u8, p, "open")) return "Open cell";
     if (eq(u8, p, "waves"))
         return "Open a waveform file: pick one, or type the path of a .raw file";
+    if (eq(u8, p, "deck")) return "Choose the check's deck: a rule file of the project or its kit";
     if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
     if (eq(u8, p, "delete")) return "Delete a cell file";
     if (eq(u8, p, "compare")) return "Compare the active schematic with";

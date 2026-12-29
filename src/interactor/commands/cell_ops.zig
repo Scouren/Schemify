@@ -6,8 +6,9 @@
 //!
 //! Node ids carry their target: `cell.hdr.<key>`, `cell.pin.<r>.<attr>`,
 //! `cell.param.<r>.<attr>`, `cell.impl.<r>.<attr>`, `cell.impl.<r>.format.<dialect>`,
-//! `cell.impl.<r>.body`, `cell.code|output|spec|opt.<r>.<attr>`; a dropdown choice is the field id
-//! plus `=<value>`; buttons are `cell.<section>.<r>.<action>`.
+//! `cell.impl.<r>.body`, `cell.<bench table>.<r>.<attr>` (`bench_ops.Bench`), `cell.vary.<r>.dist`
+//! (row `r` of the docs blocks); a dropdown choice is the field id plus `=<value>`; buttons are
+//! `cell.<section>.<r>.<action>`.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -56,6 +57,7 @@ pub const Field = union(enum) {
     format: struct { u32, []const u8 },
     body: u32,
     bench: struct { Bench, u32, []const u8 },
+    vary: u32,
 };
 
 /// A field and the dropdown choice its id carried.
@@ -84,6 +86,8 @@ pub fn parseField(node: []const u8) ?Parsed {
         .{ .param = .{ row, what } }
     else if (std.mem.eql(u8, section, "impl"))
         implField(row, what)
+    else if (std.mem.eql(u8, section, "vary"))
+        .{ .vary = row }
     else if (Bench.parse(section)) |b|
         .{ .bench = .{ b, row, what } }
     else
@@ -210,6 +214,7 @@ pub fn setOps(a: Allocator, d: *const Document, field: Field, value: []const u8)
         .format => |p| return formatOps(a, d, p[0], p[1], v),
         .body => |row| return bodyOps(a, d, row, v),
         .bench => |p| return bench_ops.setOps(a, d, p[0], p[1], p[2], v),
+        .vary => |row| return bench_ops.distOps(a, d, row, v),
     }
 }
 

@@ -48,7 +48,7 @@ pub const FONTS = [_]lcgf_app.text.File{
     .{ .bytes = ui_fonts.big },
 };
 /// Font 1: monospace.
-const MONO: Font = @fromBackingInt(1);
+pub const MONO: Font = @fromBackingInt(1);
 /// Font 2: bold.
 pub const BOLD: Font = @fromBackingInt(2);
 /// Font 3: italic.

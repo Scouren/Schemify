@@ -142,7 +142,36 @@ pub fn kindFor(e: *const Editor, cmd: Cmd) ?format.FileKind {
 /// active bench (an empty selection is every corner, every sweep and the first Monte Carlo).
 /// `optimize`: `sim.optimize [<record>]`, the bench's optimizer instead (`sim_optimize.zig`).
 fn simulate(e: *Editor, arg: []const u8, optimize: bool) Allocator.Error!void {
-    return begin(e, arg, optimize, "");
+    if (optimize or arg.len > 0) return begin(e, arg, optimize, "");
+    const words = try ticked(e, e.gpa);
+    defer e.gpa.free(words);
+    return begin(e, words, false, "");
+}
+
+/// The words of a plain Simulate: what is ticked in the bench's settings, "" when all of it is.
+/// Of a kind with nothing ticked the bench's own runs, and `default` is that alone.
+fn ticked(e: *Editor, gpa: Allocator) Allocator.Error![]const u8 {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const h, _ = e.active().?;
+    const d = e.project.doc(h) orelse return "";
+    const path = e.session.docs.pathOf(h) orelse return "";
+    var out: std.ArrayList(u8) = .empty;
+    var all = true;
+    for ([_]ed.bench_ops.Bench{ .config, .corner, .sweep, .mc }) |b| {
+        for (try ed.cell_ops.names(a, d, b.table())) |n| {
+            const w = try std.fmt.allocPrint(a, "{s}={s}", .{ b.word(), n });
+            if (!e.cell.simulates(path, w)) {
+                all = false;
+                continue;
+            }
+            try out.print(a, "{s} ", .{w});
+            if (b == .mc) break; // a run has one
+        }
+    }
+    if (all) return "";
+    return gpa.dupe(u8, if (out.items.len == 0) "default" else out.items);
 }
 
 /// Takes up the kept run in `dir`, started with the words `select` on the active bench.
@@ -262,9 +291,8 @@ fn start(
     var cells = try net_elab.Cells.init(e, ctx, a);
     const emit = run_mod.prepare.emitDialect(cfg.sim);
     // An optimizer pushes its own candidates: no plan selection.
-    const words = "simulate: want config=<name>, corner=<name>, sweep=<name> or one mc=<name>";
-    const chosen = if (optimize) null else try selection(a, &e.project, h, arg) orelse return words;
-    const select: ?run_entity.Select = chosen;
+    const select = if (optimize) null else try selection(a, &e.project, h, arg);
+    if (!optimize and select == null) return USAGE;
     const none = [_]?[]const u8{null};
     const configs = if (select) |x| x.configs else &.{};
     var views: std.ArrayList(?[]const u8) = try .initCapacity(a, configs.len);
@@ -376,9 +404,10 @@ fn cornerDirs(e: *const Editor, h: doc.open.DocHandle) ?run_mod.sources.Dirs {
 }
 
 const Key = enum { config, corner, sweep, mc };
+const USAGE = "simulate: want config=<name>, corner=<name>, sweep=<name> or one mc=<name>";
 
-/// The configs, corners, sweeps and Monte Carlo `arg` names (the whole plan when empty); null
-/// for a word that is none of them.
+/// The configs, corners, sweeps and Monte Carlo `arg` names (the whole plan when empty, none of
+/// them for `default`); null for a word that is none of them.
 // tidy: allow-fn(missing-reserve) a handful of words, or the plan's few corners and sweeps
 fn selection(
     a: Allocator,
@@ -395,6 +424,7 @@ fn selection(
     var any = false;
     while (words.next()) |w| {
         any = true;
+        if (std.mem.eql(u8, w, "default")) continue;
         const eq = std.mem.indexOfScalar(u8, w, '=') orelse return null;
         const key = std.meta.stringToEnum(Key, w[0..eq]) orelse return null;
         const v = w[eq + 1 ..];

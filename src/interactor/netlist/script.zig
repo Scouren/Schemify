@@ -111,6 +111,8 @@ pub const Options = struct {
     /// A SPICE-syntax dialect.
     source: dialect.Dialect,
     kit: ?Kit = null,
+    /// The simulator the title names; "": the source's.
+    target: []const u8 = "",
 };
 
 /// Writes the script of `e` (elaborated for the run's target, or for ngspice when the target
@@ -140,7 +142,8 @@ pub fn emitScript(
         .respellings = try deck_mod.xspiceSpellings(a, e, plans, source),
     };
     try out.netlist.appendSlice(gpa, "import sprack\n\nc = sprack.Circuit(");
-    try py.quoted(gpa, &out.netlist, deck.title);
+    const by = if (opts.target.len > 0) opts.target else source.asStr();
+    try py.quoted(gpa, &out.netlist, try deck_mod.title(a, e, by));
     try out.netlist.appendSlice(gpa, ")\n");
     var r: rd.Reader = .{
         .a = a,

@@ -162,7 +162,7 @@ pub fn show(e: *Editor, dir: []const u8, now: bool) Allocator.Error!bool {
         .dir = s.path,
         .out = log,
         .what = name,
-        .show = true,
+        .then = .show,
         .res = res,
     });
     return true;

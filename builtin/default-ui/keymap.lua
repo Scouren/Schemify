@@ -315,4 +315,9 @@ return {
   { "key", "F1", "view.palette" },
   { "key", "F2", "file.rename" },
   { "key", "Ctrl+Shift+J", "view.toggle_bottom" },
+
+  -- In a text field: saving and leaving the program need no click elsewhere first.
+  { "key", "Ctrl+S", "file.save", "when", "text-input" },
+  { "key", "Ctrl+Shift+S", "file.save_as", "when", "text-input" },
+  { "key", "Ctrl+Q", "file.quit", "when", "text-input" },
 }

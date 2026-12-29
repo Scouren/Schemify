@@ -197,7 +197,7 @@ fn kitTech(e: *const Editor, a: Allocator) Allocator.Error!?[]const u8 {
 fn isDeck(path: []const u8) bool {
     const exts = [_][]const u8{
         ".lydrc", ".lylvs", ".drc",    ".lvs", ".rul", ".rules", ".svrf", ".cal", ".tcl", ".rs",
-        ".py",    ".lym",   ".runset",
+        ".py",    ".lym",   ".runset", ".rb",
     };
     for (exts) |x| if (std.ascii.endsWithIgnoreCase(path, x)) return true;
     return false;

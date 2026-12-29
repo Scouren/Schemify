@@ -181,7 +181,7 @@ return {
   { "style", "docs-source", border_color = "@line" },
   { "style", "text-pane", bg = "@bg" },
   { "style", "text-view", bg = "@bg" },
-  { "style", "text-view-body", fg = "@text" },
+  { "style", "text-view-body", fg = "@text", accel_fg = "@dim", active_bg = "@sel" },
 
   -- --- status colours (meaning, exempt from the accent budget) --------------------------------------
   { "style", "docs-value", fg = "@good" },
@@ -341,6 +341,7 @@ return {
   { "style", "cell-section", fg = "@accent-fg" },
   { "style", "cell-block", bg = "@raised" },
   { "style", "cell-key", fg = "@muted" },
+  { "style", "cell-button", bg = "@chrome2", border_color = "@line2" },
   { "style", "cell-input", bg = "@bg", border_color = "@line" },
   { "style", "cell-body", bg = "@bg", border_color = "@line" },
 
@@ -510,6 +511,8 @@ return {
   { "style", "pkg-bad", fg = "@bad" },
   { "style", "lay-ok", fg = "@ok" },
   { "style", "lay-bad", fg = "@bad" },
+  { "style", "lay-dim", fg = "@dim" },
+  { "style", "lay-rule-on", fg = "@bad", bg = "@row-on" },
   { "style", "lay-area", bg = "@chrome" },
   { "style", "lay-split", bg = "@line", hover_bg = "@acc" },
   { "style", "lay-box", bg = "@chrome" },

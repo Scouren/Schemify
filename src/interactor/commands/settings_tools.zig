@@ -177,14 +177,20 @@ pub fn choose(e: *Editor, role: Role, word: []const u8) Allocator.Error!void {
     try e.sayf("{s} runs with {s}", .{ name, word });
 }
 
-/// The chooser's pick for Browse: the overlay opens again on the Layout section and the deck
-/// is written to the scope Browse was clicked in.
-pub fn deckPicked(e: *Editor, file: []const u8) Allocator.Error!void {
-    const want = e.settings.lists.deck_for orelse return;
-    const path = try e.frame.allocator().dupe(u8, file); // the dialog's arena is reset next
+/// Browse's chooser is closed, with a pick or without: the overlay opens again on the Layout
+/// section, in the scope Browse was clicked in.
+pub fn back(e: *Editor) Allocator.Error!void {
+    const want = e.settings.lists.deck_for orelse return e.closeDialog();
     _ = try settings_cmd.open(e, SECTION);
     e.settings.scope = want.scope;
     try refresh(e);
+}
+
+/// The chooser's pick for Browse: the deck is written to the scope Browse was clicked in.
+pub fn deckPicked(e: *Editor, file: []const u8) Allocator.Error!void {
+    const want = e.settings.lists.deck_for orelse return;
+    const path = try e.frame.allocator().dupe(u8, file); // the dialog's arena is reset next
+    try back(e);
     var s = current(e, want.role);
     s.deck = path;
     _ = try put(e, want.role, s);

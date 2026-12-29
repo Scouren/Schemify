@@ -30,8 +30,10 @@ pub const Call = struct {
     /// viewer's).
     tool: []u8 = &.{},
     cell: []u8 = &.{},
-    /// The hash of the GDS a check started on: its answer is evidence about that one.
+    /// The hash of the GDS a check started on: its answer is evidence about that one; and of the
+    /// netlist an LVS compares it with.
     gds: ?[64]u8 = null,
+    netlist: ?[64]u8 = null,
     /// A comparison owns its scratch directory until its ticket is released.
     job_io: ?std.Io = null,
 
@@ -50,11 +52,15 @@ pub const State = struct {
     baseline: []u8 = &.{},
     baseline_path: []u8 = &.{},
     call: ?Call = null,
+    /// The hash of the netlist the last LVS was handed (`Call.netlist`).
+    compared: [64]u8 = @splat('0'),
     /// What the GDS of `call` draws over the kit's own cells (DRC; `foundry.hitsJson`).
     over: std.ArrayList(u8) = .empty,
     /// What the ideal parts and the tools were last read for: the edit generation and the
     /// user table's epoch.
     seen: [2]u32 = .{ 0, 0 },
+    /// The edit generation the shown LVS was held against the schematic at (`lvsAge`).
+    lvs_at: ?u32 = null,
 
     /// Frees the tables.
     pub fn deinit(s: *State, gpa: Allocator) void {

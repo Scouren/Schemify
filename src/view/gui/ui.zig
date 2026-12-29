@@ -29,6 +29,7 @@ const icons_mod = @import("icons.zig");
 const prose_mod = @import("prose.zig");
 const prose_node = @import("prose_node.zig");
 const select_mod = @import("select.zig");
+const lines_view = @import("lines.zig");
 const pictures_mod = @import("pictures.zig");
 const tall = @import("tall.zig");
 const scroll_view = @import("scroll.zig");
@@ -100,6 +101,8 @@ pub const Intent = union(enum(u8)) {
     close_dialog,
     /// Pointer input over the canvas (or held from a press there).
     canvas: Pointer,
+    /// The same over the layout's picture: the wheel, a press and the drag after it.
+    layout: Pointer,
     /// A right press on button or tab `node` at `at`: run its `input`, which opens a menu there.
     menu: struct { node: NodeIx, at: [2]f32 },
     /// Tab `node` was dropped at the place of tab `to`, one of its row.
@@ -141,6 +144,10 @@ pub const Chrome = struct {
     edit: Text = .{},
     /// The text of the field being drawn while it does not have the keyboard (`field.zig`).
     idle: Text = .{},
+    /// A field had the keyboard as this frame began: the Enter it took is not the canvas's too.
+    typed: bool = false,
+    /// What the field that lost the keyboard this frame held (`field.leave`).
+    left: [ui.FIELD_MAX]u8 = undefined,
     /// Kept-pane px per split, and offset px per scroll pane, by node id symbol.
     kept_id: [KEPT_MAX]ui.Sym = @splat(.none),
     kept_px: [KEPT_MAX]f32 = @splat(0),
@@ -150,6 +157,8 @@ pub const Chrome = struct {
     /// The button (0 left, 1 middle, 2 right) of a press on the canvas still held (pointer
     /// capture).
     canvas_held: ?u8 = null,
+    /// The same of a press on the layout's picture.
+    layout_held: ?u8 = null,
     /// What the pointer did since last frame (`canvas.zig`).
     ptr: canvas_view.Pointing = .{},
     /// The main area's halves lay above each other (the app's, `trackWork`).
@@ -179,6 +188,8 @@ pub const Chrome = struct {
     pictures: ?*const pictures_mod.Pictures = null,
     /// The text of a message the person selected (`select.zig`).
     select: select_mod.Select = .{},
+    /// What is marked in a text tab (`lines.zig`).
+    lines: lines_view.Mark = .{},
     /// Row heights of the windowed pane of uneven rows (`tall.zig`, the agent's log).
     tall: tall.Heights = .{},
     /// The chat's node with the keyboard, drawn this frame (`keyed.zig`), and last frame's.
@@ -314,6 +325,9 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     assert(nodes.items(.kind)[root] == .window);
     var w: Walk = .{ .f = f, .m = m, .ch = ch, .out = out, .focus = focusIx(m.t, ch) };
     ch.ptr.take(f.in);
+    ch.lines.next();
+    ch.typed = ch.focus != .none;
+    field_view.leave(&w);
     var s = look.frame(Props.of(m.t, root));
     s.size = .{ .fill, .fill };
     s.shrink = true; // the window is the viewport, however tall its rows
@@ -431,7 +445,10 @@ fn node(w: *Walk, i: NodeIx) bool {
         .text_input => field_view.field(w, i, p, false),
         .text_area => field_view.field(w, i, p, true),
         .graph => graphNode(w, i, p),
-        .math, .prose => prose_node.node(w, i, p),
+        .math, .prose => if (lines_view.owns(w.m.s.get(t.nodes.items(.id)[i])))
+            lines_view.node(w, i, p)
+        else
+            prose_node.node(w, i, p),
         .canvas => return canvas_view.canvasNode(w, i, p),
         else => return container(w, i, kind, p),
     }

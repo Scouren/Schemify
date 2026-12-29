@@ -15,7 +15,7 @@ pub fn give(s: *Screen) !void {
     for (e.out.urls.items) |url| {
         defer e.gpa.free(url);
         if (!opens(url)) try e.sayf("not a link: {s}", .{url}) else if (!open(s.writer.io, url)) {
-            try e.sayf("no browser opened: {s}", .{url});
+            try e.sayf("no program of this computer opens {s}", .{url});
         }
     }
     e.out.urls.clearRetainingCapacity();
