@@ -391,6 +391,9 @@ return {
   { "style", "dialog-input", width = 320 },
   { "style", "dialog-note", fg = "505050" },
   { "style", "dialog-button", bg = "e4e4e4", pad = 14, border = 1, radius = 2 },
+  -- The button of a dialog that Enter presses.
+  { "style", "dialog-default", bg = "0067c0", fg = "ffffff", hover_bg = "00559e", hover_fg = "ffffff",
+    pad = 14, border = 1, border_color = "0067c0", radius = 2 },
   { "style", "dialog-buttons", dir = "row", gap = 8 },
 
   -- Cell settings panel (`view.cell`): the app adds sections, blocks and key/value rows under
@@ -1195,6 +1198,18 @@ return {
     label = "Cancel", command = "dialog.close", style = "dialog-button" },
   { "style", "edit-file-text", width = 640, height = 420, font = 12 },
 
+  -- --- what the window asks before work is lost: a tab closed, the window quit, a file deleted. ---
+  { "node", "dialog.ask", "dialog", label = "Unsaved changes" },
+  { "node", "dialog.ask.title", "label", parent = "dialog.ask", label = "Save the changes?" },
+  { "node", "dialog.ask.why", "label", parent = "dialog.ask", label = "", style = "dialog-note" },
+  { "node", "dialog.ask.buttons", "panel", parent = "dialog.ask", style = "dialog-buttons" },
+  { "node", "dialog.ask.yes", "button", parent = "dialog.ask.buttons", label = "Save",
+    command = "dialog.ask.yes", style = "dialog-default" },
+  { "node", "dialog.ask.no", "button", parent = "dialog.ask.buttons", label = "Don't save",
+    command = "dialog.ask.no", style = "dialog-button" },
+  { "node", "dialog.ask.cancel", "button", parent = "dialog.ask.buttons", label = "Cancel",
+    command = "dialog.close", style = "dialog-button" },
+
   -- --- crash recovery: a document's journal holds unsaved edits from a crash. -------------
   { "node", "dialog.recover", "dialog", label = "Recover unsaved edits" },
   { "node", "dialog.recover.title", "label", parent = "dialog.recover",
@@ -1203,7 +1218,7 @@ return {
     style = "dialog-note" },
   { "node", "dialog.recover.buttons", "panel", parent = "dialog.recover", style = "dialog-buttons" },
   { "node", "dialog.recover.ok", "button", parent = "dialog.recover.buttons", label = "Recover",
-    command = "dialog.recover.ok", style = "dialog-button" },
+    command = "dialog.recover.ok", style = "dialog-default" },
   { "node", "dialog.recover.discard", "button", parent = "dialog.recover.buttons",
     label = "Discard", command = "dialog.recover.discard", style = "dialog-button" },
 

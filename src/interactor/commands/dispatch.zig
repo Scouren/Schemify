@@ -115,7 +115,6 @@ pub fn run(
     };
     if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
     if (e.dialogs.modal() and !dialogCmd(e, cmd, fam)) return false; // xschem: no-ops
-    if (cmd != .close and cmd != .tab_close and cmd != .quit) e.confirm = null;
     if (fam == .trust and !std.mem.eql(u8, node, cmd.name())) {
         try e.sayf("{s}: answers only its dialog's button", .{cmd.name()});
         return false;
@@ -250,6 +249,7 @@ fn dialogCmd(e: *const Editor, cmd: Cmd, fam: Family) bool {
     switch (cmd) {
         .dialog_close, .choose_filter, .choose_pick, .enter_text_ok, .props_ok => return true,
         .props_field, .edit_file_ok, .recover, .discard_recovery => return true,
+        .ask_yes, .ask_no => return true,
         .trust_project, .skip_project => return true,
         else => {},
     }

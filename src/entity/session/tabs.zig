@@ -140,6 +140,7 @@ pub const Tabs = struct {
         assert(t.tabs.items.len <= TABS_MAX);
         for (t.tabs.items, 0..) |tab, i| {
             const top = t.levels[slotOf(tab.block, 0)];
+            if (tab.text != null) continue; // it shows its text, whatever it was opened over
             if (top.doc.eql(d) and top.view == view) {
                 t.active = @intCast(i);
                 return;

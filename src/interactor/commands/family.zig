@@ -278,6 +278,8 @@ pub fn family(c: Cmd) Family {
         .dialog_close,
         .edit_file_ok,
         .enter_text_ok,
+        .ask_no,
+        .ask_yes,
         .discard_recovery,
         .recover,
         .props,

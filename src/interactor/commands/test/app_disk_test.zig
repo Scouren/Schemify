@@ -178,3 +178,42 @@ test "what a killed window had not saved is offered when the file is opened by i
     try t.expect(w.ed().generation != was); // the canvas draws it
     try t.expect(w.ed().project.isDirty(w.ed().active().?[0]));
 }
+
+test "Don't save takes a cell back to its file: it opens again as it was, and nothing is offered" {
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    const h, _ = w.ed().active().?;
+    try w.edit("insert wire - 0 90 10 90\n");
+    try w.run("file.close_schematic");
+    try t.expect(w.ed().dialogs.open == .ask);
+    try w.run("dialog.close");
+    try t.expectEqual(2, w.wires()); // Cancel: all stays
+    try w.run("file.close_schematic");
+    try w.run("dialog.ask.no");
+    try t.expect(!w.ed().project.isDirty(h));
+    try t.expectEqualStrings(SEED, try w.file());
+    try w.run("file.open_most_recent");
+    try t.expectEqual(1, w.wires());
+    try t.expect(!w.ed().project.isDirty(w.ed().active().?[0]));
+    w.app.deinit();
+    try w.start();
+    try w.run("");
+    try t.expect(w.ed().dialogs.open == .none);
+}
+
+test "Save in the question closes the tab once the file is written, or ends the window" {
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    for ([_][]const u8{ "file.close_schematic", "file.quit" }) |command| {
+        try w.run("file.open_most_recent");
+        const n = std.mem.count(u8, try w.file(), "\nwire ");
+        try w.edit(if (n == 1) "insert wire - 0 90 10 90\n" else "insert wire - 0 70 10 70\n");
+        try w.run(command);
+        try t.expect(w.ed().dialogs.open == .ask);
+        try w.run("dialog.ask.yes");
+        try t.expectEqual(n + 1, std.mem.count(u8, try w.file(), "\nwire "));
+    }
+    try t.expect(w.ed().flags.quit);
+}

@@ -58,6 +58,8 @@ core.tab.restart	store
 core.trust.ok	trust
 core.trust.skip	trust
 ctx.menu	run_dialog
+dialog.ask.no	run_dialog
+dialog.ask.yes	run_dialog
 dialog.close	run_dialog
 dialog.edit_file.ok	run_dialog
 dialog.enter_text.ok	run_dialog

@@ -76,8 +76,23 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
     if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
     view.walkChildren(w, d);
+    const enter = popover.keyPressed(w.f.in, popover.keys.enter);
+    if (enter and w.ch.focus == .none) if (defaultOf(w, d)) |b| {
+        w.out.push(.{ .command = .{ .node = b } });
+    };
     dialog_w.end(w.f);
     assert(w.depth == 0);
+}
+
+/// The button of dialog `d` that Enter presses: the first of class `dialog-default`.
+fn defaultOf(w: *const view.Walk, d: NodeIx) ?NodeIx {
+    const t = w.m.t;
+    const class = t.styles.row(w.m.s.find("dialog-default") orelse return null);
+    for (d + 1..t.nodes.items(.end)[d]) |i| {
+        const button = t.nodes.items(.kind)[i] == .button and t.nodes.items(.class)[i] == class;
+        if (button and !w.flag(@intCast(i), .disabled)) return @intCast(i);
+    }
+    return null;
 }
 
 /// Anchors either drawer to its edge of the live dock, including after a resize.

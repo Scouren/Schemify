@@ -205,6 +205,28 @@ pub fn saved(p: *Project, gpa: Allocator, h: DocHandle, written: []const u8) Err
     assert(o.saved_depth.? <= o.undo.len);
 }
 
+/// Takes `h` back to its file: what is unsaved goes, with the history, the staged changes and the
+/// journal. False for a document that never had a file. `E040` stale.
+pub fn revert(p: *Project, gpa: Allocator, h: DocHandle) Error!bool {
+    const o = p.openRef(h) orelse return error.E040;
+    if (o.disk.len == 0) return false;
+    if (o.conflict) |*c| c.deinit(gpa);
+    o.conflict = null;
+    o.dropTail(gpa);
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    var diags: std.ArrayList(format.Diagnostic) = .empty;
+    defer diags.deinit(gpa);
+    var file = format.parse(gpa, o.disk, &diags) catch |e| switch (e) {
+        error.OutOfMemory => return error.OutOfMemory,
+        error.Invalid => unreachable, // it parsed when it was loaded or saved
+    };
+    defer file.deinit(gpa);
+    _ = try reload(p, gpa, arena.allocator(), o, &file, o.disk);
+    assert(!open_mod.dirty(o) or o.fixups);
+    return true;
+}
+
 /// The file of `h` is not on disk any more: what is open is unsaved until it is written again.
 pub fn fileGone(p: *Project, h: DocHandle) void {
     const o = p.openRef(h) orelse return;

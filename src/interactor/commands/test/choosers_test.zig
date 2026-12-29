@@ -145,7 +145,7 @@ test "the merge chooser attaches the picked cell's schematic to the pointer" {
     try t.expectEqualStrings("that cell has no schematic objects", f.e.status());
 }
 
-test "the delete chooser asks twice, refuses an open file and removes the file" {
+test "the delete chooser asks, refuses an open file and removes the file" {
     var f: Fix = undefined;
     try f.init(null);
     defer f.deinit();
@@ -155,10 +155,12 @@ test "the delete chooser asks twice, refuses an open file and removes the file" 
     try t.expect(std.mem.indexOf(u8, f.e.status(), "open in the editor, close it first") != null);
     try runNode(&f, "file.delete_files", "", "");
     try pickRow(&f, "gone.shcomp");
-    try t.expect(std.mem.indexOf(u8, f.e.status(), "pick it again to confirm") != null);
-    try t.expect(f.e.dialogs.open == .choose); // reopened
-    gpa.free(try f.read("gone.shcomp"));
+    try t.expectEqualStrings("Delete gone.shcomp?", f.e.dialogs.open.ask.title);
+    try f.run("dialog.close", "");
+    gpa.free(try f.read("gone.shcomp")); // Cancel
+    try runNode(&f, "file.delete_files", "", "");
     try pickRow(&f, "gone.shcomp");
+    try f.run("dialog.ask.yes", "");
     try t.expect(std.mem.startsWith(u8, f.e.status(), "deleted "));
     try t.expectError(error.FileNotFound, f.read("gone.shcomp"));
     try t.expectEqual(@as(usize, 1), f.e.saves.reindex.items.len);
@@ -229,7 +231,7 @@ test "quit waits for the save in flight, then quits clean" {
     _ = try frame.step(&f.e, .{ .routed = &.{ save, quit } }, 1);
     try t.expect(!f.e.flags.quit);
     try t.expectEqualStrings("waiting for saves to land", f.e.status());
-    try t.expect(f.e.confirm == null); // no "unsaved changes" ask
+    try t.expect(!f.e.dialogs.modal()); // no "Save before quitting?"
     try f.settle();
     try t.expect(f.e.flags.quit);
     try t.expect(!f.e.project.isDirty(f.h));
@@ -240,7 +242,7 @@ test "quit waits for the save in flight, then quits clean" {
     try g.edit(g.h);
     try g.run("file.quit", "");
     try t.expect(!g.e.flags.quit);
-    try t.expect(g.e.confirm != null);
+    try t.expect(g.e.dialogs.open == .ask);
 }
 
 test "close waits for the save in flight, then closes the tab" {
@@ -251,10 +253,10 @@ test "close waits for the save in flight, then closes the tab" {
     const save: dispatch.Request = .{ .command = "file.save" };
     const close: dispatch.Request = .{ .command = "file.close_schematic" };
     _ = try frame.step(&f.e, .{ .routed = &.{ save, close } }, 1);
-    try t.expect(f.e.confirm == null);
+    try t.expect(!f.e.dialogs.modal());
     try f.settle();
     try t.expectEqual(@as(usize, 1), f.e.session.tabs.tabs.items.len);
-    try t.expect(f.e.confirm == null);
+    try t.expect(!f.e.dialogs.modal());
     // The saved document's tab closed: a new untitled cell took its place.
     try t.expect(!f.e.active().?[0].eql(f.h));
 }

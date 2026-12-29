@@ -72,6 +72,7 @@ return {
   { "style", "dialog", bg = "@chrome2", border_color = "@line2", radius = 6 },
   { "style", "dialog-button", bg = "@active", hover_bg = "@line2", radius = 4 },
   { "style", "dialog-note", fg = "@dim" },
+  { "style", "dialog-default", bg = "0078d4", hover_bg = "026ec1", border_color = "0078d4", radius = 4 },
   { "style", "ctx-menu", bg = "@chrome2", border_color = "@line2" },
   { "style", "ctx-title", fg = "@bright", bg = "@chrome" },
   { "style", "list-row", fg = "@text", hover_bg = "@row-on", active_bg = "@row-on",

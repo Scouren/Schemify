@@ -20,7 +20,7 @@ pub const NONE: u32 = std.math.maxInt(u32);
 
 /// The one row of the `Dialog` table.
 pub const DialogRow = struct {
-    /// `text`, `choose`, `props`, `ctx`, `pane_menu`, `layers`, `file`, `recover`,
+    /// `text`, `choose`, `props`, `ctx`, `pane_menu`, `layers`, `file`, `ask`, `recover`,
     /// `plugins`, `store`, `grants`, `palette`, `settings`.
     kind: []const u8,
     /// What the dialog is for (`insert`, `label`, …); empty when the kind says it.
@@ -212,6 +212,7 @@ fn dialogRows(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
         .layers => .{ .kind = "layers" },
         .file => .{ .kind = "file" },
         .recover => .{ .kind = "recover" },
+        .ask => |q| .{ .kind = "ask", .title = q.title },
         .updates => .{ .kind = "updates" },
         .plugins => |p| .{ .kind = "plugins", .note = p.note },
         // ponytail: the store, grants and settings payloads are their specs' (empty here).

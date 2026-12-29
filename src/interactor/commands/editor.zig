@@ -233,8 +233,6 @@ pub const Editor = struct {
     tool_arena: std.heap.ArenaAllocator,
     /// Per-frame scratch: transactions' ops until they are applied.
     frame: std.heap.ArenaAllocator,
-    /// Close or Quit asked once with unsaved changes; the next one discards.
-    confirm: ?Cmd = null,
     /// The canvas rectangle, logical px.
     canvas: camera_mod.Rect = .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0 },
     /// Where the main area lies (the canvas, or two halves), and the pointer, both in the window.
@@ -396,7 +394,6 @@ pub const Editor = struct {
         e.session = next;
         e.project.deinit(gpa);
         e.project = project;
-        e.confirm = null;
         e.generation +%= 1;
         if (e.saves.pending.switch_to) |s| gpa.free(s);
         e.saves.pending.switch_to = null;

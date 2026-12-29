@@ -58,6 +58,8 @@ core.tab.restart	TabRestart	1	0	0	-	Consent	0	Marketplace, the strip over a pack
 core.trust.ok	TrustProject	1	0	0	-	Consent	0	Project trust dialog (core layer): download the missing packages, trust the init file, reopen. Runs only from a click on its own button (`Editor::run`).
 core.trust.skip	SkipProject	1	0	0	-	Consent	0	Project trust dialog (core layer): leave the project's plugins off. Runs only from a click on its own button.
 ctx.menu	ContextMenu	0	0	0	-	Settings	0	The canvas context menu at the pointer (right click): its rows run ordinary commands.
+dialog.ask.no	AskNo	0	0	0	-	Consent	1	The question before work is lost: its second button (Don't save).
+dialog.ask.yes	AskYes	0	0	0	-	Consent	1	The question before work is lost: its first button (Save, Delete, Quit).
 dialog.close	DialogClose	0	0	0	-	Settings	1	Close the open dialog.
 dialog.edit_file.ok	EditFileOk	0	0	0	-	Settings	0	OK in the edit-file dialog: apply the edited text as one undoable edit.
 dialog.enter_text.ok	EnterTextOk	0	0	0	-	Settings	0	OK in the enter-text dialog.

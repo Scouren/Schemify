@@ -41,8 +41,6 @@ pub const Pending = struct {
     list_raw: bool = false,
     /// The last listing, relative to the project root.
     raw: std.ArrayList([]u8) = .empty,
-    /// The cell file Delete files asked to confirm.
-    armed: ?[]u8 = null,
     /// The command (`Cmd.name()`) to run again once no save is in flight.
     wait: ?[]const u8 = null,
     /// The file whose project to switch to.
@@ -57,7 +55,6 @@ pub const Pending = struct {
         for (p.raw.items) |r| gpa.free(r);
         p.removes.deinit(gpa);
         p.raw.deinit(gpa);
-        if (p.armed) |a| gpa.free(a);
         if (p.switch_to) |s| gpa.free(s);
         p.exports.deinit(gpa);
         p.* = undefined;

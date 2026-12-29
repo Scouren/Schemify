@@ -166,7 +166,7 @@ test "the header dialog commits one undoable edit" {
     try t.expectEqualStrings("nothing to undo/redo", e.status());
 }
 
-test "close and quit ask once with unsaved edits; tabs cycle" {
+test "close and quit ask about unsaved edits; tabs cycle" {
     const text = try fixture("ota5t.shcomp");
     defer gpa.free(text);
     var e = try open(text, "ota5t.shcomp");
@@ -180,15 +180,16 @@ test "close and quit ask once with unsaved edits; tabs cycle" {
     _ = try run(&e, "props.field", "x", "dialog.props.val.0", .user);
     _ = try run(&e, "props.ok", "", "", .user);
     _ = try run(&e, "file.quit", "", "", .user);
-    const again = "unsaved changes: quit again (Ctrl+Q) to leave without saving";
-    try t.expectEqualStrings(again, e.status());
-    _ = try run(&e, "file.quit", "", "", .user);
-    try t.expect(e.flags.quit);
+    try t.expectEqualStrings("Save x before quitting?", e.dialogs.open.ask.title);
+    _ = try run(&e, "file.quit", "", "", .user); // again: the question stands
+    try t.expect(!e.flags.quit);
+    _ = try run(&e, "dialog.close", "", "", .user);
     _ = try run(&e, "file.close_schematic", "", "", .user);
-    const ask = "unsaved changes: Ctrl+S to save, or close again to discard";
-    try t.expectEqualStrings(ask, e.status());
-    _ = try run(&e, "file.close_schematic", "", "", .user);
+    try t.expectEqualStrings("Save x before closing it?", e.dialogs.open.ask.title);
+    _ = try run(&e, "dialog.ask.no", "", "", .user);
     try t.expectEqual(@as(usize, 1), e.session.tabs.tabs.items.len);
+    _ = try run(&e, "file.quit", "", "", .user); // what was dirty is gone
+    try t.expect(e.flags.quit);
 }
 
 test "a tab's own button closes it: the open one stays, and an unsaved one is asked about first" {
@@ -197,27 +198,22 @@ test "a tab's own button closes it: the open one stays, and an unsaved one is as
     var e = try open(text, "ota5t.shcomp");
     defer e.deinit();
     const tabs = &e.session.tabs;
-    const ask = "unsaved changes: Ctrl+S to save, or close again to discard";
     for (0..3) |_| _ = try run(&e, "tab.new", "", "", .user);
     _ = try run(&e, "tab.close", "", "tab.close.9", .user); // none such
     _ = try run(&e, "tab.close", "", "tab.close.1", .user);
     try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
     try t.expectEqual(@as(u8, 2), tabs.active); // the last one, as before
-    // Two unsaved tabs: each is asked about, though the other was a moment ago.
-    for ([_][]const u8{ "tab.select.0", "tab.select.1" }) |n| {
-        _ = try run(&e, "tab.select", "", n, .user);
-        _ = try run(&e, "properties.edit_header_license_text", "", "", .user);
-        _ = try run(&e, "props.field", "x", "dialog.props.val.0", .user);
-        _ = try run(&e, "props.ok", "", "", .user);
-    }
-    _ = try run(&e, "tab.select", "", "tab.select.2", .user);
-    for ([_][]const u8{ "tab.close.0", "tab.close.1", "tab.close.0" }, [_]u8{ 0, 1, 0 }) |n, at| {
-        _ = try run(&e, "tab.close", "", n, .user);
-        try t.expectEqualStrings(ask, e.status());
-        try t.expectEqual(at, tabs.active);
-        try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
-    }
+    // One with unsaved edits comes to the front, for the question is about it.
+    _ = try run(&e, "tab.select", "", "tab.0", .user);
+    _ = try run(&e, "properties.edit_header_license_text", "", "", .user);
+    _ = try run(&e, "props.field", "x", "dialog.props.val.0", .user);
+    _ = try run(&e, "props.ok", "", "", .user);
+    _ = try run(&e, "tab.select", "", "tab.2", .user);
     _ = try run(&e, "tab.close", "", "tab.close.0", .user);
+    try t.expectEqual(@as(u8, 0), tabs.active);
+    try t.expectEqualStrings("Save x before closing it?", e.dialogs.open.ask.title);
+    try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
+    _ = try run(&e, "dialog.ask.no", "", "", .user);
     try t.expectEqual(@as(usize, 2), tabs.tabs.items.len);
 }
 

@@ -18,6 +18,7 @@ const router = @import("../../router/dialog.zig");
 const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
+const asks = @import("asks.zig");
 const view = @import("view.zig");
 const files = @import("files.zig");
 const shell = @import("shell.zig");
@@ -69,6 +70,7 @@ pub fn run(
             e.flags.ui_stale = true;
         },
         .recover, .discard_recovery => return decideRecovery(e, cmd == .recover),
+        .ask_yes, .ask_no => return asks.answer(e, cmd == .ask_yes),
         .edit_file_ok => return editFileOk(e, reqs, h, arg),
         .props, .props_editor, .props_view => return props_cmd.open(e, reqs, h),
         .choose_filter => return chooseFilter(e, arg),
@@ -339,7 +341,7 @@ fn chooseFilter(e: *Editor, arg: []const u8) Allocator.Error!bool {
         const typed = try e.frame.allocator().dupe(u8, arg);
         e.closeDialog();
         try opening.openWaves(e, typed);
-    } else if (rows == 1 or (rows > 1 and arg.len > 0 and purpose != .delete)) {
+    } else if (rows == 1 or (rows > 1 and arg.len > 0)) {
         _ = try choosePick(e, 0);
     }
     return true;

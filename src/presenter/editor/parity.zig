@@ -163,6 +163,19 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
             try rec.quoteMultiline(w, text);
             try w.writeAll("\nset dialog.edit_file.text input field.typed\n");
         },
+        .ask => |q| {
+            for ([_][2][]const u8{
+                .{ "title", q.title }, .{ "why", q.why }, .{ "yes", q.yes }, .{ "no", q.no },
+            }) |x| {
+                if (x[1].len == 0) {
+                    try w.print("remove dialog.ask.{s}\n", .{x[0]});
+                    continue;
+                }
+                try w.print("set dialog.ask.{s} label \"", .{x[0]});
+                try rec.escape(w, x[1]);
+                try w.writeAll("\"\n");
+            }
+        },
         .recover => |r| {
             const theirs = e.project.conflicts(r.doc) != null; // it changed on disk
             const one = r.records == 1;

@@ -71,6 +71,9 @@ pub const Document = struct {
     log: changes.ChangeLog,
     /// Records of a newer format version this reader does not know (read-only).
     unknown_records: u32 = 0,
+    /// The file's own text while the document is read-only, else "": a record this reader does not
+    /// know is in it alone.
+    newer: []u8 = &.{},
     /// Reused buffers for record views (not document state).
     scratch: pool_mod.Scratch = .{},
 
@@ -115,6 +118,7 @@ pub const Document = struct {
         doc.by_id.deinit(gpa);
         doc.log.deinit(gpa);
         doc.scratch.deinit(gpa);
+        gpa.free(doc.newer);
         doc.* = undefined;
     }
 
@@ -125,6 +129,7 @@ pub const Document = struct {
         out.version = doc.version;
         out.header = doc.header;
         out.unknown_records = doc.unknown_records;
+        out.newer = try gpa.dupe(u8, doc.newer);
         out.strings = try doc.strings.clone(gpa);
         out.pool = try doc.pool.clone(gpa);
         inline for (TableId.ALL) |t| out.table(t).* = try doc.tableConst(t).clone(gpa);
@@ -226,8 +231,9 @@ pub const Document = struct {
         return rec;
     }
 
-    /// Returns the canonical file bytes, owned by `gpa`. Asserts the document is not read-only.
+    /// Returns the canonical file bytes, owned by `gpa`; of a read-only document the bytes read.
     pub fn canonical(doc: *const Document, gpa: Allocator) Allocator.Error![]u8 {
+        if (doc.readOnly()) return gpa.dupe(u8, doc.newer);
         var fd = try doc.toFormat(gpa);
         defer fd.deinit(gpa);
         assert(fd.fileKind() == doc.kind);

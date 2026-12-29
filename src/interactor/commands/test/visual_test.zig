@@ -161,14 +161,14 @@ test "one object of a stage is accepted alone, the stage under review rejected w
     try t.expectEqual(@as(usize, 0), decor(&e));
 }
 
-test "quitting with a staged change asks once" {
+test "quitting with a staged change asks first" {
     var e = try open();
     defer e.deinit();
     try stage(&e, "insert wire n5cccc 0 20 10 20\n", "a wire");
     try cmd(&e, "file.quit", "");
     try t.expect(!e.flags.quit);
-    try t.expect(std.mem.startsWith(u8, e.status(), "a staged change is neither accepted"));
-    try cmd(&e, "file.quit", "");
+    try t.expectEqualStrings("Quit with a change that waits for you?", e.dialogs.open.ask.title);
+    try cmd(&e, "dialog.ask.yes", "");
     try t.expect(e.flags.quit);
 }
 

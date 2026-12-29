@@ -85,6 +85,8 @@ pub const Cmd = enum(u16) {
     trust_project,
     skip_project,
     context_menu,
+    ask_no,
+    ask_yes,
     dialog_close,
     edit_file_ok,
     enter_text_ok,

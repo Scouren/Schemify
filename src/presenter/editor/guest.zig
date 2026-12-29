@@ -161,7 +161,7 @@ fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8
     }
     if (eq(u8, p, "waves")) return "Open waveform file (.raw; or type a path + Enter)";
     if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
-    if (eq(u8, p, "delete")) return "Delete a cell file (pick twice to confirm)";
+    if (eq(u8, p, "delete")) return "Delete a cell file";
     if (eq(u8, p, "compare")) return "Compare the active schematic with";
     return d.title;
 }

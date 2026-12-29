@@ -176,6 +176,12 @@ core.trust.skip	shbench	core.trust.skip: answers only its dialog's button	core.t
 ctx.menu	shcomp	run	run	run	run	run
 ctx.menu	shprim	run	run	run	run	run
 ctx.menu	shbench	run	run	run	run	run
+dialog.ask.no	shcomp	run	run	run	run	run
+dialog.ask.no	shprim	run	run	run	run	run
+dialog.ask.no	shbench	run	run	run	run	run
+dialog.ask.yes	shcomp	run	run	run	run	run
+dialog.ask.yes	shprim	run	run	run	run	run
+dialog.ask.yes	shbench	run	run	run	run	run
 dialog.close	shcomp	run	run	run	run	run
 dialog.close	shprim	run	run	run	run	run
 dialog.close	shbench	run	run	run	run	run

@@ -68,6 +68,7 @@ pub fn fromFormat(
     var doc: Document = .init(src.fileKind(), origin);
     errdefer doc.deinit(gpa);
     doc.version = src.getVersion();
+    if (doc.readOnly()) doc.newer = try gpa.dupe(u8, src.src);
     try doc.by_id.ensureTotalCapacity(gpa, src.recordCount());
     try doc.scratch.fillFormat(gpa, src, 0);
     const hv = doc.scratch.view(.header);

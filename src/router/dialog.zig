@@ -79,9 +79,22 @@ const Chooser = struct {
     note: []const u8 = "",
 };
 
+/// What `dialog.ask` asks before work is lost (`asks.zig`): its two lines, the words of its first
+/// button and of the second ("" it has none), and the file of a delete with its library row.
+pub const Ask = struct {
+    what: enum { close, quit, delete },
+    title: []const u8,
+    why: []const u8,
+    yes: []const u8,
+    no: []const u8 = "",
+    path: []const u8 = "",
+    lib: u8 = 0,
+};
+
 /// The open dialog.
 pub const Dialog = union(enum(u8)) {
     none,
+    ask: Ask,
     choose: Chooser,
     props: Props,
     text: struct { purpose: TextFor, title: []const u8, typed: []const u8 = "" },

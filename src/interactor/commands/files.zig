@@ -21,6 +21,7 @@ const apply = @import("apply.zig");
 const saving = @import("saving.zig");
 const opening = @import("opening.zig");
 const dialogs = @import("dialogs.zig");
+const asks = @import("asks.zig");
 const chores = @import("chores.zig");
 const descend_cmd = @import("descend_cmd.zig");
 const export_cmd = @import("export_cmd.zig");
@@ -189,7 +190,6 @@ pub fn dropDoc(e: *Editor, h: DocHandle) void {
     if (e.project.close(e.gpa, h)) |_| {} else |err| assert(err == error.E040);
 }
 
-/// Activates tab `i`; the tool in progress ends.
 /// The tab a node names with its last word.
 fn tabOf(e: *const Editor, node: []const u8) ?usize {
     const i = std.fmt.parseInt(usize, node_id.afterLast(node, '.'), 10) catch return null;
@@ -202,14 +202,12 @@ fn closeTab(e: *Editor, i: usize) Allocator.Error!void {
     const tabs = &e.session.tabs;
     const was = tabs.active;
     const n = tabs.tabs.items.len;
-    if (i != was) {
-        e.confirm = null; // the last question was about another tab
-        switchTab(e, i);
-    }
+    if (i != was) switchTab(e, i);
     try close(e);
     if (i != was and tabs.tabs.items.len < n) switchTab(e, if (i < was) was - 1 else was);
 }
 
+/// Activates tab `i`; the tool in progress ends.
 fn switchTab(e: *Editor, i: usize) void {
     assert(i < e.session.tabs.tabs.items.len);
     e.g.tool = .idle;
@@ -266,48 +264,30 @@ pub fn relToRoot(root: []const u8, file: []const u8) []const u8 {
     return std.fs.path.basename(file);
 }
 
-/// Closes the active tab, asking once while a document of its stack is dirty; the last
-/// tab closed opens a new untitled cell.
+/// Closes the active tab, asking first when that loses work (`asks.zig`).
 fn close(e: *Editor) Allocator.Error!void {
     if (try chores.waitForSaves(e, Cmd.close.name())) return;
-    const t = &e.session.tabs;
-    const tab = t.tabs.items[t.active];
-    var dirty = false;
-    for (t.levelsOf(tab)) |level| dirty = dirty or e.project.isDirty(level.doc);
-    if (dirty and e.confirm != .close) {
-        e.confirm = .close;
-        return e.say("unsaved changes: Ctrl+S to save, or close again to discard");
-    }
-    e.confirm = null;
+    if (!try asks.beforeClose(e)) try closeActive(e);
+}
+
+/// Closes the active tab; the last tab closed opens a new untitled cell.
+pub fn closeActive(e: *Editor) Allocator.Error!void {
     e.g.tool = .idle;
     if (e.session.tabs.closeActive(e.gpa)) try newCell(e, .shcomp, .schematic);
     e.flags.sel_moved = true;
     assert(e.session.tabs.tabs.items.len > 0);
 }
 
-/// Quits, asking once while any document is dirty or holds a staged change (which only the window
-/// keeps); saves in flight land first, so a document being saved is not asked about. The journals
-/// are written by the pump this frame, and the window joins the writer on exit.
+/// Quits, asking first when that loses work (`asks.zig`); saves in flight land first, so a
+/// document being saved is not asked about. The journals are written by the pump this frame, and
+/// the window joins the writer on exit.
 fn quit(e: *Editor) Allocator.Error!void {
     if (try chores.waitForSaves(e, Cmd.quit.name())) return;
-    var handles: std.ArrayList(DocHandle) = .empty;
-    defer handles.deinit(e.gpa);
-    try e.project.handles(e.gpa, &handles);
-    var dirty = false;
-    var staged = false;
-    for (handles.items) |d| {
-        dirty = dirty or e.project.isDirty(d);
-        staged = staged or doc.requests.stages(&e.project, d).len > 0;
-    }
-    if ((dirty or staged) and e.confirm != .quit) {
-        e.confirm = .quit;
-        try e.say(if (dirty)
-            "unsaved changes: quit again (Ctrl+Q) to leave without saving"
-        else
-            "a staged change is neither accepted nor rejected: quit again (Ctrl+Q) to leave");
-    } else {
-        _ = try @import("sim_keep.zig").leave(e);
-        e.flags.quit = true;
-    }
-    assert(e.flags.quit or e.confirm == .quit);
+    if (!try asks.beforeQuit(e)) try leave(e);
+}
+
+/// The window ends with this frame.
+pub fn leave(e: *Editor) Allocator.Error!void {
+    _ = try @import("sim_keep.zig").leave(e);
+    e.flags.quit = true;
 }

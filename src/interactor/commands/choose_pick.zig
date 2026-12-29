@@ -1,5 +1,5 @@
 //! What a chooser row does for its purpose: Insert places the cell's instance, Merge attaches its
-//! schematic records to the pointer, Delete asks twice then removes the file, Waves shows a `.raw`
+//! schematic records to the pointer, Delete asks, then removes the file, Waves shows a `.raw`
 //! file, Compare shows the diff against that cell (`visual_compare`). Open is `opening.openCell`.
 //!
 //! The editor does no I/O: Merge of a cell not open and Waves queue a read, Delete queues the
@@ -13,6 +13,7 @@ const router = @import("../../router/dialog.zig");
 const tool = @import("../../entity/tool/tool.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const ed = @import("editor.zig");
+const asks = @import("asks.zig");
 const canvas_ops = @import("canvas_ops.zig");
 const dialogs = @import("dialogs.zig");
 const opening = @import("opening.zig");
@@ -98,8 +99,23 @@ pub fn merge(e: *Editor, h: DocHandle) Allocator.Error!void {
     try e.sayf("merge: {d} object(s), click to place", .{out.items.len});
 }
 
-/// Delete files: the first pick of a cell file arms it and reopens the chooser; the same pick again
-/// queues the remove (refused while the file is open).
+/// The open cells that place cell `row`.
+fn users(e: *const Editor, row: u32) usize {
+    var n: usize = 0;
+    for (e.session.docs.handle.items) |h| {
+        const d = e.project.doc(h) orelse continue;
+        for (d.instances.items(.cell)) |c| {
+            const at = e.project.resolve(h, d.strings.get(c)) catch continue;
+            if (at != row) continue;
+            n += 1;
+            break;
+        }
+    }
+    return n;
+}
+
+/// Delete files: asks about the picked cell file, whose remove the answer queues (refused while
+/// the file is open).
 fn delete(e: *Editor, row: u32) Allocator.Error!void {
     const p = &e.project;
     assert(row < p.cells.rows.len);
@@ -114,17 +130,5 @@ fn delete(e: *Editor, row: u32) Allocator.Error!void {
     if (e.session.docs.handleOf(p, path) != null) {
         return e.sayf("{s}: open in the editor, close it first", .{path});
     }
-    const pend = &e.saves.pending;
-    const armed = if (pend.armed) |x| std.mem.eql(u8, x, path) else false;
-    if (!armed) {
-        if (pend.armed) |old| e.gpa.free(old);
-        pend.armed = try e.gpa.dupe(u8, path);
-        try e.sayf("delete {s}? pick it again to confirm", .{path});
-        return dialogs.openChooser(e, .delete);
-    }
-    e.gpa.free(pend.armed.?);
-    pend.armed = null;
-    const own = try e.gpa.dupe(u8, path);
-    errdefer e.gpa.free(own);
-    try pend.removes.append(e.gpa, .{ .path = own, .lib = lib });
+    try asks.beforeDelete(e, path, lib, users(e, row));
 }
