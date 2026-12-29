@@ -86,17 +86,19 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     const in = w.f.in;
     var quiet = in.*;
     quiet.events = &.{};
-    if (w.ch.menus_len > 0) w.f.in = &quiet;
+    quiet.text = "";
+    const list_open = w.ch.menus_len > 0;
+    if (list_open) w.f.in = &quiet;
+    defer w.f.in = in;
     const goes_on = dialog_w.beginFace(w.f, &th, .from(DIALOG), &open, face, backdrop);
-    w.f.in = in;
     if (!goes_on) return w.out.push(.close_dialog);
     const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
     if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
-    walkList(w, d);
+    if (!list_open) walkList(w, d); // else the highlight is the popup's
     const typing = w.ch.focus != .none; // Enter is the field's then
     view.walkChildren(w, d);
     const at = if (w.ch.hl != ui.NO_NODE) w.ch.hl else defaultOf(w, d);
-    if (!typing and popover.keyPressed(w.f.in, popover.keys.enter)) if (at) |b| {
+    if (!typing and !list_open and popover.keyPressed(w.f.in, popover.keys.enter)) if (at) |b| {
         w.out.push(.{ .command = .{ .node = b } });
     };
     dialog_w.end(w.f);
@@ -473,6 +475,17 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
     w.ch.menus_len = 0;
 }
 
+/// The row of dropdown `m` that is picked now, where the keys start from; none for a menu.
+fn picked(w: *const view.Walk, m: NodeIx) NodeIx {
+    const t = w.m.t;
+    if (t.nodes.items(.kind)[m] != .dropdown) return ui.NO_NODE;
+    var c: NodeIx = m + 1;
+    while (c < t.nodes.items(.end)[m]) : (c = t.nodes.next(c)) {
+        if (t.nodes.isTrue(w.m.s, c, .checked)) return c;
+    }
+    return ui.NO_NODE;
+}
+
 /// The popups' keys (module doc); true when they closed every popup.
 fn keyboard(w: *view.Walk) bool {
     const ch = w.ch;
@@ -481,8 +494,11 @@ fn keyboard(w: *view.Walk) bool {
     const k = ch.menus_len - 1;
     const m = ch.menus[k];
     assert(ch.menus_len > 0);
-    if (popover.keyPressed(in, popover.keys.down)) ch.hl = step(t, w.m.s, m, ch.hl, true);
-    if (popover.keyPressed(in, popover.keys.up)) ch.hl = step(t, w.m.s, m, ch.hl, false);
+    const down = popover.keyPressed(in, popover.keys.down);
+    if (down or popover.keyPressed(in, popover.keys.up)) {
+        const mine_ = ch.hl != ui.NO_NODE and t.nodes.items(.parent)[ch.hl] == m;
+        ch.hl = step(t, w.m.s, m, if (mine_) ch.hl else picked(w, m), down);
+    }
     const mine = ch.hl != ui.NO_NODE and t.nodes.items(.parent)[ch.hl] == m;
     const hl = if (mine) ch.hl else ui.NO_NODE;
     const cascade = hl != ui.NO_NODE and t.nodes.items(.kind)[hl] == .menu;
