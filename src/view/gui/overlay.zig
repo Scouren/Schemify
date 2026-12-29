@@ -21,6 +21,7 @@ const lcgf = @import("lcgf");
 const ui = @import("../../entity/ui/ui.zig");
 const icon = @import("../../presenter/ui/icon.zig");
 const cut = @import("cut.zig");
+const keyed = @import("keyed.zig");
 const look = @import("look.zig");
 const row_mod = @import("row.zig");
 const scroll = @import("scroll.zig");
@@ -504,7 +505,9 @@ fn keyboard(w: *view.Walk) bool {
         ch.hl = step(t, w.m.s, next, ui.NO_NODE, true);
         return false;
     };
-    if (enter and hl != ui.NO_NODE) {
+    // What takes a click only is not run by a key: the list stays open.
+    const runs = hl != ui.NO_NODE and !keyed.clickOnly(w.m.s.get(t.nodes.items(.id)[hl]));
+    if (enter and runs) {
         if (t.nodes.items(.command)[hl] != .none) w.out.push(.{ .command = .{ .node = hl } });
         ch.menus_len = 0;
         ch.hl = ui.NO_NODE;
@@ -668,7 +671,21 @@ const TIP_MAX = 512;
 pub fn tipTarget(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
     if (!r.hovered) return;
     var buf: [TIP_MAX]u8 = undefined;
-    if (tipText(w, i, &buf).len == 0) return;
+    if (tipText(w, i, &buf).len > 0) rest(w, i, r);
+}
+
+/// The pointer is on a link of text node `i`: its address, which the text does not say, is timed as
+/// a tooltip under it.
+pub fn tipLink(w: *view.Walk, i: NodeIx, address: []const u8) void {
+    assert(address.len > 0);
+    const r = w.f.ctx.inter.response(view.idOf(w.m.t, i));
+    if (!r.hovered) return;
+    w.ch.tip_link = address;
+    rest(w, i, r);
+}
+
+fn rest(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
+    if (!r.hovered) return;
     if (w.ch.tip_node != i) {
         w.ch.tip_node = i;
         w.ch.tip = .{};
@@ -690,6 +707,7 @@ pub fn tipTarget(w: *view.Walk, i: NodeIx, r: lcgf.types.Response) void {
 pub fn tooltip(w: *view.Walk) void {
     const ch = w.ch;
     defer ch.tip_seen = false;
+    defer ch.tip_link = "";
     if (!ch.tip_seen) {
         ch.tip_node = ui.NO_NODE;
         ch.tip = .{};
@@ -704,7 +722,11 @@ pub fn tooltip(w: *view.Walk) void {
     var face = look.frame(p);
     face.dir = .x;
     face.pad = .{ 8, 4, 8, 4 }; // the popup's own is for rows, which have theirs
-    const at = w.f.lastRect(view.idOf(t, i));
+    var at = w.f.lastRect(view.idOf(t, i));
+    if (ch.tip_link.len > 0) { // the line it is in, not the whole text
+        const v = w.f.in.pointer;
+        at = .{ .x0 = v[0], .y0 = v[1] - 8, .x1 = v[0] + 1, .y1 = v[1] + 12 };
+    }
     const id = tipId(t, i);
     const was = w.f.lastRect(id);
     var placed = tooltip_w.bubbleStyle(&th, at);
@@ -717,9 +739,6 @@ pub fn tooltip(w: *view.Walk) void {
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
         if (besideList(w, i, at, size[0] + th.gap)) |x| placed.offset = .{ x, at.y0 };
         placed.offset = tipOffset(placed.offset, at, size, w.f.in.viewport, th.gap);
-        // A text area's: over it, clear of what belongs to it below.
-        const over = t.nodes.items(.kind)[i] == .text_area and at.y0 > size[1] + th.gap;
-        if (over) placed.offset[1] = at.y0 - th.gap - size[1];
     } else {
         placed.offset = .{ -OFF_SCREEN, -OFF_SCREEN };
         _ = lcgf.scheduler.timer(w.f, .from("sfy.tip.fit"), 0.001, .once);
@@ -727,7 +746,7 @@ pub fn tooltip(w: *view.Walk) void {
     const b = w.f.open(id, popover.anchored(face, placed));
     w.f.tree().c.role[b.ix()] = @backingInt(tooltip_w.role);
     var buf: [TIP_MAX]u8 = undefined;
-    const words = tipText(w, i, &buf);
+    const words = if (ch.tip_link.len > 0) ch.tip_link else tipText(w, i, &buf);
     var ts = look.text(p, p.color(.fg));
     const wide = @min(TIP_WIDE, w.f.in.viewport[0] - 32);
     if (cut.extent(words, .{ .px = ts.px }) > wide) {

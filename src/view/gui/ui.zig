@@ -142,6 +142,7 @@ pub const Chrome = struct {
     /// The field with the keyboard (its id symbol), and its edit buffer.
     focus: ui.Sym = .none,
     edit: Text = .{},
+    undo: field_view.Undo = .{},
     /// The text of the field being drawn while it does not have the keyboard (`field.zig`).
     idle: Text = .{},
     /// A field had the keyboard as this frame began: the Enter it took is not the canvas's too.
@@ -168,6 +169,8 @@ pub const Chrome = struct {
     /// The row whose tooltip is timed or shown (`overlay.tooltip`), and its timer.
     tip_node: NodeIx = NO_NODE,
     tip: lcgf.widgets_tooltip.Tip = .{},
+    /// The address of the link under the pointer, its tooltip ("" none); of this frame.
+    tip_link: []const u8 = "",
     /// A row reported the pointer resting on `tip_node` this frame.
     tip_seen: bool = false,
     /// The popup item or dialog row the keyboard highlights (Up, Down; Enter runs it).
@@ -228,6 +231,12 @@ pub const Chrome = struct {
         assert(id != .none);
         const k = std.mem.indexOfScalar(ui.Sym, &c.kept_id, id) orelse return dflt;
         return c.kept_px[k];
+    }
+
+    /// Puts `text` in the edit buffer: another text than was edited, with nothing to undo.
+    pub fn setEdit(c: *Chrome, text: []const u8) void {
+        c.edit.ed.history = .{};
+        c.edit.set(text);
     }
 
     /// Moves every node this chrome holds from tables `old` to `new` (a compose renumbers the
@@ -332,6 +341,7 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     ch.lines.next();
     ch.typed = ch.focus != .none;
     field_view.leave(&w);
+    ch.select.frame(f);
     var s = look.frame(Props.of(m.t, root));
     s.size = .{ .fill, .fill };
     s.shrink = true; // the window is the viewport, however tall its rows
@@ -535,7 +545,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     if (kind == .status) s.clip = true; // a long message ends at the window's edge
     if (top.kind == .split) s = split_view.splitCell(w, top.node, i, s);
     if (top.kind == .canvas) s = canvas_view.floating(w, i, top.node, kind, s, p.px(.height));
-    share_view.box(w, p, top.node, &s);
+    share_view.box(w, i, p, top.node, &s);
     // A box filling its parent's room along it gives way, so a tall scroll pane deep inside a
     // dock scrolls instead of growing every box up to the window past the viewport; a scroll
     // pane's own rows keep their height (they scroll). Filling across is not enough: LCGF cuts
@@ -558,7 +568,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
         _ = w.f.interact(n, .{ .hover = true, .click = true });
     }
     if (w.m.t.nodes.items(.command)[i] != .none and !w.flag(i, .disabled)) {
-        const r = w.f.interact(n, .button);
+        const r = w.f.interact(n, keyed.sense(w, i));
         // The class's own `hover-bg` only: the `*` row's is a row's, not a box's.
         const hot = w.m.t.styles.lookup(w.m.t.nodes.items(.class)[i], .@"hover-bg");
         if (r.hovered) if (hot) |v| w.f.setFill(n, look.orBase(.hex(v), p.color(.bg)));
@@ -567,7 +577,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     }
     if (kind == .tree) {
         const r = w.f.interact(n, .button);
-        const turned = r.clicked or keyed.opens(w, i, r);
+        const turned = r.clicked or keyed.pressed(w, i, r);
         if (turned) w.ch.keep(w.m.t.nodes.items(.id)[i], if (isShut(w, i)) 0 else 1);
     }
     w.stack[w.depth] = .{
@@ -676,7 +686,7 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
     if (opens) {
         // Hovering another title while a menu is open switches to it.
         const switch_to = title and w.ch.menus_len > 0 and !open and r.hovered;
-        const clicked = r.clicked or keyed.opens(w, i, r);
+        const clicked = r.clicked or keyed.pressed(w, i, r);
         if (clicked or switch_to) {
             w.ch.menus[0] = i;
             w.ch.menus_len = if (open and clicked) 0 else 1;

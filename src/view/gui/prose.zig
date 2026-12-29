@@ -87,12 +87,16 @@ pub const Scratch = struct {
     notes: [NOTES_MAX][]const u8 = undefined,
     runs: [RUNS_MAX]Run = undefined,
     runs_len: u32 = 0,
+    /// The code block whose Copy was clicked last, until the pointer leaves it (0: none).
+    copied: u32 = 0,
+    /// The link under the pointer.
+    url: [2048]u8 = undefined,
     diagram: md.diagram.Diagram = .{},
 };
 
-/// What a source is: Markdown, one display formula (a `math` node), or a program's output, whose
-/// lines show as they are.
-pub const How = enum { markdown, formula, output };
+/// What a source is: Markdown, one display formula (a `math` node), or text whose lines show as
+/// they are: a program's output in monospace, a person's own words (`plain`) in the node's face.
+pub const How = enum { markdown, formula, output, plain };
 
 /// What one node draws: its source, its base text style, the window's pictures, and the room
 /// the node had last frame (0: unknown) for pictures and table columns.
@@ -117,10 +121,17 @@ pub const Draw = struct {
     /// is underlined.
     code: ?Color = null,
     link: ?Color = null,
+    /// The fill of a button over a code block.
+    lift: ?Color = null,
 };
 
-/// Draws `d`'s blocks into `f`'s open node (a column).
-pub fn draw(f: *Frame, d0: Draw, sc: *Scratch) void {
+/// What the address of a link follows in the argument of the command that opens it.
+pub const URL = "url?";
+
+/// Draws `d`'s blocks into `f`'s open node (a column). Returns `URL` and the address of the link
+/// under the pointer, until the next frame; "" none. Only a node whose text can be selected says
+/// it, and has a Copy on its code blocks.
+pub fn draw(f: *Frame, d0: Draw, sc: *Scratch) []const u8 {
     assert(d0.base.px > 0);
     var d = d0;
     d.base.wrap = true;
@@ -128,7 +139,8 @@ pub fn draw(f: *Frame, d0: Draw, sc: *Scratch) void {
     if (fresh) sc.runs_len = 0;
     if (d.how != .markdown) {
         var p: Painter = .{ .f = f, .d = d, .sc = sc, .notes = &.{} };
-        return if (d.how == .formula) p.displayMath(d.src) else p.output(d.src);
+        if (d.how == .formula) p.displayMath(d.src) else p.output(d.src);
+        return "";
     }
     const bs = md.blocks(d.src, &sc.blocks);
     const notes = md.noteLabels(bs, &sc.notes);
@@ -136,8 +148,11 @@ pub fn draw(f: *Frame, d0: Draw, sc: *Scratch) void {
     for (bs) |b| p.block(b);
     if (notes.len > 0) p.footnotes(bs);
     assert(sc.runs_len <= RUNS_MAX);
+    return p.link;
 }
 
+/// Where the ids of code blocks begin, after those of the text boxes.
+const CODE_IDS = 1 << 20;
 /// Lines of a program's output in one text box.
 const OUT_LINES = 20;
 
@@ -146,6 +161,9 @@ const Painter = struct {
     d: Draw,
     sc: *Scratch,
     notes: []const []const u8,
+    /// The link under the pointer, and the code blocks drawn.
+    link: []const u8 = "",
+    codes: u32 = 0,
 
     fn px(p: *const Painter) f32 {
         return p.d.base.px;
@@ -190,7 +208,15 @@ const Painter = struct {
     fn styledText(p: *Painter, src: []const u8, ts: TextStyle, s: Style) void {
         var sink: md.Sink = .{ .text = &p.sc.text, .spans = &p.sc.spans };
         md.inlines(src, p.notes, &sink);
+        const k = if (p.d.sel) |x| x.leaf else 0;
         p.leaf(sink.written(), sink.styled(), ts, s);
+        const at_ = if (p.d.sel) |x| x.over orelse return else return;
+        if (at_.leaf != k) return;
+        // Read again for the address: the pointer is on one leaf at most.
+        sink = .{ .text = &p.sc.text, .spans = &p.sc.spans, .probe = at_.byte };
+        md.inlines(src, p.notes, &sink);
+        if (sink.target.len == 0) return;
+        p.link = std.fmt.bufPrint(&p.sc.url, URL ++ "{s}", .{sink.target}) catch ""; // too long
     }
 
     /// One text leaf with `spans` turned into LCGF runs (from each span's start its style,
@@ -244,10 +270,10 @@ const Painter = struct {
         f.close();
     }
 
-    /// A program's output, `OUT_LINES` lines a leaf.
+    /// Text as it is, `OUT_LINES` lines a leaf.
     fn output(p: *Painter, src: []const u8) void {
         var ts = p.d.base;
-        ts.font = MONO;
+        if (p.d.how == .output) ts.font = MONO;
         ts.wrap = true;
         var rest = src;
         while (rest.len > 0) {
@@ -265,18 +291,59 @@ const Painter = struct {
         const body = b.body;
         const f = p.f;
         const pad = p.px() * 0.5;
-        _ = f.open(.none, .{
+        p.codes += 1;
+        const id = p.d.id.with(CODE_IDS + p.codes);
+        _ = f.open(id, .{
             .size = .{ .fill, .fit },
             .pad = .{ pad, pad, pad, pad },
             .fill = p.faint(0x14),
             .radius = 3,
         });
+        defer f.close();
         var ts = p.d.base;
+        if (p.d.sel != null and b.head.len > 0) {
+            var small = ts;
+            small.px = @round(ts.px * 0.8);
+            small.color = p.faint(0x90);
+            _ = f.textStyled(b.head, small, .{ .role = .label });
+        }
         ts.font = MONO;
         ts.wrap = true;
         const diff = std.mem.eql(u8, b.head, "diff");
         p.put(body, ts, if (diff) p.diffRuns(body, ts) else &.{}, wrapLeaf());
+        if (p.d.sel != null) p.copies(id, body);
+    }
+
+    /// Copy at the top right of code block `id`, the open one, while the pointer is in it.
+    fn copies(p: *Painter, id: lcgf.types.Id, body: []const u8) void {
+        const f = p.f;
+        const r = f.lastRect(id);
+        const v = f.in.pointer;
+        const mine = p.sc.copied == @backingInt(id);
+        if (v[0] < r.x0 or v[0] >= r.x1 or v[1] < r.y0 or v[1] >= r.y1) {
+            if (mine) p.sc.copied = 0;
+            return;
+        }
+        const wide = p.px() * 4;
+        const n = f.open(id.with(1), .{
+            .float = true,
+            .offset = .{ r.x1 - r.x0 - wide - p.px(), 0 },
+            .size = .{ .px(wide), .px(p.px() * 1.6) },
+            .main = .center,
+            .cross = .center,
+            .radius = 4,
+            .fill = p.d.lift orelse p.faint(0x30),
+        });
+        const c = f.interact(n, .{ .hover = true, .click = true });
+        var ts = p.d.base;
+        ts.px = @round(ts.px * 0.85);
+        ts.wrap = false;
+        _ = f.textStyled(if (mine) "Copied" else "Copy", ts, .{ .role = .label });
         f.close();
+        if (!c.clicked) return;
+        f.ctx.platform.clipboard = body; // the node's value, which outlives the frame
+        p.sc.copied = @backingInt(id);
+        f.ctx.waker.post();
     }
 
     /// The runs of a diff's lines: those that begin with `+` or `-` in their colour. Past the

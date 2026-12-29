@@ -276,6 +276,7 @@ test {
     _ = @import("interactor/agent/test_session.zig");
     _ = @import("interactor/agent/test_show.zig");
     _ = @import("interactor/agent/test_thread.zig");
+    _ = @import("interactor/agent/wants.zig");
     _ = @import("interactor/chat/history.zig");
     _ = @import("interactor/chat/menu.zig");
     _ = @import("interactor/chat/models_menu.zig");
@@ -285,6 +286,7 @@ test {
     _ = @import("interactor/chat/test_always.zig");
     _ = @import("interactor/chat/test_approvals.zig");
     _ = @import("interactor/chat/test_cards.zig");
+    _ = @import("interactor/chat/test_chats.zig");
     _ = @import("interactor/chat/test_doors.zig");
     _ = @import("interactor/chat/test_frame.zig");
     _ = @import("interactor/chat/test_moved.zig");

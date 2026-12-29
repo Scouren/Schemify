@@ -14,11 +14,13 @@ const caller = @import("caller.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 
-/// The words looked for in the chat, and what an open call's card shows.
+/// The field of the words looked for in the chat, and what an open call's card shows.
 const FIND = "agent.find.text";
 const SHOW = ".detail.show";
-/// The past conversations' search field: what it holds is no argument of its own.
+/// The past conversations' search field, and the name of one: what they hold is no argument of its
+/// own.
 const CHATS_SEARCH = "dialog.chats.search";
+const CHATS_NAME = "dialog.chats.name";
 
 /// Runs chat command `cmd` clicked on `node` with `arg`. Returns whether the UI may have
 /// changed: every queued click, except the draft (the field shows its own text, and a key
@@ -43,6 +45,9 @@ pub fn runAgent(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocat
             else => null,
         };
     }
+    if (std.mem.eql(u8, node, CHATS_NAME)) {
+        with_field = try std.fmt.allocPrint(e.gpa, "named {s}", .{arg});
+    }
     if (std.mem.eql(u8, node, "dialog.chat_activity.search")) {
         with_field = switch (cmd) {
             .agent_history => try std.fmt.allocPrint(e.gpa, "work?{s}", .{arg}),
@@ -51,11 +56,7 @@ pub fn runAgent(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocat
         };
     }
     if (std.mem.eql(u8, node, FIND)) {
-        with_field = switch (cmd) {
-            .agent_pick => try std.fmt.allocPrint(e.gpa, "find?{s}", .{arg}), // typed
-            .agent_toggle => try e.gpa.dupe(u8, "find_prev"), // Enter: the match before
-            else => null,
-        };
+        with_field = try std.fmt.allocPrint(e.gpa, "find?{s}", .{arg}); // typed
     }
     // A word clicked in what a tool's row shows: the row, then the word.
     if (cmd == .agent_toggle and std.mem.startsWith(u8, node, "agent.r") and

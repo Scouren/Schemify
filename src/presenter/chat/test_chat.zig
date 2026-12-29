@@ -68,12 +68,11 @@ test "every row kind, a staged card and an ask card" {
     // The bubble holds the words and nothing else; what is done with them is under it.
     try t.expect(has(text, "node agent.r0 panel\n  parent agent.log\n  style chat-said\n"));
     try t.expect(has(text, "node agent.r0.box panel\n  parent agent.r0.row\n  style chat-user\n" ++
-        "node agent.r0.text prose\n  parent agent.r0.box\n"));
+        "node agent.r0.said prose\n  parent agent.r0.box\n"));
     try t.expectEqual(@as(usize, 1), std.mem.count(u8, text, "  parent agent.r0.box\n"));
     try t.expect(has(text, "node agent.copy.0 button\n  parent agent.r0.acts\n"));
     try t.expect(has(text, "node agent.edit.0 button\n  parent agent.r0.acts\n  " ++
         "style chat-icon-sm\n  label \"Undo to this point\"\n"));
-    try t.expect(has(text, "label \"size the tail current source for 10 uA\"")); // the title
     try t.expect(has(text, "node agent.s2 panel"));
     try t.expect(has(text, "node agent.r3 panel\n  parent agent.s3\n  style chat-step\n"));
     try t.expect(has(text, "label \"failed\""));
@@ -81,11 +80,11 @@ test "every row kind, a staged card and an ask card" {
     try t.expect(has(text, "node agent.r2.detail panel"));
     try t.expect(has(text, "node agent.r2.detail.result prose"));
     try t.expect(!has(text, "node agent.r3.detail"));
-    try t.expect(has(text, "value \"netlist.stage edits top.shcomp: allow?\""));
+    try t.expect(has(text, "label \"netlist.stage edits top.shcomp: allow?\""));
     try t.expect(has(text, "node core.agent.allow.7 panel"));
     try t.expect(has(text, "command \"core.agent.deny.7\""));
     try t.expect(has(text, "command \"core.agent.approve.s0_1_0000000000000000_0\""));
-    try t.expect(has(text, "label \"1 File With Changes\""));
+    try t.expect(has(text, "label \"1 file with changes\""));
     try t.expect(has(text, "command \"agent.cancel\""));
     // The card sits before row 5 (a note), after the steps; the ask is the pinned card's.
     try t.expect(
@@ -119,6 +118,7 @@ test "settled cards, answered asks, Restore, models" {
     };
     r.rows.items(.start_ms)[0] = 1_000;
     pane.back = 0;
+    pane.back_has = true;
     const text = try render(.{
         .pane = &pane,
         .gate = .open,
@@ -274,7 +274,7 @@ test "the chat switcher: an overlay of the matching chats, newest first; shut, n
     try t.expect(has(shut, "node agent.past button"));
     try t.expect(has(shut, "command \"agent.history.list\""));
     const past = [_]view.Past{
-        .{ .title = "Size the \"tail\"", .when = "3h", .n = 0 },
+        .{ .title = "Size the \"tail\"", .when = "3h", .n = 0, .ms = 17 },
         .{ .title = "Bias", .when = "2d", .n = 4 },
     };
     const text = try render(.{
@@ -292,10 +292,12 @@ test "the chat switcher: an overlay of the matching chats, newest first; shut, n
     defer gpa.free(text);
     try parses(text);
     try t.expect(has(text, "node dialog.chats.row.0 panel\n  parent dialog.chats.list\n" ++
-        "  style chat-past-row\n  tooltip \"Size the \\\"tail\\\"\"\n  command \"agent.history.0\""));
+        "  style chat-past-row\n  command \"agent.history.0\""));
     try t.expect(has(text, "node dialog.chats.row.0.when label\n" ++
         "  parent dialog.chats.row.0.line\n  style chat-past-when\n  label \"3h\"\n"));
     try t.expect(has(text, "label \"ota\"\n  icon"));
+    try t.expect(has(text, "command \"agent.history.name17\"") and
+        has(text, "command \"agent.history.drop17\""));
     // The open one is at work: dots, not how long ago it was.
     try t.expect(has(text, "node dialog.chats.row.1 panel\n  parent dialog.chats.list\n" ++
         "  style chat-past-on\n"));
@@ -304,7 +306,7 @@ test "the chat switcher: an overlay of the matching chats, newest first; shut, n
     try t.expect(has(text, "style chat-history-drawer"));
     try t.expect(has(text, "node dialog.chats.new button"));
     try t.expect(has(text, "command \"view.store.plugin\""));
-    try t.expect(has(text, "command \"view.settings\""));
+    try t.expect(has(text, "command \"view.settings.AI\""));
     try t.expect(has(text, "agent.input")); // the conversation stays behind it
     const none = try render(.{ .pane = &pane, .gate = .open, .picking = true, .chats_all = 9 });
     defer gpa.free(none);
@@ -405,17 +407,17 @@ test "what a running turn is doing, and one Send or Stop button" {
     try r.patch(gpa, s, .ok, null, null);
 }
 
-test "the composer's round button: send, queue or stop, by the box and the turn" {
+test "the composer's round buttons: send or queue, and stop while a turn runs, words or none" {
     const gpa = t.allocator;
     var pane: chat.Pane = .{};
     defer pane.deinit(gpa);
     const send = "node agent.send button\n  parent agent.bar\n  style ";
     const halt = "node agent.halt button\n  parent agent.bar\n  style chat-stopping\n" ++
-        "  label \"Cancel (Esc or Ctrl+D)\"\n";
+        "  label \"Stop (Esc or Ctrl+D)\"\n";
     for ([_]struct { busy: bool, draft: []const u8, node: []const u8, runs: []const u8 }{
         .{ .busy = false, .draft = " \n", .node = send ++ "chat-send-off\n", .runs = "" },
         .{ .busy = false, .draft = "go", .node = send ++ "chat-send\n", .runs = "agent.send" },
-        .{ .busy = true, .draft = "", .node = halt, .runs = "agent.cancel" },
+        .{ .busy = true, .draft = "", .node = send ++ "chat-send-off\n", .runs = "" },
         .{ .busy = true, .draft = "go", .node = send ++ "chat-send\n", .runs = "agent.send" },
     }) |k| {
         try pane.setDraft(gpa, k.draft);
@@ -427,7 +429,7 @@ test "the composer's round button: send, queue or stop, by the box and the turn"
         const runs = std.mem.indexOfPos(u8, text, at, "command \"");
         try t.expectEqual(k.runs.len > 0, runs != null);
         if (runs) |x| try t.expect(std.mem.startsWith(u8, text[x + 9 ..], k.runs));
-        try t.expectEqual(k.busy and k.draft.len == 0, has(text, "node agent.halt"));
+        try t.expectEqual(k.busy, has(text, halt));
         // The nodes the keys press are rows of the menu, exactly while a turn runs.
         try t.expectEqual(k.busy, has(text, "node agent.stop item\n  parent agent.more\n"));
         try t.expectEqual(k.busy, has(text, "node agent.send.now item\n  parent agent.more\n"));
@@ -441,7 +443,6 @@ test "the composer's bar: Add context, the model with its effort, then what the 
     const text = try render(.{ .pane = &pane, .gate = .open });
     defer gpa.free(text);
     try t.expect(has(text, "label \"Ask anything, @ to mention, / for actions\""));
-    try t.expect(has(text, "  tooltip \"AI can be wrong: check its work."));
     try t.expect(has(text, "node agent.add.files item\n  parent agent.add\n"));
     try t.expect(has(text, "command \"agent.edit.at\"") and
         has(text, "command \"agent.edit.slash\""));
@@ -581,13 +582,13 @@ test "a document's card has Review; a file's says the change, its path, and bind
     try t.expect(has(text, "node core.agent.deny.f7_0000000000000abc button\n"));
     try t.expect(has(text, "900 more bytes are not shown here"));
     try t.expect(has(text, "command \"agent.toggle.f8\""));
-    try t.expect(has(text, "label \"3 Files With Changes\""));
+    try t.expect(has(text, "label \"3 files with changes\""));
     // A turn that staged only files has the bar; a settled card keeps what it showed.
     pane.cards.items[0].state = .rejected;
     pane.cards.items[1].state = .auto;
     const later = try render(.{ .pane = &pane, .gate = .open });
     defer gpa.free(later);
-    try t.expect(has(later, "label \"1 File With Changes\""));
+    try t.expect(has(later, "label \"1 file with changes\""));
     try t.expect(has(later, "node core.agent.accept_all button"));
     try t.expect(has(later, "new \\\"q\\\"") and has(later, "label \"accepted automatically\""));
     try t.expect(!has(later, "approve.f7") and has(later, "approve.f8"));
@@ -612,7 +613,7 @@ test "the bar over the composer: the files that change, a click on one shows it,
     defer gpa.free(text);
     try parses(text);
     // Its own box of the column, the list over the line that counts it.
-    const box = std.mem.indexOf(u8, text, "node agent.review panel\n  parent agent.dock\n  " ++
+    const box = std.mem.indexOf(u8, text, "node agent.review panel\n  parent agent.over\n  " ++
         "style chat-changes\n").?;
     const part = text[box..];
     try t.expect(has(part, "node agent.review.f0 panel\n  parent agent.review\n  " ++
@@ -622,7 +623,7 @@ test "the bar over the composer: the files that change, a click on one shows it,
     try t.expect(has(part, "style chat-changes-dir\n  label \"ota\"\n"));
     try t.expect(has(part, "command \"agent.toggle.f7\"") and has(part, "label \"+2\""));
     try t.expect(has(part, "node agent.review.f5 ") and !has(part, "node agent.review.f6 "));
-    try t.expect(has(part, "label \"and 2 more\"") and has(part, "label \"8 Files With Changes\""));
+    try t.expect(has(part, "label \"and 2 more\"") and has(part, "label \"8 files with changes\""));
     const no = "node core.agent.reject_all button\n  parent agent.review.head\n  " ++
         "style core.chat-quiet\n";
     const yes = "node core.agent.accept_all button\n  parent agent.review.head\n  " ++
@@ -635,34 +636,75 @@ test "the bar over the composer: the files that change, a click on one shows it,
     pane.shut.insert(.changes);
     const shut = try render(in);
     defer gpa.free(shut);
-    try t.expect(!has(shut, "agent.review.f0") and has(shut, "label \"8 Files With Changes\""));
+    try t.expect(!has(shut, "agent.review.f0") and has(shut, "label \"8 files with changes\""));
     try t.expect(has(shut, no) and has(shut, yes));
     try t.expect(has(shut, "command \"agent.toggle.changes\""));
 }
 
-test "what stands over the composer, in order, each a box of its own" {
+test "what stands over the composer, in order, and what gives way in a low pane" {
     const gpa = t.allocator;
     var pane: chat.Pane = .{ .allow = .on };
     defer pane.deinit(gpa);
     try pane.addCard(gpa, file(1, 0, "+ a\n"));
     pane.queued = &.{.{ .id = 3, .text = "use M5", .now = false }};
     var in: view.Inputs = .{ .pane = &pane, .gate = .open, .busy = true };
+    const lists = [_][]const u8{
+        "agent.danger panel\n  parent agent.over", "agent.review panel\n  parent agent.over",
+        "agent.queue panel\n  parent agent.over",
+    };
+    const box = "agent.box panel\n  parent agent.dock";
+    // The lists scroll; under an ask only their heads are there, and it is the ask that does.
+    const over = "agent.over scroll\n  parent agent.dock";
+    try inOrder(in, &.{ over, lists[0], lists[1], lists[2], box });
     in.ask = .{ .id = 7, .why = "run it?" };
+    const ask = "core.agent.ask panel\n  parent agent.dock";
+    const text = "core.agent.ask.box scroll\n  parent core.agent.ask";
+    const answers = "core.agent.ask.buttons panel\n  parent core.agent.ask";
+    const heads = "agent.over panel\n  parent agent.dock";
+    try inOrder(in, &.{ heads, lists[0], lists[1], lists[2], ask, text, answers, box });
+    const both = try render(in);
+    defer gpa.free(both);
+    try t.expect(!has(both, "agent.queue.q3") and !has(both, "agent.review.f0"));
+    try t.expect(has(both, "command \"agent.edit.n3\"")); // Alt+Enter still sends it
+    pane.peek.insert(.queue); // a click on its head
+    const peeked = try render(in);
+    defer gpa.free(peeked);
+    try t.expect(has(peeked, "agent.queue.q3") and !has(peeked, "agent.review.f0"));
+    // In a low pane the ask is alone, and so is the menu the person types into.
+    in.wide = true;
+    try inOrder(in, &.{ ask, text, answers, box });
+    in.ask = null;
     in.menu = &.{.{ .label = "lib/" }};
+    try inOrder(in, &.{ "agent.menu scroll\n  parent agent.dock", box });
+    const menu = try render(in);
+    defer gpa.free(menu);
+    try t.expect(!has(menu, "agent.over") and !has(menu, "chat-menu-long"));
+    const many: [view_rows + 1]view.Choice = @splat(.{ .label = "a" });
+    in.menu = &many;
+    in.menu_more = 5;
+    const long = try render(in);
+    defer gpa.free(long);
+    try t.expect(has(long, "style chat-menu-long") and has(long, "label \"5 more: "));
+}
+
+/// Rows of the menu seen at once (`composer.zig`).
+const view_rows = 10;
+
+fn inOrder(in: view.Inputs, nodes: []const []const u8) !void {
     const text = try render(in);
-    defer gpa.free(text);
+    defer t.allocator.free(text);
     try parses(text);
     var last: usize = 0;
-    for ([_][]const u8{
-        "core.agent.ask", "agent.danger", "agent.review", "agent.queue", "agent.menu", "agent.box",
-    }) |x| {
-        var buf: [80]u8 = undefined;
-        const node = try std.fmt.bufPrint(&buf, "node {s} panel\n  parent agent.dock\n", .{x});
-        const at = std.mem.indexOf(u8, text, node) orelse return error.NoCard;
+    for (nodes) |x| {
+        var buf: [96]u8 = undefined;
+        const node = try std.fmt.bufPrint(&buf, "node {s}\n", .{x});
+        const at = std.mem.indexOf(u8, text, node) orelse {
+            std.debug.print("no {s}", .{node});
+            return error.NoNode;
+        };
         try t.expect(at > last);
         last = at;
     }
-    try t.expect(!has(text, "chat-rule"));
 }
 
 test "Dangerously Allow: a choice in the picker, its confirm, and the chip while it is on" {
@@ -685,11 +727,10 @@ test "Dangerously Allow: a choice in the picker, its confirm, and the chip while
     }
     var r: harness.transcript.Transcript = .{};
     defer r.deinit(gpa);
-    _ = try r.push(gpa, .ask, .ok, "allow?", view.AUTO);
+    _ = try r.push(gpa, .ask, .ok, "allow?", view.AUTO); // of a file from before
     const text = try render(.{ .pane = &pane, .gate = .open, .rows = &r });
     defer gpa.free(text);
-    try t.expect(has(text, "label \"accepted automatically: allow?\""));
-    try t.expect(!has(text, "label \"Allowed"));
+    try t.expect(has(text, "label \"Allowed automatically: allow?\""));
 }
 
 test "the plan is the turn's own: chip, card, marks" {

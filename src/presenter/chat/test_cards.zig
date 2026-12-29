@@ -167,8 +167,8 @@ test "the ask that waits is pinned over the composer, with all it would run" {
     try t.expect(!f.has("core.agent.allow.7"));
 }
 
-/// The card's answers are `list` (a node's name and what it says), in order and numbered: each
-/// one node of its name, in the one box a key looks in, of one look.
+/// The card's answers are `list` (a node's name and what it says), in order: each one node of its
+/// name, in the one box a key looks in, of one look.
 fn answersAre(f: *const Fx, list: []const [2][]const u8) !void {
     var last: usize = 0;
     for (list, 1..) |x, k| {
@@ -185,10 +185,12 @@ fn answersAre(f: *const Fx, list: []const [2][]const u8) !void {
         const part = f.text[at..];
         const cmd = try std.fmt.bufPrint(&buf, "  command \"core.agent.{s}\"\n", .{x[0]});
         try t.expect(std.mem.indexOf(u8, part, cmd).? < 400);
-        const n = "node core.agent.ask.o{d}.n label\n  parent core.agent.{s}\n  " ++
-            "style core.chat-ask-n\n  label \"{d}\"\n";
-        try t.expect(f.has(try std.fmt.bufPrint(&buf, n, .{ k, x[0], k })));
         try t.expect(f.has(try std.fmt.bufPrint(&buf, "  label \"{s}\"\n", .{x[1]})));
+        // The two a key answers say which, and no other does.
+        const cap = "node core.agent.ask.o{d}.key label\n  parent core.agent.{s}\n";
+        const keyed = f.has(try std.fmt.bufPrint(&buf, cap, .{ k, x[0] }));
+        const plain = std.mem.eql(u8, x[0], "allow.7") or std.mem.eql(u8, x[0], "deny.7");
+        try t.expectEqual(plain, keyed);
     }
     // Nothing else of the card has a command; the other is the mode picker's choice.
     try t.expectEqual(list.len + 1, std.mem.count(u8, f.text, "\n  command \"core.agent."));
@@ -230,7 +232,7 @@ test "a document's card lists what changes; a line shows it while the card is op
     try f.draw(IN);
     try t.expect(f.has("label \"size\""));
     try t.expectEqual(@as(usize, 2), std.mem.count(u8, f.text, "label \"3 edits\"")); // and the bar
-    try t.expect(f.has("label \"1 File With Changes\"")); // the bar counts as the card does
+    try t.expect(f.has("label \"1 file with changes\"")); // the bar counts as the card does
     try t.expect(f.has("node core.agent.approve.s0_1_0000000000000abc_3 button\n"));
     try t.expect(f.has("node core.agent.deny.s0_1_0000000000000abc_3 button\n"));
     try t.expect(f.has("command \"edit.show_staged.d0_1_9\"")); // base to top
@@ -293,22 +295,52 @@ test "a folded run of reads shows why its first failed" {
     try t.expect(calls.foldOf(&f.r, 2) == null and calls.foldOf(&f.r, 3) == null);
 }
 
-test "notes have weights, and a retry counts down" {
+test "a note is red when something failed, whatever its words are; a long one reads as an answer" {
     var f: Fx = .{};
     defer f.deinit();
-    for ([_][2][]const u8{
-        .{ "Stopped.", "chat-note" },
-        .{ "Stopped: the turn reached a loop limit.", "chat-note-warn" },
-        .{ "The assistant cannot be reached: timed out", "chat-note-bad" },
-        .{ "**Dangerously Allow is on.** Asks", "chat-note-bad" },
-        .{ "Anything else", "chat-note" },
+    const Note = struct { harness.transcript.State, []const u8, []const u8 };
+    for ([_]Note{
+        .{ .ok, "Stopped.", "chat-note" },
+        .{ .ok, "A plugin's tools reach the agent, no error", "chat-note" },
+        .{ .ok, "What you can type\n- `/help`", "chat-text" },
+        .{ .failed, "The agent could not finish: it was told to.", "chat-note-bad" },
     }) |x| {
-        const i = (try f.r.push(gpa, .note, .ok, x[0], "")).?;
+        const i = (try f.r.push(gpa, .note, x[0], x[1], "")).?;
         try f.draw(IN);
         var buf: [96]u8 = undefined;
         const node = "node agent.r{d} prose\n  parent agent.log\n  style {s}\n";
-        try t.expect(f.has(try std.fmt.bufPrint(&buf, node, .{ i, x[1] })));
+        try t.expect(f.has(try std.fmt.bufPrint(&buf, node, .{ i, x[2] })));
     }
+}
+
+const LIST = "{\"group\":\"sim\"}";
+
+test "an answered ask says what it was for, and opens to the whole call" {
+    var f: Fx = .{};
+    defer f.deinit();
+    const Case = struct { []const u8, []const u8, []const u8, []const u8 };
+    for ([_]Case{
+        .{ "\nBash\nnpm test \"a\"\nls", "Allowed", "Bash", "npm test \\\"a\\\"" },
+        .{ view.AUTO ++ "\nBash\nls", "Allowed automatically", "Bash", "ls" },
+        .{ view.KEPT ++ "\ntools.list\n" ++ LIST, "Allowed for this chat", "tools.list", "" },
+    }) |x| {
+        f.r.clear();
+        _ = try f.r.push(gpa, .ask, .ok, "Claude Code wants to use its tool Bash.", x[0]);
+        f.pane.opens = .empty;
+        try f.draw(IN);
+        var buf: [96]u8 = undefined;
+        for ([_][2][]const u8{ .{ "verb", x[1] }, .{ "tool", x[2] }, .{ "name", x[3] } }) |y| {
+            const node = "node agent.r0.{s} label\n  parent agent.r0\n  style chat-step-{s}\n";
+            const style = if (std.mem.eql(u8, y[0], "name")) "name" else "verb";
+            try t.expect(f.has(try std.fmt.bufPrint(&buf, node, .{ y[0], style })));
+            try t.expect(f.has(try std.fmt.bufPrint(&buf, "  label \"{s}\"\n", .{y[1]})));
+        }
+        try t.expect(!f.has("agent.r0.whole") and f.has("command \"agent.toggle.0\""));
+        f.pane.toggle(0);
+        try f.draw(IN);
+        try t.expect(f.has("node agent.r0.whole prose\n  parent agent.r0.detail\n"));
+    }
+    try t.expect(f.has("\\\"group\\\": \\\"sim\\\""));
 }
 
 test "a thought has a line when the gap before its call is known and long; silence is counted" {
@@ -369,8 +401,9 @@ test "find: what holds the words, the bar, and the row the log goes to" {
     try t.expect(f.has("node agent.find.text text_input\n") and f.has("value \"ta\\\"il\""));
     try t.expect(f.has("label \"2 of 2\""));
     for ([_][3][]const u8{
-        .{ "prev", "Previous", icons.ICON_CARET_UP }, .{ "next", "Next", icons.ICON_CARET },
-        .{ "close", "Close", icons.ICON_BAD },
+        .{ "prev", "Previous (Enter)", icons.ICON_CARET_UP },
+        .{ "next", "Next (Shift+Enter)", icons.ICON_CARET },
+        .{ "close", "Close (Esc)", icons.ICON_BAD },
     }) |x| {
         var b: [256]u8 = undefined;
         const form = "node agent.find.{s} button\n  parent agent.find\n  style chat-icon-sm\n  " ++
@@ -380,7 +413,7 @@ test "find: what holds the words, the bar, and the row the log goes to" {
     try t.expect(!f.has("chat-rule"));
     const log = std.mem.indexOf(u8, f.text, "node agent.log scroll\n").?;
     try t.expect(std.mem.startsWith(u8, f.text[log..], "node agent.log scroll\n" ++
-        "  parent agent.pane\n  style chat-log\n  value \"agent.r1\"\n"));
+        "  parent agent.pane\n  style chat-log\n  label \"0\"\n  value \"agent.r1\"\n"));
     in.look = .{ .words = "zz" };
     try f.draw(in);
     try t.expect(f.has("label \"none\""));

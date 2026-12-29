@@ -153,7 +153,7 @@ test "K10: /skills lists, turns off and on, and writes a new one" {
     try t.expectEqualStrings("/skills off flow", w.chat().pane.draft.items);
     try t.expectEqual(@as(usize, 0), w.chat().menu.rows().len);
     try w.click(.agent_send, "");
-    try t.expectEqualStrings("Skill flow is off.", w.ed().status());
+    try t.expectEqualStrings("Skill flow is off.", w.chat().notice.items);
     try t.expectEqualStrings("", w.chat().pane.draft.items);
     const refused = try w.chat().h.call(w.arena.allocator(), "skill.read", "{\"name\":\"flow\"}");
     try t.expect(has(refused.err, "turned it off"));
@@ -169,7 +169,7 @@ test "K10: /skills lists, turns off and on, and writes a new one" {
     try t.expectEqualStrings("/skills new bias", w.chat().pane.draft.items);
     for ([_][]const u8{ "cfg/skills/bias/SKILL.md", "already" }) |said| {
         try w.click(.agent_send, "/skills new bias");
-        try t.expect(has(w.ed().status(), said));
+        try t.expect(has(w.chat().notice.items, said));
     }
     try w.click(.agent_draft, "/skills ");
     try t.expect(has(w.note("bias").?, "yours"));

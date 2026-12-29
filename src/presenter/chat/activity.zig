@@ -180,7 +180,7 @@ fn taskRow(w: *Writer, in: view.Inputs, job: *const Task, selected: bool) Writer
             try view.node(w, d ++ ".detail", "prose", list, "chat-detail-code");
             try rec.attr(w, "value", detail[0..n]);
             if (n < detail.len) {
-                const more = "Full result in the conversation";
+                const more = "Full result in the chat";
                 try view.label(w, d ++ ".more", list, "chat-work-note", more);
             }
         }

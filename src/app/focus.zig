@@ -5,6 +5,7 @@
 
 const std = @import("std");
 const assert = std.debug.assert;
+const lcgf = @import("lcgf");
 const ui = @import("../entity/ui/ui.zig");
 const editor = @import("../interactor/commands/editor.zig");
 const view = @import("../view/gui/gui.zig").ui;
@@ -29,7 +30,7 @@ pub fn take(s: *Screen) void {
         s.form_serial = s.ed.form.serial;
         if (formField(s)) |i| {
             const value = s.strings.get(s.tables.nodes.prop(.value)[i]);
-            if (!std.mem.eql(u8, s.chrome.edit.text(), value)) s.chrome.edit.set(value);
+            if (!std.mem.eql(u8, s.chrome.edit.text(), value)) s.chrome.setEdit(value);
         }
     }
     if (s.form_visit != s.ed.form.visit) {
@@ -43,12 +44,17 @@ pub fn take(s: *Screen) void {
         return;
     };
     s.ed.dialogs.focus_next = null;
-    s.toolkit_focus = view.idOf(&s.tables, i); // the toolkit's keyboard (`Screen.keyboard`)
+    s.toolkit_focus = view.idOf(&s.tables, i); // the toolkit's keyboard (`give`)
     s.chrome.focus = sym;
     s.chrome.revealed = .none; // scrolled into view, though it was there before
-    s.chrome.edit.set(s.strings.get(s.tables.nodes.prop(.value)[i]));
-    // The form opens to change a value, the search for another word: what is typed replaces it.
-    const again = std.mem.eql(u8, id, editor.panes_cmd.SEARCH);
+    s.chrome.setEdit(s.strings.get(s.tables.nodes.prop(.value)[i]));
+    // The form opens to change a value, the search for another word, a chat's find bar and name to
+    // write another: what is typed replaces it.
+    const again = for ([_][]const u8{
+        editor.panes_cmd.SEARCH, "agent.find.text", "dialog.chats.name",
+    }) |x| {
+        if (std.mem.eql(u8, id, x)) break true;
+    } else false;
     // So it does a new variable of the docs page.
     const named = docsField(s, sym) and !std.mem.endsWith(u8, id, ".edit");
     if (again or named or formField(s) != null) s.chrome.edit.editor().anchor = 0;
@@ -83,6 +89,21 @@ pub fn docsLeft(s: *Screen, intents: []const view.Intent, escaped: bool) ?[]cons
     for (intents) |i| if (i == .command and ids[i.command.node] == was) return null;
     if (s.ed.page.editing != null) return "docs.prose_ok";
     return if (s.ed.page.field != null) "docs.var_ok" else null;
+}
+
+/// Gives the toolkit's keyboard to the field `take` chose, in this frame and once more in the next:
+/// the toolkit hands it back to what had it before a dialog one frame after that is gone.
+pub fn give(s: *Screen, f: *lcgf.frame.Frame) void {
+    const again = s.toolkit_again;
+    s.toolkit_again = s.toolkit_focus;
+    if (s.toolkit_focus) |id| {
+        s.toolkit_focus = null;
+        f.ctx.inter.focus = @backingInt(id);
+        f.ctx.waker.post();
+    } else if (again) |id| {
+        const still = s.chrome.focus != .none and id == view.ROOT.with(@backingInt(s.chrome.focus));
+        if (still) f.ctx.inter.focus = @backingInt(id);
+    }
 }
 
 /// The node of the properties form's field that has the keyboard, if one has.

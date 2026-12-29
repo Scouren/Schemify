@@ -1,7 +1,7 @@
 //! The composer: the card of the `@` and `/` menu over it, the box with the person's words, and its
-//! bar: Add context, the model and how hard it thinks, what the agent may do, and one round button
-//! that sends, queues or stops. The keys the box takes press nodes of the ⋮ menu (`head.zig`,
-//! `view/gui/field.zig`). Pure: the pane in, records out.
+//! bar: Add context, the model and how hard it thinks, what the agent may do, and the round buttons
+//! that send or queue, and while a turn runs stop it. The keys the box takes press nodes of the ⋮
+//! menu (`head.zig`, `view/gui/field.zig`). Pure: the pane in, records out.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,10 +15,6 @@ const icons = @import("icons.zig");
 
 /// The box's placeholder.
 const ASKS = "Ask anything, @ to mention, / for actions";
-// The model providers' terms ask that people be told beside the answers that this is AI and must
-// be checked: here, and in the empty conversation (`chat.zig` `HELLO_SUB`).
-const TIP = "AI can be wrong: check its work.\nEnter sends · Shift+Enter a new line · " ++
-    "Alt+Enter sends at once";
 
 /// The menu's card while it is up, then the box with its bar.
 pub fn draw(w: *Writer, in: view.Inputs) Writer.Error!void {
@@ -32,30 +28,39 @@ pub fn draw(w: *Writer, in: view.Inputs) Writer.Error!void {
     try rec.attr(w, "label", ASKS);
     try rec.attr(w, "command", "agent.send");
     try rec.attr(w, "input", "agent.draft");
-    try rec.attr(w, "tooltip", TIP);
     try bar(w, in);
     assert(w.buffer[w.end - 1] == '\n');
 }
 
-/// The `@` and `/` menu in a card of its own above the box. The view runs the nodes of its keys
-/// (`keys`) for Up, Down, Enter or Tab and Escape while it is there (`field.zig` `chatKeys`).
+/// Rows of the `@` and `/` menu seen at once; more of them scroll.
+const ROWS = 10;
+
+/// The `@` and `/` menu in a card of its own above the box, the highlighted row in sight. The view
+/// runs the nodes of its keys (`keys`) for Up, Down, Enter or Tab and Escape while it is there
+/// (`field.zig` `chatKeys`).
 fn menu(w: *Writer, in: view.Inputs) Writer.Error!void {
     if (in.menu.len == 0) return;
     assert(in.menu_at < in.menu.len);
-    try view.node(w, "agent.menu", "panel", "agent.dock", "chat-queue");
+    const style = if (in.menu.len > ROWS) "chat-menu-long" else "chat-menu";
+    try view.node(w, "agent.menu", "scroll", "agent.dock", style);
     var id: [32]u8 = undefined;
+    try rec.attr(w, "value", view.print(&id, "agent.menu.m{d}", .{in.menu_at}));
     for (in.menu, 0..) |c, k| {
-        const style = if (k == in.menu_at) "chat-menu-on" else "chat-menu-row";
-        try view.node(w, view.print(&id, "agent.menu.m{d}", .{k}), "item", "agent.menu", style);
+        const look = if (k == in.menu_at) "chat-menu-on" else "chat-menu-row";
+        try view.node(w, view.print(&id, "agent.menu.m{d}", .{k}), "item", "agent.menu", look);
         try rec.attr(w, "label", c.label);
         if (c.note.len > 0) try rec.attr(w, "accel", c.note);
         try rec.attr(w, "tooltip", c.label);
         try rec.attr(w, "command", view.print(&id, "agent.pick.m{d}", .{k}));
     }
+    if (in.menu_more == 0) return;
+    var buf: [48]u8 = undefined;
+    const more = view.print(&buf, "{d} more: type a part of the name", .{in.menu_more});
+    try view.label(w, "agent.menu.more", "agent.menu", "chat-step-metric", more);
 }
 
-/// The nodes the composer's keys press, as rows of the ⋮ menu: the menu's while it is up, and
-/// Cancel and Send immediately while a turn runs.
+/// The nodes the composer's keys press, as rows of the ⋮ menu: the menu's while it is up, what
+/// Escape shuts or stops, and Send at once while a turn runs.
 pub fn keys(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(in.gate == .open);
     if (in.menu.len > 0) {
@@ -64,12 +69,18 @@ pub fn keys(w: *Writer, in: view.Inputs) Writer.Error!void {
         try view.item(w, "agent.menu.pick", "Take the suggestion (Enter)", "agent.pick.pick");
         try view.item(w, "agent.menu.close", "Close the suggestions (Esc)", "agent.pick.close");
     }
-    if (!in.busy) return;
-    try view.item(w, "agent.stop", "Cancel (Esc)", "agent.cancel");
-    try view.item(w, chat.NOW_NODE, "Send immediately (Alt+Enter)", "agent.send");
+    if (in.pane.back != null) {
+        try view.item(w, "agent.stop", "Close the undo question (Esc)", "agent.edit.cancel");
+    } else if (in.busy) try view.item(w, "agent.stop", "Stop (Esc)", "agent.cancel");
+    if (in.busy) try view.item(w, chat.NOW_NODE, "Send at once (Alt+Enter)", "agent.send");
+    for (in.pane.queued) |q| if (!q.now) { // what Alt+Enter sends of an empty box
+        var buf: [32]u8 = undefined;
+        const go = view.print(&buf, "agent.edit.n{d}", .{q.id});
+        return view.item(w, "agent.send.queued", "Send the first queued message at once", go);
+    };
 }
 
-/// The box's bar: Add context, the model, then at the right what the agent may do and the button.
+/// The box's bar: Add context, the model, then at the right what the agent may do and the buttons.
 fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(in.gate == .open);
     const start = w.end;
@@ -89,28 +100,39 @@ fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
     try models(w, in);
     try view.node(w, "agent.bar.spacer", "panel", "agent.bar", "spacer");
     try mode(w, in);
-    try button(w, in);
+    try buttons(w, in);
     assert(w.end > start);
 }
 
-/// Send, Queue or Stop: the one round button. Stop only while the box is empty.
-fn button(w: *Writer, in: view.Inputs) Writer.Error!void {
+/// Send, or while a turn runs Stop and Queue.
+fn buttons(w: *Writer, in: view.Inputs) Writer.Error!void {
     const has = std.mem.trim(u8, in.pane.draft.items, " \t\r\n").len > 0;
-    const stops = in.busy and !has;
-    const id = if (stops) "agent.halt" else "agent.send";
-    const style = if (stops) "chat-stopping" else if (has) "chat-send" else "chat-send-off";
-    try view.node(w, id, "button", "agent.bar", style);
-    const name = if (stops)
-        "Cancel (Esc or Ctrl+D)"
-    else if (in.busy)
-        "Queue message (Enter) · Send immediately (Alt+Enter)"
+    if (in.busy) {
+        const halt = "Stop (Esc or Ctrl+D)";
+        try round(w, "agent.halt", "chat-stopping", halt, icons.ICON_STOP, "agent.cancel");
+    }
+    const name = if (in.busy)
+        "Send when the agent is done (Enter) · at once (Alt+Enter)"
     else
-        "Send (Enter)";
-    try rec.attr(w, "label", name);
-    try rec.attr(w, "icon", if (stops) icons.ICON_STOP else icons.ICON_SEND);
-    try rec.attr(w, "tooltip", name);
+        "Send (Enter) · Shift+Enter begins a new line";
+    const style = if (has) "chat-send" else "chat-send-off";
     // Nothing to send: it has no command, so it takes no click.
-    if (stops or has) try rec.attr(w, "command", if (stops) "agent.cancel" else "agent.send");
+    try round(w, "agent.send", style, name, icons.ICON_SEND, if (has) "agent.send" else "");
+}
+
+fn round(
+    w: *Writer,
+    id: []const u8,
+    style: []const u8,
+    name: []const u8,
+    icon: []const u8,
+    command: []const u8,
+) Writer.Error!void {
+    try view.node(w, id, "button", "agent.bar", style);
+    try rec.attr(w, "label", name);
+    try rec.attr(w, "icon", icon);
+    try rec.attr(w, "tooltip", name);
+    if (command.len > 0) try rec.attr(w, "command", command);
 }
 
 /// What the agent may do, and Dangerously Allow with it (`danger.zig`).

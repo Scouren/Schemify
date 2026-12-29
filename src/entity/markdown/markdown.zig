@@ -65,6 +65,9 @@ pub const Sink = struct {
     n: u32 = 0,
     /// Something did not fit and was dropped (text past `text.len`, styles past `spans.len`).
     full: bool = false,
+    /// A byte of the text: `target` is the address of the link it is in ("" none).
+    probe: u32 = std.math.maxInt(u32),
+    target: []const u8 = "",
 
     /// A point `rewind` can go back to.
     pub const Mark = struct { len: u32, n: u32 };
@@ -470,9 +473,11 @@ fn isWord(b: ?u8) bool {
 pub fn inlines(src: []const u8, notes: []const []const u8, s: *Sink) void {
     var flags: u8 = 0;
     var link: ?Link = null;
+    var linked: u32 = 0; // where its text began
     var i: usize = 0;
     while (i < src.len and !s.full) {
         if (link) |l| if (i >= l.close) {
+            if (linked <= s.probe and s.probe < s.len) s.target = src[l.close + 2 .. l.end];
             link = null;
             flags &= ~LINK;
             if (i == l.close) {
@@ -511,6 +516,7 @@ pub fn inlines(src: []const u8, notes: []const []const u8, s: *Sink) void {
                 }
                 if (link == null) if (linkAt(src, i)) |l| {
                     link = l;
+                    linked = s.len;
                     flags |= LINK;
                     i += 1;
                     continue;

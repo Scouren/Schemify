@@ -183,6 +183,8 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
     // A scroll pane is a viewport: it may be smaller than its rows (else it takes their
     // whole height and spills over what lies under it, the chooser's Cancel button).
     s.shrink = true;
+    // One that grows and has a height is as tall as its rows, up to that, and gives way.
+    if (p.get(.grow) != 0 and p.get(.height) != 0) s.max[1] = p.px(.height);
     s.scroll[1] = w.ch.kept(w.m.t.nodes.items(.id)[i], 0);
     // Beside its bar, once it has one: a key at a row's right edge is not under it.
     const bar = w.f.lastRect(idOf(w.m.t, i).with(3));
@@ -230,12 +232,17 @@ pub fn jumps(w: *const Walk, i: NodeIx) bool {
 }
 
 /// Scroll to bottom: a round button over the log's end while that is out of sight, with how many
-/// rows are below on it; a click goes there. It takes no room: the log is as tall without it.
+/// messages came since it was in sight (of the `value` there are); a click goes there. It takes no
+/// room: the log is as tall without it.
 pub fn jump(w: *Walk, i: NodeIx, p: Props) void {
     const log = w.m.s.find(LOG) orelse return;
     const hs = &w.ch.tall;
     assert(jumps(w, i));
-    if (hs.pane != log or w.ch.kept(log, 0) >= hs.max - 1) return;
+    const all = std.fmt.parseInt(u32, w.str(i, .value), 10) catch 0;
+    if (hs.pane != log or w.ch.kept(log, 0) >= hs.max - 1) {
+        hs.seen = all;
+        return;
+    }
     const at = w.f.lastRect(idOf(w.m.t, w.m.t.nodes.find(log) orelse return));
     const in = w.f.lastRect(idOf(w.m.t, w.parent().?.node));
     if (at.y1 <= at.y0) return;
@@ -256,21 +263,21 @@ pub fn jump(w: *Walk, i: NodeIx, p: Props) void {
         .clickable = true,
     });
     overlay.tipTarget(w, i, r);
-    if (hs.below > 0) jumpCount(w, side, hs.below);
+    if (all > hs.seen) jumpCount(w, side, all - hs.seen);
     if (!r.clicked) return;
     w.ch.keep(log, hs.max);
     w.f.ctx.waker.post();
 }
 
 /// The number on the button's corner.
-fn jumpCount(w: *Walk, side: f32, below: u32) void {
+fn jumpCount(w: *Walk, side: f32, new: u32) void {
     const row = w.m.t.styles.row(w.m.s.find(JUMP_N) orelse return);
     if (row == ui.NO_STYLE) return;
-    assert(below > 0);
+    assert(new > 0);
     const p = Props.ofClass(w.m.t, row, .label);
     var buf: [8]u8 = undefined;
     // tidy: allow(swallowed-error) two digits fit
-    const n = if (below > 99) "99+" else std.fmt.bufPrint(&buf, "{d}", .{below}) catch return;
+    const n = if (new > 99) "99+" else std.fmt.bufPrint(&buf, "{d}", .{new}) catch return;
     var s = look.frame(p);
     s.float = true;
     s.offset = .{ side - p.px(.height) + JUMP_OUT, -JUMP_OUT };
@@ -340,23 +347,34 @@ pub fn scrollEnd(w: *Walk, i: NodeIx) void {
     if (off != cur) w.ch.keep(id, off);
 }
 
-/// Px pane `i` at `view` scrolls for the field or button that just got the keyboard: Tab and a
-/// refused value of the properties form go to rows out of sight. Once each: the wheel may leave it.
+/// Px pane `i` at `view` scrolls for what is to be seen in it: the field or button of the
+/// properties form or of the chat that just got the keyboard (Tab and a refused value go to rows
+/// out of sight), or the node its `value` names (a menu's highlighted row). Once each: the wheel
+/// may leave it.
 fn reveal(w: *Walk, i: NodeIx, view: lcgf.types.Rect) f32 {
     const t = w.m.t;
-    const at = if (w.ch.keyed != ui.NO_NODE) w.ch.keyed else w.focus;
-    const mine = at != ui.NO_NODE and at > i and at < t.nodes.items(.end)[i];
-    if (!mine or !keyed.reveals(w, at)) return 0;
+    const at = toSee(w, i) orelse return 0;
     const id = t.nodes.items(.id)[at];
     const r = w.f.lastRect(idOf(t, at));
     if (w.ch.revealed == id or r.y1 <= r.y0) return 0; // not laid out yet: the next frame
     w.ch.revealed = id;
     assert(view.y1 >= view.y0);
-    const over = r.y0 - REVEAL_PX - view.y0;
-    const under = r.y1 + REVEAL_PX - view.y1;
+    const gap: f32 = if (keyed.inForm(w, at)) REVEAL_PX else 4;
+    const over = r.y0 - gap - view.y0;
+    const under = r.y1 + gap - view.y1;
     const by = if (over < 0) over else @max(under, 0);
     if (by != 0) w.f.ctx.waker.post();
     return by;
+}
+
+fn toSee(w: *const Walk, i: NodeIx) ?NodeIx {
+    const t = w.m.t;
+    const name = t.nodes.items(.id)[i];
+    const named = t.nodes.prop(.value)[i];
+    if (named != .none and !tall.windowed(w.m.s.get(name))) return t.nodes.find(named);
+    const at = if (w.ch.keyed != ui.NO_NODE) w.ch.keyed else w.focus;
+    if (at == ui.NO_NODE or at <= i or at >= t.nodes.items(.end)[i]) return null;
+    return if (w.ch.keyed != ui.NO_NODE or keyed.reveals(w, at)) at else null;
 }
 
 /// Pane `i`'s scroll bar over its right edge when its rows overflow it by `limit` px: a thumb

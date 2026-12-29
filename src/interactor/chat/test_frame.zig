@@ -57,13 +57,13 @@ test "budgets (SCHEMIFY_BUDGET=1, ReleaseFast): keeping and searching the conver
         // A step of it: what the frame does now; the writer's thread does the rest.
         var e: history.Enc = .{};
         defer e.deinit(std.heap.smp_allocator);
-        _ = try e.update(std.heap.smp_allocator, &r);
+        _ = try e.update(std.heap.smp_allocator, &r, "A chat");
         var made: f64 = std.math.inf(f64);
         for (0..10) |_| {
             _ = arena.reset(.retain_capacity);
             try r.patch(t.allocator, r.len() - 1, .ok, null, null);
             const t0 = std.Io.Timestamp.now(t.io, .awake);
-            const rows = try e.update(std.heap.smp_allocator, &r);
+            const rows = try e.update(std.heap.smp_allocator, &r, "A chat");
             const a = arena.allocator();
             std.mem.doNotOptimizeAway(try picks.write(a, .{}, rows));
             made = @min(made, ms(t0));

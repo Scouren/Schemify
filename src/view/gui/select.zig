@@ -58,6 +58,24 @@ pub const Select = struct {
     /// What the last Ctrl+C copied is `out[0..copied]`, until the next.
     copied: u32 = 0,
 
+    // ---- the words looked for, marked in the node's texts
+    find: []const u8 = "",
+    tint: Color = .transparent,
+    keeps: bool = false,
+    /// Texts with a match that are not laid out yet, this frame and the last.
+    missed: u32 = 0,
+    missed_was: u32 = 0,
+    /// The place under the pointer in this node, while it rests on a letter.
+    over: ?At = null,
+
+    /// Before a frame's first node: matches that were not laid out are marked in one more frame.
+    /// The toolkit keeps few runs, and those past them never are: only a change asks for it.
+    pub fn frame(s: *Select, f: *Frame) void {
+        if (s.missed != s.missed_was) f.ctx.waker.post();
+        s.missed_was = s.missed;
+        s.missed = 0;
+    }
+
     /// Whether anything is selected.
     pub fn any(s: *const Select) bool {
         return s.key != 0 and (s.from.before(s.to) or s.to.before(s.from));
@@ -79,6 +97,8 @@ pub const Select = struct {
         s.released = r.clicked and s.key == key;
         s.drag = r.held and s.key == key and !r.pressed;
         s.leaf = 0;
+        s.over = null;
+        s.find = "";
         s.hit = .{};
         s.near = std.math.inf(f32);
         s.len = 0;
@@ -89,14 +109,24 @@ pub const Select = struct {
         f.setCursor(.text, r.hovered);
     }
 
-    /// Opens leaf `text`'s box `id`, under its selection bands; returns the key its run is kept
-    /// under. The caller draws the text in it, hands it to `kept` and closes the box.
+    /// Opens leaf `text`'s box `id`, under the marks of the words looked for and its selection
+    /// bands. The caller draws the text in it, hands it to `kept` and closes the box.
     pub fn open(s: *Select, f: *Frame, id: Id, style: lcgf.types.Style, text: []const u8, band: Color) void {
         _ = f.open(id, style);
         const k = s.leaf;
         s.leaf += 1;
-        if (!s.live) return;
+        const finds = s.find.len > 0 and std.ascii.findIgnoreCase(text, s.find) != null;
+        s.keeps = s.live or finds;
+        if (!s.keeps) return;
         const run = f.keptRun(runKey(s.node, k), text);
+        if (finds and run == null) s.missed += 1;
+        if (finds) if (run) |lines| {
+            var at: usize = 0;
+            while (std.ascii.findIgnoreCasePos(text, at, s.find)) |i| : (at = i + s.find.len) {
+                bands(f, lines, text, i, i + s.find.len, s.tint);
+            }
+        };
+        if (!s.live) return;
         s.aim(f, f.lastRect(id), k, text, run);
         if (s.key != s.node or !s.any()) return;
         const lo, const hi = if (s.from.before(s.to)) .{ s.from, s.to } else .{ s.to, s.from };
@@ -105,28 +135,13 @@ pub const Select = struct {
         const b = if (k == hi.leaf) @min(hi.byte, text.len) else text.len;
         if (a >= b) return;
         if (s.copy) s.take(text[a..b]);
-        const lines = run orelse return;
-        for (lines.starts, lines.tops, 0..) |start, top, i| {
-            const last = i + 1 == lines.starts.len;
-            const stop = if (last) text.len else lines.starts[i + 1];
-            const x = @max(a, start);
-            const y = @min(b, stop);
-            if (x >= y) continue;
-            const x1 = if (y == stop) lines.ends[i] else lines.xs[y];
-            const bottom = if (last) lines.height else lines.tops[i + 1];
-            _ = f.leaf(.none, .{
-                .float = true,
-                .offset = .{ lines.xs[x], top },
-                .size = .{ .px(@max(x1 - lines.xs[x], 1)), .px(bottom - top) },
-                .fill = band,
-            });
-        }
+        if (run) |lines| bands(f, lines, text, a, b, band);
     }
 
     /// The text leaf of the box just opened is `n`.
     pub fn kept(s: *const Select, f: *Frame, n: lcgf.types.Node) void {
         assert(s.leaf > 0);
-        if (s.live) f.keepText(n, runKey(s.node, s.leaf - 1), null);
+        if (s.keeps) f.keepText(n, runKey(s.node, s.leaf - 1), null);
     }
 
     /// Ends the walk: the press or the drag lands, a copy is handed to the system.
@@ -147,8 +162,13 @@ pub const Select = struct {
 
     /// The pointer's place, if leaf `k` in `box` is the nearest so far.
     fn aim(s: *Select, f: *Frame, box: lcgf.types.Rect, k: u32, text: []const u8, run: ?lcgf.kept.Kept.Run) void {
-        if (!s.press and !s.drag) return;
         const p = f.in.pointer;
+        const inside = p[0] >= box.x0 and p[0] < box.x1 and p[1] >= box.y0 and p[1] < box.y1;
+        if (inside) if (run) |lines| {
+            const byte = byteAt(lines, text, p[0] - box.x0, p[1] - box.y0);
+            s.over = .{ .leaf = k, .byte = byte };
+        };
+        if (!s.press and !s.drag) return;
         const dy = @max(box.y0 - p[1], p[1] - box.y1, 0);
         const dx = @max(box.x0 - p[0], p[0] - box.x1, 0);
         const far = dy * 4096 + dx;
@@ -215,6 +235,34 @@ test "the word at a place of a text" {
     try t.expectEqualStrings("M2.g", wordAt(text, text.len));
     try t.expectEqualStrings("", wordAt(", ", 1));
     try t.expectEqualStrings("", wordAt("", 0));
+}
+
+/// A band of `color` behind bytes `a..b` of `text`, laid out as `lines`: one a line.
+fn bands(
+    f: *Frame,
+    lines: lcgf.kept.Kept.Run,
+    text: []const u8,
+    a: usize,
+    b: usize,
+    color: Color,
+) void {
+    assert(a <= b);
+    assert(b <= text.len);
+    for (lines.starts, lines.tops, 0..) |start, top, i| {
+        const last = i + 1 == lines.starts.len;
+        const stop = if (last) text.len else lines.starts[i + 1];
+        const x = @max(a, start);
+        const y = @min(b, stop);
+        if (x >= y) continue;
+        const x1 = if (y == stop) lines.ends[i] else lines.xs[y];
+        const bottom = if (last) lines.height else lines.tops[i + 1];
+        _ = f.leaf(.none, .{
+            .float = true,
+            .offset = .{ lines.xs[x], top },
+            .size = .{ .px(@max(x1 - lines.xs[x], 1)), .px(bottom - top) },
+            .fill = color,
+        });
+    }
 }
 
 fn runKey(node: u64, leaf: u32) u64 {

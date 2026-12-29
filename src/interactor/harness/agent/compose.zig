@@ -56,13 +56,18 @@ pub const Said = union(enum) {
     help: []const u8,
 };
 
-/// The `/help` note.
-pub const HELP = "Type what you want done; /clear starts over, /compact [focus] " ++
-    "summarizes the conversation to make room, /model picks the model. @ names a project file, " ++
-    "/ a plugin or a skill to use. A skill is a file you write: skills/<name>/SKILL.md in your " ++
-    "config folder (or ~/.agents/skills) for every project, or in the project (the agent opens " ++
-    "those itself only once you trust it). " ++ SKILLS ++ " The tools of the plugins you " ++
-    "installed, and their skills, reach the agent on their own.";
+/// The `/help` note, Markdown.
+pub const HELP = "Type what you want done. Besides words, the box takes\n\n" ++
+    "- `@` and a name: a file or folder of the project\n" ++
+    "- `/` and a name: a plugin or a skill to use\n" ++
+    "- `/model` and a part of a name: another model\n" ++
+    "- `/skills`: your skills, on, off or new\n" ++
+    "- `/compact`: sums the chat up to make room\n" ++
+    "- `/clear`: a new chat\n\n" ++
+    "Enter sends, Shift+Enter begins a new line. While the agent works Enter puts the message " ++
+    "in a queue, Alt+Enter sends it at once, and Escape stops the agent.\n\n" ++
+    "A skill is a file you write, `skills/<name>/SKILL.md` in your config folder or in the " ++
+    "project. The agent opens the project's own only once you trust it.";
 
 /// What a sent `/skills` says: the list is the composer's menu.
 pub const SKILLS = "/skills and a blank list them over the box; /skills on <name>, off <name> " ++

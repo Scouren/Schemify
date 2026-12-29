@@ -23,8 +23,8 @@ const agents = @import("../../entity/agent/agents.zig");
 const compose = harness.compose;
 pub const Choice = presenter.Choice;
 
-/// Rows shown.
-pub const SHOWN = 10;
+/// Rows listed; the menu says how many more there are.
+pub const SHOWN = 100;
 /// Files and folders listed.
 pub const FILES_MAX = 4096;
 /// Folders deep they are looked for.
@@ -54,6 +54,8 @@ pub const Menu = struct {
     shut: ?u32 = null,
     hl: u32 = 0,
     n: u32 = 0,
+    /// Names that fit the word and are not listed.
+    more: u32 = 0,
     shown: [SHOWN]Choice = undefined,
     all: []const Choice = &.{},
     /// What it lists: what the word could name, the skills themselves, or the models.
@@ -111,7 +113,7 @@ pub const Menu = struct {
         m.start = t.start;
         m.end = @intCast(caret);
         m.hl = 0;
-        m.n = best(m.all, t.word, &m.shown);
+        m.n, m.more = best(m.all, t.word, &m.shown);
         m.open = m.n > 0;
         return true;
     }
@@ -155,6 +157,7 @@ pub fn draft(c: *Chat, text: []const u8) !void {
     c.menu.models = offers.of(c, c.conv.cfg.which);
     const other = try c.menu.typed(&c.h, c.pane.draft.items, caret);
     if (other or was != nothing(text)) c.key +%= 1;
+    if (nothing(text)) c.conv.queue.place = 0; // a message taken out to be edited is given up
     assert(c.pane.draft.items.len == text.len);
 }
 
@@ -324,13 +327,17 @@ fn plain(name: []const u8) bool {
     return std.unicode.utf8ValidateSlice(name);
 }
 
-/// The best rows of `all` for `word`, best first, into `out`; how many. With no word yet, they
-/// keep the list's order; letters merely in order count only when nothing fits better.
-pub fn best(all: []const Choice, word: []const u8, out: *[SHOWN]Choice) u32 {
+/// The best rows of `all` for `word`, best first, into `out`: how many, and how many more fit. With
+/// no word yet, they keep the list's order; letters merely in order count only when nothing fits
+/// better.
+pub fn best(all: []const Choice, word: []const u8, out: *[SHOWN]Choice) struct { u32, u32 } {
     var ranks: [SHOWN]u32 = undefined;
     var n: u32 = 0;
+    var fit: u32 = 0;
+    var loose: u32 = 0;
     for (all) |c| {
         const r = rank(c.label, word) orelse continue;
+        if (r < LETTERS) fit += 1 else loose += 1;
         var at = n;
         while (at > 0 and if (word.len == 0)
             r < ranks[at - 1]
@@ -349,7 +356,7 @@ pub fn best(all: []const Choice, word: []const u8, out: *[SHOWN]Choice) u32 {
     while (n > 0 and ranks[0] < LETTERS and ranks[n - 1] == LETTERS) n -= 1;
     assert(n <= SHOWN);
     assert(n <= all.len);
-    return n;
+    return .{ n, (if (fit > 0) fit else loose) - n };
 }
 
 /// The rank of a path that only has the word's letters, in order.
@@ -397,17 +404,17 @@ test "the best rows: a name before its path, any case, letters in order, at most
     var all: [names.len]Choice = undefined;
     for (names, &all) |n, *c| c.* = .{ .label = n };
     var out: [SHOWN]Choice = undefined;
-    try t.expectEqual(@as(u32, 4), best(&all, "amp", &out));
+    try t.expectEqual(.{ 4, 0 }, best(&all, "amp", &out));
     const want = [_][]const u8{
         "amp/", "lib/Amp.shcomp", "a/my_amp.va", "lib/amp/readme.md",
     };
     for (want, out[0..4]) |w, g| try t.expectEqualStrings(w, g.label);
-    try t.expectEqual(@as(u32, 1), best(&all, "axp", &out)); // nothing fits better
-    try t.expectEqual(@as(u32, COMMANDS.len), best(&COMMANDS, "", &out));
+    try t.expectEqual(.{ 1, 0 }, best(&all, "axp", &out)); // nothing fits better
+    try t.expectEqual(.{ COMMANDS.len, 0 }, best(&COMMANDS, "", &out));
     try t.expectEqualStrings("clear", out[0].label); // the list's order
-    const many: [20]Choice = @splat(.{ .label = "same" });
-    try t.expectEqual(@as(u32, SHOWN), best(&many, "", &out));
-    try t.expectEqual(@as(u32, 0), best(&all, "zzz", &out));
+    const many: [SHOWN + 7]Choice = @splat(.{ .label = "same" });
+    try t.expectEqual(.{ SHOWN, 7 }, best(&many, "", &out));
+    try t.expectEqual(.{ 0, 0 }, best(&all, "zzz", &out));
 }
 
 test "picking a row writes it over the word, quoted when it has a blank" {

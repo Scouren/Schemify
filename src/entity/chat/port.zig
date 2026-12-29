@@ -33,6 +33,10 @@ pub const ChatPort = struct {
     clicks: std.ArrayList(Click) = .empty,
     /// The harness is present (the chat can run tools).
     flow: bool = false,
+    /// The person just opened the pane: its message box takes the keyboard at the chat's next tick.
+    opened: bool = false,
+    /// What of the agent a person does not see while the pane is shut: the status bar says it.
+    unseen: enum { nothing, works, waits, done } = .nothing,
 
     /// Frees every string.
     pub fn deinit(p: *ChatPort, gpa: Allocator) void {

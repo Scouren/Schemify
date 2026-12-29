@@ -211,7 +211,7 @@ test "Accept all leaves a stack its card lists only some of; its own Accept take
     try has(&w, "and 6 more: Review shows them");
     try w.click(.agent_accept_all, "");
     try t.expectEqual(@as(usize, 1), waiting(&w));
-    try t.expect(std.mem.indexOf(u8, w.ed().status(), "longer than their cards") != null);
+    try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "longer than their cards") != null);
     try w.click(.agent_approve, try markOf(&w, 1));
     try t.expectEqual(@as(usize, 0), waiting(&w));
     // A value too long to show whole is such a change too.
@@ -302,7 +302,7 @@ test "an ask is pinned with its call; Deny with words answers no and says them" 
     // Without words it says so and answers nothing.
     try w.click(.agent_deny, words);
     try t.expectEqual(.running, World.ask(v, id)[0]);
-    try t.expect(std.mem.indexOf(u8, w.ed().status(), "Type what") != null);
+    try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "Type here what") != null);
     try w.click(.agent_draft, "use the saved run instead");
     // Only the node that is drawn: no other spelling of it.
     for ([_][]const u8{ "w", "99w", "5x", "" }) |bad| try w.click(.agent_deny, bad);
@@ -401,14 +401,15 @@ test "find steps through the matches, newest first, and opens the run one is fol
     try w.frame();
     try has(&w, "label \"2 of 2\"");
     try has(&w, "  value \"agent.r3\"\n");
-    try send(&w, "agent.toggle", "READ", "agent.find.text", .user);
-    try w.frame();
+    try w.click(.agent_toggle, "find_prev");
     try has(&w, "label \"1 of 2\"");
     try has(&w, "  value \"agent.r0\"\n");
     try has(&w, "node agent.r0 panel"); // its run was folded
-    try w.click(.agent_toggle, "find_prev"); // the oldest stays
-    try has(&w, "label \"1 of 2\"");
     try w.click(.agent_toggle, "find_next");
+    try has(&w, "label \"2 of 2\"");
+    try w.click(.agent_toggle, "find_next"); // round the ends
+    try has(&w, "label \"1 of 2\"");
+    try w.click(.agent_toggle, "find_prev");
     try has(&w, "label \"2 of 2\"");
     try w.click(.agent_toggle, "find");
     try t.expect(!w.drawn("agent.find.text"));

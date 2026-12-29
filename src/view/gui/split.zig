@@ -31,7 +31,7 @@ pub fn splitCell(w: *const Walk, split: NodeIx, i: NodeIx, s: Style) Style {
     if (out.size[along].kind != .px) return out;
     // It is held to the room the pane beside it leaves, from the split's last rect; the px it is
     // kept at stay, for when there is room again.
-    if (total > 0) out.size[along].v = held(t, split, out.size[along].v, total);
+    if (total > 0) out.size[along].v = held(w, split, out.size[along].v, total);
     // Beside a scroll pane it does not give way either: LCGF sizes the column by all the scroll
     // pane's rows and would take that overflow from this pane, down to nothing.
     if (t.nodes.items(.kind)[beside] == .scroll) out.shrink = false;
@@ -48,16 +48,28 @@ fn gapOf(split: Props) f32 {
 const PANE_MIN = [2]f32{ 150, 80 };
 const MAIN_MIN = [2]f32{ 320, 200 };
 
+/// The agent's pane under the canvas: its composer, with a question and its answers.
+const CHAT_MIN: f32 = 300;
+
+/// The px pane `kept` has at least along axis `along`.
+fn least(w: *const Walk, kept: NodeIx, along: usize) f32 {
+    const t = w.m.t;
+    const chat = if (w.m.s.find("agent.pane")) |s| t.nodes.find(s) orelse 0 else 0;
+    const holds = chat > kept and chat < t.nodes.items(.end)[kept];
+    return if (holds and along == 1) CHAT_MIN else PANE_MIN[along];
+}
+
 /// `px` of the kept pane of `split`, which is `total` px long, inside what both its panes need;
 /// where there is no room for both, the kept one has its least.
-fn held(t: *const ui.UiTables, split: NodeIx, px: f32, total: f32) f32 {
+fn held(w: *const Walk, split: NodeIx, px: f32, total: f32) f32 {
+    const t = w.m.t;
     const sp = Props.of(t, split);
     const along: usize = if (sp.row()) 0 else 1;
     const kept = keptPane(t, split);
     const beside = if (kept == split + 1) t.nodes.next(kept) else split + 1;
-    const least = @min(PANE_MIN[along], total);
+    const low = @min(least(w, kept, along), total);
     assert(beside < t.nodes.items(.end)[split]);
-    return std.math.clamp(px, least, @max(total - gapOf(sp) - need(t, beside, along), least));
+    return std.math.clamp(px, low, @max(total - gapOf(sp) - need(t, beside, along), low));
 }
 
 /// The px pane `i` needs: a split along the same axis needs those of both its panes.
@@ -165,7 +177,7 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const at = w.f.in.pointer[a];
     const px = if (lead) at - lo - gap / 2 else hi - at - gap / 2;
     const total = hi - lo;
-    const to = held(t, split, px, total);
+    const to = held(w, split, px, total);
     const dock = std.mem.startsWith(u8, w.m.s.get(t.nodes.items(.id)[split]), "dock.");
     w.ch.keep(t.nodes.items(.id)[split], if (dock or total <= 0) to else to / total);
 }

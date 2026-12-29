@@ -1,7 +1,8 @@
 //! What a conversation runs with, as its file ends (`history.zig` wrote the rows before it) and
 //! as `<state>/agent` holds it for the next one: the program, its model, how hard it thinks, and
-//! the program's id of the conversation to go on with. A chat's file lies in the project, so it is
-//! input: a name too long for the picker, or a word that is none, picks nothing. Pure.
+//! the program's id of the conversation to go on with, and what was written and not sent. A chat's
+//! file lies in the project, so it is input: a name too long for the picker, or a word that is
+//! none, picks nothing. Pure.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -15,6 +16,8 @@ pub const Pick = struct {
     model: []const u8 = "",
     effort: u3 = 0,
     session: []const u8 = "",
+    /// What the person wrote and did not send.
+    draft: []const u8 = "",
 };
 
 /// `p` as JSON behind `rows`, an unfinished chat file (`history.Enc`), or alone when that is "".
@@ -31,6 +34,10 @@ pub fn write(a: Allocator, p: Pick, rows: []const u8) Allocator.Error![]u8 {
     if (p.session.len > 0) {
         assert(agents.sessionId(p.session));
         try out.print(a, ",\"session\":\"{s}\"", .{p.session});
+    }
+    if (p.draft.len > 0) {
+        try out.appendSlice(a, ",\"draft\":");
+        try json.writeStr(p.draft, a, &out);
     }
     try out.appendSlice(a, "}\n");
     return out.toOwnedSlice(a);
@@ -54,6 +61,7 @@ pub fn of(a: Allocator, bytes: []const u8) Allocator.Error!Pick {
         .model = if (model.len > chat.pane.MODEL_MAX or std.mem.startsWith(u8, model, "-")) "" else model,
         .effort = if (known) @intFromFloat(effort) else 0,
         .session = if (agents.sessionId(session)) session else "",
+        .draft = str(&tree, top, "draft"),
     };
 }
 
@@ -66,7 +74,8 @@ test "a pick reads back as written; a file that says something else picks nothin
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const a = arena.allocator();
-    const p: Pick = .{ .model = "big \"one\"", .effort = 5, .session = "8c9b-1" };
+    var p: Pick = .{ .model = "big \"one\"", .effort = 5, .session = "8c9b-1" };
+    p.draft = "a\n\"b\"";
     for ([_][]const u8{ "", "{\"v\":1,\"rows\":[" }) |rows| {
         const got = try of(a, try write(a, p, rows));
         try t.expectEqualDeep(p, got);

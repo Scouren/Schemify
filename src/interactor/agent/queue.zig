@@ -17,6 +17,9 @@ pub const Queue = struct {
     items: std.ArrayList(Item) = .empty,
     next: u32 = 1,
     epoch: u32 = 0,
+    /// Where the next message goes: before message `id` (0: last). One taken out to be edited comes
+    /// back to its place.
+    place: u32 = 0,
 
     /// Frees every message.
     pub fn deinit(q: *Queue, gpa: Allocator) void {
@@ -37,7 +40,10 @@ pub const Queue = struct {
         if (q.full()) return;
         const own = try gpa.dupe(u8, text);
         errdefer gpa.free(own);
-        try q.items.append(gpa, .{ .id = q.next, .text = own, .now = now });
+        // Those that stood behind it may have been sent since: then it is the next.
+        const i = if (q.place == 0) q.items.items.len else q.at(q.place) orelse 0;
+        try q.items.insert(gpa, i, .{ .id = q.next, .text = own, .now = now });
+        q.place = 0;
         q.next += 1;
         q.epoch +%= 1;
     }
@@ -52,6 +58,14 @@ pub const Queue = struct {
         const i = q.at(id) orelse return null;
         q.epoch +%= 1;
         return q.items.orderedRemove(i).text;
+    }
+
+    /// `take`, to be edited: what is added next stands where it stood.
+    pub fn lift(q: *Queue, id: u32) ?[]u8 {
+        const i = q.at(id) orelse return null;
+        const list = q.items.items;
+        q.place = if (i + 1 < list.len) list[i + 1].id else 0;
+        return q.take(id);
     }
 
     /// Message `id` goes at the next step instead.

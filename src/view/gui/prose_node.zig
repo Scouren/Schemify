@@ -29,6 +29,8 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     s.cross = .start;
     const name = w.m.t.nodes.items(.id)[i];
     const output = std.mem.eql(u8, w.m.s.get(name), scroll.OUTPUT ++ ".text");
+    // A person's own message, as they typed it (`presenter/chat/said.zig`).
+    const plain = std.mem.endsWith(u8, w.m.s.get(name), ".said");
     if (!output) s.gap = @max(s.gap, @round(p.fontPx() * 0.45));
     const n = w.f.open(id, s);
     const r = w.f.lastRect(id);
@@ -37,9 +39,12 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     const sel: ?*select.Select = if (selectable) &w.ch.select else null;
     if (sel) |x| {
         const key = @as(u64, @backingInt(name)) + 1;
-        x.begin(w.f, key, w.f.interact(n, .button), w.ch.focus != .none);
+        // The mouse selects in it; Tab does not stop there.
+        const r_ = w.f.interact(n, .{ .hover = true, .click = true });
+        x.begin(w.f, key, r_, w.ch.focus != .none);
+        marks(w, x, w.m.s.get(name));
     }
-    prose.draw(w.f, .{
+    const link = prose.draw(w.f, .{
         .sel = sel,
         .id = id,
         .src = w.str(i, .value),
@@ -47,12 +52,13 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
         .pics = w.ch.pictures,
         .width = @max(r.x1 - r.x0 - s.pad[0] - s.pad[2], 0),
         .height = @max(p.px(.height) - s.pad[1] - s.pad[3], 0),
-        .how = if (output) .output else if (formula) .formula else .markdown,
+        .how = if (output) .output else if (plain) .plain else if (formula) .formula else .markdown,
         .good = classColor(w, "chat-plus"),
         .bad = classColor(w, "chat-minus"),
         // Not the consent cards': a theme gives these colours.
         .code = if (selectable) classColor(w, "chat-code") else null,
         .link = if (selectable) classColor(w, "chat-link") else null,
+        .lift = if (selectable) classProp(w, "chat-icon", .@"hover-bg") else null,
         .verdicts = selectable and std.mem.endsWith(u8, w.m.s.get(name), ".show"),
     }, &w.ch.prose);
     const does = w.m.t.nodes.items(.command)[i] != .none;
@@ -63,18 +69,40 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     }
     if (sel) |x| {
         x.end(w.f);
-        // What an open call shows: a click on a word of it goes to what the word names.
-        if (does and x.clicked()) if (x.word()) |said| {
-            w.out.push(.{ .command = .{ .node = i, .arg = said } });
-        };
+        const runs = does and x.clicked();
+        if (link.len > 0) {
+            w.f.setCursor(.pointer, true);
+            overlay.tipLink(w, i, link[prose.URL.len..]);
+            if (runs) w.out.push(.{ .command = .{ .node = i, .arg = link } });
+        } else if (runs and std.mem.endsWith(u8, w.m.s.get(name), ".show")) {
+            // What an open call shows: a click on a word of it goes to what the word names.
+            if (x.word()) |said| w.out.push(.{ .command = .{ .node = i, .arg = said } });
+        }
     }
     w.f.close();
 }
 
+/// The words looked for in the chat are marked in message `name`, stronger in the one shown.
+fn marks(w: *const Walk, x: *select.Select, name: []const u8) void {
+    const t = w.m.t;
+    const field = t.nodes.find(w.m.s.find("agent.find.text") orelse return) orelse return;
+    const log = t.nodes.find(w.m.s.find("agent.log") orelse return) orelse return;
+    const at = w.str(log, .value);
+    const here = at.len > 0 and std.mem.startsWith(u8, name, at) and
+        (name.len == at.len or name[at.len] == '.');
+    x.find = w.str(field, .value);
+    const prop: ui.StyleProp = if (here) .@"active-bg" else .bg;
+    x.tint = classProp(w, "chat-found", prop) orelse .transparent;
+}
+
 /// The text colour of class `class`; null when the UI has none of that name.
 fn classColor(w: *const Walk, class: []const u8) ?lcgf.types.Color {
+    return classProp(w, class, .fg);
+}
+
+fn classProp(w: *const Walk, class: []const u8, prop: ui.StyleProp) ?lcgf.types.Color {
     const sym = w.m.s.find(class) orelse return null;
     const row = w.m.t.styles.row(sym);
     if (row == ui.NO_STYLE) return null;
-    return Props.ofClass(w.m.t, row, .label).color(.fg);
+    return Props.ofClass(w.m.t, row, .label).color(prop);
 }

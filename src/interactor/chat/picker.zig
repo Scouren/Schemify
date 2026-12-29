@@ -56,6 +56,8 @@ pub const Picker = struct {
     open_drawer: bool = false,
     /// It has the search field.
     seek: bool = false,
+    /// The listed conversation whose name is edited in place.
+    naming: ?u32 = null,
     query: std.ArrayList(u8) = .empty,
 
     /// Nothing read, nothing searched.
@@ -103,6 +105,7 @@ pub fn open(c: *Chat, e: *Editor, seek: bool) !void {
     p.query.clearRetainingCapacity();
     p.open_drawer = true;
     p.seek = seek;
+    p.naming = null;
     e.showDialog(.chats, "dialog.chats");
     if (seek) e.dialogs.focus_next = "dialog.chats.search";
     assert(p.texts.len == c.past.len);

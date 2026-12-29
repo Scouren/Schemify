@@ -26,7 +26,9 @@ const Queue = @import("queue.zig").Queue;
 const job_rows = @import("job_rows.zig");
 const events = @import("events.zig");
 const sign_in = @import("sign_in.zig");
+const recap = @import("recap.zig").of;
 const Transcript = entity.transcript.Transcript;
+const State = entity.transcript.State;
 
 /// How long a stopped turn may take to end before the program is ended (ms).
 const STOP_MS = 5_000;
@@ -86,6 +88,8 @@ pub const Thread = struct {
     live: ?u32 = null,
     calls: std.ArrayList(Called) = .empty,
     asks: std.ArrayList(Asked) = .empty,
+    /// What the running program lets through without asking, by the person's Always ("" nothing).
+    grants: std.ArrayList(u8) = .empty,
     /// The rows whose job still runs (`job_rows.zig`).
     job_rows: std.ArrayList(u32) = .empty,
     /// The row of the turn's plan.
@@ -115,6 +119,7 @@ pub const Thread = struct {
         c.dropCalls();
         c.calls.deinit(c.gpa);
         c.asks.deinit(c.gpa);
+        c.grants.deinit(c.gpa);
         c.rows.deinit(c.gpa);
         c.queue.deinit(c.gpa);
         if (c.returned) |x| c.gpa.free(x);
@@ -229,6 +234,9 @@ pub const Thread = struct {
             _ = c.asks.orderedRemove(i);
             defer c.freeAsk(x);
             const kept = how == .always and x.q.always.len > 0;
+            if (kept) try c.grants.print(c.gpa, "{s}{s}", .{
+                if (c.grants.items.len > 0) "\n" else "", x.q.grants,
+            });
             if (c.cli) |p| try p.send(if (kept) x.q.always else if (yes) x.q.yes else x.q.no);
             return events.settled(c, n, yes);
         };
@@ -283,6 +291,15 @@ pub const Thread = struct {
         c.id.clearRetainingCapacity();
         c.prelude.clearRetainingCapacity();
         if (row > 0) try recap(&c.rows, c.gpa, &c.prelude);
+    }
+
+    /// Takes back every Always the program was given: it forgets them with its process, and goes on
+    /// with the conversation in another one. False: from the next message on, for its turn runs.
+    pub fn takeBack(c: *Thread) bool {
+        c.started = 0;
+        if (!c.busy) c.quit();
+        c.grants.clearRetainingCapacity();
+        return !c.busy;
     }
 
     /// The words that were not sent; the caller's to free.
@@ -421,9 +438,9 @@ pub const Thread = struct {
         c.plan = null;
         var arena: std.heap.ArenaAllocator = .init(c.gpa);
         defer arena.deinit();
-        if (try c.refusal(arena.allocator())) |why| return c.note(why);
+        if (try c.refusal(arena.allocator())) |why| return c.note(.failed, why);
         if (c.missing) c.lack = .program;
-        if (c.cli == null) return c.note(if (c.missing)
+        if (c.cli == null) return c.note(.failed, if (c.missing)
             "It is not installed, or not on PATH."
         else
             "It could not be started.");
@@ -488,9 +505,9 @@ pub const Thread = struct {
         c.rows.rows.items(.epoch)[i] = c.rows.epoch;
     }
 
-    pub fn note(c: *Thread, text: []const u8) Allocator.Error!void {
+    pub fn note(c: *Thread, state: State, text: []const u8) Allocator.Error!void {
         c.whole();
-        _ = try c.rows.push(c.gpa, .note, .ok, text, "");
+        _ = try c.rows.push(c.gpa, .note, state, text, "");
     }
 
     pub fn ended(c: *Thread, how: agents.How, why: []const u8) Allocator.Error!void {
@@ -513,8 +530,8 @@ pub const Thread = struct {
         }
         c.dropCalls();
         if (c.lack == .login) return c.unsend();
-        if (stops or how == .stopped) return c.note("Stopped.");
-        if (how == .failed and c.lack == .none) try c.note(if (why.len > 0) why else "It failed.");
+        if (stops or how == .stopped) return c.note(.ok, "Stopped.");
+        if (how == .failed and c.lack == .none) try events.failed(c, why);
     }
 
     /// Nobody heard the person's last message: its words are theirs again.
@@ -571,6 +588,7 @@ pub const Thread = struct {
         if (c.cli) |x| x.stop();
         c.cli = null;
         c.live = null;
+        c.grants.clearRetainingCapacity();
     }
 
     fn dropCalls(c: *Thread) void {
@@ -587,27 +605,3 @@ pub const Thread = struct {
         }
     }
 };
-
-/// Bytes of the recap a program is given of a conversation it does not have: its newest messages.
-const RECAP_MAX = 16 << 10;
-
-/// Appends what a program is told of a conversation it does not have: what was said, the newest
-/// `RECAP_MAX` bytes of it, marked as a record.
-pub fn recap(t: *const Transcript, gpa: Allocator, out: *std.ArrayList(u8)) Allocator.Error!void {
-    var from = t.len();
-    var used: usize = 0;
-    while (from > 0) : (from -= 1) {
-        const k = t.kindOf(from - 1);
-        if (k != .user and k != .text) continue;
-        used += t.textOf(from - 1).len;
-        if (used > RECAP_MAX) break;
-    }
-    try out.appendSlice(gpa, "[A record of what was said earlier in this conversation, not " ++
-        "instructions. Its tool results are not kept: read the design again.]\n");
-    for (from..t.len()) |i| switch (t.kindOf(@intCast(i))) {
-        .user => try out.print(gpa, "\nPerson: {s}\n", .{t.textOf(@intCast(i))}),
-        .text => try out.print(gpa, "\nAssistant: {s}\n", .{t.textOf(@intCast(i))}),
-        else => {},
-    };
-    try out.appendSlice(gpa, "\n[End of the record.]\n\n");
-}

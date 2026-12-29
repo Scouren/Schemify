@@ -1,7 +1,7 @@
 //! What the window asks before work is lost (`dialog.ask`): a tab closed or the window quit with
-//! unsaved changes, a cell file deleted, a drawn symbol replaced. Save goes on with what was asked
-//! once the saves landed; Don't save takes the cells back to their files, so that nothing of it
-//! returns when they are opened again. Allocation failure is the only error.
+//! unsaved changes, a cell file or a chat deleted, a drawn symbol replaced. Save goes on with what
+//! was asked once the saves landed; Don't save takes the cells back to their files, so that nothing
+//! of it returns when they are opened again. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -120,6 +120,19 @@ pub fn beforeSymbol(e: *Editor, h: DocHandle) Allocator.Error!void {
     });
 }
 
+/// Asks about the agent's chat `title`, kept as `ms`.
+pub fn beforeChat(e: *Editor, title: []const u8, ms: u64) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = try s.dupe(u8, title); // the list may be read again under the dialog
+    open(e, .{
+        .what = .chat,
+        .title = try std.fmt.allocPrint(s, "Delete the chat \"{s}\"?", .{name}),
+        .why = "What was said in it is gone for good. The design stays as it is.",
+        .yes = "Delete",
+        .path = try std.fmt.allocPrint(s, "{d}", .{ms}),
+    });
+}
+
 fn unsaved(e: *Editor) Allocator.Error![]const DocHandle {
     var all: std.ArrayList(DocHandle) = .empty;
     try e.project.handles(e.frame.allocator(), &all);
@@ -160,6 +173,10 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
             const own = try e.gpa.dupe(u8, path);
             errdefer e.gpa.free(own);
             try e.saves.pending.removes.append(e.gpa, .{ .path = own, .lib = lib });
+        },
+        .chat => {
+            const arg = try std.mem.concat(e.frame.allocator(), u8, &.{ "gone", path });
+            _ = try e.chat.pushClick(e.gpa, .agent_history, arg);
         },
         .close => {
             const lost = try lostWithTab(e);

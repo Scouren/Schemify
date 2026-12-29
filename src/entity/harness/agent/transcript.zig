@@ -13,7 +13,7 @@ const Allocator = std.mem.Allocator;
 /// Rows one transcript holds.
 pub const ROWS_MAX: u32 = 2048;
 /// The note at the cap.
-pub const FULL = "This conversation is too long to show more: start a new chat (/clear).";
+pub const FULL = "This chat is too long to show more: start a new one (/clear).";
 
 pub const Kind = enum(u3) {
     /// The person's message.
@@ -22,7 +22,7 @@ pub const Kind = enum(u3) {
     text,
     /// One tool call: `text` the step line, `detail` args and result.
     step,
-    /// An app note (a refusal, a stop, a restore).
+    /// An app note (a refusal, a stop, a restore); `failed`: something went wrong.
     note,
     /// A call that waits for the person's yes or no; `ask` is the harness's ask id.
     ask,
@@ -49,7 +49,8 @@ pub const Row = struct {
     start_ms: i64 = 0,
     end_ms: i64 = 0,
     text: Span,
-    /// A `step`: `args: <json>\n\nresult: <text>`; an `ask`: what took it.
+    /// A `step`: `args: <json>\n\nresult: <text>`; an `ask`: what took it ("" the person's plain
+    /// yes or no), the tool it is about and what that would run, a line each (`Asked`).
     detail: Span = .{},
     /// Parts of a step's `detail` (`result.off` 0: none yet).
     args: Span = .{},
@@ -73,6 +74,9 @@ comptime {
 /// Markdown body, each "" when it has none.
 pub const Show = struct { target: []const u8 = "", sum: []const u8 = "", body: []const u8 = "" };
 
+/// The parts of an ask row's `detail`: "" what an older file does not say.
+pub const Asked = struct { how: []const u8, tool: []const u8, what: []const u8 };
+
 /// Whether code point `c` draws nothing or turns the text around it: never shown as itself.
 pub fn hidden(c: u21) bool {
     return switch (c) {
@@ -82,6 +86,29 @@ pub fn hidden(c: u21) bool {
         0xe0000...0xe007f => true,
         else => false,
     };
+}
+
+/// `text` with what would not be seen, or would reorder what is (controls, marks that turn the
+/// direction of writing, blanks of no width), written as `‹U+202E›`.
+pub fn visible(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
+    if (!std.unicode.utf8ValidateSlice(text)) return "(not text)";
+    var out: std.ArrayList(u8) = .empty;
+    var from: usize = 0;
+    var i: usize = 0;
+    while (i < text.len) {
+        const n = std.unicode.utf8ByteSequenceLength(text[i]) catch 1;
+        const c = std.unicode.utf8Decode(text[i..][0..n]) catch 0xfffd;
+        if (hidden(c)) {
+            try out.appendSlice(a, text[from..i]);
+            try out.print(a, "‹U+{X:0>4}›", .{c});
+            from = i + n;
+        }
+        i += n;
+    }
+    assert(i == text.len);
+    if (from == 0) return text;
+    try out.appendSlice(a, text[from..]);
+    return out.items;
 }
 
 /// Whether `bytes` may be a row's `show`: short, UTF-8 and nothing hidden in it. A file's is
@@ -146,7 +173,7 @@ pub const Transcript = struct {
         const full = t.rows.len == ROWS_MAX;
         try t.rows.append(gpa, .{
             .kind = if (full) .note else kind,
-            .state = if (full) .ok else state,
+            .state = if (full) .failed else state,
             .epoch = t.epoch,
             .text = try t.span(gpa, if (full) FULL else text),
             .detail = if (full) .{} else try t.span(gpa, detail),
@@ -219,6 +246,24 @@ pub const Transcript = struct {
         const target, const rest = std.mem.cutScalar(u8, all, '\n') orelse return .{};
         const sum, const body = std.mem.cutScalar(u8, rest, '\n') orelse return .{};
         return .{ .target = target, .sum = sum, .body = body };
+    }
+
+    /// What ask row `i` was about, and what took it.
+    pub fn askedOf(t: *const Transcript, i: u32) Asked {
+        assert(t.kindOf(i) == .ask);
+        const how, const rest = std.mem.cutScalar(u8, t.detailOf(i), '\n') orelse
+            .{ t.detailOf(i), "" };
+        const tool, const what = std.mem.cutScalar(u8, rest, '\n') orelse .{ rest, "" };
+        return .{ .how = how, .tool = tool, .what = what };
+    }
+
+    /// Says that `how` took ask row `i`.
+    pub fn takenBy(t: *Transcript, gpa: Allocator, i: u32, how: []const u8) Allocator.Error!void {
+        const x = t.askedOf(i);
+        assert(std.mem.indexOfScalar(u8, how, '\n') == null);
+        const detail = try std.mem.join(gpa, "\n", &.{ how, x.tool, x.what });
+        defer gpa.free(detail);
+        try t.patch(gpa, i, null, null, detail);
     }
 
     /// Appends `piece` to row `i`'s text (a streamed delta).

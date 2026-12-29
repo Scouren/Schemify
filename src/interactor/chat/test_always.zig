@@ -57,8 +57,7 @@ test "Always: the card says what it grants; the click grants that and answers th
     const id = try ask(&w, v);
     const arg = try mark(&w, v, id);
     try t.expect(try button(&w, arg));
-    try t.expect(w.drawn("node core.agent.ask.scope prose\n"));
-    try t.expect(w.drawn("~~~\\ntools.list\\n~~~")); // the words, whole, as text
+    try t.expect(w.drawn("label \"Yes, always allow tools.list in this chat\"")); // whole
     try w.click(.agent_allow, arg);
     try t.expectEqual(.ok, World.ask(v, id)[0]);
     try t.expectEqual(@as(usize, 1), v.h.grants.list().len);
@@ -180,7 +179,7 @@ test "Always is judged again at the click: the ask may not be granted any more, 
         try t.expectEqual(@as(usize, 0), v.h.grants.list().len);
         try t.expectEqual(.running, World.ask(v, id)[0]); // it answers nothing
         try t.expect(!try button(&w, arg)); // and the card is drawn again, without it
-        try t.expect(std.mem.indexOf(u8, w.ed().status(), "look at it again") != null);
+        try t.expect(std.mem.indexOf(u8, w.chat().notice.items, "look at it again") != null);
         end(v);
     }
 }

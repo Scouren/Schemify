@@ -312,9 +312,9 @@ test "a turn in the pane: stream, an ask with its question, Allow, the staged ca
     const deny = try rectOf(&s, w.sc(), no);
     try t.expectEqual(yes.x1 - yes.x0, deny.x1 - deny.x0);
     try t.expectEqual(yes.y1 - yes.y0, deny.y1 - deny.y0);
-    try t.expectApproxEqAbs(@as(f32, 40), yes.y1 - yes.y0, 0.01);
+    try t.expectApproxEqAbs(@as(f32, 34), yes.y1 - yes.y0, 0.01);
     try t.expect(deny.y0 >= yes.y1 and deny.y0 - yes.y1 <= 2);
-    s = try w.click(&s, "core.agent.ask.o1.n");
+    s = try w.click(&s, "core.agent.ask.o1.t");
     s = try w.until(struct {
         fn f(x: *World) bool {
             return !x.chat().conv.busy and composed(x.sc(), acceptOf(x));
@@ -416,7 +416,7 @@ test "Dangerously Allow by the mouse: the picker, the confirm, a turn with no cl
     try t.expectEqual(.off, w.chat().pane.allow);
 }
 
-test "going back to a message by the mouse: Undo under it, the tick off, Confirm" {
+test "going back to a message by the mouse: Undo under it, Escape, the tick off, Undo" {
     var w: World = undefined;
     try w.init(&.{STEP2}, true);
     defer w.deinit();
@@ -434,7 +434,19 @@ test "going back to a message by the mouse: Undo under it, the tick off, Confirm
     try t.expect(box.x1 - box.x0 < (log.x1 - log.x0) / 2);
     const undo = try rectOf(&s, w.sc(), "agent.edit.0");
     try t.expect(undo.y0 >= box.y1 and undo.x1 <= box.x1 + 1);
-    // The undo arrow takes nothing back: it asks, the design ticked.
+    // It changed nothing of the design: only the chat goes back.
+    s = try w.click(&s, "agent.edit.0");
+    s = try w.until(struct {
+        fn f(x: *World) bool {
+            return composed(x.sc(), "core.agent.restore.c0") and !x.sc().ed.flags.ui_stale;
+        }
+    }.f);
+    try t.expect(!composed(w.sc(), "agent.back.design"));
+    // Escape in the box, which has the keyboard, shuts it.
+    s = try typeIn(&w, "press 41\nframe\nframe\nframe\n");
+    try t.expect(!composed(w.sc(), "agent.r0.back"));
+    // A setting it changed goes with it, unless the person unticks it.
+    try harness.undo.recordSetting(&w.chat().h, .user, "snap", null, null);
     s = try w.click(&s, "agent.edit.0");
     const asks = struct {
         fn f(x: *World) bool {
@@ -604,7 +616,7 @@ test "typing in the composer presents nothing again, however long the transcript
     try t.expectEqual(ui.Sym.none, w.sc().tables.nodes.items(.command)[i]);
 }
 
-test "the round button while a turn runs: with words it queues them, empty it stops the turn" {
+test "the round buttons while a turn runs: one queues the words, the other stops the turn" {
     var w: World = undefined;
     try w.init(&.{ STEP1, STEP2 }, true);
     defer w.deinit();
@@ -616,7 +628,7 @@ test "the round button while a turn runs: with words it queues them, empty it st
         }
     }.f);
     s = try typeIn(&w, "text use 3u\nframe\nframe\n");
-    try t.expect(!composed(w.sc(), "agent.halt"));
+    try t.expect(composed(w.sc(), "agent.halt")); // words take no Stop away
     _ = try w.click(&s, "agent.send");
     const v = &w.chat().conv;
     try t.expect(v.busy); // the follow-up did not end the turn
@@ -1123,9 +1135,9 @@ test "Switch chat: newest first, the search reads what was said, Enter opens the
     const pane = try rectOf(&s, w.sc(), "agent.pane");
     const search = try rectOf(&s, w.sc(), "dialog.chats.search");
     try t.expect(search.x0 >= pane.x0 and search.x1 <= pane.x1);
-    try t.expect(search.x1 - search.x0 > 180 and search.x1 - search.x0 <= 258);
+    try t.expect(search.x1 - search.x0 > 180 and search.x1 - search.x0 <= 300);
     const first = try rectOf(&s, w.sc(), "dialog.chats.row.0");
-    try t.expect(first.x0 >= pane.x0 and first.x1 <= pane.x0 + 258);
+    try t.expect(first.x0 >= pane.x0 and first.x1 <= pane.x0 + 300);
     const settings = try rectOf(&s, w.sc(), "dialog.chats.settings");
     try t.expect(settings.y1 <= pane.y1 and settings.y0 > search.y1);
     for ([_][]const u8{ "New", "Mid", "Old" }, 0..) |title, i| {
@@ -1350,9 +1362,10 @@ test "while a turn runs Enter queues, Alt+Enter and Ctrl+Enter send into it" {
     try t.expectEqual(@as(usize, 1), w.chat().conv.queue.items.items.len);
     try t.expect(hasRow(rows(&w), .user, "use 3u") and hasRow(rows(&w), .user, "and M2"));
     try t.expectEqualStrings("", w.chat().pane.draft.items);
-    try t.expectEqualStrings("later", labelOf(w.sc(), "agent.queue.q1.text"));
+    // Under the ask its head alone is there, until it is opened.
+    try t.expect(composed(w.sc(), "agent.queue.head") and !composed(w.sc(), "agent.queue.q1"));
     s = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n");
-    for ([_]bool{ false, true }) |open| { // a click on its head folds the card, another opens it
+    for ([_]bool{ true, false, true }) |open| {
         _ = try w.click(&s, "agent.queue.head");
         s = try replay.run(&w.app, "frame\nviewport 800 600\nframe\nframe\n");
         try t.expectEqual(open, composed(w.sc(), "agent.queue.q1"));
@@ -1480,7 +1493,7 @@ test "Alt+N denies; Up takes the last words back, Shift+Tab cycles the mode, Ctr
     try t.expectEqual(w.sc().strings.find("agent.find.text").?, w.sc().chrome.focus);
 }
 
-test "a long log: Page Up, Jump to latest with what is below, and find goes to its row" {
+test "a long log: Page Up, Jump to latest with what came since, and find goes to its row" {
     var w: World = undefined;
     try w.init(&.{}, true);
     defer w.deinit();
@@ -1508,7 +1521,8 @@ test "a long log: Page Up, Jump to latest with what is below, and find goes to i
     try t.expect(round.x1 - round.x0 == 32 and round.y1 - round.y0 == 32);
     try t.expectApproxEqAbs(under.y1 - 16, round.y1, 1);
     try t.expectApproxEqAbs(replay.center(under)[0], replay.center(round)[0], 1);
-    try t.expect(w.sc().chrome.tall.below > 0);
+    // The messages that were there are no news.
+    try t.expectEqual(@as(u32, 60), w.sc().chrome.tall.seen);
     _ = try typeIn(&w, "press 74 ctrl\nframe\nframe\n");
     try t.expectEqual(@as(f32, 0), w.sc().chrome.kept(log, 0));
     var rec: [256]u8 = undefined;
@@ -1653,6 +1667,15 @@ test "Enter presses the chat's row that has the keyboard; Dangerously Allow take
     try t.expect(!w.chat().pane.opened().isSet(0));
     try play(&w, "agent.r0", "40");
     try t.expect(w.chat().pane.opened().isSet(0));
+    // It opens a list of the box's bar too; what allows everything is not run by a key there.
+    try play(&w, "agent.mode", "40");
+    try t.expectEqual(1, sc.chrome.menus_len);
+    w.chat().pane.allow = .off;
+    _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n" ++
+        "press 82\nframe\npress 40\nframe\n");
+    try t.expect(sc.chrome.menus_len == 1 and w.chat().pane.allow == .off);
+    sc.chrome.menus_len = 0;
+    w.chat().pane.allow = .asking;
     try play(&w, "agent.r0", "44");
     try t.expect(!w.chat().pane.opened().isSet(0));
     try play(&w, "core.agent.allow.everything", "40");
@@ -1800,7 +1823,10 @@ test "Alt+Y with Always on the card allows once and grants nothing" {
     const row = (try v.rows.push(v.gpa, .ask, .running, r.ask.why, "")).?;
     v.rows.rows.items(.ask)[row] = r.ask.id;
     for (0..4) |_| _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n");
-    try t.expect(composed(w.sc(), "core.agent.ask.always"));
+    try t.expectEqualStrings(
+        "Yes, always allow tools.list in this chat",
+        labelOf(w.sc(), "core.agent.ask.o2.t"),
+    );
     try typeAt(&w, 100, "frame\n");
     try typeAt(&w, 200, "press 28 alt\nframe\n");
     try t.expectEqual(@as(usize, 0), v.h.waiting());
@@ -1849,4 +1875,69 @@ test "activity opens at the header, filters live jobs and keeps the draft" {
     _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\npress 41\nframe\nframe\nframe\n");
     try t.expect(!w.sc().ed.dialogs.modal());
     try t.expectEqualStrings("keep this circuit question", c.pane.draft.items);
+}
+
+test "the pane opens with the keyboard in its box, and its shortcut shuts it from there" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    const START = "frame\nviewport 800 600\nframe\n";
+    const SHORTCUT = "press 15 ctrl shift\nframe\nframe\nframe\n";
+    _ = try replay.run(&w.app, START ++ SHORTCUT ++ "text what is\nframe\nframe\n");
+    try t.expect(w.sc().ed.docks.isOpen("agent"));
+    try t.expectEqualStrings("what is", w.chat().pane.draft.items);
+    w.chat().pane.draft.clearRetainingCapacity();
+    try w.sc().ed.docks.toggleDock(t.allocator, w.sc().ed.panes, .right);
+    // Ctrl+Z takes the words back, Ctrl+Y brings them again.
+    const UNDO = "press 29 ctrl\nframe\n";
+    _ = try replay.run(&w.app, START ++ SHORTCUT ++ "text what is\nframe\n" ++ UNDO ++
+        "text one\nframe\n" ++ UNDO ++ "press 28 ctrl\nframe\n" ++ SHORTCUT);
+    try t.expectEqualStrings("one", w.chat().pane.draft.items);
+    try t.expect(!w.sc().ed.docks.isOpen("agent"));
+    try t.expectEqual(ui.Sym.none, w.sc().chrome.focus);
+}
+
+test "in a low pane the question gives way: its answers and the box stay in the window" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    _ = try openPane(&w);
+    const v = &w.chat().conv;
+    v.h.policy.user = "ask tools.list\n";
+    const r = try v.h.call(w.arena.allocator(), "tools.list", "{\"group\":null,\"source\":null}");
+    v.busy = true;
+    const row = (try v.rows.push(v.gpa, .ask, .running, r.ask.why, "")).?;
+    v.rows.rows.items(.ask)[row] = r.ask.id;
+    for ([_][]const u8{ "one", "two" }) |x| try v.queue.add(v.gpa, x, false);
+    const e = &w.sc().ed;
+    for ([_]bool{ false, true }) |bottom| {
+        if (bottom) {
+            try e.docks.moveTo(e.gpa, e.panes, "agent", .bottom);
+            w.sc().chrome.keep(w.sc().strings.find("dock.bottom.split").?, 60); // as far as it goes
+        }
+        e.flags.ui_stale = true;
+        var s: replay.Run = undefined;
+        const FRAMES = "frame\nviewport 1000 420\nframe\nframe\nframe\nframe\n";
+        for (0..3) |_| s = try replay.runWith(&w.app, FRAMES, World.REAL);
+        const pane = try rectOf(&s, w.sc(), "agent.pane");
+        var buf: [40]u8 = undefined;
+        const no = try std.fmt.bufPrint(&buf, "core.agent.deny.{d}w", .{r.ask.id});
+        for ([_][]const u8{ no, "agent.input.0", "agent.halt", "core.agent.ask.title" }) |id| {
+            const at = try rectOf(&s, w.sc(), id);
+            if (at.y0 >= pane.y0 and at.y1 <= pane.y1 and at.y1 <= 420) continue;
+            std.debug.print("{s}: {any} in {any}\n", .{ id, at, pane });
+            return error.OutsideThePane;
+        }
+    }
+    v.busy = false;
+    // So does the list of what may be typed, over the box.
+    while (v.queue.first()) |id| v.gpa.free(v.queue.take(id).?);
+    w.sc().chrome.keep(w.sc().strings.find("dock.bottom.split").?, 300);
+    for (0..3) |_| _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n");
+    const s = try typeIn(&w, "text /\nframe\nframe\nframe\n");
+    try t.expect(composed(w.sc(), "agent.menu.m4"));
+    const pane = try rectOf(&s, w.sc(), "agent.pane");
+    const box = try rectOf(&s, w.sc(), "agent.box");
+    const list = try rectOf(&s, w.sc(), "agent.menu");
+    try t.expect(box.y1 <= pane.y1 and list.y0 >= pane.y0 and list.y1 <= box.y0);
 }

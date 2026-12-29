@@ -18,6 +18,7 @@ const Editor = editor.Editor;
 
 const N = agents.ALL.len;
 const FILE = "agent";
+const MISSING = "{s} is not installed. Get it at [{s}]({s}), then pick it again.";
 
 pub const State = struct {
     here: [N]bool = @splat(false),
@@ -88,9 +89,9 @@ pub fn use(c: *Chat, e: *Editor, k: u32) !void {
     const x = &agents.ALL[k];
     try look(c, e.frame.allocator()); // it may have been installed since
     if (!c.programs.here[k]) {
-        return e.sayf("{s} is not on PATH: get it at {s}", .{ x.name, x.site });
+        return e.sayf(MISSING, .{ x.name, x.site, x.site });
     }
-    if (c.conv.busy) return e.say("Stop the running turn before changing the agent.");
+    if (c.conv.busy) return e.say("The agent is still working. Stop it first, then pick another.");
     try c.conv.use(x.which);
     c.pane.pick("");
     c.pane.effort = 0; // its levels are its own
@@ -122,7 +123,7 @@ pub fn signIn(c: *Chat, e: *Editor, how: enum { plan, key }) !void {
     var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
     const words = try e.frame.allocator().dupe([]const u8, given);
     words[0] = cli.found(c.ctx, &buf, x.program) orelse
-        return e.sayf("{s} is not on PATH: get it at {s}", .{ x.name, x.site });
+        return e.sayf(MISSING, .{ x.name, x.site, x.site });
     s.login = platform.process.spawnStart(c.ctx, c.setup.root, words, "", null) catch |err|
         switch (err) {
             error.OutOfMemory => return error.OutOfMemory,
