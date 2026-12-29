@@ -152,7 +152,7 @@ fn makeSchematic(e: *Editor, a: Allocator, h: DocHandle, at: Pt) Allocator.Error
 }
 
 /// Symbol → Attach net labels: a label named after the pin on every pin of the selected
-/// instances that touches nothing else.
+/// instances that touches nothing else, its name on the side away from the instance.
 fn attachLabels(e: *Editor, a: Allocator, h: DocHandle) Allocator.Error![]doc.Op {
     assert(e.project.doc(h) != null);
     const d = e.project.doc(h).?;
@@ -170,15 +170,63 @@ fn attachLabels(e: *Editor, a: Allocator, h: DocHandle) Allocator.Error![]doc.Op
         const row = e.project.resolve(h, cellref) catch continue;
         const iface = e.project.interface(row) orelse continue;
         const pts = try scene.wiring.instPins(a, &e.project, h, d, loc.row);
-        for (pts, iface.pins.items(.name)) |q, n| {
+        try e.syms.ensure(e.gpa, &e.project, row);
+        const sym = e.syms.get(row).?;
+        for (pts, iface.pins.items(.name), 0..) |q, n, pin| {
             // The pin itself is one connection point; anything else touching it is another.
             if (countAt(occupied.items, q) > 1) continue;
             const name = try a.dupe(u8, iface.strings.get(n));
-            const rec = try scene.edit.placed(a, .label, q, .R0, name, scene.edit.AUTO_ID);
+            const o = outward(sym, pin, d.instances.items(.orient)[loc.row]);
+            // What the part writes beside the pin is left clear by a short wire.
+            const at = if (e.scene.find(k)) |i|
+                past(e.scene.objs.bbox(i), q, o, occupied.items)
+            else
+                q;
+            if (!std.meta.eql(at, q)) {
+                const stub = try scene.edit.wireRec(a, scene.edit.AUTO_ID, q, at, &.{});
+                try ops.append(a, .{ .insert = .{ .rec = stub } });
+            }
+            const rec = try scene.edit.placed(a, .label, at, o, name, scene.edit.AUTO_ID);
             try ops.append(a, .{ .insert = .{ .rec = rec } });
         }
     }
     return ops.items;
+}
+
+/// The first grid point from pin `q` in the direction of `o` that is past `box`; `q` when that is
+/// where it is already, or something of `occupied` is on the way.
+fn past(box: [4]i32, q: Pt, o: Orient, occupied: []const Pt) Pt {
+    const way = scene.geometry.place(o, .{ 0, 0 }, .{ 1, 0 });
+    const left = if (way[0] > 0) box[2] - q[0] else if (way[0] < 0)
+        q[0] - box[0]
+    else if (way[1] > 0) box[3] - q[1] else q[1] - box[1];
+    if (left <= 2 * scene.PIN_HALF) return q; // the pin's own square
+    const grid = 10 * UNIT;
+    const far = @divTrunc(left + grid - 1, grid) * grid;
+    const at: Pt = .{ q[0] +| way[0] * far, q[1] +| way[1] * far };
+    for (occupied) |p| {
+        if (std.meta.eql(p, at) or scene.wiring.onInterior(p, q, at)) return q;
+    }
+    return at;
+}
+
+/// The label orientation that points away from an instance turned `o` at pin `k` of its symbol:
+/// the way the pin's lead runs, else away from the middle of the pins.
+fn outward(sym: *const scene.symbols.SymPrims, k: usize, o: Orient) Orient {
+    const pin = sym.pins.items[k];
+    const from: Pt = for (sym.lines.items) |l| {
+        const p: Pt, const q: Pt = .{ l.c[0..2].*, l.c[2..4].* };
+        if (std.meta.eql(p, pin)) break q;
+        if (std.meta.eql(q, pin)) break p;
+    } else .{ @divTrunc(sym.bbox[0] +| sym.bbox[2], 2), @divTrunc(sym.bbox[1] +| sym.bbox[3], 2) };
+    const dx = pin[0] -| from[0];
+    const dy = pin[1] -| from[1];
+    const flat = @abs(dx) >= @abs(dy);
+    const way: Pt = if (flat) .{ if (dx < 0) -1 else 1, 0 } else .{ 0, if (dy < 0) -1 else 1 };
+    const to = scene.geometry.place(o, .{ 0, 0 }, way);
+    return for ([_]Orient{ .R0, .R90, .R180, .R270 }) |x| {
+        if (std.meta.eql(scene.geometry.place(x, .{ 0, 0 }, .{ 1, 0 }), to)) break x;
+    } else unreachable; // a quarter turn for each of the four ways
 }
 
 fn ptLess(_: void, x: Pt, y: Pt) bool {

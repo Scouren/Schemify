@@ -104,7 +104,7 @@ fn overlayInput(s: *Screen, labels: lcgf_app.Labels) !presenter_canvas.overlay.I
         .band_color = sel,
         .path_color = sel,
         .halo = s.ed.hl.wires.items,
-        .halo_color = (editor.highlight_cmd.MARK_COLOR & 0xffffff00) | 0x60,
+        .halo_color = (s.pal.color[canvas.layer.HILITE] & 0xffffff00) | 0x60,
         .segs = made.segs,
         .seg_color = sel,
         .texts = made.texts,

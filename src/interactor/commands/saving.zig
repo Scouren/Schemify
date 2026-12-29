@@ -58,7 +58,7 @@ pub const Job = struct {
     bytes: ?[]u8,
     ticket: ?u64 = null,
     done: ?Done = null,
-    /// Save As: the copy shows its symbol, and the original had unsaved edits.
+    /// Save As: the copy is of the symbol alone, and the original had unsaved edits.
     symbol: bool = false,
     dirty: bool = false,
 };
@@ -384,7 +384,8 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
 }
 
 /// A Save As copy landed: the new file opens from the bytes written and takes the old
-/// document's place in its tab; unsaved edits of the old one move over.
+/// document's place in its tab; unsaved edits of the old one move over. A symbol saved alone opens
+/// in a tab of its own.
 fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
     const done = j.done.?;
     assert(j.kind == .copy);
@@ -393,12 +394,13 @@ fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
     if (done.err) |msg| return e.sayf("{s}: {s}", .{ rel, msg });
     const new = (try opening.openBytes(e, 0, j.path, rel, done.bytes, null)) orelse return;
     const alone = e.project.doc(new).?.kind == .shprim; // it has no schematic to show
-    const view: session_mod.View = if (j.symbol or alone) .symbol else .schematic;
+    const view: session_mod.View = if (alone) .symbol else .schematic;
     const tabs = &e.session.tabs;
-    if (tabs.tabs.items[tabs.active].depth == 1) {
+    // A symbol saved alone is no copy to go on with: the cell stays in its tab.
+    if (tabs.tabs.items[tabs.active].depth == 1 and !j.symbol) {
         e.flags.sel_moved = tabs.show(&e.sel, new, view, false) or e.flags.sel_moved;
     } else try tabs.openTab(e.gpa, &e.sel, new, view, false);
-    if (j.dirty and e.project.doc(j.doc) != null and !shows(e, j.doc)) {
+    if (j.dirty and !j.symbol and e.project.doc(j.doc) != null and !shows(e, j.doc)) {
         files.dropDoc(e, j.doc);
     }
     try opening.remember(e, new);

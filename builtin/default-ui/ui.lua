@@ -389,6 +389,8 @@ return {
   { "style", "dialog", bg = "d9d9d9", dir = "column", pad = 12, pad_y = 12, gap = 10, border = 1,
     border_color = "404040" },
   { "style", "dialog-input", width = 320 },
+  { "style", "dialog-select", width = 320, height = 24, pad = 6, border = 1, border_color = "b8b8b8",
+    radius = 3, bg = "ffffff", hover_bg = "f0f0f0", active_bg = "f0f0f0" },
   { "style", "dialog-note", fg = "505050" },
   { "style", "dialog-button", bg = "e4e4e4", pad = 14, border = 1, radius = 2 },
   -- The button of a dialog that Enter presses.
@@ -1151,14 +1153,14 @@ return {
   { "node", "dialog.choose.cancel", "button", parent = "dialog.choose.buttons", label = "Cancel",
     command = "dialog.close", style = "dialog-button" },
 
-  -- --- properties dialog (the app adds `dialog.props.row.<i>` panels under `dialog.props.fields`, each
-  -- a `dialog.props.key.<i>` label and a `dialog.props.val.<i>` text_input, command `props.ok`) ---
+  -- --- fields dialog: the header, find and replace (the app adds `dialog.props.row.<i>` panels under
+  -- `dialog.props.fields`, each a `dialog.props.key.<i>` label and a `dialog.props.val.<i>` control) ---
   { "node", "dialog.props", "dialog", label = "Edit Properties" },
   { "node", "dialog.props.title", "label", parent = "dialog.props", label = "Edit Properties" },
   { "node", "dialog.props.fields", "panel", parent = "dialog.props", style = "dialog-fields" },
   { "node", "dialog.props.buttons", "panel", parent = "dialog.props", style = "dialog-buttons" },
   { "node", "dialog.props.ok", "button", parent = "dialog.props.buttons", label = "OK",
-    command = "props.ok", style = "dialog-button" },
+    command = "props.ok", style = "dialog-default" },
   { "node", "dialog.props.cancel", "button", parent = "dialog.props.buttons", label = "Cancel",
     command = "dialog.close", style = "dialog-button" },
 
@@ -1634,6 +1636,7 @@ return {
   { "style", "canvas.dark.21", fg = "ffc040" },
   { "style", "canvas.dark.grid", fg = "707070" },
   { "style", "canvas.dark.sel", fg = "e0e0e0" },
+  { "style", "canvas.dark.hilite", fg = "ffd34d" },
   { "style", "canvas.light.0", fg = "ffffff" },
   { "style", "canvas.light.1", fg = "0055ee" },
   { "style", "canvas.light.2", fg = "aaaaaa" },
@@ -1658,6 +1661,7 @@ return {
   { "style", "canvas.light.21", fg = "b07000" },
   { "style", "canvas.light.grid", fg = "909090" },
   { "style", "canvas.light.sel", fg = "202020" },
+  { "style", "canvas.light.hilite", fg = "b85c00" },
 
   -- === area C (ui-packages-layout): Packages sidebar + detail panel, the Layout view, Ctrl+K bar
   -- (mockups gui-2, gui-3). The core writes these nodes (crate `editor`:

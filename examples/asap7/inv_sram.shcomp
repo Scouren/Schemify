@@ -33,14 +33,17 @@ inst 000048 asap7:nmos_sram
   name MN
   nfin 3
 
-label 100044 20 -70 R0 Y
-label 100045 -20 -100 R0 A
-label 100046 20 -130 R0 VDD
-label 100047 20 -100 R0 VDD
-label 100049 20 70 R0 Y
-label 10004a -20 100 R0 A
-label 10004b 20 130 R0 VSS
-label 10004c 20 100 R0 VSS
+wire 100101 20 -100 60 -100
+wire 100102 20 100 60 100
+
+label 100044 20 -70 R90 Y
+label 100045 -20 -100 R180 A
+label 100046 20 -130 R270 VDD
+label 100047 60 -100 R0 VDD
+label 100049 20 70 R270 Y
+label 10004a -20 100 R180 A
+label 10004b 20 130 R90 VSS
+label 10004c 60 100 R0 VSS
 
 port 20004d -160 0 R0 A
 port 20004e 160 0 R0 Y

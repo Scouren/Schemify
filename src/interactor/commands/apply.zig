@@ -10,6 +10,8 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const doc = @import("../../entity/doc/doc.zig");
+const scene = @import("../../entity/scene/scene.zig");
+const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const Editor = ed.Editor;
@@ -73,9 +75,20 @@ pub fn applyReqs(e: *Editor, reqs: *Reqs) Allocator.Error!bool {
         .refused => |c| try e.sayf("edit refused: {s} {s}", .{ c.asStr(), c.meaning() }),
     };
     for (meets, outcomes.items, reqs.items) |m, o, r| if (m) |x| try met(e, r.doc, x, o);
+    if (reqs.items.len > 0) try dropGone(e);
     e.generation +%= applied;
     reqs.clearRetainingCapacity();
     return changed;
+}
+
+/// Takes the objects an edit removed (an undo of what was placed) out of the selection.
+fn dropGone(e: *Editor) Allocator.Error!void {
+    const h, _ = e.active() orelse return;
+    const d = e.project.doc(h) orelse return;
+    const all = e.selected();
+    var left: std.ArrayList(selection.ObjKey) = try .initCapacity(e.frame.allocator(), all.len);
+    for (all) |k| if (scene.edit.locOf(d, k) != null) left.appendAssumeCapacity(k);
+    if (left.items.len < all.len) try e.setSelection(left.items);
 }
 
 /// An accepted stage meets what was changed in the same block since it was made.

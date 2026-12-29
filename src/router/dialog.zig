@@ -53,6 +53,10 @@ pub const Field = struct {
     label: []const u8,
     value: []const u8,
     original: []const u8,
+    /// What it is edited with: a text field, a check box (`true` or `false`), or a dropdown of
+    /// `choices`.
+    control: enum(u8) { text, flag, choice } = .text,
+    choices: []const form.Choice = &.{},
 };
 
 /// What a fields dialog edits.

@@ -137,7 +137,7 @@ file.quit	Quit	0	0	0	-	Consent	1	Quit.
 file.reload	Reload	0	0	0	-	Commit	0	Reload the active document from disk.
 file.save	Save	0	0	0	-	Commit	0	Save the active document.
 file.save_as	SaveAs	0	0	0	-	Commit	0	Save the active document under a new project-relative path and edit that file.
-file.save_as_symbol	SaveAsSymbol	0	0	0	-	Commit	0	Save As, then show the new file's symbol (a cell file carries its symbol).
+file.save_as_symbol	SaveAsSymbol	0	0	0	-	Commit	0	Save the cell's symbol alone as a new .shprim file, with a SPICE implementation.
 gate.add_block	GateAddBlock	1	0	0	-	Consent	0	Add the active cell (or the project-relative cell in the argument) as a design-flow block in the gate state. The person's: never from the command stream, a plugin or the agent, which asks with the tool `gate.add_block` instead.
 help.about	About	0	0	0	-	View	1	About Schemify, in a text tab.
 help.check_updates	CheckUpdates	0	0	0	-	Leaves	1	Ask for a new Schemify release now: one status-line message.

@@ -33,14 +33,17 @@ inst 00003c asap7:nmos_lvt
   name MN
   nfin 3
 
-label 100038 20 -70 R0 Y
-label 100039 -20 -100 R0 A
-label 10003a 20 -130 R0 VDD
-label 10003b 20 -100 R0 VDD
-label 10003d 20 70 R0 Y
-label 10003e -20 100 R0 A
-label 10003f 20 130 R0 VSS
-label 10003g 20 100 R0 VSS
+wire 100101 20 -100 60 -100
+wire 100102 20 100 60 100
+
+label 100038 20 -70 R90 Y
+label 100039 -20 -100 R180 A
+label 10003a 20 -130 R270 VDD
+label 10003b 60 -100 R0 VDD
+label 10003d 20 70 R270 Y
+label 10003e -20 100 R180 A
+label 10003f 20 130 R90 VSS
+label 10003g 60 100 R0 VSS
 
 port 20003h -160 0 R0 A
 port 20003j 160 0 R0 Y

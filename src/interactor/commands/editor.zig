@@ -83,6 +83,7 @@ pub const bench_ops = @import("bench_ops.zig");
 pub const trust_cmd = @import("trust_cmd.zig");
 pub const net_cmd = @import("net_cmd.zig");
 pub const highlight_cmd = @import("highlight_cmd.zig");
+const search_cmd = @import("search_cmd.zig");
 pub const export_cmd = @import("export_cmd.zig");
 pub const descend_cmd = @import("descend_cmd.zig");
 
@@ -282,6 +283,8 @@ pub const Editor = struct {
     trust: trust_cmd.State = .{},
     /// The highlighted nets and their marks (`highlight_cmd.zig`).
     hl: highlight_cmd.State = .{},
+    /// What was last searched for (`search_cmd.zig`).
+    last_search: search_cmd.Last = .{},
     /// The Layout workspace: the checks display, the layout view, the Ctrl+K bar
     /// (`layout_bridge_cmd.zig`).
     layout: layout_bridge_cmd.State = .{},
@@ -347,6 +350,7 @@ pub const Editor = struct {
         e.cell.clear(gpa);
         e.trust.deinit(gpa);
         e.hl.deinit(gpa);
+        e.last_search.deinit(gpa);
         e.layout.deinit(gpa);
         e.sim.deinit();
         e.session.deinit(gpa);

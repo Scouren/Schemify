@@ -1,5 +1,5 @@
-//! Tools -> Search / replace through the frame spine: OK with no replacement selects the
-//! matches, with one replaces them in a single undo step, and no value says so.
+//! Tools -> Find through the frame spine: Find selects the matches, Replace all replaces them in a
+//! single undo step, no value says so, and the dialog keeps what was typed and searched for.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 
 const std = @import("std");
@@ -36,10 +36,12 @@ fn node(f: *Fix, command: []const u8, nd: []const u8, arg: []const u8) !void {
 
 fn search(f: *Fix, field: []const u8, value: []const u8, with: []const u8) !void {
     try node(f, "tools.search", "", "");
+    try node(f, "props.field", "dialog.props.val.3", "false");
     try node(f, "props.field", "dialog.props.val.0", field);
     try node(f, "props.field", "dialog.props.val.1", value);
     try node(f, "props.field", "dialog.props.val.2", with);
-    try node(f, "props.ok", "dialog.props.ok", "");
+    const button = if (with.len > 0) "dialog.props.replace" else "dialog.props.ok";
+    try node(f, "props.ok", button, "");
 }
 
 test "search OK selects the matches, replaces them in one undo, and wants a value" {
@@ -48,12 +50,12 @@ test "search OK selects the matches, replaces them in one undo, and wants a valu
     defer f.deinit();
     try load(&f);
     try search(&f, "", "", "");
-    try t.expectEqualStrings("search: no value", f.e.status());
+    try t.expectEqualStrings("Nothing to look for: type it in Find", f.e.status());
     try search(&f, "name", "x", "");
     try t.expectEqualStrings("2 object(s) found", f.e.status());
     try t.expectEqual(@as(usize, 2), f.e.selected().len);
     try search(&f, "", "nothing-like-this", "");
-    try t.expectEqualStrings("not found", f.e.status());
+    try t.expectEqualStrings("nothing-like-this is not found", f.e.status());
     // Replace: the net label, the instance names and an attribute in one transaction each.
     try search(&f, "net", "vin", "in");
     try t.expectEqualStrings("1 replacement(s)", f.e.status());
@@ -72,4 +74,28 @@ test "search OK selects the matches, replaces them in one undo, and wants a valu
     defer gpa.free(back);
     try t.expect(std.mem.indexOf(u8, back, "W 1u") != null);
     try t.expect(std.mem.indexOf(u8, back, "name y1") != null);
+}
+
+test "a field shows what was typed in it, the dropdown and the box take clicks, and all is kept" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try load(&f);
+    try node(&f, "tools.search", "", "");
+    f.e.flags.ui_stale = false;
+    try node(&f, "field.typed", "dialog.props.val.1", "x1");
+    try t.expectEqualStrings("x1", f.e.dialogs.open.props.fields[1].value);
+    try node(&f, "props.field", "dialog.props.val.0.1", ""); // instance names
+    try node(&f, "props.field", "dialog.props.val.3", ""); // the box is turned
+    try node(&f, "field.typed", "dialog.props.val.2", "z");
+    try node(&f, "props.ok", "dialog.props.val.1", ""); // Enter in Find: nothing is replaced
+    try t.expectEqualStrings("1 object(s) found", f.e.status());
+    try node(&f, "tools.search", "", "");
+    const p = f.e.dialogs.open.props;
+    for ([_][]const u8{ "name", "x1", "z", "true" }, p.fields) |want, x| {
+        try t.expectEqualStrings(want, x.value);
+    }
+    // Every parameter set on the sheet can be searched alone.
+    const last = p.fields[0].choices[p.fields[0].choices.len - 1];
+    try t.expectEqualStrings("parameter W", last.label);
 }

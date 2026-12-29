@@ -115,6 +115,7 @@ pub fn finish(
             }
             const to = xform.then(lin, xform.translate(at[0], at[1]));
             made = try scene.edit.insertCopies(a, d, copies.items, ops_mod.xf(to), &ids);
+            try e.sayf("placed {d} object(s)", .{made.ops.len});
             break :blk "paste";
         },
     };

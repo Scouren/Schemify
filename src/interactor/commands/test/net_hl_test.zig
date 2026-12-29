@@ -231,18 +231,17 @@ test "attach labels names every free pin of the selected instances, once" {
     defer b.deinit();
     try select(&b, &.{keyOf(&b.e, .instances, "x00001")});
     try base.run(&b, "symbol.attach_net_labels_to_component_instance", "");
-    var s = try text(&b);
-    for ([_][]const u8{ " R0 A\n", " R0 Y\n", " R0 VDD\n", " R0 VSS\n" }) |want| {
+    const s = try text(&b);
+    defer gpa.free(s);
+    // Each name on the side away from the part.
+    for ([_][]const u8{ " R180 A\n", " R0 Y\n", " R270 VDD\n", " R90 VSS\n" }) |want| {
         try t.expect(std.mem.indexOf(u8, s, want) != null);
     }
-    gpa.free(s);
     // A second time every pin touches its label already.
     const before = b.e.project.doc(b.top).?.labels.len;
     try base.run(&b, "symbol.attach_net_labels_to_component_instance", "");
     try t.expectEqual(before, b.e.project.doc(b.top).?.labels.len);
     try t.expect(std.mem.indexOf(u8, b.e.status(), "no unconnected pins") != null);
-    s = try text(&b);
-    gpa.free(s);
 }
 
 test "list of nets shows the highlight, labels from it attach to the pointer" {

@@ -49,7 +49,7 @@ pub fn run(
     switch (cmd) {
         .dialog_close => e.closeDialog(),
         .props_field => propsField(e, node, arg) catch return error.OutOfMemory,
-        .props_ok => return propsOk(e, reqs, h),
+        .props_ok => return propsOk(e, reqs, h, node),
         .props_apply => return props_cmd.commit(e, reqs, node, arg),
         .props_close => return props_cmd.close(e),
         .props_pick => return props_cmd.pick(e, node),
@@ -92,9 +92,9 @@ pub fn fieldTyped(e: *Editor, node: []const u8, text: []const u8) Allocator.Erro
     switch (e.dialogs.open) {
         .props => |p| {
             const i = node_id.suffixIndex(node, "dialog.props.val.") orelse return false;
-            if (i < p.fields.len) {
-                p.fields[i].value = try s.dupe(u8, std.mem.trim(u8, text, " \t\r\n"));
-            }
+            if (i >= p.fields.len) return false;
+            p.fields[i].value = try s.dupe(u8, std.mem.trim(u8, text, " \t\r\n"));
+            e.flags.ui_stale = true; // the field shows it when the keyboard has left it
             return false;
         },
         .choose => |c| {
@@ -368,20 +368,32 @@ fn choosePick(e: *Editor, i: ?usize) Allocator.Error!bool {
     return choose_pick.run(e, purpose, pick);
 }
 
-/// A fields dialog's value `node` (`…<i>`) set to `arg`, trimmed.
+/// A fields dialog's value `node` (`dialog.props.val.<i>`) set to `arg`, trimmed; a check box
+/// turned; or word `k` of a dropdown (`dialog.props.val.<i>.<k>`) taken.
 fn propsField(e: *Editor, node: []const u8, arg: []const u8) !void {
     const p = switch (e.dialogs.open) {
         .props => |p| p,
         else => return,
     };
-    const i = std.fmt.parseInt(usize, node_id.afterLast(node, '.'), 10) catch return;
+    const val = "dialog.props.val.";
+    if (!std.mem.startsWith(u8, node, val)) return;
+    const row, const word = std.mem.cutScalar(u8, node[val.len..], '.') orelse
+        .{ node[val.len..], "" };
+    const i = std.fmt.parseInt(usize, row, 10) catch return;
     if (i >= p.fields.len) return;
-    p.fields[i].value = try e.dialogs.strings().dupe(u8, std.mem.trim(u8, arg, " \t\r\n"));
-    assert(p.fields[i].value.len <= arg.len);
+    const f = &p.fields[i];
+    const text = std.mem.trim(u8, arg, " \t\r\n");
+    if (word.len > 0) {
+        const k = std.fmt.parseInt(usize, word, 10) catch return;
+        if (k < f.choices.len) f.value = f.choices[k].value;
+    } else if (f.control == .flag and text.len == 0) {
+        f.value = if (std.mem.eql(u8, f.value, "true")) "false" else "true";
+    } else f.value = try e.dialogs.strings().dupe(u8, text);
 }
 
-/// OK of a fields dialog: the header's set or removed attributes as one transaction.
-fn propsOk(e: *Editor, reqs: *Reqs, h: DocHandle) Allocator.Error!bool {
+/// OK of a fields dialog: the header's set or removed attributes as one transaction. Of the search
+/// dialog, `node` tells Find from Replace all, which Enter in the replacement's field also is.
+fn propsOk(e: *Editor, reqs: *Reqs, h: DocHandle, node: []const u8) Allocator.Error!bool {
     const p = switch (e.dialogs.open) {
         .props => |p| p,
         else => {
@@ -395,7 +407,9 @@ fn propsOk(e: *Editor, reqs: *Reqs, h: DocHandle) Allocator.Error!bool {
         const fields = try a.dupe(router.Field, p.fields);
         for (fields) |*f| f.value = try a.dupe(u8, f.value);
         e.closeDialog();
-        return search_cmd.ok(e, reqs, h, fields);
+        const replace = std.mem.eql(u8, node, "dialog.props.replace") or
+            std.mem.eql(u8, node, "dialog.props.val.2");
+        return search_cmd.ok(e, reqs, h, fields, if (replace) .replace else .find);
     }
     assert(p.of == .header); // the search dialog returned above
     // The ops live in the frame's arena; the dialog's strings go with the close.

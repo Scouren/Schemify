@@ -14,7 +14,8 @@ const NodeIx = ui.NodeIx;
 const Walk = view.Walk;
 
 /// USB HID codes of Enter and Space.
-const KEYS = [_]u8{ 0x28, 0x2c };
+const ENTER = 0x28;
+const KEYS = [_]u8{ ENTER, 0x2c };
 /// The nodes that answer an ask yes.
 const ALLOW = "core.agent.allow.";
 /// The properties form's nodes (`presenter/editor/props_form.zig`).
@@ -28,7 +29,13 @@ pub fn pressed(w: *Walk, i: NodeIx, r: lcgf.types.Response) bool {
     w.ch.keyed = i;
     for (w.f.in.events) |e| {
         if (e.kind != .press or @as(u8, @bitCast(e.mods)) != 0) continue;
-        if (std.mem.indexOfScalar(u8, &KEYS, e.code) != null) return true;
+        if (std.mem.indexOfScalar(u8, &KEYS, e.code) == null) continue;
+        // Enter in the form is OK, as from its fields: a check box is turned with Space.
+        const box = w.m.t.nodes.items(.kind)[i] == .checkbox;
+        if (e.code != ENTER or !box or !inForm(w, i)) return true;
+        const ok = w.m.t.nodes.find(w.m.s.find(FORM ++ "ok") orelse return false);
+        if (ok) |n| w.out.push(.{ .command = .{ .node = n } });
+        return false;
     }
     return false;
 }

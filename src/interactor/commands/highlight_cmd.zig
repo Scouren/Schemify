@@ -34,8 +34,6 @@ const ObjKey = selection.ObjKey;
 const PIN_PX = 8.0;
 /// Most highlighted nets.
 const HIGHLIGHT_MAX = 1 << 16;
-/// The colour of a highlighted net, `0xRRGGBBAA`.
-pub const MARK_COLOR: u32 = 0xffc800ff;
 
 /// The name map the keys come from, for one top cell at one edit generation (null: the
 /// design did not elaborate).
@@ -53,8 +51,8 @@ pub const State = struct {
     /// Bumped on every change of `keys`.
     epoch: u64 = 1,
     /// What `marks` were built from: `epoch`, the scene's generation, the edit generation, the
-    /// plugins' mark epoch.
-    built: [4]u64 = @splat(0),
+    /// plugins' mark epoch, the colour.
+    built: [5]u64 = @splat(0),
     /// The selection `auto_highlight` last followed.
     seen: std.ArrayList(ObjKey) = .empty,
 
@@ -385,7 +383,8 @@ pub fn refreshMarks(e: *Editor) Allocator.Error!void {
     const s = &e.hl;
     assert(s.keys.items.len <= HIGHLIGHT_MAX);
     try autoHighlight(e);
-    const now = [4]u64{ s.epoch, e.scene.generation, e.generation, pluginEpoch(e) };
+    const color = e.canvas_palette.color[canvas.layer.HILITE];
+    const now = [5]u64{ s.epoch, e.scene.generation, e.generation, pluginEpoch(e), color };
     if (e.scene.built == null or std.mem.eql(u64, &now, &s.built)) return;
     s.built = now;
     const a = e.frame.allocator();
@@ -397,7 +396,7 @@ pub fn refreshMarks(e: *Editor) Allocator.Error!void {
     var rows: std.ArrayList(scene.select.PrimRow) = .empty;
     defer rows.deinit(e.gpa);
     try scene.selectedPrims(&e.scene, e.gpa, &sel, &rows);
-    try scene.marks(e.gpa, rows.items, MARK_COLOR, &s.marks);
+    try scene.marks(e.gpa, rows.items, color, &s.marks);
     s.wires.clearRetainingCapacity();
     for (objs.items) |o| {
         if (e.scene.objs.keys()[o].table() != .wires) continue;
@@ -406,7 +405,7 @@ pub fn refreshMarks(e: *Editor) Allocator.Error!void {
         // The net's junction dots are nobody's: they are found where its wires end.
         for ([_][2]i32{ g[0..2].*, g[2..4].* }) |p| {
             const row = e.scene.wiring.dots.get(p) orelse continue;
-            try s.marks.push(e.gpa, .arc, row, MARK_COLOR);
+            try s.marks.push(e.gpa, .arc, row, color);
         }
     }
     try tintPlugins(e, a, objs.items);

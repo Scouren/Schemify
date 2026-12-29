@@ -18,15 +18,13 @@ const rec = @import("records.zig");
 const parity = @import("parity.zig");
 const tools_page = @import("tools_page.zig");
 const settings_tools = @import("settings_tools.zig");
+const icon = @import("../ui/icon.zig");
 const Editor = editor.Editor;
 const rows = editor.settings_rows;
 const q = rec.quote;
 
 /// The width a row's doc text wraps at, logical px (the dialog is 920 wide at least).
 const DOC_WIDTH = "700";
-
-/// The tick a checked box shows (16-unit icon box).
-const CHECK = "M3 8.5 L6.5 12 L13 4.5";
 
 /// A presenter's error: the writer's or the scratch arena's.
 pub const Error = Writer.Error || Allocator.Error;
@@ -321,7 +319,7 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
             try rec.attr(w, "parent", parent);
             // The label is the box's accessible name: the icon stands for it.
             try rec.attr(w, "label", try rows.title(a, row.spec.key));
-            try rec.attr(w, "icon", CHECK);
+            try rec.attr(w, "icon", icon.CHECK);
             try w.print("  command settings.toggle.{d}\n  checked {d}\n", .{ r, @intFromBool(b) });
             try rec.attr(w, "style", "settings-check");
             if (locked) try w.writeAll("  disabled 1\n");
