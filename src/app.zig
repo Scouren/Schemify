@@ -566,6 +566,7 @@ pub const Screen = struct {
                 s.ed.flags.status_stale = true;
             },
             .canvas => |p| events.appendAssumeCapacity(pointerEvent(p)),
+            .layout => |p| canvas_area.layoutPointer(s, p),
             .key => |k| if (s.keyCommand(k.chord, k.typing)) |name| {
                 if (try editor.work_cmd.refusesKey(&s.ed, name)) continue;
                 typed = typed or k.typing;

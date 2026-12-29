@@ -27,6 +27,7 @@ const UNIT = tool_mod.opts.UNIT;
 /// Runs view command `cmd` with `arg`. Returns whether anything visible changed.
 pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(e.active() != null);
+    if (try layoutView(e, cmd)) return true;
     const o = &e.opts;
     switch (cmd) {
         .half_snap => o.snap = @max(1, @divTrunc(o.snap, 2)),
@@ -193,16 +194,41 @@ fn setUnits(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
     try e.sayf("{f}: not a positive number of units", .{DebugStr{ .s = arg }});
 }
 
-fn pan(e: *Editor, cmd: Cmd) void {
-    const v = e.canvas;
+/// The zoom and pan commands on the Layout view while the keyboard is its: its picture moves, not
+/// the schematic behind it. False: they are the schematic's.
+fn layoutView(e: *Editor, cmd: Cmd) Allocator.Error!bool {
+    const area = e.session.tabs.area() orelse return false;
+    if (area.front() != .layout) return false;
+    const b = &e.layout.b;
+    switch (cmd) {
+        .zoom_in => b.zoom(null, 1),
+        .zoom_out => b.zoom(null, -1),
+        .zoom_full => b.follow = .all,
+        .zoom_selection => b.follow = if (b.rule == null) .all else .marks,
+        .pan_left, .pan_right, .pan_up, .pan_down => {
+            const d = panBy(b.room, cmd);
+            b.pan(d[0], d[1]);
+        },
+        .zoom_box, .pan_center => try e.say("in a layout the wheel zooms and a drag moves"),
+        else => return false,
+    }
+    return true;
+}
+
+/// How far a pan key moves the picture of `v`, px.
+fn panBy(v: @TypeOf(@as(Editor, undefined).canvas), cmd: Cmd) [2]f64 {
     const step = @min(v.width(), v.height()) / 8.0;
-    const d: [2]f64 = switch (cmd) {
+    assert(std.math.isFinite(step));
+    return switch (cmd) {
         .pan_left => .{ step, 0 },
         .pan_right => .{ -step, 0 },
         .pan_up => .{ 0, step },
         else => .{ 0, -step },
     };
-    assert(std.math.isFinite(step));
+}
+
+fn pan(e: *Editor, cmd: Cmd) void {
+    const d = panBy(e.canvas, cmd);
     var cam = e.camera();
     cam.pan(d[0], d[1]);
     e.setCamera(cam);

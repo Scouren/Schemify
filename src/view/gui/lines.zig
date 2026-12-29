@@ -16,9 +16,12 @@ const NodeIx = ui.NodeIx;
 const Walk = view.Walk;
 const Event = std.meta.Elem(@TypeOf(@as(lcgf.input.Input, undefined).events));
 
-/// The nodes this draws: a tab's text, and the lines a search found, which carry their numbers.
+/// The nodes this draws: a tab's text, and without numbers the lines a search found (they carry
+/// their own).
 const BODY = "textview.body";
 const HITS = "textview.hits";
+/// What a layout check said that could not run.
+const SAID = "layout.said";
 /// A row's height, in font sizes.
 const PITCH = 1.35;
 /// Px between the numbers and the text.
@@ -62,6 +65,8 @@ const Grid = struct {
     wide: f32,
     pitch: f32,
     left: f32,
+    /// The space before the text holds the lines' numbers.
+    numbered: bool,
 };
 
 /// One row on the screen: its place in the text, the bytes in it, the line it begins (0: it goes
@@ -111,7 +116,8 @@ fn chars(text: []const u8, from: u32, n: u32) u32 {
 
 /// Whether node `id` is drawn here.
 pub fn owns(id: []const u8) bool {
-    return std.mem.eql(u8, id, BODY) or std.mem.eql(u8, id, HITS);
+    for ([_][]const u8{ BODY, HITS, SAID }) |x| if (std.mem.eql(u8, id, x)) return true;
+    return false;
 }
 
 /// Draws node `i`'s `value` in the scroll pane it stands in.
@@ -130,13 +136,16 @@ pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
     const digits = std.fmt.count("{d}", .{std.mem.count(u8, text, "\n") + 1});
     const numbered = std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), BODY);
     const gutter = @round(@as(f32, @floatFromInt(@max(digits, 3))) * wide) + GAP;
-    const left = if (numbered) gutter else 0;
-    const room = @max(box.x1 - box.x0 - left, 0) / wide;
+    // What stands in a list keeps its rows' inset.
+    const inset: f32 = if (std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), SAID)) 14 else 0;
+    const left = if (numbered) gutter else inset;
+    const room = @max(box.x1 - box.x0 - left - inset, 0) / wide;
     const g: Grid = .{
         .cols = if (room < 8) 80 else @intFromFloat(@floor(room)), // 80: not laid out yet
         .wide = wide,
         .pitch = @round(px * PITCH),
         .left = left,
+        .numbered = numbered,
     };
     // ponytail: the whole text is walked each frame, 256 KB at most (`text_tab.BYTES`); keep the
     // rows' starts between frames when that shows in a profile.
@@ -204,7 +213,7 @@ fn draw(f: *lcgf.frame.Frame, ink: *const Ink, row: Row, y: f32) void {
         });
     }
     const base = y + @round((g.pitch - ink.text.px * 1.1) / 2);
-    if (row.line > 0 and g.left > 0) {
+    if (row.line > 0 and g.numbered) {
         var buf: [16]u8 = undefined;
         const number = std.fmt.bufPrint(&buf, "{d}", .{row.line}) catch @panic("ten digits fit");
         const x = g.left - GAP - @as(f32, @floatFromInt(number.len)) * g.wide;

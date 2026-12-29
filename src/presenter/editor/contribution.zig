@@ -237,12 +237,10 @@ fn status(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void {
     assert(hs.items.len <= doc.open.DOCS_MAX);
     var staged: usize = 0;
     for (hs.items) |h| staged += e.project.stages(h).len;
-    const linked = "KLayout linked";
     const segments = [_]struct { []const u8, []const u8 }{
         .{ "status.staged", if (staged > 0) try fmt(a, "staged: {d}", .{staged}) else "" },
         .{ "status.pdk", in.pdk },
         .{ "status.host", if (in.ssh_host.len > 0) try fmt(a, "ssh {s}", .{in.ssh_host}) else "" },
-        .{ "status.klayout", if (e.layout.b.klayout_live) linked else "" },
     };
     for (segments) |s| {
         if (s[1].len == 0) {

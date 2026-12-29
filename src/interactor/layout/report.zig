@@ -16,7 +16,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const files = @import("files.zig");
-const evidence = @import("evidence.zig");
+pub const evidence = @import("evidence.zig");
 const report_gds = @import("report_gds.zig");
 const signoff = @import("signoff.zig");
 const spice = @import("spice.zig");
@@ -31,6 +31,10 @@ pub const PINS_MAX: usize = 256;
 /// A reader's verdict: the condition holds, does not, or the evidence is missing or stale.
 pub const Verdict = enum(u2) { pass, fail, open };
 
+/// Why a check has no result to show: it has one; it never ran; the layout changed since it ran;
+/// it ran and gave no verdict.
+pub const Gone = enum(u2) { no, unrun, old, silent };
+
 /// The reasons a reader collects (at most `4·LIST_MAX + PINS_MAX + 16`, in the order found)
 /// and the verdict they add up to: any fail fails, else any open is open, else pass. A fail
 /// or an open always has a line.
@@ -38,6 +42,8 @@ pub const Why = struct {
     lines: std.ArrayList([]const u8) = .empty,
     failed: bool = false,
     opened: bool = false,
+    /// Why there is no result at all.
+    gone: Gone = .no,
 
     /// A condition that does not hold.
     pub fn fail(w: *Why, a: Allocator, line: []const u8) Allocator.Error!void {
@@ -71,7 +77,14 @@ pub fn Read(comptime T: type) type {
 pub const Labels = struct { gds: []const u8, labels: []const report_gds.Label };
 /// A DRC or ERC report's counts: violations in all, per rule by name (at most
 /// `evidence.LIST_MAX` rules; Magic's report has the one rule `total`).
-pub const Drc = struct { report: []const u8, total: u32, rules: []const evidence.Rule };
+pub const Drc = struct {
+    report: []const u8,
+    total: u32,
+    rules: []const evidence.Rule,
+    by: By = .{},
+};
+/// The program that ran, and its own report ("": not said).
+pub const By = struct { tool: []const u8 = "", report: []const u8 = "" };
 /// An LVS comparison's verdict and its mismatch lines; `open_nets` and `property_errors` null
 /// when the check did not report them.
 pub const Lvs = struct {
@@ -80,6 +93,9 @@ pub const Lvs = struct {
     property_errors: ?bool,
     open_nets: ?[]const []const u8,
     mismatches: []const []const u8 = &.{},
+    /// Hex SHA-256 of the netlist it compared ("": not stamped).
+    netlist: []const u8 = "",
+    by: By = .{},
 };
 /// An extraction's capacitor cards, and the capacitance-only reference's when there is one.
 pub const Coupling = struct { extraction: []const u8, caps: spice.Caps, conly: ?spice.Caps };
@@ -130,6 +146,7 @@ pub fn erc(a: Allocator, f: Files, block: []const u8, stem: []const u8) !Read(Dr
 
 fn counted(a: Allocator, why: *Why, ev: Evidence, what: []const u8) !Read(Drc) {
     if (ev.r.clean == null) {
+        why.gone = .silent;
         try why.open(a, try std.fmt.allocPrint(a, "{s}: the run gave no verdict: {s}", .{ ev.path, ev.r.why }));
         return .{ .why = why.*, .got = null };
     }
@@ -138,7 +155,12 @@ fn counted(a: Allocator, why: *Why, ev: Evidence, what: []const u8) !Read(Drc) {
         try why.fail(a, try std.fmt.allocPrint(a, "{s}: the run is not clean", .{ev.path}));
     }
     if (total > 0) assert(why.verdict() == .fail);
-    return .{ .why = why.*, .got = .{ .report = ev.path, .total = total, .rules = ev.r.rules } };
+    return .{ .why = why.*, .got = .{
+        .report = ev.path,
+        .total = total,
+        .rules = ev.r.rules,
+        .by = .{ .tool = ev.r.tool, .report = ev.r.report },
+    } };
 }
 
 /// `{rule}: {n} {what}` fails for the first `LIST_MAX` rules with n > 0; the sum of all.
@@ -164,6 +186,7 @@ pub fn lvs(a: Allocator, f: Files, block: []const u8, stem: []const u8) !Read(Lv
     var why: Why = .{};
     const ev = try fresh(a, f, .lvs, block, stem, &why) orelse return .{ .why = why, .got = null };
     if (ev.r.clean == null) {
+        why.gone = .silent;
         try why.open(a, try std.fmt.allocPrint(a, "{s}: the run gave no verdict: {s}", .{ ev.path, ev.r.why }));
         return .{ .why = why, .got = null };
     }
@@ -193,6 +216,8 @@ pub fn lvs(a: Allocator, f: Files, block: []const u8, stem: []const u8) !Read(Lv
         .property_errors = ev.r.property_errors,
         .open_nets = ev.r.opens,
         .mismatches = ev.r.mismatches,
+        .netlist = ev.r.netlist_sha256,
+        .by = .{ .tool = ev.r.tool, .report = ev.r.report },
     } };
 }
 
@@ -329,6 +354,7 @@ fn fresh(
     why: *Why,
 ) !?Evidence {
     assert(block.len > 0);
+    why.gone = .unrun;
     const g = try exported(a, f, block, stem, why) orelse return null;
     const path = try evidence.rel(a, check, block);
     const et = try f.mtime(a, path) orelse {
@@ -344,6 +370,7 @@ fn fresh(
         !std.mem.eql(u8, r.gds_sha256, &evidence.hashOf(g.bytes))
     else
         gt != null and et < gt.?;
+    why.gone = if (stale) .old else .no;
     if (stale) {
         try why.open(a, try std.fmt.allocPrint(
             a,

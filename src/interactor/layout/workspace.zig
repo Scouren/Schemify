@@ -18,6 +18,8 @@ const report = @import("report.zig");
 const runs = @import("runs.zig");
 const summary = @import("summary.zig");
 const shapes_mod = @import("shapes.zig");
+const camera = @import("../../entity/camera/camera.zig");
+const ZOOM_STEP = @import("../../entity/tool/tool.zig").ZOOM_STEP;
 
 /// The checks display's tabs, in order (`Role::CHECKS`).
 pub const CHECKS = [4][]const u8{ "drc", "erc", "lvs", "pex" };
@@ -103,8 +105,23 @@ pub const Bridge = struct {
     message: Buf(512) = .{},
     /// The net cross-probed between the schematic and the layout.
     net: Buf(128) = .{},
-    /// KLayout was opened on the block this session.
-    klayout_live: bool = false,
+    /// Why the last run of each check (`CHECKS`) of the cell gave no result; empty: it did.
+    failed: [4]Buf(1400) = @splat(.{}),
+    /// The schematic is another than the one the shown LVS compared.
+    lvs_old: bool = false,
+    /// The rule of the open list whose places are marked in the picture.
+    rule: ?u16 = null,
+    /// Where the picture is looked at (`entity/camera`, database units, y down), and the room it
+    /// has in the window, px, which the app says each frame.
+    cam: camera.Camera = .default,
+    room: camera.Rect = .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0 },
+    /// The camera follows the whole picture, or once what is marked, until a person moves it.
+    follow: enum(u8) { all, marks, person } = .all,
+    /// Where a drag of the picture was last, px.
+    drag: [2]f32 = .{ 0, 0 },
+    /// When the files behind `shown` were last looked at, and what they were then.
+    looked_ms: u64 = 0,
+    stamps: [5]?i96 = @splat(null),
     /// The check whose list is open, or was: an index of `CHECKS`.
     tab: u8 = 0,
     /// The checks' list is open under the picture.
@@ -179,6 +196,8 @@ pub const Bridge = struct {
         b.shown = s;
         b.tools = tools;
         b.preview = preview;
+        b.rule = null; // of the verdict before
+        b.lvs_old = false;
         b.epoch +%= 1;
         assert(b.shown.block.len > 0);
     }
@@ -253,8 +272,17 @@ pub const Bridge = struct {
         return true;
     }
 
+    /// The view turns to another cell, or none: what was of the one before goes.
+    pub fn leave(b: *Bridge) void {
+        b.failed = @splat(.{});
+        b.follow = .all;
+        b.rule = null;
+        b.message.set("");
+    }
+
     /// No block is shown (no cell open): the verdicts, the rows and the preview go.
     pub fn clearShown(b: *Bridge) void {
+        b.leave();
         b.shown = .{};
         b.preview = .{};
         b.epoch +%= 1;
@@ -264,6 +292,56 @@ pub const Bridge = struct {
     pub fn forget(b: *Bridge) void {
         b.shown.cell = "";
         b.epoch +%= 1;
+    }
+
+    /// The places of the marked rule, database units, y down; in `a`.
+    pub fn marks(b: *const Bridge, a: Allocator) Allocator.Error![]const [4]i32 {
+        const r = b.ruleAt(b.rule orelse return &.{}) orelse return &.{};
+        const dbu = if (b.preview.flat) |f| f.dbu else return &.{};
+        assert(dbu > 0);
+        const out = try a.alloc([4]i32, r.at.len);
+        for (out, r.at) |*o, nm| {
+            var v: [4]i32 = undefined;
+            for (&v, nm) |*x, n| {
+                const u = @as(f64, @floatFromInt(n)) / (dbu * 1000);
+                x.* = @intFromFloat(@round(std.math.clamp(u, -2e9, 2e9)));
+            }
+            o.* = .{ v[0], -v[3], v[2], -v[1] };
+        }
+        return out;
+    }
+
+    /// Rule `i` of the open list; null when it has none (LVS, an extraction, a new verdict).
+    fn ruleAt(b: *const Bridge, i: u16) ?report.evidence.Rule {
+        const v = (if (b.tab == 0) b.shown.drc else if (b.tab == 1) b.shown.erc else null) orelse
+            return null;
+        const got = v.got orelse return null;
+        return if (i < got.rules.len) got.rules[i] else null;
+    }
+
+    /// Marks rule `i` of the open list in the picture and goes there; false when nothing says where
+    /// it is broken.
+    pub fn pickRule(b: *Bridge, i: u16) bool {
+        const r = b.ruleAt(i) orelse return false;
+        b.epoch +%= 1;
+        b.rule = if (r.at.len > 0) i else null;
+        if (r.at.len > 0) b.follow = .marks;
+        return r.at.len > 0;
+    }
+
+    /// Zooms the picture by `notches` of the wheel around the window point `at` (null: its middle).
+    pub fn zoom(b: *Bridge, at: ?[2]f32, notches: f64) void {
+        const factor = std.math.pow(f64, ZOOM_STEP, notches);
+        const m = b.room.center();
+        const x, const y = if (at) |p| .{ @as(f64, p[0]), @as(f64, p[1]) } else .{ m[0], m[1] };
+        b.cam.zoomAt(b.room, x, y, factor);
+        b.follow = .person;
+    }
+
+    /// Moves the picture by (`dx`, `dy`) px.
+    pub fn pan(b: *Bridge, dx: f64, dy: f64) void {
+        b.cam.pan(dx, dy);
+        b.follow = .person;
     }
 
     /// The pane's line and the status line's: stores `line` (cut to fit).
@@ -288,6 +366,7 @@ pub const Bridge = struct {
         const at = for (CHECKS, 0..) |c, i| {
             if (std.mem.eql(u8, c, w)) break i;
         } else return false;
+        if (b.tab != at) b.rule = null;
         b.tab = @intCast(at);
         b.open = true;
         b.epoch +%= 1;
@@ -365,7 +444,7 @@ pub const Preview = struct {
     pub fn copyTo(p: Preview, a: Allocator) Allocator.Error!Preview {
         var out: Preview = .{ .gds = try a.dupe(u8, p.gds), .mtime = p.mtime };
         const f = p.flat orelse return out;
-        var n: shapes_mod.Flat = .{};
+        var n: shapes_mod.Flat = .{ .cut = f.cut, .dbu = f.dbu };
         try n.shapes.appendSlice(a, f.shapes.items);
         try n.points.appendSlice(a, f.points.items);
         for (f.labels.items) |l| try n.labels.append(a, .{

@@ -14,11 +14,9 @@ const Allocator = std.mem.Allocator;
 const commands = @import("../../entity/commands/cmd.zig");
 const layout = @import("../layout/layout.zig");
 const platform = @import("../platform/platform.zig");
-const netlist = @import("../netlist/netlist.zig");
 const ed = @import("editor.zig");
 const apply = @import("apply.zig");
 const st = @import("layout_bridge_state.zig");
-const net_elab = @import("net_elab.zig");
 const ops = @import("layout_bridge_ops.zig");
 pub const geometry = @import("layout_review.zig");
 const Cmd = commands.Cmd;
@@ -77,7 +75,7 @@ fn bridge(
         .layout_pex => try start(e, a, .{ .check = .pex, .cell = at.cell, .block = at.block }),
         .layout_erc => try start(e, a, .{ .check = .erc, .cell = at.cell, .block = at.block }),
         .layout_mismatches => try ops.showMismatches(e, a, ab.cell, ab.block),
-        .layout_pick => try ops.pickNet(e, a, node, arg),
+        .layout_pick => try ops.pickRow(e, a, node, arg),
         .layout_annotate => try ops.annotate(e, reqs, a, ab.cell, ab.block),
         else => unreachable,
     }
@@ -134,7 +132,7 @@ fn start(e: *Editor, a: Allocator, job: Job) Allocator.Error!void {
     if (e.layout.call != null) return sayf(e, "{s}: a deck is running", .{what});
     const body = switch (try request(e, a, job)) {
         .ok => |x| x,
-        .err => |why| return sayf(e, "{s}: {s}", .{ what, why }),
+        .err => |why| return failed(e, job.check, why),
     };
     const call: st.Call = .{
         .cap = "layout.check",
@@ -148,12 +146,21 @@ fn start(e: *Editor, a: Allocator, job: Job) Allocator.Error!void {
             ""),
         .cell = @constCast(job.cell),
         .gds = try readGds(e, a, job),
+        .netlist = if (job.check == .lvs) e.layout.compared else null,
     };
-    if (try callStart(e, a, "layout.check", body, call)) |why| {
-        return sayf(e, "{s}: {s}", .{ what, why });
-    }
+    if (try callStart(e, a, "layout.check", body, call)) |why| return failed(e, job.check, why);
+    e.layout.b.failed[@backingInt(job.check)].set("");
     e.layout.b.running = what;
     try sayf(e, "{s}: running on {s}...", .{ what, job.block });
+}
+
+/// A check that gave no result: its list says why until it runs again, the status line in short.
+fn failed(e: *Editor, check: Check, why: []const u8) Allocator.Error!void {
+    assert(why.len > 0);
+    e.layout.b.failed[@backingInt(check)].set(why);
+    const end = std.mem.indexOfAny(u8, why, "\n") orelse why.len;
+    const line = why[0 .. std.mem.indexOf(u8, why[0..end], ". ") orelse end];
+    return sayf(e, "{s}: {s}", .{ whatOf(check), line });
 }
 
 /// The provider's request for `job`: tool, stage, the block's GDS and top cell, for LVS the
@@ -173,7 +180,7 @@ fn request(e: *Editor, a: Allocator, job: Job) Allocator.Error!platform.Res([]co
     if (!platform.fs.exists(ctx.io, try std.fs.path.join(a, &.{ e.session.root, gds }))) return .{
         .err = try std.fmt.allocPrint(
             a,
-            "no layout of {s} yet: draw its GDS first (an rla script)",
+            "no layout of {s} yet: ask the agent in the chat to draw one",
             .{block},
         ),
     };
@@ -189,8 +196,8 @@ fn request(e: *Editor, a: Allocator, job: Job) Allocator.Error!platform.Res([]co
     }
     var o: std.ArrayList(u8) = .empty;
     const tool = try layout.setup.toolWord(a, at, check, job.tool) orelse return .{
-        .err = try std.fmt.allocPrint(a, "no {t} program is installed: install one from the " ++
-            "store (Layout tab) or name yours in a program row", .{check}),
+        .err = try std.fmt.allocPrint(a, "no program runs {t}: Settings, Layout picks one, " ++
+            "and the Marketplace's Layout page installs one", .{check}),
     };
     try o.print(a, "{{\"tool\":{s},\"stage\":\"{t}\",\"layout\":{s},\"top\":{s}", .{
         try q(a, tool), check, try q(a, gds), try q(a, stem),
@@ -205,7 +212,8 @@ fn request(e: *Editor, a: Allocator, job: Job) Allocator.Error!platform.Res([]co
     return .{ .ok = o.items };
 }
 
-/// Writes the active cell's CDL netlist to `lvsSchematicRel`; null, or why not.
+/// Writes the active cell's CDL netlist to `lvsSchematicRel`, for the check and its hash; null, or
+/// why not.
 fn lvsNetlist(
     e: *Editor,
     a: Allocator,
@@ -214,30 +222,18 @@ fn lvsNetlist(
 ) Allocator.Error!?[]const u8 {
     assert(block.len > 0);
     assert(stem.len > 0);
-    const h, _ = e.active().?;
-    const ctx = e.sim.ctx.?;
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    var made = switch (try net_elab.elaborate(e, arena.allocator(), h, .cdl)) {
-        .err => |m| return try std.fmt.allocPrint(a, "the cell does not netlist: {s}", .{m}),
+    const text = switch (try ops.lvsText(e, a)) {
         .ok => |x| x,
+        .err => |why| return why,
     };
-    defer made.deinit(ctx.gpa);
-    if (made.violations.blocking()) return "the cell does not netlist: see the checks panel";
-    var text: std.ArrayList(u8) = .empty;
-    defer text.deinit(e.gpa);
-    var map: netlist.NameMap = .{};
-    defer map.deinit(e.gpa);
-    try netlist.emit(e.gpa, &arena, &made, .cdl, &text, &map);
+    e.layout.compared = layout.evidence.hashOf(text);
     const rel = try layout.runs.lvsSchematicRel(a, block, stem);
-    const path = try std.fs.path.join(a, &.{ e.session.root, rel });
-    const dir = std.fs.path.dirname(path).?;
-    std.Io.Dir.cwd().createDirPath(ctx.io, dir) catch |err| {
-        return try platform.fail(a, dir, err);
-    };
-    std.Io.Dir.cwd().writeFile(ctx.io, .{ .sub_path = path, .data = text.items }) catch |err|
-        return try platform.fail(a, path, err);
-    return null;
+    return platform.fs.writeAtomic(
+        e.sim.ctx.?.io,
+        a,
+        try std.fs.path.join(a, &.{ e.session.root, rel }),
+        text,
+    );
 }
 
 /// The frame's step: takes a finished deck's outcome, reads the shown block's verdicts again
@@ -269,16 +265,17 @@ fn poll(e: *Editor) Allocator.Error!void {
     if (compare and got == .ok) return geometry.finish(e, call);
     const text = switch (got) {
         .ok => |t| t,
-        .err => |why| return sayf(e, "{s}: {s}", .{ call.what, why }),
+        .err => |why| {
+            if (call.check) |c| return failed(e, c, why);
+            return sayf(e, "{s}: {s}", .{ call.what, why });
+        },
     };
-    const check = call.check orelse {
-        s.b.klayout_live = true;
-        return say(e, try viewLine(a, text));
-    };
+    const check = call.check orelse return say(e, try viewLine(a, text));
     s.b.forget(); // read again at the next frame
     const io = e.sim.ctx.?.io;
     const over = s.over.items;
-    const kept = if (call.gds) |*g| try layout.evidence.stampOver(a, text, g, over) else text;
+    const gds = if (call.gds) |*g| try layout.evidence.stampOver(a, text, g, over) else text;
+    const kept = if (call.netlist) |*n| try layout.evidence.stampNetlist(a, gds, n) else gds;
     if (try layout.evidence.write(io, a, e.session.root, check, call.block, kept)) |why| {
         return sayf(e, "{s}: {s}", .{ call.what, why });
     }
@@ -297,12 +294,13 @@ fn poll(e: *Editor) Allocator.Error!void {
 
 /// The viewer's answer `{opened, markers, marked}` as the status line says it.
 fn viewLine(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
-    const done = "layout.open: in KLayout";
+    const done = "opened in KLayout";
     const v = std.json.parseFromSliceLeaky(std.json.Value, a, text, .{}) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         else => return done,
     };
     if (v != .object) return done;
+    if (v.object.get("already") != null) return "KLayout has it open already";
     const m = v.object.get("marked") orelse return done;
     if (m != .integer or m.integer <= 0) return done;
     return std.fmt.allocPrint(a, "{s}, {d} marked", .{ done, m.integer });

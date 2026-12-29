@@ -159,6 +159,10 @@ fn chooseTitle(a: Allocator, d: state_rows.DialogRow) Allocator.Error![]const u8
         const f = "Open waveform file for {s} (.raw; or type a path + Enter)";
         return std.fmt.allocPrint(a, f, .{d.note});
     }
+    if (eq(u8, p, "deck")) {
+        const f = "Choose the {s} deck: a rule file of the project or its kit";
+        return std.fmt.allocPrint(a, f, .{d.note});
+    }
     if (eq(u8, p, "waves")) return "Open waveform file (.raw; or type a path + Enter)";
     if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
     if (eq(u8, p, "delete")) return "Delete a cell file";

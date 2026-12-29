@@ -1121,12 +1121,11 @@ return {
   { "node", "status.msg", "label", parent = "status", label = "selected: 0", style = "status-msg" },
 
   -- ui-shell (area A): the mockup's status segments. The core sets their text (staged edits,
-  -- the active PDK and version, the remote simulator host, a linked KLayout) or removes them.
+  -- the active PDK and version, the remote simulator host) or removes them.
   { "node", "status.staged", "label", parent = "status", style = "status-staged" },
   { "node", "status.spacer", "panel", parent = "status", style = "spacer" },
   { "node", "status.pdk", "label", parent = "status", style = "status-right" },
   { "node", "status.host", "label", parent = "status", style = "status-right" },
-  { "node", "status.klayout", "label", parent = "status", style = "status-right" },
 
   -- --- end ui-shell status ---
   -- --- dialogs (roots; shown by UiState::set_dialog) --------------------------------------------------
@@ -1672,6 +1671,8 @@ return {
   { "style", "pkg-bad", font = 13, fg = "c62828" },
   { "style", "lay-ok", pad = 14, height = 23, font = 13, fg = "2e7d32" },
   { "style", "lay-bad", pad = 14, height = 23, font = 13, fg = "c62828" },
+  { "style", "lay-dim", pad = 14, height = 23, font = 13, fg = "707070" },
+  { "style", "lay-rule-on", pad = 14, height = 23, font = 13, fg = "c62828", bg = "c8d6ec" },
 
   -- The Layout view: its head, the picture, and the checks' line with the open one's list under it.
   { "style", "lay-area", bg = "f4f4f4", dir = "column", grow = 1 },

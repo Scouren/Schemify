@@ -395,6 +395,8 @@ return {
   { "style", "pkg-bad", fg = "e06c66" },
   { "style", "lay-ok", fg = "5fbf6a" },
   { "style", "lay-bad", fg = "e06c66" },
+  { "style", "lay-dim", fg = "8a909a" },
+  { "style", "lay-rule-on", fg = "e06c66", bg = "2a2d33" },
   { "style", "lay-area", bg = "@chrome" },
   { "style", "lay-split", bg = "@line", hover_bg = "@acc" },
   { "style", "lay-box", bg = "@chrome" },

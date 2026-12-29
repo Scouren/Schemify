@@ -17,6 +17,7 @@ const ed = @import("../editor.zig");
 const frame = @import("../frame.zig");
 const host_port = @import("../host_port.zig");
 const apply = @import("../apply.zig");
+const layout = @import("../../layout/layout.zig");
 const base = @import("net_test.zig");
 const sim = @import("sim_test.zig");
 const Allocator = std.mem.Allocator;
@@ -26,7 +27,8 @@ const gpa = t.allocator;
 const PANES = [_]panes.docks.Pane{.{ .id = "agent", .title = "Agent", .dock = .right }};
 
 /// What the fake providers answer, per stage.
-const DRC = "{\"clean\":false,\"by_rule\":{\"met1.2\":2,\"met1.1\":1}}";
+const DRC = "{\"clean\":false,\"by_rule\":{\"met1.2\":2,\"met1.1\":1}," ++
+    "\"markers\":[{\"rule\":\"met1.2\",\"box_nm\":[0,0,100,50]}]}";
 const LVS = "{\"clean\":false,\"mismatches\":[\"net da: 4 vs 3\"],\"opens\":[\"db\"]}";
 const PEX = "{\"clean\":true,\"caps\":{\"coupling\":2,\"ground\":3,\"coupling_f\":3e-15," ++
     "\"ground_f\":1e-14},\"conly_caps\":{\"coupling\":0,\"ground\":1,\"coupling_f\":0," ++
@@ -173,7 +175,7 @@ test "every layout command answers a line, none is a stub; no provider is said, 
         try t.expect(std.mem.indexOf(u8, b.e.status(), "not yet ported") == null);
     }
     try cmd(&b, "layout.drc", "", "");
-    const no_gds = "DRC: no layout of top yet: draw its GDS first (an rla script)";
+    const no_gds = "DRC: no layout of top yet: ask the agent in the chat to draw one";
     try t.expectEqualStrings(no_gds, b.e.status());
     var drawn: Fake = .{ .root = b.root };
     defer drawn.deinit();
@@ -188,7 +190,7 @@ test "every layout command answers a line, none is a stub; no provider is said, 
     try cmd(&b, "layout.annotate", "", "");
     try t.expectEqualStrings("Back-annotate: run the extraction first", b.e.status());
     try cmd(&b, "layout.mismatches", "", "");
-    try t.expectEqualStrings("Show LVS mismatches: run LVS first", b.e.status());
+    try t.expectEqualStrings("run LVS first", b.e.status());
     try cmd(&b, "layout.field", "", "");
     try cmd(&b, "layout.field", "x", "layout.gen.nothing");
     try t.expect(commands.lookup("layout.generate") == null);
@@ -263,6 +265,61 @@ test "DRC, LVS and PEX go to the layout.check provider and read back as evidence
     try t.expect(b.e.layout.b.preview.flat.?.shapes.items.len > 0);
 }
 
+test "a verdict is old once the schematic or the layout is another, and a failure is kept" {
+    var b: sim.Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    try open(&b, arena.allocator());
+    defer b.deinit();
+    var fake: Fake = .{ .root = b.root };
+    defer fake.deinit();
+    try cmd(&b, "view.pane", "layout", "");
+    try placeGds(&b, &fake);
+    for ([_][]const u8{ "layout.lvs", "layout.drc" }) |check| {
+        try cmd(&b, check, "", "");
+        try drive(&b);
+        _ = try frame.step(&b.e, .{}, 200);
+    }
+    const w = &b.e.layout.b;
+    try t.expect(w.shown.lvs.?.got != null and !w.lvs_old);
+    // A rule of the open list is marked where it is broken, and the view goes there.
+    try cmd(&b, "layout.field", "", "layout.tab.drc");
+    w.follow = .person;
+    const rules = w.shown.drc.?.got.?.rules;
+    const at = for (rules, 0..) |r, i| {
+        if (r.at.len > 0) break i;
+    } else rules.len;
+    const node = try std.fmt.allocPrint(arena.allocator(), "layout.rule.{d}", .{at});
+    try cmd(&b, "layout.pick", "", node);
+    try t.expect(w.rule != null and w.rule.? == at and w.follow == .marks);
+    const marks = try w.marks(arena.allocator());
+    try t.expectEqual(@as(usize, 1), marks.len);
+    try t.expect(marks[0][1] < 0 and marks[0][3] == 0); // y down
+    // A part of another size: the netlist is another one.
+    const h, _ = b.e.active().?;
+    var reqs: @import("../apply.zig").Reqs = .empty;
+    defer reqs.deinit(gpa);
+    const edit = "set_attr inst x00001 wp 9\n";
+    const ops = (try doc.optext.opsFromText(arena.allocator(), edit, .shcomp)).ok;
+    try @import("../apply.zig").commit(&b.e, &reqs, h, "size", ops);
+    _ = try @import("../apply.zig").applyReqs(&b.e, &reqs);
+    _ = try frame.step(&b.e, .{}, 210);
+    try t.expect(w.lvs_old);
+    // Another program writes the layout: both are old, by themselves.
+    const rel = ".schemify/tools/layout/top/top.gds";
+    const other = "tests/fixtures/layout/foundry_clear.gds";
+    const bytes = try std.Io.Dir.cwd().readFileAlloc(t.io, other, gpa, .limited(1 << 20));
+    defer gpa.free(bytes);
+    try b.tmp.dir.writeFile(t.io, .{ .sub_path = rel, .data = bytes });
+    _ = try frame.step(&b.e, .{}, 210 + 2 * @import("../disk.zig").LOOK_MS);
+    try t.expectEqual(layout.report.Gone.old, w.shown.drc.?.why.gone);
+    try t.expectEqual(layout.report.Gone.old, w.shown.lvs.?.why.gone);
+    // Without its layout a check cannot run, and its list says so.
+    try b.tmp.dir.deleteFile(t.io, rel);
+    try cmd(&b, "layout.drc", "", "");
+    try t.expect(std.mem.startsWith(u8, w.failed[0].get(), "no layout of top yet"));
+}
+
 test "the person's DRC finds what is drawn over a foundry cell, as the agent's does" {
     var b: sim.Bed = undefined;
     var arena: std.heap.ArenaAllocator = .init(gpa);
@@ -302,7 +359,7 @@ test "Open in KLayout asks the layout.view provider; mismatches mark the flagged
     defer fake.deinit();
     b.e.host = fake.port();
     try cmd(&b, "layout.open", "", "");
-    try t.expect(std.mem.startsWith(u8, b.e.status(), "layout.open: no layout of top yet"));
+    try t.expect(std.mem.startsWith(u8, b.e.status(), "no layout of top yet"));
     try placeGds(&b, &fake);
     try b.e.hl.add(gpa, "out");
     try cmd(&b, "layout.open", "", "");
@@ -310,11 +367,10 @@ test "Open in KLayout asks the layout.view provider; mismatches mark the flagged
     try t.expectEqualStrings("layout.view", fake.calls.items[0][0]);
     const gds = "\"layout\":\".schemify/tools/layout/top/top.gds\"";
     try t.expect(std.mem.indexOf(u8, fake.last(), gds) != null);
-    try t.expectEqualStrings("layout.open: in KLayout, 1 marked", b.e.status());
-    try t.expect(b.e.layout.b.klayout_live);
+    try t.expectEqualStrings("opened in KLayout, 1 marked", b.e.status());
     // Mismatches need an LVS run first; with one, its open nets are marked.
     try cmd(&b, "layout.mismatches", "", "");
-    try t.expectEqualStrings("Show LVS mismatches: run LVS first", b.e.status());
+    try t.expectEqualStrings("run LVS first", b.e.status());
     try cmd(&b, "view.pane", "layout", "");
     try cmd(&b, "layout.lvs", "", "");
     try drive(&b);

@@ -24,6 +24,8 @@ const workspace = layout.workspace;
 pub const Error = Writer.Error || Allocator.Error;
 /// Per-net capacitance rows the PEX list shows.
 const CAPS_SHOWN: usize = 16;
+/// Lines of what differs the LVS list shows.
+const DIFFERS_SHOWN: usize = 24;
 /// Ideal parts a notice names before it says `, …`.
 const NOTICE_NAMES: usize = 8;
 
@@ -138,12 +140,13 @@ fn line(w: *Writer, a: Allocator, b: *const workspace.Bridge, parent: []const u8
     }
 }
 
-/// What check `i` last said, in a word: `3`, `ok`, `-` (never run), `old` (the file changed since),
-/// `?` (no verdict), `...` (running).
+/// What check `i` last said, in a word: `3`, `ok`, `-` (never run), `old` (the layout or the
+/// schematic changed since), `failed`, `?` (no verdict), `...` (running).
 fn word(a: Allocator, b: *const workspace.Bridge, i: usize) Allocator.Error![]const u8 {
     assert(i < workspace.CHECKS.len);
     const names = [workspace.CHECKS.len][]const u8{ "DRC", "ERC", "LVS", "Extraction" };
     if (b.running) |r| if (std.mem.eql(u8, r, names[i])) return "...";
+    if (b.failed[i].len > 0) return "failed";
     const s = &b.shown;
     switch (i) {
         0, 1 => {
@@ -154,6 +157,7 @@ fn word(a: Allocator, b: *const workspace.Bridge, i: usize) Allocator.Error![]co
         2 => {
             const v = s.lvs orelse return "-";
             const got = v.got orelse return noWord(&v.why);
+            if (b.lvs_old) return "old";
             if (v.why.verdict() == .fail) {
                 const n = got.mismatches.len;
                 return if (n == 0) "differs" else std.fmt.allocPrint(a, "{d}", .{n});
@@ -167,11 +171,13 @@ fn word(a: Allocator, b: *const workspace.Bridge, i: usize) Allocator.Error![]co
     }
 }
 
-/// The word of a check that gave no result, from the reader's first reason (`report.fresh`).
+/// The word of a check that gave no result.
 fn noWord(why: *const layout.report.Why) []const u8 {
-    const said = first(why.lines.items, "");
-    if (std.mem.indexOf(u8, said, " is older than ") != null) return "old";
-    return if (std.mem.indexOf(u8, said, "no verdict") != null) "?" else "-";
+    return switch (why.gone) {
+        .no, .unrun => "-",
+        .old => "old",
+        .silent => "?",
+    };
 }
 
 /// The open check's list, under the line.
@@ -190,18 +196,74 @@ fn list(w: *Writer, a: Allocator, b: *const workspace.Bridge) Error!void {
     }
     try rec.node(w, "layout.page", "scroll", "layout.box");
     try rec.attr(w, "style", "pkg-page");
-    switch (tab) {
-        0 => try findings(w, a, s.drc, "violation", "no DRC run yet"),
-        1 => try findings(w, a, s.erc, "issue", "no ERC run yet"),
+    const failed = b.failed[tab].get();
+    if (failed.len > 0) {
+        // A deck to choose, or a program: its place is one click away.
+        const choose = std.mem.indexOf(u8, failed, "Settings, Layout") != null;
+        if (choose) {
+            try item(w, "layout.verdict", failed, "", "", "lay-bad");
+            try panel(w, "layout.choose.row", "layout.page", "lay-actions");
+            const help = "Settings, Layout: the program and the deck of each check";
+            const go = [2][]const u8{ "Choose…", SETTINGS };
+            try button(w, "layout.choose", "layout.choose.row", go, null, help);
+            try rec.attr(w, "style", "lay-button");
+        } else try failure(w, "It could not run", failed);
+    } else if (!try noResult(w, a, b)) switch (tab) {
+        0 => try findings(w, a, b, s.drc.?, "violation"),
+        1 => try findings(w, a, b, s.erc.?, "issue"),
         2 => try lvs(w, a, b),
         else => try pex(w, a, b),
-    }
+    };
     if (b.running) |r| {
         const text = try std.fmt.allocPrint(a, "{s}: running...", .{r});
         try label(w, "layout.running", "layout.box", text, "lay-why");
-    } else if (b.message.len > 0) {
+    } else if (b.message.len > 0 and failed.len == 0) {
         try label(w, "layout.message", "layout.box", b.message.get(), "lay-why");
     }
+}
+
+/// The open check's list when there is no result to show: why, and what to do. False: there is one.
+fn noResult(w: *Writer, a: Allocator, b: *const workspace.Bridge) Error!bool {
+    const s = &b.shown;
+    const why = switch (@min(b.tab, 3)) {
+        0 => if (s.drc) |v| v.why else null,
+        1 => if (s.erc) |v| v.why else null,
+        2 => if (s.lvs) |v| v.why else null,
+        else => if (s.pex) |v| v.why else null,
+    } orelse {
+        try item(w, "layout.row.none", "Not run yet", "", "", "lay-dim");
+        return true;
+    };
+    const old = b.tab == 2 and b.lvs_old;
+    const line_ = switch (why.gone) {
+        .no => if (old)
+            "The schematic changed since this check ran: run it again"
+        else
+            return false,
+        .unrun => "Not run yet",
+        .old => "The layout changed since this check ran: run it again",
+        .silent => {
+            try failure(w, "It ran and gave no verdict", try plain(a, first(why.lines.items, "")));
+            return true;
+        },
+    };
+    try item(w, "layout.row.none", line_, "", "", "lay-dim");
+    return true;
+}
+
+/// A failure in the list: `head`, and what the program said, whole, to mark and copy.
+fn failure(w: *Writer, head: []const u8, text: []const u8) Error!void {
+    try item(w, "layout.verdict", head, "", "", "lay-bad");
+    try rec.node(w, "layout.said", "prose", "layout.page");
+    try rec.attr(w, "value", text);
+    try rec.attr(w, "style", "text-view-body");
+}
+
+/// A reader's line without the file it is about: the pane is about one check of one block.
+fn plain(a: Allocator, text: []const u8) Allocator.Error![]const u8 {
+    if (!std.mem.startsWith(u8, text, ".schemify/")) return text;
+    _, const rest = std.mem.cut(u8, text, ": ") orelse return text;
+    return a.dupe(u8, rest);
 }
 
 /// The Run button, Show in KLayout on the LVS list and Back-annotate on the PEX list: greyed with
@@ -222,9 +284,11 @@ fn actions(w: *Writer, a: Allocator, b: *const workspace.Bridge, check: []const 
     try button(w, "layout.run", row, run, none orelse no_tool orelse busy, help);
     try rec.attr(w, "style", "lay-button");
     if (tab == 2) {
-        const why: ?[]const u8 = if (flagged(b) == 0) "no net to show: LVS flagged none" else null;
+        const report = if (b.shown.lvs) |v| if (v.got) |g| g.by.report else "" else "";
+        const none_yet = flagged(b) == 0 and report.len == 0;
+        const why: ?[]const u8 = if (none_yet) "nothing to show: run LVS first" else null;
         const show = [2][]const u8{ "Show in KLayout", "layout.mismatches" };
-        const what = "The nets LVS flagged, marked in your KLayout";
+        const what = "The comparison and the nets it flagged, in your KLayout";
         try button(w, "layout.mismatches", row, show, none orelse why orelse busy, what);
         try rec.attr(w, "style", "lay-button");
     }
@@ -366,49 +430,65 @@ fn idealNotice(
     });
 }
 
-/// DRC's or ERC's rows: the verdict line, then each check with its count (a click opens the
-/// layout in KLayout).
+/// DRC's or ERC's rows: the verdict line, then each check with its count (a click marks the places
+/// in the picture).
 fn findings(
     w: *Writer,
     a: Allocator,
-    found: anytype,
+    b: *const workspace.Bridge,
+    v: workspace.Verdict(layout.report.Drc),
     noun: []const u8,
-    empty: []const u8,
 ) Error!void {
     assert(noun.len > 0);
-    const v = found orelse return item(w, "layout.row.none", empty, "", "", "pkg-dim");
-    const total: ?u32 = if (v.got) |d| d.total else null;
-    var text: []const u8 = first(v.why.lines.items, empty);
-    var style: []const u8 = "pkg-dim";
-    if (v.why.verdict() == .pass) {
-        text, style = .{ "clean", "lay-ok" };
-    } else if (total) |t| {
-        text, style = .{ try std.fmt.allocPrint(a, "{d} {s}(s)", .{ t, noun }), "lay-bad" };
-    }
-    try item(w, "layout.verdict", text, "", "", style);
-    const d = v.got orelse return;
+    const d = v.got.?; // `noResult`
+    const clean = v.why.verdict() == .pass;
+    const s = if (d.total == 1) "" else "s";
+    const text = if (clean) "Clean" else try std.fmt.allocPrint(a, "{d} {s}{s}", .{
+        d.total, noun, s,
+    });
+    const line_ = try std.mem.concat(a, u8, &.{ text, try ranBy(a, d.by) });
+    try item(w, "layout.verdict", line_, "", "", if (clean) "lay-ok" else "lay-bad");
     for (d.rules, 0..) |r, i| {
-        const rs = if (r.n == 0) "lay-ok" else "lay-bad";
-        const id = try std.fmt.allocPrint(a, "layout.row.{d}", .{i});
-        try item(w, id, r.name, try std.fmt.allocPrint(a, "{d}", .{r.n}), "layout.open", rs);
+        const picked = b.rule != null and b.rule.? == i;
+        const rs = if (picked) "lay-rule-on" else if (r.n == 0) "lay-ok" else "lay-bad";
+        const id = try std.fmt.allocPrint(a, "layout.rule.{d}", .{i});
+        const cmd = if (r.n == 0) "" else "layout.pick";
+        try item(w, id, r.name, try std.fmt.allocPrint(a, "{d}", .{r.n}), cmd, rs);
     }
 }
 
-/// LVS's table: a row per comparison, both sides beside each other, what differs in red. A click
-/// on a net's row cross-probes it; the picked net's row is marked.
+/// `, by KLayout`: the program that gave a verdict, when it is known.
+fn ranBy(a: Allocator, by: layout.report.By) Allocator.Error![]const u8 {
+    if (by.tool.len == 0) return "";
+    const known = @import("../../entity/config/config.zig").table.SimKind.parse(by.tool);
+    const programs = @import("../../entity/config/config.zig").programs;
+    const name = if (known) |k| programs.program(k).name else by.tool;
+    return std.fmt.allocPrint(a, ", by {s}", .{name});
+}
+
+/// LVS's list: the verdict, what differs, then the table when the report has one: a row per
+/// comparison, both sides beside each other, what differs in red. A click on a net's row
+/// cross-probes it; the picked net's row is marked.
 fn lvs(w: *Writer, a: Allocator, b: *const workspace.Bridge) Error!void {
     const s = &b.shown;
     assert(s.rows.len <= layout.summary.LIST_MAX);
-    if (s.rows.len == 0) {
-        const lines: []const []const u8 = if (s.lvs) |l| l.why.lines.items else &.{};
-        if (lines.len == 0) return item(w, "layout.row.none", "no LVS run yet", "", "", "pkg-dim");
-        // A provider's verdict has no comparison table: what it says differs, line by line.
-        for (lines[0..@min(lines.len, 8)], 0..) |said, i| {
-            const id = try std.fmt.allocPrint(a, "layout.row.{d}", .{i});
-            try item(w, id, said, "", "", "lay-bad");
-        }
-        return;
+    const got = s.lvs.?.got.?; // `noResult`
+    const by = try ranBy(a, got.by);
+    const head = if (got.matched)
+        "The layout matches the schematic"
+    else
+        "The layout does not match the schematic";
+    const line_ = try std.mem.concat(a, u8, &.{ head, by });
+    try item(w, "layout.verdict", line_, "", "", if (got.matched) "lay-ok" else "lay-bad");
+    var n: usize = 0;
+    // What a match does not say: open nets, sizes the check left out.
+    const notes = if (got.matched) s.lvs.?.why.lines.items else got.mismatches;
+    for (notes[0..@min(notes.len, DIFFERS_SHOWN)]) |text| {
+        const id = try std.fmt.allocPrint(a, "layout.differs.{d}", .{n});
+        try item(w, id, try plain(a, text), "", "", if (got.matched) "lay-dim" else "lay-bad");
+        n += 1;
     }
+    if (s.rows.len == 0) return;
     try panel(w, "layout.th", "layout.page", "lay-tr");
     const heads = [_][2][]const u8{
         .{ "LVS item", "lay-th-item" }, .{ "schematic", "lay-th" }, .{ "layout", "lay-th" },
@@ -433,9 +513,7 @@ fn lvs(w: *Writer, a: Allocator, b: *const workspace.Bridge) Error!void {
 fn pex(w: *Writer, a: Allocator, b: *const workspace.Bridge) Error!void {
     const s = &b.shown;
     assert(CAPS_SHOWN > 0);
-    if (s.pex_file.len == 0) {
-        return item(w, "layout.row.none", "no extraction yet", "", "", "pkg-dim");
-    }
+    if (s.pex_file.len == 0) return item(w, "layout.row.none", "Not run yet", "", "", "lay-dim");
     const at = std.mem.lastIndexOfScalar(u8, s.pex_file, '/');
     const name = if (at) |i| s.pex_file[i + 1 ..] else s.pex_file;
     try item(w, "layout.pex.file", name, "", "", "pkg-row");

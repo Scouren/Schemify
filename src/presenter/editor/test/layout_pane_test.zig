@@ -102,8 +102,7 @@ test "the line says what each check last said, and a click opens its list" {
         .{ "drc", "DRC 2" }, .{ "erc", "ERC ok" }, .{ "lvs", "LVS -" }, .{ "pex", "PEX 2 nets" },
     }) |x| try t.expect(has(a, std.fmt.comptimePrint(tab, x)));
     try t.expect(!has(a, "layout.box") and !has(a, "layout.split"));
-    var old: [1][]const u8 = .{"lvs/result.json is older than ota.gds: run the check"};
-    b.shown.lvs = .{ .why = .{ .lines = .fromOwnedSlice(&old), .opened = true }, .got = null };
+    b.shown.lvs = .{ .why = .{ .gone = .old }, .got = null };
     b.running = "DRC";
     a = try w.list("layout.tab.lvs");
     try t.expect(has(a, "label \"DRC ...\"") and has(a, "label \"LVS old\""));
@@ -125,7 +124,7 @@ test "DRC and ERC: who runs it, Run, the verdict, the rules, what runs and the l
     try t.expect(has(a, "node layout.run button\n  parent layout.run.row\n" ++
         "  label \"Run DRC\"\n  command \"layout.drc\"\n  tooltip"));
     try t.expect(has(a, "node layout.row.none label\n  parent layout.page\n" ++
-        "  label \"no DRC run yet\"\n  style \"pkg-dim\"\n"));
+        "  label \"Not run yet\"\n  style \"lay-dim\"\n"));
     try t.expect(!has(a, "node layout.annotate button\n"));
     var why: std.ArrayList([]const u8) = .empty;
     defer why.deinit(gpa);
@@ -135,12 +134,20 @@ test "DRC and ERC: who runs it, Run, the verdict, the rules, what runs and the l
     b.message.set("DRC: finished");
     a = try pt.present(&w.shell, &w.e, &w.m);
     try t.expect(has(a, "node layout.verdict label\n  parent layout.page\n" ++
-        "  label \"2 violation(s)\"\n  style \"lay-bad\"\n"));
-    try t.expect(has(a, "node layout.row.0 button\n  parent layout.page\n  label \"met1.2  2\"\n" ++
-        "  command \"layout.open\"\n  style \"lay-bad\"\n"));
-    try t.expect(has(a, "  label \"li.3  0\"\n  command \"layout.open\"\n  style \"lay-ok\"\n"));
+        "  label \"2 violations\"\n  style \"lay-bad\"\n"));
+    try t.expect(has(a, "node layout.rule.0 button\n  parent layout.page\n" ++
+        "  label \"met1.2  2\"\n  command \"layout.pick\"\n  style \"lay-bad\"\n"));
+    try t.expect(has(a, "  label \"li.3  0\"\n  style \"lay-ok\"\n")); // nothing to show
     try t.expect(has(a, "node layout.message label\n  parent layout.box\n" ++
         "  label \"DRC: finished\""));
+    b.failed[0].set("No DRC deck is set. Choose one in Settings, Layout: DRC, Deck.");
+    a = try pt.present(&w.shell, &w.e, &w.m);
+    try t.expect(has(a, "label \"DRC failed\"") and !has(a, "layout.rule.0"));
+    try t.expect(has(a, "node layout.choose button\n") and !has(a, "layout.message"));
+    b.failed[0].set("KLayout stopped");
+    a = try pt.present(&w.shell, &w.e, &w.m);
+    try t.expect(has(a, "node layout.said prose\n  parent layout.page\n" ++
+        "  value \"KLayout stopped\"\n"));
     b.running = "DRC";
     b.shown.ideal = &.{ .{ "V1", "core:vsource" }, .{ "R5", "core:res" } };
     a = try w.list("layout.tab.erc");
@@ -158,6 +165,15 @@ test "LVS: one table with both sides, the picked net marked, its rows probe" {
     defer w.deinit();
     const b = &w.e.layout.b;
     b.shown.rows = &.{ row("net tail pins", "4", "3"), row("devices", "5", "5") };
+    const by: layout.report.By = .{ .tool = "magic" };
+    var lines: [1][]const u8 = .{"netgen says they differ"};
+    b.shown.lvs = .{ .why = .{ .lines = .fromOwnedSlice(&lines), .failed = true }, .got = .{
+        .report = "r",
+        .matched = false,
+        .property_errors = null,
+        .open_nets = null,
+        .by = by,
+    } };
     b.shown.ideal = &.{ .{ "V1", "core:vsource" }, .{ "R5", "core:res" } };
     b.net.set("tail");
     var a = try w.list("layout.tab.lvs");
@@ -175,16 +191,29 @@ test "LVS: one table with both sides, the picked net marked, its rows probe" {
         "  style \"pkg-bad\"\n"));
     const show = "  label \"Show in KLayout\"\n  command \"layout.mismatches\"\n";
     try t.expect(has(a, show ++ "  disabled \"1\"\n" ++
-        "  tooltip \"no net to show: LVS flagged none\""));
+        "  tooltip \"nothing to show: run LVS first\""));
+    const differs = "label \"The layout does not match the schematic, by Magic\"";
+    try t.expect(has(a, differs));
     b.shown.mismatched = &.{"tail"};
     a = try pt.present(&w.shell, &w.e, &w.m);
     try t.expect(has(a, show ++ "  tooltip"));
     b.shown.rows = &.{}; // a tool that has no table: its lines
-    var lines: [1][]const u8 = .{"net da: 4 vs 3"};
-    b.shown.lvs = .{ .why = .{ .lines = .fromOwnedSlice(&lines), .failed = true }, .got = null };
+    b.shown.lvs.?.got.?.mismatches = &.{"net da: 4 vs 3"};
     a = try pt.present(&w.shell, &w.e, &w.m);
-    try t.expect(has(a, "node layout.row.0 label\n  parent layout.page\n" ++
+    try t.expect(has(a, "node layout.differs.0 label\n  parent layout.page\n" ++
         "  label \"net da: 4 vs 3\"\n"));
+    b.shown.lvs = .{ .why = .{}, .got = .{
+        .report = "r",
+        .matched = true,
+        .property_errors = false,
+        .open_nets = &.{},
+    } };
+    a = try pt.present(&w.shell, &w.e, &w.m);
+    try t.expect(has(a, "label \"The layout matches the schematic\"\n  style \"lay-ok\"\n"));
+    try t.expect(has(a, "label \"LVS ok\""));
+    b.lvs_old = true;
+    a = try pt.present(&w.shell, &w.e, &w.m);
+    try t.expect(has(a, "label \"LVS old\"") and has(a, "The schematic changed since"));
 }
 
 test "PEX: the extraction, its nets, which probe, and Back-annotate" {
@@ -193,7 +222,8 @@ test "PEX: the extraction, its nets, which probe, and Back-annotate" {
     defer w.deinit();
     const b = &w.e.layout.b;
     var a = try w.list("layout.tab.pex");
-    try t.expect(has(a, "label \"no extraction yet\""));
+    try t.expect(has(a, "label \"Not run yet\""));
+    b.shown.pex = .{ .why = .{}, .got = null };
     b.shown.caps = &.{ .{ .net = "VOUT", .f = 18.4e-15 }, .{ .net = "tail", .f = 9.1e-15 } };
     b.shown.pex_file = ".schemify/tools/pex/ota/ota.spice";
     a = try pt.present(&w.shell, &w.e, &w.m);
@@ -238,8 +268,4 @@ test "without a layout the picture's place says why, and the sidebar has no Layo
     try pt.run(&w.e, "view.split", "close");
     a = try pt.present(&w.shell, &w.e, &w.m);
     try t.expect(!has(a, "layout.view"));
-    try t.expect(has(a, "remove status.klayout\n"));
-    w.e.layout.b.klayout_live = true;
-    a = try pt.present(&w.shell, &w.e, &w.m);
-    try t.expect(has(a, "set status.klayout label \"KLayout linked\"\n"));
 }

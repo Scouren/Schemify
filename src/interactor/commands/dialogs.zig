@@ -46,7 +46,7 @@ pub fn run(
 ) Allocator.Error!bool {
     const h, _ = e.active().?;
     switch (cmd) {
-        .dialog_close => e.closeDialog(),
+        .dialog_close => try dismiss(e),
         .props_field => propsField(e, node, arg) catch return error.OutOfMemory,
         .props_ok => return propsOk(e, reqs, h),
         .props_apply => return props_cmd.commit(e, reqs, node, arg),
@@ -188,6 +188,13 @@ fn editFileOk(e: *Editor, reqs: *Reqs, h: DocHandle, arg: []const u8) Allocator.
     try apply.commit(e, reqs, h, "edit file", ops);
     assert(!e.dialogs.modal());
     return true;
+}
+
+/// Closes the open dialog as its Cancel does: a deck's chooser goes back to the settings it was
+/// opened from.
+pub fn dismiss(e: *Editor) Allocator.Error!void {
+    const deck = e.dialogs.open == .choose and e.dialogs.open.choose.purpose == .deck;
+    if (deck) try @import("settings_tools.zig").back(e) else e.closeDialog();
 }
 
 /// Opens the chooser for `purpose` listing the project's cells (the tool goes idle); the

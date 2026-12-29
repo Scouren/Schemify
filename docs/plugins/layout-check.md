@@ -75,7 +75,7 @@ null for a name that is no capability.
 | capability | called by | arguments | answer |
 |---|---|---|---|
 | `layout.check` | `layout.drc`, `layout.erc`, `layout.lvs`, `layout.pex` (a task) | `tool` (its word), `stage` (drc, erc, lvs, pex), `layout` (project GDS), `top`, `netlist`? (LVS reference), `pdk`?, `kit_dir`?, `deck`?, `host`?, `setup`?, `programs`? | the result object below |
-| `layout.view` | `layout.open` | `layout`, `top`, `markers`? (a project `.lyrdb`), `nets`? (mark their labels), `pdk`?, `kit_dir`? | `{opened, markers, marked}` |
+| `layout.view` | `layout.open` | `layout`, `top`, `markers`? (a project `.lyrdb`), `nets`? (mark their labels), `report`? (the open check's own: a `.lyrdb` or `.lvsdb`), `pdk`?, `kit_dir`? | `{opened, markers, marked}`, or `{opened, already}` for a window that shows just that |
 
 There is no generation capability and no generator starter: drawing a layout is the agent's
 rla script, not a core row.
@@ -121,11 +121,18 @@ opens          [net]                          (lvs; absent: not checked)
 property_errors  true | false                 (lvs; absent: not compared)
 caps, conly_caps  {coupling, ground, coupling_f, ground_f}   (pex: rc+coupling, capacitance only)
 netlist        project path of the pex extraction
+report, log    project paths of the program's own
+tool           the program that ran
 why            text
 ```
 
-The checks read the block's GDS at `.schemify/tools/layout/<block>/<stem>.gds`. A result older
-than that GDS is stale.
+The core adds the hashes of the GDS and, for an LVS, of the netlist the check started on
+(`gds_sha256`, `netlist_sha256`). The checks read the block's GDS at
+`.schemify/tools/layout/<block>/<stem>.gds`. A result of another GDS is stale, and so is an LVS in the
+window once the schematic's netlist is another one.
+
+An LVS of KLayout names what differs from the database its script writes: `MN (NMOS_RVT): W is 0.054 µm
+in the schematic and 0.081 µm in the layout`.
 
 ## What the agent reads
 

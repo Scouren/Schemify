@@ -216,8 +216,8 @@ fn start(
     const dirs = cells.dirs;
     const emit = run_mod.prepare.emitDialect(cfg.sim);
     // An optimizer pushes its own candidates: no plan selection.
-    const select: ?run_entity.Select = if (optimize) null else (try selection(a, &e.project, h, arg)) orelse
-        return "simulate: want config=<name>, corner=<name>, sweep=<name> or one mc=<name>";
+    const select = if (optimize) null else try selection(a, &e.project, h, arg);
+    if (!optimize and select == null) return USAGE;
     const none = [_]?[]const u8{null};
     const configs = if (select) |x| x.configs else &.{};
     var views: std.ArrayList(?[]const u8) = try .initCapacity(a, configs.len);
@@ -351,6 +351,7 @@ fn benchName(
 }
 
 const Key = enum { config, corner, sweep, mc };
+const USAGE = "simulate: want config=<name>, corner=<name>, sweep=<name> or one mc=<name>";
 
 /// The configs, corners, sweeps and Monte Carlo `arg` names (the whole plan when empty, none of
 /// them for `default`); null for a word that is none of them.

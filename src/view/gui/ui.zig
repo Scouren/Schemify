@@ -99,6 +99,8 @@ pub const Intent = union(enum(u8)) {
     close_dialog,
     /// Pointer input over the canvas (or held from a press there).
     canvas: Pointer,
+    /// The same over the layout's picture: the wheel, a press and the drag after it.
+    layout: Pointer,
     /// A right press on button `node` at `at`: run its `input`, which opens a menu there.
     menu: struct { node: NodeIx, at: [2]f32 },
     /// A key press (`keys.zig`); `typing` while a field has the keyboard.
@@ -151,6 +153,8 @@ pub const Chrome = struct {
     /// The button (0 left, 1 middle, 2 right) of a press on the canvas still held (pointer
     /// capture).
     canvas_held: ?u8 = null,
+    /// The same of a press on the layout's picture.
+    layout_held: ?u8 = null,
     /// What the pointer did since last frame (`canvas.zig`).
     ptr: canvas_view.Pointing = .{},
     /// The main area's halves lay above each other (the app's, `trackWork`).

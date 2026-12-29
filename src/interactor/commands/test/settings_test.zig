@@ -241,6 +241,10 @@ test "Layout and Simulation: a step per scope, the project's over the user's, fi
     try run(&e, "settings.step", "erc-tool-klayout", "", .user);
     try run(&e, "settings.step.erc-browse", "", "dialog.settings.step.erc-browse", .user);
     try t.expect(e.dialogs.open == .choose and e.dialogs.open.choose.purpose == .deck);
+    // Its Cancel goes back to the settings too.
+    try run(&e, "dialog.close", "", "", .user);
+    try t.expect(e.dialogs.open == .settings and e.settings.scope == .project);
+    try run(&e, "settings.step.erc-browse", "", "dialog.settings.step.erc-browse", .user);
     try settings_tools.deckPicked(&e, "decks/erc.lydrc");
     try t.expect(e.dialogs.open == .settings);
     try t.expectEqual(config.settings.Scope.project, e.settings.scope);

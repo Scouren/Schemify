@@ -105,8 +105,11 @@ def kit_file(args, tool, patterns):
     return ""
 
 
-def fix(stage, tool):
-    return 'schemify.step("%s", {tool = "%s", deck = "<file>"})' % (stage, tool)
+def no_deck(job, what, tool=None):
+    """The refusal of a check without a rule file: where a person names one."""
+    kit = job["kit_name"]
+    has = "" if kit == "(none)" else ", and the kit %s has none for %s" % (kit, tool or job["tool"])
+    return Bad("No %s is set%s. Choose one in Settings, Layout: %s, Deck." % (what, has, job["stage"].upper()))
 
 
 def local_program(args, word):
@@ -145,6 +148,13 @@ def read(path):
 
 def tail(text, n=8):
     return [l for l in text.splitlines() if l.strip()][-n:]
+
+
+def errors_of(text):
+    """What a KLayout log says went wrong: its error lines with what follows them, else its end."""
+    lines = [l.rstrip() for l in text.splitlines() if l.strip()]
+    at = [i for i, l in enumerate(lines) if l.lstrip().startswith("ERROR")]
+    return (lines[at[0]:] if at else lines)[-8:]
 
 
 def lumped(caps):
@@ -404,6 +414,80 @@ def lvsdb_pins(text, top):
     return bad + ["pin %s is not in the layout" % n for i, n in enumerate(wanted) if i not in seen]
 
 
+def lvsdb_tree(text):
+    """KLayout's LVS database `text` as nested lists: `X(a 'b c' Y(1))` is `["X", "a", "b c", ["Y", "1"]]`."""
+    root = ["", []]
+    stack = [root[1]]
+    for m in re.finditer(r"([^\s()']*)\(|\)|'((?:[^'\\\\]|\\\\.)*)'|([^\s()']+)", re.sub(r"(?m)^#.*$", "", text)):
+        if m.group(0) == ")":
+            if len(stack) > 1:
+                stack.pop()
+        elif m.group(0).endswith("(") and m.group(1) is not None:
+            node = [m.group(1)]
+            stack[-1].append(node)
+            stack.append(node)
+        else:
+            stack[-1].append(m.group(2) if m.group(2) is not None else m.group(3))
+    return root[1]
+
+
+def lvsdb_differences(text, top):
+    """What the devices of cell `top` differ in, from KLayout's LVS database `text`: the sizes or the
+    nets of two it paired and found unlike, and of one it left without a partner against the likeliest."""
+    def under(node, key):
+        return [x for x in node if isinstance(x, list) and x[0] == key]
+
+    def cell(section):
+        for part in under(tree, section):
+            for x in under(part, "X"):
+                if len(x) > 1 and str(x[1]).lower() == top.lower():
+                    return x
+        return None
+
+    tree = lvsdb_tree(text)
+    drawn, wanted, pairs = cell("J"), cell("H"), cell("Z")
+    if not (drawn and wanted and pairs):
+        return []
+
+    def devices(side):
+        nets = {n[1]: next((i[1] for i in under(n, "I") if len(i) > 1), n[1]) for n in under(side, "N")}
+        out = {}
+        for d in under(side, "D"):
+            out[d[1]] = {
+                "kind": d[2].split("$")[-1].upper(),
+                "name": next((i[1] for i in under(d, "I") if len(i) > 1), ""),
+                "sizes": {e[1]: float(e[2]) for e in under(d, "E") if len(e) > 2},
+                "nets": {t[1]: nets.get(t[2], t[2]).upper() for t in under(d, "T") if len(t) > 2}}
+        return out
+
+    left, right = devices(drawn), devices(wanted)
+    rows = [d[1:] for z in under(pairs, "Z") for d in under(z, "D") if len(d) > 2]
+    lone = lambda k, other: [r[k] for r in rows if r[other] == [""] and not isinstance(r[k], list)]
+    free = [left[i] for i in lone(0, 1) if i in left]
+    unlike = [(right[b], left[a]) for a, b, how in (r for r in rows if len(r) > 2)
+              if how != "1" and [""] not in (a, b) and a in left and b in right]
+    said, unit = [], {"W": " µm", "L": " µm"}
+    for want, got in unlike + [(right[i], None) for i in lone(1, 0) if i in right]:
+        who = "%s (%s)" % (want["name"] or "a device", want["kind"])
+        if got is None:
+            same = [d for d in free if d["kind"] == want["kind"]]
+            if not same:
+                said.append("%s is not in the layout" % who)
+                continue
+            got = max(same, key=lambda d: sum(d["nets"].get(t) == n for t, n in want["nets"].items()))
+            free.remove(got)
+        # AS, AD, PS, PD: a schematic seldom says them, and no script compares what it left at 0.
+        sizes = ["%s is %g%s in the schematic and %g%s in the layout"
+                 % (k, v, unit.get(k, ""), got["sizes"][k], unit.get(k, ""))
+                 for k, v in want["sizes"].items()
+                 if v and k in got["sizes"] and abs(v - got["sizes"][k]) > 1e-3 * abs(v)]
+        nets = ["%s is on net %s in the schematic and on %s in the layout" % (t, n, got["nets"][t])
+                for t, n in want["nets"].items() if t in got["nets"] and got["nets"][t] != n]
+        said += ["%s: %s" % (who, x) for x in sizes or nets or ["no device of the layout has its place"]]
+    said += ["the layout has a %s that the schematic has not" % d["kind"] for d in free]
+    return said[:64]
+
+
 def klayout_check(job):
     stage, args = job["stage"], job["args"]
     if args.get("deck"):
@@ -412,10 +496,9 @@ def klayout_check(job):
         path = kit_file(args, "klayout", KLAYOUT_SCRIPTS[stage])
     if not path:
         if stage == "pex":
-            raise Bad("no PEX script configured: KLayout has no extractor of its own; name one "
-                      "with %s, or use magic or calibre" % fix("pex", "klayout"))
-        raise Bad("no KLayout %s script: the kit %s has none under libs.tech/klayout/%s; name one "
-                  "with %s" % (stage.upper(), job["kit_name"], stage, fix(stage, "klayout")))
+            raise Bad("KLayout has no extractor of its own: name a script for it in Settings, Layout "
+                      "(PEX, Deck), or run PEX on Magic or Calibre")
+        raise no_deck(job, "%s deck" % stage.upper(), "KLayout")
     klayout = local_program(args, "klayout")
     report = os.path.join(job["out"], "%s.%s" % (job["top"], {"lvs": "lvsdb", "pex": "spice"}.get(stage, "lyrdb")))
     log = os.path.join(job["work"], "%s.%s.log" % (job["top"], stage))
@@ -432,8 +515,8 @@ def klayout_check(job):
     text, rel = read(log), job["rel"]
     if stage in ("drc", "erc"):
         if code != 0 or not os.path.isfile(report):
-            raise Bad("klayout exited %d and wrote no report (log: %s): %s"
-                      % (code, rel(log), " | ".join(tail(text, 3))))
+            raise Bad("KLayout stopped before it wrote a report (exit %d). It said:\n%s\nThe whole log is %s"
+                      % (code, "\n".join(errors_of(text)), rel(log)))
         counts = lyrdb_counts(report)
         total = sum(counts.values())
         return {"clean": total == 0, "by_rule": counts, "markers_total": total,
@@ -456,8 +539,8 @@ def klayout_check(job):
         if verdict and pins is None:
             return {"clean": None, "why": "the wiring matches, but the script wrote no comparison to "
                     "$report, so the pins were not checked (log: %s)" % rel(log), "log": rel(log), "script": path}
-        pins = pins or []
-        return {"clean": verdict and not pins, "mismatches": pins + ([] if verdict else tail(text)),
+        said = (pins or []) + ([] if verdict else lvsdb_differences(read(report), job["top"]))
+        return {"clean": verdict and not pins, "mismatches": said or ([] if verdict else errors_of(text)),
                 "log": rel(log), "report": rel(report) if os.path.isfile(report) else "", "script": path, **facts}
     if code != 0 or not os.path.isfile(report):
         return {"clean": None, "why": "the PEX script exited %d and wrote no %s (log: %s)"
@@ -532,8 +615,7 @@ def magic_run(job, tcl, name):
     if job["stage"] == "drc" and args.get("deck"):
         rc = job["deck"]  # a DRC deck for Magic is a magicrc (tech and drc style)
     if not rc:
-        raise Bad("no Magic setup: the kit %s has no libs.tech/magic/<kit>.magicrc; name one with "
-                  "%s" % (job["kit_name"], fix(job["stage"], "magic")))
+        raise no_deck(job, "Magic setup (magicrc)", "Magic")
     magic = local_program(args, "magic")
     script = os.path.join(job["work"], name + ".tcl")
     with open(script, "w") as f:
@@ -598,8 +680,7 @@ def magic_check(job):
             raise Bad("magic wrote no extracted netlist (log: %s)" % rel(log))
         setup = job["deck"] or kit_file(job["args"], "netgen", ["{kit}_setup.tcl", "setup.tcl"])
         if not setup:
-            raise Bad("no Netgen setup: the kit %s has no libs.tech/netgen/<kit>_setup.tcl; name "
-                      "one with %s" % (job["kit_name"], fix("lvs", "magic")))
+            raise no_deck(job, "Netgen setup", "Netgen")
         netgen = local_program(job["args"], "netgen")
         report = os.path.join(job["out"], top + ".lvs.out")
         nlog = os.path.join(job["work"], "netgen.log")
@@ -690,8 +771,7 @@ def calibre_check(job):
                   "\"calibre\", host = \"<host>\", setup = \"<script>\"})" % stage)
     deck = args.get("deck") or kit_file(args, "calibre", CALIBRE_DECKS[stage])
     if not deck:
-        raise Bad("no Calibre %s deck: the kit %s ships none under libs.tech/calibre; name one with "
-                  "%s" % (stage.upper(), job["kit_name"], fix(stage, "calibre")))
+        raise no_deck(job, "Calibre %s deck" % stage.upper(), "Calibre")
     if stage in ("lvs", "pex") and not job["netlist"]:
         raise Bad("%s needs the cell's netlist" % stage.upper())
     ssh = local_program(args, "ssh")
@@ -777,8 +857,7 @@ def gpurify_check(job):
     stage, args, top, rel = job["stage"], job["args"], job["top"], job["rel"]
     deck = job["deck"] or args.get("carried", "")
     if not deck:
-        raise Bad("GPurify carries no deck for the kit %s: name one with %s"
-                  % (job["kit_name"], fix(stage, "gpurify")))
+        raise no_deck(job, "%s deck" % stage.upper(), "GPurify")
     report = os.path.join(job["out"], "%s.gpurify.%s" % (top, "spice" if stage == "pex" else stage + ".json"))
     log = os.path.join(job["work"], "%s.gpurify.log" % top)
     argv = [local_program(args, "gpurify"), stage, job["gds"], "--deck", deck,
@@ -867,8 +946,8 @@ def own_check(job):
         if m.group(1) not in put:
             raise Bad("%s: {%s} is none of %s" % (word, m.group(1), ", ".join("{%s}" % k for k in put)))
         if not put[m.group(1)]:
-            raise Bad("%s wants a %s for %s: name one with %s"
-                      % (word, m.group(1), stage.upper(), fix(stage, word)))
+            raise Bad("%s wants a %s for %s: name one in Settings, Layout"
+                      % (word, m.group(1), stage.upper()))
         return put[m.group(1)]
 
     code, text, log = 0, "", os.path.join(job["work"], "%s.%s.log" % (top, word))
@@ -949,9 +1028,13 @@ def check(args, root):
     return result
 
 
+VIEWERS = {}  # what each KLayout this process started shows: (its arguments, when its files were written)
+
+
 def view(args, root):
-    """`layout.view`: KLayout's editor on the GDS, the kit's layer properties and the markers: the
-    core writes a box on each label of `nets` there."""
+    """`layout.view`: KLayout's editor on the GDS, the kit's layer properties, the `report` of a check
+    (violations, or an LVS comparison) and the markers: the core writes a box on each label of `nets`
+    there. One that still shows just that is not started twice."""
     klayout = local_program(args, "klayout")
     gds = inside(root, args.get("layout", ""), "layout")
     if not os.path.isfile(gds):
@@ -966,8 +1049,16 @@ def view(args, root):
         markers = inside(root, args["markers"], "markers")
         argv += ["-m", markers]
         marked = sum(lyrdb_counts(markers).values()) if args.get("nets") else 0
-    subprocess.Popen(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    report = inside(root, args["report"], "report") if args.get("report") else ""
+    if os.path.isfile(report) and report.endswith((".lyrdb", ".lvsdb")):
+        argv += ["-mn" if report.endswith(".lvsdb") else "-m", report]
+    shows = (tuple(argv), tuple(os.stat(f).st_mtime_ns for f in argv[1:] if os.path.isfile(f)))
+    for old in [k for k, p in VIEWERS.items() if p.poll() is not None]:
+        del VIEWERS[old]  # the person closed it
+    if shows in VIEWERS:
+        return {"opened": args["layout"], "already": True}
+    VIEWERS[shows] = subprocess.Popen(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL, start_new_session=True)
     return {"opened": args["layout"], "markers": args.get("markers"),
             "nets": args.get("nets"), "marked": marked}
 

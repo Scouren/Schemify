@@ -16,9 +16,10 @@
 //!               capacitance-only reference), netlist (pex: the extraction's project path)
 //!   why         text (no verdict)
 //! The core adds `over_foundry [{cell, box_nm}]` with the stamp: what the GDS draws over the
-//! kit's own cells (`foundry.zig`), one more rule of a DRC, whatever the deck says.
+//! kit's own cells (`foundry.zig`), one more rule of a DRC, whatever the deck says; and to an LVS
+//! `netlist_sha256`, the hash of the schematic's netlist it compared.
 //!
-//! Contents: `Check`, `Result`, `rel`, `hashOf`, `stamp`, `write`, `parse`.
+//! Contents: `Check`, `Result`, `rel`, `hashOf`, `stamp`, `stampNetlist`, `write`, `parse`.
 // tidy: allow-file(allocation-in-loop, missing-reserve) cold, per call, in an arena
 
 const std = @import("std");
@@ -53,6 +54,11 @@ pub const Result = struct {
     netlist: []const u8 = "",
     /// Hex SHA-256 of the GDS the check started on ("": not stamped).
     gds_sha256: []const u8 = "",
+    /// Of the netlist an LVS compared it with.
+    netlist_sha256: []const u8 = "",
+    /// The program that ran, and its own report, project-relative ("": not said).
+    tool: []const u8 = "",
+    report: []const u8 = "",
     caps: ?spice.Caps = null,
     conly: ?spice.Caps = null,
 };
@@ -63,7 +69,7 @@ pub fn rel(a: Allocator, check: Check, block: []const u8) Allocator.Error![]cons
     return std.fmt.allocPrint(a, ".schemify/tools/{t}/{s}/result.json", .{ check, block });
 }
 
-/// Hex SHA-256 of a GDS's bytes, as `stamp` writes it.
+/// Hex SHA-256 of a file's bytes, as `stamp` writes it.
 pub fn hashOf(bytes: []const u8) [64]u8 {
     var d: [32]u8 = undefined;
     std.crypto.hash.sha2.Sha256.hash(bytes, &d, .{});
@@ -86,12 +92,27 @@ pub fn stampOver(
     over: []const u8,
 ) Allocator.Error![]const u8 {
     assert(over.len >= 2);
+    const own = "\"gds_sha256\":\"{s}\",\"over_foundry\":{s}";
+    return first(a, json, try std.fmt.allocPrint(a, own, .{ sha, over }));
+}
+
+/// `json` with the hash of the netlist an LVS compared, a member of the core's like `stamp`'s.
+pub fn stampNetlist(
+    a: Allocator,
+    json: []const u8,
+    sha: *const [64]u8,
+) Allocator.Error![]const u8 {
+    return first(a, json, try std.fmt.allocPrint(a, "\"netlist_sha256\":\"{s}\"", .{sha}));
+}
+
+/// Object `json` with `members` before its own; text that is no object as it is.
+fn first(a: Allocator, json: []const u8, members: []const u8) Allocator.Error![]const u8 {
+    assert(members.len > 0);
     const t = std.mem.trim(u8, json, " \t\r\n");
     if (t.len < 2 or t[0] != '{') return json;
     const rest = std.mem.trimStart(u8, t[1..], " \t\r\n");
     const comma = if (rest[0] == '}') "" else ",";
-    const head = "{{\"gds_sha256\":\"{s}\",\"over_foundry\":{s}{s}{s}";
-    return std.fmt.allocPrint(a, head, .{ sha, over, comma, rest });
+    return std.fmt.allocPrint(a, "{{{s}{s}{s}", .{ members, comma, rest });
 }
 
 /// Writes `json` (the provider's object, stamped) as the evidence of `check` on `block` under
@@ -136,6 +157,9 @@ pub fn parse(a: Allocator, text: []const u8) Allocator.Error!?Result {
         r.property_errors = v.bool;
     };
     r.gds_sha256 = str(o, "gds_sha256");
+    r.netlist_sha256 = str(o, "netlist_sha256");
+    r.tool = str(o, "tool");
+    r.report = str(o, "report");
     try rulesOf(a, o, &r);
     r.caps = capsOf(o, "caps");
     r.conly = capsOf(o, "conly_caps");
@@ -298,6 +322,9 @@ test "a stamp is the object's first member, and a provider's own stamp is refuse
         try std.testing.expect(try parse(a, try stamp(a, json, &sha)) == null);
     }
     try std.testing.expectEqualStrings("[1]", try stamp(a, "[1]", &sha));
+    const both = (try parse(a, try stampNetlist(a, try stamp(a, "{}", &sha), &sha))).?;
+    try std.testing.expectEqualStrings(&sha, both.netlist_sha256);
+    try std.testing.expectEqualStrings(&sha, both.gds_sha256);
 }
 
 test "markers give a rule its first boxes; drawing over a foundry cell is a rule of its own" {
