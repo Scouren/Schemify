@@ -264,7 +264,7 @@ fn slotButtons(w: *Writer, s: *const Store, o: *const Offer, top: []const u8, a:
     }
     if (o.page() != null and o.installed.len == 0) {
         const b = try rec.fmt(a, "core.program.page.{s}", .{id});
-        try coreButton(w, b, top, "Open the download page", b, false);
+        try coreButton(w, b, top, "Download page", b, false);
     }
     if (o.installed.len > 0) {
         if (o.theirs.len > 0 and (o.own.len == 0 or o.runsTheirs())) {
@@ -301,7 +301,7 @@ fn outputOf(w: *Writer, s: *const Store, box: []const u8) Error!void {
 fn installText(a: Allocator, o: *const Offer) Allocator.Error!?[]const u8 {
     if (o.row.bring.len > 0) return null;
     const way = o.way orelse return if (o.row.home.len > 0) "Open the maker's page" else null;
-    if (way.method == .page) return "Open the download page";
+    if (way.method == .page) return "Download page";
     if (std.mem.eql(u8, o.installed, o.row.release)) return null;
     if (way.method == .build) return "Build for this computer";
     const verb = if (o.installed.len > 0) "Update to" else "Install";

@@ -1,4 +1,4 @@
-//! The store overlay's media jobs: a picked page's README with its icon, banner, screenshots and
+//! The store overlay's media jobs: a picked page's README and changelog with its icon, banner, screenshots and
 //! listed README images, and the icons of every listed item, each fetched on a lent task through
 //! `media.zig` (sha-checked, kept in the state directory's `store-media` cache) and handed to the
 //! editor's store rows (`page_md`, `page_media`, `icons`) when done. A task copies the index rows
@@ -20,8 +20,13 @@ const Session = overlay.Session;
 const Job = overlay.Job;
 const Editor = editor.Editor;
 
-/// A page job's result: the item, its README text and its fetched images.
-pub const Paged = struct { name: []const u8, md: []const u8, media: []const store.Fetched = &.{} };
+/// A page job's result: the item, its README and changelog and its fetched images.
+pub const Paged = struct {
+    name: []const u8,
+    md: []const u8,
+    log: []const u8 = "",
+    media: []const store.Fetched = &.{},
+};
 /// An icons job's result.
 pub const Icons = []const store.Fetched;
 
@@ -38,6 +43,7 @@ pub fn startPage(s: *Session, e: *Editor, name: []const u8) Allocator.Error!void
     const url = if (entry.readme) |u| try a.dupe(u8, try s.setup.policy.rewrite(a, u)) else null;
     var shown = try media.ownShown(a, &entry.shown);
     if (shown.icon) |*m| m.url = try s.setup.policy.rewrite(a, m.url);
+    if (shown.changelog) |u| shown.changelog = try s.setup.policy.rewrite(a, u);
     if (shown.banner) |*m| m.url = try s.setup.policy.rewrite(a, m.url);
     for (@constCast(shown.screenshots)) |*x| x.media.url = try s.setup.policy.rewrite(a, x.media.url);
     for (@constCast(shown.images)) |*m| m.url = try s.setup.policy.rewrite(a, m.url);
@@ -72,7 +78,7 @@ pub fn poll(s: *Session, e: *Editor) Allocator.Error!void {
         s.shown_page = j;
         e.store.page_name = j.out.name;
         e.store.page_md = j.out.md;
-        e.store.page_log = "";
+        e.store.page_log = j.out.log;
         e.store.page_media = j.out.media;
         e.flags.ui_stale = true;
     };
@@ -121,6 +127,7 @@ fn pageTask(
     // tidy: allow(swallowed-error) out of memory is the page's text, as a failed fetch is
     const p = media.page(ctx, j.arena.allocator(), url, &shown, cache) catch oom;
     j.out.md = p.md;
+    j.out.log = p.log;
     j.out.media = p.media;
 }
 

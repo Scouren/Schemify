@@ -168,7 +168,10 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
             std.mem.replaceScalar(u8, cap, '-', '.'); // the button's: `layout-check`
             try push(e, .{ .provide = .{ .cap = cap, .package = it.name } });
         },
-        .store_from => try setText(e.gpa, &s.from, arg),
+        .store_from => {
+            try setText(e.gpa, &s.from, arg);
+            try s.sayFrom(e.gpa, "", false); // of what was there before
+        },
         .store_file => try push(e, .{ .private = .{ .how = .file, .from = s.from } }),
         .store_git => try push(e, .{ .private = .{ .how = .git, .from = s.from } }),
         .store_bundle => try push(e, .{ .private = .{ .how = .bundle, .from = s.from } }),
@@ -328,10 +331,10 @@ fn enableBuiltin(e: *Editor) Allocator.Error!void {
         return e.sayf("{s}: not a first-party built-in", .{it.name});
     const a = e.dialogs.strings();
     const rows = try a.alloc(Row, b.requested.len);
-    for (rows, b.requested) |*r, g| r.* = .{ .word = g, .reason = BUILTIN_WHY, .new = false };
+    for (rows, b.requested, b.why) |*r, g, why| r.* = .{ .word = g, .reason = why, .new = false };
     e.store.consent = try ownConsent(a, .{
         .name = it.name,
-        .version = b.version(),
+        .version = it.builtin_version,
         .verb = "Enable",
         .rows = rows,
         .grant = b.requested,
@@ -357,8 +360,6 @@ fn ownConsent(a: Allocator, c: Consent) Allocator.Error!Consent {
         .grant = grant,
     };
 }
-
-const BUILTIN_WHY = "Requested by the built-in";
 
 /// Appends `r`, its strings copied into the request arena.
 fn push(e: *Editor, r: Req) Allocator.Error!void {

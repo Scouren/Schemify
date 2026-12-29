@@ -17,6 +17,9 @@ pub const Page = struct {
     summary: []const u8,
     /// Part of the app: never turned off here.
     always: bool,
+    categories: []const []const u8,
+    /// What it asks for, and why.
+    asks: []const store.Grant = &.{},
     /// Its CHANGELOG's first version ("" none).
     version: []const u8 = "",
     icon: ?store.Media = null,
@@ -29,11 +32,24 @@ pub const Page = struct {
 pub fn read(ctx: *const platform.Context, a: Allocator, pydirs: []const []const u8) Allocator.Error![]const Page {
     const out = try a.alloc(Page, packages.builtin.TABLE.len + packages.builtin.PARTS.len);
     for (out[0..packages.builtin.TABLE.len], &packages.builtin.TABLE) |*p, *b| {
-        p.* = .{ .name = b.name, .summary = b.summary, .always = false };
+        const asks = try a.alloc(store.Grant, b.requested.len);
+        for (asks, b.requested, b.why) |*g, word, why| g.* = .{ .word = word, .reason = why };
+        p.* = .{
+            .name = b.name,
+            .summary = b.summary,
+            .always = false,
+            .categories = b.categories,
+            .asks = asks,
+        };
         try fill(ctx, a, pydirs, b.shipped, p);
     }
     for (out[packages.builtin.TABLE.len..], &packages.builtin.PARTS) |*p, *b| {
-        p.* = .{ .name = b.name, .summary = b.summary, .always = true };
+        p.* = .{
+            .name = b.name,
+            .summary = b.summary,
+            .always = true,
+            .categories = b.categories,
+        };
         try fill(ctx, a, pydirs, b.shipped, p);
     }
     return out;
@@ -79,9 +95,7 @@ fn fill(
     const log = try text(ctx, a, dir, "CHANGELOG.md", 4 * store.README_MAX);
     if (!std.unicode.utf8ValidateSlice(log)) return;
     if (packages.file.version(log)) |v| p.version = try std.fmt.allocPrint(a, "{f}", .{v});
-    // The newest entries: a long history is cut at a line.
-    const cut = std.mem.lastIndexOfScalar(u8, log[0..@min(log.len, store.README_MAX / 4)], '\n') orelse 0;
-    p.changelog = if (log.len <= store.README_MAX / 4) log else log[0..cut];
+    p.changelog = store_ops.media_mod.newest(log);
 }
 
 fn text(ctx: *const platform.Context, a: Allocator, dir: []const u8, name: []const u8, max: usize) Allocator.Error![]const u8 {

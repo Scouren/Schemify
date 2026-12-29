@@ -17,6 +17,9 @@ pub const FIRST_PARTY = "scouren";
 /// Most items one list holds: every index entry, every spec, the built-ins, the themes.
 pub const ITEMS_MAX = store.ENTRIES_MAX + 128 + 16 + 16;
 
+/// The category every theme is in, whatever the index says it is about.
+pub const THEMES = "theme";
+
 /// How a package is installed.
 pub const Have = union(enum) {
     /// Not installed.
@@ -60,6 +63,12 @@ pub const Tab = enum(u8) {
         return std.meta.stringToEnum(Tab, w);
     }
 
+    /// Whether the tab lists `kind`. Themes have no tab of their own on the strip: they are among
+    /// the plugins.
+    pub fn lists(t: Tab, kind: store.Kind) bool {
+        return ofKind(kind) == t or (kind == .theme and t == .plugin);
+    }
+
     /// The tab that lists index entries of `kind`.
     pub fn ofKind(kind: store.Kind) Tab {
         return switch (kind) {
@@ -91,8 +100,10 @@ pub const Item = struct {
     shown: store.Shown = .{},
     /// The index entry (null: the index does not list it).
     entry: ?*const store.Entry = null,
-    /// The grants its installed spec holds.
+    /// The grants its installed spec holds, and what a built-in asks for and why (the index says
+    /// it of the others).
     granted: []const []const u8 = &.{},
+    asks: []const store.Grant = &.{},
     /// Installed from outside the index: where from (its strip's note lines); else empty.
     private: []const u8 = "",
     /// A private git package's repository, or a bundle's location: what Update reads again.
@@ -104,6 +115,21 @@ pub const Item = struct {
     /// A part of the app, and a built-in's shipped version ("" unknown).
     always: bool = false,
     builtin_version: []const u8 = "",
+
+    /// Whether the lists show it as installed: a built-in that is turned off too.
+    pub fn here(it: *const Item) bool {
+        return it.have != .no;
+    }
+
+    /// Whether category `c` of the lists holds it.
+    pub fn in(it: *const Item, c: []const u8) bool {
+        return if (eql(c, THEMES)) it.kind == .theme else listed(it.categories, c);
+    }
+
+    /// What it asks for, as the index or the app's own table says it.
+    pub fn grants(it: *const Item) []const store.Grant {
+        return if (it.entry) |en| en.releases[0].grants else it.asks;
+    }
 
     /// Whether it is an installed plugin, which an `off` line turns off and on.
     pub fn canDisable(it: *const Item) bool {
@@ -149,6 +175,8 @@ pub const Builtin = struct {
     icon: ?store.Media = null,
     /// Part of the app: on, whatever a spec or an off line says.
     always: bool = false,
+    categories: []const []const u8 = &.{},
+    asks: []const store.Grant = &.{},
 };
 
 /// A package whose source moved: `(name, the state it moves to)`.
@@ -255,10 +283,8 @@ pub fn rank(
     const q = try std.ascii.allocLowerString(a, query);
     var scored: std.ArrayList(struct { score: u32, i: u32 }) = .empty;
     for (list, 0..) |it, i| {
-        // Themes have no tab: a search of the plugins finds them too.
-        const theme = it.kind == .theme and tab == .plugin and q.len > 0;
-        if (Tab.ofKind(it.kind) != tab and !theme) continue;
-        if (category) |c| if (!listed(it.categories, c)) continue;
+        if (!tab.lists(it.kind)) continue;
+        if (category) |c| if (!it.in(c)) continue;
         const name = try std.ascii.allocLowerString(a, it.name);
         const rest = try std.ascii.allocLowerString(a, try std.mem.join(a, " ", &.{
             it.summary, it.publisher, try std.mem.join(a, " ", it.categories),
@@ -338,6 +364,8 @@ fn builtinItem(a: Allocator, out: *std.ArrayList(Item), in: Input, b: Builtin) !
     it.summary = b.summary;
     it.publisher = FIRST_PARTY;
     it.always = b.always;
+    it.asks = b.asks;
+    if (it.categories.len == 0) it.categories = b.categories;
     if (b.icon != null) it.shown.icon = b.icon;
     if (b.version.len > 0) it.builtin_version = b.version;
     assert(it.have == .builtin);
@@ -396,6 +424,6 @@ fn byName(_: void, x: Item, y: Item) bool {
 /// A bundled theme's one line.
 fn bundledSummary(id: []const u8) []const u8 {
     if (eql(id, "modern")) return "The default dark theme";
-    if (eql(id, "xschem") or eql(id, "default")) return "Black canvas, xschem colors";
+    if (eql(id, "xschem") or eql(id, "default")) return "Black canvas, xschem's colours";
     return "Bundled with Schemify";
 }

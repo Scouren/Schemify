@@ -54,13 +54,17 @@ pub fn kit(a: Allocator, root: []const u8, sets: anytype, env: anytype) Allocato
     assert(root.len > 0);
     const none = "the project uses no kit: pick one on the PDKs page";
     // A kit whose root holds one process names no variant: it is called as the project's store
-    // calls it (`.schemify/pdks/asap7/<version>/root`).
-    const own = storeVersion(lookup(sets, env, "PDK_ROOT") orelse "");
+    // calls it (`.schemify/pdks/asap7/<version>/root`), where its models are when its root is not.
+    const set_root = lookup(sets, env, "PDK_ROOT");
+    const own = storeVersion(set_root orelse "") orelse
+        storeVersion(lookup(sets, env, "PDK_MODELS") orelse "");
     const named = lookup(sets, env, "PDK");
     const pdk = named orelse if (own) |x| x.family else "";
     if (pdk.len == 0) return .{ .err = none };
-    var dir: []const u8 = lookup(sets, env, "PDK_ROOT") orelse return .{ .err = "the project " ++
-        "names no PDK_ROOT (pdk.use writes it)" };
+    var dir: []const u8 = set_root orelse if (own) |x|
+        try std.fmt.allocPrint(a, ".schemify/pdks/{s}/{s}", .{ x.family, x.version })
+    else
+        return .{ .err = "the project names no PDK_ROOT (pdk.use writes it)" };
     for (0..16) |_| {
         const open = std.mem.indexOf(u8, dir, "${") orelse break;
         const close = std.mem.indexOfScalarPos(u8, dir, open, '}') orelse break;
@@ -350,6 +354,17 @@ test "the kit comes from the manifest's PDK and PDK_ROOT, expanded, relative to 
     const seven = (try kit(a, "/proj", &flat, &env)).ok;
     try std.testing.expectEqualStrings("asap7", seven.name);
     try std.testing.expectEqualStrings("/proj/.schemify/pdks/asap7/58d7/root", seven.dir);
+    // The root somewhere else, its models in the store, as a kit used from its own directory.
+    const models = ".schemify/pdks/asap7/local/models/corners.lib";
+    const out = [_]A{
+        .{ .name = "PDK_ROOT", .value = "kits/asap7" },
+        .{ .name = "PDK_MODELS", .value = models },
+    };
+    const here = (try kit(a, "/proj", &out, &env)).ok;
+    try std.testing.expectEqualStrings("asap7", here.name);
+    try std.testing.expectEqualStrings("/proj/kits/asap7", here.dir);
+    const bare = (try kit(a, "/proj", out[1..], &env)).ok;
+    try std.testing.expectEqualStrings("/proj/.schemify/pdks/asap7/local", bare.dir);
     const none = try kit(a, "/proj", &[_]A{}, &[_]A{});
     try std.testing.expect(std.mem.startsWith(u8, none.err, "the project uses no kit"));
     const no_root = (try kit(a, "/proj", rel[1..], &env)).err;

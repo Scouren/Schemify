@@ -23,7 +23,7 @@ pub const PREVIEW_BANNER = "Your listing as the store will show it; nothing inst
 /// Why an install from it is refused.
 pub const NOT_LIVE = "this is a preview: publish the listing first";
 /// The footer with no `store_index`.
-pub const NO_INDEX = "No store index is set (Settings, Application)";
+pub const NO_INDEX = "No Marketplace address is set (Settings, Application)";
 /// The footer while a fetch runs.
 pub const CHECKING = "Checking the store index…";
 
@@ -42,7 +42,11 @@ pub const THEME_PAGES = [_][2][]const u8{
 };
 /// The category chips of each tab (after All), in `Tab` order.
 pub const CHIPS = [_][]const []const u8{
-    &.{ "sizing", "interop", "layout", "simulation", "docs", "agent", "version-control" },
+    &.{
+        "sizing",     "simulation", "layout", "verification",
+        "interop",    "docs",       "agent",  "version-control",
+        items.THEMES,
+    },
     &.{ "spice", "verilog-a", "mixed-signal", "licensed" },
     &.{ "open", "predictive", "nda" },
     &.{ "layout", "signoff", "licensed" },
@@ -334,8 +338,9 @@ const Pdks = struct {
     unused: usize = 0,
     /// The step the worker is on (`sky130 2025.01: ciel enable`); empty when idle.
     progress: []const u8 = "",
-    /// The last command's outcome line.
+    /// The last command's outcome line, and why the kit's own directory typed last was not taken.
     message: []const u8 = "",
+    local_why: []const u8 = "",
     /// The rows were read for this open overlay.
     loaded: bool = false,
 
@@ -468,7 +473,7 @@ pub const Store = struct {
     list: enum { here, index, preview } = .here,
     page_name: []const u8 = "",
     page_md: []const u8 = "",
-    /// The picked built-in's CHANGELOG ("": the page lists its releases).
+    /// The picked page's changelog ("": the page lists its releases).
     page_log: []const u8 = "",
     /// The picked page's icon, banner, screenshots and README images, and every listed
     /// item's icon, as fetched (an image that failed is not here).
@@ -510,6 +515,10 @@ pub const Store = struct {
     checked: Checked = .{},
     /// The Plugins tab's location field (`gpa`-owned): a file, a repository or a bundle.
     from: []u8 = &.{},
+    /// What came of it, under the field (`gpa`-owned; "": nothing yet), and whether that is a
+    /// refusal.
+    from_said: []u8 = &.{},
+    from_bad: bool = false,
     consent: ?Consent = null,
     reqs: std.ArrayList(Req) = .empty,
     req_arena: std.heap.ArenaAllocator,
@@ -528,10 +537,20 @@ pub const Store = struct {
         gpa.free(s.pdk_local);
         for (s.pdk_remote) |x| gpa.free(x);
         gpa.free(s.from);
+        gpa.free(s.from_said);
         for (s.form) |f| gpa.free(f);
         s.reqs.deinit(gpa);
         s.req_arena.deinit();
         s.* = undefined;
+    }
+
+    /// Says `text` under the location field: what a private install came to.
+    pub fn sayFrom(s: *Store, gpa: Allocator, text: []const u8, bad: bool) Allocator.Error!void {
+        const next = try gpa.dupe(u8, text);
+        gpa.free(s.from_said);
+        s.from_said = next;
+        s.from_bad = bad;
+        assert(s.from_said.len == text.len);
     }
 
     /// The text of the form's field `f`.

@@ -233,10 +233,10 @@ fn installs(w: *Writer, s: *const Store, id: []const u8, busy: bool, a: Allocato
             try button(w, gone, row, "Remove", "pdk.remove", busy);
         }
         if (!f.complete) continue;
-        const out = try rec.fmt(a, "{s}.out", .{box});
-        try panel(w, out, box, "tab-row");
-        try label(w, try rec.fmt(a, "{s}.l", .{out}), out, "Write it out for", "tab-muted");
-        for (EXPORTS) |x2| {
+        try label(w, try rec.fmt(a, "{s}.out", .{box}), box, "Write it out for", "tab-muted");
+        for (EXPORTS, 0..) |x2, i| { // two rows, in a narrow window too
+            const out = try rec.fmt(a, "{s}.out.{d}", .{ box, i / 3 });
+            if (i % 3 == 0) try panel(w, out, box, "tab-row");
             const node = try rec.fmt(a, PDK ++ "export.{s}.{s}", .{ key, x2[0] });
             try rec.node(w, node, "button", out);
             try rec.attr(w, "label", x2[1]);
@@ -276,6 +276,8 @@ fn onDisk(w: *Writer, s: *const Store, f: *const view.PdkFamily, busy: bool, a: 
     try field(w, .{ PDK ++ "local.path", row, s.pdk_local, "The kit's directory (PDK_ROOT)" });
     const off = busy or s.pdk_local.len == 0;
     try button(w, PDK ++ "local.add", row, "Use this directory", "pdk.local.add", off);
+    const why = s.pdks.local_why;
+    if (why.len > 0) return prose(w, box ++ ".why", box, why, "core.slot-bad");
     const kept = "Kept in your own config, never in the project";
     try label(w, box ++ ".s", box, kept, "tab-muted");
 }

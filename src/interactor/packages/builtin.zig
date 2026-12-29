@@ -27,6 +27,10 @@ pub const Builtin = struct {
     sha256: *const [64]u8,
     /// The grants its manifest requests, in manifest order.
     requested: []const []const u8,
+    /// What it wants each of them for, as the permission dialog says it.
+    why: []const []const u8 = &.{},
+    /// The store's words for what it is about.
+    categories: []const []const u8 = &.{},
     /// The manifest's suggested fuel.
     fuel: ?u64 = null,
     /// A first-party package the app ships as a directory under its Python directory
@@ -87,6 +91,13 @@ pub const TABLE = [_]Builtin{
         .commit = "2719c636401c60d47e2488fb3beea4098bd111ca",
         .sha256 = "7ff92922b858423afe7bac2de762eb13fd7c141d57f493cc69457f8584e3ae88",
         .requested = &.{ "read_project", "write_project", "spawn:ngspice", "spawn:espice" },
+        .why = &.{
+            "Reads your cells and the model files of the kit",
+            "Keeps the tables it made in the project",
+            "Makes the tables with ngspice",
+            "Makes the tables with ESpice, when that is your simulator",
+        },
+        .categories = &.{"sizing"},
         .shipped = "gmidw_plugin",
     },
     // Secular has no module and no tools: a skill, and rla in the app's Python bundle. `sha256`
@@ -98,12 +109,23 @@ pub const TABLE = [_]Builtin{
         .commit = "dba1561967dd21d291c623a896d7ca4e50ce6ce2",
         .sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
         .requested = &.{},
+        .why = &.{},
+        .categories = &.{"layout"},
         .shipped = "secular_plugin",
     },
 };
 
 /// A part of the app the store lists with a page but never turns off: the app starts it itself.
-pub const Part = struct { name: []const u8, summary: []const u8, shipped: []const u8 };
+pub const Part = struct {
+    name: []const u8,
+    summary: []const u8,
+    shipped: []const u8,
+    categories: []const []const u8,
+};
+
+comptime {
+    for (TABLE) |b| assert(b.why.len == b.requested.len);
+}
 
 /// The parts, by name.
 pub const PARTS = [_]Part{
@@ -111,21 +133,25 @@ pub const PARTS = [_]Part{
         .name = "checks",
         .summary = "DRC, ERC, LVS and PEX through KLayout, Magic, GPurify or your own tools",
         .shipped = "checks_plugin",
+        .categories = &.{ "layout", "verification" },
     },
     .{
         .name = "cktimg",
         .summary = "Draws a netlist as a schematic: placement, routing and symbols",
         .shipped = "cktimg_plugin",
+        .categories = &.{"interop"},
     },
     .{
         .name = "interop",
         .summary = "PDK downloads and server kits; designs to and from xschem and Virtuoso",
         .shipped = "interop_plugin",
+        .categories = &.{"interop"},
     },
     .{
         .name = "simulators",
         .summary = "ngspice, Xyce, VACASK, Spectre, HSPICE or your own: install one, pick one",
         .shipped = "simulators_plugin",
+        .categories = &.{"simulation"},
     },
 };
 

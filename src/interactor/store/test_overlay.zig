@@ -281,7 +281,7 @@ test "open, search, a page, install with consent (deny, then allow), installed, 
             return std.mem.startsWith(u8, x.sc().ed.store.note, "Index serial 1");
         }
     }.f);
-    try t.expectEqualStrings("Index serial 1, valid through 2099-12-31", labelOf(w.sc(), "dialog.store.note"));
+    try t.expectEqualStrings("Index serial 1, valid through 2099-12-31", valueOf(w.sc(), "dialog.store.note"));
     try t.expect(!composed(w.sc(), "dialog.store.preview")); // a live index: no banner
     // Search narrows the list to the one package that matches.
     s = try w.typeIn(&s, "dialog.store.search", "sizer");
@@ -348,7 +348,7 @@ test "without an index the overlay lists what is here, and invents nothing" {
     var s = try w.frame();
     s = try w.click(&s, "activity.packages");
     s = try w.frame();
-    try t.expect(std.mem.startsWith(u8, labelOf(w.sc(), "dialog.store.note"), "No store index is set"));
+    try t.expect(std.mem.startsWith(u8, valueOf(w.sc(), "dialog.store.note"), "No Marketplace address is set"));
     try t.expect(!composed(w.sc(), "dialog.store.preview"));
     try t.expect(w.sc().ed.store.items.len > 0);
     for (w.sc().ed.store.items) |*it| try t.expect(it.entry == null);
@@ -383,7 +383,7 @@ test "an off built-in turns on from Enable or Install with consent, whatever the
     s = try w.click(&s, "activity.packages");
     s = try w.until(struct {
         fn f(x: *World) bool {
-            return std.mem.startsWith(u8, x.sc().ed.store.note, "Store index: ");
+            return std.mem.startsWith(u8, x.sc().ed.store.note, "The Marketplace's index was not read: ");
         }
     }.f);
     try t.expect(w.sc().ed.store.list == .here);

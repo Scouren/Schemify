@@ -55,14 +55,14 @@ pub fn start(
     update: bool,
 ) Allocator.Error!void {
     const paths = s.ready(e) orelse return;
-    if (s.asking != null) return e.say("Still reading the last one…");
+    if (s.asking != null) return tell(e, "Still reading the last one…", false);
     assert(s.job == null); // `ready` refused a busy store
     const at, const rev = bundle_mod.location(from);
-    if (at.len == 0) return e.say(switch (how) {
-        .file => "Type the .schemify-plugin file's path first",
-        .git => "Type the repository's URL (and a tag) first",
-        .bundle => "Type the bundle's file, URL or git repository first",
-    });
+    if (at.len == 0) return tell(e, switch (how) {
+        .file => "Type the path of a .schemify-plugin file first",
+        .git => "Type the repository's address (and a tag) first",
+        .bundle => "Type the bundle's file or address first",
+    }, true);
     const j = try s.job_(Probed);
     const a = j.arena.allocator();
     // A file's path may hold spaces; only a repository or a bundle takes a revision.
@@ -76,7 +76,14 @@ pub fn start(
         .paths = paths.*,
         .cwd = try a.dupe(u8, e.session.root),
     } });
-    try e.say("Reading…");
+    try tell(e, "Reading…", false);
+}
+
+/// Says `text` where the location was typed and in the status line.
+fn tell(e: *Editor, text: []const u8, bad: bool) Allocator.Error!void {
+    try e.store.sayFrom(e.gpa, text, bad);
+    e.flags.ui_stale = true;
+    try e.say(text);
 }
 
 /// Takes a finished probe: its refusal, or the permission dialog.
@@ -89,16 +96,17 @@ pub fn poll(s: *Session, e: *Editor) Allocator.Error!void {
     const asked = switch (j.out) {
         .ok => |x| x,
         .err => |why| {
-            try e.say(why);
+            try tell(e, why, true);
             return s.drop(j);
         },
     };
     // Closed meanwhile: nothing is asked behind the person's back.
     if (e.dialogs.open != .store) return s.drop(j);
     if (try refusal(s, j.arena.allocator(), &asked)) |why| {
-        try e.say(why);
+        try tell(e, why, true);
         return s.drop(j);
     }
+    try tell(e, "", false); // it asks next, or installs
     if (s.allowed) |old| s.drop(old);
     s.allowed = j;
     try consent(s, e, &asked);

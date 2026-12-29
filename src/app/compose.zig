@@ -119,7 +119,12 @@ fn storeInputs(s: *const Screen) presenter_store.Inputs {
         .grants => .grants,
         else => .none,
     };
-    var in: presenter_store.Inputs = .{ .s = &e.store, .shown = shown, .dyn = e.tools_dyn };
+    var in: presenter_store.Inputs = .{
+        .s = &e.store,
+        .shown = shown,
+        .theme = e.theme.id(),
+        .dyn = e.tools_dyn,
+    };
     const h, _ = e.active() orelse return in;
     in.cell = std.fs.path.stem(e.session.docs.pathOf(h) orelse "");
     return in;

@@ -274,7 +274,8 @@ pub fn localRefusal(r: *const Recipe, path: []const u8) ?[]const u8 {
     while (segs.next()) |s| if (std.mem.eql(u8, s, ".schemify"))
         return "a local kit is never inside .schemify (pdk.remove would delete it)";
     if (r.devices == .fin_osdi and !projectRelative(path))
-        return "this family reads the kit's model cards: give a project-relative path";
+        return "its models are read from inside the project: put the kit, or a link to it, in " ++
+            "the project's folder and give its path from there";
     assert(path.len > 0);
     return null;
 }

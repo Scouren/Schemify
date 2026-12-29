@@ -159,7 +159,7 @@ fn rowOf(
 }
 
 /// Whether program `name` (a path, or a word on `PATH`) is an executable file here.
-fn present(ctx: *const platform.Context, name: []const u8) bool {
+pub fn present(ctx: *const platform.Context, name: []const u8) bool {
     assert(name.len > 0);
     if (std.mem.indexOfScalar(u8, name, '/') != null) return platform.fs.exists(ctx.io, name);
     var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;

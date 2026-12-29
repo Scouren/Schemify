@@ -29,16 +29,16 @@ const MAIN = "dialog.store.d.main";
 /// Package `it`'s page: the head, the core strip, the page tabs, the section and the side.
 pub fn packagePage(
     w: *Writer,
-    s: *const Store,
+    in: v.Inputs,
     it: *const Item,
-    dyn: ?*const toolcenter.Dynamic,
     a: Allocator,
 ) Error!void {
     assert(it.name.len > 0);
     const start = w.end;
+    const s = in.s;
     try head(w, s, it, a);
-    try strip(w, s, it, a);
-    if (dyn) |d| try provides(w, d, it, a);
+    try strip(w, in, it, a);
+    if (in.dyn) |d| try provides(w, d, it, a);
     const theme = it.kind == .theme;
     const pages: []const [2][]const u8 = if (theme) &cmd.THEME_PAGES else &cmd.PLUGIN_PAGES;
     const shown = try pageTabs(w, pages, s.view.page);
@@ -96,14 +96,10 @@ fn head(w: *Writer, s: *const Store, it: *const Item, a: Allocator) Error!void {
     const theme = it.kind == .theme;
     try panel(w, "dialog.store.d.head", "dialog.store.detail", "store-d-head");
     const icon = "store.c.dialog-store-d-icon";
-    var bg = v.iconColor(it.name);
-    for (it.shown.tokens) |tk| if (theme and std.mem.eql(u8, tk.name, "canvas.bg")) {
-        bg = tk.rgb;
-    };
-    try v.colorStyle(w, icon, "store-icon-big", bg, theme);
-    const letters = v.initials(it.name);
-    const letters_t = if (theme) "" else std.mem.trimEnd(u8, &letters, " ");
-    try v.iconNode(w, s, a, .{ "dialog.store.d.icon", "dialog.store.d.head" }, letters_t, icon, it.shown.icon);
+    const face = try v.faceOf(a, it);
+    try v.colorStyle(w, icon, "store-icon-big", face.bg, theme);
+    const box = [2][]const u8{ "dialog.store.d.icon", "dialog.store.d.head" };
+    try v.iconNode(w, s, a, box, face.letters, icon, it.shown.icon);
     try panel(w, "dialog.store.d.titles", "dialog.store.d.head", "store-d-titles");
     try panel(w, "dialog.store.d.title", "dialog.store.d.titles", "store-line");
     try label(w, "dialog.store.d.name", "dialog.store.d.title", try title(a, it), "store-d-name");
@@ -111,7 +107,10 @@ fn head(w: *Writer, s: *const Store, it: *const Item, a: Allocator) Error!void {
     if (ver.len > 0) try label(w, "dialog.store.d.ver", "dialog.store.d.title", ver, "store-d-ver");
     try panel(w, "dialog.store.d.meta", "dialog.store.d.titles", "store-d-metarow");
     try publisherLine(w, it, a);
-    try label(w, "dialog.store.d.summary", "dialog.store.d.titles", it.summary, "store-d-summary");
+    // Prose, which breaks a line where a narrow window ends.
+    try rec.node(w, "dialog.store.d.summary", "prose", "dialog.store.d.titles");
+    try rec.attr(w, "value", try store.inert(a, it.summary));
+    try rec.attr(w, "style", "store-d-summary");
 }
 
 /// The version beside the name: the installed one (→ the update), else the index's latest.
@@ -151,7 +150,8 @@ fn publisherLine(w: *Writer, it: *const Item, a: Allocator) Error!void {
 
 /// The core install strip: one button per action the package's state allows. In the preview
 /// catalogue every button but the local ones is greyed.
-fn strip(w: *Writer, s: *const Store, it: *const Item, a: Allocator) Error!void {
+fn strip(w: *Writer, in: v.Inputs, it: *const Item, a: Allocator) Error!void {
+    const s = in.s;
     try panel(w, "core.store.strip", "dialog.store.d.titles", "core.strip");
     if (it.private.len > 0) return privateStrip(w, s, it, a);
     const entry = it.entry;
@@ -166,7 +166,9 @@ fn strip(w: *Writer, s: *const Store, it: *const Item, a: Allocator) Error!void 
             try core(w, s, "core.store.uninstall", "Uninstall");
             if (it.canDisable()) try onOff(w, s, it);
         },
-        .builtin => |on| if (!it.always) try core(w, s, if (on) "core.store.disable" else "core.store.enable", if (on) "Disable" else "Enable"),
+        .builtin => |on| if (it.kind == .theme) {
+            try useTheme(w, in.theme, it);
+        } else if (!it.always) try core(w, s, if (on) "core.store.disable" else "core.store.enable", if (on) "Disable" else "Enable"),
         .hand => if (it.canDisable()) try onOff(w, s, it),
     }
     const note: []const u8 = switch (it.have) {
@@ -174,17 +176,28 @@ fn strip(w: *Writer, s: *const Store, it: *const Item, a: Allocator) Error!void 
         .builtin => |on| if (it.always)
             "Part of Schemify"
         else if (it.kind == .theme)
-            (if (on) "Bundled with Schemify" else "Bundled with Schemify, turned off")
+            (if (on) "Bundled with Schemify" else "Turned off by your init.lua")
         else if (on)
-            "Built-in: ships with Schemify. Disable unloads it now and keeps it off"
+            "Built-in"
         else
-            "Built-in, off: add it to schemify.pack.add in init.lua to load it",
+            "Built-in, turned off",
         .no, .store => "",
     };
     if (note.len == 0) return;
     try w.writeAll("node core.store.note label\n  parent core.store.strip\n  label ");
     try rec.quote(w, note);
     try w.writeAll("\n  style core.store.note\n");
+}
+
+/// The button that gives the window the theme of `it`; `now` is the id of the one it has.
+fn useTheme(w: *Writer, now: []const u8, it: *const Item) Error!void {
+    assert(it.kind == .theme);
+    if (!it.have.installed()) return;
+    const on = std.mem.eql(u8, now, it.theme orelse return);
+    try w.writeAll("node dialog.store.d.use button\n  parent core.store.strip\n");
+    try rec.attr(w, "label", if (on) "In use" else "Use this theme");
+    try w.print("  command store.preview\n  disabled {d}\n", .{@intFromBool(on)});
+    try w.writeAll("  style core.store.primary\n");
 }
 
 /// What a capability of the core does, as a page says it: "Runs layout checks".
@@ -291,11 +304,13 @@ fn sectionOf(w: *Writer, s: *const Store, it: *const Item, page: []const u8, a: 
     const rel: ?*const store.Release = if (entry) |en| &en.releases[0] else null;
     if (eql(page, "tokens")) {
         for (it.shown.tokens, 0..) |tk, k| try swatchRow(w, a, try std.fmt.allocPrint(a, "dialog.store.d.tok.{d}", .{k}), MAIN, tk);
-        return;
+        if (it.shown.tokens.len > 0) return;
     }
     var md: std.Io.Writer.Allocating = .init(a);
     const m = &md.writer;
-    if (eql(page, "variants")) {
+    if (eql(page, "tokens")) {
+        try m.writeAll("*It lists no colours.*");
+    } else if (eql(page, "variants")) {
         for (it.shown.variants) |x| try m.print("- {s}\n", .{x});
         if (it.shown.variants.len == 0) try m.writeAll("*No variants.*");
     } else if (eql(page, "settings")) {
@@ -358,7 +373,7 @@ const Grant = struct { word: []const u8, reason: []const u8, new: bool };
 /// lacks (marked new); not installed, the newest release's.
 fn pageGrants(a: Allocator, it: *const Item) Allocator.Error![]const Grant {
     var out: std.ArrayList(Grant) = .empty;
-    const rel: []const store.Grant = if (it.entry) |en| en.releases[0].grants else &.{};
+    const rel = it.grants();
     for (it.granted) |g| {
         const reason = for (rel) |r| {
             if (eql(r.word, g)) break r.reason;

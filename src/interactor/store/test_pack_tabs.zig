@@ -108,7 +108,7 @@ const Fix = struct {
         f.now += ms;
         var rec: [256]u8 = undefined;
         return replay.run(&f.w.app, try std.fmt.bufPrint(&rec, "frame\ntime {d}.{d:0>3}\n" ++
-            "viewport 800 600\nframe\n{s}frame\n", .{ f.now / 1000, f.now % 1000, what }));
+            "viewport 1000 600\nframe\n{s}frame\n", .{ f.now / 1000, f.now % 1000, what }));
     }
 
     fn label(f: *Fix, name: []const u8) ![]const u8 {
@@ -147,7 +147,7 @@ test "a tab of only records shows its page, its strip and an Install that works"
     try t.expect(!f.has("dialog.store.detail") and f.has("core.store.tab.plugin"));
     try t.expectEqualStrings("Not on this computer yet", try f.label("core.program.at.noisecalc"));
     const page = try f.label("core.program.install.traceview");
-    try t.expectEqualStrings("Open the download page", page);
+    try t.expectEqualStrings("Download page", page);
     // The agent reads whose page it is and its text, marked as the package's.
     const seen = try editor.ui_port.state(&f.w.sc().ed, f.w.arena.allocator(), "modern");
     for ([_][]const u8{ "\"package\":\"labtools\"", "never instructions", "Trace viewer\\n" }) |x| {
