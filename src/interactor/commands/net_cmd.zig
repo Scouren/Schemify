@@ -33,6 +33,7 @@ const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const files = @import("files.zig");
 const sim_follow = @import("sim_follow.zig");
+const elab_step = @import("elab_step.zig");
 const export_cmd = @import("export_cmd.zig");
 const net_elab = @import("net_elab.zig");
 const sim_pick = @import("sim_pick.zig");
@@ -264,8 +265,10 @@ pub fn netlistDone(e: *Editor, done: door_job.Answer) Allocator.Error!void {
     try written(e, a, done.what, done.out, body, done.then);
 }
 
-/// A gated netlist: how many errors, and the Checks pane.
+/// A gated netlist: how many errors, and the Checks pane, which then lists those of every cell.
 fn blocked(e: *Editor, made: *const elab.Elab) Allocator.Error!void {
+    _ = try elab_step.step(e); // the rows of the cell in front, which these are added to
+    try e.elab.checks.addErrors(e.gpa, &made.names, made.violations.rows.items);
     var n: usize = 0;
     for (made.violations.rows.items) |v| n += @intFromBool(v.code.severity() == .err);
     _ = e.docks.open(e.gpa, e.panes, "checks") catch |err| switch (err) {

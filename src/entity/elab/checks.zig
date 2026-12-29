@@ -16,6 +16,9 @@ const state = @import("state.zig");
 const violations = @import("violations.zig");
 const names_mod = @import("names.zig");
 
+/// Errors of other cells listed at most.
+const BELOW_MAX = 1000;
+
 /// The finding columns, one row per violation.
 pub const Checks = struct {
     code: std.ArrayList(violations.Code) = .empty,
@@ -103,6 +106,46 @@ pub const Checks = struct {
         assert(c.detail.items.len == c.len());
     }
 
+    // tidy: allow-fn(allocation-in-loop) four short copies per finding, in the table's arena
+    /// Adds the errors of `rows` (names in `names`) this table has not: those of the cells below
+    /// `doc`, which keep its netlist from being written and which no check of it alone finds. They
+    /// go with the next `rebuild`.
+    // ponytail: each against every row there is, `BELOW_MAX` added at most.
+    pub fn addErrors(
+        c: *Checks,
+        gpa: Allocator,
+        names: *const names_mod.Names,
+        rows: []const violations.Violation,
+    ) Allocator.Error!void {
+        var arena = c.arena.promote(gpa);
+        defer c.arena = arena.state;
+        const a = arena.allocator();
+        const most = c.code.items.len + BELOW_MAX;
+        for (rows) |v| {
+            if (v.code.severity() != .err) continue;
+            const had = for (c.code.items, c.object.items, c.detail.items) |code, obj, detail| {
+                if (code != v.code or obj != v.object) continue;
+                if (obj != .none or std.mem.eql(u8, detail, textOf(names, v.detail))) break true;
+            } else false;
+            if (had or c.code.items.len == most) continue;
+            inline for (.{ "code", "object", "cell", "path", "param", "detail" }) |f| {
+                try @field(c, f).ensureUnusedCapacity(gpa, 1);
+            }
+            const texts = .{
+                try text(a, names, v.cell),  try text(a, names, v.path),
+                try text(a, names, v.param), try text(a, names, v.detail),
+            };
+            c.code.appendAssumeCapacity(v.code);
+            c.object.appendAssumeCapacity(v.object);
+            c.cell.appendAssumeCapacity(texts[0]);
+            c.path.appendAssumeCapacity(texts[1]);
+            c.param.appendAssumeCapacity(texts[2]);
+            c.detail.appendAssumeCapacity(texts[3]);
+        }
+        c.epoch +%= 1;
+        assert(c.len() <= most);
+    }
+
     /// Drops the rows (no document is checked); bumps the epoch unless already empty.
     pub fn clear(c: *Checks, gpa: Allocator) void {
         if (c.doc == null and c.code.items.len == 0) return;
@@ -133,8 +176,11 @@ fn pinOf(net: []const u8) []const u8 {
 
 /// A name's text copied into `a`; "" for no name.
 fn text(a: Allocator, names: *const names_mod.Names, n: names_mod.Name) Allocator.Error![]const u8 {
-    if (n == names_mod.NONE) return "";
-    return a.dupe(u8, names.get(n));
+    return a.dupe(u8, textOf(names, n));
+}
+
+fn textOf(names: *const names_mod.Names, n: names_mod.Name) []const u8 {
+    return if (n == names_mod.NONE) "" else names.get(n);
 }
 
 test "a table of no rows is empty and bumps its epoch once" {
