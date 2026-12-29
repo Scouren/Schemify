@@ -240,6 +240,38 @@ fn roundI32(v: f64) i32 {
     return @intFromFloat(std.math.clamp(@round(v), std.math.minInt(i32), std.math.maxInt(i32)));
 }
 
+test "a part picked in a list comes into sight, and one in sight moves nothing" {
+    const t = std.testing;
+    const dispatch_test = @import("test/dispatch_test.zig");
+    const text = try dispatch_test.fixture("ota5t.shcomp");
+    defer t.allocator.free(text);
+    var e = try dispatch_test.open(text, "ota5t.shcomp");
+    defer e.deinit();
+    const frame = @import("frame.zig");
+    const zoom = [1]@import("dispatch.zig").Request{.{ .command = "view.zoom_full" }};
+    _ = try frame.step(&e, .{}, 1);
+    _ = try frame.step(&e, .{ .routed = &zoom }, 2);
+    const row = [1]@import("dispatch.zig").Request{
+        .{ .command = "explorer.pick", .node = "explorer.inst.0" },
+    };
+    _ = try frame.step(&e, .{ .routed = &row }, 3);
+    try t.expect(e.flags.reveal and e.selected().len == 1);
+    const whole_view = e.camera();
+    reveal(&e);
+    try t.expectEqual(whole_view, e.camera());
+    var away = whole_view;
+    away.cx += 4000 * scene.UNIT;
+    e.setCamera(away);
+    try t.expect(!within(&e, e.canvas, selectionBox(&e).?));
+    reveal(&e);
+    try t.expect(within(&e, e.canvas, selectionBox(&e).?));
+    try t.expectEqual(whole_view.scale, e.camera().scale); // it only moved
+    away.scale *= 1000; // closer than the part is large
+    e.setCamera(away);
+    reveal(&e);
+    try t.expect(within(&e, e.canvas, selectionBox(&e).?));
+}
+
 test "a drawing that is whole on screen stays whole in less room; one zoomed into stays put" {
     const t = std.testing;
     const dispatch_test = @import("test/dispatch_test.zig");

@@ -335,23 +335,27 @@ const Cells = struct {
             .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
             .open, .waves, .deck => false,
         };
-        if (skip) return null;
+        // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
+        // tells them apart.
+        const mapped = p.libs.rows.items(.source)[cell.lib] == .map;
+        if (skip or (mapped and c.purpose != .insert)) return null;
         const ref = if (c.purpose == .insert) try choose_pick.refOf(c.e, s, row) else null;
         const label = if (ref) |x| std.mem.cutPrefix(u8, x, "./") orelse x else try c.named(row);
-        // A name of the kit's map stands for a cell of the kit.
-        const source = p.techSource(row);
         // Of a cell the first clause: the rest is how it netlists.
         const text = cell.text(&p.strings);
         const clause = if (cell.kind == .shbench) text else std.mem.sliceTo(text, ':');
-        const about = if (source) |x| std.fs.path.stem(try c.named(x)) else try s.dupe(u8, clause);
+        const about = if (p.techSource(row)) |x|
+            std.fs.path.stem(try c.named(x))
+        else
+            try s.dupe(u8, clause);
         const how = Match.of(c.filter, label, p.strings.get(cell.stem), about) orelse return null;
         if (c.purpose == .insert and ref == null) {
             c.away = true;
             return null;
         }
-        const placed = c.purpose == .insert and source != null; // by a name of its own
-        const file = (try opening.cellFile(c.e, s, source orelse row)).path;
-        if (!placed) if (file) |x| if ((try c.seen.getOrPut(s, x)).found_existing) return null;
+        // Null: a name of the map, or built in.
+        const file = (try opening.cellFile(c.e, s, row)).path;
+        if (file) |x| if ((try c.seen.getOrPut(s, x)).found_existing) return null;
         return .{ .label = label, .about = about, .pick = .{ .cell = row }, .match = how };
     }
 

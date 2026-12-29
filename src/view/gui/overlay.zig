@@ -265,8 +265,10 @@ fn panel(w: *view.Walk, k: u8) void {
     const vp = w.f.in.viewport;
     s.clip = true;
     s.max[1] = if (k == 0) @max(vp[1] - anchor.y1, anchor.y0) else vp[1];
+    var limit: f32 = 0;
     if (was.x1 > was.x0) {
-        turn(w, k, was);
+        limit = turn(w, k, was);
+        if (limit >= 1) s.pad[2] = @max(s.pad[2], scroll.BAR_PX); // no key is under the bar
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
         s.offset = if (k == 0)
             tipOffset(.{ anchor.x0, anchor.y1 }, anchor, size, vp, 0)
@@ -286,19 +288,23 @@ fn panel(w: *view.Walk, k: u8) void {
     // A clicked row closes the chain (`menus_len` 0) and a hovered one may shorten it: the
     // rest of this popup is not drawn once the chain no longer reaches it.
     while (c < t.nodes.items(.end)[m] and k < w.ch.menus_len) : (c = t.nodes.next(c)) item(w, k, c);
+    // It says that there is more, and how much.
+    const off = s.scroll[1];
+    if (limit >= 1) _ = w.f.leaf(.none, scroll.thumb(p, @min(off, limit), limit, was, off));
     w.f.close();
 }
 
 /// Popup `k`'s scroll offset, from last frame's rects (`was`: its panel's): the wheel over it moves
-/// it, a highlight the keyboard moved is brought into sight, and it ends at its last row.
-fn turn(w: *view.Walk, k: u8, was: lcgf.types.Rect) void {
+/// it, a highlight the keyboard moved is brought into sight, and it ends at its last row. Returns
+/// what it can be scrolled by.
+fn turn(w: *view.Walk, k: u8, was: lcgf.types.Rect) f32 {
     const t = w.m.t;
     const m = w.ch.menus[k];
     const in = w.f.in;
     const off = &w.ch.menus_off[k];
     assert(was.x1 > was.x0);
     const end = t.nodes.items(.end)[m];
-    if (end == m + 1) return; // no rows
+    if (end == m + 1) return 0; // no rows
     var last = m + 1;
     while (t.nodes.next(last) < end) last = t.nodes.next(last);
     const first = w.f.lastRect(view.idOf(t, m + 1));
@@ -316,6 +322,7 @@ fn turn(w: *view.Walk, k: u8, was: lcgf.types.Rect) void {
         if (r.y1 > was.y1 - pad) off.* += r.y1 + pad - was.y1;
     }
     off.* = std.math.clamp(off.*, 0, limit);
+    return limit;
 }
 
 /// One row of popup `k`: an item, a cascade, a separator, or any other row.

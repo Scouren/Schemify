@@ -37,7 +37,7 @@ const NESTED_ROWS = 8;
 
 /// A scroll bar's width, its shortest thumb, and its colours at rest, hovered and dragged (VS
 /// Code's, which read over both dark and light panes).
-const BAR_PX = 10;
+pub const BAR_PX = 10;
 const BAR_MIN = 24;
 const BAR_COLORS = [3]u32{ 0x79797966, 0x646464b3, 0xbfbfbf66 };
 
@@ -361,18 +361,13 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     assert(off <= limit);
     if (limit < 1) return null;
     const room = view.y1 - view.y0;
-    const h = @min(@max(room * room / (room + limit), BAR_MIN), room);
     const p = Props.of(w.m.t, i);
     const id = idOf(w.m.t, i).with(3);
-    const y = off / limit * (room - h);
-    const n = w.f.leaf(id, .{
-        .float = true,
-        .offset = .{
-            view.x1 - view.x0 - BAR_PX - @min(p.px(.pad), 127) - p.px(.border),
-            y - @min(p.px(.@"pad-y"), 127) - p.px(.border) + w.parent().?.scroll,
-        },
-        .size = .{ .px(BAR_PX), .px(h) },
-    });
+    const s = thumb(p, off, limit, view, w.parent().?.scroll);
+    const h = s.size[1].v;
+    const n = w.f.leaf(id, s);
+    const was = w.f.lastRect(id);
+    if (was.y1 <= was.y0) w.f.ctx.waker.post(); // new: the rows make room for it next (`paneFrame`)
     const r = w.f.interact(n, .any);
     const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
     w.f.setFill(n, .hex(BAR_COLORS[state]));
@@ -380,6 +375,23 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     if (!r.held or room <= h) return null;
     const at = (w.f.in.pointer[1] - view.y0 - w.ch.grab) / (room - h);
     return std.math.clamp(at, 0, 1) * limit;
+}
+
+/// The thumb of a box of class `p` at `view` whose rows overflow it by `limit` px and are turned by
+/// `off`, laid out among rows scrolled by `scrolled`; filled as at rest.
+pub fn thumb(p: Props, off: f32, limit: f32, view: lcgf.types.Rect, scrolled: f32) Style {
+    assert(limit > 0);
+    const room = view.y1 - view.y0;
+    const h = @min(@max(room * room / (room + limit), BAR_MIN), room);
+    return .{
+        .float = true,
+        .offset = .{
+            view.x1 - view.x0 - BAR_PX - @min(p.px(.pad), 127) - p.px(.border),
+            off / limit * (room - h) - @min(p.px(.@"pad-y"), 127) - p.px(.border) + scrolled,
+        },
+        .size = .{ .px(BAR_PX), .px(h) },
+        .fill = .hex(BAR_COLORS[0]),
+    };
 }
 
 /// Whether scroll pane `id` is the innermost one around the hovered widget (or is it): LCGF
