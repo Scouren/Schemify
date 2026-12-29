@@ -213,13 +213,13 @@ test "a save asked for while one is queued is queued again once the first lands"
     try t.expectEqual(@as(usize, 2), std.mem.count(u8, got, "wire"));
 }
 
-test "save as copies to a new file and edits it in place of the old one" {
+test "save as goes on in the new file, with what can be undone" {
     var f: Fix = undefined;
     try f.init(null);
     defer f.deinit();
     try f.edit(f.h);
     try f.run("file.save_as", "b");
-    try t.expectEqualStrings("saved as b.shcomp", f.e.status());
+    try t.expectEqualStrings("saved b.shcomp", f.e.status());
     const b = try f.read("b.shcomp");
     defer gpa.free(b);
     try t.expect(std.mem.indexOf(u8, b, "wire") != null);
@@ -227,10 +227,10 @@ test "save as copies to a new file and edits it in place of the old one" {
     defer gpa.free(a);
     try t.expectEqualStrings(SEED, a); // the old file keeps its disk state
     const h, _ = f.e.active().?;
-    try t.expect(!h.eql(f.h));
+    try t.expect(h.eql(f.h));
+    try t.expectEqual(1, f.e.project.historyLen(h)[0]);
     try t.expectEqualStrings("b.shcomp", f.e.session.docs.name(h));
     try t.expect(!f.e.project.isDirty(h));
-    try t.expect(f.e.project.doc(f.h) == null); // its unsaved edits moved to the copy
     try f.run("file.save_as", "b");
     try t.expectEqualStrings("That is its own file: Save writes it", f.e.status());
     try f.run("file.save_as", "c.shprim");

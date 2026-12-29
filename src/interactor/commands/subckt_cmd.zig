@@ -97,15 +97,11 @@ pub fn run(
         try e.say("There are too many cells named after this one: give the new one a name");
         return true;
     };
-    if (files.nameProblem(stem)) |why| {
-        try e.sayf("{s}: {s}", .{ stem, why });
+    if (try wrongName(e, h, stem)) |why| {
+        try e.refuse(why);
         return true;
     }
     const file = try fileOf(a, path, stem);
-    if (bench_cmd.nameTaken(e, h, stem, file, .shcomp)) {
-        try e.sayf("There is a cell {s} already: choose another name", .{stem});
-        return true;
-    }
     const centre = try canvas_ops.pivot(e, d);
     const job: Job = .{ .e = e, .a = a, .d = d, .cell = cell, .sel = sel.items };
     const made = plan(job, stem, centre) catch |err| switch (err) {
@@ -118,6 +114,19 @@ pub fn run(
     try e.setPartial(&.{});
     try e.sayf("new cell {s} with {d} port(s)", .{ stem, made.ports });
     return true;
+}
+
+/// Why no cell beside `h` can be named `stem`; null: it can.
+pub fn wrongName(
+    e: *Editor,
+    h: doc.open.DocHandle,
+    stem: []const u8,
+) Allocator.Error!?[]const u8 {
+    const a = e.frame.allocator();
+    if (files.nameProblem(stem)) |why| return try std.fmt.allocPrint(a, "{s}: {s}", .{ stem, why });
+    const file = try fileOf(a, e.session.docs.pathOf(h) orelse return null, stem);
+    if (!bench_cmd.nameTaken(e, h, stem, file, .shcomp)) return null;
+    return try std.fmt.allocPrint(a, "There is a cell {s} already: choose another name", .{stem});
 }
 
 /// The file of cell `stem` beside the one at `path`.

@@ -14,6 +14,7 @@ const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
+const files = @import("files.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 const EditRequest = doc.requests.EditRequest;
@@ -75,7 +76,12 @@ pub fn applyReqs(e: *Editor, reqs: *Reqs) Allocator.Error!bool {
             const code = errs[0].code;
             try e.refusef("edit rejected: {s} {s}", .{ code.asStr(), code.meaning() });
         },
-        .refused => |c| try e.refusef("edit refused: {s} {s}", .{ c.asStr(), c.meaning() }),
+        .refused => |c| {
+            const why = files.lockedWhy(e, r.doc);
+            if (why.len > 0) try e.refuse(why) else {
+                try e.refusef("edit refused: {s} {s}", .{ c.asStr(), c.meaning() });
+            }
+        },
     };
     for (meets, outcomes.items, reqs.items) |m, o, r| if (m) |x| try met(e, r.doc, x, o);
     if (reqs.items.len > 0) try dropGone(e);

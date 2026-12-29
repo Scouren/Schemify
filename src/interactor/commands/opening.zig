@@ -89,7 +89,11 @@ pub fn openBytes(
         .none => {},
         .offer, .diverged => |n| {
             assert(n > 0);
-            try e.session.offerRecovery(e.gpa, o.handle, n);
+            const same = e.project.recoverSame(e.gpa, o.handle) catch |err| switch (err) {
+                error.OutOfMemory => return error.OutOfMemory,
+                else => unreachable, // it was opened with a tail
+            };
+            if (!same) try e.session.offerRecovery(e.gpa, o.handle, n);
         },
     }
     return o.handle;
@@ -295,6 +299,8 @@ fn opened(e: *Editor, h: DocHandle) Allocator.Error!void {
         const n = o.records;
         return e.sayf("{s}: {d} unsaved edit(s) can be recovered", .{ e.session.docs.name(h), n });
     };
+    const why = files.lockedWhy(e, h);
+    if (why.len > 0) return e.refusef("{s}. {s}", .{ e.session.docs.name(h), why });
     try e.sayf("opened {s}", .{e.session.docs.name(h)});
 }
 

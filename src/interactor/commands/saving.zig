@@ -198,8 +198,11 @@ pub fn saveOver(e: *Editor, h: DocHandle, replace: bool) Allocator.Error!Outcome
                 try e.sayf("Not saved: {s}", .{why});
                 return .refused;
             };
+            const why = files.lockedWhy(e, h);
             const code = doc.Code.fromError(c);
-            try e.refusef("save refused: {s} {s}", .{ code.asStr(), code.meaning() });
+            if (why.len > 0) try e.refusef("Not saved. {s}", .{why}) else {
+                try e.refusef("save refused: {s} {s}", .{ code.asStr(), code.meaning() });
+            }
             return .refused;
         },
     };

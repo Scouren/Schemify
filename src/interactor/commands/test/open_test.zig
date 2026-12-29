@@ -187,6 +187,30 @@ test "edit file's OK applies the typed text as one undoable edit" {
     try t.expectEqualStrings("edit file: the file kind cannot change", f.e.status());
 }
 
+test "edits that were all undone are nothing to recover" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try f.edit(f.h);
+    try f.settle(); // the file's hash is taken: the next write is the journal, whole
+    try f.run("edit.undo", "");
+    try f.settle();
+    const kept = try f.read(".schemify/a.shcomp.journal");
+    defer gpa.free(kept);
+    try t.expect(std.mem.startsWith(u8, kept, "schemify 1 journal\nbase d"));
+    try t.expect(std.mem.endsWith(u8, kept, "\nundo 1\n"));
+    try f.tmp.dir.createDirPath(t.io, ".schemify/journal");
+    const moved = ".schemify/journal/a.shcomp.journal";
+    try f.tmp.dir.writeFile(t.io, .{ .sub_path = moved, .data = kept });
+    try @import("../files.zig").closeDoc(&f.e, f.h);
+    try f.run("file.open", "a.shcomp");
+    try t.expect(f.e.dialogs.open == .none and f.e.session.recovery.items.len == 0);
+    try t.expectEqualStrings("opened a.shcomp", f.e.status());
+    const h, _ = f.e.active().?;
+    try t.expect(!f.e.project.isDirty(h));
+    try t.expectEqual([2]usize{ 0, 1 }, f.e.project.historyLen(h)); // and it can be redone
+}
+
 test "a saved new cell is indexed again by the app, a saved known one is not" {
     var f: Fix = undefined;
     try f.init(null);
@@ -196,7 +220,7 @@ test "a saved new cell is indexed again by the app, a saved known one is not" {
     try f.run("file.save", "");
     try t.expectEqual(@as(usize, 0), f.e.saves.reindex.items.len); // a is in the index
     try f.run("file.save_as", "fresh");
-    try t.expect(std.mem.startsWith(u8, f.e.status(), "saved as "));
+    try t.expectEqualStrings("saved fresh.shcomp", f.e.status());
     try t.expectEqual(@as(usize, 1), f.e.saves.reindex.items.len);
     try t.expectEqual(@as(u8, 0), f.e.saves.reindex.items[0]);
     try t.expect(f.e.saves.busy()); // the app's pump answers it

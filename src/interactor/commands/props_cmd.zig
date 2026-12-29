@@ -30,6 +30,7 @@ const props_record = @import("props_record.zig");
 const props_rows = @import("props_rows.zig");
 const props_targets = @import("props_targets.zig");
 const work_cmd = @import("work_cmd.zig");
+const files = @import("files.zig");
 const Editor = ed.Editor;
 const Reqs = apply.Reqs;
 const DocHandle = doc.open.DocHandle;
@@ -226,7 +227,7 @@ fn read(e: *Editor) Allocator.Error!bool {
     f.about = got.about;
     f.heading = got.heading;
     f.enters = got.enters;
-    f.locked = lockedWhy(e, f.doc);
+    f.locked = files.lockedWhy(e, f.doc);
     f.table_len = d.tableLen(keys[0].table());
     f.epoch = e.session.docs.epochOf(f.doc);
     // Before elab ran on the document as it is now, values are missing: `follow` reads again.
@@ -291,15 +292,6 @@ fn title(e: *Editor, d: *const doc.Document, name: []const u8) Allocator.Error!v
         try std.fmt.allocPrint(s, "All {d} {s} in this cell", .{ alike.len, rec.fields[1] })
     else
         try std.fmt.allocPrint(s, "All {d} named {s}", .{ alike.len, it });
-}
-
-/// Why document `h` takes no edit ("": it takes them).
-fn lockedWhy(e: *const Editor, h: DocHandle) []const u8 {
-    return switch (e.project.whyRefused(h) orelse return "") {
-        .version => "Read-only: a newer Schemify wrote this file",
-        .conflict => "Read-only: the file changed on disk, settle that first",
-        .recovery => "Read-only: unsaved edits wait to be recovered",
-    };
 }
 
 /// Gives the keyboard to the first parameter that is typed in, else to the first such field.
@@ -532,7 +524,7 @@ pub fn follow(e: *Editor) Allocator.Error!void {
     if (f.state != .shown) return;
     const moved = f.epoch != e.session.docs.epochOf(f.doc) or f.generation != e.generation or
         !std.meta.eql(f.op_key, props_op.keyOf(e));
-    if (moved or !std.mem.eql(u8, f.locked, lockedWhy(e, f.doc))) {
+    if (moved or !std.mem.eql(u8, f.locked, files.lockedWhy(e, f.doc))) {
         e.flags.ui_stale = true;
         if (!try read(e)) {
             try e.sayf("{s} is gone: properties closed", .{f.title});

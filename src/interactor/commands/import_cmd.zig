@@ -162,13 +162,17 @@ pub fn poll(e: *Editor, io: std.Io) Allocator.Error!void {
         "imported; " ++ REPORT ++ ".md says what became of each drawing"
     else
         try std.fmt.allocPrint(a, lost, .{missing});
-    // A drawing is in front then, not an empty sheet.
+    // The drawing with the most in it is in front then: it is more often the design than a part.
     var all: std.ArrayList([]const u8) = .empty;
     try fs.listFiles(io, a, out, &.{}, &all);
-    const first = for (all.items) |f| {
-        if (std.mem.endsWith(u8, f, ".shcomp")) break f;
-    } else out;
-    try chores.requestSwitch(e, first, true);
+    var first: struct { path: []const u8, bytes: usize = 0 } = .{ .path = out };
+    for (all.items) |f| if (std.mem.endsWith(u8, f, ".shcomp")) switch (try fs.read(io, a, f)) {
+        .ok => |b| if (b.len > first.bytes) {
+            first = .{ .path = f, .bytes = b.len };
+        },
+        .err => {},
+    };
+    try chores.requestSwitch(e, first.path, true);
     e.saves.pending.switch_to.?.say = try e.gpa.dupe(u8, word);
 }
 

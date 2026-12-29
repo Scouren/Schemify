@@ -121,7 +121,9 @@ pub fn run(
             const title = if (as.symbol) "Save the symbol alone as" else "Save as";
             e.openText(.{ .save_as = as }, title);
             const s = e.dialogs.strings();
-            const rel = shownPath(e, e.session.docs.pathOf(h) orelse "");
+            const path = e.session.docs.pathOf(h) orelse "";
+            const built_in = path.len > 0 and path[0] != '/'; // it has no folder to go in
+            const rel = if (built_in) std.fs.path.basename(path) else shownPath(e, path);
             const stem = rel[0 .. rel.len - std.fs.path.extension(rel).len];
             e.dialogs.open.text.typed = if (as.symbol)
                 try std.mem.concat(s, u8, &.{ stem, "_sym" })
@@ -185,8 +187,9 @@ fn askName(e: *Editor, h: DocHandle, then: []const u8) Allocator.Error!bool {
 
 /// Saves the document of `as` as `arg` (a project-relative or absolute path, the kind's extension
 /// added when missing): a bare name goes where the manifest's `place` rules route it, under the
-/// cell root. A new document takes the name, another is copied. `replace`: over a file that is
-/// there, which is asked about otherwise. `as.symbol`: its symbol alone. Why not, or null.
+/// cell root. A new document takes the name, and so does one that only the active tab shows, with
+/// its history; another is copied. `replace`: over a file that is there, which is asked about
+/// otherwise. `as.symbol`: its symbol alone. Why not, or null.
 pub fn saveAs(
     e: *Editor,
     as: router.SaveAs,
@@ -231,7 +234,15 @@ pub fn saveAs(
         try asks.beforeOver(e, as, path);
         return null;
     };
-    if (new and !as.symbol) {
+    if (!as.symbol and (new or onlyHere(e, as.doc))) {
+        if (!new) {
+            // The old file keeps what it holds: what was not saved goes on under the new name.
+            const old = e.session.docs.journalOf(as.doc);
+            if (e.project.isDirty(as.doc)) if (old) |j| {
+                try saving.write(e, j, doc.optext.JOURNAL_HEADER);
+            };
+            try e.project.detach(e.gpa, as.doc);
+        }
         try e.project.rename(e.gpa, as.doc, 0, inside);
         const journal = try journalPath(a, e.session.root, path);
         try e.session.docs.move(e.gpa, as.doc, path, journal);
@@ -243,6 +254,20 @@ pub fn saveAs(
     }
     if (as.then.len > 0) e.saves.pending.wait = as.then;
     return null;
+}
+
+/// Whether document `h` is shown by the active tab alone, at its top, and can go on as another
+/// file. Else Save as makes a copy of it.
+fn onlyHere(e: *const Editor, h: DocHandle) bool {
+    const t = &e.session.tabs;
+    const path = e.session.docs.pathOf(h) orelse return false;
+    if (path[0] != '/' or lockedWhy(e, h).len > 0 or e.saves.isSaving(h)) return false;
+    if (t.tabs.items[t.active].depth != 1) return false;
+    var n: usize = 0;
+    for (t.tabs.items) |tab| for (t.levelsOf(tab)) |level| {
+        n += @intFromBool(level.doc.eql(h));
+    };
+    return n == 1;
 }
 
 /// The kind of the project's own file of this `stem` that is not of `kind`: a library has a name
@@ -305,6 +330,15 @@ pub fn missing(d: *const doc.Document) ?[]const u8 {
         "a symbol on its own has no schematic: remove that implementation in its Settings view"
     else
         "a cell has exactly one schematic implementation: see its Settings view";
+}
+
+/// Why document `h` takes no edit and no save ("": it takes them).
+pub fn lockedWhy(e: *const Editor, h: DocHandle) []const u8 {
+    return switch (e.project.whyRefused(h) orelse return "") {
+        .version => "Read-only: a newer Schemify wrote this file",
+        .conflict => "Read-only: the file changed on disk, settle that first",
+        .recovery => "Read-only: unsaved edits wait to be recovered",
+    };
 }
 
 /// Closes document `h` everywhere: its tabs, then the document itself, discarding its

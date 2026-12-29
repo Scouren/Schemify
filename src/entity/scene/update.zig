@@ -47,6 +47,11 @@ pub fn update(sc: *Scene, gpa: Allocator, src: Src, revalued: []const ObjKey) !b
         if (c.what == .moved or !build_mod.drawn(c.table) or c.id == .none) continue;
         edited.appendAssumeCapacity(.init(c.table, @backingInt(c.id)));
     }
+    // A port's arrow is drawn by the symbol's pin of its name.
+    for (log) |c| if (c.table == .pins) {
+        for (d.ports.items(.id)) |id| try edited.append(gpa, .init(.ports, @backingInt(id)));
+        break;
+    };
     sortUnique(&edited);
     var keys: std.ArrayList(ObjKey) = .empty;
     defer keys.deinit(gpa);

@@ -3,7 +3,8 @@
 //!
 //! Columns `code`, `object`, `cell`, `path`, `param`, `detail` are one row per violation, in
 //! the state's order (errors by key), but for the net of an unconnected pin, which says the same
-//! as the pin's own row under a made-up name. The texts are copies in the table's own arena, so a
+//! as the pin's own row under a made-up name, and those of the ports of a cell without a symbol,
+//! whose one finding says what is wrong. The texts are copies in the table's own arena, so a
 //! pane's row ids stay valid while the state is rebuilt. `epoch` is bumped on every
 //! rebuild, `pass` names the check pass the rows came from (0: none), and `doc` the
 //! document. Capacity: `violations.VIOLATIONS_MAX` rows. Failure: allocation only.
@@ -88,8 +89,15 @@ pub const Checks = struct {
             var id: [13]u8 = undefined;
             try alone.put(gpa, try a.dupe(u8, v.object.str(undefined, &id)), {});
         }
+        const bare = for (rows) |v| {
+            if (v.code == .E012 and v.object == .none) break true;
+        } else false;
+        if (bare) for (st.nets.port_net.items) |n| for (st.nets.bitsOf(n)) |b| {
+            try alone.put(gpa, st.names.get(st.nets.bit_name.items[b]), {});
+        };
         for (rows) |v| {
-            if (v.code == .W016 and alone.contains(pinOf(st.names.get(v.param)))) continue;
+            const net = if (v.code == .W016) st.names.get(v.param) else "";
+            if (net.len > 0 and (alone.contains(net) or alone.contains(pinOf(net)))) continue;
             c.code.appendAssumeCapacity(v.code);
             c.object.appendAssumeCapacity(v.object);
             c.cell.appendAssumeCapacity(try text(a, &st.names, v.cell));

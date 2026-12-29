@@ -217,6 +217,15 @@ pub const Dialogs = struct {
         return d.open != .none or d.shown != null;
     }
 
+    /// Whether the dialog open asks for something: it is no menu, and no page beside which the
+    /// menus stay live.
+    pub fn asking(d: *const Dialogs) bool {
+        return switch (d.open) {
+            .none, .ctx, .pane_menu, .tab_menu, .row_menu, .view_menu, .settings, .store => false,
+            else => true,
+        };
+    }
+
     /// Opens `dialog` shown as node `id` (light when `LIGHT_DIALOGS` lists it).
     pub fn show(d: *Dialogs, dialog: Dialog, id: []const u8) void {
         assert(std.mem.startsWith(u8, id, "dialog.") or std.mem.startsWith(u8, id, "core."));

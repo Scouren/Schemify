@@ -272,7 +272,8 @@ fn blocked(e: *Editor, made: *const elab.Elab) Allocator.Error!void {
         error.OutOfMemory => return error.OutOfMemory,
         error.UnknownPane, error.EmptyDock => {},
     };
-    try e.sayf("netlist blocked: {d} error(s) (see the checks panel)", .{n});
+    const f = "netlist blocked: {d} error(s) (see the checks panel)";
+    try e.refusef(f, .{n});
 }
 
 /// Opens the netlist `text` (cut to a tab's worth) in the tab of file `path`.

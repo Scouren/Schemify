@@ -91,9 +91,17 @@ pub fn docsLeft(s: *Screen, intents: []const view.Intent, escaped: bool) ?[]cons
     return if (s.ed.page.field != null) "docs.var_ok" else null;
 }
 
+/// The Tab key (USB HID).
+const TAB = 0x2b;
+
 /// Gives the toolkit's keyboard to the field `take` chose, in this frame and once more in the next:
 /// the toolkit hands it back to what had it before a dialog one frame after that is gone.
 pub fn give(s: *Screen, f: *lcgf.frame.Frame) void {
+    for (f.in.events) |e| if (e.code == TAB and e.mods.ctrl) {
+        // It goes from one tab to the next: the toolkit, for which each Tab is one, moved it.
+        f.ctx.inter.focus = s.toolkit_had;
+        f.ctx.focus.last = s.toolkit_had;
+    };
     const again = s.toolkit_again;
     s.toolkit_again = s.toolkit_focus;
     if (s.toolkit_focus) |id| {

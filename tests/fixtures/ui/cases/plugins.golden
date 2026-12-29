@@ -1,5 +1,5 @@
 == base @default
-edits 4405 rejects 0
+edits 4409 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -1083,7 +1083,7 @@ s 602 "lay-td-bad" 00004402 fg=3324520703 font=12 width=130
 s 603 "lay-why" 00000c02 fg=1886417151 font=12 pad=10
 s 604 "lay-actions" 00043800 pad=10 pad-y=8 gap=6 dir=1
 s 605 "lay-button" 00010b80 border-color=2694881535 border=1 radius=4 pad=8 height=24
-keys 173
+keys 177
 k 00000020 Space 0 "tools.cycle_manhattan"
 k 00000021 ! 0 "tools.break_wires_at_selected_instance_pins"
 k 00000023 # 0 "highlight.highlight_duplicate_instance_names"
@@ -1169,6 +1169,7 @@ k 0100006c Ctrl+L 0 "symbol.make_schematic_from_symbol"
 k 0100006d Ctrl+M 0 "edit.move_objects_stretching_attached_wires"
 k 0100006e Ctrl+N 0 "file.clear_schematic"
 k 0100006f Ctrl+O 0 "file.open"
+k 0100006f Ctrl+O 11 "file.open"
 k 01000070 Ctrl+P 0 "symbol.place_schematic_input_port"
 k 01000071 Ctrl+Q 0 "file.quit"
 k 01000071 Ctrl+Q 11 "file.quit"
@@ -1176,10 +1177,12 @@ k 01000073 Ctrl+S 0 "count_nets.run"
 k 01000073 Ctrl+S 11 "file.save"
 k 01000076 Ctrl+V 0 "edit.paste"
 k 01000077 Ctrl+W 0 "file.close_schematic"
+k 01000077 Ctrl+W 11 "file.close_schematic"
 k 01000078 Ctrl+X 0 "edit.cut"
 k 01000079 Ctrl+Y 0 "edit.redo"
 k 0100007a Ctrl+Z 0 "edit.undo"
 k 01110002 Ctrl+Tab 0 "tab.next"
+k 01110002 Ctrl+Tab 11 "tab.next"
 k 01110008 Ctrl+PageUp 0 "tab.prev"
 k 01110009 Ctrl+PageDown 0 "tab.next"
 k 0111000a Ctrl+Left 0 "tab.prev"
@@ -1228,6 +1231,7 @@ k 03000076 Ctrl+Shift+V 0 "options.cycle_netlist_format"
 k 03000078 Ctrl+Shift+X 0 "simulation.send_highlighted_nets_to_viewer"
 k 0300007a Ctrl+Shift+Z 0 "edit.redo"
 k 03110002 Ctrl+Shift+Tab 0 "tab.prev"
+k 03110002 Ctrl+Shift+Tab 11 "tab.prev"
 k 0400002a Alt+* 0 "file.image_export.svg_export"
 k 0400002d Alt+- 0 "view.set_line_width"
 k 04000062 Alt+B 0 "symbol.show_symbols.cycle"

@@ -263,6 +263,8 @@ pub const Screen = struct {
     /// The field `focus.take` chose in `present`, for `focus.give` in the frame and in the next.
     toolkit_focus: ?lcgf.types.Id = null,
     toolkit_again: ?lcgf.types.Id = null,
+    /// What had the toolkit's keyboard as the last frame ended.
+    toolkit_had: u32 = 0,
     /// `Form.serial` of the rows the window shows: with other ones, the field that has the
     /// keyboard edits its own row's text, never what was typed in another's.
     form_serial: u32 = 0,
@@ -470,6 +472,7 @@ pub const Screen = struct {
         try canvas_area.presentCanvas(s, labels);
         dev.devHooks(s);
         polls.wakes(s, f);
+        s.toolkit_had = f.ctx.inter.focus;
         s.owedFrame(f);
         // A split's panes are sized by the room it had last frame.
         if (s.settled == 0) f.ctx.waker.post();
@@ -582,12 +585,7 @@ pub const Screen = struct {
         else
             false else false;
         if (fresh and drawn and s.ed.canvas.x1 > s.ed.canvas.x0) {
-            // An empty cell opens at 1 px per unit (a resistor ~60 px, as xschem opens), not
-            // fitted: fitting the first object placed in it would zoom onto that one symbol,
-            // and the next clicks would land on top of it.
-            if (s.ed.scene.objs.len() == 0) {
-                s.ed.setCamera(.{ .cx = 0, .cy = 0, .scale = 0.001 });
-            } else editor.canvas_ops.fit(&s.ed, s.ed.scene.extent); // also under a dialog
+            editor.canvas_ops.fitFirst(&s.ed); // also under a dialog
         }
         // Saving or leaving from inside a field keeps what the field holds, a step before.
         if (typed) if (view.field.unsaved(&s.model(), &s.chrome)) |x| {

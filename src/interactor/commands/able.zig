@@ -26,7 +26,7 @@ pub const State = bitpack struct(u16) {
     part: bool,
     parts: bool,
     copied: bool,
-    /// A read-only text is in front.
+    /// A read-only text is in front, and no dialog that asks for something.
     text: bool,
     _: u6 = 0,
 
@@ -48,7 +48,7 @@ pub const State = bitpack struct(u16) {
             .part = parts == 1,
             .parts = parts > 0,
             .copied = e.clipboard.len > 0,
-            .text = t.textView() != null,
+            .text = t.textView() != null and !e.dialogs.asking(),
         };
     }
 

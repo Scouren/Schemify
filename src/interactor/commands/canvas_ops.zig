@@ -159,6 +159,15 @@ pub fn fitBox(e: *Editor, b: [4]i32) void {
     e.setCamera(cam);
 }
 
+/// The first look at a drawing. An empty cell opens at 1 px per unit (a resistor ~60 px, as xschem
+/// opens), not fitted: fitting the first object placed in it would zoom onto that one symbol, and
+/// the next clicks would land on top of it.
+pub fn fitFirst(e: *Editor) void {
+    if (e.scene.objs.len() == 0) return e.setCamera(.{ .cx = 0, .cy = 0, .scale = 0.001 });
+    fit(e, e.scene.extent);
+    e.refitted = e.camera(); // again when the window gets its real size
+}
+
 /// Brings the selection into sight: the camera stays when it is all on screen, else its middle goes
 /// to the middle of the view, zoomed out when it is larger than that.
 pub fn reveal(e: *Editor) void {

@@ -109,6 +109,24 @@ pub fn recover(p: *Project, gpa: Allocator, h: DocHandle) Error![2]u32 {
     return .{ applied, dropped };
 }
 
+/// Replays a pending recovery tail that ends where it began, each edit of it undone again: there is
+/// nothing to ask about. Whether it was one.
+pub fn recoverSame(p: *Project, gpa: Allocator, h: DocHandle) Error!bool {
+    const o = p.openRef(h) orelse return error.E040;
+    var above: usize = 0;
+    for (o.tail orelse return error.E040) |r| switch (r) {
+        .tx, .redo => above += 1,
+        .undo => {
+            if (above == 0) return false; // below what the file holds
+            above -= 1;
+        },
+        else => {},
+    };
+    if (above > 0) return false;
+    if (o.journal.started) _ = try recover(p, gpa, h) else try discardRecovery(p, gpa, h);
+    return true;
+}
+
 /// Replays one tail entry (consuming it): pushed as a commit when it applies.
 fn replayEntry(gpa: Allocator, scratch: Allocator, o: *Open, e: *Entry) Allocator.Error!bool {
     assert(e.forward.len <= ops_mod.OPS_MAX);
@@ -203,27 +221,6 @@ pub fn saved(p: *Project, gpa: Allocator, h: DocHandle, written: []const u8) Err
     }
     assert(o.pending_save == null);
     assert(o.saved_depth.? <= o.undo.len);
-}
-
-/// Whether no file ever held `h`, nor a journal: its name is free to change.
-pub fn isNew(p: *const Project, h: DocHandle) bool {
-    const o = p.openRef(h) orelse return false;
-    return o.disk.len == 0 and !o.journal.started;
-}
-
-/// Gives document `h` the name `relpath` in library row `lib`.
-pub fn rename(
-    p: *Project,
-    gpa: Allocator,
-    h: DocHandle,
-    lib: u8,
-    relpath: []const u8,
-) Allocator.Error!void {
-    assert(relpath.len > 0);
-    const o = p.openRef(h).?;
-    o.lib = lib;
-    o.dir = try p.strings.intern(gpa, std.fs.path.dirname(relpath) orelse "");
-    o.stem = try p.strings.intern(gpa, std.fs.path.stem(relpath));
 }
 
 /// Takes `h` back to its file: what is unsaved goes, with the history, the staged changes and the

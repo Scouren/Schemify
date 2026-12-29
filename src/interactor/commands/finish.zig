@@ -141,7 +141,7 @@ pub fn finishWire(e: *Editor, reqs: *apply.Reqs, from: Pt, to: Pt) Allocator.Err
 }
 
 /// A move gesture's end: an identity non-copy does nothing; anything else is the edit
-/// port's (`move`, `copy`, `stretch move`, `kissing move`).
+/// port's (`move`, `copy`, `move with its wires`, `move and wire`).
 pub fn finishMove(
     e: *Editor,
     reqs: *apply.Reqs,
@@ -194,15 +194,15 @@ fn finishStretch(
         return apply.commit(e, reqs, h, "move", ops);
     };
     const label = switch (carry) {
-        .kiss => "kissing move",
-        .stretch => "stretch move",
+        .kiss => "move and wire",
+        .stretch => "move with its wires",
         else => "move",
     };
     try apply.commit(e, reqs, h, label, out.ops);
     const ends = try looseEnds(e, a);
     for (ends) |*p| p.at = xform.point(x, p.at);
     try e.setPartial(ends);
-    try e.sayf("{s}: {d} wire(s) followed", .{ label, out.wires.len });
+    try e.say(if (out.wires.len == 0) "Moved: no wire was on it" else "Moved, its wires with it");
 }
 
 /// What moving the selection by `x` does when the wires on it follow, or wire ends alone are

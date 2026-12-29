@@ -43,6 +43,9 @@ test "the selected instance moves into a new cell and an instance of it replaces
     try net.run(&b, "dialog.enter_text.ok", "my cell");
     _ = try frame.step(&b.e, .{}, 3);
     try t.expectEqual(@as(usize, 0), b.e.saves.jobs.items.len);
+    const why = "my cell: a cell's name is one word of letters, digits, _ - + and .";
+    try t.expectEqualStrings(why, b.e.dialogs.open.text.note); // the dialog stays
+    try net.run(&b, "dialog.close", "");
     try net.run(&b, CMD, "top_sub1");
     try t.expectEqualStrings("new cell top_sub1 with 4 port(s)", b.e.status());
     const jobs = b.e.saves.jobs.items;

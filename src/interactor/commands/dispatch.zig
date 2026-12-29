@@ -271,10 +271,11 @@ fn leavePage(e: *Editor) Allocator.Error!void {
 fn besidePage(e: *Editor, cmd: Cmd, fam: Family, node: []const u8) Allocator.Error!bool {
     const own = pageOf(e) orelse return false;
     const icon = cmd == own and std.mem.startsWith(u8, node, "activity.");
-    if (!pressed(e, node) or (!icon and dialogCmd(e, cmd, fam))) return false;
+    const key = node.len == 0 and e.byHand() and leavesPage(cmd);
+    if (!key and (!pressed(e, node) or (!icon and dialogCmd(e, cmd, fam)))) return false;
     if (cmd == own and !icon) return true;
     try leavePage(e);
-    return icon;
+    return icon or cmd == .close; // Close: of the page, which is what is in front
 }
 
 /// Whether what is open is a menu: any command closes it and runs.
@@ -285,11 +286,20 @@ fn menuOpen(e: *const Editor) bool {
     };
 }
 
+/// Whether the key of `cmd` works on a page too: it goes to another tab, or away.
+fn leavesPage(cmd: Cmd) bool {
+    return switch (cmd) {
+        .close, .quit, .open, .open_most_recent, .tab_next, .tab_prev => true,
+        else => false,
+    };
+}
+
 /// Whether the open dialog keeps core command `name` from running.
 pub fn behindDialog(e: *const Editor, name: []const u8) bool {
     if (!e.dialogs.modal() or menuOpen(e)) return false;
     const target, _ = e.commands.resolveArg(keymap.commands.current(name));
-    return target == .core and !dialogCmd(e, target.core, family_mod.family(target.core));
+    if (target != .core or (pageOf(e) != null and leavesPage(target.core))) return false;
+    return !dialogCmd(e, target.core, family_mod.family(target.core));
 }
 
 /// Whether `cmd` may run while the open dialog is up.
@@ -304,7 +314,7 @@ fn dialogCmd(e: *const Editor, cmd: Cmd, fam: Family) bool {
         else => {},
     }
     return switch (e.dialogs.open) {
-        .layers => cmd == .toggle_layer,
+        .layers => cmd == .toggle_layer or cmd == .all_layers,
         .settings => fam == .settings or cmd == .store or cmd == .agent_prompt,
         .grants => fam == .store,
         .store => switch (fam) {

@@ -36,6 +36,7 @@ const docs_cmd = @import("docs_cmd.zig");
 const props_cmd = @import("props_cmd.zig");
 const queue = @import("queue.zig");
 const script_cmd = @import("script_cmd.zig");
+const subckt_cmd = @import("subckt_cmd.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Reqs = apply.Reqs;
@@ -521,6 +522,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
         .save_as => |as| try files.saveAs(e, as, txt, false),
         .import_to => |src| try import_cmd.start(e, src, txt),
         .export_to => if (txt.len == 0) "Type a name" else null,
+        .new_cell => if (e.active()) |x| try subckt_cmd.wrongName(e, x[0], txt) else null,
         else => null,
     };
     if (refused) |why| { // the dialog stays, and says why

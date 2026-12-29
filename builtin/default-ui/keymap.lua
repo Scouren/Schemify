@@ -321,4 +321,8 @@ return {
   { "key", "Ctrl+S", "file.save", "when", "text-input" },
   { "key", "Ctrl+Shift+S", "file.save_as", "when", "text-input" },
   { "key", "Ctrl+Q", "file.quit", "when", "text-input" },
+  { "key", "Ctrl+W", "file.close_schematic", "when", "text-input" },
+  { "key", "Ctrl+O", "file.open", "when", "text-input" },
+  { "key", "Ctrl+Tab", "tab.next", "when", "text-input" },
+  { "key", "Ctrl+Shift+Tab", "tab.prev", "when", "text-input" },
 }
