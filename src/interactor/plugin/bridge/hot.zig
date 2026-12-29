@@ -104,6 +104,7 @@ pub fn watch(
     };
     for (b.plugins.ids()) |id| {
         const name = b.plugins.name(id) orelse continue;
+        if (!has(specs_at_start, name)) continue; // a part of the app: no spec keeps it loaded
         try h.loaded.append(b.gpa, try b.gpa.dupe(u8, name));
     }
     h.mtime = platform.fs.mtimeUnixS(ctx.io, file) orelse 0;
