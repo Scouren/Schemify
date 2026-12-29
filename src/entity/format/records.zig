@@ -33,6 +33,8 @@ const CACHED = attr("cached", &.{ A, A });
 /// Stroke and fill of a graphic that can close (`poly`, rank-3 `shape`).
 const GRAPHIC_CLOSED = &[_]AttrSchema{ LAYER, FILL, DASH, WIDTH, attr("closed", &.{B}) };
 const PLACED = &[_]Ty{ I, C, C, O, A };
+/// Which way a pin, or the port that a pin is made of, carries its signal.
+const DIR: Ty = .{ .choice = &.{ "in", "out", "inout" } };
 /// Header attributes: the union over all cell kinds.
 const HEADER_ATTRS = &[_]AttrSchema{
     DOC,                     attr("default", &.{A}),    attr("prefix", &.{A}),
@@ -45,7 +47,7 @@ pub const RECORDS = [_]RecordSchema{
     // Header: fields are `<version> <kind>`, checked by the lexer, not by shape.
     rec("schemify", 0, .header, fixed(&.{ A, A }), HEADER_ATTRS),
     // rank 1: symbol interface
-    rec("pin", 1, .name, fixed(&.{ A, .{ .choice = &.{ "in", "out", "inout" } }, C, C }), &.{
+    rec("pin", 1, .name, fixed(&.{ A, DIR, C, C }), &.{
         attr("domain", &.{.{ .choice = &.{ "analog", "digital", "real" } }}),
         attr("inherit", &.{A}),
         attr("number", &.{A}),
@@ -91,7 +93,7 @@ pub const RECORDS = [_]RecordSchema{
     })),
     rec("wire", 3, .id, fixed(&.{ I, C, C, C, C }), &.{attr("bus", &.{B})}),
     rec("label", 3, .id, fixed(PLACED), &.{}),
-    rec("port", 3, .id, fixed(PLACED), &.{}),
+    rec("port", 3, .id, fixed(PLACED), &.{attr("dir", &.{DIR})}),
     rec("noconn", 3, .id, fixed(&.{ I, C, C }), &.{}),
     rec("text", 3, .id, fixed(PLACED), &.{attr("size", &.{N})}),
     rec("shape", 3, .id, .{

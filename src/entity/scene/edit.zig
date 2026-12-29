@@ -329,6 +329,14 @@ pub fn pin(a: Allocator, name: []const u8, at: Pt) !RecordBuf {
     return (try r.field(a, try xrecord.coord(a, at[0]))).field(a, try xrecord.coord(a, at[1]));
 }
 
+/// A new text of a symbol, in which `{name}` and the parameters stand for what an instance has.
+pub fn symbolText(a: Allocator, at: Pt, o: format.Orient, text: []const u8) !RecordBuf {
+    assert(text.len > 0);
+    var r = try RecordBuf.init(.stext).field(a, try xrecord.coord(a, at[0]));
+    r = try (try r.field(a, try xrecord.coord(a, at[1]))).field(a, o.asStr());
+    return r.field(a, text);
+}
+
 /// A new symbol `line` or `rect` graphic from `p` to `q`.
 pub fn shape(a: Allocator, kind: format.RecordKind, p: Pt, q: Pt) !RecordBuf {
     assert(kind == .line or kind == .rect);

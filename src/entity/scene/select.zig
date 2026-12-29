@@ -227,16 +227,13 @@ pub const PrimRow = struct {
     }
 };
 
-/// Recolours every non-text primitive of `rows` in `color` (texts are outlined in the
-/// overlay instead), on a new unstamped marks table.
+/// Recolours every primitive of `rows` in `color`, on a new unstamped marks table.
 pub fn marks(gpa: Allocator, rows: []const PrimRow, color: u32, out: *canvas.Marks) !void {
     assert(rows.len <= 6 * CAPACITY);
     out.deinit(gpa);
     out.* = .{};
-    for (rows) |r| {
-        if (r.kind < 5) try out.push(gpa, @fromBackingInt(r.kind), r.row, color);
-    }
-    assert(out.rows.len <= rows.len);
+    for (rows) |r| try out.push(gpa, @fromBackingInt(r.kind), r.row, color);
+    assert(out.rows.len == rows.len);
 }
 
 inline fn bit(b: bool) u1 {

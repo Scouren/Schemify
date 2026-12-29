@@ -54,7 +54,7 @@ pub fn draw(e: *Editor) Allocator.Error!void {
         // Over the gate, which a mirrored device has at its right.
         const right = scene.geometry.place(o, .{ 0, 0 }, .{ -1, 0 })[0] > 0;
         for (try said(a, &row.p), 0..) |line, i| {
-            const w = @as(i32, @intCast(line.len)) * @divTrunc(TEXT * 6, 10);
+            const w = scene.symbols.textSize(TEXT, line)[0];
             const down = y -| OVER +| @as(i32, @intCast(i)) * STEP;
             try text(&b, .{ if (right) x -| PAST else x +| PAST -| w, down }, line);
         }

@@ -1131,7 +1131,7 @@ text t00001 -80 -130 R0 "Two-inverter buffer: x1 and x2 are the hierarchical sub
   size 0.3
 end
 case inv :top.shcomp ends
-ops 11 committed
+ops 13 committed
 schemify 1 shcomp
   doc "Two-inverter buffer: an inverter cell used as a hierarchical sub-cell"
   prefix x
@@ -1161,6 +1161,8 @@ inst x00002 ./inv
 
 wire 2ga2bx 150 -70 150 -10
 wire beawkk 10 30 10 90
+wire hgaxv5 10 70 150 70
+wire p7m5ws 10 70 10 90
 wire qe34kc 110 0 110 20
 wire te8w1n 150 30 150 90
 wire w00001 40 0 110 0
@@ -1171,7 +1173,7 @@ wire w00005 140 -70 150 -70
 wire w00006 0 -70 140 -70
 wire w00007 0 30 10 30
 wire w00008 140 30 150 30
-wire w00009 10 90 150 90
+wire w00009 150 70 150 90
 wire wgsr3t 250 0 250 20
 
 label n00001 70 0 R0 mid
@@ -2439,7 +2441,7 @@ text t00001 -60 -150 R0 "CMOS inverter"
   size 0.4
 end
 case inv :inv.shcomp stretch
-ops 9 committed
+ops 10 committed
 schemify 1 shcomp
   doc "CMOS inverter (editor fixture)"
   prefix x
@@ -2480,18 +2482,19 @@ inst m00002 dev:nmos
   name M2
   W wn
 
-wire 2ga2bx 30 -110 30 -60
-wire beawkk 30 -50 30 -30
-wire qe34kc 30 0 30 20
-wire w00001 20 20 30 20
+wire 2ga2bx -10 -30 -10 0
+wire beawkk 30 -110 30 -60
+wire qe34kc 20 0 30 0
+wire te8w1n 30 -50 30 -30
+wire w00001 20 0 20 20
 wire w00002 20 0 80 0
-wire w00003 -20 50 -10 50
+wire w00003 -20 0 -20 50
 wire w00004 -60 0 -20 0
 wire w00005 20 -110 30 -110
 wire w00006 20 80 20 110
 wire w00007 30 -50 50 -50
 wire w00008 20 50 50 50
-wire wgsr3t -10 -30 -10 50
+wire wgsr3t -20 0 -10 0
 
 label n00001 50 -50 R0 VDD
 label n00002 50 50 R0 VSS
@@ -2505,7 +2508,7 @@ text t00001 -60 -150 R0 "CMOS inverter"
   size 0.4
 end
 case inv :inv.shcomp kiss
-ops 9 committed
+ops 10 committed
 schemify 1 shcomp
   doc "CMOS inverter (editor fixture)"
   prefix x
@@ -2546,18 +2549,19 @@ inst m00002 dev:nmos
   name M2
   W wn
 
-wire 2ga2bx 30 -110 30 -60
-wire beawkk 30 -50 30 -30
-wire qe34kc 30 0 30 20
-wire w00001 20 20 30 20
+wire 2ga2bx -10 -30 -10 0
+wire beawkk 30 -110 30 -60
+wire qe34kc 20 0 30 0
+wire te8w1n 30 -50 30 -30
+wire w00001 20 0 20 20
 wire w00002 20 0 80 0
-wire w00003 -20 50 -10 50
+wire w00003 -20 0 -20 50
 wire w00004 -60 0 -20 0
 wire w00005 20 -110 30 -110
 wire w00006 20 80 20 110
 wire w00007 30 -50 50 -50
 wire w00008 20 50 50 50
-wire wgsr3t -10 -30 -10 50
+wire wgsr3t -20 0 -10 0
 
 label n00001 50 -50 R0 VDD
 label n00002 50 50 R0 VSS
@@ -2571,7 +2575,7 @@ text t00001 -60 -150 R0 "CMOS inverter"
   size 0.4
 end
 case inv :inv.shcomp ends
-ops 8 committed
+ops 10 committed
 schemify 1 shcomp
   doc "CMOS inverter (editor fixture)"
   prefix x
@@ -2612,18 +2616,20 @@ inst m00002 dev:nmos
   name M2
   W wn
 
-wire 2ga2bx 30 -110 30 -60
-wire beawkk 60 -50 60 -30
-wire qe34kc 30 -20 30 40
-wire w00001 20 -20 30 -20
+wire 2ga2bx -20 0 -10 0
+wire beawkk -10 0 -10 70
+wire hgaxv5 60 -50 60 -30
+wire qe34kc 20 0 30 0
+wire te8w1n 30 -110 30 -60
+wire w00001 20 -20 20 0
 wire w00002 20 0 80 0
-wire w00003 -20 -50 -10 -50
+wire w00003 -20 -50 -20 0
 wire w00004 -60 0 -20 0
 wire w00005 20 -110 30 -110
 wire w00006 20 80 20 110
 wire w00007 20 -50 60 -50
 wire w00008 20 50 50 50
-wire wgsr3t -10 -50 -10 70
+wire wgsr3t 30 0 30 40
 
 label n00001 50 -50 R0 VDD
 label n00002 50 50 R0 VSS
@@ -6049,7 +6055,7 @@ text t00001 -80 -130 R0 "Two-inverter buffer: x1 and x2 are the hierarchical sub
   size 0.3
 end
 case ota5t :top.shcomp ends
-ops 11 committed
+ops 13 committed
 schemify 1 shcomp
   doc "Two-inverter buffer: an inverter cell used as a hierarchical sub-cell"
   prefix x
@@ -6079,6 +6085,8 @@ inst x00002 ./inv
 
 wire 2ga2bx 150 -70 150 -10
 wire beawkk 10 30 10 90
+wire hgaxv5 10 70 150 70
+wire p7m5ws 10 70 10 90
 wire qe34kc 110 0 110 20
 wire te8w1n 150 30 150 90
 wire w00001 40 0 110 0
@@ -6089,7 +6097,7 @@ wire w00005 140 -70 150 -70
 wire w00006 0 -70 140 -70
 wire w00007 0 30 10 30
 wire w00008 140 30 150 30
-wire w00009 10 90 150 90
+wire w00009 150 70 150 90
 wire wgsr3t 250 0 250 20
 
 label n00001 70 0 R0 mid
@@ -15452,7 +15460,7 @@ shape gggggr poly 600 600 650 650 600 700 550 650
   closed true
 end
 case mix :top.shcomp ends
-ops 9 committed
+ops 12 committed
 schemify 1 shcomp
 
 impl sch schematic
@@ -15474,20 +15482,24 @@ inst aaaaae ./missing
   at 400 0 R0
   name X1
 
-wire 2ga2bx 10 -80 10 -30
-wire bbbbba 10 -80 210 -80
+wire 2ga2bx 10 -200 10 -80
+wire bbbbba 210 -100 210 -80
 wire bbbbbb 100 -200 100 -100
 wire bbbbbc 0 -200 10 -200
 wire bbbbbd 0 -200 100 -300
-wire bbbbbe 100 -300 210 -300
+wire bbbbbe 100 -300 150 -350
   bus true
 wire bbbbbf 0 -30 10 -30
 wire bbbbbg -60 -100 10 -100
 wire bbbbbh 50 -250 150 -350
-wire beawkk 10 -100 10 -80
-wire qe34kc 10 -200 10 -80
-wire wgsr3t 210 -380 210 -300
+wire beawkk 150 -350 210 -350
   bus true
+wire hgaxv5 10 -80 10 -30
+wire p7m5ws 10 -100 10 -80
+wire qe34kc 10 -100 210 -100
+wire te8w1n 210 -380 210 -350
+  bus true
+wire wgsr3t 10 -100 10 -80
 
 label ccccca 200 -100 R0 n1
 label cccccb 100 -200 R90 n2

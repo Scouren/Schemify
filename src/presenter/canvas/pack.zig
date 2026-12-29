@@ -275,66 +275,22 @@ pub const Pack = struct {
     }
 
     /// Writes label row `r`'s glyphs: in the window's fonts when the pack makes labels so
-    /// (`label_gen`), else the bundled font's, one a byte.
+    /// (`label_gen`), else the bundled font's.
     fn emitText(p: *Pack, t: *const Prims, r: u32) void {
         const l = t.texts.labels.get(r);
         if (l.layer == DEAD) return;
-        assert(l.size > 0);
         const c = canvas.chain(t.texts.labels.items(.end), r);
-        const bytes = t.texts.text.items[c.start..c.end];
-        const s = &p.shapes;
-        const turns: u2 = @intCast(l.rot % 4);
-        // Both writers add each glyph's offset to the origin: one at the end of the i32 range
-        // is moved in by the label's length.
-        const reach: i64 = @min(@as(i64, l.size) * (@as(i64, @intCast(bytes.len)) + 4), 1 << 30);
-        const far: i32 = @intCast(std.math.maxInt(i32) - reach);
-        const lx = std.math.clamp(l.x, -far, far);
-        const ly = std.math.clamp(l.y, -far, far);
-        if (p.label_gen == null) {
-            // LCGF's bundled font in the window's own atlas (the default `.atlas`).
-            const range = (lcgf.protocol.Mono{}).canvasGlyphs(s, bytes, .{ lx, ly }, .{
-                .px = @intCast(l.size),
-                .layer = l.layer,
-                .turns = turns,
-            });
-            assert(range.count == bytes.len);
-            return;
-        }
-        // The scene anchors a label at its line box's top-left; a font's at its baseline,
-        // an em below it (turned with the label).
-        const em: i32 = @intCast(l.size);
-        const down_x = [4]i32{ 0, -em, 0, em };
-        const down_y = [4]i32{ em, 0, -em, 0 };
-        const dx = down_x[turns];
-        const dy = down_y[turns];
-        const o: lcgf_app.text.labels.Label = .{
-            .origin = .{ lx + dx, ly + dy },
-            .px = @intCast(l.size),
+        const row: canvas.Text = .{
+            .x = l.x,
+            .y = l.y,
+            .size = l.size,
             .layer = l.layer,
-            .turns = turns,
+            .rot = l.rot,
         };
-        // A label of more glyphs or font changes than the label maker's scratch holds (`≤a≤a…`)
-        // is cut to the start of it that fits; the instances were counted a glyph a byte.
-        var fit = bytes;
-        const first = s.len;
-        while (fit.len > 0) {
-            const range = p.labels.label(s, fit, o) catch |e| switch (e) {
-                error.Full => {
-                    p.short.labels = true;
-                    return;
-                },
-                error.NoSpace => {
-                    s.len = first; // the glyphs it wrote before the scratch ran out
-                    var n = fit.len / 2;
-                    while (n > 0 and fit[n] & 0xc0 == 0x80) n -= 1; // a character's start
-                    fit = fit[0..n];
-                    continue;
-                },
-                error.Unavailable => unreachable, // excluded by `label_gen`
-            };
-            assert(range.count <= bytes.len);
-            return;
-        }
+        const labels: lcgf_app.Labels = if (p.label_gen == null) .{} else p.labels;
+        writeLabel(&p.shapes, labels, row, t.texts.text.items[c.start..c.end]) catch {
+            p.short.labels = true;
+        };
     }
 
     /// Makes the buffer hold `cap` instances and `verts` polygon points.
@@ -360,9 +316,69 @@ pub const Pack = struct {
 };
 
 /// The generation of the window's label atlas, null when the window draws no real-font labels.
-fn labelGen(h: lcgf_app.Labels) ?u32 {
+pub fn labelGen(h: lcgf_app.Labels) ?u32 {
     assert(!h.available() or h.text != null); // run fills both
     return if (h.available()) h.generation() else null;
+}
+
+/// Appends the glyphs of `bytes` as label row `l` to `s`: `labels`' (the window's fonts), or the
+/// bundled font's, one a byte, when it has none. Fails when the window's atlas is full: it starts
+/// again empty, and every label made before is stale.
+pub fn writeLabel(
+    s: *Instances,
+    labels: lcgf_app.Labels,
+    l: canvas.Text,
+    bytes: []const u8,
+) error{Full}!void {
+    assert(l.size > 0);
+    const turns: u2 = @intCast(l.rot % 4);
+    // Both writers add each glyph's offset to the origin: one at the end of the i32 range
+    // is moved in by the label's length.
+    const reach: i64 = @min(@as(i64, l.size) * (@as(i64, @intCast(bytes.len)) + 4), 1 << 30);
+    const far: i32 = @intCast(std.math.maxInt(i32) - reach);
+    const lx = std.math.clamp(l.x, -far, far);
+    const ly = std.math.clamp(l.y, -far, far);
+    if (labelGen(labels) == null) {
+        // LCGF's bundled font in the window's own atlas (the default `.atlas`).
+        const range = (lcgf.protocol.Mono{}).canvasGlyphs(s, bytes, .{ lx, ly }, .{
+            .px = @intCast(l.size),
+            .layer = l.layer,
+            .turns = turns,
+        });
+        assert(range.count == bytes.len);
+        return;
+    }
+    // The scene anchors a label at its line box's top-left; a font's at its baseline, four
+    // fifths of an em below it (turned with the label), as the vector exports put it: capitals
+    // stand in the middle of the box, and the box holds what hangs below the line.
+    const rise: i32 = @intCast(@divTrunc(@as(i64, l.size) * 4, 5));
+    const down_x = [4]i32{ 0, -rise, 0, rise };
+    const down_y = [4]i32{ rise, 0, -rise, 0 };
+    const o: lcgf_app.text.labels.Label = .{
+        .origin = .{ lx + down_x[turns], ly + down_y[turns] },
+        .px = @intCast(l.size),
+        .layer = l.layer,
+        .turns = turns,
+    };
+    // A label of more glyphs or font changes than the label maker's scratch holds (`≤a≤a…`)
+    // is cut to the start of it that fits; the instances were counted a glyph a byte.
+    var fit = bytes;
+    const first = s.len;
+    while (fit.len > 0) {
+        const range = labels.label(s, fit, o) catch |e| switch (e) {
+            error.Full => return error.Full,
+            error.NoSpace => {
+                s.len = first; // the glyphs it wrote before the scratch ran out
+                var n = fit.len / 2;
+                while (n > 0 and fit[n] & 0xc0 == 0x80) n -= 1; // a character's start
+                fit = fit[0..n];
+                continue;
+            },
+            error.Unavailable => unreachable, // excluded by `labelGen`
+        };
+        assert(range.count <= bytes.len);
+        return;
+    }
 }
 
 /// Dirty ranges an `Instances` keeps before it marks everything dirty.

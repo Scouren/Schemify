@@ -321,6 +321,13 @@ test "each edit and wiring op list gives the recorded document" {
             try w.writeAll("end\n");
         }
     }
+    // `SCHEMIFY_BLESS=1`: the documents as they come out now become the golden.
+    if (std.testing.environ.getPosix("SCHEMIFY_BLESS") != null) {
+        return std.Io.Dir.cwd().writeFile(std.testing.io, .{
+            .sub_path = "tests/fixtures/scene/edits.txt",
+            .data = got.written(),
+        });
+    }
     try @import("golden_test.zig").expectSame(want, got.written());
 }
 
@@ -356,4 +363,69 @@ test "joinTrim joins collinear wires through coincident labels without cutting t
     };
     try std.testing.expectEqual(2, deletes);
     try std.testing.expectEqual(1, inserts);
+}
+
+const TAPPED =
+    \\schemify 1 shcomp
+    \\
+    \\impl sch schematic
+    \\
+    \\wire n6aaaa 0 0 0 40
+    \\wire n6bbbb 0 20 50 20
+    \\wire n6cccc -50 60 50 60
+    \\label n6dddd 0 0 R0 x
+    \\label n6eeee 0 60 R0 y
+    \\
+;
+
+/// The wires of `TAPPED` after its labels moved by `by` through a stretch in `mode`.
+fn stretched(a: std.mem.Allocator, by: Pt, mode: u8) ![]const [4]i32 {
+    var diags: std.ArrayList(format.Diagnostic) = .empty;
+    defer diags.deinit(gpa);
+    var p = try doc.project.Project.init(gpa, null, null, 7, &diags);
+    defer p.deinit(gpa);
+    const o = try p.open(gpa, "", "cell.shcomp", TAPPED, null, &diags);
+    gpa.free(o.diags);
+    var rng: format.IdRng = .init(7);
+    var ids: edit.Ids = .{ .rng = &rng, .a = a };
+    var sel: std.ArrayList(ObjKey) = .empty;
+    const labels = p.doc(o.handle).?.labels.items(.id);
+    for (labels) |id| try sel.append(a, .init(.labels, @backingInt(id)));
+    const m: scene.stretch.Moved = .{ .sel = sel.items, .follow = true, .manhattan = mode };
+    const x = shift(by[0] * scene.UNIT, by[1] * scene.UNIT);
+    const out = try scene.stretch.stretch(a, &p, o.handle, m, x, &ids);
+    var wires: std.ArrayList([4]i32) = .empty;
+    for (out.ops) |op| {
+        const rec = switch (op) {
+            .put => |y| y.rec,
+            .insert => |y| y.rec,
+            else => return error.UnexpectedOp,
+        };
+        if (rec.kind != .wire) continue;
+        const q, const r = .{ wiring.recPt(&rec, 1), wiring.recPt(&rec, 3) };
+        const u = scene.UNIT;
+        try wires.append(a, .{
+            @divExact(q[0], u), @divExact(q[1], u), @divExact(r[0], u), @divExact(r[1], u),
+        });
+    }
+    return wires.items;
+}
+
+test "a stretched wire stays with what it is tapped at, and a point in a wire's middle is wired" {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const right = scene.stretch.RIGHT_ANGLED;
+    const cases = [_]struct { Pt, u8, []const [4]i32 }{
+        // Aside: the tapped part stays, a leg runs on from the tap, and `y` is wired to its place.
+        .{ .{ 30, 0 }, 0, &.{ .{ 0, 40, 0, 20 }, .{ 0, 20, 30, 0 }, .{ 0, 60, 30, 60 } } },
+        // The same with right angles: along the wire first.
+        .{ .{ 30, 0 }, right, &.{ .{ 0, 40, 0, 0 }, .{ 0, 0, 30, 0 }, .{ 0, 60, 30, 60 } } },
+        // Along the wire: it only grows.
+        .{ .{ 0, -10 }, 0, &.{ .{ 0, 40, 0, -10 }, .{ 0, 60, 0, 50 } } },
+    };
+    for (cases) |c| {
+        const got = try stretched(a, c[0], c[1]);
+        try std.testing.expectEqualSlices([4]i32, c[2], got);
+    }
 }

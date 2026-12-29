@@ -58,7 +58,10 @@ pub fn run(e: *Editor, reqs: *Reqs, cmd: Cmd, node: []const u8) Allocator.Error!
         } else if (cmd == .place_in_port) {
             e.openText(.{ .port = .{ .output = false } }, "Input port");
         } else e.openText(.{ .port = .{ .output = true } }, "Output port"),
-        .insert_text => e.openText(.text, "Text"),
+        .insert_text => e.openText(.text, if (shown == .symbol)
+            "Text ({name} shows the instance's name)"
+        else
+            "Text"),
         .place_sym_pin => if (shown == .symbol) {
             e.openText(.sym_pin, "Symbol pin name");
         } else try e.say("symbol pins go in the symbol view (i)"),

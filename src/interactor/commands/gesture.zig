@@ -13,6 +13,7 @@ const tool_mod = @import("../../entity/tool/tool.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
 const finish = @import("finish.zig");
+const placing = @import("placing.zig");
 const dispatch = @import("dispatch.zig");
 const arms = @import("arms.zig");
 const apply = @import("apply.zig");
@@ -252,7 +253,7 @@ fn pointerDown(
         },
         .place => |p| {
             e.g.tool = .idle;
-            try finish.finishPlace(e, reqs, h, view, p);
+            try placing.finish(e, reqs, h, view, p);
             return true;
         },
         .zoom_armed => {

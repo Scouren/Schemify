@@ -1,6 +1,6 @@
 //! Building the scene: `buildOf` draws a document anew on a new, unstamped primitive table; `Build`
-//! is the appender every drawing step goes through (it records each row's owner and stamp and grows
-//! the extent). `update.zig` follows the change log in place.
+//! is the appender every drawing step goes through (it records each row's owner and stamp).
+//! `update.zig` follows the change log in place.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -25,18 +25,13 @@ const NONE = scene.NONE;
 const MAX = std.math.maxInt(i32);
 const MIN = std.math.minInt(i32);
 
-/// The empty extent accumulator.
+/// The extent of nothing.
 pub const EMPTY_EXT = [4]i32{ MAX, MAX, MIN, MIN };
 
-/// Scene builder state: the scene being filled plus the extent accumulator.
+/// Scene builder state: the scene being filled.
 pub const Build = struct {
     sc: *Scene,
     gpa: Allocator,
-    ext: [4]i32 = EMPTY_EXT,
-
-    fn grow(b: *Build, p: Pt) void {
-        b.ext = geometry.cover(b.ext, .{ p[0], p[1], p[0], p[1] });
-    }
 
     /// Records the owner and stamp of a row just appended to `kind` (`NONE`: a junction
     /// dot, which takes a stamp of its own).
@@ -64,8 +59,6 @@ pub const Build = struct {
         try b.sc.prims.line(b.gpa, segment(a, c, pen));
         try b.owned(.lines, o);
         assert(b.sc.owner[0].items.len == b.sc.prims.lines.len);
-        b.grow(a);
-        b.grow(c);
     }
 
     /// A rectangle between opposite corners `a` and `c`.
@@ -74,8 +67,6 @@ pub const Build = struct {
         try b.sc.prims.rect(b.gpa, segment(a, c, pen));
         try b.owned(.rects, o);
         assert(b.sc.owner[1].items.len == b.sc.prims.rects.len);
-        b.grow(a);
-        b.grow(c);
     }
 
     /// An arc of radius `r` (`>= 0`) from `angles[0]` through `angles[1]` milli-degrees.
@@ -92,8 +83,6 @@ pub const Build = struct {
         });
         try b.owned(.arcs, o);
         assert(b.sc.owner[2].items.len == b.sc.prims.arcs.len);
-        b.grow(.{ c[0] -| r, c[1] -| r });
-        b.grow(.{ c[0] +| r, c[1] +| r });
     }
 
     /// A polyline, or a polygon when `closed`, of two points or more.
@@ -102,8 +91,6 @@ pub const Build = struct {
         try b.sc.prims.poly(b.gpa, pts, closed, pen.layer, pen.style);
         try b.owned(if (closed) .polygons else .polylines, o);
         assert(o < b.sc.objs.len());
-        for (pts) |p| b.grow(p);
-        assert(b.ext[0] <= b.ext[2]);
     }
 
     /// Draws `s` turned `f.rot` clockwise quarter turns about `at`; returns its box. Text is never
@@ -125,8 +112,6 @@ pub const Build = struct {
         };
         try b.sc.prims.text(b.gpa, row, s);
         try b.owned(.texts, o);
-        b.grow(at);
-        b.grow(q);
         const box = geometry.boxOf(at, q);
         assert(box[0] <= box[2]);
         return box;
@@ -144,6 +129,13 @@ fn segment(a: Pt, c: Pt, pen: Pen) canvas.Line {
         .layer = pen.layer,
         .style = pen.style,
     };
+}
+
+/// The union of the boxes of `objs`, each of which covers all its object drew; zeros for none.
+pub fn extentOf(objs: *const scene.Objects) [4]i32 {
+    var ext = EMPTY_EXT;
+    for (0..objs.len()) |i| ext = geometry.cover(ext, objs.bbox(i));
+    return if (ext[0] > ext[2]) @splat(0) else ext;
 }
 
 /// Rebuilds `sc` for document `src.h` shown as `view`: `buildOf` with its own tables.
@@ -176,8 +168,8 @@ pub fn buildOf(sc: *Scene, gpa: Allocator, src: Src, d: ?*const Document, view: 
         },
         .symbol => try symview.symbol(&b, dd),
     }
-    sc.extent = if (b.ext[0] > b.ext[2]) @splat(0) else b.ext;
     fitBoxes(sc, @splat(0));
+    sc.extent = extentOf(&sc.objs);
     try sc.index.ensureTotalCapacity(gpa, sc.objs.len());
     for (sc.objs.keys(), 0..) |k, i| {
         sc.index.putAssumeCapacityNoClobber(@backingInt(k), @intCast(i));

@@ -130,10 +130,11 @@ pub fn symbol(b: *Build, d: *const Document) !void {
     assert(n[2] == p.arcs.items.len);
     assert(n[3] == p.polys.items.len);
     assert(n[4] == p.texts.items.len);
-    try pins(b, d);
+    try pins(b, d, @divTrunc(p.bbox[0] +| p.bbox[2], 2));
 }
 
-fn pins(b: *Build, d: *const Document) !void {
+/// The pins, each with its name on the side away from the symbol, whose middle is at `mid`.
+fn pins(b: *Build, d: *const Document, mid: i32) !void {
     const t = d.pins.slice();
     for (t.items(.x), t.items(.y), t.items(.name), 0..) |x, y, name, i| {
         const key: ObjKey = .init(.pins, @intCast(i));
@@ -142,7 +143,10 @@ fn pins(b: *Build, d: *const Document) !void {
         const obj = try b.sc.objs.push(b.gpa, key, .{ lo[0], lo[1], hi[0], hi[1] }, .box);
         try b.rect(lo, hi, .{ .layer = L.PIN }, obj);
         const f: scene.Font = .{ .size = 8 * UNIT, .layer = L.PIN };
-        const tb = try b.text(.{ x +| 3 * UNIT, y -| 9 * UNIT }, f, d.strings.get(name), obj);
+        const text = d.strings.get(name);
+        const off = PIN_HALF + 2 * UNIT;
+        const left = if (x < mid) x -| off -| symbols.textSize(f.size, text)[0] else x +| off;
+        const tb = try b.text(.{ left, y -| @divTrunc(f.size, 2) }, f, text, obj);
         const g = &b.sc.objs.geoms()[obj];
         g.* = .{ @min(g[0], tb[0]), @min(g[1], tb[1]), @max(g[2], tb[2]), @max(g[3], tb[3]) };
         try b.connAt(.{ x, y }, obj);

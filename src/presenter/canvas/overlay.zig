@@ -1,7 +1,8 @@
 //! Canvas overlays beside the scene: the grid's dots drawn under it (dots, not lines: LCGF's
 //! software canvas shades every row's whole pixel box, so a line across the view costs as much as a
-//! row of the window), and the gesture previews drawn over it (the selection or zoom box, the wire
-//! being drawn, the shape being drawn). Both are ranges of one LCGF instance set, each drawn by its
+//! row of the window) with a broad line below each highlighted wire, and the gesture previews drawn
+//! over it (the selection or zoom box, the wire being drawn, the shape being drawn, what is being
+//! placed). Both are ranges of one LCGF instance set, each drawn by its
 //! own `Frame.canvas` node with the scene's camera: a GPU window holds four sets a frame (LCGF's
 //! `canvas_batches`), and the scene, the layout's picture and the waves are the other three. The
 //! grid's rows come first, so a preview that changes leaves them where they are. Rows are rebuilt
@@ -12,7 +13,10 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const lcgf = @import("lcgf");
-const camera = @import("../../entity/canvas/canvas.zig").camera;
+const lcgf_app = @import("lcgf_app");
+const canvas = @import("../../entity/canvas/canvas.zig");
+const pack = @import("pack.zig");
+const camera = canvas.camera;
 
 const Instances = lcgf.canvas.Instances;
 
@@ -20,11 +24,13 @@ const Instances = lcgf.canvas.Instances;
 const SOLID: u8 = 0;
 const DASHED: u8 = 1;
 const DOT: u8 = 2;
+const HALO: u8 = 3;
 /// The pens every overlay row draws with; the row's colour replaces theirs.
-pub const PENS = [3]lcgf.canvas.Layer{
+pub const PENS = [4]lcgf.canvas.Layer{
     .of(.{ .stroke = .white, .fill = .white, .width = 1, .fill_on = true, .visible = true }),
     .of(.{ .stroke = .white, .fill = .white, .width = 1, .dash = .{ 4, 4 }, .fill_on = true, .visible = true }),
     .of(.{ .stroke = .white, .fill = .white, .width = 2, .fill_on = true, .visible = true }),
+    .of(.{ .stroke = .white, .fill = .white, .width = 7, .fill_on = true, .visible = true }),
 };
 /// Grid dots closer than this many px are thinned by doubling the pitch.
 const GRID_PX_MIN = 16.0;
@@ -36,6 +42,9 @@ const PATH_MAX = 4096 + 1;
 /// Outline segments drawn at most; the rest of a huge paste is not outlined.
 const SEGS_MAX = 1 << 16;
 
+/// A line of text of a preview; its row's layer is not read.
+pub const Label = struct { row: canvas.Text, text: []const u8 };
+
 /// What one frame's overlays show. Colours are the palette's `0xRRGGBBAA`.
 pub const Input = struct {
     cam: camera.Camera,
@@ -44,6 +53,9 @@ pub const Input = struct {
     /// Grid pitch in world units; 0 draws no grid.
     grid: i32 = 0,
     grid_color: u32 = 0,
+    /// The highlighted wires, world segments, each drawn as a broad line under the scene.
+    halo: []const [4]i32 = &.{},
+    halo_color: u32 = 0,
     /// A selection or zoom box being dragged, world corners.
     band: ?[2][2]f64 = null,
     band_color: u32 = 0,
@@ -53,6 +65,9 @@ pub const Input = struct {
     /// Outlines over the scene (what is being placed, selected texts' boxes), world segments.
     segs: []const [4]i32 = &.{},
     seg_color: u32 = 0,
+    /// The texts of what is being placed, in `seg_color`, made by the window's label maker.
+    texts: []const Label = &.{},
+    labels: lcgf_app.Labels = .{},
 };
 
 /// The rows of the grid under the scene and of the previews over it.
@@ -78,11 +93,18 @@ pub const Overlays = struct {
         if (o.ready) o.shapes.clearDirty();
         const keys = [2]u64{ gridKey(in), previewKey(in) };
         const segs: u32 = @intCast(@min(in.segs.len, SEGS_MAX));
-        const moved = try o.reserve(gpa, GRID_DOTS_MAX + PATH_MAX + 2 + segs);
+        var room = GRID_DOTS_MAX + @min(in.halo.len, SEGS_MAX) + PATH_MAX + 2 + @as(usize, segs);
+        for (in.texts) |t| room += t.text.len;
+        const moved = try o.reserve(gpa, @intCast(room));
         if (!moved and o.ready and std.mem.eql(u64, &keys, &o.built)) return;
         if (moved or !o.ready or keys[0] != o.built[0]) {
             o.shapes.reset();
             grid(&o.shapes, in);
+            const ink: lcgf.types.Color = @bitCast(@byteSwap(in.halo_color));
+            const pen: Instances.Line = .{ .layer = HALO, .color = ink, .cap = .round };
+            for (in.halo[0..@min(in.halo.len, SEGS_MAX)]) |g| {
+                _ = o.shapes.segment(g[0..2].*, g[2..4].*, pen);
+            }
             o.under = .{o.shapes.since(0)};
         }
         const first = o.under[0].count;
@@ -117,6 +139,8 @@ fn gridKey(in: Input) u64 {
     h.update(std.mem.asBytes(&[2]f64{ in.view.width(), in.view.height() }));
     h.update(std.mem.asBytes(&in.grid));
     h.update(std.mem.asBytes(&in.grid_color));
+    h.update(std.mem.sliceAsBytes(in.halo[0..@min(in.halo.len, SEGS_MAX)]));
+    h.update(std.mem.asBytes(&in.halo_color));
     return h.final();
 }
 
@@ -129,6 +153,12 @@ fn previewKey(in: Input) u64 {
     h.update(std.mem.asBytes(&in.path_color));
     h.update(std.mem.sliceAsBytes(in.segs[0..@min(in.segs.len, SEGS_MAX)]));
     h.update(std.mem.asBytes(&in.seg_color));
+    for (in.texts) |t| {
+        h.update(std.mem.asBytes(&[4]i32{ t.row.x, t.row.y, t.row.size, t.row.rot }));
+        h.update(t.text);
+        const made: u32 = pack.labelGen(in.labels) orelse 0; // stale when the atlas starts again
+        h.update(std.mem.asBytes(&made));
+    }
     return h.final();
 }
 
@@ -163,7 +193,6 @@ fn grid(s: *Instances, in: Input) void {
 
 fn previews(s: *Instances, in: Input) void {
     assert(in.path.len <= PATH_MAX);
-    assert(s.len <= GRID_DOTS_MAX); // the grid's rows
     if (in.band) |b| {
         const lo: [2]i32 = .{ worldI32(@min(b[0][0], b[1][0])), worldI32(@min(b[0][1], b[1][1])) };
         const hi: [2]i32 = .{ worldI32(@max(b[0][0], b[1][0])), worldI32(@max(b[0][1], b[1][1])) };
@@ -180,6 +209,14 @@ fn previews(s: *Instances, in: Input) void {
     const pen: Instances.Line = .{ .layer = SOLID, .color = ink, .cap = .round };
     const segs = in.segs[0..@min(in.segs.len, SEGS_MAX)];
     for (segs) |g| _ = s.segment(.{ g[0], g[1] }, .{ g[2], g[3] }, pen);
+    for (in.texts) |t| {
+        const first = s.len;
+        var row = t.row;
+        row.layer = SOLID;
+        // A full atlas starts again: the scene's labels are made anew and this one with them.
+        pack.writeLabel(s, in.labels, row, t.text) catch return;
+        for (first..s.len) |i| s.setColor(@intCast(i), ink);
+    }
 }
 
 /// A world coordinate as an instance coordinate, clamped into i32.

@@ -54,7 +54,7 @@ pub(crate) static RECORDS: [RecordSchema; RecordKind::Unknown as usize + 1] = [
     ])),
     rec("wire", 3, KI, fixed(&[Ty::Id, C, C, C, C]), &[attr("bus", &[B])]),
     rec("label", 3, KI, fixed(PLACED), &[]),
-    rec("port", 3, KI, fixed(PLACED), &[]),
+    rec("port", 3, KI, fixed(PLACED), &[attr("dir", &[Ty::Choice(&["in", "out", "inout"])])]),
     rec("noconn", 3, KI, fixed(&[Ty::Id, C, C]), &[]),
     rec("text", 3, KI, fixed(PLACED), &[attr("size", &[N])]),
     rec("shape", 3, KI, Shape { fixed: &[Ty::Id, Ty::Choice(SHAPE_FORMS)], rest: Rest::Many(C) },

@@ -7,8 +7,8 @@
 //! an edit; without a map (no file access, a design that does not elaborate) it is the level
 //! path. `keys` is sorted and holds at most `HIGHLIGHT_MAX`. Allocation failure is the only
 //! error.
-//! ponytail: the marks recolour the wires' primitives in one colour; per-net colours
-//! (`increment_hilight_color`), pin squares and the connected-instance outline are not drawn.
+//! ponytail: the marks recolour the net's wires, dots and names in one colour; per-net colours
+//! (`increment_hilight_color`) and the connected-instance outline are not drawn.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -34,8 +34,8 @@ const ObjKey = selection.ObjKey;
 const PIN_PX = 8.0;
 /// Most highlighted nets.
 const HIGHLIGHT_MAX = 1 << 16;
-/// The colour of a highlighted net's wires, `0xRRGGBBAA`.
-const MARK_COLOR: u32 = 0xffc800ff;
+/// The colour of a highlighted net, `0xRRGGBBAA`.
+pub const MARK_COLOR: u32 = 0xffc800ff;
 
 /// The name map the keys come from, for one top cell at one edit generation (null: the
 /// design did not elaborate).
@@ -46,8 +46,10 @@ pub const State = struct {
     /// Highlighted net keys, sorted, `gpa`-owned.
     keys: std.ArrayList([]u8) = .empty,
     hier: ?Hier = null,
-    /// The wires' primitive rows the canvas recolours.
+    /// The primitive rows the canvas recolours.
     marks: canvas.Marks = .{},
+    /// The highlighted nets' wires, which the canvas draws a broad line under (`gpa`-owned).
+    wires: std.ArrayList([4]i32) = .empty,
     /// Bumped on every change of `keys`.
     epoch: u64 = 1,
     /// What `marks` were built from: `epoch`, the scene's generation, the edit generation, the
@@ -62,6 +64,7 @@ pub const State = struct {
         s.keys.deinit(gpa);
         if (s.hier) |*h| if (h.map) |*m| m.deinit(gpa);
         s.marks.deinit(gpa);
+        s.wires.deinit(gpa);
         s.seen.deinit(gpa);
         s.* = undefined;
     }
@@ -395,6 +398,17 @@ pub fn refreshMarks(e: *Editor) Allocator.Error!void {
     defer rows.deinit(e.gpa);
     try scene.selectedPrims(&e.scene, e.gpa, &sel, &rows);
     try scene.marks(e.gpa, rows.items, MARK_COLOR, &s.marks);
+    s.wires.clearRetainingCapacity();
+    for (objs.items) |o| {
+        if (e.scene.objs.keys()[o].table() != .wires) continue;
+        const g = e.scene.objs.geoms()[o];
+        try s.wires.append(e.gpa, g);
+        // The net's junction dots are nobody's: they are found where its wires end.
+        for ([_][2]i32{ g[0..2].*, g[2..4].* }) |p| {
+            const row = e.scene.wiring.dots.get(p) orelse continue;
+            try s.marks.push(e.gpa, .arc, row, MARK_COLOR);
+        }
+    }
     try tintPlugins(e, a, objs.items);
     e.flags.ui_stale = true;
 }
@@ -430,7 +444,7 @@ fn tintPlugins(e: *Editor, a: Allocator, skip: []const u32) Allocator.Error!void
         defer rows.deinit(e.gpa);
         try scene.selectedPrims(&e.scene, e.gpa, &sel, &rows);
         for (rows.items) |r| {
-            if (r.kind < 5) try e.hl.marks.push(e.gpa, @fromBackingInt(r.kind), r.row, color);
+            try e.hl.marks.push(e.gpa, @fromBackingInt(r.kind), r.row, color);
         }
     }
 }
