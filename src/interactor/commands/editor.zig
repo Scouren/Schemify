@@ -80,6 +80,7 @@ pub const update_cmd = @import("update_cmd.zig");
 pub const visual_cmd = @import("visual_cmd.zig");
 pub const panes_cmd = @import("panes.zig");
 pub const rename = @import("rename.zig");
+pub const choose_pick = @import("choose_pick.zig");
 pub const docs_cmd = @import("docs_cmd.zig");
 pub const docs_plots = @import("docs_plots.zig");
 pub const cell_cmd = @import("cell_cmd.zig");

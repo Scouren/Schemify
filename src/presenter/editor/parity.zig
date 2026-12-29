@@ -391,7 +391,8 @@ fn rowMenu(w: *Writer, e: *const Editor, m: router.RowMenu) Writer.Error!void {
             var buf: [48]u8 = undefined;
             const cmd = std.fmt.bufPrint(&buf, "{s}.{s}_{d}", .{ explorer.MENU, x[1], r }) catch
                 @panic("a word and a row fit");
-            try menuRow(w, i, x[0], cmd, null);
+            const why = if (x[2] == .part) editor.choose_pick.unplaced(e, r) else null;
+            try menuRow(w, i, x[0], cmd, why);
             i += 1;
         }
         try w.writeAll("node dialog.ctx.rule separator\n  parent dialog.ctx\n");

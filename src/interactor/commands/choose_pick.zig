@@ -46,17 +46,30 @@ pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.E
 /// The cellref by which the active document places index row `row`, in `a`: `./<stem>` beside it,
 /// else `<lib>:<stem>` at the top of a named library. Null: none reaches it.
 pub fn refOf(e: *const Editor, a: Allocator, row: u32) Allocator.Error!?[]const u8 {
+    const before = refHead(e, row) orelse return null;
+    const stem = e.project.strings.get(e.project.cells.rows.items(.stem)[row]);
+    return try std.fmt.allocPrint(a, "{s}{s}{s}", .{ before[0], before[1], stem });
+}
+
+/// What stands before the cell's name in that reference.
+fn refHead(e: *const Editor, row: u32) ?[2][]const u8 {
     const p = &e.project;
     const h, _ = e.active() orelse return null;
     const o = p.openRef(h) orelse return null;
     const c = p.cells.rows.get(row);
     if (c.kind == .shbench) return null;
-    const stem = p.strings.get(c.stem);
-    if (c.lib == o.lib and c.dir == o.dir) return try std.fmt.allocPrint(a, "./{s}", .{stem});
+    if (c.lib == o.lib and c.dir == o.dir) return .{ ".", "/" };
     const lib = p.libs.rows.items(.name)[c.lib];
     const top = if (std.mem.eql(u8, lib, doc.library.TECH_LIB)) "core" else "";
     if (lib.len == 0 or !std.mem.eql(u8, p.strings.get(c.dir), top)) return null;
-    return try std.fmt.allocPrint(a, "{s}:{s}", .{ lib, stem });
+    return .{ lib, ":" };
+}
+
+/// Why the active document cannot place index row `row`; null when it can.
+pub fn unplaced(e: *const Editor, row: u32) ?[]const u8 {
+    if (refHead(e, row) != null) return null;
+    if (e.active() == null) return "Open the schematic to place it in first";
+    return "It cannot be placed here: its folder is no library of schemify.lua";
 }
 
 /// Insert: the cell becomes an instance on the tool, at the pointer.
@@ -66,7 +79,7 @@ fn insert(e: *Editor, row: u32) Allocator.Error!void {
         e.g.tool = .{ .place = .{ .what = what, .at = e.pointerWorld(), .lin = .identity } };
         return;
     }
-    try e.refuse("that cell cannot be placed here: its folder is no library of schemify.lua");
+    try e.refuse(unplaced(e, row).?);
 }
 
 /// Merge, once cell `h` is open: its schematic records, relative to their snapped anchor centroid,
@@ -134,7 +147,7 @@ fn delete(e: *Editor, row: u32) Allocator.Error!void {
     shell.cellRel(&rel.writer, p, row) catch return error.OutOfMemory;
     const path = try std.fs.path.join(a, &.{ dir, rel.written() });
     if (e.session.docs.handleOf(p, path) != null) {
-        return e.refusef("{s}: open in the editor, close it first", .{path});
+        return e.refusef("{s} is open: close its tab first", .{std.fs.path.basename(path)});
     }
     try asks.beforeDelete(e, path, lib, users(e, row));
 }
