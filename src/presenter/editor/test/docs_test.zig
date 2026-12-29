@@ -39,8 +39,8 @@ test "the page lists prose and vars with their values" {
     try t.expect(pt.has(a, "node docs.b.0 panel\n  parent docs.page\n"));
     try t.expect(pt.has(a, "node docs.b.0.0 prose\n  parent docs.b.0\n"));
     try t.expect(pt.has(a, "# 5T OTA"));
-    try t.expect(pt.has(a, "node docs.b.1.name label\n  parent docs.b.1.row\n"));
-    try t.expect(pt.has(a, "  label \"gm_target\"\n"));
+    try t.expect(pt.has(a, "node docs.b.1.name text_input\n  parent docs.b.1.row\n"));
+    try t.expect(pt.has(a, "  value \"gm_target\"\n"));
     try t.expect(pt.has(a, "  value \"100u\"\n"));
     try t.expect(pt.has(a, "  label \"= 100uS\"\n"));
     try t.expect(pt.has(a, "  style \"docs-value\"\n"));
@@ -101,4 +101,55 @@ test "the commands edit one block each and undo restores it" {
     try runNode(&e, "docs.edit", "", "docs.b.0.0");
     try runNode(&e, "docs.prose_ok", "  ", "docs.b.0.edit");
     try t.expectEqual(@as(usize, 2), blocks(&e, h));
+}
+
+test "a new block has the keyboard, what is typed is kept, and Escape drops it" {
+    var shell: pt.Shell = .{};
+    try shell.init();
+    defer shell.deinit();
+    var e = try pt.open(&shell, "ota5t.shcomp");
+    defer e.deinit();
+    var m: root.Model = .init(gpa);
+    defer m.deinit();
+    try pt.run(&e, "view.docs", "");
+    const h, _ = e.active().?;
+    const n = e.project.doc(h).?.doc_blocks.len;
+    // Text: the editor is open and empty; left empty, the block goes again.
+    try runNode(&e, "docs.add_prose", "", "");
+    try frames(&e);
+    try t.expectEqual(n + 1, e.project.doc(h).?.doc_blocks.len);
+    try t.expectEqualStrings("docs.b.2.edit", e.dialogs.focus_next.?);
+    try runNode(&e, "docs.prose_ok", "", "");
+    try t.expectEqual(n, e.project.doc(h).?.doc_blocks.len);
+    // A variable: its name is taken as typed when the keyboard leaves the field.
+    try runNode(&e, "docs.add_var", "", "");
+    try frames(&e);
+    const row = e.page.sel.?;
+    var buf: [32]u8 = undefined;
+    const name = try std.fmt.bufPrint(&buf, "docs.b.{d}.name", .{row});
+    try t.expectEqualStrings(name, e.dialogs.focus_next.?);
+    const Named = struct {
+        fn is(ed: *const editor.Editor, r: u32) []const u8 {
+            const d = ed.project.doc(ed.active().?[0]).?;
+            return d.strings.get(d.doc_blocks.items(.fields)[r][0]);
+        }
+    };
+    try runNode(&e, "field.typed", "ib_ref", name);
+    try runNode(&e, "docs.var_ok", "", "");
+    try t.expectEqualStrings("ib_ref", Named.is(&e, row));
+    for ([_][]const u8{ "gm_target", "2x", "" }) |no| { // taken, not a word, blank
+        try runNode(&e, "docs.var_ok", no, name);
+        try t.expectEqualStrings("ib_ref", Named.is(&e, row));
+    }
+    try runNode(&e, "field.typed", "other", name);
+    editor.docs_cmd.drop(&e);
+    try runNode(&e, "docs.var_ok", "", "");
+    try t.expectEqualStrings("ib_ref", Named.is(&e, row));
+    // Its unit and limits, in the row the selected one has more.
+    try runNode(&e, "docs.var_ok", "A", try std.fmt.bufPrint(&buf, "docs.b.{d}.unit", .{row}));
+    try runNode(&e, "docs.var_ok", "1", try std.fmt.bufPrint(&buf, "docs.b.{d}.min", .{row}));
+    try frames(&e);
+    const shown = try pt.present(&shell, &e, &m);
+    try t.expect(pt.has(shown, "(below min 1"));
+    try t.expect(pt.has(shown, ".unit text_input\n"));
 }

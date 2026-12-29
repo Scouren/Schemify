@@ -148,8 +148,8 @@ fn editing(p: Page, id: []const u8, row: u32) Error!void {
     try rec.attr(w, "value", if (blank) "*(empty: applying deletes this block)*" else shown);
     try rec.attr(w, "style", "docs-preview");
     try rec.node(w, try p.id("{s}.hint", .{id}), "label", id);
-    try rec.attr(w, "label", "Markdown with $math$ and $$display math$$; Enter applies, " ++
-        "Shift+Enter a new line");
+    try rec.attr(w, "label", "Markdown with $math$. Ctrl+Enter or a click elsewhere applies, " ++
+        "Escape drops it");
     try rec.attr(w, "style", "docs-hint");
 }
 
@@ -184,17 +184,45 @@ fn varRow(p: Page, id: []const u8, row: usize, v: usize) Error!void {
     const attrs = d.doc_blocks.items(.attrs)[row];
     const row_id = try p.id("{s}.row", .{id});
     try rec.panel(w, row_id, id, "docs-var");
-    try rec.node(w, try p.id("{s}.name", .{id}), "label", row_id);
-    try rec.attr(w, "label", name);
-    try rec.attr(w, "command", "docs.select");
-    try rec.attr(w, "style", "docs-var-name");
+    try rec.attr(w, "command", "docs.select"); // a click beside its fields
+    try field(p, .{ id, row_id, "name", "docs-var-name" }, name);
     if (attr(d, attrs, "doc")) |help| try rec.attr(w, "tooltip", help);
     try rec.node(w, try p.id("{s}.eq", .{id}), "label", row_id);
     try rec.attr(w, "label", "=");
-    try rec.node(w, try p.id("{s}.expr", .{id}), "text_input", row_id);
-    try rec.attr(w, "value", d.strings.get(f[1]));
+    try field(p, .{ id, row_id, "expr", "docs-expr" }, d.strings.get(f[1]));
+    try varValue(p, id, row_id, .{ .name = name, .attrs = attrs, .v = v });
+    if (p.page.sel == null or p.page.sel.? != row) return;
+    const more = try p.id("{s}.more", .{id});
+    try rec.panel(w, more, id, "docs-var");
+    for (docs_cmd.ATTRS) |x| {
+        const word = @tagName(x[0]);
+        try rec.node(w, try p.id("{s}.{s}.l", .{ id, word }), "label", more);
+        try rec.attr(w, "label", x[1]);
+        try rec.attr(w, "style", "docs-hint");
+        const class = if (x[0] == .doc) "docs-expr" else "docs-attr";
+        try field(p, .{ id, more, word, class }, attr(d, attrs, word) orelse "");
+    }
+}
+
+/// A field of a var row: `(the block's id, its parent, what it is, its class)`.
+fn field(p: Page, at: [4][]const u8, value: []const u8) Error!void {
+    const w = p.w;
+    try rec.node(w, try p.id("{s}.{s}", .{ at[0], at[2] }), "text_input", at[1]);
+    try rec.attr(w, "value", value);
     try rec.attr(w, "command", "docs.var_ok");
-    try rec.attr(w, "style", "docs-expr");
+    try rec.attr(w, "input", "field.typed");
+    try rec.attr(w, "style", at[3]);
+}
+
+/// The value elab computed for a var, its bound and marks, in its row.
+fn varValue(
+    p: Page,
+    id: []const u8,
+    row_id: []const u8,
+    x: struct { name: []const u8, attrs: doc.Span, v: usize },
+) Error!void {
+    const w = p.w;
+    const name, const attrs, const v = .{ x.name, x.attrs, x.v };
     const c = p.cell orelse return;
     const g = &c.graph;
     if (v >= g.var_name.items.len) return;

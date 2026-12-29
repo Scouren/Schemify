@@ -283,6 +283,8 @@ pub const Screen = struct {
     chat: ?*interactor.chat.Chat = null,
     /// The field that had the keyboard when the chat last ran.
     chat_focus: ui.Sym = .none,
+    /// The field of the docs page that had the keyboard last frame (`focus.docsLeft`).
+    docs_field: ui.Sym = .none,
     /// How often the UI was presented (tests: typing must not).
     presented: u32 = 0,
     /// The store overlay's session (`interactor/store/overlay.zig`), once attached.
@@ -433,7 +435,8 @@ pub const Screen = struct {
         const popover = lcgf.widgets_popover;
         const leaves = vm.dialog == ui.NO_NODE and s.chrome.focus != .none;
         const in_menu = s.chrome.menus_was > 0; // its Escape is the popup's
-        if (leaves and !in_menu and popover.keyPressed(f.in, popover.keys.escape)) {
+        const escape = popover.keyPressed(f.in, popover.keys.escape);
+        if (leaves and !in_menu and escape) {
             // In the properties form it is Cancel.
             if (focus.formClose(s)) |x| intents.push(.{ .command = .{ .node = x } });
             s.chrome.focus = .none;
@@ -444,7 +447,8 @@ pub const Screen = struct {
             canvas_area.trackWork(s, f);
         }
         s.ed.g.mods = view.keys.modsOf(f.in.mods); // Shift/Ctrl/Alt for this frame's gestures
-        try s.interact(intents.slice(), @intFromFloat(@max(f.in.time, 0) * 1000));
+        const applies = focus.docsLeft(s, intents.slice(), escape);
+        try s.interact(intents.slice(), applies, @intFromFloat(@max(f.in.time, 0) * 1000));
         if (s.chat) |c| {
             assert(c.stage.e == &s.ed); // the chat drives this screen's editor
             // A running turn is polled every 50 ms until it ends (its stream and tools land
@@ -543,11 +547,17 @@ pub const Screen = struct {
         f.ctx.inter.focus = @backingInt(id);
     }
 
-    /// Hands this frame's intents to the editor's frame spine.
-    fn interact(s: *Screen, intents: []const view.ui.Intent, now: u64) !void {
+    /// Hands this frame's intents to the editor's frame spine, after command `first`, if any.
+    fn interact(
+        s: *Screen,
+        intents: []const view.ui.Intent,
+        first: ?[]const u8,
+        now: u64,
+    ) !void {
         assert(intents.len <= view.ui.INTENTS_MAX);
         const a = s.arena.allocator();
         var routed: std.ArrayList(Request) = try .initCapacity(a, intents.len + 2);
+        if (first) |name| routed.appendAssumeCapacity(.{ .command = name });
         if (s.closing) routed.appendAssumeCapacity(.{ .command = "file.quit" });
         s.closing = false;
         var events: std.ArrayList(editor.gesture.InputEvent) = try .initCapacity(a, intents.len);
