@@ -618,6 +618,7 @@ test {
     _ = @import("view/cli/agent_stats.zig");
     _ = @import("view/cli/args.zig");
     _ = @import("view/cli/cli.zig");
+    _ = @import("view/cli/site.zig");
     _ = @import("view/gui/cut.zig");
     _ = @import("view/gui/field.zig");
     _ = @import("view/gui/gui.zig");

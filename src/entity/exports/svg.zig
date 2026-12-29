@@ -200,7 +200,7 @@ fn texts(w: *Writer, prims: *const CanvasPrims, look: Look) Writer.Error!void {
 
 /// XML text of `s`: markup characters escaped, control characters a space, a byte that is
 /// not UTF-8 U+FFFD.
-fn escape(w: *Writer, s: []const u8) Writer.Error!void {
+pub fn escape(w: *Writer, s: []const u8) Writer.Error!void {
     assert(s.len < 1 << 31);
     var i: usize = 0;
     while (i < s.len) { // bound: advances at least one byte per pass

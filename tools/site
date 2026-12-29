@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# A design as a web page: tools/site <folder> <out> [<symbol library>...]
+#
+# <folder> holds any of these, and <out> becomes the page (`schemify site`):
+#   *.sch, *.sym   an xschem design. What it uses of xschem's symbols, of the open PDKs' (SKY130,
+#                  GF180MCU, SG13G2) and of the libraries named is converted with it
+#   *.sfyx         a Virtuoso library as text: `schemify-interop virtuoso-pull` leaves one in
+#                  .schemify/virtuoso/, and SfyExport writes one inside Virtuoso
+#   schemify.lua   a Schemify project, drawn as it is
+#
+# TITLE names the page (default: the folder's name). With PASSWORD set the page is encrypted (AES-256,
+# the key from the password by PBKDF2) and opens in the browser with it. `schemify` and `schemify-interop` come from
+# PATH, the symbols from git, once, into ~/.cache/schemify/symbols. On GitHub
+# .github/workflows/site.yml runs this; docs/site.md is how to use it.
+set -euo pipefail
+[[ $# -ge 2 && -d $1 ]] || { sed -n '2,4p' "$0" >&2; exit 2; }
+src=$(realpath "$1") out=$(realpath -m "$2")
+libs=("${@:3}")
+title=${TITLE:-$(basename "$src")}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Draws project $1 into $out, locked when there is a password.
+draw() {
+  [[ -n ${PASSWORD:-} ]] || { schemify site "$1" -o "$out"; return; }
+  schemify site "$1" -o "$tmp/page"
+  mkdir -p "$out"
+  python3 -Ic 'import json, pathlib, sys
+d = pathlib.Path(sys.argv[1])
+print(json.dumps({p.relative_to(d).as_posix(): p.read_text() for p in d.rglob("*") if p.is_file()}))' "$tmp/page" \
+    | gzip -9 | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -pass env:PASSWORD > "$out/page.enc"
+  cat > "$out/index.html" <<'HTML'
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Locked schematics</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; display: grid; place-content: center; height: 100dvh; margin: 0; }
+  form { display: grid; gap: 8px; width: 260px; }
+  input, button { font: inherit; padding: 6px 10px; }
+</style>
+<form>
+  <label for="password">Password for these schematics</label>
+  <input id="password" type="password" autocomplete="current-password" required autofocus>
+  <button>Open</button>
+  <output role="alert"></output>
+</form>
+<script>
+  document.querySelector("form").onsubmit = async e => {
+    e.preventDefault();
+    const say = document.querySelector("output");
+    say.textContent = "Opening…";
+    // What `openssl enc -pbkdf2` writes: "Salted__", the salt, the text.
+    const all = new Uint8Array(await (await fetch("page.enc")).arrayBuffer());
+    const word = new TextEncoder().encode(document.querySelector("input").value);
+    const from = await crypto.subtle.importKey("raw", word, "PBKDF2", false, ["deriveBits"]);
+    const how = { name: "PBKDF2", hash: "SHA-256", salt: all.slice(8, 16), iterations: 600000 };
+    const bits = await crypto.subtle.deriveBits(how, from, 384);
+    const key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, ["decrypt"]);
+    let files;
+    try {
+      const zip = await crypto.subtle.decrypt({ name: "AES-CBC", iv: bits.slice(32) }, key, all.slice(16));
+      files = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+    } catch {
+      say.textContent = "Not the password.";
+      return;
+    }
+    window.drawing = async path => {
+      const svg = files[decodeURIComponent(path)];
+      return new Response(svg, { status: svg ? 200 : 404 });
+    };
+    document.open();
+    document.write(files["index.html"]);
+    document.close();
+  };
+</script>
+HTML
+}
+
+if [[ -e $src/schemify.lua || -e $src/schemify.project ]]; then
+  draw "$src"
+  exit
+fi
+
+# name | repository | commit | the folders its symbols are in
+symbols=(
+  "xschem|StefanSchippers/xschem|92dd8fe5f4d5c1057489710d8a22f18fdc9d7ed0|/xschem_library/"
+  "sky130|StefanSchippers/xschem_sky130|fef70fad3804d1c298c70f78de769825d7dfea19|/sky130_fd_pr/ /sky130_stdcells/ /stdcells/"
+  "gf180|fossi-foundation/globalfoundries-pdk-libs-gf180mcu_fd_pr|e11a8c98dfc905561d38813b1416e65a4b9280e9|/cells/xschem/"
+  "ihp|IHP-GmbH/IHP-Open-PDK|5e6d592e4002946a4616f798c357f0f3c06cf3b6|/ihp-sg13g2/libs.tech/xschem/ /ihp-sg13g2/libs.ref/sg13g2_stdcell/sym/ /ihp-sg13g2/libs.ref/sg13g2_stdcell/sch/"
+)
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/schemify/symbols
+fetch() {
+  local name repo rev folders dir s
+  for s in "${symbols[@]}"; do
+    IFS='|' read -r name repo rev folders <<<"$s"
+    dir=$cache/$name-$rev
+    [[ -d $dir ]] && continue
+    rm -rf "$dir.part"
+    git init -q "$dir.part"
+    # shellcheck disable=SC2086 # a pattern per word
+    (set -f; git -C "$dir.part" sparse-checkout set --no-cone $folders)
+    git -C "$dir.part" fetch -q --depth 1 --filter=blob:none "https://github.com/$repo" "$rev"
+    git -C "$dir.part" -c advice.detachedHead=false checkout -q FETCH_HEAD
+    # An installed GF180MCU calls the folder `symbols`.
+    [[ $name != gf180 ]] || ln -s gf180mcu_fd_pr "$dir.part/cells/xschem/symbols"
+    mv "$dir.part" "$dir"
+  done
+  local all=("$cache"/xschem-*/xschem_library{/devices,} "$cache"/sky130-* "$cache"/gf180-*/cells/xschem
+    "$cache"/ihp-*/ihp-sg13g2/libs.tech/xschem{,/sg13g2_pr} "$cache"/ihp-*/ihp-sg13g2/libs.ref/sg13g2_stdcell)
+  libs+=("${all[@]}")
+}
+
+work=$tmp/${title//\//-}
+mkdir "$work"
+
+if [[ -n $(find "$src" -name '*.sch' -print -quit) ]]; then
+  fetch
+  # A reference may be relative to any folder of symbols or the one above it: which ones an
+  # xschemrc lists is Tcl.
+  roots=()
+  while IFS= read -r d; do roots+=(--root "$d"); done \
+    < <(find "$src" -mindepth 2 -name '*.sym' -not -path '*/.*' -printf '%h\n%h/..\n' | xargs -rd '\n' realpath | sort -u)
+  for l in "${libs[@]}"; do roots+=(--root "$l"); done
+  # 1: something could not be read or checked, and is said; the rest is there to draw.
+  schemify-interop xschem-import "$src" "${roots[@]}" -o "$work" || [[ $? == 1 ]]
+fi
+while IFS= read -r f; do
+  cp "$f" "$work/"
+  schemify-interop virtuoso-import "$work" "$(basename "$f")" || { echo "site: cannot read $f" >&2; exit 1; }
+done < <(find "$src" -name '*.sfyx' | sort)
+
+draw "$work"
+boxes=$(cat "$work"/*report.txt | grep -E '^needs_review:(missing-symbol|master)' \
+  | grep -v 'only its pins are in the dump' | cut -f2,5 | cut -c1-200 | sort -u || true)
+# shellcheck disable=SC2016 # the backquotes are Markdown's
+[[ -z $boxes ]] || printf '### Drawn as a box: the symbol is not here\n```\n%s\n```\n' "$(head -n 200 <<<"$boxes")" \
+  | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}" >&2

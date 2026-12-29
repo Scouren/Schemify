@@ -1,0 +1,155 @@
+# An xschem or Virtuoso design as a web page, drawn by Schemify, on the design's own GitHub Pages.
+# For other repositories to call (docs/site.md has the file to add). The design is converted on the
+# runner (tools/site) and nothing is written back to it.
+name: site
+
+on:
+  workflow_call:
+    inputs: &inputs
+      project:
+        description: The folder of the design
+        type: string
+        default: .
+      libraries:
+        description: Folders of xschem symbols outside of it, one a line
+        type: string
+        default: ""
+      publish:
+        description: Publish to GitHub Pages; false leaves the page as the run's artifact
+        type: boolean
+        default: true
+      virtuoso:
+        description: The ssh host, user@host, whose Virtuoso the libraries are fetched from
+        type: string
+        default: ""
+      virtuoso-libraries:
+        description: The Virtuoso libraries, one a line
+        type: string
+        default: ""
+      virtuoso-setup:
+        description: The Cadence setup script on that host, for csh, or for sh when it ends in .sh
+        type: string
+        default: ""
+      virtuoso-directory:
+        description: The directory on that host whose cds.lib defines the libraries
+        type: string
+        default: ""
+      schemify:
+        description: The branch, tag or commit of Schemify that draws
+        type: string
+        default: main
+    secrets:
+      password:
+        description: Encrypts the page, which then opens with it
+      virtuoso-key:
+        description: The private ssh key for the Virtuoso host
+      virtuoso-host-key:
+        description: What `ssh-keyscan <host>` says, checked by you
+  workflow_dispatch:
+    inputs: *inputs
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Schemify's commit, the design's folder
+        id: at
+        env:
+          REF: ${{ inputs.schemify }}
+        run: |
+          sha=$(git ls-remote https://github.com/Scouren/Schemify "refs/heads/$REF" "refs/tags/$REF" "refs/tags/$REF^{}" | tail -n 1 | cut -f1)
+          echo "sha=${sha:-$REF}" >> "$GITHUB_OUTPUT"
+          # The design's folder: its name is the xschem library's.
+          echo "design=design/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+      # The programs are built once for each commit of Schemify, then come from the cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: built
+        with:
+          path: ~/schemify
+          key: schemify-site-${{ runner.os }}-${{ runner.arch }}-${{ steps.at.outputs.sha }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ !steps.built.outputs.cache-hit }}
+        with:
+          repository: Scouren/Schemify
+          ref: ${{ steps.at.outputs.sha }}
+          path: .schemify-src
+          submodules: recursive
+          persist-credentials: false
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        if: ${{ !steps.built.outputs.cache-hit }}
+        with:
+          version: 0.18.0-dev.1151+8dfb7a7cc # flake.nix's
+          use-cache: false
+      - name: build schemify and schemify-interop
+        if: ${{ !steps.built.outputs.cache-hit }}
+        working-directory: .schemify-src
+        run: |
+          # A debug build: a minute to make, and a large PDK's schematics take it seconds to draw. For
+          # any processor: the cache brings it to runners older than the one that built it.
+          zig build program -Ddev-cli=false -Dcpu=baseline
+          rev=$(jq -r .nodes.interop.locked.rev flake.lock)
+          cargo +1.95.0 install --locked --features cli --root interop --git https://github.com/Scouren/Interoperate --rev "$rev" interop
+          mkdir -p ~/schemify
+          strip -o ~/schemify/schemify zig-out/bin/schemify
+          cp interop/bin/schemify-interop tools/site ~/schemify/
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ${{ steps.at.outputs.design }}
+          submodules: recursive
+          persist-credentials: false
+      - name: fetch from Virtuoso
+        if: ${{ inputs.virtuoso }}
+        working-directory: ${{ steps.at.outputs.design }}
+        env:
+          HOST: ${{ inputs.virtuoso }}
+          LIBRARIES: ${{ inputs.virtuoso-libraries }}
+          KEY: ${{ secrets.virtuoso-key }}
+          HOST_KEY: ${{ secrets.virtuoso-host-key }}
+          PROJECT: ${{ inputs.project }}
+          SFY_CADENCE_ENV: ${{ inputs.virtuoso-setup }}
+          SFY_CDS_DIR: ${{ inputs.virtuoso-directory }}
+        run: |
+          umask 077
+          trap 'rm -r "$RUNNER_TEMP/ssh"' EXIT
+          mkdir "$RUNNER_TEMP/ssh"
+          cd "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$KEY" > key
+          printf '%s\n' "$HOST_KEY" > hosts
+          printf '#!/bin/sh\nexec /usr/bin/ssh -i "%s/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="%s/hosts" "$@"\n' "$PWD" "$PWD" > ssh
+          chmod +x ssh
+          cd "$OLDPWD"
+          sed '/^ *$/d' <<< "$LIBRARIES" | while IFS= read -r library; do
+            PATH="$RUNNER_TEMP/ssh:$HOME/schemify:$PATH" schemify-interop virtuoso-pull "$RUNNER_TEMP/virtuoso" --host "$HOST" --vlib "$library" --pins < /dev/null
+            cp "$RUNNER_TEMP/virtuoso/.schemify/virtuoso/$library.sfyx" "$PROJECT/"
+          done
+      - name: draw
+        timeout-minutes: 10
+        working-directory: ${{ steps.at.outputs.design }}
+        env:
+          PASSWORD: ${{ secrets.password }}
+          PROJECT: ${{ inputs.project }}
+          LIBRARIES: ${{ inputs.libraries }}
+        run: |
+          mapfile -t libraries < <(sed '/^ *$/d' <<< "$LIBRARIES")
+          TITLE=${GITHUB_REPOSITORY#*/} PATH="$HOME/schemify:$PATH" site "$PROJECT" "$RUNNER_TEMP/site" "${libraries[@]}"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    needs: draw
+    if: ${{ inputs.publish && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: page

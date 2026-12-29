@@ -15,6 +15,7 @@ commands:
   diff <A> <B>                         record-level semantic diff of two files
   check <cell> [--config C] [--corner K]
                                        report violations (exit 1 on errors)
+  site <project-dir> -o <dir>          draw every schematic into a web page (static files)
   pack sync|update|restore|clean|status
                                        manage the user packages of init.lua
   pack mirror <index-url> <out-dir> <base-url>
@@ -73,6 +74,7 @@ commands:
   diff <A> <B>                         record-level semantic diff of two files
   check <cell> [--config C] [--corner K]
                                        report violations (exit 1 on errors)
+  site <project-dir> -o <dir>          draw every schematic into a web page (static files)
   pack sync|update|restore|clean|status
                                        manage the user packages of init.lua
   pack mirror <index-url> <out-dir> <base-url>
@@ -131,6 +133,7 @@ commands:
   diff <A> <B>                         record-level semantic diff of two files
   check <cell> [--config C] [--corner K]
                                        report violations (exit 1 on errors)
+  site <project-dir> -o <dir>          draw every schematic into a web page (static files)
   pack sync|update|restore|clean|status
                                        manage the user packages of init.lua
   pack mirror <index-url> <out-dir> <base-url>
@@ -189,6 +192,7 @@ commands:
   diff <A> <B>                         record-level semantic diff of two files
   check <cell> [--config C] [--corner K]
                                        report violations (exit 1 on errors)
+  site <project-dir> -o <dir>          draw every schematic into a web page (static files)
   pack sync|update|restore|clean|status
                                        manage the user packages of init.lua
   pack mirror <index-url> <out-dir> <base-url>

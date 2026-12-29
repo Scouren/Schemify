@@ -24,6 +24,7 @@ pub const pack_cmd = @import("pack_cmd.zig");
 pub const plugin_cmd = @import("plugin_cmd.zig");
 pub const serve = @import("serve.zig");
 const mcp_cmd = @import("mcp.zig");
+const site_cmd = @import("site.zig");
 const spines = @import("../../interactor/spines/spines.zig");
 pub const headless = @import("headless.zig");
 
@@ -151,6 +152,7 @@ const Verb = enum {
     rpc,
     mcp,
     tools,
+    site,
     agent_stats,
     panic_,
     help,
@@ -177,6 +179,7 @@ const VERBS = std.StaticStringMap(Verb).initComptime(.{
     .{ "--version", .version },
     .{ "version", .version },
     .{ "tools", .tools },
+    .{ "site", .site },
     .{ "__panic", .panic_ },
     .{ "agent-stats", .agent_stats },
 });
@@ -203,6 +206,7 @@ fn dispatch(c: *Cli, cfg: *config.Config, command: []const u8, rest: []const []c
         .mcp => mcp_cmd.mcp(c, rest),
         // Read-only: the rows and default verdicts, no rules file.
         .tools => toolcenter.listing.cli(c.a, rest, null, &.{}, c.out, c.err),
+        .site => site_cmd.site(c, rest),
         .agent_stats => agent_stats.run(c, rest),
         // Dev only: proves the panic hook (a test-cli case); a release does not know the word.
         .panic_ => if (c.dev) {

@@ -24,6 +24,8 @@ pub fn build(b: *Build) void {
     const main = src.root(b, "src/main.zig");
     const exe = b.addExecutable(.{ .name = "schemify", .root_module = main });
     b.installArtifact(exe);
+    b.step("program", "Install schemify alone, without the Python packages and the plugins")
+        .dependOn(&b.addInstallArtifact(exe, .{}).step);
     const run = b.addRunArtifact(exe);
     run.addPassthruArgs();
     run.step.dependOn(py);

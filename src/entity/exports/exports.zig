@@ -28,6 +28,8 @@ pub const padded = look.padded;
 pub const subset = look.subset;
 /// See `svg.svg`.
 pub const svg = svg_mod.svg;
+/// See `svg.escape`.
+pub const escape = svg_mod.escape;
 /// See `svg.counts`.
 pub const svgCounts = svg_mod.counts;
 /// See `pdf.pdf`.

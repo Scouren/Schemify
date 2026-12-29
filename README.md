@@ -10,6 +10,8 @@ A schematic editor and simulation front end for analog design, with your own cod
   A run goes on when you close the window or lose the server; open the project again to read its results and logs.
 - **Install** SKY130, GF180MCU, SG13G2, FreePDK45 or ASAP7 with a click, or point at the kit you have.
 - **Check** layouts with KLayout, Magic, netgen, GPurify, Calibre, Pegasus, Assura, ICV or your own tool.
+- **Show** an xschem or Virtuoso design as a web page, [from its own GitHub repository](docs/site.md): you keep your
+  editor, and nobody installs anything to look.
 - **Ask** Claude Code, Codex, OpenCode or Antigravity, signed in as you are. It reads circuits as netlists, stages
   changes on the canvas for you to accept, simulates, and reads which spec fails and by how much.
 - **Extend** it with plugins, simulators, layout tools and themes from the Marketplace, or [your own](docs/plugins/README.md).

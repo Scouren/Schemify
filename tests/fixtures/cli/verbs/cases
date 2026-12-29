@@ -63,6 +63,16 @@ run netlist $DIR/inv/top.shcomp --dialect cdl -o top.cdl
 show top.cdl
 run netlist $DIR/inv/top.shcomp
 
+case site_draws_every_schematic_into_a_page
+copy cli/verbs/inv inv
+run site $DIR/inv -o out
+show out/top.svg
+exists out/index.html
+run site $DIR/inv
+run site nowhere -o out
+mkdir empty
+run site empty -o out
+
 case check_of_a_cell_that_is_only_a_model
 copy run/va_opamp p
 run check $DIR/p/opamp_beh.shprim
