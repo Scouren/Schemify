@@ -14,6 +14,7 @@ const tool = @import("../../entity/tool/tool.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const ed = @import("editor.zig");
 const asks = @import("asks.zig");
+const browse = @import("browse.zig");
 const canvas_ops = @import("canvas_ops.zig");
 const dialogs = @import("dialogs.zig");
 const opening = @import("opening.zig");
@@ -28,7 +29,10 @@ const DocHandle = doc.open.DocHandle;
 /// whether anything visible changed.
 pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.Error!bool {
     switch (purpose) {
-        .open => try opening.openCell(e, pick.cell, .open, null),
+        .project, .import => try browse.picked(e, purpose, pick.file),
+        .open => if (pick == .file) try browse.picked(e, purpose, pick.file) else {
+            try opening.openCell(e, pick.cell, .open, null);
+        },
         .insert => try insert(e, pick.cell),
         .merge => try opening.openCell(e, pick.cell, .merge, null),
         .delete => try delete(e, pick.cell),
@@ -36,7 +40,6 @@ pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.E
         .compare => return visual_compare.compareWith(e, pick.cell),
         .deck => try settings_tools.deckPicked(e, pick.file),
     }
-    assert(!e.dialogs.modal() or purpose == .delete or purpose == .deck);
     return true;
 }
 

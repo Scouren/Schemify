@@ -363,7 +363,7 @@ test "open and open recent read the file in a tab and keep the recent list" {
     defer gpa.free(gone);
     try f.e.session.recent.push(gpa, gone);
     try f.run("file.open_recent", "0");
-    try t.expect(std.mem.endsWith(u8, f.e.status(), "no longer exists"));
+    try t.expect(std.mem.endsWith(u8, f.e.status(), "is not there any more"));
     try t.expect(!std.mem.eql(u8, f.e.session.recent.paths.items[0], gone));
     try f.run("file.open_recent", "x");
     try t.expect(std.mem.indexOf(u8, f.e.status(), "not a recent-file index") != null);

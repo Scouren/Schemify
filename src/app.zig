@@ -356,7 +356,9 @@ pub const Screen = struct {
         try window_state.load(s, ctx, a);
         // The documents are keyed by absolute path (the agent's stage port finds them so).
         const file = if (path) |p| try std.fs.path.resolveAlloc(a, &.{ cwd, p }) else null;
+        s.ed.sim.ctx = ctx; // to look for drawings; `sim_cmd.attach` lends it for good
         try projects.fill(s, &o, file);
+        s.ed.sim.ctx = null;
         try compose.compose(s);
         assert(s.ed.active() != null);
         return s;
@@ -567,6 +569,8 @@ pub const Screen = struct {
             .layout => |p| canvas_area.layoutPointer(s, p),
             .key => |k| if (s.keyCommand(k.chord, k.typing)) |name| {
                 if (try editor.work_cmd.refusesKey(&s.ed, name)) continue;
+                // Enter also submits the dialog's field, which closes it before this one runs.
+                if (editor.dispatch.behindDialog(&s.ed, name)) continue;
                 typed = typed or k.typing;
                 routed.appendAssumeCapacity(.{ .command = name });
             },

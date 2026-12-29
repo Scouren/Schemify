@@ -28,6 +28,8 @@ const Opening = struct {
     problems: []const doc.index.Problem = &.{},
     /// Why its project file does not read ("": it does): the project is open without it.
     broken: []const u8 = "",
+    /// The folder is the person's home, or above it: nobody looks through it.
+    wide: bool = false,
 };
 
 /// The project at `home`, loaded through the spines (manifest libraries, installed kits, the
@@ -48,7 +50,7 @@ pub fn openProject(
     const wide = std.mem.startsWith(u8, user, std.mem.trimEnd(u8, home, "/"));
     if (wide and !file and try spines.project_file.find(ctx.io, a, home) == null) {
         const dirs = try a.dupe(?[]const u8, &.{ home, null });
-        return .{ .project = try spines.load.bare(c, seed(ctx)), .dirs = dirs };
+        return .{ .project = try spines.load.bare(c, seed(ctx)), .dirs = dirs, .wide = true };
     }
     return switch (try spines.load.load(c, home, seed(ctx), null)) {
         .ok => |l| .{
@@ -64,13 +66,17 @@ pub fn openProject(
     };
 }
 
-/// Fills the window of a project just opened: the tabs it had, then `file` in front (null: the tab
-/// that was), an empty cell when that leaves none; and says what is wrong in the project.
-pub fn fill(s: *Screen, o: *const Opening, file: ?[]const u8) !void {
+/// Fills the window of a project just opened: the tabs it had, then the file `given` in front
+/// (null: the tab that was), an empty cell when that leaves none; and says what is wrong in the
+/// project. Drawings of xschem are offered to be imported.
+pub fn fill(s: *Screen, o: *const Opening, given: ?[]const u8) !void {
     const e = &s.ed;
     const io = s.ctx.?.io;
     for (o.problems) |x| try e.session.addProblem(s.gpa, x);
+    if (!o.wide) try editor.disk.watch(e, io);
     try window_state.openTabs(s, io);
+    const drawing = if (given) |f| if (editor.import_cmd.isDrawing(f)) f else null else null;
+    const file = if (drawing == null) given else null;
     if (file) |f| {
         if (!try editor.opening.openHere(e, f, .open)) {
             const why = "{s} is in no folder of the project at {s}";
@@ -82,6 +88,9 @@ pub fn fill(s: *Screen, o: *const Opening, file: ?[]const u8) !void {
     if (shown) try sayProblems(e); // else it says why it does not show
     if (e.session.tabs.tabs.items.len == 0) try untitled(s, io);
     if (o.broken.len > 0) try editor.asks.brokenProject(e, o.broken);
+    if (drawing) |f| {
+        try editor.import_cmd.ask(e, std.fs.path.dirname(f).?);
+    } else if (!o.wide and !e.dialogs.modal()) _ = try editor.import_cmd.offer(e);
     assert(e.active() != null);
 }
 
@@ -166,30 +175,37 @@ fn findKits(s: *Screen) !void {
 }
 
 /// A file or folder of another project (`saves.pending.switch_to`): once no save is in flight and
-/// nothing would be lost, that project's manifest, libraries and documents replace this one's,
-/// opened as `Screen.create` does. The window, docks, keymap, recent list, chat, store and plugin
-/// host stay. What is not there leaves the project as it is.
+/// the person agrees (`asks.beforeSwitch`), that project's manifest, libraries and documents
+/// replace this one's, opened as `Screen.create` does. The window, docks, keymap, recent list,
+/// chat, store and plugin host stay. What is not there leaves the project as it is.
 fn switchProject(s: *Screen) !void {
     const e = &s.ed;
     const pend = &e.saves.pending;
+    if (e.dialogs.modal()) return; // a cell's name is asked first
     if (e.saves.jobs.items.len + e.saves.plain.items.len + e.saves.reads.items.len > 0) return;
-    if (try editor.chores.blocks(e, s.writer.io)) return;
     const ctx = s.ctx.?;
     var arena: std.heap.ArenaAllocator = .init(s.gpa);
     defer arena.deinit();
     const a = arena.allocator();
-    const path = try a.dupe(u8, pend.switch_to.?);
-    s.gpa.free(pend.switch_to.?);
-    pend.switch_to = null;
+    const path = try a.dupe(u8, pend.switch_to.?.path);
+    const said = try a.dupe(u8, pend.switch_to.?.say);
     if (!platform.fs.exists(ctx.io, path)) {
-        e.session.recent.remove(s.gpa, path);
-        return e.sayf("{s}: no longer exists", .{path});
+        pend.dropSwitch(s.gpa);
+        try editor.opening.forget(e, path);
+        return e.sayf("{s} is not there any more", .{path});
     }
     const dir = platform.fs.isDir(ctx.io, path);
     const cwd = try std.process.currentPathAlloc(ctx.io, a);
     const probe = if (dir) try std.fs.path.join(a, &.{ path, UNTITLED }) else path;
     const root = try spines.load.projectRoot(ctx, a, cwd, probe);
     const home = try platform.paths.absolute(a, cwd, root);
+    if (std.mem.eql(u8, home, e.session.root)) {
+        pend.dropSwitch(s.gpa);
+        if (dir) return e.sayf("{s} is the project you are in", .{std.fs.path.basename(home)});
+        return e.sayf("{s} is in no folder of this project", .{std.fs.path.basename(path)});
+    }
+    if (!try editor.asks.beforeSwitch(e, home)) return;
+    pend.dropSwitch(s.gpa);
     var o = openProject(ctx, a, home, !dir) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         else => return e.sayf("{s}: cannot open its project at {s}", .{ path, home }),
@@ -202,6 +218,7 @@ fn switchProject(s: *Screen) !void {
     editor.chores.replaceProject(e, o.project, session);
     try e.sayf("project {s}", .{std.fs.path.basename(home)});
     try fill(s, &o, if (dir) null else path);
+    if (said.len > 0) try e.say(said);
     editor.sim_choice.follow(e); // another project, another kit
 }
 
@@ -214,18 +231,12 @@ fn reindexLibs(s: *Screen) !void {
     defer arena.deinit();
     const a = arena.allocator();
     const c: spines.Ctx = .{ .io = s.writer.io, .gpa = s.gpa, .a = a };
-    const dirs = e.session.lib_dir.items;
-    assert(dirs.len > 0);
     for (e.saves.reindex.items) |row| {
         const dir = e.session.libDir(row) orelse continue;
         const own = try platform.paths.normal(a, dir);
-        var skip: std.ArrayList([]const u8) = try .initCapacity(a, dirs.len);
-        for (dirs[1..]) |d| if (d) |x| {
-            const n = try platform.paths.normal(a, x);
-            if (!std.mem.eql(u8, n, own)) skip.appendAssumeCapacity(n);
-        };
+        const skip = try editor.disk.nested(a, e, own);
         var bad: std.ArrayList(doc.index.Problem) = .empty;
-        switch (try spines.load.index(c, &e.project, row, dir, skip.items, null, &bad)) {
+        switch (try spines.load.index(c, &e.project, row, dir, skip, null, &bad)) {
             .ok => {},
             .err => |msg| try e.say(msg),
         }
@@ -249,6 +260,7 @@ fn reloadProject(s: *Screen) !void {
     switch (try spines.load.reload(c, &e.project, e.session.root)) {
         .ok => |d| {
             try editor.opening.projectReloaded(e, d.lib_dir);
+            try editor.disk.watch(e, s.writer.io);
             e.session.dropProblems(s.gpa, null, "");
             for (d.problems) |x| try e.session.addProblem(s.gpa, x);
             try sayProblems(e);

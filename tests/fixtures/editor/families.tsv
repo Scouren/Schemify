@@ -130,9 +130,11 @@ file.image_export.pdf_ps_export_full	run_file
 file.image_export.png_export	run_file
 file.image_export.png_export_full	run_file
 file.image_export.svg_export	run_file
+file.import_xschem	run_file
 file.merge	run_file
 file.open	run_file
 file.open_most_recent	run_file
+file.open_project	run_file
 file.open_recent	run_file
 file.quit	run_file
 file.reload	run_file

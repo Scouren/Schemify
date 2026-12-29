@@ -212,7 +212,9 @@ fn chooseTitle(d: state_rows.DialogRow) []const u8 {
     const p = d.purpose;
     if (eq(u8, p, "insert"))
         return "Insert a part: type its name or what it is; Enter takes the marked one";
-    if (eq(u8, p, "open")) return "Open cell";
+    if (eq(u8, p, "open")) return "Open a cell: type its name, or a path that starts with / or ~";
+    if (eq(u8, p, "project")) return "Open a project: its folder, or a cell in it";
+    if (eq(u8, p, "import")) return "Import xschem drawings: their folder";
     if (eq(u8, p, "waves"))
         return "Open a waveform file: pick one, or type the path of a .raw file";
     if (eq(u8, p, "deck")) return "Choose the check's deck: a rule file of the project or its kit";

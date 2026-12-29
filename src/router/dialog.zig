@@ -53,6 +53,8 @@ pub const TextFor = union(enum(u8)) {
     new_cell,
     /// The new path of the cell file `from`, or its copy's.
     path: struct { from: []const u8, copy: bool },
+    /// The folder of the project made of the xschem drawings in this one.
+    import_to: []const u8,
 };
 
 /// What a right-clicked row of the Explorer or of Search is: an index row, a place for a new cell,
@@ -77,11 +79,21 @@ const PropsFor = enum(u8) { header, search };
 /// A fields dialog (`dialog.props`).
 pub const Props = struct { of: PropsFor, title: []const u8, fields: []Field };
 
-/// What a chooser picks for.
-pub const ChooseFor = enum(u8) { insert, open, waves, merge, delete, compare, deck };
+/// What a chooser picks for; the last two browse the disk's folders (`browse.zig`).
+pub const ChooseFor = enum(u8) {
+    insert,
+    open,
+    waves,
+    merge,
+    delete,
+    compare,
+    deck,
+    project,
+    import,
+};
 
-/// A chooser row's target: an index row or a file path.
-pub const Pick = union(enum(u8)) { cell: u32, file: []const u8 };
+/// A chooser row's target: an index row, a path, or a folder to go into.
+pub const Pick = union(enum(u8)) { cell: u32, file: []const u8, folder: []const u8 };
 
 /// Chooser rows listed at most: the UI's record tables hold 65,534 nodes in all.
 pub const CHOOSER_ROWS = 50_000;
@@ -103,7 +115,18 @@ const Chooser = struct {
 /// about, a delete's with its library row, a save's with its document, or the chat's (`chat`: its
 /// ms).
 pub const Ask = struct {
-    what: enum { close, quit, delete, symbol, chat, broken, replace, read_only, export_over },
+    what: enum {
+        close,
+        quit,
+        leave,
+        delete,
+        symbol,
+        chat,
+        broken,
+        replace,
+        read_only,
+        export_over,
+    },
     title: []const u8,
     why: []const u8,
     yes: []const u8,

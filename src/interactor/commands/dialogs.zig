@@ -19,6 +19,8 @@ const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
 const asks = @import("asks.zig");
+const browse = @import("browse.zig");
+const import_cmd = @import("import_cmd.zig");
 const view = @import("view.zig");
 const files = @import("files.zig");
 const shell = @import("shell.zig");
@@ -211,7 +213,7 @@ pub fn openChooser(e: *Editor, purpose: router.ChooseFor) Allocator.Error!void {
 }
 
 /// A row as it is gathered (`refill`): what it shows and picks, and how well it matches.
-const Row = struct {
+pub const Row = struct {
     label: []const u8,
     about: []const u8 = "",
     pick: router.Pick,
@@ -264,7 +266,9 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     const c = &e.dialogs.open.choose;
     var all: std.ArrayList(Row) = .empty;
     var cells: Cells = .{ .e = e, .purpose = purpose, .filter = filter };
-    if (purpose == .waves or purpose == .deck) {
+    if (browse.browses(purpose, filter)) {
+        try browse.rows(e, purpose, filter, s, &all);
+    } else if (purpose == .waves or purpose == .deck) {
         try rawRows(e, filter, &all);
     } else try cells.list(&all);
     std.mem.sort(Row, all.items, {}, Row.less); // stable: near cells stay before far ones
@@ -327,7 +331,8 @@ const Cells = struct {
             .insert => cell.kind == .shbench,
             .merge, .compare => cell.kind == .shprim, // only files with a schematic
             .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
-            .open, .waves, .deck => false,
+            .open => false,
+            .waves, .deck, .project, .import => unreachable, // they list no cell
         };
         // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
         // tells them apart.
@@ -405,6 +410,10 @@ fn choosePick(e: *Editor, i: ?usize) Allocator.Error!bool {
     const purpose = c.purpose;
     switch (pick) {
         .cell => |row| assert(row < e.project.cells.rows.len),
+        .folder => |f| {
+            try browse.enter(e, try e.frame.allocator().dupe(u8, f));
+            return true;
+        },
         // The chooser's strings go with the close.
         .file => |f| pick = .{ .file = try e.frame.allocator().dupe(u8, f) },
     }
@@ -508,17 +517,20 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
     const txt = try a.dupe(u8, std.mem.trim(u8, if (arg.len == 0) t.typed else arg, " \t\r\n"));
     var purpose = t.purpose;
     if (purpose == .path) purpose.path.from = try a.dupe(u8, purpose.path.from); // it goes with it
-    if (purpose == .save_as) {
-        const as = purpose.save_as;
-        if (try files.saveAs(e, as, txt, false)) |why| { // the dialog stays, and says why
-            const s = e.dialogs.strings();
-            e.dialogs.open.text.note = try s.dupe(u8, why);
-            e.dialogs.open.text.typed = try s.dupe(u8, txt);
-            e.flags.ui_stale = true;
-        } else if (e.dialogs.open == .text) e.closeDialog(); // else it asks about a file there
+    const refused: ?[]const u8 = switch (purpose) {
+        .save_as => |as| try files.saveAs(e, as, txt, false),
+        .import_to => |src| try import_cmd.start(e, src, txt),
+        .export_to => if (txt.len == 0) "Type a name" else null,
+        else => null,
+    };
+    if (refused) |why| { // the dialog stays, and says why
+        const s = e.dialogs.strings();
+        e.dialogs.open.text.note = try s.dupe(u8, why);
+        e.dialogs.open.text.typed = try s.dupe(u8, txt);
+        e.flags.ui_stale = true;
         return;
     }
-    if (purpose == .export_to and txt.len == 0) return; // it waits for a name
+    if (e.dialogs.open == .ask) return; // about a file that is there
     e.closeDialog();
     if (txt.len == 0) return; // xschem: empty text places nothing
     const what: tool_mod.Placement = switch (purpose) {
@@ -532,7 +544,7 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
             return;
         },
         .path => |x| return rename.want(e, x.from, txt, x.copy),
-        .save_as => unreachable, // above
+        .save_as, .import_to => return, // above
         .export_to => |c| return export_cmd.to(e, c, txt),
         .layout_name => {
             return layout_cmd.save(e, txt);

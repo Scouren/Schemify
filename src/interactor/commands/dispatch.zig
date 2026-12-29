@@ -114,11 +114,7 @@ pub fn run(
     assert(@backingInt(cmd) < commands.ROWS.len);
     const fam = family_mod.family(cmd);
     if (cmd == .field_typed) return dialogs.fieldTyped(e, node, arg);
-    const menu = switch (e.dialogs.open) {
-        .ctx, .pane_menu, .tab_menu, .view_menu, .row_menu => true,
-        else => false,
-    };
-    if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
+    if (menuOpen(e) and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
     if (try besidePage(e, cmd, fam, node)) return true;
     if (e.dialogs.modal() and !dialogCmd(e, cmd, fam)) return false; // xschem: no-ops
     if (fam == .trust and !std.mem.eql(u8, node, cmd.name())) {
@@ -279,6 +275,21 @@ fn besidePage(e: *Editor, cmd: Cmd, fam: Family, node: []const u8) Allocator.Err
     if (cmd == own and !icon) return true;
     try leavePage(e);
     return icon;
+}
+
+/// Whether what is open is a menu: any command closes it and runs.
+fn menuOpen(e: *const Editor) bool {
+    return switch (e.dialogs.open) {
+        .ctx, .pane_menu, .tab_menu, .view_menu, .row_menu => true,
+        else => false,
+    };
+}
+
+/// Whether the open dialog keeps core command `name` from running.
+pub fn behindDialog(e: *const Editor, name: []const u8) bool {
+    if (!e.dialogs.modal() or menuOpen(e)) return false;
+    const target, _ = e.commands.resolveArg(keymap.commands.current(name));
+    return target == .core and !dialogCmd(e, target.core, family_mod.family(target.core));
 }
 
 /// Whether `cmd` may run while the open dialog is up.

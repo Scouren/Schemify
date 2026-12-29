@@ -170,6 +170,12 @@ pub fn remember(e: *Editor, h: DocHandle) Allocator.Error!void {
     try writeRecent(e);
 }
 
+/// Takes `path`, which is gone, out of the recent list.
+pub fn forget(e: *Editor, path: []const u8) Allocator.Error!void {
+    e.session.recent.remove(e.gpa, path);
+    try writeRecent(e);
+}
+
 fn writeRecent(e: *Editor) Allocator.Error!void {
     const to = e.saves.recent_path orelse return;
     assert(e.session.recent.paths.items.len <= session_mod.recent.RECENT_MAX);
@@ -213,7 +219,7 @@ pub fn openNamed(e: *Editor, name: []const u8) Allocator.Error!void {
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const path = try std.fs.path.resolveAlloc(arena.allocator(), &.{ e.session.cellRoot(), name });
-    if (!try openHere(e, path, .open)) try chores.requestSwitch(e, path);
+    if (!try openHere(e, path, .open)) try chores.requestSwitch(e, path, false);
 }
 
 /// Opens indexed cell `row` for `then` (what happens once it is a document): at once when it
@@ -279,7 +285,8 @@ pub fn openRecent(e: *Editor, i: usize) Allocator.Error!void {
     const list = e.session.recent.paths.items;
     if (i >= list.len) return e.say("no recent file");
     const path = list[i];
-    if (!try openHere(e, path, .{ .recent = @intCast(i) })) try chores.requestSwitch(e, path);
+    if (try openHere(e, path, .{ .recent = @intCast(i) })) return;
+    try chores.requestSwitch(e, path, false);
 }
 
 fn opened(e: *Editor, h: DocHandle) Allocator.Error!void {
@@ -421,9 +428,8 @@ fn readJournal(e: *Editor, io: std.Io, path: []const u8) Allocator.Error!?[]u8 {
 
 fn failed(e: *Editor, r: saving.Read, err: anyerror) Allocator.Error!void {
     if (r.then == .recent and err == error.FileNotFound) {
-        e.session.recent.remove(e.gpa, r.path);
-        try writeRecent(e);
-        return e.sayf("{s}: no longer exists", .{r.path});
+        try forget(e, r.path);
+        return e.sayf("{s} is not there any more", .{r.path});
     }
     switch (r.then) {
         .open, .recent, .merge, .descend, .compare => if (err == error.FileNotFound) {

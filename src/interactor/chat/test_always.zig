@@ -262,7 +262,7 @@ test "another project takes every Always with it (the app's own switch)" {
     }
     const e = w.ed();
     const file = try std.fs.path.join(a, &.{ w.root, "other", "amp.shcomp" });
-    e.saves.pending.switch_to = try e.gpa.dupe(u8, file);
+    try editor.chores.requestSwitch(e, file, true);
     try projects.pump(w.app.ed.?);
     try t.expect(e.saves.pending.switch_to == null);
     try t.expect(std.mem.endsWith(u8, e.session.root, "other"));

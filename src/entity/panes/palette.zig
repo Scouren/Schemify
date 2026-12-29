@@ -60,8 +60,8 @@ pub const Entry = struct {
     name: []const u8,
     /// `<Menu>: <item>` for a menu row, else the extra title or the name.
     title: []const u8,
-    /// The chord bound to it with no context (else the first context's, `W (tool.wire)`);
-    /// empty when unbound.
+    /// The chord bound to it with no context (else the first context's, `W (tool.wire)`), or
+    /// what its menu row says there; empty when neither is.
     key: []const u8 = "",
 };
 
@@ -88,7 +88,10 @@ pub fn entries(
         } else name;
         try push(arena, &out, name, title);
     }
-    for (out.items) |*e| e.key = try keyOf(arena, k, s, e.name);
+    for (out.items) |*e| {
+        const key = try keyOf(arena, k, s, e.name);
+        if (key.len > 0) e.key = key; // else what its menu row says there: a recent file's folder
+    }
     assert(out.items.len <= ENTRIES_MAX);
     for (out.items) |e| assert(!std.mem.startsWith(u8, e.name, CORE_PREFIX));
     return out.items;
@@ -317,7 +320,9 @@ fn menuRows(
             try std.fmt.allocPrint(arena, "{s}: {s}", .{ s.get(label[p]), s.get(label[i]) })
         else
             s.get(label[i]);
+        const before = out.items.len;
         try push(arena, out, s.get(command[i]), title);
+        if (out.items.len > before) out.items[before].key = s.get(n.items(.accel)[i]);
     }
 }
 

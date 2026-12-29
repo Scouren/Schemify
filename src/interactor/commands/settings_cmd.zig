@@ -209,10 +209,9 @@ pub fn write(e: *Editor, scope: settings.Scope, key: []const u8, lit: ?[]const u
         if (e.sim.ctx) |ctx| {
             // The file may hold more than was read of it: comments, a colleague's change.
             const file = try std.fs.path.join(a, &.{ d, settings.FILE });
-            const old = platform.fs.read(ctx.io, a, file);
-            const now = switch (try old) {
+            const now = switch (try platform.fs.read(ctx.io, a, file)) {
                 .ok => |b| b,
-                .err => "", // none yet
+                .err => |why| if (platform.fs.exists(ctx.io, file)) return e.say(why) else "",
             };
             text = .fromOwnedSlice(try settings.edit(a, a, now, key, lit));
         } else try cfg.settings[@backingInt(scope)].write(a, &text);

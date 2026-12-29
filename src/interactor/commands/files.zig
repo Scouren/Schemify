@@ -19,6 +19,7 @@ const router = @import("../../router/dialog.zig");
 const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
+const browse = @import("browse.zig");
 const saving = @import("saving.zig");
 const opening = @import("opening.zig");
 const dialogs = @import("dialogs.zig");
@@ -76,10 +77,9 @@ pub fn run(
         .save => {
             const tab = tabs.tabs.items[tabs.active];
             const top = tabs.levelsOf(tab)[0].doc;
-            const by_hand = if (e.who) |w| w == .user else false; // a script cannot answer
             for ([_]DocHandle{ h, top }, 0..) |d, k| {
                 if (k == 1 and d.eql(h)) break;
-                if (by_hand and try askFirst(e, d, "")) break;
+                if (e.byHand() and try askFirst(e, d, "")) break;
                 if (try saving.save(e, d) == .queued) {
                     try e.sayf("saving {s}", .{e.session.docs.name(d)});
                 }
@@ -128,6 +128,15 @@ pub fn run(
             else
                 try s.dupe(u8, rel);
         },
+        .open_project => {
+            const path = std.mem.trim(u8, arg, " \t\r\n");
+            if (path.len == 0) try browse.open(e, .project) else try browse.picked(
+                e,
+                .project,
+                try std.fs.path.resolve(e.frame.allocator(), &.{ e.session.root, path }),
+            );
+        },
+        .import_xschem => try browse.open(e, .import),
         .open_recent => {
             const i = std.fmt.parseInt(usize, std.mem.trim(u8, arg, " \t\r\n"), 10) catch {
                 try e.sayf("{f}: not a recent-file index", .{DebugStr{ .s = arg }});

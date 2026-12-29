@@ -244,8 +244,7 @@ fn textPurpose(p: router.TextFor) []const u8 {
     return switch (p) {
         .port => |x| if (x.output) "port_out" else "port_in",
         .save_as => |x| if (x.symbol) "save_as_symbol" else "save_as",
-        .label, .text, .sym_pin, .setting, .layer_color => @tagName(p),
-        .layout_name, .new_cell, .path, .export_to => @tagName(p),
+        else => @tagName(p),
     };
 }
 

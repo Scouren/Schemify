@@ -297,6 +297,7 @@ test {
     _ = @import("interactor/chat/test_store.zig");
     _ = @import("interactor/commands/able.zig");
     _ = @import("interactor/commands/apply.zig");
+    _ = @import("interactor/commands/browse.zig");
     _ = @import("interactor/commands/caller.zig");
     _ = @import("interactor/commands/canvas_ops.zig");
     _ = @import("interactor/commands/cell_ops.zig");
@@ -306,6 +307,7 @@ test {
     _ = @import("interactor/commands/family.zig");
     _ = @import("interactor/commands/finish.zig");
     _ = @import("interactor/commands/frame.zig");
+    _ = @import("interactor/commands/import_cmd.zig");
     _ = @import("interactor/commands/layout_bridge_cmd.zig");
     _ = @import("interactor/commands/layout_cmd.zig");
     _ = @import("interactor/commands/net_cmd.zig");
@@ -326,6 +328,7 @@ test {
     _ = @import("interactor/commands/test/all_commands_test.zig");
     _ = @import("interactor/commands/test/app_disk_test.zig");
     _ = @import("interactor/commands/test/app_libs_test.zig");
+    _ = @import("interactor/commands/test/app_open_test.zig");
     _ = @import("interactor/commands/test/app_rename_test.zig");
     _ = @import("interactor/commands/test/app_save_test.zig");
     _ = @import("interactor/commands/test/app_switch_test.zig");
@@ -603,6 +606,7 @@ test {
     _ = @import("presenter/chat/turn.zig");
     _ = @import("presenter/editor/contribution.zig");
     _ = @import("presenter/editor/guest.zig");
+    _ = @import("presenter/editor/parity.zig");
     _ = @import("presenter/editor/records.zig");
     _ = @import("presenter/editor/results.zig");
     _ = @import("presenter/editor/source_review.zig");

@@ -5,8 +5,9 @@
 //!
 //! - `wait`: `close` and `quit` found a save in flight; the command is queued again once none
 //!   is (a saving document is dirty until its bytes land).
-//! - `switch_to`: a file of another project; the app replaces the project when no save is in
-//!   flight and nothing would be lost (`blocks`, `replaceProject`).
+//! - `switch_to`: another project's folder, or a file in one; the app replaces the project when no
+//!   save is in flight and the person knows what it costs (`asks.beforeSwitch`, `replaceProject`).
+//! - `import`: xschem's drawings are being read (`import_cmd.zig`).
 //! - `renames`: a cell file's new path (`rename.zig`), once no save is in flight.
 //! - `removes`, `list_raw`/`raw`: Delete files, and the waves chooser's `*.raw` listing (the
 //!   deck chooser's rule decks, from the project and the kit's `libs.tech`).
@@ -16,7 +17,6 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
-const doc = @import("../../entity/doc/doc.zig");
 const platform = @import("../platform/platform.zig");
 const layout = @import("../layout/layout.zig");
 const session_mod = @import("../../entity/session/session.zig");
@@ -27,12 +27,11 @@ const dialogs = @import("dialogs.zig");
 const export_cmd = @import("export_cmd.zig");
 const rename = @import("rename.zig");
 const sim_follow = @import("sim_follow.zig");
+const import_cmd = @import("import_cmd.zig");
 const Editor = ed.Editor;
 
 /// Files a chooser lists at most.
 const RAW_MAX = 4096;
-
-const LOSES = "another project; save or undo this project's edits first";
 
 /// A cell file to delete, and the library row to index again afterwards.
 const Remove = struct { path: []u8, lib: u8 };
@@ -40,6 +39,16 @@ const Remove = struct { path: []u8, lib: u8 };
 /// A file a chooser lists: its path, relative to the project root when it is in it, and what is
 /// said of it ("": nothing).
 const Listed = struct { path: []u8, about: []u8 };
+
+/// The project to go to: its folder or a file in one, who wants it, and what the status line says
+/// once it is open ("": its name). Strings `gpa`-owned.
+pub const Switch = struct {
+    path: []u8,
+    /// `ask`: the person picked a file, which may lie in another project; `sure`: they know that it
+    /// does; `nobody`: no person asked, so none can be asked about what would be lost.
+    who: enum { ask, sure, nobody },
+    say: []u8 = "",
+};
 
 /// What is asked of the pump (strings `gpa`-owned).
 pub const Pending = struct {
@@ -51,8 +60,8 @@ pub const Pending = struct {
     raw: std.ArrayList(Listed) = .empty,
     /// The command (`Cmd.name()`) to run again once no save is in flight.
     wait: ?[]const u8 = null,
-    /// The file whose project to switch to.
-    switch_to: ?[]u8 = null,
+    switch_to: ?Switch = null,
+    import: ?import_cmd.Running = null,
     /// Image exports and the project archive (`export_cmd.zig`).
     exports: export_cmd.Queue = .{},
 
@@ -65,7 +74,11 @@ pub const Pending = struct {
         p.removes.deinit(gpa);
         p.renames.deinit(gpa);
         p.raw.deinit(gpa);
-        if (p.switch_to) |s| gpa.free(s);
+        p.dropSwitch(gpa);
+        if (p.import) |*x| {
+            x.task.deinit(); // waits for it
+            gpa.free(x.out);
+        }
         p.exports.deinit(gpa);
         p.* = undefined;
     }
@@ -78,11 +91,20 @@ pub const Pending = struct {
         p.raw.clearRetainingCapacity();
     }
 
-    /// Whether the pump has something to do (the window keeps polling).
+    /// Forgets the project to go to.
+    pub fn dropSwitch(p: *Pending, gpa: Allocator) void {
+        const s = p.switch_to orelse return;
+        gpa.free(s.path);
+        gpa.free(s.say);
+        p.switch_to = null;
+    }
+
+    /// Whether the pump has something to do (the window keeps polling). A project to go to waits
+    /// for saves, which are busy themselves, or for the person.
     pub fn busy(p: *const Pending) bool {
         assert(p.removes.items.len <= 1 << 16);
         return p.removes.items.len > 0 or p.renames.items.len > 0 or p.list_raw or
-            p.wait != null or p.switch_to != null or p.exports.busy();
+            p.wait != null or p.import != null or p.exports.busy();
     }
 };
 
@@ -115,36 +137,14 @@ pub fn afterSaves(e: *Editor) Allocator.Error!void {
     assert(e.saves.pending.wait == null);
 }
 
-/// Asks the app to switch to the project of `path` (said; it runs when no save is in flight).
-pub fn requestSwitch(e: *Editor, path: []const u8) Allocator.Error!void {
+/// Asks the app for the project of `path`, a folder or a file in one, which opens once no save is
+/// in flight. `sure`: the person knows that it is another project.
+pub fn requestSwitch(e: *Editor, path: []const u8, sure: bool) Allocator.Error!void {
     assert(path.len > 0);
     const p = &e.saves.pending;
-    if (p.switch_to) |old| e.gpa.free(old);
-    p.switch_to = try e.gpa.dupe(u8, path);
-    try e.sayf("{s}: another project, switching", .{path});
-}
-
-/// Whether switching project would lose work: a document with edits (history, or a file on
-/// disk) or a simulation running. Says why when it does, and the request is dropped.
-pub fn blocks(e: *Editor, io: std.Io) Allocator.Error!bool {
-    assert(e.saves.jobs.items.len == 0); // saves in flight land first
-    const file = e.saves.pending.switch_to orelse return false;
-    var handles: std.ArrayList(doc.open.DocHandle) = .empty;
-    defer handles.deinit(e.gpa);
-    try e.project.handles(e.gpa, &handles);
-    var why: ?[]const u8 = null;
-    for (handles.items) |h| {
-        if (!e.project.isDirty(h)) continue;
-        const hist = e.project.historyLen(h);
-        const on_disk = if (e.session.docs.pathOf(h)) |p| platform.fs.exists(io, p) else false;
-        if (hist[0] + hist[1] > 0 or on_disk) why = LOSES;
-    }
-    if (e.sim.running) why = "a simulation is running: cancel it before switching project";
-    const m = why orelse return false;
-    try e.sayf("{s}: {s}", .{ file, m });
-    e.gpa.free(file);
-    e.saves.pending.switch_to = null;
-    return true;
+    const own = try e.gpa.dupe(u8, path);
+    p.dropSwitch(e.gpa);
+    p.switch_to = .{ .path = own, .who = if (sure) .sure else if (e.byHand()) .ask else .nobody };
 }
 
 /// `Editor.replaceProject`, where `app/projects.zig` calls it from.
@@ -172,6 +172,7 @@ pub fn answer(e: *Editor, io: std.Io) Allocator.Error!void {
         p.list_raw = false;
         try listRaw(e, io);
     }
+    try import_cmd.poll(e, io);
     try export_cmd.answer(e, io);
 }
 
