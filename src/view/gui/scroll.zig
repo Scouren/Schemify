@@ -340,13 +340,13 @@ pub fn scrollEnd(w: *Walk, i: NodeIx) void {
     if (off != cur) w.ch.keep(id, off);
 }
 
-/// Px pane `i` at `view` scrolls for the field or button of the properties form that just got the
-/// keyboard: Tab and a refused value go to rows out of sight. Once each: the wheel may leave it.
+/// Px pane `i` at `view` scrolls for the field or button that just got the keyboard: Tab and a
+/// refused value of the properties form go to rows out of sight. Once each: the wheel may leave it.
 fn reveal(w: *Walk, i: NodeIx, view: lcgf.types.Rect) f32 {
     const t = w.m.t;
     const at = if (w.ch.keyed != ui.NO_NODE) w.ch.keyed else w.focus;
     const mine = at != ui.NO_NODE and at > i and at < t.nodes.items(.end)[i];
-    if (!mine or !keyed.inForm(w, at)) return 0;
+    if (!mine or !keyed.reveals(w, at)) return 0;
     const id = t.nodes.items(.id)[at];
     const r = w.f.lastRect(idOf(t, at));
     if (w.ch.revealed == id or r.y1 <= r.y0) return 0; // not laid out yet: the next frame

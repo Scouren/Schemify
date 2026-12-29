@@ -27,8 +27,11 @@ const sim_check = @import("sim_check.zig");
 const Editor = editor.Editor;
 const view = store.view;
 
+const BUSY = "a PDK command is running; wait for it";
 const NO_ROOT = "the Simulators form needs a user config directory";
-const SAVED = "Saved {s}: the next run uses it";
+const SAVED = "Saved {s}";
+const SAVED_RUNS = SAVED ++ ": the next run uses it";
+const SAVED_OTHER = SAVED ++ ": choose it at Run simulations with, and runs use it";
 const FORGOT = "Forgot your {s}";
 
 /// What the tabs read of the session: the user's config, the project, the packages.
@@ -68,8 +71,11 @@ pub const Tabs = struct {
     /// The listed versions (`PdkFamily.versions` of the families that have any).
     known: std.heap.ArenaAllocator,
     known_rows: []const view.PdkFamily = &.{},
-    /// The last command's outcome line.
+    /// The last command's outcome line, and whether it is why a kit's own directory was not taken.
     message: std.ArrayList(u8) = .empty,
+    of_local: bool = false,
+    /// The `<family> <directory>` being tried: kept in the tools file once it is installed.
+    adding: []u8 = &.{},
     /// What the last `pdk.prune` listing showed, for its confirm (`plan_rows`' texts).
     plan: []const pdk.Fv = &.{},
     plan_rows: std.heap.ArenaAllocator,
@@ -97,6 +103,7 @@ pub const Tabs = struct {
         t.known.deinit();
         t.plan_rows.deinit();
         t.message.deinit(t.gpa);
+        t.gpa.free(t.adding);
     }
 
     /// Whether a command runs (the window should wake).
@@ -126,13 +133,13 @@ pub const Tabs = struct {
             .sim => if (!e.store.sims.loaded) try t.listSims(e, in),
             else => if (e.store.packTab() != null and !e.store.sims.loaded) try t.listSims(e, in),
         }
-        try t.poll(e);
+        try t.poll(e, in);
         try t.pollProbe(e);
     }
 
     /// Starts PDK command `name` (empty: only read the installs), refusing a second one.
     fn start(t: *Tabs, e: *Editor, in: In, name: []const u8, args: []const u8) !void {
-        if (t.job != null) return e.say("a PDK command is running; wait for it");
+        if (t.job != null) return e.say(BUSY);
         var tmp: std.heap.ArenaAllocator = .init(t.gpa);
         defer tmp.deinit();
         const roots = if (in.table) |x| x.pdk_roots.items else &.{};
@@ -158,7 +165,7 @@ pub const Tabs = struct {
         assert(t.job != null);
     }
 
-    fn poll(t: *Tabs, e: *Editor) Allocator.Error!void {
+    fn poll(t: *Tabs, e: *Editor, in: In) Allocator.Error!void {
         const j = t.job orelse return;
         if (!j.done.load(.acquire)) {
             var buf: [pdk.job.STEP_MAX]u8 = undefined;
@@ -176,10 +183,16 @@ pub const Tabs = struct {
         if (o.message.len > 0) {
             t.message.clearRetainingCapacity();
             try t.message.appendSlice(t.gpa, o.message);
+            t.of_local = t.adding.len > 0 and o.failed;
             try e.say(o.message);
             // `pdk.use` wrote `schemify.project`: the app reads it again this frame. Not
             // through the command queue: the open store dialog gates every other command.
             if (o.reload) _ = try editor.opening.projectReload(e);
+        }
+        if (t.adding.len > 0) {
+            if (!o.failed) try t.keepLocal(e, in);
+            t.gpa.free(t.adding);
+            t.adding = &.{};
         }
         if (std.mem.startsWith(u8, j.name, "pdk.prune")) try t.keepPlan(o.prune);
         _ = t.pdk_rows.reset(.retain_capacity);
@@ -204,7 +217,8 @@ pub const Tabs = struct {
             .installs = installs,
             .remotes = far,
             .unused = if (std.mem.startsWith(u8, j.name, "pdk.prune")) o.prune.len else 0,
-            .message = t.message.items,
+            .message = if (t.of_local) "" else t.message.items,
+            .local_why = if (t.of_local) t.message.items else "",
             .loaded = true,
         };
         e.flags.ui_stale = true;
@@ -259,12 +273,13 @@ pub const Tabs = struct {
         e.flags.ui_stale = true;
     }
 
-    /// `pdk.local.add <family> <directory>`: keeps the kit's directory as the family's
-    /// `schemify.pdk_root` row (a leading `~/` made absolute), then installs it as the
-    /// `local` kit (`pdk.install <family> local <directory>`).
+    /// `pdk.local.add <family> <directory>`: installs the kit in that directory (a leading `~/`
+    /// made absolute, one in the project as the project sees it) as the `local` kit
+    /// (`pdk.install <family> local <directory>`), then keeps it (`keepLocal`).
     fn localAdd(t: *Tabs, e: *Editor, in: In, args: []const u8) Allocator.Error!void {
         assert(args.len < 1 << 16);
         if (in.user_root.len == 0) return e.say(NO_ROOT);
+        if (t.job != null) return e.say(BUSY);
         const at = std.mem.indexOfScalar(u8, args, ' ') orelse
             return e.say("pdk.local.add: no directory");
         var arena: std.heap.ArenaAllocator = .init(t.gpa);
@@ -275,17 +290,51 @@ pub const Tabs = struct {
             .userprofile = in.ctx.environ.get("USERPROFILE"),
         };
         const family = args[0..at];
-        const path = try config.tools.expandHome(a, args[at + 1 ..], home);
-        const row: config.tools.Row = .{ .pdk_root = .{ .family = family, .path = path } };
-        if (try sims.save(in.ctx, a, in.user_root, e.cfg, row)) |why| {
-            return e.sayf("{s}: {s}", .{ family, why });
+        const whole = try config.tools.expandHome(a, args[at + 1 ..], home);
+        const inside = if (std.mem.cutPrefix(u8, whole, in.project)) |x|
+            x.len > 1 and x[0] == '/'
+        else
+            false;
+        const path = if (inside) whole[in.project.len + 1 ..] else whole;
+        const dir = try std.fs.path.resolve(a, &.{ in.project, path });
+        if (!platform.fs.isDir(in.ctx.io, dir)) {
+            return t.notLocal(e, try std.fmt.allocPrint(a, "There is no directory {s}", .{path}));
         }
+        if (pdk.recipe.recipe(family)) |r| if (pdk.recipe.localRefusal(r, path)) |why| {
+            return t.notLocal(e, try std.fmt.allocPrint(a, "{s}: {s}", .{ r.title, why }));
+        };
         var line: std.ArrayList(u8) = .empty;
         for ([_][]const u8{ family, "local", path }, 0..) |w, i| {
             if (i > 0) try line.append(a, ' ');
             try quote(a, &line, w);
         }
         try t.start(e, in, "pdk.install", line.items);
+        t.adding = try std.fmt.allocPrint(t.gpa, "{s} {s}", .{ family, path });
+    }
+
+    /// Says why the kit's directory was not taken, under its field: nothing was kept.
+    fn notLocal(t: *Tabs, e: *Editor, why: []const u8) Allocator.Error!void {
+        assert(t.adding.len == 0);
+        t.message.clearRetainingCapacity();
+        try t.message.appendSlice(t.gpa, why);
+        t.of_local = true;
+        e.store.pdks.message = "";
+        e.store.pdks.local_why = t.message.items;
+        e.flags.ui_stale = true;
+        try e.say(why);
+    }
+
+    /// Keeps the kit's directory that was installed as the family's `schemify.pdk_root` row.
+    fn keepLocal(t: *Tabs, e: *Editor, in: In) Allocator.Error!void {
+        const at = std.mem.indexOfScalar(u8, t.adding, ' ').?;
+        var arena: std.heap.ArenaAllocator = .init(t.gpa);
+        defer arena.deinit();
+        const row: config.tools.Row = .{ .pdk_root = .{
+            .family = t.adding[0..at],
+            .path = t.adding[at + 1 ..],
+        } };
+        const why = try sims.save(in.ctx, arena.allocator(), in.user_root, e.cfg, row) orelse return;
+        try e.sayf("{s}: {s}", .{ t.adding[0..at], why });
     }
 
     /// Appends `w` as one line-record value: bare when it can be, else quoted.
@@ -306,9 +355,21 @@ pub const Tabs = struct {
         var arena: std.heap.ArenaAllocator = .init(t.gpa);
         defer arena.deinit();
         const a = arena.allocator();
-        const why = switch (try sims.rowOfSave(in.ctx.io, a, req)) {
+        var row = try sims.rowOfSave(in.ctx.io, a, req);
+        if (row == .ok and row.ok == .named) {
+            if (try config.tools.namedRefusal(a, &row.ok.named)) |why| row = .{ .err = why };
+        }
+        const here = req.host.len == 0 and req.path.len > 0;
+        if (row == .ok and here and !sims.present(in.ctx, req.path)) {
+            _ = t.said.reset(.retain_capacity);
+            const s = t.said.allocator();
+            e.store.checked = .{ .name = try s.dupe(u8, req.kind) };
+            const no = "Not saved: there is no program {s} on this computer";
+            return t.checked(e, false, try std.fmt.allocPrint(a, no, .{req.path}));
+        }
+        const why = switch (row) {
             .err => |m| m,
-            .ok => |row| try sims.save(in.ctx, a, in.user_root, e.cfg, row),
+            .ok => |x| try sims.save(in.ctx, a, in.user_root, e.cfg, x),
         };
         if (why == null) {
             if (e.store.form_for == .new) e.store.form_for = .own;
@@ -326,7 +387,11 @@ pub const Tabs = struct {
                 for (notes.items) |n| try e.say(n);
             };
         }
-        try done(e, SAVED, req.kind, why);
+        const sim = run.tools.builtin(req.kind) != null or req.grammar.len > 0;
+        if (!sim) return done(e, SAVED, req.kind, why);
+        const runs = std.mem.eql(u8, e.store.chosen.runs, req.kind);
+        if (runs) return done(e, SAVED_RUNS, req.kind, why);
+        try done(e, SAVED_OTHER, req.kind, why);
     }
 
     /// Has the child that writes netlists read grammar file `path` (a word is none).

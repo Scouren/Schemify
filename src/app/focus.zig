@@ -1,6 +1,7 @@
 //! The field with the keyboard (`Chrome.focus`) as the editor's state moves it: a command asks for
-//! one (`dialogs.focus_next`), a closed dialog's or bar's field gives it back, and a field of the
-//! properties form keeps to its own row when the rows are read again.
+//! one (`dialogs.focus_next`), a closed dialog's or bar's field gives it back, a field of the
+//! properties form keeps to its own row when the rows are read again, and one of the docs page
+//! applies what was typed when the keyboard leaves it.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -48,7 +49,9 @@ pub fn take(s: *Screen) void {
     s.chrome.edit.set(s.strings.get(s.tables.nodes.prop(.value)[i]));
     // The form opens to change a value, the search for another word: what is typed replaces it.
     const again = std.mem.eql(u8, id, editor.panes_cmd.SEARCH);
-    if (again or formField(s) != null) s.chrome.edit.editor().anchor = 0;
+    // So it does a new variable of the docs page.
+    const named = docsField(s, sym) and !std.mem.endsWith(u8, id, ".edit");
+    if (again or named or formField(s) != null) s.chrome.edit.editor().anchor = 0;
     // A file is renamed: its name is marked, between its folder and its extension.
     const d = &s.ed.dialogs.open;
     if (d.* == .text and d.text.purpose == .path) {
@@ -57,6 +60,29 @@ pub fn take(s: *Screen) void {
         ed.caret = @intCast(path.len - std.fs.path.extension(path).len);
         ed.anchor = @intCast(path.len - std.fs.path.basename(path).len);
     }
+}
+
+/// The docs page's blocks (`presenter/editor/docs.zig`).
+const DOCS = "docs.b.";
+
+fn docsField(s: *const Screen, sym: ui.Sym) bool {
+    return sym != .none and std.mem.startsWith(u8, s.strings.get(sym), DOCS);
+}
+
+/// The command that applies what was typed in the field of the docs page the keyboard left this
+/// frame; null when it left none, by Escape (that drops it) or by a command of its own (Enter).
+pub fn docsLeft(s: *Screen, intents: []const view.Intent, escaped: bool) ?[]const u8 {
+    const was = s.docs_field;
+    s.docs_field = if (docsField(s, s.chrome.focus)) s.chrome.focus else .none;
+    if (was == .none or was == s.docs_field) return null;
+    if (escaped) {
+        editor.docs_cmd.drop(&s.ed);
+        return null;
+    }
+    const ids = s.tables.nodes.items(.id);
+    for (intents) |i| if (i == .command and ids[i.command.node] == was) return null;
+    if (s.ed.page.editing != null) return "docs.prose_ok";
+    return if (s.ed.page.field != null) "docs.var_ok" else null;
 }
 
 /// The node of the properties form's field that has the keyboard, if one has.

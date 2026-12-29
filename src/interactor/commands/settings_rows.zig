@@ -238,23 +238,6 @@ fn layer(a: Allocator, cs: options.Colors, word: ?usize, text: []const u8) !Lit 
     return .{ .ok = out.items };
 }
 
-/// What the rows whose key says too little are called.
-const TITLES = [_][2][]const u8{
-    .{ "hidden", "Visible layers" }, .{ "light", "Light canvas" }, .{ "ui_zoom", "Interface size" },
-};
-
-/// `show_grid` as `Show grid`.
-pub fn title(a: Allocator, key: []const u8) Allocator.Error![]const u8 {
-    assert(key.len > 0);
-    for (TITLES) |t| if (std.mem.eql(u8, key, t[0])) return a.dupe(u8, t[1]);
-    const out = try a.dupe(u8, key);
-    for (out) |*c| {
-        if (c.* == '_' or c.* == '-') c.* = ' ';
-    }
-    out[0] = std.ascii.toUpper(out[0]);
-    return out;
-}
-
 test "controls write the literals the settings file reads back" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
@@ -288,7 +271,6 @@ test "controls write the literals the settings file reads back" {
         .modified = false,
     };
     try eq("{ [3] = \"ff8000\" }", (try literal(a, layers, .settings_color, 3, "#ff8000")).ok);
-    try eq("Show grid", try title(a, "show_grid"));
     try std.testing.expectEqual(@as(usize, 3), rowArg("3-7")[0].?);
     try std.testing.expectEqual(@as(?usize, 7), rowArg("3-7")[1]);
     try std.testing.expectEqual(OPTIONS.len, ORDER.len);

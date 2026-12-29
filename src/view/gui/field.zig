@@ -34,12 +34,14 @@ const LONG_FILE = "Change it in its file, with another program.";
 
 /// Lines a text area grows to with its wrapped text before it scrolls (a chat input's cap).
 pub const AREA_ROWS = 8;
+/// The same of a text of the docs page.
+const DOC_ROWS = 24;
 
 /// Commands that set one value. Leaving their field runs them as Enter does, so what was typed is
 /// never dropped without a word; any other field's command acts (sends, picks, searches), and only
 /// Enter runs it.
 const SETS = [_][]const u8{
-    "cell.set", "docs.var_ok", "settings.set", "settings.step", "view.set_grid", "view.set_snap",
+    "cell.set", "settings.set", "settings.step", "view.set_grid", "view.set_snap",
 };
 
 /// A text field (`area`: a text area, which wraps and grows from one line to `AREA_ROWS`, then
@@ -78,8 +80,10 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     if (focused) keepWhole(ed, value, long) else show(ed, value);
     ed.editor().mode.read_only = long;
     const th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
+    // The docs page's text is written like a document: Enter breaks a line, Ctrl+Enter is done.
+    const text = area and std.mem.startsWith(u8, w.m.s.get(id), "docs.");
     const rows: lcgf.widgets_textarea.Options = .{
-        .rows = .{ .min = 1, .max = AREA_ROWS },
+        .rows = .{ .min = 1, .max = if (text) DOC_ROWS else AREA_ROWS },
         .enter = if (inChat(w, id)) .submit else .newline,
     };
     // The area does not see the keys the composer's menu and chat take.
@@ -96,6 +100,9 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
         w.f.in = &mine;
         w.out.push(.{ .refused = .{ .bytes = in.text.len } });
     }
+    if (text and focused) if (chorded(in.events, ENTER, CTRL)) {
+        return w.out.push(.{ .command = .{ .node = i, .arg = ed.text() } });
+    };
     var cut_buf: [cut.MAX]u8 = undefined;
     const r = if (area)
         lcgf.widgets_textarea.textareaFace(w.f, &th, lid, ed, rows, w.str(i, .label), face)
@@ -217,6 +224,16 @@ fn fits(ed: *Edit, typed: []const u8) bool {
     const kept = ed.text().len - (sel[1] - sel[0]);
     assert(kept <= ui.FIELD_MAX);
     return typed.len <= ui.FIELD_MAX - kept;
+}
+
+const ENTER = 0x28;
+
+/// Whether key `code` went down with exactly `mods` held.
+fn chorded(events: []const KeyEvent, code: u8, mods: u8) bool {
+    for (events) |e| {
+        if (e.kind == .press and e.code == code and @as(u8, @bitCast(e.mods)) == mods) return true;
+    }
+    return false;
 }
 
 /// Copies `events` to `out` with the typed text taken out (an event keeps its place, which the

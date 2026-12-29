@@ -51,6 +51,8 @@ pub fn rebuild(s: *Session, e: *Editor) Allocator.Error!void {
         .version = x.version,
         .icon = x.icon,
         .always = x.always,
+        .categories = x.categories,
+        .asks = x.asks,
     };
     if (s.shown_icons == null) e.store.icons = s.page_icons;
     var bundles: std.ArrayList(items.Bundle) = .empty;
@@ -60,7 +62,7 @@ pub fn rebuild(s: *Session, e: *Editor) Allocator.Error!void {
         .updates = if (s.shown_tags) |j| j.out else &.{},
         .index = s.catalogue(),
         .packs = packs.items,
-        .bundled = &.{"modern"},
+        .bundled = &.{ "modern", "xschem" },
         .off = off.items,
         .builtins = builtins,
     });

@@ -447,6 +447,8 @@ pub const Editor = struct {
 
     /// Replaces the status line.
     pub fn say(e: *Editor, msg: []const u8) Allocator.Error!void {
+        // Whoever says it, a job that ended with nothing else to show too: the window draws it.
+        if (!std.mem.eql(u8, e.status(), msg)) e.flags.status_stale = true;
         try e.session.tabs.say(e.gpa, msg);
         assert(e.status().len <= session_mod.tabs.STATUS_MAX);
     }

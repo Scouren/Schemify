@@ -48,18 +48,23 @@ fn renderParse(ar: Allocator, data: []const u8, rank: ?u8) ![]const u8 {
 /// Inputs seen so far in a golden file, by key.
 const Inputs = std.StringHashMapUnmanaged([]const u8);
 
-/// Checks every entry of one golden file; returns how many it compared.
+/// Checks every entry of one golden file; returns how many it compared. With SCHEMIFY_BLESS=1 the
+/// file is written with what they are now instead.
 fn checkGolden(arena: *std.heap.ArenaAllocator, name: []const u8) !usize {
     const ga = arena.allocator();
     const golden = try common.fixture(ga, name);
     var inputs: Inputs = .empty;
     var it: common.Golden = .{ .rest = golden };
     var checked: usize = 0;
+    const bless = std.testing.environ.getPosix("SCHEMIFY_BLESS") != null;
+    var now: std.ArrayList(u8) = .empty;
     var scratch: std.heap.ArenaAllocator = .init(gpa);
     defer scratch.deinit();
     while (it.next()) |e| {
         _ = scratch.reset(.retain_capacity);
         const ar = scratch.allocator();
+        const was = now.items.len;
+        if (bless) try now.print(ga, "#{s} {d}\n{s}\n", .{ e.key, e.value.len, e.value });
         const sp = std.mem.indexOfScalar(u8, e.key, ' ').?;
         const op = e.key[0..sp];
         const key = e.key[sp + 1 ..];
@@ -76,8 +81,17 @@ fn checkGolden(arena: *std.heap.ArenaAllocator, name: []const u8) !usize {
             continue;
         };
         errdefer std.debug.print("golden {s}: {s}\n", .{ name, e.key });
-        try expectEqualStrings(e.value, got);
         checked += 1;
+        if (!bless) {
+            try expectEqualStrings(e.value, got);
+            continue;
+        }
+        now.shrinkRetainingCapacity(was);
+        try now.print(ga, "#{s} {d}\n{s}\n", .{ e.key, got.len, got });
+    }
+    if (bless) {
+        const path = try std.mem.concat(ga, u8, &.{ "tests/fixtures/format/", name });
+        try std.Io.Dir.cwd().writeFile(std.testing.io, .{ .sub_path = path, .data = now.items });
     }
     return checked;
 }

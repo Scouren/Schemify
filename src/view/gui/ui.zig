@@ -195,6 +195,10 @@ pub const Chrome = struct {
     /// The chat's node with the keyboard, drawn this frame (`keyed.zig`), and last frame's.
     keyed: NodeIx = NO_NODE,
     was_keyed: NodeIx = NO_NODE,
+    /// Tab or an arrow moved the keyboard's focus since the last press, and the node it is on is
+    /// in a list that takes the arrows (`keyed.zig`).
+    tabbed: bool = false,
+    in_list: bool = false,
     /// What each `tabs` row last brought into view (`strip.zig`).
     strips: [4]strip_view.Shown = @splat(.{}),
     /// The form's field last scrolled into view (`scroll.zig`).
@@ -335,16 +339,20 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     if (m.dialog == NO_NODE and ch.menus_len == 0) ch.hl = NO_NODE;
     ch.was_keyed = ch.keyed;
     ch.keyed = NO_NODE;
+    keyed.begin(&w);
     _ = f.open(idOf(m.t, root), s);
     strip_view.begin(ch);
     // Out of sight it still holds the reader's place; gone from the page it holds nothing.
     const output = if (m.s.find(scroll_view.OUTPUT)) |id| nodes.find(id) else null;
     if (output == null) ch.output_held = false;
     walkChildren(&w, root);
-    keyed.ring(&w);
+    if (m.dialog == NO_NODE) keyed.ring(&w);
     f.close();
     field_view.askShown(&w);
-    if (m.dialog != NO_NODE) overlay.dialog(&w, m.dialog);
+    if (m.dialog != NO_NODE) {
+        overlay.dialog(&w, m.dialog);
+        keyed.ring(&w); // over the dialog that has the keyboard
+    }
     overlay.popups(&w);
     overlay.tooltip(&w);
     warnFull(f, ch);
@@ -521,6 +529,8 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     if (w.depth >= DEPTH_MAX) return false;
     const top = w.parent().?;
     var s = look.sized(look.frame(p), p, inOf(top));
+    const along = share_view.along(w, p, top.node);
+    if (!along) s.dir = .y;
     if (kind == .split) s.gap = 0;
     if (kind == .status) s.clip = true; // a long message ends at the window's edge
     if (top.kind == .split) s = split_view.splitCell(w, top.node, i, s);
@@ -540,6 +550,9 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     scroll_view.sideFrame(w, i, top.node, &s);
     const n = w.f.open(idOf(w.m.t, i), s);
     if (kind == .scroll or kind == .tabs) _ = w.f.interact(n, .{ .hover = true });
+    if (kind == .scroll and w.ch.tabbed and keyed.isList(w, i)) {
+        w.f.focusScope(n, lcgf.focus.Scopes.group);
+    }
     // What floats on the canvas takes the presses between its own rows: they are not the canvas's.
     if (top.kind == .canvas and !canvas_view.isTopRow(w, i)) {
         _ = w.f.interact(n, .{ .hover = true, .click = true });
@@ -562,7 +575,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
         .node = i,
         .kind = kind,
         .scroll = s.scroll[1],
-        .row = if (kind == .menubar) true else p.row(),
+        .row = kind == .menubar or along,
         .stretch = p.get(.stretch) != 0,
         .win_first = win.first,
         .win_end = win.end,
@@ -646,6 +659,7 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .parent_row = top.row,
         .stretch = !top.row or top.stretch,
         .open = kind == .tab and t.nodes.items(.end)[i] > i + 1 and w.depth < DEPTH_MAX,
+        .mouse_only = kind == .button and keyed.passes(w, i),
     });
     overlay.tipTarget(w, i, r);
     // The middle button on a tab presses the button in it, which closes it.

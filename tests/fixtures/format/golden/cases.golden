@@ -20,8 +20,8 @@ schemify 1 shbench
   doc f
 >>>>>>> theirs
 
-#difftext header-conflict 24
-~ schemify [attrs: doc]
+#difftext header-conflict 23
+~ schemify: doc d -> f
 
 #in-o header-version 19
 schemify 1 shbench
@@ -38,8 +38,8 @@ schemify 1 shbench
 schemify 2 shbench
   doc x
 
-#difftext header-version 24
-~ schemify [attrs: doc]
+#difftext header-version 28
+~ schemify: doc (none) -> x
 
 #in-o eof-one-empty 43
 schemify 1 shbench
@@ -97,8 +97,8 @@ wire ecrzvq 0 0 1 0
 
 label 0abc 0 0 R0 a
 
-#difftext dup-id-in-a 12
-+ wire 0abc
+#difftext dup-id-in-a 21
++ wire 0abc: 0 0 1 0
 
 #in-o dup-id-in-a-2 19
 schemify 1 shbench
@@ -123,8 +123,8 @@ wire 0abc 0 0 1 0
 
 label 0abc 0 0 R0 a
 
-#difftext dup-id-in-a-2 13
-+ label 0abc
+#difftext dup-id-in-a-2 23
++ label 0abc: 0 0 R0 a
 
 #in-o lock-v2-unknown 48
 schemify 2 lock
@@ -160,8 +160,8 @@ locked lib b git x 0
 future q
 future r
 
-#difftext lock-v2-unknown 15
-+ locked lib b
+#difftext lock-v2-unknown 24
++ locked lib b: git x 0
 
 #in-o comment-conflict 42
 schemify 1 shbench
@@ -193,8 +193,8 @@ wire 0abc 0 0 1 0
 wire 0abc 0 0 1 0
 >>>>>>> theirs
 
-#difftext comment-conflict 23
-~ wire 0abc [comments]
+#difftext comment-conflict 22
+~ wire 0abc: comments
 
 #in-o verbatim-merge-conflict-attr 51
 schemify 1 shbench
@@ -229,8 +229,8 @@ code c ngspice
   | b
   | C
 
-#difftext verbatim-merge-conflict-attr 25
-~ code c [fields] [text]
+#difftext verbatim-merge-conflict-attr 33
+~ code c: spice -> ngspice, text
 
 #in-o rank-conflict-file-order 44
 schemify 1 shbench
@@ -277,8 +277,8 @@ schemify 1 shbench
 schemify 1 shbench
   doc b
 
-#difftext header 24
-~ schemify [attrs: doc]
+#difftext header 23
+~ schemify: doc a -> b
 
 #in-a text-comments 41
 schemify 1 shbench
@@ -296,9 +296,9 @@ prose 0abc
 
 var W 1
 
-#difftext text-comments 39
-~ prose 0abc [text] [comments]
-+ var W
+#difftext text-comments 40
+~ prose 0abc: text, comments
++ var W: 1
 
 #in-a fields-attrs 67
 schemify 1 shbench
@@ -316,8 +316,8 @@ inst 0abc ./b
   at 0 0 R0
   name Y
 
-#difftext fields-attrs 38
-~ inst 0abc [fields] [attrs: W, name]
+#difftext fields-attrs 69
+~ inst 0abc Y: ./a -> ./b, W 1 -> (none), W 2 -> (none), name X -> Y
 
 #in-a lock 38
 schemify 1 lock
@@ -330,9 +330,9 @@ schemify 1 lock
 locked lib a git x 1
 locked plugin a git x 0
 
-#difftext lock 42
-~ locked lib a [fields]
-+ locked plugin a
+#difftext lock 62
+~ locked lib a: git x 0 -> git x 1
++ locked plugin a: git x 0
 
 #in c0-in-quotes 70
 schemify 1 config

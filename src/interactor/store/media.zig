@@ -95,12 +95,12 @@ pub fn readmeWith(
     return .{ .ok = l };
 }
 
-/// What a store page shows (`page`): its README text and the listed images it fetched.
-pub const Page = struct { md: []const u8, media: []const store.Fetched };
+/// What a store page shows (`page`): its README and changelog ("": none) and the images it fetched.
+pub const Page = struct { md: []const u8, log: []const u8 = "", media: []const store.Fetched };
 
 /// The store page of `shown` (its README at `url`, none: null): the README as `readmeWith`
-/// gives it, and its icon, banner, screenshots and listed README images fetched through
-/// `media` (one that fails is left out: its line shows the alt text). In `a`; `shown` must
+/// gives it, its changelog, and its icon, banner, screenshots and listed README images fetched
+/// through `media` (one that fails is left out: its line shows the alt text). In `a`; `shown` must
 /// stay valid while this runs (`ownShown`).
 pub fn page(
     ctx: *const ops.Context,
@@ -124,7 +124,19 @@ pub fn page(
     for (shown.screenshots) |*x| try fetchInto(ctx, a, &out, &x.media, store.SHOT_MAX, cache);
     for (used) |*m| try fetchInto(ctx, a, &out, m, store.SHOT_MAX, cache);
     assert(out.items.len <= 2 + shown.screenshots.len + used.len);
-    return .{ .md = md, .media = out.items };
+    // One that does not load is not there: the page lists the releases then.
+    const log = if (shown.changelog) |u| switch (try readme(ctx, a, u)) {
+        .ok => |t| t,
+        .err => "",
+    } else "";
+    return .{ .md = md, .log = newest(log), .media = out.items };
+}
+
+/// The newest entries of a changelog: a long history is cut at a line.
+pub fn newest(log: []const u8) []const u8 {
+    const most = store.README_MAX / 4;
+    if (log.len <= most) return log;
+    return log[0 .. std.mem.lastIndexOfScalar(u8, log[0..most], '\n') orelse 0];
 }
 
 /// The listed `icons` fetched through `media` (one that fails is left out), in `a`.
@@ -161,6 +173,7 @@ pub fn ownShown(a: Allocator, s: *const store.Shown) Allocator.Error!store.Shown
     var out: store.Shown = .{};
     if (s.icon) |m| out.icon = try ownMedia(a, m);
     if (s.banner) |m| out.banner = try ownMedia(a, m);
+    if (s.changelog) |u| out.changelog = try a.dupe(u8, u);
     const shots = try a.alloc(store.Shot, s.screenshots.len);
     for (shots, s.screenshots) |*d, x| d.* = .{ .media = try ownMedia(a, x.media), .caption = "" };
     out.screenshots = shots;

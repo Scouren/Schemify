@@ -20,6 +20,8 @@ const Event = std.meta.Elem(@TypeOf(@as(lcgf.input.Input, undefined).events));
 /// their own).
 const BODY = "textview.body";
 const HITS = "textview.hits";
+/// The same of a diff, whose added and removed lines have their colours (`text-view-plus`, …).
+const DIFF = "textview.diff";
 /// What a layout check said that could not run.
 const SAID = "layout.said";
 /// A row's height, in font sizes.
@@ -116,7 +118,7 @@ fn chars(text: []const u8, from: u32, n: u32) u32 {
 
 /// Whether node `id` is drawn here.
 pub fn owns(id: []const u8) bool {
-    for ([_][]const u8{ BODY, HITS, SAID }) |x| if (std.mem.eql(u8, id, x)) return true;
+    for ([_][]const u8{ BODY, HITS, DIFF, SAID }) |x| if (std.mem.eql(u8, id, x)) return true;
     return false;
 }
 
@@ -134,7 +136,9 @@ pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
     const px = p.fontPx();
     const wide = cut.monoAdvance() * px;
     const digits = std.fmt.count("{d}", .{std.mem.count(u8, text, "\n") + 1});
-    const numbered = std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), BODY);
+    const name = w.m.s.get(w.m.t.nodes.items(.id)[i]);
+    const diff = std.mem.eql(u8, name, DIFF);
+    const numbered = diff or std.mem.eql(u8, name, BODY);
     const gutter = @round(@as(f32, @floatFromInt(@max(digits, 3))) * wide) + GAP;
     // What stands in a list keeps its rows' inset.
     const inset: f32 = if (std.mem.eql(u8, w.m.s.get(w.m.t.nodes.items(.id)[i]), SAID)) 14 else 0;
@@ -168,7 +172,7 @@ pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
             m.from, m.to = .{ 0, @intCast(text.len) };
         } else f.ctx.platform.clipboard = text[@min(m.from, m.to)..@max(m.from, m.to)];
     };
-    const ink: Ink = .{
+    var ink: Ink = .{
         .all = text,
         .marked = .{ @min(m.from, m.to), @max(m.from, m.to) },
         .grid = g,
@@ -181,8 +185,24 @@ pub fn node(w: *Walk, i: NodeIx, p: look.Props) void {
     while (it.next()) |row| : (k += 1) {
         if (k < first) continue;
         if (k >= first + shown) break;
+        if (diff and row.line > 0) ink.text.color = lineColor(w, p, text[row.from..row.to]);
         draw(f, &ink, row, @as(f32, @floatFromInt(k)) * g.pitch);
     }
+}
+
+/// The colour of line `s` of a diff, by its first character; the heads that name the files are text.
+fn lineColor(w: *const Walk, p: look.Props, s: []const u8) lcgf.types.Color {
+    const plain = p.color(.fg);
+    if (s.len == 0) return plain;
+    for ([_][]const u8{ "+++", "---" }) |head| if (std.mem.startsWith(u8, s, head)) return plain;
+    const class = switch (s[0]) {
+        '+' => "text-view-plus",
+        '-' => "text-view-minus",
+        '@', '~' => "text-view-at",
+        else => return plain,
+    };
+    const sym = w.m.s.find(class) orelse return plain;
+    return look.Props.ofClass(w.m.t, w.m.t.styles.row(sym), .prose).color(.fg);
 }
 
 const Ink = struct {

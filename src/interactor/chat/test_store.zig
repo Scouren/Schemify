@@ -483,7 +483,7 @@ fn enableGmid(fault: IndexFault) !void {
             return x.settled("t1");
         }
     }.f);
-    try t.expect(has(e.store.note, "Store index: "));
+    try t.expect(has(e.store.note, "index was not read: "));
     _ = try w.asked("store.install", "{\"kind\":\"plugin\",\"name\":\"gmid\"}", true);
     try w.until(struct {
         fn f(x: *World) bool {

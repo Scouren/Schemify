@@ -214,6 +214,5 @@ test "doctest: writer quotes, scalar, fnv, diff" {
     try format.diffText(ar, &old, &old, &t);
     try expectEqualStrings("", t.items);
     try format.diffText(ar, &old, &new, &t);
-    try expect(std.mem.startsWith(u8, t.items, "~ inst m1"));
-    try expect(std.mem.endsWith(u8, t.items, "[attrs: W]\n"));
+    try expectEqualStrings("~ inst m1 M1: W 4u -> 6u\n", t.items);
 }

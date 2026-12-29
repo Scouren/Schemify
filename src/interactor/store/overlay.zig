@@ -130,6 +130,26 @@ pub fn Job(comptime T: type) type {
     };
 }
 
+/// Before why the index could not be read.
+const NOT_READ = "The Marketplace's index was not read: ";
+
+/// What curl said without its own name and number: `curl: (6) Could not resolve host: x`.
+fn plain(why: []const u8) []const u8 {
+    var out = why;
+    while (std.mem.cutPrefix(u8, out, "curl: ")) |rest| out = rest;
+    if (out.len < why.len and out.len > 0 and out[0] == '(') {
+        if (std.mem.cut(u8, out, ") ")) |parts| out = parts[1];
+    }
+    return if (out.len > 0) out else why;
+}
+
+test plain {
+    const eq = std.testing.expectEqualStrings;
+    try eq("Could not resolve host: x", plain("curl: curl: (6) Could not resolve host: x"));
+    try eq("cannot run curl: x", plain("cannot run curl: x"));
+    try eq("(signed by another key)", plain("(signed by another key)"));
+}
+
 const Fetched = platform.Res(store.Index);
 const Paged = page_jobs.Paged;
 const Icons = page_jobs.Icons;
@@ -303,7 +323,11 @@ pub const Session = struct {
     // ---- requests ----
 
     fn startRefresh(s: *Session, e: *Editor) Allocator.Error!void {
-        const url = s.setup.url;
+        // The address as Settings has it now; a listing being previewed has none.
+        const url = if (s.preview != null) "" else if (e.cfg) |c|
+            c.table.opts.store_index
+        else
+            s.setup.url;
         if (url.len == 0 or s.setup.keys.len == 0) {
             // No index, or no key that could verify one: what this computer has.
             const none = if (s.preview != null) "" else cmd.NO_INDEX;
@@ -319,7 +343,8 @@ pub const Session = struct {
         const now = s.setup.now orelse @as(i64, @intCast(platform.env.unixMs(s.ctx.io) / 1000));
         const state: ?[]const u8 = if (s.setup.state.len > 0) s.setup.state else null;
         s.refresh = j;
-        s.spawn(j, fetchTask, .{ j, &s.ctx, url, s.setup.keys, state, now });
+        const own = try j.arena.allocator().dupe(u8, url); // Settings may change it meanwhile
+        s.spawn(j, fetchTask, .{ j, &s.ctx, own, s.setup.keys, state, now });
         try listing.rebuild(s, e);
     }
 
@@ -428,7 +453,7 @@ pub const Session = struct {
                 },
                 .err => |why| {
                     try s.setNote("");
-                    try s.note.print(s.gpa, "Store index: {s}", .{why});
+                    try s.note.print(s.gpa, NOT_READ ++ "{s}", .{plain(why)});
                     s.drop(j);
                 },
             }

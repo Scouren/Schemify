@@ -51,7 +51,9 @@ return {
   { "style", "docs-block-sel", dir = "column", pad = 4, pad_y = 2, bg = "e8f0ff" },
   { "style", "prose", font = 15, fg = "202020" },
   { "style", "docs-var", dir = "row", gap = 6, pad = 4, pad_y = 3, bg = "f4f4f4" },
-  { "style", "docs-var-name", fg = "1a3a8a", font = 14 },
+  { "style", "docs-var-name", bg = "ffffff", fg = "1a3a8a", border = 1, border_color = "d0d0d0",
+    width = 110 },
+  { "style", "docs-attr", bg = "ffffff", border = 1, border_color = "d0d0d0", width = 60 },
   { "style", "docs-expr", bg = "ffffff", border = 1, border_color = "d0d0d0", width = 200,
     grow = 1 },
   { "style", "docs-value", fg = "006000", font = 14 },
@@ -83,6 +85,10 @@ return {
   { "style", "dock-title", pad = 4, font = 12 },
   { "style", "dock-button", pad = 5, height = 20, hover_bg = "cfcfcf", radius = 3 },
   { "style", "dock-pane", bg = "f4f4f4", dir = "column", grow = 1 },
+  -- A version control package's Source control pane: its group title, a row's letter, Refresh.
+  { "style", "tree-section", pad = 12, font = 11, height = 23, fg = "707070" },
+  { "style", "scm-mark", pad = 12, font = 12, fg = "707070" },
+  { "style", "scm-refresh", pad = 12, height = 23, font = 12, hover_bg = "e4e4e4" },
   { "style", "dock-note", fg = "555555", pad = 8, pad_y = 8 },
 
   -- ui-shell (area A): the bottom dock's tabs, and the rows of the Explorer, Search, Source
@@ -418,6 +424,9 @@ return {
   { "style", "text-pane", grow = 1, dir = "column", bg = "ffffff" },
   { "style", "text-view", grow = 1, dir = "column", bg = "ffffff", pad = 12, pad_y = 8 },
   { "style", "text-view-body", font = 13, fg = "202020", accel_fg = "808080", active_bg = "b4d5fe" },
+  { "style", "text-view-plus", font = 13, fg = "@chat-ok" },
+  { "style", "text-view-minus", font = 13, fg = "@chat-bad" },
+  { "style", "text-view-at", font = 13, fg = "@chat-primary" },
   { "style", "text_area", bg = "ffffff", border = 1, pad = 6, pad_y = 6, font = 13 },
   { "style", "status", bg = "d9d9d9", dir = "row", height = 26, pad = 4, gap = 6 },
   { "style", "status-field", bg = "98fb98", width = 52, pad = 4, pad_y = 1, border = 1 },
@@ -1383,7 +1392,7 @@ return {
   { "node", "dialog.store.sort.name", "item", parent = "dialog.store.sort", label = "name",
     command = "store.sort.name" },
   { "node", "dialog.store.list", "scroll", parent = "dialog.store.side", style = "store-list" },
-  { "node", "dialog.store.note", "label", parent = "dialog.store.side", style = "store-note" },
+  { "node", "dialog.store.note", "prose", parent = "dialog.store.side", style = "store-note" },
   { "node", "dialog.store.edge", "panel", parent = "dialog.store", style = "store-edge" },
   { "node", "dialog.store.main", "panel", parent = "dialog.store", style = "store-main" },
   { "node", "dialog.store.strip", "panel", parent = "dialog.store.main", style = "settings-head" },
@@ -1545,7 +1554,8 @@ return {
   -- set the shape and the light colours; themes recolour them.
   { "style", "store", pad = 0, pad_y = 0, radius = 0, grow = 1, bg = "ffffff", dir = "row",
     stretch = 1, gap = 0, border = 0 },
-  { "style", "store-side", bg = "f3f3f3", dir = "column", width = 360, pad = 0, gap = 0 },
+  { "style", "store-side", bg = "f3f3f3", dir = "column", width = 360, max_share = 42,
+    min_width = 320, pad = 0, gap = 0 },
 
   -- BEGIN tab classes (docs/plugins/tabs.md)
   { "style", "store-side-page", bg = "ffffff", dir = "column", grow = 1, pad = 0, gap = 0 },
@@ -1554,7 +1564,7 @@ return {
   -- (docs/plugins/tabs.md): a page made of these looks like the editor in every theme.
   { "style", "tab-page", dir = "column", pad = 28, pad_y = 18, gap = 14 },
   { "style", "tab-split", dir = "row", gap = 28, stretch = 1 },
-  { "style", "tab-side", dir = "column", width = 330, gap = 0 },
+  { "style", "tab-side", dir = "column", width = 330, max_share = 34, gap = 0 },
   { "style", "tab-col", dir = "column", grow = 1, gap = 10 },
   { "style", "tab-row", dir = "row", gap = 8 },
   { "style", "tab-group", font = 11, face = "bold", fg = "707070", pad = 12, pad_y = 7 },
@@ -1626,7 +1636,7 @@ return {
   { "style", "store-act-ghost", font = 11, pad = 8, height = 18, radius = 2, border = 0,
     bg = "e0e0e0", fg = "505050" },
   { "style", "store-rule", height = 1, bg = "00000000" },
-  { "style", "store-note", font = 11, fg = "808080", pad = 14, pad_y = 5, height = 22 },
+  { "style", "store-note", font = 11, fg = "808080", pad = 14, pad_y = 5 },
   { "style", "store-hint", font = 13, fg = "707070", pad = 26, pad_y = 20 },
   { "style", "store-card", dir = "column", pad = 14, pad_y = 8, gap = 4 },
   { "style", "store-form-field", width = 0, grow = 1, font = 12, border = 1,
@@ -1649,7 +1659,8 @@ return {
     border_color = "005fb8", fg = "616161", active_fg = "1f1f1f", hover_fg = "1f1f1f",
     bg = "00000000", active_bg = "00000000", hover_bg = "00000000" },
   { "style", "store-ptabrule", height = 1, bg = "e5e5e5" },
-  { "style", "store-d-body", stretch = 1, dir = "row", pad = 28, pad_y = 16, gap = 28 },
+  { "style", "store-d-body", stretch = 1, dir = "row", stack = 600, pad = 28, pad_y = 16,
+    gap = 28 },
   { "style", "store-d-main", dir = "column", grow = 1, gap = 8 },
   { "style", "store-d-side", dir = "column", width = 260, gap = 6 },
   { "style", "store-d-readme", font = 13 },

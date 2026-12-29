@@ -69,7 +69,10 @@ fn fromNode(a: Allocator, e: *const Editor, node: []const u8) Allocator.Error![]
 pub fn runTools(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocator.Error!bool {
     assert(cmd.name().len > 0);
     switch (cmd) {
-        .pdk_local_field => try localField(e, arg, node),
+        .pdk_local_field => {
+            e.store.pdks.local_why = ""; // of what was there before
+            try localField(e, arg, node);
+        },
         .pdk_local_add => try localAdd(e, arg),
         .sim_form => try form(e, arg, node),
         .sim_save => try save(e),
@@ -243,18 +246,17 @@ fn setField(e: *Editor, f: view.Field, text: []const u8) Allocator.Error!void {
 }
 
 /// The form's row as the session saves and checks it; null: said why not.
-fn formRow(e: *Editor, comptime cmd: []const u8) Allocator.Error!?view.SimSave {
+fn formRow(e: *Editor) Allocator.Error!?view.SimSave {
     const s = &e.store;
-    comptime assert(std.mem.startsWith(u8, cmd, "sim."));
     if (s.field(.kind).len == 0) {
-        try e.say(cmd ++ ": name it, or pick a program, first");
+        try e.say("Give it a name first");
         return null;
     }
     const a = s.req_arena.allocator();
     var env: std.ArrayList([2][]const u8) = .empty;
     for (try words(a, s.field(.env))) |w| {
         const eq = std.mem.indexOfScalar(u8, w, '=') orelse {
-            try e.sayf(cmd ++ ": env is NAME=value words, not `{s}`", .{w});
+            try e.sayf("Environment takes NAME=value words, not {s}", .{w});
             return null;
         };
         try env.append(a, .{ w[0..eq], w[eq + 1 ..] });
@@ -273,12 +275,12 @@ fn formRow(e: *Editor, comptime cmd: []const u8) Allocator.Error!?view.SimSave {
             n += x.len;
         }
         if (n > 0) return row;
-        try e.say(cmd ++ ": give the arguments of at least one check");
+        try e.say("Give the arguments of at least one check");
         return null;
     }
     const mine = s.form_for != .known;
     if (mine and s.field(.grammar).len == 0) {
-        try e.say(cmd ++ ": say what it reads: a simulator's netlists, or your grammar file");
+        try e.say("Say what it reads: a simulator's netlists, or your grammar file");
         return null;
     }
     return .{
@@ -302,7 +304,7 @@ fn words(a: Allocator, text: []const u8) Allocator.Error![]const []const u8 {
 
 /// Save: the form's row to the session (`sim.save`).
 fn save(e: *Editor) Allocator.Error!void {
-    const row = try formRow(e, "sim.save") orelse return;
+    const row = try formRow(e) orelse return;
     if (e.store.form_for == .new) for (e.store.choices) |c| if (std.mem.eql(u8, c.name, row.kind)) {
         return e.sayf("{s} is taken: give yours another name", .{row.kind});
     };
@@ -316,13 +318,13 @@ fn save(e: *Editor) Allocator.Error!void {
 /// Check: the form's simulator on a small circuit, any other program once with its version flag
 /// (`sim.probe`), here or on its host.
 fn probe(e: *Editor) Allocator.Error!void {
-    const row = try formRow(e, "sim.probe") orelse return;
+    const row = try formRow(e) orelse return;
     try e.store.reqs.append(e.gpa, .{ .sim_probe = row });
 }
 
 /// Forget: the tools-file row of the form's program on its host (`sim.forget`).
 fn forget(e: *Editor) Allocator.Error!void {
-    if (e.store.field(.kind).len == 0) return e.say("sim.forget: pick a program in the list first");
+    if (e.store.field(.kind).len == 0) return e.say("Pick a program in the list first");
     const a = e.store.req_arena.allocator();
     try e.store.reqs.append(e.gpa, .{ .sim_forget = .{
         .kind = try a.dupe(u8, e.store.field(.kind)),

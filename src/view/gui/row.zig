@@ -48,6 +48,8 @@ pub const Row = struct {
     active: bool = false,
     /// Takes clicks (it has a command, opens a menu, or is an item).
     clickable: bool = false,
+    /// The keyboard goes past it.
+    mouse_only: bool = false,
     /// It only says whether the pointer rests on it (a label with a tooltip).
     rests: bool = false,
     arrow: Arrow = .none,
@@ -72,7 +74,7 @@ pub fn row(f: *Frame, r: Row) Response {
     const node = f.open(r.id, s);
     const live = r.clickable and !r.disabled;
     const resp: Response = if (live)
-        f.interact(node, .button)
+        f.interact(node, if (r.mouse_only) .{ .hover = true, .click = true } else .button)
     else if (r.rests) f.interact(node, .{ .hover = true }) else .{};
     const c = colors(r, resp.hovered and live);
     const fg = c[1];

@@ -12,8 +12,8 @@ person's own credentials and ssh agent.
 | **Package file** (`.schemify-plugin`) | one plugin by mail or file share, or a machine with no git |
 
 All three are on the store's **Plugins** tab, at the bottom: *From your organisation*. Put the
-location in the field and press **Install bundle…**, **Install from git…** or **Install from
-file…**. Every one shows all the permissions first and installs nothing until the person allows it.
+location in the field and press **Install bundle**, **Install from git** or **Install from
+file**. Every one shows all the permissions first and installs nothing until the person allows it.
 No plugin, script or agent can press these buttons.
 
 ## Online, for your company only: a bundle in a private repository
@@ -47,7 +47,7 @@ the location with a tag: `…/schemify-plugins.git#v1.4.0`.
 
 ## One plugin from git
 
-Type `<repository> <tag>` and press **Install from git…**. The install is pinned to that tag's
+Type `<repository> <tag>` and press **Install from git**. The install is pinned to that tag's
 commit. To publish an update, push a higher version tag: *Check for updates* then offers **Update
 to <tag>**.
 

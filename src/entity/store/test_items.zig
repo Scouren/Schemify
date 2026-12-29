@@ -34,13 +34,21 @@ test "search ranks name over summary and filters tab and category" {
         item("paper", .theme, "Light canvas for printing", &.{"light"}),
         item("sizer", .plugin, "Transistor sizing helper", &.{"sizing"}),
     };
-    try expectRank(&list, .plugin, null, "", &.{ 0, 1, 2, 4 });
+    try expectRank(&list, .plugin, null, "", &.{ 0, 1, 2, 3, 4 }); // themes are among them
+    try expectRank(&list, .plugin, items_mod.THEMES, "", &.{3});
     try expectRank(&list, .theme, null, "", &.{3});
     try expectRank(&list, .plugin, null, "GMID", &.{ 1, 2 });
     try expectRank(&list, .plugin, null, "siz", &.{ 4, 1, 2 });
     try expectRank(&list, .plugin, "interop", "", &.{0});
     try expectRank(&list, .plugin, null, "gmid curves", &.{2});
     try expectRank(&list, .plugin, null, "zzz", &.{});
+}
+
+test "a bundled theme is found by the name it is shown with" {
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const got = try items_mod.items(arena.allocator(), .{ .bundled = &.{ "modern", "xschem" } });
+    try expectRank(got, .plugin, null, "xschem classic", &.{1});
 }
 
 test "hand-written specs win and updates come from the index" {

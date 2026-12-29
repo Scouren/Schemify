@@ -48,6 +48,8 @@ pub const Inputs = struct {
     s: *const Store,
     shown: Shown,
     cell: ?[]const u8 = null,
+    /// The id of the theme the window has.
+    theme: []const u8 = "",
     dyn: ?*const toolcenter.Dynamic = null,
 };
 
@@ -70,15 +72,17 @@ pub fn grants(w: *Writer, c: cmd.Consent) Error!void {
     assert(c.name.len > 0);
     try w.print("set core.grants.title label \"{s} ", .{c.verb});
     try rec.escape(w, c.name);
-    try w.writeByte(' ');
+    if (c.version.len > 0) try w.writeByte(' ');
     try rec.escape(w, c.version);
     const program = c.program.len > 0;
-    try w.writeAll(if (program) ": what happens\"\n" else ": it asks for\"\n");
+    try w.writeAll(if (program)
+        ": what happens\"\n"
+    else if (c.rows.len == 0) "\"\n" else ": it asks for\"\n");
     var verb: [16]u8 = undefined;
     const low = std.ascii.lowerString(&verb, c.verb[0..@min(c.verb.len, verb.len)]);
     try w.print("set core.grants.ok label \"Allow & {s}\"\n", .{low});
     if (c.rows.len == 0) try w.writeAll("node core.grants.row.none label\n  parent core.grants.list\n" ++
-        "  label \"No permissions: it runs sandboxed with none\"\n  style core.row\n");
+        "  label \"It asks for no permission\"\n  style core.row\n");
     for (c.rows, 0..) |r, i| {
         try w.print("node core.grants.row.{d} label\n  parent core.grants.list\n  label \"", .{i});
         if (r.new) try w.writeAll("NEW  ");
@@ -148,8 +152,8 @@ fn frame(w: *Writer, in: Inputs, a: Allocator) Error!void {
     try pack_tab.strip(w, s, a);
     var installed: usize = 0;
     var updates: usize = 0;
-    for (s.items) |it| {
-        installed += @intFromBool(it.have.installed());
+    for (s.items) |*it| {
+        installed += @intFromBool(it.here() and Tab.plugin.lists(it.kind));
         updates += @intFromBool(it.update != null);
     }
     try w.print("set dialog.store.n.installed label \"Installed {d}\"\n", .{installed});
@@ -162,10 +166,10 @@ fn frame(w: *Writer, in: Inputs, a: Allocator) Error!void {
     }
     try w.writeAll("set dialog.store.search value ");
     try rec.quote(w, v.query);
-    try w.writeAll("\nset dialog.store.note label ");
+    try w.writeAll("\nset dialog.store.note value ");
     try rec.quote(w, s.note);
     try w.print("\nset dialog.store.sort label \"Sort: {s}\"\n", .{if (v.by_name) "name" else "installs"});
-    try categories(w, cmd.CHIPS[@backingInt(v.tab)], v.category);
+    try categories(w, s);
     switch (v.tab) {
         .plugin, .theme => {
             if (s.list == .preview) try label(w, "dialog.store.preview", "dialog.store.list", cmd.PREVIEW_BANNER, "store-banner");
@@ -183,7 +187,7 @@ fn frame(w: *Writer, in: Inputs, a: Allocator) Error!void {
         try w.writeAll("set dialog.store.doc.title label ");
         try rec.quote(w, try cat(a, if (v.tab == .theme) "Theme: " else "Package: ", try page.title(a, it)));
         try w.writeByte('\n');
-        try page.packagePage(w, s, it, in.dyn, a);
+        try page.packagePage(w, in, it, a);
     } else try label(w, "dialog.store.d.none", "dialog.store.detail", "Pick a package to see its page", "store-hint");
 }
 
@@ -200,9 +204,8 @@ fn packageList(w: *Writer, in: Inputs, a: Allocator) Error!void {
     var groups: [3]std.ArrayList(u32) = .{ .empty, .empty, .empty };
     for (ranked) |i| {
         const it = list[i];
-        const mine = it.have.installed() or (it.have == .builtin and !it.have.builtin);
         const pick = v.tab == .plugin and cell != null and anyOf(it.categories, &FOR_A_CELL);
-        try groups[if (mine) 0 else if (pick) 1 else 2].append(a, i);
+        try groups[if (it.here()) 0 else if (pick) 1 else 2].append(a, i);
     }
     const for_cell = try std.fmt.allocPrint(a, "Recommended for {s}", .{cell orelse ""});
     const titles = [_][]const u8{ "Installed", for_cell, "Available" };
@@ -223,17 +226,24 @@ fn privateForm(w: *Writer, s: *const Store, a: Allocator) Error!void {
     const f = "dialog.store.own";
     try section(w, a, 3, "From your organisation", 0);
     try panel(w, f, "dialog.store.list", "store-card");
+    // What it takes, then what came of it, over the field: under the buttons it would be out of
+    // sight at the list's end.
+    const about = "A package's file, a git repository and its tag, or a bundle of packages";
+    try rec.node(w, "dialog.store.from.said", "prose", f);
+    try rec.attr(w, "value", if (s.from_said.len > 0) s.from_said else about);
+    try rec.attr(w, "style", if (s.from_bad) "core.slot-bad" else "core.slot-note");
     try rec.node(w, "dialog.store.from", "text_input", f);
     try rec.attr(w, "value", s.from);
     try rec.attr(w, "input", "store.from");
     try rec.attr(w, "command", "store.from");
     try rec.attr(w, "style", "store-form-field");
+    try rec.attr(w, "label", "/path/file.schemify-plugin or https://…");
     try rec.attr(w, "tooltip", "A .schemify-plugin file, a git repository (and a tag), or a " ++
         "bundle. Your own git credentials are used; Schemify stores no passwords");
     for ([_][2][]const u8{
-        .{ "core.store.file", "Install from file…" },
-        .{ "core.store.git", "Install from git…" },
-        .{ "core.store.bundle", "Install bundle…" },
+        .{ "core.store.file", "Install from file" },
+        .{ "core.store.git", "Install from git" },
+        .{ "core.store.bundle", "Install bundle" },
     }) |b| {
         try rec.node(w, b[0], "button", f);
         try rec.attr(w, "label", b[1]);
@@ -293,14 +303,9 @@ fn packageTile(w: *Writer, s: *const Store, a: Allocator, i: u32, it: *const Ite
     try rec.panel(w, id, "dialog.store.list", if (on) "store-tile-on" else "store-tile");
     try w.print("  command store.pick.{d}\n  checked {d}\n", .{ i, @intFromBool(on) });
     const icon = try std.fmt.allocPrint(a, "store.c.dialog-store-it-{d}", .{i});
-    var bg = iconColor(it.name);
-    if (theme) for (it.shown.tokens) |tk| if (std.mem.eql(u8, tk.name, "canvas.bg")) {
-        bg = tk.rgb;
-    };
-    try colorStyle(w, icon, "store-icon", bg, theme);
-    const letters = initials(it.name);
-    const letters_t = if (theme) "" else std.mem.trimEnd(u8, &letters, " ");
-    try iconNode(w, s, a, .{ try cat(a, parts, ".icon"), id }, letters_t, icon, it.shown.icon);
+    const face = try faceOf(a, it);
+    try colorStyle(w, icon, "store-icon", face.bg, theme);
+    try iconNode(w, s, a, .{ try cat(a, parts, ".icon"), id }, face.letters, icon, it.shown.icon);
     const col = try cat(a, parts, ".col");
     try panel(w, col, id, "store-tile-col");
     const l1 = try cat(a, parts, ".l1");
@@ -325,12 +330,24 @@ fn packageTile(w: *Writer, s: *const Store, a: Allocator, i: u32, it: *const Ite
     try panel(w, try cat(a, parts, ".rule"), "dialog.store.list", "store-rule");
 }
 
+/// The box an item without a picture has: a theme's canvas colour, else its letters on a colour of
+/// its name.
+pub const Face = struct { bg: u32, letters: []const u8 };
+
+pub fn faceOf(a: Allocator, it: *const Item) Allocator.Error!Face {
+    for (it.shown.tokens) |tk| if (it.kind == .theme and std.mem.eql(u8, tk.name, "canvas.bg")) {
+        return .{ .bg = tk.rgb, .letters = "" };
+    };
+    const letters = try a.dupe(u8, &initials(try page.title(a, it)));
+    return .{ .bg = iconColor(it.name), .letters = std.mem.trimEnd(u8, letters, " ") };
+}
+
 /// Whether the item's publisher carries the verified tick.
 pub fn trusted(it: *const Item) bool {
     return it.shown.verified or std.mem.eql(u8, it.publisher, store.items.FIRST_PARTY);
 }
 
-/// Section `k` of the list: its upper-case title and its count at the right.
+/// Section `k` of the list: its upper-case title and its count at the right (0: it counts none).
 pub fn section(w: *Writer, a: Allocator, k: usize, title: []const u8, n: usize) Error!void {
     assert(title.len > 0);
     const row = try std.fmt.allocPrint(a, "dialog.store.secrow.{d}", .{k});
@@ -345,12 +362,15 @@ pub fn section(w: *Writer, a: Allocator, k: usize, title: []const u8, n: usize) 
     try label(w, try std.fmt.allocPrint(a, "dialog.store.sec.{d}", .{k}), row, up, "store-section");
     try panel(w, try cat(a, row, ".sp"), row, "spacer");
     const count = try std.fmt.allocPrint(a, "{d}", .{n});
-    try label(w, try std.fmt.allocPrint(a, "dialog.store.secn.{d}", .{k}), row, count, "store-badge");
+    const badge = try std.fmt.allocPrint(a, "dialog.store.secn.{d}", .{k});
+    if (n > 0) try label(w, badge, row, count, "store-badge");
     try panel(w, try cat(a, row, ".pad"), row, "store-secpad"); // room for the scroll bar
 }
 
-/// The category filter: a dropdown of `words` (after All), `on` checked.
-fn categories(w: *Writer, words: []const []const u8, on: ?[]const u8) Error!void {
+/// The category filter: a dropdown of the tab's words some package of it has, after All.
+fn categories(w: *Writer, s: *const Store) Error!void {
+    const words = cmd.CHIPS[@backingInt(s.view.tab)];
+    const on = s.view.category;
     assert(words.len > 0);
     const id = "dialog.store.cats.menu";
     try rec.node(w, id, "dropdown", "dialog.store.cats");
@@ -359,6 +379,10 @@ fn categories(w: *Writer, words: []const []const u8, on: ?[]const u8) Error!void
     try rec.attr(w, "style", "store-sort");
     for (0..words.len + 1) |k| {
         const word = if (k == 0) "all" else words[k - 1];
+        const some = for (s.items) |*it| {
+            if (s.view.tab.lists(it.kind) and it.in(word)) break true;
+        } else k == 0;
+        if (!some) continue;
         const checked = if (k == 0) on == null else (on != null and std.mem.eql(u8, on.?, word));
         try w.print("node dialog.store.cat.{s} item\n  parent " ++ id ++ "\n  label ", .{word});
         try rec.quote(w, chipLabel(word));
@@ -377,10 +401,11 @@ fn chipLabel(word: []const u8) []const u8 {
         .{ "licensed", "Licensed" },     .{ "open", "Open" },
         .{ "predictive", "Predictive" }, .{ "nda", "NDA" },
         .{ "signoff", "Sign-off" },      .{ "version-control", "Version control" },
-        .{ "sizing", "Sizing" },         .{ "interop", "Interop" },
-        .{ "layout", "Layout" },         .{ "simulation", "Simulation" },
-        .{ "docs", "Docs" },             .{ "agent", "Agent" },
-        .{ "dark", "Dark" },             .{ "light", "Light" },
+        .{ "sizing", "Sizing" },         .{ "interop", "Import and export" },
+        .{ "verification", "Checks" },   .{ "layout", "Layout" },
+        .{ "simulation", "Simulation" }, .{ "docs", "Docs" },
+        .{ "agent", "Agent" },           .{ "dark", "Dark" },
+        .{ "light", "Light" },           .{ store.items.THEMES, "Themes" },
     };
     for (names) |n| if (std.mem.eql(u8, n[0], word)) return n[1];
     return word;

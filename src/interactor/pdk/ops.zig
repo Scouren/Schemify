@@ -132,7 +132,7 @@ fn installed(a: Allocator, fv: Fv, ran: ?install.Failure) Allocator.Error!Outcom
     const f, const v = .{ fv.family, fv.version };
     const failure = ran orelse return .{ .message = try std.fmt.allocPrint(
         a,
-        "installed {0s} {1s}: Use (pdk.use) makes it this project's kit",
+        "installed {0s} {1s}: Use in this project (pdk.use) makes it the kit here",
         .{ f, v },
     ) };
     const m = try std.fmt.allocPrint(a, "pdk.install {s} {s}: {s} failed ({s}) {s}", .{

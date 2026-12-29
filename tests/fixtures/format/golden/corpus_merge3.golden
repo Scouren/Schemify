@@ -111,59 +111,59 @@ si
 
 t 2kq9v 30 -560 R90d ./ VDo
 
-#difftext crash-13af0e2c 747
-~ schemify [attrs: config, fa3k0q]
-- inst 6pz0rt
-- wire 5mhv0q
-- text rm1e
-- text rm1e
+#difftext crash-13af0e2c 1860
+~ schemify: config default -> (none), fa3k0q (none) -> -60 -160 R0 IBIAS
+- inst 6pz0rt V1: core:vsource
+- wire 5mhv0q: -300 -60 -300 60
+- text rm1e: 140 -380 R0 OUT
+- text rm1e: 140 -380 R0 OUT
 - spec gbw
-- code control
-- ns2kq9vd ./ota5t
-- port 30
-- port 5c0d2r
-- port 5c0d2r
-- port 5c0d2r
-- port 5c0d2r
-- port 5c0d2r
-- port 5c0d2r
-- port 8tj4wh
-- port 8tj4wh
-- port 8tj4wh
-- port 8tj4wh
-- port 8tj4wh
-- port 8tj4wh
-- port c7rm1e
-- port c7rm1e
-- port c7rm1e
-- port c7rm1e
-- port c7rm1e
-- port c7rm1e
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-- port fa3k0q
-~ port mx0k2p [fields]
-- port mx0k2p
-- port mx0k2p
-- port mx0k2p
-- port mx0k2p
-- port mx0k2p
-- port qz81ty
-- port qz81ty
-- port qz81ty
-- port qz81ty
-- port qz81ty
-- port qz81ty
-- porv fa3k0q
-- porvschemify 1
+- code control: spice
+- ns2kq9vd ./ota5t X1
+- port 30: -100 R270 VSSv1140 -380 R0 OUT
+- port 5c0d2r: -120 -300 R0 INP
+- port 5c0d2r: -120 -300 R0 INP
+- port 5c0d2r: -120 -300 R0 INP
+- port 5c0d2r: -120 -300 R0 INP
+- port 5c0d2r: -120 -300 R0 INP
+- port 5c0d2r: -120 -300 R0 INP
+- port 8tj4wh: 200 -300 R0 INN
+- port 8tj4wh: 200 -300 R0 INN
+- port 8tj4wh: 200 -300 R0 INN
+- port 8tj4wh: 200 -300 R0 INN
+- port 8tj4wh: 200 -300 R0 INN
+- port 8tj4wh: 200 -300 R0 INN
+- port c7rm1e: 140 -380 R0 OUT
+- port c7rm1e: 140 -380 R0 OUT
+- port c7rm1e: 140 -380 Rccccccccccccccccccccccccccccccccccccccccccccccccccc0 OUT
+- port c7rm1e: 140 -380 R0 OUT
+- port c7rm1e: 140 -380 R0 OUT
+- port c7rm1e: 140 -380 R0 OUT
+- port fa3k0q: -60 -160 R0 IBIAS
+- port fa3k0q: -60 -160 R0 IBIAS
+- port fa3k0q: -60 -160 R0 IBIAS
+- port fa3k0q: -60 -1xt 0zx2fh 80 0cts a schematic net to the rank-1 pin of the same name.
+- port fa3k0q: -60 -160 R0 IBIAS
+- port fa3k0q: -60 -160 R0 IBIAS
+- port fa3k0q: -60 -1xt 0zx2fh 80 0cts a schematic net to the rank-1 pin of the same name.
+- port fa3k0q: -60 -160 R0 IBIAS
+~ port mx0k2p: 30 -560 R90 VDD -> config defaulnt
+- port mx0k2p: 30 -560 R90 VDD
+- port mx0k2p: 30 -560 R90 VDD
+- port mx0k2p: 30 -560 R90 VDD
+- port mx0k2p: 30 -560 R90 VDD
+- port mx0k2p: 30 -560 R90 VDD
+- port qz81ty: 30 -100 R270 VSS
+- port qz81ty: 30 -100 Re.
+- port qz81ty: 30 -100 R270 VSSv1140 -380 R0 OUT
+- port qz81ty: 30 -100 Re.
+- port qz81ty: 30 -100 Re.
+- port qz81ty: 30 -100 R270 VSS
+- porv fa3k0q: -60 -160 R0 IBIAS
+- porvschemify 1: shbench
 + si
-- steA port
-+ t 2kq9v
+- steA port: connects a schematic net to the rank-1 pin of the same name.
++ t 2kq9v: 30 -560 R90d ./ VDo
 - t i
 
 #in-o crash-dceebe51 894
@@ -443,26 +443,26 @@ si
 t 2kq9v 30 -560 R90d ./ VDo
 >>>>>>> theirs
 
-#difftext crash-dceebe51 319
-~ schemify [attrs: config, corner, doc, uniault]
-- text rm2e
+#difftext crash-dceebe51 675
+~ schemify: config default -> (none), corner tt -> (none), doc OTA open-loop AC gain -> OTA open-loop Ahen vdb*out)=0"), uniault (none) -> (none)
+- text rm2e: 140 -380 R0 OUT
 - spec gbw
-- code control
+- code control: spice
 + li0 INN
-- line -80
-- line 60
-+ port c7rm1e
-+ port c7rm1e
-~ port mx0k2p [comments]
-~ port mx0k2p [fields]
-- port qz8
-~ port qz81ty [fields] [attrs: aNP]
-- portntrol c7rm1e
-- porvschemify 1
-- s5xtt-5e -28
+- line -80: 20 -60 20
+- line 60: 0 80 0
++ port c7rm1e: 140 -380 R0 OUT
++ port c7rm1e: 140 -380 R0 OUTc OTA open-loop AC gain
+~ port mx0k2p: comments
+~ port mx0k2p: 30 -560 R90 VDD -> config defaulnt
+- port qz8: -300 R0 INP
+~ port qz81ty: 30 -100 R270 VSS -> 30 -100 R270 VSSv1140 -380:pfet_01v8, aNP (none) -> (none)
+- portntrol c7rm1e: 140 -380 R0 OUT
+- porvschemify 1: shbench
+- s5xtt-5e -28: R0 +
 + si
-- stext -55
-+ t 2kq9v
+- stext -55: 12 R0 -
++ t 2kq9v: 30 -560 R90d ./ VDo
 
 #in-o crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 726
 schemify 1 shbench
@@ -817,18 +817,18 @@ corner ff
   temp -40
 >>>>>>> theirs
 
-#difftext crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 215
-~ schemify [attrs: at, config, cor_01v8, corner]
-+ inst 1j446r
-~ inst 2kq9vd [comments]
-+ inst 4t80
-+ inst 4tyd1p
-+ wire 0d2k1m
-+ wire 0d2k1m
-+ wire 7q3vxa
-+ text r0m2ve
-+ constraint s4m3tr
-~ corner ff [attrs: lib]
+#difftext crash-ded040dcdf57f2606bc8f2698422a6978cee80c7 594
+~ schemify: at (none) -> -60 -4er touches them., config default -> (none), cor_01v8 (none) -> (none), corner tt -> (none)
++ inst 1j446r M4: sky130:nfet_01v8
+~ inst 2kq9vd X1: comments
++ inst 4t80 M5: 01v8
++ inst 4tyd1p M4: sky130:pfet_01v8
++ wire 0d2k1m: -40 -450 100 -450
++ wire 0d2k1m: -40 -450 100 -450
++ wire 7q3vxa: 100 -270 100 -190
++ text r0m2ve: -150 -620 R0 Gm stage: keep M1/M2 common-centroid
++ constraint s4m3tr: match
+~ corner ff: lib (none) -> ${PDK_ROOT}/sky130A/libs.tech/clibombined/sky130.lib.spice ff, lib ${PDK_ROOT}/sky130A/libs.tech/combined/sky130.lib.spice ff -> (none)
 
 #in ota5t.shcomp 2026
 schemify 1 shcomp

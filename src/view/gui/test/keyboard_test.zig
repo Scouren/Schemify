@@ -282,3 +282,62 @@ test "a cell of the library still draws as itself after the library is indexed a
     try t.expect(std.mem.startsWith(u8, e.status(), "project reloaded"));
     for (before, 0..) |b, k| try t.expectEqual(b, e.scene.objs.bbox(k));
 }
+
+/// The node with the keyboard after `keys` (USB HID codes) in a run of their own; "": none.
+fn keyedBy(app: *App, keys: []const u8) ![]const u8 {
+    var rec: std.ArrayList(u8) = .empty;
+    defer rec.deinit(t.allocator);
+    try rec.appendSlice(t.allocator, START);
+    for (keys) |k| try rec.print(t.allocator, "press {d}\nframe\nframe\n", .{k});
+    _ = try replay.run(app, rec.items);
+    const sc = app.ed.?;
+    if (sc.chrome.keyed == @import("../../../entity/ui/ui.zig").NO_NODE) return "";
+    return sc.strings.get(sc.tables.nodes.items(.id)[sc.chrome.keyed]);
+}
+
+/// Gives node `name` the toolkit's keyboard in the next run.
+fn focused(sc: *Screen, name: []const u8) void {
+    const i = sc.tables.nodes.find(sc.strings.find(name).?).?;
+    sc.toolkit_focus = gui.ui.idOf(&sc.tables, i);
+}
+
+const TAB = 43;
+const ENTER = 40;
+const DOWN = 81;
+
+test "Tab walks a dialog's rows and the Explorer's list, whose arrows walk it; Enter presses" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    try run(&sc.ed, "view.settings", "");
+    const tabs: [16]u8 = @splat(TAB);
+    const n = for (1..12) |n| {
+        if (std.mem.eql(u8, try keyedBy(&app, tabs[0..n]), "dialog.settings.nav.0")) break n;
+    } else return error.NotReached;
+    try t.expect(sc.ed.settings.group == null);
+    var keys = tabs;
+    keys[n] = ENTER;
+    _ = try keyedBy(&app, keys[0 .. n + 1]);
+    try t.expectEqualStrings("Canvas", sc.ed.settings.group.?);
+    try run(&sc.ed, "settings.cancel", "");
+    // The canvas has the keyboard until Tab: Enter there presses no row.
+    try run(&sc.ed, "view.pane.explorer", "");
+    try t.expectEqualStrings("", try keyedBy(&app, &.{ENTER}));
+    const m = for (1..8) |m| { // from the last button of the icon bar
+        focused(sc, "activity.settings");
+        if (std.mem.startsWith(u8, try keyedBy(&app, tabs[0..m]), "explorer.")) break m;
+    } else return error.NotReached;
+    focused(sc, "activity.settings");
+    var first: [64]u8 = undefined;
+    const from = try std.fmt.bufPrint(&first, "{s}", .{try keyedBy(&app, tabs[0..m])});
+    const cam = sc.ed.camera();
+    keys = tabs;
+    keys[m] = DOWN;
+    focused(sc, "activity.settings");
+    const to = try keyedBy(&app, keys[0 .. m + 1]);
+    try t.expect(std.mem.startsWith(u8, to, "explorer."));
+    try t.expect(!std.mem.eql(u8, from, to));
+    try t.expectEqual(cam, sc.ed.camera()); // the canvas got no Down
+}

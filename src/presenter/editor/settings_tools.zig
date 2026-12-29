@@ -15,6 +15,7 @@ const config = @import("../../entity/config/config.zig");
 const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
 const settings = @import("settings.zig");
+const words = @import("settings_words.zig");
 const Editor = editor.Editor;
 const tools = editor.settings_tools;
 const rows = editor.settings_rows;
@@ -22,6 +23,8 @@ const Role = config.programs.Role;
 const Layer = config.settings.Layer;
 
 const LIST = "dialog.settings.list";
+/// What `auto` is called, as on the Marketplace's Simulators page.
+const AUTOMATIC = "Automatic";
 
 /// A presenter's error: the writer's or the scratch arena's.
 pub const Error = Writer.Error || Allocator.Error;
@@ -37,16 +40,28 @@ fn source(l: Layer) []const u8 {
     };
 }
 
-/// Whether the lowercased search `query` shows the block whose words are `words`.
-pub fn matches(query: []const u8, words: []const u8) bool {
-    return std.mem.indexOf(u8, words, query) != null;
+/// Whether the lowercased search `query` is in one of `texts`.
+pub fn matches(a: Allocator, query: []const u8, texts: []const []const u8) Allocator.Error!bool {
+    for (texts) |x| {
+        const low = try std.ascii.allocLowerString(a, x);
+        if (std.mem.indexOf(u8, low, query) != null) return true;
+    }
+    return false;
 }
 
-/// The words the simulator picker answers a search with.
-pub const SIM_WORDS = "simulator simulation simulate ngspice xyce vacask spectre hspice";
-/// The words the Layout section answers a search with.
-pub const LAYOUT_WORDS = "layout check drc lvs erc pex klayout magic netgen calibre deck " ++
-    "host setup script";
+const SIM = words.of("simulator");
+const LAYOUT_DOC = "Which program runs each layout check, its rule deck, and for Calibre the " ++
+    "ssh host and the script the host reads first. The project's choice wins over yours.";
+/// What the simulator picker answers a search with: its texts, and the simulators there are.
+pub const SIM_WORDS = [_][]const u8{
+    SIM.title, SIM.text, "simulation ngspice xyce vacask spectre hspice ltspice espice",
+};
+/// What the Layout section answers a search with: its texts, and the programs there are.
+pub const LAYOUT_WORDS = [_][]const u8{
+    LAYOUT_DOC, "layout: drc lvs erc pex setup script klayout magic netgen gpurify",
+};
+/// The settings of the Layout section.
+pub const CHECKS = Role.CHECKS.len;
 
 // tidy: allow-fn(allocation-in-loop) one button per simulator, in the frame arena
 /// The simulator row under `dialog.settings.list`: its head, where its value comes from, the
@@ -64,7 +79,7 @@ pub fn simulator(
     const col = try settings.rowOpen(w, a, id, row.modified);
     try head(w, id, .{
         .cat = "Simulation:",
-        .title = "Simulator",
+        .title = SIM.title,
         .tip = "schemify.opt.simulator",
         .modified = row.modified,
         .why = row.lock orelse row.note,
@@ -80,28 +95,27 @@ pub fn simulator(
         try rec.attr(w, "tooltip", "Remove it from this scope's settings file");
     }
     const now = cfg.table.opts.simulator;
-    const from = try std.fmt.allocPrint(a, "Simulate runs {s}, set by {s}.", .{
-        now, source(cfg.table.layerOf(config.options.find("simulator").?)),
+    const auto = config.options.SIMULATOR_AUTO;
+    const called = if (std.mem.eql(u8, auto, now)) AUTOMATIC else now;
+    const from = try std.fmt.allocPrint(a, "{s}, set by {s}.", .{
+        called, source(cfg.table.layerOf(config.options.find("simulator").?)),
     });
     try hint(w, "dialog.settings.simpick.from", col, from);
-    try prose(w, "dialog.settings.simpick.doc", col, "Only the simulators installed here are " ++
-        "listed; the store's Simulators tab installs the others. `auto` lets the netlist " ++
-        "dialect and the kit decide.");
+    try prose(w, "dialog.settings.simpick.doc", col, SIM.text);
     const line = id ++ ".line";
     const lists = &e.settings.lists;
     const locked = row.lock != null;
-    try settings.dropdown(w, line, col, now, locked);
+    try settings.dropdown(w, line, col, called, locked);
     for (lists.sims, 0..) |name, j| {
         const node = try std.fmt.allocPrint(a, "dialog.settings.sim.{d}", .{j});
         const cmd = try std.fmt.allocPrint(a, "settings.sim.{s}", .{name});
         const b: Button = .{ .parent = line, .node = node, .label = name, .cmd = cmd };
         try choice(w, b.lockedIf(locked), std.mem.eql(u8, name, now));
     }
-    const auto = config.options.SIMULATOR_AUTO;
     try choice(w, .{
         .parent = line,
         .node = "dialog.settings.sim.auto",
-        .label = auto,
+        .label = AUTOMATIC,
         .cmd = "settings.sim.auto",
         .locked = locked,
     }, std.mem.eql(u8, auto, now));
@@ -115,7 +129,7 @@ pub fn simulator(
             .label = "Install",
             .cmd = "view.store.sim:ngspice",
         });
-        try rec.attr(w, "tooltip", "The store's Simulators tab, on ngspice");
+        try rec.attr(w, "tooltip", "The Marketplace's Simulators page, on ngspice");
     }
 }
 
@@ -125,9 +139,7 @@ pub fn layout(w: *Writer, a: Allocator, e: *const Editor, cfg: *const config.Con
     try rec.node(w, "dialog.settings.section.layout", "label", LIST);
     try rec.attr(w, "label", tools.SECTION);
     try rec.attr(w, "style", "settings-section");
-    try note(w, "dialog.settings.layout.doc", LIST, "Which program runs each layout check, " ++
-        "its rule deck, and for Calibre the ssh host and the script the host sources first. " ++
-        "Saved to lua/tools.lua of the shown scope: the project's choice wins over yours.");
+    try note(w, "dialog.settings.layout.doc", LIST, LAYOUT_DOC);
     for (Role.CHECKS, 0..) |role, k| try check(w, a, e, cfg, role, k);
 }
 
@@ -216,7 +228,7 @@ fn runs(
         name = p.name;
     };
     return if (cur.tool.len == 0)
-        "No program that runs it is installed: the store's Layout tab has them."
+        "No program that runs it is installed: the Marketplace's Layout page has them."
     else if (cfg.table.steps[k] == null)
         try std.fmt.allocPrint(a, "Runs on {s}, the first one installed.", .{name})
     else if (cur.host.len > 0)

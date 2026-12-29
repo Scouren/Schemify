@@ -5,7 +5,9 @@ const std = @import("std");
 const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const ui = @import("../../entity/ui/ui.zig");
+const keyed = @import("keyed.zig");
 const look = @import("look.zig");
+const overlay = @import("overlay.zig");
 const prose = @import("prose.zig");
 const scroll = @import("scroll.zig");
 const select = @import("select.zig");
@@ -17,7 +19,8 @@ const Walk = view.Walk;
 
 /// A math or prose node: a box with the node's id (so its rect can be found) around its
 /// Markdown drawn as blocks (`prose.zig`; a `math` node's value is one display formula), inside
-/// its style's frame (`pad`, `bg`, border).
+/// its style's frame (`pad`, `bg`, border). One with a command runs it on a click, but text that can
+/// be selected on a click on a word that names something.
 pub fn node(w: *Walk, i: NodeIx, p: Props) void {
     assert(w.depth > 0);
     const id = view.idOf(w.m.t, i);
@@ -52,11 +55,16 @@ pub fn node(w: *Walk, i: NodeIx, p: Props) void {
         .link = if (selectable) classColor(w, "chat-link") else null,
         .verdicts = selectable and std.mem.endsWith(u8, w.m.s.get(name), ".show"),
     }, &w.ch.prose);
+    const does = w.m.t.nodes.items(.command)[i] != .none;
+    if (sel == null and does) {
+        const got = w.f.interact(n, .button);
+        overlay.tipTarget(w, i, got);
+        if (got.clicked or keyed.pressed(w, i, got)) w.out.push(.{ .command = .{ .node = i } });
+    }
     if (sel) |x| {
         x.end(w.f);
         // What an open call shows: a click on a word of it goes to what the word names.
-        const goes = w.m.t.nodes.items(.command)[i] != .none;
-        if (goes and x.clicked()) if (x.word()) |said| {
+        if (does and x.clicked()) if (x.word()) |said| {
             w.out.push(.{ .command = .{ .node = i, .arg = said } });
         };
     }

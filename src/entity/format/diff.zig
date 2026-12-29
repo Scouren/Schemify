@@ -137,9 +137,10 @@ pub fn diff(gpa: Allocator, a: *const Document, b: *const Document) Allocator.Er
     return out;
 }
 
-/// Appends the semantic diff of `a` (old) and `b` (new) to `out`: per change `+`, `-` or
-/// `~`, the record's word and key, and for a changed record the parts that differ
-/// (`[fields]`, `[text]`, `[comments]`, `[attrs: k1, k2]`); nothing when they are equal.
+/// Appends the semantic diff of `a` (old) and `b` (new) to `out`, a line a change: `+`, `-` or
+/// `~`, the record's word and key, its `name`, and after a colon what it holds (its other fields)
+/// or, for a changed one, each field run and attribute as `old -> new` (`(none)`: not there), and
+/// `text` or `comments` where those differ. Nothing when they are equal.
 // tidy: allow-fn(allocation-in-loop) appends to the caller's output lists; amortized growth
 pub fn diffText(
     gpa: Allocator,
@@ -149,6 +150,8 @@ pub fn diffText(
 ) Allocator.Error!void {
     var d = try diff(gpa, a, b);
     defer d.deinit(gpa);
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
     const before = out.items.len;
     errdefer out.shrinkRetainingCapacity(before);
     for (d.changes.items) |c| {
@@ -158,48 +161,127 @@ pub fn diffText(
             .changed => .{ '~', b, c.b },
         };
         assert(r != NONE);
-        if (c.kind != .changed) {
-            assert(c.parts.bits == 0);
-            assert(c.keys_start == c.keys_end);
-        }
         const key = doc.recordKey(r);
         try out.append(gpa, sign);
         try out.append(gpa, ' ');
         try out.appendSlice(gpa, doc.recordWord(r));
-        for ([_][]const u8{ key.k0, key.k1 }) |k| {
+        for ([_][]const u8{ key.k0, key.k1, nameOf(doc, r) }) |k| {
             if (k.len == 0) continue;
             try out.append(gpa, ' ');
-            try out.appendSlice(gpa, k);
+            try pushText(gpa, out, k);
         }
-        if (c.kind == .changed) try pushChangedParts(gpa, out, c.parts, d.changeKeys(c));
+        var l: Line = .{ .gpa = gpa, .out = out };
+        if (c.kind == .changed) {
+            _ = arena.reset(.retain_capacity);
+            try pushChanges(arena.allocator(), &l, .{ a, b }, c);
+        } else if (doc.fieldTexts(r).len() > keyLen(doc, r)) {
+            try l.part();
+            try pushFields(gpa, out, doc, r);
+        }
         try out.append(gpa, '\n');
     }
     assert((out.items.len == before) == (d.changes.items.len == 0));
 }
 
-/// Appends ` [fields] [text] [comments] [attrs: k1, k2]` for the parts that differ.
-// tidy: allow-fn(allocation-in-loop) appends to the caller's output lists; amortized growth
-fn pushChangedParts(
+/// A line's parts: a colon before the first, a comma before each other.
+const Line = struct {
     gpa: Allocator,
     out: *std.ArrayList(u8),
-    parts: Parts,
-    keys: []const []const u8,
-) Allocator.Error!void {
-    assert(parts.bits != 0);
-    if (keys.len > 0) assert(parts.contains(Parts.ATTRS));
-    const names = [_]struct { Parts, []const u8 }{
-        .{ Parts.FIELDS, " [fields]" },
-        .{ Parts.VERBATIM, " [text]" },
-        .{ Parts.COMMENTS, " [comments]" },
-    };
-    for (names) |n| if (parts.contains(n[0])) try out.appendSlice(gpa, n[1]);
-    if (keys.len == 0) return;
-    try out.appendSlice(gpa, " [attrs: ");
-    for (keys, 0..) |k, i| {
-        if (i > 0) try out.appendSlice(gpa, ", ");
-        try out.appendSlice(gpa, k);
+    any: bool = false,
+
+    fn part(l: *Line) Allocator.Error!void {
+        try l.out.appendSlice(l.gpa, if (l.any) ", " else ": ");
+        l.any = true;
     }
-    try out.append(gpa, ']');
+};
+
+/// Appends what differs in changed record `c`, a part each.
+fn pushChanges(
+    ar: Allocator,
+    l: *Line,
+    docs: [2]*const Document,
+    c: Change,
+) Allocator.Error!void {
+    assert(c.kind == .changed);
+    assert(c.parts.bits != 0);
+    const a, const b = docs;
+    if (c.parts.contains(Parts.FIELDS)) {
+        try l.part();
+        try pushFields(l.gpa, l.out, a, c.a);
+        try l.out.appendSlice(l.gpa, " -> ");
+        try pushFields(l.gpa, l.out, b, c.b);
+    }
+    if (c.parts.contains(Parts.ATTRS)) {
+        for (try identity.joinAttrs(ar, &docs, .{ c.a, c.b, NONE })) |ids| {
+            const both = ids[0] != NONE and ids[1] != NONE;
+            if (both and a.attrValues(ids[0]).eql(b.attrValues(ids[1]))) continue;
+            try l.part();
+            const key = if (ids[0] != NONE) a.attrKey(ids[0]) else b.attrKey(ids[1]);
+            try l.out.appendSlice(l.gpa, key);
+            try l.out.append(l.gpa, ' ');
+            for (docs, ids[0..2], [_][]const u8{ "", " -> " }) |d, id, between| {
+                try l.out.appendSlice(l.gpa, between);
+                if (id == NONE) try l.out.appendSlice(l.gpa, "(none)") else {
+                    try pushTexts(l.gpa, l.out, d.attrValues(id), 0);
+                }
+            }
+        }
+    }
+    for ([_]struct { Parts, []const u8 }{
+        .{ Parts.VERBATIM, "text" }, .{ Parts.COMMENTS, "comments" },
+    }) |x| if (c.parts.contains(x[0])) {
+        try l.part();
+        try l.out.appendSlice(l.gpa, x[1]);
+    };
+}
+
+/// The `name` of record `r`, as an instance has one; "" none.
+fn nameOf(doc: *const Document, r: u32) []const u8 {
+    const span = doc.attrs(r);
+    for (span.start..span.end) |i| {
+        const at: u32 = @intCast(i);
+        if (std.mem.eql(u8, doc.attrKey(at), "name")) return doc.attrValue(at, 0) orelse "";
+    }
+    return "";
+}
+
+/// How many of record `r`'s first fields are its key.
+fn keyLen(doc: *const Document, r: u32) usize {
+    const key = doc.recordKey(r);
+    return @as(usize, @intFromBool(key.k0.len > 0)) + @intFromBool(key.k1.len > 0);
+}
+
+/// Appends record `r`'s fields after its key.
+fn pushFields(
+    gpa: Allocator,
+    out: *std.ArrayList(u8),
+    doc: *const Document,
+    r: u32,
+) Allocator.Error!void {
+    try pushTexts(gpa, out, doc.fieldTexts(r), keyLen(doc, r));
+}
+
+fn pushTexts(
+    gpa: Allocator,
+    out: *std.ArrayList(u8),
+    texts: document.Texts,
+    from: usize,
+) Allocator.Error!void {
+    if (texts.len() <= from) return out.appendSlice(gpa, "(none)");
+    for (from..texts.len()) |i| {
+        if (i > from) try out.append(gpa, ' ');
+        try pushText(gpa, out, texts.get(i));
+    }
+}
+
+/// Appends `s` on the line: a control character is a space, an empty text `""`.
+fn pushText(gpa: Allocator, out: *std.ArrayList(u8), s: []const u8) Allocator.Error!void {
+    if (s.len == 0) return out.appendSlice(gpa, "\"\"");
+    const at = out.items.len;
+    try out.appendSlice(gpa, s);
+    for (out.items[at..]) |*c| {
+        if (std.ascii.isControl(c.*)) c.* = ' ';
+    }
 }
 
 test "equal files have no lines and a changed attr has one" {
@@ -220,5 +302,5 @@ test "equal files have no lines and a changed attr has one" {
     try diffText(gpa, &da, &da, &out);
     try std.testing.expectEqualStrings("", out.items);
     try diffText(gpa, &da, &db, &out);
-    try std.testing.expectEqualStrings("~ inst m1 [attrs: W]\n", out.items);
+    try std.testing.expectEqualStrings("~ inst m1 M1: W 4u -> 6u\n", out.items);
 }

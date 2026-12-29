@@ -225,6 +225,29 @@ test "a package the store installs loads at once and unloads when it is removed"
     try t.expectEqual(@as(usize, 0), w.b.plugins.ids().len);
 }
 
+test "a package that comes or goes leaves the parts of the app loaded, which no spec names" {
+    var tmp = t.tmpDir(.{});
+    defer tmp.cleanup();
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try tmp.dir.createDirPath(t.io, "lua");
+    try tmp.dir.writeFile(t.io, .{ .sub_path = config.store.FILE, .data = "" });
+    const base = try tmp.dir.realPathFileAlloc(t.io, ".", a);
+    const file = try std.fs.path.join(a, &.{ base, config.store.FILE });
+    var env = try t.environ.createMap(a);
+    const ctx: platform.Context = .{ .io = t.io, .gpa = gpa, .environ = &env };
+    var w: World = undefined;
+    try w.initWith(.{}); // its plugin has no spec, as the Simulators page's module
+    defer w.deinit();
+    w.b.io.ctx = &ctx;
+    const paths: packages.Paths = .{ .pack = base, .lock = file, .git = "git" };
+    try hot.watch(w.b, &ctx, file, &.{}, paths, &.{});
+    w.b.hot.?.mtime = 1; // the store file changed
+    try w.frame(2000);
+    try t.expectEqual(@as(usize, 1), w.b.plugins.ids().len);
+}
+
 test "an edit then its undo, with a plugin loaded, delivers without a panic" {
     var w: World = undefined;
     try w.initWith(.{});

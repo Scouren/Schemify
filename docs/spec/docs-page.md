@@ -53,7 +53,7 @@ the supported LaTeX subset is shown as its source text, never dropped. Anything 
 text. The parser never fails; sources are cut at 2^14 lines.
 
 Editing: a click on a prose block selects it and replaces it with a multi-line `text_area`
-holding its source. The area grows with its text up to 24 font sizes tall, then scrolls inside
+holding its source and the keyboard. A new block (`+ Text`) opens so, empty. The area grows with its text up to 24 font sizes tall, then scrolls inside
 itself: the wheel over it scrolls it (not the page), and caret moves and typing keep the caret
 in view. Enter breaks a line; Ctrl+Enter applies; a click elsewhere applies; Esc cancels.
 Applying is one transaction: `put prose <id>` with the new verbatim lines (trailing spaces
@@ -78,8 +78,8 @@ document.
 
 ## 3. Var rows
 
-A `var <name> <expr>` block shows as one row: `name = [expr] = value`, where `[expr]` is an
-editable text field.
+A `var <name> <expr>` block shows as one row: `[name] = [expr] = value`, both text fields. While
+it is selected a second row has its `unit`, `min`, `max` and `doc` (Unit, Min, Max, Note).
 
 - **Value text:** a `num` in engineering notation, 4 significant digits, with the SI prefix glued
   to the `unit` attribute (`3.881µm`, `20µA`, `23.87MHz`); outside `eng()`'s suffix range
@@ -91,10 +91,14 @@ editable text field.
   `X010 gmid.w: plugin reports Range`); a value whose inputs failed: `(an input has an error)`.
 - **Unverified (D20):** when the value rests on a `cached` stand-in for a missing plugin
   function, the row adds `unverified (cached; plugin not loaded)` (`docs-unverified`, amber).
-- The name carries the `doc` attribute as its tooltip; clicking it selects the block.
-- **Editing:** Enter in the field commits one transaction: `set_field var <name> 1 <expr>`, plus
-  `remove_attr var <name> cached` when the var has a cache (the cache belongs to the old
-  expression). Any text is accepted and stored; errors show live (D13).
+- The name carries the `doc` attribute as its tooltip; a click beside the fields, or a change in
+  one, selects the block.
+- **Editing:** Enter in a field, or leaving it, commits one transaction; Escape drops what was
+  typed. The expression: `set_field var <name> 1 <expr>`, plus `remove_attr var <name> cached` when
+  the var has a cache (the cache belongs to the old expression). Any text is accepted and stored;
+  errors show live (D13). The name: `set_field var <name> 0 <new>`, refused unless it is a word no
+  other var of the cell has; expressions that use the old name are not changed and show an error.
+  An attribute: `set_attr`, or `remove_attr` for a blank text.
 
 ## 4. Values and the frame
 
@@ -173,9 +177,9 @@ objects it changes.
 | `docs.edit` | (click on prose) select the block, open its editor with the live preview; from a script the argument is the block row |
 | `docs.select` | (click on a var name) select the block; from a script the argument is the block row |
 | `docs.source` | show the active tab's prose blocks as source, or rendered again |
-| `docs.var_ok` | (Enter in a var field) set the var's expression |
-| `docs.prose_ok` | apply the open prose editor (argument: the text) |
-| `docs.add_prose`, `docs.add_var` | insert a block after the selection (end when none); a new var is `v<k> 0` with the first free `k`, its field focused |
+| `docs.var_ok` | (Enter in a field of a var row, or the keyboard left it) set the var's name, expression, unit, limits or note |
+| `docs.prose_ok` | apply the open prose editor (argument: the text; none: what was typed) |
+| `docs.add_prose`, `docs.add_var` | insert a block after the selection (end when none) and give it the keyboard: a text block opens in its editor, a new var is `v<k> 0` with the first free `k`, its name selected |
 | `docs.move_up`, `docs.move_down` | `reorder` the selected block by one |
 | `docs.delete_block` | delete the selected block |
 

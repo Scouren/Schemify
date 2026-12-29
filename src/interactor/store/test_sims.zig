@@ -215,7 +215,7 @@ test "a layout tool added on the Layout page runs the check at once, without a r
     try f.form("f.kind", "mydrc");
     try f.form("f.path", try f.file("tools/mydrc", CHECKER));
     try f.w.cmd("sim.save", "", "core.program.save");
-    try t.expect(std.mem.endsWith(u8, e.status(), "give the arguments of at least one check"));
+    try t.expect(std.mem.endsWith(u8, e.status(), "Give the arguments of at least one check"));
     try f.form("f.drc", "{gds} {report}");
     try f.w.cmd("sim.save", "", "core.program.save");
     try f.until(struct {

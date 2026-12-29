@@ -120,6 +120,9 @@ pub const StyleProp = enum(u8) {
     /// 1: a container is seen only while the pointer or the keyboard is in its parent; its room
     /// stays.
     reveal,
+    /// A `dir row` container in a parent narrower than this lays its children in a column (0:
+    /// never).
+    stack,
 
     /// Number of style props; one bit each in a `u32` set mask.
     pub const COUNT = @typeInfo(StyleProp).@"enum".field_names.len;
@@ -184,7 +187,7 @@ comptime {
     assert(StyleProp.COUNT <= 32); // `UiStyles.set` holds one bit per prop
     assert(@backingInt(StyleProp.dir) > @backingInt(StyleProp.@"border-color"));
     assert(@backingInt(StyleProp.border) > @backingInt(StyleProp.@"border-color"));
-    assert(StyleProp.COUNT == 26);
+    assert(StyleProp.COUNT == 27);
     assert(Kind.COUNT == 25);
     assert(Prop.COUNT == 10);
 }
