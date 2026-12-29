@@ -52,7 +52,7 @@ test "quit leaves the run going; the next window lists it and reads its numbers"
     defer b.deinit();
     const a = b.arena.allocator();
     try b.command("sim.simulate", "corner=ff sweep=rsw");
-    try t.expect(std.mem.endsWith(u8, b.e.status(), "closing the window leaves them running"));
+    try t.expect(std.mem.endsWith(u8, b.e.status(), "they go on when you close the window"));
     const dir = try a.dupe(u8, b.e.sim.run.?.runner.cfg.dir);
     try b.command("file.quit", "");
     try t.expect(b.e.flags.quit); // no question
@@ -64,7 +64,7 @@ test "quit leaves the run going; the next window lists it and reads its numbers"
     try t.expectEqualStrings("simulations of this project went on without the window: " ++
         "1 finished, 0 still running (Results lists them)", b.e.status());
     try t.expectEqual(1, b.e.sim.rv.runs.items.len);
-    try t.expect(std.mem.endsWith(u8, b.e.sim.rv.runs.items[0].label, " tb: finished, 3/3 jobs"));
+    try t.expect(std.mem.endsWith(u8, b.e.sim.rv.runs.items[0].label, "tb: finished, 3/3 jobs"));
     try node(&b, "results.hist.kept.0");
     _ = try frame.step(&b.e, .{}, 2);
     try t.expectEqual(0, b.e.sim.rv.runs.items.len); // shown, so no longer in the background
@@ -134,7 +134,7 @@ test "a Python testbench goes on without the window, and the next window shows i
 
     _ = try frame.step(&b.e, .{}, 1);
     try t.expectEqual(1, b.e.sim.rv.runs.items.len);
-    try t.expect(std.mem.endsWith(u8, b.e.sim.rv.runs.items[0].label, " sweep.py: finished"));
+    try t.expect(std.mem.endsWith(u8, b.e.sim.rv.runs.items[0].label, "sweep.py: finished"));
     try node(&b, "results.hist.kept.0");
     try t.expectEqualStrings("ran in ngspice\n", b.e.session.tabs.textView().?.body);
     try t.expectEqualStrings("script.run sweep.py: done, 1 file(s) written", b.e.status());

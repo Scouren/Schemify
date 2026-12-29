@@ -5,7 +5,8 @@
 //! A key is the net's emitted ngspice name in lower case (`x1.n1`; a port resolves to the
 //! parent's net), found in the name map of the tab's top cell, elaborated again only after
 //! an edit; without a map (no file access, a design that does not elaborate) it is the level
-//! path. `keys` is sorted and holds at most `HIGHLIGHT_MAX`. Allocation failure is the only
+//! path. Each tab's top cell has keys of its own: another design in front brings back its own
+//! (`follow`). `keys` is sorted and holds at most `HIGHLIGHT_MAX`. Allocation failure is the only
 //! error.
 //! ponytail: the marks recolour the wires' primitives in one colour; per-net colours
 //! (`increment_hilight_color`), pin squares and the connected-instance outline are not drawn.
@@ -41,10 +42,15 @@ const MARK_COLOR: u32 = 0xffc800ff;
 /// design did not elaborate).
 const Hier = struct { top: DocHandle, gen: u32, map: ?netlist.NameMap };
 
+/// The keys of a design that is not in front.
+const Parked = struct { top: DocHandle, keys: std.ArrayList([]u8) };
+
 /// The editor's highlight tables.
 pub const State = struct {
-    /// Highlighted net keys, sorted, `gpa`-owned.
+    /// Highlighted net keys of the design in front (`top`), sorted, `gpa`-owned; the others'.
     keys: std.ArrayList([]u8) = .empty,
+    top: ?DocHandle = null,
+    parked: std.ArrayList(Parked) = .empty,
     hier: ?Hier = null,
     /// The wires' primitive rows the canvas recolours.
     marks: canvas.Marks = .{},
@@ -60,6 +66,8 @@ pub const State = struct {
     pub fn deinit(s: *State, gpa: Allocator) void {
         for (s.keys.items) |k| gpa.free(k);
         s.keys.deinit(gpa);
+        for (s.parked.items) |*p| freeKeys(&p.keys, gpa);
+        s.parked.deinit(gpa);
         if (s.hier) |*h| if (h.map) |*m| m.deinit(gpa);
         s.marks.deinit(gpa);
         s.seen.deinit(gpa);
@@ -102,6 +110,45 @@ pub const State = struct {
     }
 };
 
+fn freeKeys(keys: *std.ArrayList([]u8), gpa: Allocator) void {
+    for (keys.items) |k| gpa.free(k);
+    keys.deinit(gpa);
+}
+
+/// The keys become those of the design in front: a highlight belongs to the one it was made in.
+pub fn follow(e: *Editor) Allocator.Error!void {
+    const s = &e.hl;
+    const levels = net_elab.stack(e);
+    if (levels.len == 0) return;
+    const top = levels[0].doc;
+    const before = s.top orelse {
+        s.top = top;
+        return;
+    };
+    if (before.eql(top)) return;
+    try s.parked.ensureUnusedCapacity(e.gpa, 1);
+    if (s.keys.items.len > 0) {
+        s.parked.appendAssumeCapacity(.{ .top = before, .keys = s.keys });
+        s.keys = .empty;
+    }
+    s.top = top;
+    var i: usize = 0;
+    while (i < s.parked.items.len) {
+        const p = &s.parked.items[i];
+        const mine = p.top.eql(top);
+        if (!mine and e.project.doc(p.top) != null) {
+            i += 1;
+            continue;
+        }
+        if (mine) {
+            s.keys.deinit(e.gpa);
+            s.keys = p.keys;
+        } else freeKeys(&p.keys, e.gpa); // its design was closed
+        _ = s.parked.swapRemove(i);
+    }
+    s.epoch +%= 1;
+}
+
 fn orderKey(key: []const u8, item: []u8) std.math.Order {
     return std.mem.order(u8, key, item);
 }
@@ -109,6 +156,7 @@ fn orderKey(key: []const u8, item: []u8) std.math.Order {
 /// The highlight commands (`net` family arms of `arms.run`).
 pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd) Allocator.Error!bool {
     const h, _ = e.active().?;
+    try follow(e);
     switch (cmd) {
         .highlight, .unhighlight_selected => try highlight(e, h, cmd == .highlight),
         .unhighlight => {
@@ -147,6 +195,23 @@ pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd) Allocator.Error!bool {
 /// when nothing is selected.
 fn highlight(e: *Editor, h: DocHandle, add: bool) Allocator.Error!void {
     const a = e.frame.allocator();
+    if (e.elab.current(e) == null) return e.say("highlight: the cell is not elaborated");
+    const names = try pointed(e, a, h);
+    if (names.len == 0) return e.say("highlight: no net under the pointer or in the selection");
+    var shown: std.Io.Writer.Allocating = .init(a);
+    for (names) |name| {
+        const key = try netKey(e, a, name);
+        if (add) try e.hl.add(e.gpa, key) else e.hl.remove(e.gpa, key);
+        shown.writer.print("{s}{s}", .{ if (shown.written().len > 0) " " else "", key }) catch
+            return error.OutOfMemory;
+    }
+    try e.sayf("{s}: {s}", .{ if (add) "highlighted" else "unhighlighted", shown.written() });
+    assert(e.hl.keys.items.len <= HIGHLIGHT_MAX);
+}
+
+/// The nets of the shown level that are selected, or under the pointer when nothing is, by name:
+/// every bit of a bus.
+pub fn pointed(e: *Editor, a: Allocator, h: DocHandle) Allocator.Error![]const []const u8 {
     const near = e.pointerWorld();
     const tol: i64 = @intFromFloat(PIN_PX / e.camera().scale);
     var keys: std.ArrayList(ObjKey) = .empty;
@@ -154,7 +219,7 @@ fn highlight(e: *Editor, h: DocHandle, add: bool) Allocator.Error!void {
     if (keys.items.len == 0) if (try canvas_ops.hitAt(e)) |o| {
         try keys.append(a, e.scene.objs.keys()[o]);
     };
-    const cell = e.elab.current(e) orelse return e.say("highlight: the cell is not elaborated");
+    const cell = e.elab.current(e) orelse return &.{};
     const d = e.project.doc(h).?;
     var comps: std.ArrayList(u32) = .empty;
     for (keys.items) |k| {
@@ -162,49 +227,48 @@ fn highlight(e: *Editor, h: DocHandle, add: bool) Allocator.Error!void {
         try comps.append(a, c);
     }
     std.mem.sortUnstable(u32, comps.items, {}, std.sort.asc(u32));
-    if (comps.items.len == 0) {
-        return e.say("highlight: no net under the pointer or in the selection");
-    }
-    // Every bit of each component: a bus highlights all its bits.
-    var shown: std.Io.Writer.Allocating = .init(a);
+    var out: std.ArrayList([]const u8) = .empty;
     var last: u32 = std.math.maxInt(u32);
-    var prev: []const u8 = "";
     for (comps.items) |c| {
         if (c == last) continue;
         last = c;
         for (0..cell.nets.bitsOf(c).len) |b| {
             const name = net_members.bitName(cell, c, b);
-            if (std.mem.eql(u8, name, prev)) continue;
-            prev = name;
-            const key = try netKey(e, a, name);
-            if (add) try e.hl.add(e.gpa, key) else e.hl.remove(e.gpa, key);
-            shown.writer.print("{s}{s}", .{ if (shown.written().len > 0) " " else "", key }) catch
-                return error.OutOfMemory;
+            const again = out.items.len > 0 and std.mem.eql(u8, name, out.items[out.items.len - 1]);
+            if (!again) try out.append(a, name);
         }
     }
-    try e.sayf("{s}: {s}", .{ if (add) "highlighted" else "unhighlighted", shown.written() });
-    assert(e.hl.keys.items.len <= HIGHLIGHT_MAX);
+    return out.items;
 }
 
 /// The hierarchy-wide key of the net named `name` at the shown level, in `a`: its emitted
 /// hierarchical name in lower case, else the level path.
 pub fn netKey(e: *Editor, a: Allocator, name: []const u8) Allocator.Error![]const u8 {
     const path = try std.fmt.allocPrint(a, "{s}/{s}", .{ try net_elab.levelPrefix(a, e), name });
-    if (try hierMap(e)) |m| {
-        var out: netlist.dialect.List = .empty;
-        defer out.deinit(e.gpa);
-        if (try m.netName(e.gpa, path, &out)) return std.ascii.allocLowerString(a, out.items);
-    }
-    return path;
+    const levels = net_elab.stack(e);
+    if (levels.len == 0) return path;
+    return try emitted(e, a, levels[0].doc, path) orelse path;
 }
 
-/// The name map of the tab's top cell (ngspice), elaborated again after an edit; null
-/// when it does not elaborate or the window has no file access.
-fn hierMap(e: *Editor) Allocator.Error!?*const netlist.NameMap {
+/// What the simulator calls the net at `path` (`/x1/n1`) under `top`, in lower case, in `a`; null
+/// when the design does not elaborate or has no such net.
+pub fn emitted(
+    e: *Editor,
+    a: Allocator,
+    top: DocHandle,
+    path: []const u8,
+) Allocator.Error!?[]const u8 {
+    const m = try hierMap(e, top) orelse return null;
+    var out: netlist.dialect.List = .empty;
+    defer out.deinit(e.gpa);
+    if (!try m.netName(e.gpa, path, &out)) return null;
+    return try std.ascii.allocLowerString(a, out.items);
+}
+
+/// The name map of cell `top` (ngspice), elaborated again after an edit; null when it does not
+/// elaborate or the window has no file access.
+fn hierMap(e: *Editor, top: DocHandle) Allocator.Error!?*const netlist.NameMap {
     assert(e.hl.keys.items.len <= HIGHLIGHT_MAX);
-    const levels = net_elab.stack(e);
-    if (levels.len == 0) return null;
-    const top = levels[0].doc;
     const s = &e.hl;
     if (s.hier) |*h| {
         if (h.top.eql(top) and h.gen == e.generation) return if (h.map) |*m| m else null;
@@ -381,6 +445,7 @@ fn overlapped(a: Allocator, d: *const doc.Document) Allocator.Error![]ObjKey {
 pub fn refreshMarks(e: *Editor) Allocator.Error!void {
     const s = &e.hl;
     assert(s.keys.items.len <= HIGHLIGHT_MAX);
+    try follow(e);
     try autoHighlight(e);
     const now = [4]u64{ s.epoch, e.scene.generation, e.generation, pluginEpoch(e) };
     if (e.scene.built == null or std.mem.eql(u64, &now, &s.built)) return;

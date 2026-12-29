@@ -20,6 +20,7 @@ const sim_pick = @import("sim_pick.zig");
 const door_job = @import("door_job.zig");
 /// The pane's sort, filter, history and log state.
 pub const results = @import("results_state.zig");
+const waves_state = @import("waves_state.zig");
 
 /// Jobs one frame prepares and submits.
 pub const SUBMIT_PER_FRAME: u32 = 8;
@@ -44,8 +45,12 @@ pub const Sim = struct {
     /// record's name (the run's arena keeps it). See `sim_optimize.zig`.
     opt: ?run_entity.OptRun = null,
     opt_name: []const u8 = "",
-    /// Runs started in this session, and `Editor.generation` when the last one was: what an edit
-    /// since makes of its results.
+    /// The bench whose results the pane shows: the last one in front (`sim_follow.zig`), and its
+    /// name as its runs are saved under. Null: no bench was opened yet.
+    front: ?doc.open.DocHandle = null,
+    front_name: std.ArrayList(u8) = .empty,
+    /// Counts the tables the pane showed (a run started, an earlier one loaded), and
+    /// `Editor.generation` when the last ones came: what an edit since makes of the results.
     runs: u32 = 0,
     generation: u32 = 0,
     /// The run is still being submitted, polled or saved.
@@ -62,15 +67,17 @@ pub const Sim = struct {
     saved: []const u8 = "",
     /// Why the last start was refused or the last save failed, "" none.
     note: []const u8 = "",
-    /// The raw file `results.waves` opened: its job, the plots read (the last is shown) and,
-    /// when it did not read, why. The waves dock (`results.dock`) draws the plot shown.
+    /// The raw file `results.waves` opened: its job (0 for a file opened by hand, `wv.file`), the
+    /// plots read and, when it did not read, why. The waves dock (`results.dock`) draws the plot
+    /// shown.
     waves_job: ?u32 = null,
     plots: std.ArrayList(wave.RawPlot) = .empty,
     waves_note: std.ArrayList(u8) = .empty,
-    /// The plot of `plots` the pane charts, and the columns of it `waves.show` named (empty:
-    /// the plot's first few vectors).
+    /// The plot of `plots` the pane charts, and its columns that have a trace.
     plot: u32 = 0,
     shown: std.ArrayList(u32) = .empty,
+    /// How they are looked at: it stays when another job, or the next run, is shown.
+    wv: waves_state.View = .{},
     /// The Results pane's sort, filter, history and log (`results_cmd.zig`).
     rv: results.State = .{},
     /// The plugin job of the Netlist view or `script.run`, and `script.edit`'s file.
@@ -87,6 +94,8 @@ pub const Sim = struct {
             wave.freePlots(c.gpa, &s.plots);
             s.waves_note.deinit(c.gpa);
             s.shown.deinit(c.gpa);
+            s.wv.deinit(c.gpa);
+            s.front_name.deinit(c.gpa);
             s.rv.deinit(c.gpa);
             s.door.deinit(c.gpa);
         }
@@ -99,7 +108,15 @@ pub const Sim = struct {
         return s.running or s.door.job != null;
     }
 
-    /// The tables the pane lists: a loaded earlier run's, else this session's run.
+    /// Whether this session's run is of the bench the pane shows.
+    pub fn ownRun(s: *const Sim) bool {
+        if (s.run == null) return false;
+        const f = s.front orelse return true;
+        const b = s.bench orelse return true;
+        return b.eql(f);
+    }
+
+    /// The tables the pane lists: a loaded earlier run's, else this session's run of the bench.
     pub fn view(s: *const Sim) ?results.Tables {
         if (s.rv.loaded) |*l| return .{
             .jobs = &l.jobs,
@@ -107,7 +124,8 @@ pub const Sim = struct {
             .dir = l.dir,
             .live = false,
         };
-        const r = if (s.run) |*r| r else return null;
+        if (!s.ownRun()) return null;
+        const r = &s.run.?;
         assert(r.runner.cfg.dir.len > 0);
         return .{ .jobs = &r.jobs, .results = &r.results, .dir = r.runner.cfg.dir, .live = true };
     }

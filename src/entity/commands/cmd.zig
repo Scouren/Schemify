@@ -413,6 +413,9 @@ pub const Cmd = enum(u16) {
     waves,
     waves_load,
     op_annotate,
+    waves_save,
+    waves_signal,
+    waves_view,
 
     /// The command's public name (`edit.undo`).
     pub fn name(c: Cmd) []const u8 {

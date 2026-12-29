@@ -23,6 +23,7 @@ const dialogs = @import("dialogs.zig");
 const visual_compare = @import("visual_compare.zig");
 const descend_cmd = @import("descend_cmd.zig");
 const waves = @import("waves.zig");
+const platform = @import("../platform/platform.zig");
 const panes = @import("../../entity/panes/panes.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
@@ -364,7 +365,9 @@ fn failed(e: *Editor, r: saving.Read, err: anyerror) Allocator.Error!void {
         .open => try e.sayf("file.open {s}: {t}", .{ r.rel, err }),
         .reload => try e.sayf("reload: {s}: {t}", .{ r.path, err }),
         .merge => try e.sayf("merge {s}: {t}", .{ r.rel, err }),
-        .waves => try e.sayf("waves {s}: {t}", .{ r.rel, err }),
+        .waves => try e.sayf("{s}: {s}", .{
+            r.rel, if (err == error.FileNotFound) "no such file" else platform.osText(err),
+        }),
         .descend => try e.sayf("descend {s}: {t}", .{ r.rel, err }),
         .compare => try e.sayf("compare {s}: {t}", .{ r.rel, err }),
     }

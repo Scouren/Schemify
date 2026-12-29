@@ -120,15 +120,15 @@ editable text field.
 
 A ```` ```plot ```` fence holds one calculator-mode expression ([expr.md](expr.md), e.g.
 `db(v(out))`). The page splits the prose block at the fence and puts a graph slot there, drawn
-from the editor's current results when the page's cell is their bench, the bench instantiates
-it (by file stem, also when results were reloaded), or it is any cell below the bench among the
-open documents (a run opens every cell it reaches). The slot is an embedded `render::waves`
-pane (a `graph` node of style `docs-graph`, 170 px), autoscaled, with one trace per finished job
-of the run: every sweep point, corner and Monte Carlo sample (the selected job's first, job 0
-after a run; at most 16 jobs; an optimizer run shows the selected job only), each on the last
-dataset of its job's raw file that evaluates the expression. Without results the slot says
-`no results yet`; an expression that does not evaluate, or reduces to a number on the selected
-job, shows why instead of a graph.
+from the results the Results pane shows when the page's cell is their bench or a cell below it.
+The slot is a `graph` node of style `docs-graph` (170 px), autoscaled, with one curve per finished
+job of the run: every sweep point, corner and Monte Carlo sample (the selected job's first; at most
+16 jobs), each on the last dataset of its job's raw file that evaluates the expression. A complex
+result (`v(out)` of an AC analysis) is two lanes, dB and phase. Without results the slot says
+`no results yet`; an expression that does not evaluate, or is a number and no curve, says why
+instead of a graph. A page draws at most 8 graphs. A click on a slot opens its block's text.
+Simulation, Graphs, Add a graph to the docs page inserts one of `v(out)`. Implementation:
+`src/interactor/commands/docs_plots.zig`.
 
 A staged edit on the page's document (an optimizer result, a plugin's `stage`) adds a banner at
 the top (`docs.staged`, its label, Accept and Reject) and, beside each var it changes, the

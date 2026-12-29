@@ -296,6 +296,7 @@ test {
     _ = @import("interactor/commands/caller.zig");
     _ = @import("interactor/commands/canvas_ops.zig");
     _ = @import("interactor/commands/cell_ops.zig");
+    _ = @import("interactor/commands/docs_plots.zig");
     _ = @import("interactor/commands/editor.zig");
     _ = @import("interactor/commands/eval_text.zig");
     _ = @import("interactor/commands/family.zig");
@@ -315,6 +316,7 @@ test {
     _ = @import("interactor/commands/saving.zig");
     _ = @import("interactor/commands/settings_rows.zig");
     _ = @import("interactor/commands/shell.zig");
+    _ = @import("interactor/commands/sim_follow.zig");
     _ = @import("interactor/commands/stage_port.zig");
     _ = @import("interactor/commands/test/all_commands_test.zig");
     _ = @import("interactor/commands/test/app_disk_test.zig");
@@ -355,6 +357,8 @@ test {
     _ = @import("interactor/commands/vertex_cmd.zig");
     _ = @import("interactor/commands/visual_cmd.zig");
     _ = @import("interactor/commands/visual_text.zig");
+    _ = @import("interactor/commands/waves_cmd.zig");
+    _ = @import("interactor/commands/waves_state.zig");
     _ = @import("interactor/commands/work_cmd.zig");
     _ = @import("interactor/commands/xform.zig");
     _ = @import("interactor/crash/test_crash.zig");
@@ -482,6 +486,7 @@ test {
     _ = @import("interactor/pdk/test_manifest.zig");
     _ = @import("interactor/pdk/test_remote.zig");
     _ = @import("interactor/pdk/test_unit.zig");
+    _ = @import("interactor/platform/local_time.zig");
     _ = @import("interactor/platform/paths.zig");
     _ = @import("interactor/platform/sandbox.zig");
     _ = @import("interactor/platform/test_http.zig");
@@ -589,7 +594,6 @@ test {
     _ = @import("presenter/chat/todo.zig");
     _ = @import("presenter/chat/turn.zig");
     _ = @import("presenter/editor/contribution.zig");
-    _ = @import("presenter/editor/docs.zig");
     _ = @import("presenter/editor/guest.zig");
     _ = @import("presenter/editor/records.zig");
     _ = @import("presenter/editor/results.zig");
@@ -612,6 +616,7 @@ test {
     _ = @import("presenter/store/test_store.zig");
     _ = @import("presenter/ui/icon.zig");
     _ = @import("presenter/waves/dock.zig");
+    _ = @import("presenter/waves/svg.zig");
     _ = @import("presenter/waves/test.zig");
     _ = @import("presenter/waves/waves.zig");
     _ = @import("router/dialog.zig");

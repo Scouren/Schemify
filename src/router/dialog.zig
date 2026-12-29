@@ -76,7 +76,6 @@ const Chooser = struct {
     /// What each row's cell says it is ("": nothing, or a file).
     abouts: [][]const u8 = &.{},
     picks: []Pick = &.{},
-    note: []const u8 = "",
 };
 
 /// What `dialog.ask` asks before work is lost (`asks.zig`): its two lines, the words of its first

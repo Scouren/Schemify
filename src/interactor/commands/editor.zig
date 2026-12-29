@@ -63,6 +63,7 @@ pub const layout_choice = @import("layout_choice.zig");
 pub const pdk_cmd = @import("pdk_cmd.zig");
 pub const sim_state = @import("sim_state.zig");
 pub const sim_cmd = @import("sim_cmd.zig");
+pub const sim_follow = @import("sim_follow.zig");
 pub const sim_optimize = @import("sim_optimize.zig");
 pub const host_port = @import("host_port.zig");
 pub const checks_cmd = @import("checks_cmd.zig");
@@ -76,6 +77,7 @@ pub const update_cmd = @import("update_cmd.zig");
 pub const visual_cmd = @import("visual_cmd.zig");
 pub const panes_cmd = @import("panes.zig");
 pub const docs_cmd = @import("docs_cmd.zig");
+pub const docs_plots = @import("docs_plots.zig");
 pub const cell_cmd = @import("cell_cmd.zig");
 pub const cell_ops = @import("cell_ops.zig");
 pub const sync_ops = @import("sync_ops.zig");
@@ -276,6 +278,8 @@ pub const Editor = struct {
     visual: visual_cmd.State = .{},
     /// The docs page's selection and open text editor (`docs_cmd.zig`).
     page: docs_cmd.Page = .{},
+    /// The page's graphs (`docs_plots.zig`).
+    plots: docs_plots.State = .{},
     /// The cell panel's pending port sync (`cell_cmd.zig`).
     cell: cell_cmd.State = .{},
     /// The project trust question and the digests the user trusted (`trust_cmd.zig`).
@@ -344,6 +348,7 @@ pub const Editor = struct {
         e.update.deinit(gpa);
         e.theme.deinit(gpa);
         e.page.deinit(gpa);
+        e.plots.deinit(gpa);
         e.cell.clear(gpa);
         e.trust.deinit(gpa);
         e.hl.deinit(gpa);
@@ -375,6 +380,8 @@ pub const Editor = struct {
         e.elab = .{};
         e.op.deinit(gpa);
         e.op = .{};
+        e.plots.deinit(gpa);
+        e.plots = .{};
         // tidy: allow(swallowed-error) out of memory ends the run as it did before
         _ = @import("sim_keep.zig").leave(e) catch false;
         const ctx, const rig = .{ e.sim.ctx, e.sim.rig };

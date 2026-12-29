@@ -14,6 +14,7 @@ const editor = @import("interactor/commands/editor.zig");
 const default_ui = @import("default_ui");
 const ui = @import("entity/ui/ui.zig");
 const canvas = @import("entity/canvas/canvas.zig");
+const dock = @import("presenter/waves/waves.zig").dock;
 
 const theme_cmd = editor.theme_cmd;
 
@@ -115,6 +116,27 @@ pub fn palette(t: *const ui.UiTables, strings: *const ui.Strings, light: bool) c
     for (&st.diff, diff) |*c, w| c.* = fg(t, strings, name(&buf, "canvas.diff.{s}", .{w}));
     return canvas.Palette.themed(&st).palette;
 }
+
+/// The waves' colours: styles `waves-plot` (its background, text and frame), `waves-grid`,
+/// `waves-cursor` and a trace per lane.
+pub fn waves(t: *const ui.UiTables, strings: *const ui.Strings) dock.Look {
+    var out: dock.Look = .{};
+    if (strings.find("waves-plot")) |sym| {
+        const r = t.styles.row(sym);
+        if (t.styles.lookup(r, .bg)) |c| out.background = c;
+        if (t.styles.lookup(r, .fg)) |c| out.text = c;
+        if (t.styles.lookup(r, .@"border-color")) |c| out.frame = c;
+    }
+    if (fg(t, strings, "waves-grid")) |c| out.grid = c;
+    if (fg(t, strings, "waves-cursor")) |c| out.cursor = c;
+    for (&out.trace, TRACES) |*c, class| c.* = fg(t, strings, class) orelse c.*;
+    return out;
+}
+
+/// The styles of the traces, lane by lane.
+pub const TRACES = [dock.LANES_MAX][]const u8{
+    "wave-1", "wave-2", "wave-3", "wave-4", "wave-5", "wave-6", "wave-7", "wave-8",
+};
 
 fn name(buf: []u8, comptime f: []const u8, args: anytype) []const u8 {
     return std.fmt.bufPrint(buf, f, args) catch "";

@@ -383,6 +383,9 @@ view.zoom_in	run_view
 view.zoom_out	run_view
 view.zoom_selection	run_view
 waves.clear	run_net
-waves.external_viewer	run_file
+waves.external_viewer	run_net
 waves.load	run_net
 waves.op_annotate	run_net
+waves.save	run_net
+waves.signal	run_net
+waves.view	run_net

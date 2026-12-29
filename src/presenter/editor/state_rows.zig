@@ -199,7 +199,6 @@ fn dialogRows(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
                 .kind = "choose",
                 .purpose = @tagName(c.purpose),
                 .text = c.filter,
-                .note = c.note,
             };
         },
         .props => |p| blk: {

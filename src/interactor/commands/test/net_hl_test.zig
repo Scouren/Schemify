@@ -13,6 +13,7 @@ const ed = @import("../editor.zig");
 const net_members = @import("../net_members.zig");
 const base = @import("net_test.zig");
 const sim = @import("sim_test.zig");
+const waves = @import("../waves.zig");
 const Editor = ed.Editor;
 const ObjKey = selection.ObjKey;
 const gpa = t.allocator;
@@ -68,6 +69,37 @@ test "k highlights exactly elab's net, Shift+K clears, select highlighted select
     try t.expect(b.e.hl.marks.rows.len > 0);
     try base.run(&b, "highlight.un_highlight_all_net_pins", "");
     try t.expectEqual(@as(usize, 0), b.e.hl.list().len);
+}
+
+const RAW = "Title: t\nDate: d\nPlotname: Transient Analysis\nFlags: real\n" ++
+    "No. Variables: 3\nNo. Points: 2\nVariables:\n\t0\ttime\ttime\n\t1\tv(vdd)\tvoltage\n" ++
+    "\t2\tv(q)\tvoltage\nValues:\n 0\t0.0\n\t1.0\n\t0.0\n 1\t1.0\n\t1.0\n\t1.0\n";
+
+test "a highlight is its design's; the selected net is plotted, highlighted or not" {
+    var b: sim.Bed = undefined;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    try base.open(&b, arena.allocator(), null);
+    defer b.deinit();
+    const plot = "highlight.send_selected_net_pins_to_viewer";
+    try base.run(&b, plot, "");
+    try t.expectEqualStrings("select a net to plot", b.e.status());
+    try select(&b, &.{keyOf(&b.e, .wires, "w00006")}); // the VDD rail
+    try base.run(&b, "highlight.highlight_selected_net_pins", "");
+    // Another cell in front has none, and this one has its own again.
+    const inv = b.e.project.openHandle(try b.e.project.resolve(b.top, "./inv")).?;
+    try b.e.session.tabs.openTab(gpa, &b.e.sel, inv, .schematic, false);
+    try base.run(&b, "highlight.highlight_selected_net_pins", ""); // nothing is there
+    try t.expectEqual(0, b.e.hl.list().len);
+    b.e.session.tabs.active = 0;
+    try base.run(&b, "options.half_snap_threshold", "");
+    try t.expectEqual(1, b.e.hl.list().len);
+    try waves.show(&b.e, "a.raw", RAW);
+    try base.run(&b, "highlight.un_highlight_all_net_pins", "");
+    try select(&b, &.{keyOf(&b.e, .wires, "w00006")});
+    try base.run(&b, plot, "");
+    try t.expectEqualStrings("plotted VDD", b.e.status());
+    try t.expect(std.mem.indexOfScalar(u32, b.e.sim.shown.items, 1) != null);
 }
 
 test "un-highlight selected removes only the selected nets" {

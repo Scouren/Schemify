@@ -48,6 +48,9 @@ pub const Queue = struct {
     files: std.ArrayList(File) = .empty,
     pngs: std.ArrayList(Png) = .empty,
     hier: std.ArrayList(Hier) = .empty,
+    /// The picture of the waves shown, for the window app to draw (`app/canvas_area.zig`): where
+    /// it goes.
+    waves: ?[]u8 = null,
     /// Export project: pack the project into `.schemify/export/<name>.zip`.
     project: bool = false,
 
@@ -59,6 +62,7 @@ pub const Queue = struct {
         }
         for (q.pngs.items) |p| gpa.free(p.path);
         for (q.hier.items) |h| gpa.free(h.path);
+        if (q.waves) |x| gpa.free(x);
         q.files.deinit(gpa);
         q.pngs.deinit(gpa);
         q.hier.deinit(gpa);

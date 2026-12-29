@@ -192,17 +192,24 @@ test "the waves chooser lists the project's raw files and shows the picked one" 
     try f.tmp.dir.createDirPath(t.io, "runs");
     try f.tmp.dir.writeFile(t.io, .{ .sub_path = "runs/tran.raw", .data = RAW });
     try f.tmp.dir.writeFile(t.io, .{ .sub_path = "other.txt", .data = "x" });
-    try runNode(&f, "waves.external_viewer", "", "");
+    // A run's files stand first, with what they are of.
+    try f.tmp.dir.createDirPath(t.io, ".schemify/runs/aa/0");
+    try f.tmp.dir.writeFile(t.io, .{ .sub_path = ".schemify/runs/aa/bench", .data = "lib:tb\n" });
+    try f.tmp.dir.writeFile(t.io, .{ .sub_path = ".schemify/runs/aa/0/out.raw", .data = RAW });
+    try runNode(&f, "waves.load", "", "");
     try t.expect(f.e.dialogs.open.choose.purpose == .waves);
-    try t.expectEqual(@as(usize, 1), f.e.dialogs.open.choose.labels.len);
-    try t.expectEqualStrings("runs/tran.raw", f.e.dialogs.open.choose.labels[0]);
+    try t.expectEqual(2, f.e.dialogs.open.choose.labels.len);
+    const own = ".schemify/runs/aa/0/out.raw";
+    try t.expectEqualStrings(own, f.e.dialogs.open.choose.labels[0]);
+    try t.expect(std.mem.startsWith(u8, f.e.dialogs.open.choose.abouts[0], "tb, job 0, 2"));
     try pickRow(&f, "runs/tran.raw");
-    try t.expectEqualStrings("waves: runs/tran.raw, 1 plot(s)", f.e.status());
+    try t.expectEqualStrings("waves of runs/tran.raw", f.e.status());
+    try t.expectEqualStrings("runs/tran.raw", f.e.sim.wv.file.items);
     try t.expectEqual(@as(usize, 1), f.e.sim.plots.items.len);
     // A typed path with no matching row is read too.
-    try runNode(&f, "waves.external_viewer", "", "");
+    try runNode(&f, "waves.load", "", "");
     try runNode(&f, "choose.filter", "dialog.choose.filter", "runs/none.raw");
-    try t.expect(std.mem.indexOf(u8, f.e.status(), "FileNotFound") != null);
+    try t.expectEqualStrings("runs/none.raw: no such file", f.e.status());
 }
 
 test "a raw file that does not read leaves the open waves as they were" {

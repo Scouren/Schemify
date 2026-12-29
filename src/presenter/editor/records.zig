@@ -35,6 +35,28 @@ pub fn label(
     if (style.len > 0) try attr(w, "style", style);
 }
 
+/// Plain text `text` wrapped at the room it has: a `prose` node, what Markdown would read of it
+/// escaped.
+pub fn prose(
+    w: *Writer,
+    a: Allocator,
+    id: []const u8,
+    parent: []const u8,
+    text: []const u8,
+    style: []const u8,
+) (Writer.Error || Allocator.Error)!void {
+    var out: std.ArrayList(u8) = try .initCapacity(a, 2 * text.len);
+    for (text) |c| {
+        if (std.ascii.isPrint(c) and !std.ascii.isAlphanumeric(c) and c != ' ') {
+            out.appendAssumeCapacity('\\');
+        }
+        out.appendAssumeCapacity(c);
+    }
+    try node(w, id, "prose", parent);
+    try attr(w, "value", out.items);
+    try attr(w, "style", style);
+}
+
 /// A `panel` node `id` under `parent`, class `style`.
 pub fn panel(w: *Writer, id: []const u8, parent: []const u8, style: []const u8) Writer.Error!void {
     try node(w, id, "panel", parent);
@@ -110,6 +132,15 @@ test "quote escapes as the writer does" {
     w = .fixed(&buf);
     try quoteMultiline(&w, "a\r\n\u{85}b");
     try std.testing.expectEqualStrings("\"a \\n b\"", w.buffered());
+}
+
+test "wrapped text is text: nothing of it is markup" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    var w: Writer.Allocating = .init(arena.allocator());
+    try prose(&w.writer, arena.allocator(), "n", "p", "a_b *c* 5.", "s");
+    try t.expect(std.mem.indexOf(u8, w.written(), "\"a\\\\_b \\\\*c\\\\* 5\\\\.\"") != null);
 }
 
 test "a word is bare while it is plain, else quoted" {

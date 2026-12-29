@@ -37,7 +37,7 @@ pub fn begin(e: *Editor, a: Allocator, arg: []const u8) Allocator.Error!?[]const
     const name = if (word.len > 0) word else if (r.plan.optimizes.len > 0)
         r.plan.optimizes[0].name
     else
-        return "the bench has no optimize record";
+        return "this bench has no optimizer: its Settings add one";
     var perr: run_entity.PlanError = .{};
     const gpa = s.ctx.?.gpa;
     const o = run_entity.OptRun.init(gpa, a, &r.plan, name, .{}, &perr) catch |err| switch (err) {

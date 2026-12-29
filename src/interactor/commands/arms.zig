@@ -27,6 +27,7 @@ const store_cmd = @import("store_cmd.zig");
 const pdk_cmd = @import("pdk_cmd.zig");
 const sim_use_cmd = @import("sim_use_cmd.zig");
 const sim_cmd = @import("sim_cmd.zig");
+const waves_cmd = @import("waves_cmd.zig");
 const results_cmd = @import("results_cmd.zig");
 const checks_cmd = @import("checks_cmd.zig");
 const settings_cmd = @import("settings_cmd.zig");
@@ -43,7 +44,6 @@ const bench_cmd = @import("bench_cmd.zig");
 const pkg_cmd = @import("pkg_cmd.zig");
 const subckt_cmd = @import("subckt_cmd.zig");
 const layout_bridge_cmd = @import("layout_bridge_cmd.zig");
-const layout_bridge_ops = @import("layout_bridge_ops.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Family = family_mod.Family;
@@ -137,15 +137,20 @@ fn net(
         .waves_clear,
         => results_cmd.run(e, cmd, arg, node),
         .checks_pick => checks_cmd.pick(e, node),
-        .send_to_viewer, .send_highlighted => layout_bridge_ops.sendToViewer(e),
+        .send_to_viewer, .send_highlighted => waves_cmd.plotNets(e, cmd == .send_to_viewer),
+        .waves, .waves_load, .waves_save, .waves_signal, .waves_view => waves_cmd.run(
+            e,
+            cmd,
+            arg,
+            node,
+        ),
         .new_bench => bench_cmd.run(e, e.active().?[0]),
         .package_status => pkg_cmd.status(e),
         .make_subcircuit => subckt_cmd.run(e, reqs, e.active().?[0]),
         .show_staged => visual_cmd.showStaged(e, arg),
-        .compare_with => chooser(e, .compare, ""),
+        .compare_with => chooser(e, .compare),
         .compare_swap => visual_compare.swap(e),
-        .compare_toggle => if (try visual_compare.drop(e)) true else chooser(e, .compare, ""),
-        .waves_load => chooser(e, .waves, wavesNote(node)),
+        .compare_toggle => if (try visual_compare.drop(e)) true else chooser(e, .compare),
         .highlight,
         .unhighlight,
         .unhighlight_selected,
@@ -183,16 +188,10 @@ fn net(
     };
 }
 
-/// Opens the chooser for `purpose` (`note`: what it is for); the status or dialog changed.
-fn chooser(e: *Editor, purpose: router.ChooseFor, note: []const u8) Allocator.Error!bool {
-    try dialogs.openChooserFor(e, purpose, note);
+/// Opens the chooser for `purpose`; the dialog changed.
+fn chooser(e: *Editor, purpose: router.ChooseFor) Allocator.Error!bool {
+    try dialogs.openChooser(e, purpose);
     return true;
-}
-
-/// The analysis of `waves.load.<a>` (`tran`, `ac`...), "" for the bare command.
-fn wavesNote(node: []const u8) []const u8 {
-    const prefix = "waves.load.";
-    return if (std.mem.startsWith(u8, node, prefix)) node[prefix.len..] else "";
 }
 
 fn guide(e: *Editor) Allocator.Error!bool {

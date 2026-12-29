@@ -14,18 +14,20 @@ const Results = run_entity.Results;
 /// Earlier runs listed at most, and runs that go on without the window.
 pub const HISTORY_MAX = 8;
 pub const RUNS_MAX = 16;
-/// Non-blank lines of a log file shown.
-pub const LOG_LINES = 12;
-/// Bytes read from the end of each log file.
-pub const LOG_BYTES = 8 * 1024;
+/// Lines of a log file shown, and bytes read of it.
+pub const LOG_LINES = 2000;
+pub const LOG_BYTES = 1 << 20;
 
 /// A results file's tables, or the refusal text (`results_file.read`).
 pub const read = run_entity.results_file.read;
 
+/// What tells the jobs apart.
+pub const Key = enum(u8) { config, corner, sample, vars };
+
 /// What the table is ordered by: a column of the header.
 pub const Column = union(enum(u8)) {
     job,
-    key,
+    key: Key,
     state,
     /// An output's value column.
     output: u16,
@@ -33,8 +35,9 @@ pub const Column = union(enum(u8)) {
     spec: u16,
 };
 
-/// The log file tabs (`results.log.<word>`).
+/// What the pane shows of the job picked (`results.log.<word>`): its waves or one of its files.
 pub const Tab = enum(u8) {
+    waves,
     output,
     deck,
     decklog,
@@ -43,10 +46,11 @@ pub const Tab = enum(u8) {
     /// The tab's label.
     pub fn label(t: Tab) []const u8 {
         return switch (t) {
-            .output => "output",
+            .waves => "Waves",
+            .output => "Output",
             .deck => "SpiceRack script",
-            .decklog => "deck.log",
-            .netlist => "netlist.cir",
+            .decklog => "Script log",
+            .netlist => "Netlist",
         };
     }
 };
@@ -91,8 +95,8 @@ pub const State = struct {
     /// The filter field's text: every word must be in a row's text.
     filter: std.ArrayList(u8) = .empty,
     tab: Tab = .output,
-    /// The log tail of job `log_job` for tab `tab`: the lines, one per `\n`; `log_fail` marks
-    /// the lines from this byte on as the simulator's error stream.
+    /// The log of job `log_job` for tab `tab`: the lines, one per `\n`; `log_fail` marks the
+    /// lines from this byte on as the simulator's error stream.
     log: std.ArrayList(u8) = .empty,
     log_job: ?u32 = null,
     log_fail: u32 = 0,
@@ -143,10 +147,10 @@ pub const State = struct {
 };
 
 /// The sort order of column `c` seen from the header node `results.head.<word>`: `job`,
-/// `key`, `state`, `o<k>` or `s<k>`; null for another word.
+/// a `Key`, `state`, `o<k>` or `s<k>`; null for another word.
 pub fn columnOf(word: []const u8) ?Column {
     if (std.mem.eql(u8, word, "job")) return .job;
-    if (std.mem.eql(u8, word, "key")) return .key;
+    if (std.meta.stringToEnum(Key, word)) |k| return .{ .key = k };
     if (std.mem.eql(u8, word, "state")) return .state;
     if (word.len < 2) return null;
     const n = std.fmt.parseInt(u16, word[1..], 10) catch return null;
@@ -160,6 +164,7 @@ pub fn columnOf(word: []const u8) ?Column {
 test "header words name their column" {
     const t = std.testing;
     try t.expectEqual(Column.state, columnOf("state").?);
+    try t.expectEqual(Key.corner, columnOf("corner").?.key);
     try t.expectEqual(@as(u16, 3), columnOf("o3").?.output);
     try t.expectEqual(@as(u16, 0), columnOf("s0").?.spec);
     try t.expect(columnOf("x1") == null);

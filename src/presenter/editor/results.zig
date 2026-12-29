@@ -1,33 +1,35 @@
-//! The Results pane as ui records: a bar with the run summary and the Waves, History and (while
-//! it runs) Stop buttons; for several jobs the filter field and failed-only toggle; the earlier
-//! runs; a header whose buttons sort (`results.head.<col>`), one row per listed job (its pick
-//! button, key, state, each output's value and each spec's verdict); the first error messages
-//! (each once, with its jobs); the waves dock
-//! (`results.dock`, a `graph` node the view draws from the shown plot) and the selected job's run
-//! log under a bar of tabs. Rows are the shown run's tables (`Sim.view`: a loaded earlier run, else
-//! this session's) read as they are, listed in `results_order`'s order; the frame composes it when
-//! `ui_stale` is set, which the run's step and every Results command set.
+//! The Results pane as ui records: a bar with the run in words and the Waves, History and (while
+//! it runs) Stop buttons; why the last start was refused; for more than a few jobs the filter
+//! field and failed-only toggle; the bench's earlier runs; the table of jobs, a column for each
+//! thing that tells them apart, each output's value with its unit and each spec's verdict; the
+//! first error messages (each once, with its jobs); then the job picked (`results_job.zig`): its
+//! waves or one of its files. Rows are the shown run's tables (`Sim.view`) read as they are,
+//! listed in `results_order`'s order; the frame composes it when `ui_stale` is set, which the
+//! run's step and every Results command set.
 //!
 //! Commands: `results.pick` (`results.row.<j>`), `results.waves`, `results.sort`,
 //! `results.filter`, `results.history` (`results.hist.<i>`, `.now`), `results.log.<tab>`,
 //! `sim.cancel`. Up to `ROWS_MAX` listed jobs are rows of `results.jobs`, a windowed
 //! scroll pane (`gui.ui.WINDOWED`): the view builds the rows on screen.
-//! ponytail: no Monte Carlo yield row, no `results.log.open` text tab.
+//! ponytail: no Monte Carlo yield row.
 //! Pure: tables in, records out; `a` (the frame's scratch arena) holds the labels.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
+const expr = @import("../../entity/expr/expr.zig");
+const run_entity = @import("../../entity/run/run.zig");
 const wave = @import("../../entity/wave/wave.zig");
 const waves = @import("../waves/waves.zig");
-const editor = @import("../../interactor/commands/editor.zig");
+pub const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
 const fmt = rec.fmt;
 const order = @import("results_order.zig");
-const Editor = editor.Editor;
+const job_view = @import("results_job.zig");
+pub const Editor = editor.Editor;
 
-const rs = editor.sim_state.results;
+pub const rs = editor.sim_state.results;
 
 /// A presenter's error: the writer's or the scratch arena's.
 pub const Error = Writer.Error || Allocator.Error;
@@ -35,7 +37,9 @@ pub const Error = Writer.Error || Allocator.Error;
 /// several.
 pub const ROWS_MAX = 5_000;
 /// Error rows listed at most.
-const ERRORS_MAX = 8;
+const ERRORS_MAX = 4;
+/// Jobs that are all on screen: more scroll in a part of the pane, and can be filtered.
+const FEW = 6;
 
 /// Appends `results.pane`.
 pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
@@ -43,44 +47,90 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const start = w.end;
     try rec.panel(w, "results.pane", "dock.bottom", "dock-pane");
     try bar(w, a, e);
+    if (s.note.len > 0) try rec.prose(w, a, "results.note", "results.pane", s.note, "results-why");
     try goneOn(w, a, e);
     const t = s.view() orelse {
-        try rec.node(w, "results.list", "scroll", "results.pane");
-        try rec.attr(w, "style", "bottom-list");
-        if (s.note.len > 0) {
-            try rec.label(w, "results.note", "results.list", s.note, "results-fail");
-        }
-        return plots(w, a, e);
+        try history(w, a, e);
+        return job_view.contribute(w, a, e, null);
     };
     // One job is neither filtered nor sorted, and with nothing measured has no row to read.
-    const many = t.jobs.len() > 1;
-    if (many) try tools(w, e);
+    const n = t.jobs.len();
+    if (n > FEW or s.rv.failed_only or s.rv.filter.items.len > 0) try tools(w, e);
     try history(w, a, e);
-    try rec.node(w, "results.list", "scroll", "results.pane");
-    try rec.attr(w, "style", "bottom-list");
-    if (s.running and s.progress.items.len > 0) {
-        try rec.label(w, "results.progress", "results.list", s.progress.items, "results-code");
-    }
-    try plots(w, a, e);
-    if (many or t.results.outputs.len > 0) try jobRows(w, a, e, t);
+    if (n > 1 or t.results.outputs.len > 0) try jobRows(w, a, e, t);
     try errors(w, a, t.results);
-    try logView(w, a, e);
+    try job_view.contribute(w, a, e, t);
     assert(w.end > start);
+}
+
+/// What the table's rows are made of: the keys the jobs have, and per column its class.
+const Columns = struct {
+    keys: []const Key,
+    outputs: []const Out,
+    /// Per spec, whether its heading needs the wide class.
+    specs: []const bool,
+
+    const Key = struct { of: rs.Key, wide: bool };
+    const Out = struct { unit: []const u8, wide: bool };
+};
+
+/// Characters a narrow cell shows.
+const NARROW = 12;
+
+/// The columns of run `t`, in `a`.
+fn columns(a: Allocator, e: *const Editor, t: rs.Tables) Error!Columns {
+    var keys: std.ArrayList(Columns.Key) = .empty;
+    for (std.enums.values(rs.Key)) |k| {
+        var len: usize = 0;
+        for (0..@min(t.jobs.len(), ROWS_MAX)) |j| {
+            const text = try order.keyText(a, t, @intCast(j), k) orelse continue;
+            len = @max(len, text.len);
+        }
+        if (len > 0) try keys.append(a, .{ .of = k, .wide = len > NARROW });
+    }
+    const outs = try a.alloc(Columns.Out, t.results.outputs.len);
+    for (outs, t.results.outputs, t.results.units) |*o, name, u| {
+        const unit = try unitOf(a, e, name, u);
+        o.* = .{ .unit = unit, .wide = name.len > NARROW - 2 or unit.len > 5 };
+    }
+    const specs = try a.alloc(bool, t.results.specs.len);
+    for (specs, t.results.specs) |*x, o| x.* = t.results.outputs[o].len + 5 > NARROW;
+    return .{ .keys = keys.items, .outputs = outs, .specs = specs };
+}
+
+/// The unit of output `name`: the one the bench declares, else the one its expression has.
+fn unitOf(a: Allocator, e: *const Editor, name: []const u8, u: expr.unit.Unit) Error![]const u8 {
+    const h = e.sim.front orelse e.sim.bench;
+    if (h) |x| if (e.project.doc(x)) |d| {
+        const rows = d.outputs.slice();
+        for (rows.items(.fields), rows.items(.attrs)) |f, attrs| {
+            if (!std.mem.eql(u8, d.strings.get(f[0]), name)) continue;
+            const vals = d.pool.findAttr(&d.strings, attrs, "unit") orelse break;
+            if (vals.len > 0) return d.strings.get(vals[0]);
+            break;
+        }
+    };
+    var buf: [expr.unit.text_max]u8 = undefined;
+    return a.dupe(u8, u.text(&buf) orelse "");
 }
 
 /// The table of jobs: its header, the optimizer's best, a row for each job listed.
 fn jobRows(w: *Writer, a: Allocator, e: *const Editor, t: rs.Tables) Error!void {
     const s = &e.sim;
-    try header(w, a, t, &s.rv);
+    const many = t.jobs.len() > FEW;
+    const list = "results.list";
+    try rec.panel(w, list, "results.pane", if (many) "results-many" else "results-few");
+    const c = try columns(a, e, t);
+    try header(w, a, t, &s.rv, c);
     const listed = try order.order(a, t, &s.rv);
-    if (t.live) try bestRow(w, a, e, t);
-    try rec.node(w, "results.jobs", "scroll", "results.list");
-    try rec.attr(w, "style", "bottom-list");
+    if (t.live) try bestRow(w, a, e, t, c);
+    try rec.node(w, "results.jobs", if (many) "scroll" else "panel", list);
+    try rec.attr(w, "style", if (many) "results-rows" else "results-few-rows");
     const shown = @min(listed.len, ROWS_MAX);
-    for (listed[0..shown]) |j| try row(w, a, t, j, j == s.selected);
+    for (listed[0..shown]) |j| try row(w, a, t, c, j, j == s.selected);
     if (shown < listed.len or listed.len < t.jobs.len()) {
-        const more = try fmt(a, "{d} of {d} job(s) listed", .{ shown, t.jobs.len() });
-        try rec.label(w, "results.more", "results.list", more, "results-dim");
+        const more = try fmt(a, "{d} of {d} jobs listed", .{ shown, t.jobs.len() });
+        try rec.label(w, "results.more", list, more, "results-note");
     }
 }
 
@@ -104,7 +154,7 @@ fn errors(w: *Writer, a: Allocator, res: anytype) Error!void {
     for (said[0..n], 0..) |s, i| {
         const text = try fmt(a, "{s}: {s}", .{ try jobList(a, s.jobs.items), s.msg });
         const id = try fmt(a, "results.err.{d}", .{i});
-        try rec.label(w, id, "results.list", text, "check-error");
+        try rec.prose(w, a, id, "results.pane", text, "results-why");
     }
 }
 
@@ -149,7 +199,7 @@ fn bar(w: *Writer, a: Allocator, e: *const Editor) Error!void {
         .{ "results.history", "History", "results.history" },
         .{ "results.cancel", "Stop", "sim.cancel" },
     }, 0..) |b, i| {
-        if (i == 2 and !e.sim.running) break;
+        if (i == 2 and !(e.sim.running and e.sim.ownRun())) break;
         try rec.node(w, b[0], "button", "results.bar");
         try rec.attr(w, "label", b[1]);
         try rec.attr(w, "command", b[2]);
@@ -171,16 +221,26 @@ fn tools(w: *Writer, e: *const Editor) Error!void {
     try rec.attr(w, "style", if (rv.failed_only) "results-tab-on" else "results-tab");
 }
 
-/// The runs that went on without the window: a button that takes each up, and Stop beside one that
-/// still runs.
+/// The runs that are not of the bench in front, or went on without the window: a button that takes
+/// each up, and Stop beside one that still runs.
 fn goneOn(w: *Writer, a: Allocator, e: *const Editor) Error!void {
-    const runs = e.sim.rv.runs.items;
+    const s = &e.sim;
+    const runs = s.rv.runs.items;
     assert(runs.len <= rs.RUNS_MAX);
-    if (runs.len == 0) return;
+    const other = s.running and !s.ownRun();
+    if (runs.len == 0 and !other) return;
     try rec.panel(w, "results.kept", "results.pane", "results-tools");
-    try rec.node(w, "results.kept.title", "label", "results.kept");
-    try rec.attr(w, "label", "Background:");
-    try rec.attr(w, "style", "results-dim");
+    try rec.label(w, "results.kept.title", "results.kept", "Background:", "results-note");
+    if (other) {
+        const text = try fmt(a, "{s}: running, {d}/{d} jobs", .{
+            editor.sim_follow.short(s.name), s.counts()[0], s.jobs().?.len(),
+        });
+        try rec.label(w, "results.kept.own", "results.kept", text, "results-note");
+        try rec.node(w, "results.kept.cancel", "button", "results.kept");
+        try rec.attr(w, "label", "Stop");
+        try rec.attr(w, "command", "sim.cancel");
+        try rec.attr(w, "style", "results-tab");
+    }
     for (runs, 0..) |r, i| {
         try rec.node(w, try fmt(a, "results.hist.kept.{d}", .{i}), "button", "results.kept");
         try rec.attr(w, "label", r.label);
@@ -195,19 +255,19 @@ fn goneOn(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     }
 }
 
-/// The earlier runs of the bench: a button each, and one back to this session's run.
+/// The runs of the bench: this session's when there is one, and a button for each saved one.
 fn history(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const rv = &e.sim.rv;
     assert(rv.history.items.len <= rs.HISTORY_MAX);
     if (rv.history.items.len == 0 and rv.loaded == null) return;
     try rec.panel(w, "results.hist", "results.pane", "results-tools");
-    try rec.node(w, "results.hist.title", "label", "results.hist");
-    try rec.attr(w, "label", "Runs:");
-    try rec.attr(w, "style", "results-dim");
-    try rec.node(w, "results.hist.now", "button", "results.hist");
-    try rec.attr(w, "label", "this session");
-    try rec.attr(w, "command", "results.history");
-    try rec.attr(w, "style", if (rv.loaded == null) "results-tab-on" else "results-tab");
+    try rec.label(w, "results.hist.title", "results.hist", "Runs:", "results-note");
+    if (e.sim.ownRun()) {
+        try rec.node(w, "results.hist.now", "button", "results.hist");
+        try rec.attr(w, "label", "this session");
+        try rec.attr(w, "command", "results.history");
+        try rec.attr(w, "style", if (rv.loaded == null) "results-tab-on" else "results-tab");
+    }
     for (rv.history.items, 0..) |h, i| {
         try rec.node(w, try fmt(a, "results.hist.{d}", .{i}), "button", "results.hist");
         try rec.attr(w, "label", h.label);
@@ -217,63 +277,63 @@ fn history(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     }
 }
 
-/// The raw file `results.waves` read: its head line and the dock node, or why it did not
-/// read.
-fn plots(w: *Writer, a: Allocator, e: *const Editor) Error!void {
-    const s = &e.sim;
-    assert(s.plots.items.len == 0 or s.waves_job != null);
-    const job = s.waves_job orelse return;
-    if (s.waves_note.items.len > 0) {
-        const text = try fmt(a, "waves: job {d}: {s}", .{ job, s.waves_note.items });
-        return rec.label(w, "results.waves.note", "results.list", text, "results-fail");
-    }
-    if (s.plots.items.len == 0) return;
-    const p = &s.plots.items[@min(s.plot, s.plots.items.len - 1)];
-    var head: std.ArrayList(u8) = .empty;
-    try head.print(a, "waves: job {d}  {s}: {d} points, {d} vectors", .{
-        job, p.name, p.n, p.vars.len,
-    });
-    if (s.shown.items.len > 0) try head.appendSlice(a, "  showing");
-    for (s.shown.items) |v| if (v < p.vars.len) try head.print(a, " {s}", .{p.vars[v].name});
-    try rec.label(w, "results.waves.head", "results.list", head.items, "results-code");
-    try rec.node(w, "results.dock", "graph", "results.list");
-    try rec.attr(w, "style", "results-dock");
-}
-
-/// `Results: <bench>  simulate: 3/6 done, 1 failed, 2 running`, or the earlier run loaded.
+/// `ota5t_dc: 3 jobs done`, `ota5t_dc: 1 of 3 jobs done, 1 failed, 1 running`, or what to do first.
 fn title(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
     const s = &e.sim;
-    if (s.run == null and s.rv.loaded == null) {
-        return "Results: nothing simulated yet (S simulates the open bench)";
+    const named = if (s.front_name.items.len > 0) s.front_name.items else s.name;
+    const name = editor.sim_follow.short(named);
+    const t = s.view() orelse return if (named.len == 0)
+        "Results: open a bench and simulate it (S)"
+    else
+        fmt(a, "{s}: not simulated yet (S simulates it)", .{name});
+    var n: std.EnumArray(run_entity.State, u32) = .initFill(0);
+    for (t.jobs.state.items) |st| n.getPtr(st).* += 1;
+    const all = t.jobs.len();
+    const done = n.get(.done);
+    const jobs = if (all == 1) "job" else "jobs";
+    var out: std.ArrayList(u8) = .empty;
+    if (done == all) try out.print(a, "{s}: {d} {s} done", .{ name, all, jobs }) else {
+        try out.print(a, "{s}: {d} of {d} {s} done", .{ name, done, all, jobs });
     }
-    if (s.rv.loaded != null) {
-        const hist = s.rv.history.items;
-        const label = if (s.rv.loaded_ix < hist.len) hist[s.rv.loaded_ix].label else "";
-        return fmt(a, "Results: {s}  earlier run {s}", .{ s.name, label });
+    for ([_]run_entity.State{ .failed, .running, .queued, .cancelled }) |st| {
+        if (n.get(st) > 0) try out.print(a, ", {d} {s}", .{ n.get(st), st.asStr() });
     }
-    const buf = try a.alloc(u8, 160);
-    return fmt(a, "Results: {s}  {s}", .{ s.name, s.summary(buf) });
+    if (t.live and s.running and s.progress.items.len > 0) {
+        try out.print(a, "   {s}", .{s.progress.items});
+    }
+    const hist = s.rv.history.items;
+    if (!t.live and s.rv.loaded_ix < hist.len) {
+        try out.print(a, "; run of {s}", .{hist[s.rv.loaded_ix].label});
+    }
+    return out.items;
 }
 
-/// The header: job, key, state, one sort button per output and per spec; the sorted one
-/// carries `^` (ascending) or `v`.
-fn header(w: *Writer, a: Allocator, t: rs.Tables, rv: *const rs.State) Error!void {
+/// The header: job, a column per key the jobs have, state, one sort button per output and per
+/// spec; the sorted one carries `^` (ascending) or `v`.
+fn header(w: *Writer, a: Allocator, t: rs.Tables, rv: *const rs.State, c: Columns) Error!void {
     const res = t.results;
     assert(t.jobs.len() <= 1 << 20);
     try rec.panel(w, "results.head", "results.list", "results-row");
     try sorter(w, a, .{ "results.head.job", "job", "results-key" }, rv, .job);
-    const key_cols = "config corner sample vars";
-    try sorter(w, a, .{ "results.head.key", key_cols, "results-wide" }, rv, .key);
-    try sorter(w, a, .{ "results.head.state", "state", "results-cell" }, rv, .state);
-    for (res.outputs, 0..) |name, o| {
-        const id = try fmt(a, "results.head.o{d}", .{o});
-        try sorter(w, a, .{ id, name, "results-cell" }, rv, .{ .output = @intCast(o) });
+    for (c.keys) |k| {
+        const word = @tagName(k.of);
+        const id = try fmt(a, "results.head.{s}", .{word});
+        try sorter(w, a, .{ id, word, cell(k.wide) }, rv, .{ .key = k.of });
     }
-    for (res.specs, 0..) |out, k| {
+    try sorter(w, a, .{ "results.head.state", "state", "results-cell" }, rv, .state);
+    for (res.outputs, c.outputs, 0..) |name, col, o| {
+        const id = try fmt(a, "results.head.o{d}", .{o});
+        try sorter(w, a, .{ id, name, cell(col.wide) }, rv, .{ .output = @intCast(o) });
+    }
+    for (res.specs, c.specs, 0..) |out, wide, k| {
         const text = try fmt(a, "spec {s}", .{res.outputs[out]});
         const id = try fmt(a, "results.head.s{d}", .{k});
-        try sorter(w, a, .{ id, text, "results-cell" }, rv, .{ .spec = @intCast(k) });
+        try sorter(w, a, .{ id, text, cell(wide) }, rv, .{ .spec = @intCast(k) });
     }
+}
+
+fn cell(wide: bool) []const u8 {
+    return if (wide) "results-wide" else "results-cell";
 }
 
 /// One header button `{ id, label, style }`, its label marked when it is the sort column.
@@ -287,38 +347,52 @@ fn sorter(w: *Writer, a: Allocator, b: [3][]const u8, rv: *const rs.State, c: rs
 }
 
 /// Job `j`'s row.
-fn row(w: *Writer, a: Allocator, t: rs.Tables, j: u32, sel: bool) Error!void {
+fn row(w: *Writer, a: Allocator, t: rs.Tables, c: Columns, j: u32, sel: bool) Error!void {
     assert(j < t.jobs.len());
     const rid = try fmt(a, "results.r.{d}", .{j});
-    try rec.panel(w, rid, "results.jobs", "results-row");
+    try rec.panel(w, rid, "results.jobs", if (sel) "results-row-on" else "results-row");
+    try rec.attr(w, "command", "results.pick"); // a click anywhere in the row
     try rec.node(w, try fmt(a, "results.row.{d}", .{j}), "button", rid);
     try rec.attr(w, "label", try fmt(a, "{d}", .{j}));
     try rec.attr(w, "command", "results.pick");
     try rec.attr(w, "style", if (sel) "results-pick-sel" else "results-pick");
-    var key: std.ArrayList(u8) = .empty;
-    try t.jobs.writeKey(a, j, &key);
-    try rec.label(w, try fmt(a, "{s}.key", .{rid}), rid, key.items, "results-wide");
-    try jobCells(w, a, t, j, rid);
+    for (c.keys) |k| {
+        const text = try order.keyText(a, t, j, k.of) orelse "-";
+        const id = try fmt(a, "{s}.{s}", .{ rid, @tagName(k.of) });
+        try rec.label(w, id, rid, std.mem.trimStart(u8, text, " "), cell(k.wide));
+    }
+    try jobCells(w, a, t, c, j, rid);
 }
 
-/// The optimizer's best point: its first job's cells, the varied values in the key cell; its pick
-/// button selects that job. Nothing without an optimizer or before a candidate was told.
-fn bestRow(w: *Writer, a: Allocator, e: *const Editor, t: rs.Tables) Error!void {
+/// The optimizer's best point: the varied values, then its first job's cells; its pick button
+/// selects that job. Nothing without an optimizer or before a candidate was told.
+fn bestRow(w: *Writer, a: Allocator, e: *const Editor, t: rs.Tables, c: Columns) Error!void {
     const buf = try a.alloc(u8, 512);
     const b = editor.sim_optimize.best(&e.sim, buf) orelse return;
     assert(b.job < t.jobs.len());
     const rid = "results.best";
+    try rec.label(w, "results.best.key", "results.list", b.key, "results-yield");
     try rec.panel(w, rid, "results.list", "results-row");
     try rec.node(w, try fmt(a, "results.best.{d}", .{b.job}), "button", rid);
     try rec.attr(w, "label", "best");
     try rec.attr(w, "command", "results.pick");
     try rec.attr(w, "style", "results-pick");
-    try rec.label(w, "results.best.key", rid, b.key, "results-yield");
-    try jobCells(w, a, t, b.job, rid);
+    for (c.keys) |k| {
+        const text = try order.keyText(a, t, b.job, k.of) orelse "-";
+        try rec.label(w, try fmt(a, "{s}.{t}", .{ rid, k.of }), rid, text, cell(k.wide));
+    }
+    try jobCells(w, a, t, c, b.job, rid);
 }
 
 /// Job `j`'s state, each output's value and each spec's verdict, in row `rid`.
-fn jobCells(w: *Writer, a: Allocator, t: rs.Tables, j: u32, rid: []const u8) Error!void {
+fn jobCells(
+    w: *Writer,
+    a: Allocator,
+    t: rs.Tables,
+    c: Columns,
+    j: u32,
+    rid: []const u8,
+) Error!void {
     assert(j < t.jobs.len());
     const st = t.jobs.state.items[j];
     const st_style = switch (st) {
@@ -328,51 +402,32 @@ fn jobCells(w: *Writer, a: Allocator, t: rs.Tables, j: u32, rid: []const u8) Err
     };
     try rec.label(w, try fmt(a, "{s}.state", .{rid}), rid, st.asStr(), st_style);
     const res = t.results;
-    for (0..res.outputs.len) |o| {
-        var buf: [wave.si_max]u8 = undefined;
-        const text = if (res.valueOf(j, @intCast(o))) |x| wave.formatSi(&buf, x, 4) else "-";
-        try rec.label(w, try fmt(a, "{s}.o{d}", .{ rid, o }), rid, text, "results-cell");
+    for (c.outputs, 0..) |col, o| {
+        const id = try fmt(a, "{s}.o{d}", .{ rid, o });
+        const text = if (res.valueOf(j, @intCast(o))) |x| try value(a, x, col.unit) else "-";
+        try rec.label(w, id, rid, text, cell(col.wide));
     }
-    for (0..res.specs.len) |k| {
+    for (c.specs, 0..) |wide, k| {
         const text, const style = switch (res.passOf(j, @intCast(k))) {
-            .pass => .{ "pass", "results-pass" },
-            .fail => .{ "fail", "results-fail" },
-            .unknown => .{ "-", "results-dim" },
+            .pass => .{ "pass", if (wide) "results-pass-wide" else "results-pass" },
+            .fail => .{ "fail", if (wide) "results-fail-wide" else "results-fail" },
+            .unknown => .{ "-", if (wide) "results-wide" else "results-dim" },
         };
         try rec.label(w, try fmt(a, "{s}.s{d}", .{ rid, k }), rid, text, style);
     }
 }
 
-/// The selected job's log: a bar of tabs, then the tail's lines (the simulator's error
-/// stream in the failure style).
-fn logView(w: *Writer, a: Allocator, e: *const Editor) Error!void {
-    const rv = &e.sim.rv;
-    assert(rv.log_fail <= rv.log.items.len);
-    try rec.panel(w, "results.logbar", "results.list", "results-row");
-    const head = try fmt(a, "job {d} log:", .{e.sim.selected});
-    try rec.label(w, "results.logbar.title", "results.logbar", head, "results-dim");
-    for (std.enums.values(rs.Tab)) |tab| {
-        const id = try fmt(a, "results.log.{s}", .{@tagName(tab)});
-        try rec.node(w, id, "button", "results.logbar");
-        try rec.attr(w, "label", tab.label());
-        try rec.attr(w, "command", "results.log");
-        try rec.attr(w, "style", if (rv.tab == tab) "results-tab-on" else "results-tab");
-    }
-    if (rv.log_job == null) return;
-    var at: usize = 0;
-    var n: usize = 0;
-    while (at < rv.log.items.len and n < rs.LOG_LINES * 3) : (n += 1) {
-        const end = std.mem.indexOfScalarPos(u8, rv.log.items, at, '\n') orelse rv.log.items.len;
-        const style = if (isErr(rv, at)) "results-logerr" else "results-code";
-        const id = try fmt(a, "results.logline.{d}", .{n});
-        try rec.label(w, id, "results.list", rv.log.items[at..end], style);
-        at = end + 1;
-    }
-}
-
-/// Whether the byte at `at` is in the error stream's lines of the output tab.
-fn isErr(rv: *const rs.State, at: usize) bool {
-    return rv.tab == .output and rv.log_fail > 0 and at >= rv.log_fail;
+/// `x` with its unit, as an engineer writes it: `4.936GHz`, but a ratio or a gain (`dB`, `deg`,
+/// `V/V`) as the plain number it is.
+pub fn value(a: Allocator, x: f64, unit: []const u8) Allocator.Error![]const u8 {
+    var buf: [wave.si_max]u8 = undefined;
+    const s = wave.formatSi(&buf, x, 4);
+    const prefixed = s.len > 0 and !std.ascii.isDigit(s[s.len - 1]);
+    const plain = for ([_][]const u8{ "", "dB", "deg", "%", "V/V", "A/A" }) |u| {
+        if (std.mem.eql(u8, u, unit)) break unit.len > 0;
+    } else false;
+    if (plain and prefixed) return fmt(a, "{d:.4} {s}", .{ x, unit });
+    return fmt(a, "{s}{s}{s}", .{ s, if (plain) " " else "", unit });
 }
 
 const RAW = "Title: t\nDate: d\nPlotname: Transient Analysis\nFlags: real\n" ++
@@ -398,7 +453,7 @@ fn pane(e: *const Editor, arena: *std.heap.ArenaAllocator, buf: []u8) ![]const u
     return w.buffered();
 }
 
-test "the shown plot is a dock node under a head line naming its job and vectors" {
+test "the waves are the plot's signals, ticked when they have a trace, beside the dock" {
     const t = std.testing;
     var diags: std.ArrayList(T.format.Diagnostic) = .empty;
     defer diags.deinit(t.allocator);
@@ -409,33 +464,26 @@ test "the shown plot is a dock node under a head line naming its job and vectors
     var diag: wave.Diag = .init(arena.allocator());
     e.sim.plots = try wave.parseRaw(t.allocator, RAW, &diag);
     defer wave.freePlots(t.allocator, &e.sim.plots); // the sim owner has no I/O lent here
-    e.sim.waves_job = 3;
-    var buf: [1 << 14]u8 = undefined;
-    const out = try pane(&e, &arena, &buf);
-    const head = "waves: job 3  Transient Analysis: 2 points, 3 vectors";
-    try t.expect(std.mem.indexOf(u8, out, head) != null);
-    try t.expect(std.mem.indexOf(u8, out, "node results.dock graph\n") != null);
-    try t.expect(std.mem.indexOf(u8, out, "results.waves.1.r") == null); // no text chart rows
-}
-
-test "the traces waves.show named are listed in the head" {
-    const t = std.testing;
-    var diags: std.ArrayList(T.format.Diagnostic) = .empty;
-    defer diags.deinit(t.allocator);
-    var e = try T.editorOf(&diags);
-    defer e.deinit();
-    var arena: std.heap.ArenaAllocator = .init(t.allocator);
-    defer arena.deinit();
-    var diag: wave.Diag = .init(arena.allocator());
-    e.sim.plots = try wave.parseRaw(t.allocator, RAW, &diag);
-    defer wave.freePlots(t.allocator, &e.sim.plots);
     defer e.sim.shown.deinit(t.allocator);
-    e.sim.waves_job = 0;
+    e.sim.waves_job = 3;
+    e.sim.wv.at = .{ 0, 1e-3 };
     try e.sim.shown.append(t.allocator, 2);
     var buf: [1 << 14]u8 = undefined;
     const out = try pane(&e, &arena, &buf);
-    try t.expect(std.mem.indexOf(u8, out, "showing v(b)") != null);
-    try t.expect(std.mem.indexOf(u8, out, "showing v(b) v(a)") == null);
+    for ([_][]const u8{
+        "node waves.sig.1 checkbox\n  parent waves.signals\n  label \"v(a)\"\n" ++
+            "  command \"waves.signal\"\n  checked \"0\"\n",
+        "node waves.sig.2 checkbox\n  parent waves.signals\n  label \"v(b)\"\n" ++
+            "  command \"waves.signal\"\n  checked \"1\"\n  style \"wave-1\"\n",
+        "node results.dock graph\n",
+        "\"Transient Analysis\"",
+        "\"B-A 1ms, 1kHz\"",
+    }) |x| try t.expect(std.mem.indexOf(u8, out, x) != null);
+    try t.expect(std.mem.indexOf(u8, out, "waves.find") == null); // two signals need no filter
+    e.sim.shown.clearRetainingCapacity();
+    const none = try pane(&e, &arena, &buf);
+    try t.expect(std.mem.indexOf(u8, none, "node results.dock") == null);
+    try t.expect(std.mem.indexOf(u8, none, "No signal is picked") != null);
 }
 
 test "with nothing simulated the pane says so and lists no rows" {
@@ -448,7 +496,7 @@ test "with nothing simulated the pane says so and lists no rows" {
     defer arena.deinit();
     var buf: [2048]u8 = undefined;
     const out = try pane(&e, &arena, &buf);
-    try t.expect(std.mem.indexOf(u8, out, "nothing simulated yet") != null);
+    try t.expect(std.mem.indexOf(u8, out, "open a bench and simulate it") != null);
     try t.expect(std.mem.indexOf(u8, out, "results.row.") == null);
     try t.expect(std.mem.indexOf(u8, out, "command \"sim.cancel\"") == null); // nothing to stop
 }
@@ -540,13 +588,13 @@ test "jobs that failed for one reason are one line, in the theme's error colour"
     defer arena.deinit();
     var buf: [1 << 15]u8 = undefined;
     const out = try pane(&e, &arena, &buf);
-    try t.expectEqual(1, std.mem.count(u8, out, why));
-    try t.expect(std.mem.indexOf(u8, out, "\"jobs 0-3: " ++ why ++ "\"") != null);
-    try t.expect(std.mem.indexOf(u8, out, "\"job 1: no raw file\"") != null);
-    const line = "node results.err.0 label\n  parent results.list\n";
+    try t.expectEqual(1, std.mem.count(u8, out, "was not found"));
+    try t.expect(std.mem.indexOf(u8, out, "jobs 0\\\\-3\\\\: x\\\\.va\\\\:7") != null);
+    try t.expect(std.mem.indexOf(u8, out, "job 1\\\\: no raw file") != null);
+    const line = "node results.err.0 prose\n  parent results.pane\n";
     const at = std.mem.indexOf(u8, out, line) orelse return error.NoLine;
     const end = std.mem.indexOfPos(u8, out, at + line.len, "node ") orelse out.len;
-    try t.expect(std.mem.indexOf(u8, out[at..end], "style \"check-error\"\n") != null);
+    try t.expect(std.mem.indexOf(u8, out[at..end], "style \"results-why\"\n") != null);
 }
 
 test "a list of jobs: runs, alone, and no longer than a line" {
@@ -562,4 +610,19 @@ test "a list of jobs: runs, alone, and no longer than a line" {
         .{ &.{ 0, 2, 4, 6, 8, 10, 12, 14 }, "jobs 0, 2, 4, 6, 8, 10 and 2 more" },
         .{ &.{ 0, 2, 4, 6, 8, 10, 11, 12, 14 }, "jobs 0, 2, 4, 6, 8, 10-12 and 1 more" },
     }) |c| try t.expectEqualStrings(c[1], try jobList(a, try a.dupe(u32, c[0])));
+}
+
+test "a value has its unit: a prefix before one that takes it, none before a gain" {
+    const t = std.testing;
+    var arena: std.heap.ArenaAllocator = .init(t.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_]struct { f64, []const u8, []const u8 }{
+        .{ 32.9e9, "Hz", "32.9GHz" },
+        .{ 3.04e-12, "s", "3.04ps" },
+        .{ 25.594, "dB", "25.59 dB" },
+        .{ 0.0123, "dB", "0.0123 dB" },
+        .{ 89.71, "deg", "89.71 deg" },
+        .{ 2.381e9, "", "2.381G" },
+    }) |c| try t.expectEqualStrings(c[2], try value(a, c[0], c[1]));
 }

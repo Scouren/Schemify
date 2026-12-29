@@ -47,6 +47,8 @@ fn giveWaves(sc: *Screen) !void {
     const plot: wave.RawPlot = try .fromColumns(t.allocator, "tran", &vars, re, &.{}, &d);
     try sc.ed.sim.plots.append(t.allocator, plot);
     sc.ed.sim.waves_job = 0;
+    try sc.ed.sim.shown.append(t.allocator, 1);
+    sc.ed.sim.rv.tab = .waves;
 }
 
 test "schematic, gesture, layout and waves in one frame are no more shape sets than a GPU holds" {
@@ -56,7 +58,10 @@ test "schematic, gesture, layout and waves in one frame are no more shape sets t
     defer app.deinit();
     const sc = app.ed.?;
     const e = &sc.ed;
-    defer wave.freePlots(t.allocator, &e.sim.plots); // the sim's owner has no I/O lent here
+    defer { // the sim's owner has no I/O lent here
+        wave.freePlots(t.allocator, &e.sim.plots);
+        e.sim.shown.deinit(t.allocator);
+    }
     _ = try e.docks.open(e.gpa, e.panes, "results");
     editor.work_cmd.show(e, .layout);
     try givePicture(sc);
@@ -66,7 +71,7 @@ test "schematic, gesture, layout and waves in one frame are no more shape sets t
     // Wide and high enough that every one of them is on screen.
     const rest = "frame\nframe\npointer 300 200\nframe\npointer 301 200\nframe\n";
     _ = try replay.runWith(&app, rest, .{ .size = .{ 1600, 1000 } });
-    try t.expect(sc.wd.ready() and sc.lv.ready() and sc.cm.overlays.ready);
+    try t.expect(sc.wd.ready(0) and sc.lv.ready() and sc.cm.overlays.ready);
     try t.expectEqual(@as(u32, canvas_area.SETS_MAX), app_mod.drawn_sets);
 }
 

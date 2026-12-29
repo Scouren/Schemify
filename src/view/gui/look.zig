@@ -20,8 +20,9 @@ const FONT_PX: u32 = 13;
 /// A disabled row's text alpha factor, of 256.
 const DISABLED_ALPHA: u32 = 102;
 
-/// The window's bold face (`prose.FONTS`' third): `face bold`.
+/// The window's bold and monospace faces (`prose.FONTS`): `face bold`, `face mono`.
 pub const BOLD: lcgf.types.Font = @fromBackingInt(2);
+const MONO: lcgf.types.Font = @fromBackingInt(1);
 
 /// Every style prop of one node, resolved once (`UiStyles.get` per prop).
 pub const Props = struct {
@@ -137,8 +138,11 @@ pub fn sized(s: Style, p: Props, in: In) Style {
 
 /// The text style of a row: size `font` (else 13), colour `fg` (state pick done by the caller).
 pub fn text(p: Props, fg: Color) TextStyle {
-    const bold = p.get(.face) == 1; // `ui.kinds.FACES`
-    const font: lcgf.types.Font = if (bold) BOLD else .default;
+    const font: lcgf.types.Font = switch (p.get(.face)) { // `ui.kinds.FACES`
+        1 => BOLD,
+        3 => MONO,
+        else => .default,
+    };
     const ts: TextStyle = .{ .px = p.fontPx(), .color = fg, .font = font };
     assert(ts.px > 0);
     return ts;

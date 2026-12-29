@@ -46,7 +46,8 @@ pub fn write(
     const cmds = nodes.prop(.command);
     assert(ids.len == cmds.len);
     var h: std.hash.Wyhash = .init(0);
-    h.update(&.{@backingInt(kind)});
+    const bench = editor.sim_follow.bench(e) != null; // `sim_cmd.kindFor`
+    h.update(&.{ @backingInt(kind), @intFromBool(bench) });
     h.update(std.mem.asBytes(&e.commands.epoch));
     h.update(std.mem.sliceAsBytes(cmds));
     h.update(std.mem.sliceAsBytes(ids));
@@ -82,7 +83,7 @@ fn build(
             .core => |x| x,
             .plugin, .user, .unknown => continue,
         };
-        if (cmd.accepts(kind)) continue;
+        if (cmd.accepts(editor.sim_cmd.kindFor(e, cmd) orelse kind)) continue;
         // A package names its nodes as it likes: quoted, no id carries a record of its own.
         for ([_][]const u8{ " disabled 1\n", " tooltip " }) |rest| {
             try w.writeAll("set ");

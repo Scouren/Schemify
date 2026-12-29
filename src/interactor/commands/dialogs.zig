@@ -193,19 +193,9 @@ fn editFileOk(e: *Editor, reqs: *Reqs, h: DocHandle, arg: []const u8) Allocator.
 /// Opens the chooser for `purpose` listing the project's cells (the tool goes idle); the
 /// waves chooser asks the pump to list the `.raw` files.
 pub fn openChooser(e: *Editor, purpose: router.ChooseFor) Allocator.Error!void {
-    return openChooserFor(e, purpose, "");
-}
-
-/// `openChooser` with `note` (`waves.load.<analysis>`: the analysis the file is for).
-pub fn openChooserFor(
-    e: *Editor,
-    purpose: router.ChooseFor,
-    note: []const u8,
-) Allocator.Error!void {
     e.showDialog(.{ .choose = .{ .purpose = purpose } }, "dialog.choose");
     e.dialogs.focus_next = "dialog.choose.filter";
     if (purpose == .waves or purpose == .deck) e.saves.pending.list_raw = true;
-    e.dialogs.open.choose.note = try e.dialogs.strings().dupe(u8, note);
     try refill(e, "");
     assert(e.dialogs.open == .choose);
 }
@@ -253,10 +243,6 @@ fn hasWords(filter: []const u8, label: []const u8, about: []const u8) bool {
 pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     assert(e.dialogs.open == .choose);
     const purpose = e.dialogs.open.choose.purpose;
-    var note_buf: [64]u8 = undefined;
-    const old = e.dialogs.open.choose.note;
-    const note = note_buf[0..@min(old.len, note_buf.len)];
-    @memcpy(note, old[0..note.len]);
     _ = e.dialogs.arena.reset(.retain_capacity);
     const s = e.dialogs.strings();
     var r: Rows = .{ .s = s };
@@ -265,7 +251,6 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
     } else try cellRows(e, purpose, filter, &r);
     const c = &e.dialogs.open.choose;
     c.filter = try s.dupe(u8, filter);
-    c.note = try s.dupe(u8, note);
     c.labels = r.labels.items;
     c.abouts = r.abouts.items;
     c.picks = r.picks.items;
@@ -318,13 +303,13 @@ fn cellRows(
     }
 }
 
-/// The `.raw` files the pump listed (`chores.listRaw`) whose path has `filter`. The labels
+/// The `.raw` files the pump listed (`chores.listRaw`) that have each word of `filter`. The labels
 /// borrow the listing, which `refill` rebuilds before it changes.
 fn rawRows(e: *const Editor, filter: []const u8, r: *Rows) Allocator.Error!void {
     for (e.saves.pending.raw.items) |f| {
         if (r.full()) break;
-        if (std.ascii.findIgnoreCase(f, filter) == null) continue;
-        try r.insert(r.labels.items.len, f, "", .{ .file = f });
+        if (!hasWords(filter, f.path, f.about)) continue;
+        try r.insert(r.labels.items.len, f.path, f.about, .{ .file = f.path });
     }
 }
 

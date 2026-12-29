@@ -24,6 +24,7 @@ const files = @import("files.zig");
 const queue = @import("queue.zig");
 const dialogs = @import("dialogs.zig");
 const export_cmd = @import("export_cmd.zig");
+const sim_follow = @import("sim_follow.zig");
 const Editor = ed.Editor;
 
 /// Files a chooser lists at most.
@@ -34,13 +35,17 @@ const LOSES = "another project; save or undo this project's edits first";
 /// A cell file to delete, and the library row to index again afterwards.
 const Remove = struct { path: []u8, lib: u8 };
 
+/// A file a chooser lists: its path, relative to the project root when it is in it, and what is
+/// said of it ("": nothing).
+const Listed = struct { path: []u8, about: []u8 };
+
 /// What is asked of the pump (strings `gpa`-owned).
 pub const Pending = struct {
     removes: std.ArrayList(Remove) = .empty,
     /// The waves chooser wants the project's `*.raw` files listed.
     list_raw: bool = false,
-    /// The last listing, relative to the project root.
-    raw: std.ArrayList([]u8) = .empty,
+    /// The last listing.
+    raw: std.ArrayList(Listed) = .empty,
     /// The command (`Cmd.name()`) to run again once no save is in flight.
     wait: ?[]const u8 = null,
     /// The file whose project to switch to.
@@ -52,12 +57,20 @@ pub const Pending = struct {
     pub fn deinit(p: *Pending, gpa: Allocator) void {
         assert(p.removes.items.len <= 1 << 16);
         for (p.removes.items) |r| gpa.free(r.path);
-        for (p.raw.items) |r| gpa.free(r);
+        p.forgetRaw(gpa);
         p.removes.deinit(gpa);
         p.raw.deinit(gpa);
         if (p.switch_to) |s| gpa.free(s);
         p.exports.deinit(gpa);
         p.* = undefined;
+    }
+
+    fn forgetRaw(p: *Pending, gpa: Allocator) void {
+        for (p.raw.items) |r| {
+            gpa.free(r.path);
+            gpa.free(r.about);
+        }
+        p.raw.clearRetainingCapacity();
     }
 
     /// Whether the pump has something to do (the window keeps polling).
@@ -180,26 +193,71 @@ fn isDeck(path: []const u8) bool {
 
 fn listRaw(e: *Editor, io: std.Io) Allocator.Error!void {
     const p = &e.saves.pending;
-    for (p.raw.items) |r| e.gpa.free(r);
-    p.raw.clearRetainingCapacity();
+    p.forgetRaw(e.gpa);
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
-    var all: std.ArrayList([]const u8) = .empty;
-    try platform.fs.listFiles(io, arena.allocator(), e.session.root, &.{}, &all);
+    const a = arena.allocator();
     const deck = e.dialogs.open == .choose and e.dialogs.open.choose.purpose == .deck;
-    const project = all.items.len;
-    if (deck) if (try kitTech(e, arena.allocator())) |dir| {
-        try platform.fs.listFiles(io, arena.allocator(), dir, &.{}, &all);
+    if (!deck) try runRaws(e, io, a);
+    var all: std.ArrayList([]const u8) = .empty;
+    try platform.fs.listFiles(io, a, e.session.root, &.{}, &all);
+    if (deck) if (try kitTech(e, a)) |dir| {
+        try platform.fs.listFiles(io, a, dir, &.{}, &all);
     };
-    for (all.items, 0..) |f, i| {
+    for (all.items) |f| {
         const want = if (deck) isDeck(f) else std.mem.endsWith(u8, f, ".raw");
-        if (!want or p.raw.items.len >= RAW_MAX) continue;
-        const shown = if (i < project) files.relToRoot(e.session.root, f) else f;
-        try p.raw.append(e.gpa, try e.gpa.dupe(u8, shown));
+        if (want) try list(e, f, "");
     }
     if (e.dialogs.open == .choose) {
-        const filter = try arena.allocator().dupe(u8, e.dialogs.open.choose.filter);
+        const filter = try a.dupe(u8, e.dialogs.open.choose.filter);
         try dialogs.refill(e, filter); // it rebuilds the dialog's strings
     }
     assert(p.raw.items.len <= RAW_MAX);
+}
+
+fn list(e: *Editor, path: []const u8, about: []const u8) Allocator.Error!void {
+    const p = &e.saves.pending;
+    if (p.raw.items.len >= RAW_MAX) return;
+    const shown = try e.gpa.dupe(u8, files.relToRoot(e.session.root, path));
+    errdefer e.gpa.free(shown);
+    const said = try e.gpa.dupe(u8, about);
+    errdefer e.gpa.free(said);
+    try p.raw.append(e.gpa, .{ .path = shown, .about = said });
+}
+
+/// The waveform files of the project's runs, the newest first, each with its bench, job and time:
+/// they are in a hidden folder, under a name nobody knows them by.
+// tidy: allow-fn(allocation-in-loop) a few paths per run, when the person opens the chooser
+fn runRaws(e: *Editor, io: std.Io, a: Allocator) Allocator.Error!void {
+    const Found = struct { path: []const u8, about: []const u8, time: u64 };
+    var found: std.ArrayList(Found) = .empty;
+    const zone: platform.local_time.Zone = if (e.sim.ctx) |c| .read(io, a, c.environ) else .{};
+    const runs = try std.fs.path.join(a, &.{ e.session.root, ".schemify", "runs" });
+    for (try platform.fs.children(io, a, runs)) |run| {
+        const dir = try std.fs.path.join(a, &.{ runs, run });
+        const side = try std.fs.path.join(a, &.{ dir, "bench" });
+        const bench = switch (try platform.fs.read(io, a, side)) {
+            .ok => |b| std.mem.trim(u8, b, " \t\r\n"),
+            .err => continue,
+        };
+        for (try platform.fs.children(io, a, dir)) |job| {
+            _ = std.fmt.parseInt(u32, job, 10) catch continue;
+            const at = try std.fs.path.join(a, &.{ dir, job });
+            for (try platform.fs.children(io, a, at)) |name| {
+                if (!std.mem.endsWith(u8, name, ".raw")) continue;
+                const path = try std.fs.path.join(a, &.{ at, name });
+                const time = platform.fs.mtimeUnixS(io, path) orelse continue;
+                const about = try std.fmt.allocPrint(a, "{s}, job {s}, {s}", .{
+                    sim_follow.short(bench), job, try zone.stamp(a, time),
+                });
+                try found.append(a, .{ .path = path, .about = about, .time = time });
+            }
+        }
+    }
+    std.mem.sort(Found, found.items, {}, struct {
+        fn newer(_: void, x: Found, y: Found) bool {
+            return x.time > y.time;
+        }
+    }.newer);
+    for (found.items) |f| try list(e, f.path, f.about);
 }

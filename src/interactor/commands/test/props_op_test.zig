@@ -11,6 +11,7 @@ const run_entity = @import("../../../entity/run/run.zig");
 const doc = @import("../../../entity/doc/doc.zig");
 const frame = @import("../frame.zig");
 const opening = @import("../opening.zig");
+const props_op = @import("../props_op.zig");
 const sim = @import("sim_test.zig");
 const gpa = t.allocator;
 
@@ -157,6 +158,28 @@ test "M1's point by its path under the bench" {
     try t.expectEqualStrings("X1/M2, job 0", f.op_head);
     try t.expectEqualStrings("triode", x.value("region"));
     try t.expectEqual(.warn, f.op[8].tone.?); // its margin
+}
+
+test "a refused start keeps the results; inside a cell its nets have the bench's values" {
+    var x: Bed = undefined;
+    try x.init(false);
+    defer x.deinit();
+    const e = &x.b.e;
+    try x.b.command("sim.optimize", "");
+    try t.expect(std.mem.startsWith(u8, e.status(), "optimize: this bench has no optimizer"));
+    try t.expect(std.mem.endsWith(u8, e.status(), e.sim.note) and e.sim.note.len > 0);
+    try t.expectEqual(1, e.sim.view().?.jobs.len());
+    const amp = e.project.openHandle(try e.project.resolve(x.b.top, "./amp")).?;
+    try e.session.tabs.pushLevel(gpa, &e.sel, amp, .schematic, "X1");
+    _ = try frame.step(e, .{}, 5);
+    const a = x.arena.allocator();
+    try t.expectEqualStrings("out", (try props_op.netOf(e, a, "d")).?);
+    try t.expectEqual(e.sim.runs, e.op.drawn.run); // drawn there too
+    const texts = e.scene.prims.texts.text.items;
+    try t.expect(std.mem.indexOf(u8, texts, "900mV") != null);
+    // Simulate is the bench's from here too: it gets as far as the simulator.
+    try x.b.command("sim.simulate", "corner=");
+    try t.expect(std.mem.indexOf(u8, e.status(), "needs a .shbench") == null);
 }
 
 test "two placements: the first, and said" {
