@@ -211,6 +211,44 @@ test "a trusted project's init file lays its options and steps over the user's c
     try t.expect(ed.settings_cmd.projectOpen(e)); // trusted: Settings may write its scope
 }
 
+test "a project not trusted keeps its settings file: its tab asks again instead" {
+    const config = @import("../../../entity/config/config.zig");
+    const FILE = "-- the team's\nschemify.opt.snap = 2.5\n";
+    var b: Bed = undefined;
+    try b.init(PLAIN);
+    defer b.deinit();
+    const e = &b.e;
+    e.project.manifest.init = null; // only the settings file is there to trust
+    try b.tmp.dir.createDirPath(t.io, "lua");
+    try b.tmp.dir.writeFile(t.io, .{ .sub_path = config.settings.FILE, .data = FILE });
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    var reqs: std.ArrayList(config.Request) = .empty;
+    var cfg = try config.Config.fromSource(gpa, "", null, &.{}, arena.allocator(), &reqs);
+    defer cfg.deinit();
+    ed.settings_cmd.attach(e, &cfg);
+    const Now = struct {
+        fn file(w: *Bed, want: []const u8) !void {
+            const max: std.Io.Limit = .limited(1 << 16);
+            const got = try w.tmp.dir.readFileAlloc(t.io, config.settings.FILE, gpa, max);
+            defer gpa.free(got);
+            try t.expectEqualStrings(want, got);
+        }
+    };
+    try t.expect(try trust_cmd.prompt(e));
+    try b.click("core.trust.skip", "core.trust.skip");
+    try b.click("view.settings", "");
+    try b.click("settings.scope.project", "");
+    try t.expect(e.dialogs.open == .none);
+    try ed.settings_cmd.write(e, .project, "grid", "25");
+    try Now.file(&b, FILE);
+    try t.expect(try trust_cmd.prompt(e));
+    try b.click("core.trust.ok", "core.trust.ok");
+    try t.expectEqual(@as(i32, 2500), e.opts.snap);
+    try ed.settings_cmd.write(e, .project, "grid", "25");
+    try Now.file(&b, FILE ++ "schemify.opt.grid = 25\n");
+}
+
 test "Settings writing a trusted project's file trusts what it wrote: no question next time" {
     const config = @import("../../../entity/config/config.zig");
     var b: Bed = undefined;

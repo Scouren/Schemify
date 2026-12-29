@@ -29,7 +29,7 @@ pub const ROWS_MAX = OPTIONS.len + PLUGIN_OPTS_MAX;
 /// The writer's two header lines.
 const HEADER = "-- Written by Schemify's settings editor (Ctrl+,). Set an option in " ++
     "init.lua to\n" ++
-    "-- override it there; this file is rewritten whole on every change.\n";
+    "-- override it there; other lines you write here stay as they are.\n";
 /// Longest string value, bytes.
 pub const TEXT_MAX = 4096;
 
@@ -122,13 +122,7 @@ pub const Settings = struct {
         const start = out.items.len;
         assert(s.keys.items.len == s.literals.items.len);
         try out.appendSlice(gpa, HEADER);
-        for (s.keys.items, s.literals.items) |key, lit| {
-            if (isPluginKey(key)) {
-                try out.appendSlice(gpa, "schemify.opt[");
-                try quote(gpa, out, key);
-                try out.print(gpa, "] = {s}\n", .{lit});
-            } else try out.print(gpa, "schemify.opt.{s} = {s}\n", .{ key, lit });
-        }
+        for (s.keys.items, s.literals.items) |key, lit| try assign(gpa, out, key, lit);
         assert(std.mem.count(u8, out.items[start..], "\n") == s.len() + 2);
     }
 
@@ -213,6 +207,45 @@ pub const Settings = struct {
         return true;
     }
 };
+
+/// The settings file `old` ("" none yet) with `key` set to `lit`, or without it (null): its line is
+/// changed in place, and every other line stays, also one this file would not read. `scratch` holds
+/// the keys read.
+// tidy: allow-fn(allocation-in-loop) a writer: length known only as written
+pub fn edit(
+    gpa: Allocator,
+    scratch: Allocator,
+    old: []const u8,
+    key: []const u8,
+    lit: ?[]const u8,
+) ![]u8 {
+    assert(key.len > 0);
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(gpa);
+    var todo = lit;
+    var it = std.mem.splitScalar(u8, if (old.len == 0) HEADER else old, '\n');
+    while (it.next()) |raw| {
+        const line = text.unicode.trim(raw);
+        const row = if (line.len == 0) null else try assignment(scratch, line);
+        const last = it.peek() == null;
+        if (row != null and std.mem.eql(u8, row.?[0], key)) {
+            if (todo) |x| try assign(gpa, &out, key, x); // a second line of it goes
+            todo = null;
+        } else if (!last or raw.len > 0) try out.print(gpa, "{s}\n", .{raw});
+    }
+    if (todo) |x| try assign(gpa, &out, key, x);
+    assert(out.items.len == 0 or out.items[out.items.len - 1] == '\n');
+    return out.toOwnedSlice(gpa);
+}
+
+/// One line of the file: `key` set to `lit`.
+fn assign(gpa: Allocator, out: *std.ArrayList(u8), key: []const u8, lit: []const u8) !void {
+    if (isPluginKey(key)) {
+        try out.appendSlice(gpa, "schemify.opt[");
+        try quote(gpa, out, key);
+        try out.print(gpa, "] = {s}\n", .{lit});
+    } else try out.print(gpa, "schemify.opt.{s} = {s}\n", .{ key, lit });
+}
 
 /// `v` of `kind` as the Lua literal a settings file holds (`5`, `true`, `"light"`, `nil`,
 /// `{ [3] = "ff0000" }`). `v` is a value of `kind`.

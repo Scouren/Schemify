@@ -7,8 +7,8 @@
 //! never goes to the project's file. The theme picker previews a theme (`settings.theme.<n>`): Done
 //! keeps it (written to the shown scope), Cancel and Escape go back to the theme the overlay opened
 //! with (`theme_cmd`). ponytail: the Tools, Prompt and Account heads and the project trust digest
-//! are other specs'; a project's file is written unless its manifest names an init file. Allocation
-//! failure is the only error.
+//! are other specs'. A project's file is written only once the project is trusted, or when it had
+//! nothing to trust. Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -81,7 +81,9 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8, node: []const u8) Allocator.Er
         .settings_scope => {
             const scope: settings.Scope = if (std.mem.eql(u8, arg, "project")) .project else .user;
             if (scope == .project and !projectOpen(e)) {
-                try e.say("trust this project before changing its settings");
+                try cancel(e);
+                trust_cmd.askAgain(e); // the dialog opens in this frame
+                return true;
             } else s.scope = scope;
         },
         .settings_search => s.query = try e.dialogs.strings().dupe(u8, arg),
@@ -147,10 +149,13 @@ fn groupOf(arg: []const u8) ?[]const u8 {
     } else |_| return sectionOf(arg);
 }
 
-/// Whether the project scope may be edited: its manifest names no init file to trust, or
-/// the person trusted the project (a write then trusts what it wrote, `saveFile`).
+/// Whether the project scope may be edited: the person trusted the project (a write then trusts
+/// what it wrote, `saveFile`), or it had nothing to trust. What a project not trusted sets was
+/// never read, so the overlay would show other values than its files hold.
 pub fn projectOpen(e: *const Editor) bool {
-    return e.project.manifest.init == null or e.trust.granted;
+    const t = &e.trust;
+    const asked = e.sim.ctx != null; // without a platform nobody reads its files
+    return t.granted or if (asked) t.nothing else e.project.manifest.init == null;
 }
 
 /// Whether overlay argument `arg` (`<row>[-<word>]`, else `<row> <text>`) or the node `node`
@@ -201,16 +206,23 @@ pub fn write(e: *Editor, scope: settings.Scope, key: []const u8, lit: ?[]const u
     };
     if (dir) |d| {
         var text: std.ArrayList(u8) = .empty;
-        defer text.deinit(e.gpa);
-        try cfg.settings[@backingInt(scope)].write(e.gpa, &text);
+        if (e.sim.ctx) |ctx| {
+            // The file may hold more than was read of it: comments, a colleague's change.
+            const old = platform.fs.read(ctx.io, a, try std.fs.path.join(a, &.{ d, settings.FILE }));
+            const now = switch (try old) {
+                .ok => |b| b,
+                .err => "", // none yet
+            };
+            text = .fromOwnedSlice(try settings.edit(a, a, now, key, lit));
+        } else try cfg.settings[@backingInt(scope)].write(a, &text);
         try saveFile(e, scope, d, settings.FILE, text.items);
     } else try e.say("no config directory: the change lasts for this session");
     try apply(e, key);
 }
 
-/// Writes `bytes` to `rel` under scope `scope`'s directory `dir`: queued for the platform
-/// writer, except a project's file in a session with a platform, written at once so the
-/// project's trust digest can follow what the person just changed (`trust_cmd.retrust`).
+/// Writes `bytes` to `rel` under scope `scope`'s directory `dir`: at once in a session with a
+/// platform, so the next change reads what this one wrote and a project's trust digest follows what
+/// the person just changed (`trust_cmd.retrust`); else queued for the platform writer.
 pub fn saveFile(
     e: *Editor,
     scope: settings.Scope,
@@ -219,14 +231,11 @@ pub fn saveFile(
     bytes: []const u8,
 ) Allocator.Error!void {
     assert(rel.len > 0);
-    if (scope == .project) if (e.sim.ctx) |ctx| {
-        const a = e.frame.allocator();
-        const path = try std.fs.path.join(a, &.{ dir, rel });
-        if (try platform.fs.writeAtomic(ctx.io, a, path, bytes)) |why| return e.say(why);
-        return trust_cmd.retrust(e);
-    };
-    const path = try std.fs.path.join(e.frame.allocator(), &.{ dir, rel });
-    try saving.write(e, path, bytes);
+    const a = e.frame.allocator();
+    const path = try std.fs.path.join(a, &.{ dir, rel });
+    const ctx = e.sim.ctx orelse return saving.write(e, path, bytes);
+    if (try platform.fs.writeAtomic(ctx.io, a, path, bytes)) |why| return e.say(why);
+    if (scope == .project) try trust_cmd.retrust(e);
 }
 
 /// Every option whose value the config's own Lua changed from `was` reaches the editor.

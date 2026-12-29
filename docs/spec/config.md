@@ -211,7 +211,7 @@ schemify.api.create_autocmd({ "saved", "doc_opened" }, {
 
 The editor's settings overlay (`view.settings`: Options → Settings…, the gear at the foot of the icon bar, Ctrl+,) shows every row of the option table above and every option a plugin declares (`contribute options`, [plugin-abi.md](plugin-abi.md) §7), by section (the table's group column, then one section per plugin), with a control per type: a checkbox, a number field that clamps into the row's range, a row of word buttons, a text field, a colour field with a swatch, one colour field per canvas layer for `layer_colors`. A search box filters by key, title, doc text and section; the theme picker on top lists the installed themes (§5 Themes): a click previews one, *Done* keeps it (written as `theme` to the shown scope), *Cancel* or Escape goes back to the theme the overlay opened with.
 
-Lua stays the source of truth. The overlay never writes an init file; it writes one tool-owned file per scope, rewritten whole on every change:
+Lua stays the source of truth. The overlay never writes an init file; it changes the option's line in one file per scope, and leaves every other line of it as it is:
 
 | Scope | File | Applied |
 |---|---|---|
@@ -222,7 +222,7 @@ A settings file is a strict subset of Lua that the config crate reads without ru
 
 Precedence, lowest first: the default (or the plugin's `option` record) < the user's settings file < the user's Lua (`init.lua`, its modules, the functions it keeps) < the project's settings file < the project's init file. The overlay shows each scope's own file: a row the scope's file holds is marked *Modified* and has *Reset* (drops the row; the option falls back to the next layer down); a value an init file of that scope sets is locked (*set in init.lua*, *set in the project's init file*), and a row a higher scope sets says so. Every change applies at once.
 
-Security (D7): the project's file is project content, covered by the project's trust digest (§2), so it applies only once the user trusts the project; the overlay edits it only while the project is trusted or has nothing to trust yet, and trusts the digest of what it just wrote (the user's click made it). It never holds a user-only option: such a row is locked in the Project tab, and a project file that names one has that line skipped with a warning. Writing a settings file (`settings.set`, `settings.toggle`, `settings.pick`, `settings.color`, `settings.reset`, `settings.done`) runs from the window, never from a plugin's `command` record or `schemify.cmd`; a user-only option changes only from the window. No overlay command is a consent command (`Cmd::needs_user`).
+Security (D7): the project's file is project content, covered by the project's trust digest (§2), so it applies only once the user trusts the project; the overlay edits it only while the project is trusted or has nothing to trust yet (its Project tab asks for trust otherwise), and trusts the digest of what it just wrote (the user's click made it). It never holds a user-only option: such a row is locked in the Project tab, and a project file that names one has that line skipped with a warning. Writing a settings file (`settings.set`, `settings.toggle`, `settings.pick`, `settings.color`, `settings.reset`, `settings.done`) runs from the window, never from a plugin's `command` record or `schemify.cmd`; a user-only option changes only from the window. No overlay command is a consent command (`Cmd::needs_user`).
 
 ### 3.5 The tools file
 

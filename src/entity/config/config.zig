@@ -420,6 +420,13 @@ pub const Config = struct {
             c.table.steps = u.steps;
             c.table.steps_src = u.steps_src;
             c.project_tools = .{};
+            const all = &c.table.plugin_opts;
+            var i = all.items.len;
+            while (i > 0) {
+                i -= 1;
+                const l = all.items[i].layer;
+                if (l == .project or l == .project_settings) _ = all.orderedRemove(i);
+            }
         } else {
             c.user_opts = c.table.opts;
             u.* = .{

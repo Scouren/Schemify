@@ -211,7 +211,7 @@ fn revertSetting(
     if (try cfg.setSetting(s.scope, s.key, s.old, a)) |why| {
         return said.print(a, "{s}: not restored ({s})\n", .{ s.key, why });
     }
-    if (try @import("config.zig").persistSettings(h, a, s.scope)) |why| {
+    if (try @import("config.zig").persistSettings(h, a, s.scope, s.key)) |why| {
         return said.print(a, "{s}: not restored ({s})\n", .{ s.key, why });
     }
     try said.print(a, "{s}: restored to {s}\n", .{ s.key, s.old orelse "(unset)" });
