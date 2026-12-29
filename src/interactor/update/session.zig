@@ -39,7 +39,7 @@ pub const Setup = struct {
 };
 
 /// The answer when no key is trusted (no manifest can be verified) and what it means.
-pub const UNSIGNED = "Update check: updates are not signed yet";
+pub const UNSIGNED = "No update: updates are not signed yet";
 /// See `UNSIGNED`.
 pub const UNSIGNED_WHY = "No release key is trusted yet, so no release can be verified. " ++
     "Nothing was fetched or installed.";
@@ -163,7 +163,7 @@ fn task(j: *Job, ctx: *const platform.Context, q: check.Query) void {
     const a = j.arena.allocator();
     j.out = answer(ctx, a, q) catch .{
         .outcome = .refused,
-        .line = "update check: out of memory",
+        .line = "No update: out of memory",
         .detail = "",
     };
 }
@@ -174,7 +174,7 @@ pub fn answer(ctx: *const platform.Context, a: Allocator, q: check.Query) Alloca
     const line = try check.message(a, got, q.running);
     const ascii = try update_cmd.ascii(a, line);
     switch (got) {
-        .err => return .{ .outcome = .refused, .line = ascii, .detail = "Nothing was installed" },
+        .err => return .{ .outcome = .refused, .line = ascii, .detail = "" },
         .ok => |f| switch (f) {
             .current => return .{ .outcome = .current, .line = ascii, .detail = "Up to date" },
             .newer => |m| {

@@ -26,7 +26,7 @@ const REFUSED = [_][]const u8{
     "only from",
     "runs only for you",
     "answers only",
-    "needs a .shbench file",
+    "this needs a bench",
 };
 
 pub fn run(h: *Harness, a: Allocator, t: *const Tool, args: Args) Allocator.Error!Reply {

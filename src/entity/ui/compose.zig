@@ -205,7 +205,8 @@ pub fn composeSets(
     return out;
 }
 
-/// Gives each menu item the key its command has now, whoever bound it: the records name none.
+/// Gives each menu item and button the key its command has now, whoever bound it: the records name
+/// none. A button that is an icon shows it in its tooltip.
 fn showKeys(gpa: Allocator, a: Allocator, strings: *Strings, t: *UiTables) Error!void {
     const k = &t.keymap;
     var keys: std.AutoHashMapUnmanaged(u32, Sym) = .empty;
@@ -222,7 +223,7 @@ fn showKeys(gpa: Allocator, a: Allocator, strings: *Strings, t: *UiTables) Error
     }
     const n = &t.nodes;
     for (n.items(.kind), n.items(.command), n.items(.accel)) |kind, c, *accel| {
-        if (kind != .item) continue;
+        if (kind != .item and kind != .button) continue;
         if (keys.get(@backingInt(c))) |text| accel.* = text;
     }
 }

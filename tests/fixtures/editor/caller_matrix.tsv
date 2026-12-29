@@ -44,8 +44,8 @@ agent.send	shbench	run	agent.send: needs you (a click or a key), not a Lua call	
 agent.toggle	shcomp	run	run	run	run	run
 agent.toggle	shprim	run	run	run	run	run
 agent.toggle	shbench	run	run	run	run	run
-cell.add_bench	shcomp	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)	cell.add_bench: needs a .shbench file (this is a .shcomp)
-cell.add_bench	shprim	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)	cell.add_bench: needs a .shbench file (this is a .shprim)
+cell.add_bench	shcomp	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open
+cell.add_bench	shprim	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open
 cell.add_bench	shbench	run	run	run	run	run
 cell.add_impl	shcomp	run	run	run	run	run
 cell.add_impl	shprim	run	run	run	run	run
@@ -760,9 +760,9 @@ sim.netlist_top_only	shprim	run	run	run	run	run
 sim.netlist_top_only	shbench	run	run	run	run	run
 sim.new_bench	shcomp	run	run	run	run	run
 sim.new_bench	shprim	run	run	run	run	run
-sim.new_bench	shbench	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)	sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)
-sim.optimize	shcomp	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)	sim.optimize: needs a .shbench file (this is a .shcomp)
-sim.optimize	shprim	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)	sim.optimize: needs a .shbench file (this is a .shprim)
+sim.new_bench	shbench	this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open	this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open	this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open	this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open	this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open
+sim.optimize	shcomp	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open
+sim.optimize	shprim	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open
 sim.optimize	shbench	run	run	run	run	run
 sim.probe	shcomp	run	sim.probe: needs you (a click or a key), not a Lua call	sim.probe: needs you (a click or a key), not the command stream	sim.probe: needs you (a click or a key), not a plugin	sim.probe: needs you (a click or a key), not the agent
 sim.probe	shprim	run	sim.probe: needs you (a click or a key), not a Lua call	sim.probe: needs you (a click or a key), not the command stream	sim.probe: needs you (a click or a key), not a plugin	sim.probe: needs you (a click or a key), not the agent
@@ -770,8 +770,8 @@ sim.probe	shbench	run	sim.probe: needs you (a click or a key), not a Lua call	si
 sim.save	shcomp	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
 sim.save	shprim	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
 sim.save	shbench	run	sim.save: needs you (a click or a key), not a Lua call	sim.save: needs you (a click or a key), not the command stream	sim.save: needs you (a click or a key), not a plugin	sim.save: needs you (a click or a key), not the agent
-sim.simulate	shcomp	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)	sim.simulate: needs a .shbench file (this is a .shcomp)
-sim.simulate	shprim	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)	sim.simulate: needs a .shbench file (this is a .shprim)
+sim.simulate	shcomp	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open	this needs a bench (.shbench), and a cell is open
+sim.simulate	shprim	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open	this needs a bench (.shbench), and a primitive is open
 sim.simulate	shbench	run	run	run	run	run
 sim.use	shcomp	run	sim.use: needs you (a click or a key), not a Lua call	sim.use: needs you (a click or a key), not the command stream	sim.use: needs you (a click or a key), not a plugin	sim.use: needs you (a click or a key), not the agent
 sim.use	shprim	run	sim.use: needs you (a click or a key), not a Lua call	sim.use: needs you (a click or a key), not the command stream	sim.use: needs you (a click or a key), not a plugin	sim.use: needs you (a click or a key), not the agent
@@ -837,8 +837,8 @@ symbol.attach_net_labels_to_component_instance	shcomp	run	run	run	run	run
 symbol.attach_net_labels_to_component_instance	shprim	run	run	run	run	run
 symbol.attach_net_labels_to_component_instance	shbench	run	run	run	run	run
 symbol.create_symbol_pins_from_selected_schemat	shcomp	run	run	run	run	run
-symbol.create_symbol_pins_from_selected_schemat	shprim	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shprim)
-symbol.create_symbol_pins_from_selected_schemat	shbench	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)	symbol.create_symbol_pins_from_selected_schemat: needs a .shcomp file (this is a .shbench)
+symbol.create_symbol_pins_from_selected_schemat	shprim	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open
+symbol.create_symbol_pins_from_selected_schemat	shbench	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open
 symbol.list_of_nets.create_labels_from_highlight_nets	shcomp	run	run	run	run	run
 symbol.list_of_nets.create_labels_from_highlight_nets	shprim	run	run	run	run	run
 symbol.list_of_nets.create_labels_from_highlight_nets	shbench	run	run	run	run	run
@@ -855,14 +855,14 @@ symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shcomp	run	run	run	r
 symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shprim	run	run	run	run	run
 symbol.list_of_nets.print_list_of_highlight_nets_with_buses	shbench	run	run	run	run	run
 symbol.make_schematic_and_symbol_from_selected	shcomp	run	run	run	run	run
-symbol.make_schematic_and_symbol_from_selected	shprim	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)	symbol.make_schematic_and_symbol_from_selected: needs a .shcomp or .shbench file (this is a .shprim)
+symbol.make_schematic_and_symbol_from_selected	shprim	this needs a cell (.shcomp) or a bench (.shbench), and a primitive is open	this needs a cell (.shcomp) or a bench (.shbench), and a primitive is open	this needs a cell (.shcomp) or a bench (.shbench), and a primitive is open	this needs a cell (.shcomp) or a bench (.shbench), and a primitive is open	this needs a cell (.shcomp) or a bench (.shbench), and a primitive is open
 symbol.make_schematic_and_symbol_from_selected	shbench	run	run	run	run	run
 symbol.make_schematic_from_symbol	shcomp	run	run	run	run	run
-symbol.make_schematic_from_symbol	shprim	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shprim)
-symbol.make_schematic_from_symbol	shbench	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)	symbol.make_schematic_from_symbol: needs a .shcomp file (this is a .shbench)
+symbol.make_schematic_from_symbol	shprim	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open
+symbol.make_schematic_from_symbol	shbench	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open
 symbol.make_symbol_from_schematic	shcomp	run	run	run	run	run
-symbol.make_symbol_from_schematic	shprim	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shprim)
-symbol.make_symbol_from_schematic	shbench	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)	symbol.make_symbol_from_schematic: needs a .shcomp file (this is a .shbench)
+symbol.make_symbol_from_schematic	shprim	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open	this needs a cell (.shcomp), and a primitive is open
+symbol.make_symbol_from_schematic	shbench	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open	this needs a cell (.shcomp), and a bench is open
 symbol.place_net_pin_label	shcomp	run	run	run	run	run
 symbol.place_net_pin_label	shprim	run	run	run	run	run
 symbol.place_net_pin_label	shbench	run	run	run	run	run
@@ -896,6 +896,18 @@ symbol.show_symbols.show_symbol_details	shbench	run	run	run	run	run
 tab.close	shcomp	run	run	run	run	run
 tab.close	shprim	run	run	run	run	run
 tab.close	shbench	run	run	run	run	run
+tab.close_others	shcomp	run	run	run	run	run
+tab.close_others	shprim	run	run	run	run	run
+tab.close_others	shbench	run	run	run	run	run
+tab.copy_path	shcomp	run	run	run	run	run
+tab.copy_path	shprim	run	run	run	run	run
+tab.copy_path	shbench	run	run	run	run	run
+tab.menu	shcomp	run	run	run	run	run
+tab.menu	shprim	run	run	run	run	run
+tab.menu	shbench	run	run	run	run	run
+tab.move	shcomp	run	run	run	run	run
+tab.move	shprim	run	run	run	run	run
+tab.move	shbench	run	run	run	run	run
 tab.new	shcomp	run	run	run	run	run
 tab.new	shprim	run	run	run	run	run
 tab.new	shbench	run	run	run	run	run

@@ -240,7 +240,7 @@ pub fn finishPlace(
         .sym_pin => view == .symbol,
         .paste => true,
     };
-    if (!fits) return e.say("that object does not belong in this view");
+    if (!fits) return e.refuse("that object does not belong in this view");
     const a = e.frame.allocator();
     const x = ops_mod.xf(lin);
     var ids = ops_mod.ids(e);
@@ -391,7 +391,7 @@ pub fn finishShape(
     const d = e.project.doc(h) orelse return;
     const schematic = view == .schematic;
     if (schematic and d.kind == .shprim) {
-        return e.say("a primitive has no schematic: draw in its symbol");
+        return e.refuse("a primitive has no schematic: draw in its symbol");
     }
     var ids = ops_mod.ids(e);
     const id = if (schematic) try ids.draw(d) else null;
@@ -404,7 +404,7 @@ pub fn finishShape(
         e.opts.layer,
         if (id) |i| i.text else null,
     ) orelse
-        return e.say("that shape has no extent");
+        return e.refuse("that shape has no extent");
     const ops = try a.alloc(doc.Op, 1);
     ops[0] = .{ .insert = .{ .rec = rec } };
     try apply.commit(e, reqs, h, switch (form) {

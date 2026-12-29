@@ -295,8 +295,19 @@ fn docks(w: *Writer, a: Allocator, e: *const Editor, filled: []const u8) Error!v
         };
         try w.print("set {s}.pane parent dock.{s}\n", .{ id, dn });
     }
+    // A page covers the panes: its own icon is lit instead of theirs.
+    const page: []const u8 = switch (e.dialogs.open) {
+        .settings => "settings",
+        .store, .grants => "packages",
+        else => "",
+    };
     for (e.panes) |p| {
-        try w.print("set activity.{s} checked {d}\n", .{ p.id, @intFromBool(d.isOpen(p.id)) });
+        const on = page.len == 0 and d.isOpen(p.id);
+        try w.print("set activity.{s} checked {d}\n", .{ p.id, @intFromBool(on) });
+    }
+    for ([_][]const u8{ "settings", "packages" }) |id| {
+        const on = std.mem.eql(u8, id, page);
+        try w.print("set activity.{s} checked {d}\n", .{ id, @intFromBool(on) });
     }
     for (std.enums.values(Dock)) |dock| {
         const on = @intFromBool(d.shown(dock) != null);
@@ -331,10 +342,8 @@ fn dockHead(
             });
         }
     } else {
-        // The sidebar header reads like the mockups' (`EXPLORER`).
         try w.print("node dock.{s}.title label\n  parent dock.{s}.bar\n  label ", .{ dn, dn });
-        const shown = if (dock == .left) try std.ascii.allocUpperString(a, title) else title;
-        try records.quote(w, shown);
+        try records.quote(w, try std.ascii.allocUpperString(a, title));
         try w.writeAll("\n  style dock-title\n");
     }
     try w.print("node dock.{s}.spacer panel\n  parent dock.{s}.bar\n  style spacer\n", .{ dn, dn });

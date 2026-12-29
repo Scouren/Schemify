@@ -134,13 +134,12 @@ test "an untrusted, unreachable or old manifest is refused" {
     try w.check(s);
     const u = &w.e.update;
     try t.expectEqual(editor.update_cmd.Outcome.refused, u.outcome);
-    try t.expect(std.mem.startsWith(u8, u.line.items, "update check: "));
-    try t.expectEqualStrings("Nothing was installed", u.detail.items);
+    try t.expect(std.mem.startsWith(u8, u.line.items, "No update: "));
     // A manifest nobody serves.
     s.setup.url = try std.fmt.allocPrint(w.arena.allocator(), "file://{s}/none.txt", .{w.root});
     try w.check(s);
     try t.expectEqual(editor.update_cmd.Outcome.refused, u.outcome);
-    try t.expect(std.mem.startsWith(u8, u.line.items, "update check: curl:"));
+    try t.expectEqualStrings("No update: cannot reach the update server", u.line.items);
 }
 
 test "with no trusted key nothing is fetched and the answer says so" {

@@ -231,7 +231,8 @@ test "Simulate on the rc bench runs on the runner and lands in the run tables" {
     try t.expectEqual(@as(usize, 0), b.e.sim.waves_note.items.len);
     const plot = b.e.sim.plots.items[b.e.sim.plots.items.len - 1];
     try t.expect(plot.n > 100 and plot.vars.len >= 2);
-    try t.expect(frame.wakeMs(&b.e, .{}) == null or frame.wakeMs(&b.e, .{}).? == 0);
+    const wake = frame.wakeMs(&b.e, .{}) orelse 0;
+    try t.expect(wake == 0 or wake > 1000); // nothing is polled: the status line only ages
 }
 
 test "Simulate with the bench's Monte Carlo record runs every sample on ngspice" {
@@ -368,7 +369,7 @@ test "sim.simulate refuses a cell, a second run and a bad selection by name" {
     defer b.deinit();
     try b.command("sim.simulate", "");
     try t.expectEqualStrings(
-        "sim.simulate: needs a .shbench file (this is a .shcomp)",
+        "this needs a bench (.shbench), and a cell is open",
         b.e.status(),
     );
     try t.expect(!b.e.sim.running);

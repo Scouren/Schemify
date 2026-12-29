@@ -196,8 +196,8 @@ pub fn cutWire(
     h: doc.open.DocHandle,
     aligned: bool,
 ) Allocator.Error!void {
-    const o = try hitAt(e) orelse return e.say("no wire under the pointer");
-    if (e.scene.objs.keys()[o].table() != .wires) return e.say("no wire under the pointer");
+    const o = try hitAt(e) orelse return e.refuse("no wire under the pointer");
+    if (e.scene.objs.keys()[o].table() != .wires) return e.refuse("no wire under the pointer");
     const g = e.scene.objs.geoms()[o];
     const w = e.camera().toWorld(e.canvas, e.g.pointer[0], e.g.pointer[1]);
     var p: Pt = if (aligned) e.pointerWorld() else .{ roundI32(w[0]), roundI32(w[1]) };
@@ -205,7 +205,7 @@ pub fn cutWire(
     const d = e.project.doc(h) orelse return;
     var id = ids(e);
     const ops = try scene.cut.breakAt(e.frame.allocator(), d, &.{p}, &id);
-    if (ops.len == 0) try e.say("the cut point is not inside the wire");
+    if (ops.len == 0) try e.refuse("the cut point is not inside the wire");
     try apply.commit(e, reqs, h, "cut wire", ops);
 }
 

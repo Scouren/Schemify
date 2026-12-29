@@ -132,6 +132,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     try canvas_ops.refresh(e);
     try highlight_cmd.refreshMarks(e);
     if (e.host) |h| changed = try h.sync(h.ctx, e) or changed;
+    changed = ageStatus(e, changed and acted(in)) or changed;
     // 23. an input-free frame steps idle journal work.
     const quiet = in.routed.len == 0 and in.canvas.len == 0;
     if (quiet and e.q.queued.items.len == 0) try idle(e); // the config's Lua may have queued
@@ -139,6 +140,39 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     e.flags.status_stale = e.flags.status_stale or moved;
     changed = changed or moved;
     return .{ .changed = changed or camera, .camera = camera and !changed };
+}
+
+/// How long the status line says something, ms: time to read it, no longer.
+const STATUS_MS = 10_000;
+
+/// Empties the status line of what was said before: after `STATUS_MS`, or once the person `did`
+/// something else that says nothing itself. What tells of work that goes on stays. Returns whether
+/// it did.
+fn ageStatus(e: *Editor, did: bool) bool {
+    const t = &e.session.tabs;
+    if (t.said != e.heard.said) {
+        e.heard = .{ .said = t.said, .ms = e.now_ms };
+        e.flags.ui_stale = true;
+        return false;
+    }
+    if (t.status.items.len == 0 or working(e)) return false;
+    if (!did and e.now_ms -| e.heard.ms < STATUS_MS) return false;
+    t.status.clearRetainingCapacity();
+    t.refused = false;
+    assert(e.status().len == 0);
+    return true;
+}
+
+/// Whether the person did something this frame: a command, or a press on the canvas.
+fn acted(in: Input) bool {
+    assert(in.canvas.len < 1 << 16);
+    for (in.canvas) |c| if (c == .down) return true;
+    return in.routed.len > 0;
+}
+
+/// Whether a run, a check or a save goes on.
+fn working(e: *const Editor) bool {
+    return e.sim.polling() or e.layout.polling() or e.saves.busy() or e.update.busy();
 }
 
 /// Whether any of `events` hit-tests the scene: a press, a release, or a move while a
@@ -190,6 +224,7 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
         if (o.pane_reads) 16 else null,
         if (e.sim.rv.goesOn()) sim_keep.LOOK_MS else null,
         if (e.sim.rv.watched.items.len > 0) 100 else null,
+        if (e.status().len > 0 and !working(e)) statusLeft(e) else null,
     };
     var out: ?u32 = null;
     for (all) |w| if (w) |v| {
@@ -197,6 +232,12 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
     };
     assert(out == null or out.? <= std.math.maxInt(u32));
     return out;
+}
+
+/// Ms until the status line is emptied.
+fn statusLeft(e: *const Editor) u32 {
+    const old = e.now_ms -| e.heard.ms;
+    return @intCast(@max(STATUS_MS -| old, 1));
 }
 
 /// The plugin job in flight (a netlist or a script): once its answer came, the command that
@@ -260,6 +301,27 @@ test "a frame runs routed commands, the stream and gestures in order; wake times
     const busy = wakeMs(&e, .{ .saving = true, .pane_reads = true });
     try t.expectEqual(@as(?u32, idle_ms orelse 4), busy);
     try t.expectEqual(@as(?u32, idle_ms orelse 100), wakeMs(&e, .{ .workers = true }));
+}
+
+test "the status line forgets a refusal at the next thing done, and anything after a while" {
+    const t = std.testing;
+    const dispatch_test = @import("test/dispatch_test.zig");
+    const text = try dispatch_test.fixture("ota5t.shcomp");
+    defer t.allocator.free(text);
+    var e = try dispatch_test.open(text, "ota5t.shcomp");
+    defer e.deinit();
+    _ = try step(&e, .{ .routed = &.{.{ .command = "view.set_snap", .arg = "-5" }} }, 1);
+    try t.expect(e.status().len > 0 and e.session.tabs.refused);
+    _ = try step(&e, .{}, 5);
+    try t.expect(e.status().len > 0);
+    _ = try step(&e, .{ .routed = &.{.{ .command = "view.set_snap", .arg = "5" }} }, 9);
+    try t.expectEqualStrings("", e.status());
+    try e.say("saved a.shcomp");
+    _ = try step(&e, .{}, 20);
+    try t.expect(!e.session.tabs.refused);
+    try t.expect(wakeMs(&e, .{}).? <= STATUS_MS);
+    _ = try step(&e, .{}, 20 + STATUS_MS);
+    try t.expectEqualStrings("", e.status());
 }
 
 test "wheel, pan and hover frames read no scene view; presses and held presses do" {

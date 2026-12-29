@@ -17,7 +17,8 @@ const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
 fn open(e: *Editor, a: router.Ask) void {
-    assert(a.title.len > 0 and a.yes.len > 0);
+    assert(a.title.len > 0);
+    assert(a.yes.len > 0);
     e.showDialog(.{ .ask = a }, "dialog.ask");
 }
 
@@ -40,6 +41,11 @@ fn lostWithTab(e: *Editor) Allocator.Error![]const DocHandle {
         if (!kept) try out.append(e.frame.allocator(), level.doc);
     }
     return out.items;
+}
+
+/// Whether closing the active tab loses work.
+pub fn loses(e: *Editor) Allocator.Error!bool {
+    return (try lostWithTab(e)).len > 0;
 }
 
 /// Asks about the active tab when closing it loses work. Whether it asked.
@@ -160,7 +166,9 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
 /// Saves `all`, and runs `then` again once they landed: one that did not is asked about again.
 fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool {
     for (all) |h| if (try saving.save(e, h) == .refused) return true; // it said why
-    if (e.saves.busy()) e.saves.pending.wait = then.name() else try queue.command(e, then.name(), "");
+    if (e.saves.busy()) {
+        e.saves.pending.wait = then.name();
+    } else try queue.command(e, then.name(), "");
     return true;
 }
 

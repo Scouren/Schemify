@@ -208,6 +208,7 @@ fn dialogRows(a: Allocator, e: *const Editor, r: *StateRows) Allocator.Error!voi
         },
         .ctx => |c| .{ .kind = "ctx", .purpose = if (c.selected) "selected" else "" },
         .pane_menu => |p| .{ .kind = "pane_menu", .title = p },
+        .tab_menu => .{ .kind = "tab_menu" },
         .view_menu => .{ .kind = "view_menu" },
         .layers => .{ .kind = "layers" },
         .file => .{ .kind = "file" },

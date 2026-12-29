@@ -102,6 +102,8 @@ pub const Dialog = union(enum(u8)) {
     ctx: struct { selected: bool },
     /// A pane's menu (the dock header's `···`), by pane id.
     pane_menu: []const u8,
+    /// A tab's menu (its right click), by its place in the bar.
+    tab_menu: u8,
     /// The menu of a button of the view strip: its place in the strip (`work_cmd.Name`).
     view_menu: u8,
     layers,

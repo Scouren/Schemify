@@ -85,13 +85,13 @@ test "the menu of a strip button: where it can open, and the halves' rows when t
     var a = try w.run("view.open_menu.docs");
     try t.expect(has(a, "set dialog.ctx.title label Docs\n"));
     try t.expect(has(a, "node dialog.ctx.row.0 item\n  parent dialog.ctx\n" ++
-        "  label \"Open here\"\n  command view.open.docs\n  style list-row\n"));
+        "  label \"Open here\"\n  command view.open.docs\n"));
     try t.expect(has(a, "  label \"Open above\"\n  command view.open.docs_top\n"));
     try t.expect(!has(a, "Swap the two halves"));
     a = try w.run("view.open.docs_left"); // a row: the menu is gone
     try t.expect(!has(a, "dialog.ctx.row.0"));
     a = try w.run("view.open_menu.schematic");
-    try t.expect(has(a, "  command view.open.schematic\n  style list-row\n  disabled 1\n" ++
+    try t.expect(has(a, "  command view.open.schematic\n  disabled 1\n" ++
         "  tooltip \"it is shown here\"\n"));
     try t.expect(has(a, "  label \"Swap the two halves\"\n  command view.split.swap\n"));
     try t.expect(has(a, "  label \"Close this half\"\n  command view.split.close\n"));

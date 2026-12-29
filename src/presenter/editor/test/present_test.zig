@@ -176,7 +176,7 @@ test "a bench greys out what needs a cell, cached by key" {
     const a = try present(&shell, &e, &m);
     try t.expect(has(a, "set switch.symbol style viewsw-off\nset switch.symbol disabled 1\n"));
     try t.expect(has(a, " disabled 1\nset "));
-    try t.expect(has(a, "file (this is a .shbench)\"\n"));
+    try t.expect(has(a, ", and a bench is open\"\n"));
     const key = m.kind.key.?;
     _ = try present(&shell, &e, &m);
     try t.expectEqual(key, m.kind.key.?);
@@ -192,13 +192,24 @@ test "the context menu, layers and a text tab write their rows" {
     defer m.deinit();
     e.showDialog(.{ .ctx = .{ .selected = false } }, "dialog.ctx");
     var a = try present(&shell, &e, &m);
-    try t.expect(has(a, "node dialog.ctx.row.13 item\n  parent dialog.ctx\n" ++
-        "  label \"Paste clipboard\"\n  command edit.paste\n  style list-row\n"));
-    try t.expect(!has(a, "dialog.ctx.row.14"));
+    try t.expect(has(a, "node dialog.ctx.row.0 item\n  parent dialog.ctx\n" ++
+        "  label \"Paste\"\n  command edit.paste\n  disabled 1\n" ++
+        "  tooltip \"nothing was copied yet\"\n"));
+    try t.expect(has(a, "  label \"Insert a part…\"\n  command tools.insert_symbol\n"));
+    try t.expect(!has(a, "Add as a design-flow block"));
     e.chat.flow = true;
     a = try present(&shell, &e, &m);
-    try t.expect(has(a, "dialog.ctx.row.14 item\n  parent dialog.ctx\n" ++
-        "  label \"Add as a design-flow block\"\n  command gate.add_block\n"));
+    try t.expect(has(a, "  label \"Add as a design-flow block\"\n  command gate.add_block\n"));
+    e.closeDialog();
+    // A pane's menu offers the places it is not in, a tab's nothing to close beside the one.
+    e.showDialog(.{ .pane_menu = "explorer" }, "dialog.ctx");
+    a = try present(&shell, &e, &m);
+    try t.expect(has(a, "set dialog.ctx.title label \"Explorer\"\n"));
+    try t.expect(!has(a, "view.pane_left.explorer") and has(a, "view.pane_right.explorer"));
+    e.closeDialog();
+    e.showDialog(.{ .tab_menu = 0 }, "dialog.ctx");
+    a = try present(&shell, &e, &m);
+    try t.expect(has(a, "  command tab.close_others.0\n  disabled 1\n"));
     e.closeDialog();
     e.showDialog(.layers, "dialog.layers");
     e.opts.hidden = 1 << 5;
@@ -441,8 +452,8 @@ test "the status line alone is the one the whole projection writes" {
     defer arena.deinit();
     const a = arena.allocator();
     const idle = try expectStatusLine(a, &shell, &e, &m);
-    // Each field the line reads, away from its default: the tool, the pointer, the path, the
-    // selection and the message.
+    // Each field the line reads, away from its default: the tool, the pointer, the path and
+    // the selection.
     try e.session.tabs.pushLevel(gpa, &e.sel, e.active().?[0], .schematic, "x1");
     _ = try e.docks.open(gpa, e.panes, "explorer");
     _ = try present(&shell, &e, &m);
@@ -456,7 +467,12 @@ test "the status line alone is the one the whole projection writes" {
     try t.expect(has(busy, "DRAW WIRE! "));
     try t.expect(has(busy, "selected: 1"));
     try t.expect(has(busy, "path: .x1."));
-    try t.expect(has(busy, ": 1 object(s)"));
+    // What was said stands beside it, and a refusal in a label of its own.
+    try t.expect(has(try present(&shell, &e, &m), ": 1 object(s)\"\nset status.say tooltip "));
+    try e.refuse("no");
+    const no = try present(&shell, &e, &m);
+    try t.expect(has(no, "set status.say label \"\"\n"));
+    try t.expect(has(no, "set status.refused label \"no\"\n"));
 }
 
 /// Asserts that `guest.statusLine` of `e` is the `status.msg` the whole projection writes;

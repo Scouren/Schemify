@@ -42,6 +42,6 @@ test "new bench writes <cell>_tb.shbench, skips a queued name and opens the benc
     // The last bench landed opens in a tab.
     try t.expect(std.mem.startsWith(u8, f.e.status(), "new bench "));
     try f.run("sim.new_bench", "");
-    const why = "sim.new_bench: needs a .shcomp or .shprim file (this is a .shbench)";
+    const why = "this needs a cell (.shcomp) or a primitive (.shprim), and a bench is open";
     try t.expectEqualStrings(why, f.e.status());
 }

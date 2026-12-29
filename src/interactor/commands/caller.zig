@@ -64,21 +64,30 @@ pub fn refuse(cmd: Cmd, name: []const u8, caller: Caller, user_only: bool, out: 
     return false;
 }
 
-/// The status line for `cmd` refused on a file of `kind`: what the command needs
-/// (`<name>: needs a .shbench file (this is a .shcomp)`).
+/// Why `cmd` does not run on a file of `kind`, on the status line and as the tooltip of what is
+/// greyed (`this needs a bench (.shbench), and a cell is open`).
 pub fn kindRefusal(cmd: Cmd, kind: FileKind, out: *Writer) !void {
     const want = cmd.fileKinds();
     assert(!want.isAny());
     assert(!cmd.accepts(kind));
-    try out.print("{s}: needs a ", .{cmd.name()});
+    try out.writeAll("this needs ");
     var first = true;
     for ([_]FileKind{ .shcomp, .shprim, .shbench }) |k| {
         if (!want.accepts(k)) continue;
         if (!first) try out.writeAll(" or ");
-        try out.print(".{s}", .{@tagName(k)});
+        try out.print("{s} (.{t})", .{ kindWord(k), k });
         first = false;
     }
-    try out.print(" file (this is a .{s})", .{@tagName(kind)});
+    try out.print(", and {s} is open", .{kindWord(kind)});
+}
+
+fn kindWord(k: FileKind) []const u8 {
+    return switch (k) {
+        .shcomp => "a cell",
+        .shprim => "a primitive",
+        .shbench => "a bench",
+        else => unreachable, // no open document is one
+    };
 }
 
 /// Whether a chat command's click came from its own node: the staged bar's answer only `<name>`

@@ -1,9 +1,10 @@
 //! The file-kind block of the state contribution: every composed node whose command resolves to a
-//! core command that does not accept the active document's kind gets `disabled 1` and the
-//! dispatcher's refusal as its tooltip, so menus, toolbar buttons and panels grey it out.
+//! core command that does not accept the active document's kind, or that has nothing to do now
+//! (`able.zig`), gets `disabled 1` and the reason as its tooltip, so menus, toolbar buttons and
+//! panels grey it out.
 //!
-//! The block reads only the kind, the command rows (their epoch), and the composed nodes'
-//! id and command columns, so it is kept by a hash of those and rebuilt only when one
+//! The block reads only the kind, `able.State`, the command rows (their epoch), and the composed
+//! nodes' id and command columns, so it is kept by a hash of those and rebuilt only when one
 //! changes: an idle frame copies it. Allocation failure is the only error.
 
 const std = @import("std");
@@ -47,6 +48,8 @@ pub fn write(
     assert(ids.len == cmds.len);
     var h: std.hash.Wyhash = .init(0);
     h.update(&.{@backingInt(kind)});
+    const now: editor.able.State = .of(e);
+    h.update(std.mem.asBytes(&now));
     h.update(std.mem.asBytes(&e.commands.epoch));
     h.update(std.mem.sliceAsBytes(cmds));
     h.update(std.mem.sliceAsBytes(ids));
@@ -56,7 +59,7 @@ pub fn write(
         var out: Writer.Allocating = .fromArrayList(gpa, &cache.text);
         defer cache.text = out.toArrayList();
         cache.key = null;
-        try build(&out.writer, gpa, e, u, kind);
+        try build(&out.writer, gpa, e, u, kind, now);
         cache.key = key;
     }
     try w.writeAll(cache.text.items);
@@ -69,6 +72,7 @@ fn build(
     e: *const Editor,
     u: Ui,
     kind: format.FileKind,
+    now: editor.able.State,
 ) Writer.Error!void {
     const s = u.strings;
     const ids = u.tables.nodes.items(.id);
@@ -82,7 +86,11 @@ fn build(
             .core => |x| x,
             .plugin, .user, .unknown => continue,
         };
-        if (cmd.accepts(kind)) continue;
+        // With a word after it (`edit.accept_staged.<id>`) it is about something else than what is
+        // open.
+        const bare = std.mem.eql(u8, s.get(c), cmd.name());
+        const off = if (bare) now.why(cmd) else null;
+        if (cmd.accepts(kind) and off == null) continue;
         // A package names its nodes as it likes: quoted, no id carries a record of its own.
         for ([_][]const u8{ " disabled 1\n", " tooltip " }) |rest| {
             try w.writeAll("set ");
@@ -90,8 +98,8 @@ fn build(
             try w.writeAll(rest);
         }
         why.clearRetainingCapacity();
-        try editor.caller.kindRefusal(cmd, kind, &why.writer);
-        try rec.quote(w, why.written());
+        if (!cmd.accepts(kind)) try editor.caller.kindRefusal(cmd, kind, &why.writer);
+        try rec.quote(w, if (why.written().len > 0) why.written() else off.?);
         try w.writeByte('\n');
     }
 }

@@ -47,7 +47,7 @@ fn oneInstance(e: *Editor) Allocator.Error!?scene.ObjKey {
 pub fn run(e: *Editor, h: DocHandle, cmd: Cmd) Allocator.Error!bool {
     assert(owns(cmd));
     const key = try oneInstance(e) orelse {
-        try e.say("select exactly one instance");
+        try e.refuse("select exactly one instance");
         return true;
     };
     const d = e.project.doc(h) orelse return false;
@@ -56,12 +56,12 @@ pub fn run(e: *Editor, h: DocHandle, cmd: Cmd) Allocator.Error!bool {
     const name = d.strings.get(d.instances.items(.name)[loc.row]);
     const cell = e.project.resolve(h, cellref) catch |c| {
         const code = doc.Code.fromError(c);
-        try e.sayf("{s}: {s} {s}", .{ cellref, code.asStr(), code.meaning() });
+        try e.refusef("{s}: {s} {s}", .{ cellref, code.asStr(), code.meaning() });
         return true;
     };
     const symbol = cmd == .descend_symbol or cmd == .open_symbol_tab;
     if (!symbol and e.project.cells.rows.items(.kind)[cell] != .shcomp) {
-        try e.sayf("{s} is a primitive: no schematic (use i for its symbol)", .{cellref});
+        try e.refusef("{s} is a primitive: no schematic (use i for its symbol)", .{cellref});
         return true;
     }
     const how: saving.Descent = .{
@@ -91,7 +91,7 @@ pub fn land(
     } else t.pushLevel(e.gpa, &e.sel, child, how.view, inst) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
         error.NoTab => return e.say("no tab"),
-        error.TooDeep => return e.sayf("hierarchy deeper than {d}", .{tabs.DEPTH_MAX}),
+        error.TooDeep => return e.refusef("hierarchy deeper than {d}", .{tabs.DEPTH_MAX}),
     };
     e.flags.ui_stale = true;
     e.flags.sel_moved = true;

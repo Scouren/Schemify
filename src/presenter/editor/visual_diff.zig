@@ -25,7 +25,8 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     assert(v.label.items.len < 1 << 16);
     const key = v.key orelse return;
     try rec.node(w, "core.diff.bar", "toolbar", "canvas");
-    try rec.attr(w, "style", if (v.list_open) "core.diff-bar-open" else "core.diff-bar");
+    const listed = v.list_open and v.diff.len() > 0;
+    try rec.attr(w, "style", if (listed) "core.diff-bar-open" else "core.diff-bar");
     try rec.panel(w, "core.diff.head", "core.diff.bar", "core.diff-head");
     try rec.node(w, "core.diff.label", "label", "core.diff.head");
     const title = try std.fmt.allocPrint(a, "{s}: {s}", .{
@@ -69,7 +70,7 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
             try rec.attr(w, "label", "No changes since save");
         }
     }
-    if (v.list_open) try list(w, a, e, whole(e, key));
+    if (listed) try list(w, a, e, whole(e, key));
 }
 
 /// Whether the stage under review is taken whole only (an agent's), so it has no per-object

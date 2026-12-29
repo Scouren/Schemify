@@ -159,7 +159,6 @@ fn row(
     try rec.quote(w, label);
     const mark = if (cmd[2].len > 0) "_" else "";
     try w.print("\n  command view.{s}.{s}{s}{s}\n", .{ cmd[0], cmd[1], mark, cmd[2] });
-    try w.writeAll("  style list-row\n");
     if (why) |text| {
         try w.writeAll("  disabled 1\n");
         try rec.attr(w, "tooltip", text);

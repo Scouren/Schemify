@@ -57,6 +57,7 @@ pub const disk = @import("disk.zig");
 pub const elab_step = @import("elab_step.zig");
 pub const eval_text = @import("eval_text.zig");
 const props_op = @import("props_op.zig");
+pub const able = @import("able.zig");
 pub const sim_pick = @import("sim_pick.zig");
 pub const sim_choice = @import("sim_choice.zig");
 pub const layout_choice = @import("layout_choice.zig");
@@ -133,6 +134,8 @@ pub const Out = struct {
     lua: std.ArrayList(LuaCall) = .empty,
     /// URLs to open in the browser (`help.guide`).
     urls: std.ArrayList([]u8) = .empty,
+    /// The text for the system's clipboard, until the window took it.
+    clipboard: std.ArrayList(u8) = .empty,
     /// Pointer events for a plugin tool.
     pointer: std.ArrayList(PointerEvent) = .empty,
     /// Documents an applied edit changed (a plugin `DocChanged` event each).
@@ -150,6 +153,7 @@ pub const Out = struct {
         o.lua.deinit(gpa);
         for (o.urls.items) |x| gpa.free(x);
         o.urls.deinit(gpa);
+        o.clipboard.deinit(gpa);
         o.doc_changed.deinit(gpa);
         o.saved.deinit(gpa);
         o.pointer.deinit(gpa);
@@ -290,6 +294,9 @@ pub const Editor = struct {
     /// Bumped on every applied edit of any document.
     generation: u32 = 0,
     now_ms: u64 = 0,
+    /// The status line's age: `Tabs.said` when a frame last found something new in it, and that
+    /// frame's time (`frame.zig`).
+    heard: struct { said: u32 = 0, ms: u64 = 0 } = .{},
     flags: Flags = .{},
 
     /// An editor over `project` (moved in) with session tables `s` (moved in).
@@ -428,6 +435,18 @@ pub const Editor = struct {
     pub fn say(e: *Editor, msg: []const u8) Allocator.Error!void {
         try e.session.tabs.say(e.gpa, msg);
         assert(e.status().len <= session_mod.tabs.STATUS_MAX);
+    }
+
+    /// Replaces the status line with why something was not done: it is shown as such.
+    pub fn refuse(e: *Editor, msg: []const u8) Allocator.Error!void {
+        try e.say(msg);
+        e.session.tabs.refused = true;
+    }
+
+    /// `refuse` with formatted text.
+    pub fn refusef(e: *Editor, comptime fmt: []const u8, args: anytype) Allocator.Error!void {
+        try e.sayf(fmt, args);
+        e.session.tabs.refused = true;
     }
 
     /// Document `h` became another by other means than an edit (`apply.zig` tells of those): what

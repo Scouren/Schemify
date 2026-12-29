@@ -47,6 +47,13 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     if (p.get(.width) == 0 and face.size[0].kind == .fit) face.size[0] = .px(120);
     face.min[1] = p.fontPx() + 8;
     if (area) face.size[1] = .fit; // its lines size it, between the area's own min and max
+    // A line that its bar stretches stands in the middle, with its caret.
+    if (!area) {
+        const high = w.f.lastRect(lid).y1 - w.f.lastRect(lid).y0;
+        const line = p.fontPx() * (lcgf.protocol.Mono{}).line;
+        const over = (high - line) / 2 - face.border;
+        if (over > face.pad[1]) face.pad[1] = @round(over);
+    }
     // LCGF's own field style clips its scrolled text; a face of ours must say so too.
     face.clip = true;
     if (w.flag(i, .disabled)) {

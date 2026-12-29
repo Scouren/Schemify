@@ -61,7 +61,7 @@ fn insert(e: *Editor, row: u32) Allocator.Error!void {
         e.g.tool = .{ .place = .{ .what = what, .at = e.pointerWorld(), .lin = .identity } };
         return;
     }
-    try e.say("that cell is not referenceable from here (lib:cell or ./cell)");
+    try e.refuse("that cell is not referenceable from here (lib:cell or ./cell)");
 }
 
 /// Merge, once cell `h` is open: its schematic records, relative to their snapped anchor centroid,
@@ -71,7 +71,7 @@ pub fn merge(e: *Editor, h: DocHandle) Allocator.Error!void {
     const d = e.project.doc(h) orelse return;
     const a = e.frame.allocator();
     const recs = try scene.edit.selectedRecords(a, d, try scene.edit.schematicKeys(a, d));
-    if (recs.len == 0) return e.say("that cell has no schematic objects");
+    if (recs.len == 0) return e.refuse("that cell has no schematic objects");
     var n: f64 = 0;
     var c: [2]f64 = .{ 0, 0 };
     for (recs) |r| if (scene.xrecord.anchor(&r.rec)) |at| {
@@ -120,7 +120,8 @@ fn delete(e: *Editor, row: u32) Allocator.Error!void {
     const p = &e.project;
     assert(row < p.cells.rows.len);
     const lib = p.cells.rows.items(.lib)[row];
-    const dir = e.session.libDir(lib) orelse return e.say("the bundled core library is read-only");
+    const dir = e.session.libDir(lib) orelse
+        return e.refuse("the bundled core library is read-only");
     var arena: std.heap.ArenaAllocator = .init(e.gpa);
     defer arena.deinit();
     const a = arena.allocator();
@@ -128,7 +129,7 @@ fn delete(e: *Editor, row: u32) Allocator.Error!void {
     shell.cellRel(&rel.writer, p, row) catch return error.OutOfMemory;
     const path = try std.fs.path.join(a, &.{ dir, rel.written() });
     if (e.session.docs.handleOf(p, path) != null) {
-        return e.sayf("{s}: open in the editor, close it first", .{path});
+        return e.refusef("{s}: open in the editor, close it first", .{path});
     }
     try asks.beforeDelete(e, path, lib, users(e, row));
 }

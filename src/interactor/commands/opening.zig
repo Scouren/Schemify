@@ -63,7 +63,7 @@ pub fn openBytes(
             return null;
         },
         else => {
-            try e.sayf("{s}: cannot open: {t}", .{ rel, err });
+            try e.refusef("{s}: cannot open: {t}", .{ rel, err });
             return null;
         },
     };
@@ -229,7 +229,9 @@ fn opened(e: *Editor, h: DocHandle) Allocator.Error!void {
 /// `file.reload`: `h` from its file; refused while it has unsaved edits.
 pub fn reload(e: *Editor, h: DocHandle) Allocator.Error!void {
     const path = e.session.docs.pathOf(h) orelse return;
-    if (e.project.isDirty(h)) return e.say("unsaved changes: save or undo them before reloading");
+    if (e.project.isDirty(h)) {
+        return e.refuse("unsaved changes: save or undo them before reloading");
+    }
     try queue(e, path, "", 0, .{ .reload = h }, null);
 }
 

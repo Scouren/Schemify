@@ -50,7 +50,7 @@ fn run(e: *Editor, name: []const u8, arg: []const u8, node: []const u8, who: Cal
 }
 
 const REFUSALS = [_][]const u8{
-    "needs you", "settings change only", "not for plugins", "answers only", "file (this is a",
+    "needs you", "settings change only", "not for plugins", "answers only", "this needs a",
 };
 
 test "every core command refuses each caller as recorded" {
@@ -163,7 +163,7 @@ test "the header dialog commits one undoable edit" {
     try t.expectEqualStrings("amplifier", e.project.doc(h).?.headerValue("category").?);
     _ = try run(&e, "edit.redo", "", "", .user);
     _ = try run(&e, "edit.redo", "", "", .user);
-    try t.expectEqualStrings("nothing to undo/redo", e.status());
+    try t.expectEqualStrings("nothing to redo", e.status());
 }
 
 test "close and quit ask about unsaved edits; tabs cycle" {
@@ -215,6 +215,30 @@ test "a tab's own button closes it: the open one stays, and an unsaved one is as
     try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
     _ = try run(&e, "dialog.ask.no", "", "", .user);
     try t.expectEqual(@as(usize, 2), tabs.tabs.items.len);
+}
+
+test "a tab's menu: close the others but unsaved ones, its path, another place" {
+    const text = try fixture("ota5t.shcomp");
+    defer gpa.free(text);
+    var e = try open(text, "ota5t.shcomp");
+    defer e.deinit();
+    const tabs = &e.session.tabs;
+    for (0..3) |_| _ = try run(&e, "tab.new", "", "", .user);
+    const last = tabs.tabs.items[3].block;
+    _ = try run(&e, "tab.move", "3 1", "", .user);
+    try t.expectEqual(last, tabs.tabs.items[1].block);
+    try t.expectEqual(@as(u8, 1), tabs.active); // it stays the open one
+    _ = try run(&e, "tab.move", "3 9", "", .user); // none such
+    _ = try run(&e, "tab.copy_path.0", "", "dialog.ctx.row.2", .user);
+    try t.expectEqualStrings("/p/x", e.out.clipboard.items);
+    _ = try run(&e, "tab.select", "", "tab.0", .user);
+    _ = try run(&e, "properties.edit_header_license_text", "", "", .user);
+    _ = try run(&e, "props.field", "x", "dialog.props.val.0", .user);
+    _ = try run(&e, "props.ok", "", "", .user);
+    _ = try run(&e, "tab.close_others.1", "", "dialog.ctx.row.1", .user);
+    try t.expectEqual(@as(usize, 2), tabs.tabs.items.len);
+    try t.expectEqual(last, tabs.tabs.items[tabs.active].block);
+    try t.expectEqualStrings("1 tab with unsaved changes stays open", e.status());
 }
 
 test "chat buttons answer their own node" {

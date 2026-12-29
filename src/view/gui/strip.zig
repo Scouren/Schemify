@@ -16,6 +16,13 @@ const Props = look.Props;
 const Walk = ui_view.Walk;
 const idOf = ui_view.idOf;
 
+/// Px a tab takes at most, the buttons in it aside: a longer name is cut in its middle, and its
+/// tooltip says it whole.
+pub const TAB_MAX = 200;
+/// Px the pointer moves before a pressed tab is dragged, and the width of the bar where it lands.
+const DRAG_PX = 6;
+const DROP_PX = 2;
+
 /// The arrow's width, and the fade beside it: this many steps of this many px.
 const ARROW_PX = 20;
 const FADE = 5;
@@ -71,6 +78,16 @@ pub fn end(w: *Walk, i: ui.NodeIx) void {
     const view = w.f.lastRect(idOf(t, i));
     const room = view.x1 - view.x0;
     const cur = w.ch.kept(id, 0);
+    if (w.ch.drop_x) |x| {
+        const p = Props.of(t, i);
+        _ = w.f.leaf(.none, .{
+            .float = true,
+            .offset = .{ x - view.x0 + cur - @min(p.px(.pad), 127) - p.px(.border), 0 },
+            .size = .{ .px(DROP_PX), .px(view.y1 - view.y0) },
+            .fill = p.color(.fg),
+        });
+        w.ch.drop_x = null;
+    }
     const limit = @max(width(w, i) - room, 0);
     if (room <= 0) return;
     var off = cur;
@@ -89,6 +106,37 @@ pub fn end(w: *Walk, i: ui.NodeIx) void {
     if (off == cur) return;
     w.ch.keep(id, off);
     w.f.ctx.waker.post();
+}
+
+/// Tab `i`, one that can be closed, answered `r`: while it is dragged a bar shows where it would
+/// land, and let go it lands there.
+pub fn drag(w: *Walk, i: ui.NodeIx, r: lcgf.types.Response) void {
+    const t = w.m.t;
+    const ends = t.nodes.items(.end);
+    assert(t.nodes.items(.kind)[i] == .tab);
+    const at = w.f.in.pointer;
+    if (r.pressed) w.ch.drag_from = at;
+    if (ends[i] == i + 1 or !(r.held or r.released)) return;
+    const from = w.ch.drag_from orelse return;
+    defer if (r.released) {
+        w.ch.drag_from = null;
+    };
+    if (@abs(at[0] - from[0]) < DRAG_PX) return;
+    // The tab the pointer is over, or the nearest: the first or the last one.
+    const strip = t.nodes.items(.parent)[i];
+    var to = i;
+    var k = strip + 1;
+    while (k < ends[strip]) : (k = ends[k]) {
+        const b = w.f.lastRect(idOf(t, k));
+        if (t.nodes.items(.kind)[k] != .tab or b.x1 <= b.x0) continue;
+        if (at[0] < b.x0 and k > i) break;
+        to = k;
+        if (at[0] < b.x1) break;
+    }
+    if (to == i) return;
+    if (r.released) return w.out.push(.{ .drop = .{ .node = i, .to = to } });
+    const b = w.f.lastRect(idOf(t, to));
+    w.ch.drop_x = if (to > i) b.x1 - DROP_PX else b.x0; // drawn over the tabs (`end`)
 }
 
 /// The px of strip `i`'s tabs, from its left edge, as last laid out.

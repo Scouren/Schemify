@@ -297,7 +297,11 @@ symbol.show_symbols.cycle	SymbolsCycle	0	0	0	-	View	0	Cycle the three symbol dis
 symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	SymbolsBoxesAll	0	0	0	-	View	0	Draw every instance as a box.
 symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	SymbolsBoxesSub	0	0	0	-	View	0	Draw schematic-cell instances as boxes.
 symbol.show_symbols.show_symbol_details	SymbolsDetails	0	0	0	-	View	0	Draw instances with their symbol graphics.
-tab.close	TabClose	0	0	0	-	Commit	1	Close tab `<n>` (`tab.close.<n>`).
+tab.close	TabClose	0	1	0	-	Commit	1	Close tab `<n>` (`tab.close.<n>`).
+tab.close_others	TabCloseOthers	0	1	0	-	Commit	1	Close every tab but `<n>` (`tab.close_others.<n>`); those with unsaved changes stay.
+tab.copy_path	TabCopyPath	0	1	0	-	Leaves	1	Put the path of the file of tab `<n>` on the clipboard (`tab.copy_path.<n>`).
+tab.menu	TabMenu	0	1	0	-	View	1	The menu of tab `<n>` at the pointer (`tab.menu.<n>`, its right click).
+tab.move	TabMove	0	0	0	-	View	1	Move a tab to the place of another: `tab.move <from> <to>`, counted from 0 (a tab dragged along the bar).
 tab.new	TabNew	0	0	0	-	View	1	New tab (new schematic).
 tab.next	TabNext	0	0	0	-	View	1	Next tab.
 tab.prev	TabPrev	0	0	0	-	View	1	Previous tab.

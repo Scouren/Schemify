@@ -169,7 +169,8 @@ test "every layout command answers a line, none is a stub; no provider is said, 
     };
     for (names) |name| {
         try cmd(&b, name, "", "");
-        try t.expect(b.e.status().len > 0);
+        const quiet = std.mem.eql(u8, name, "layout.pick"); // of no row: there is nothing to say
+        try t.expect(quiet or b.e.status().len > 0);
         try t.expect(std.mem.indexOf(u8, b.e.status(), "not yet ported") == null);
     }
     try cmd(&b, "layout.drc", "", "");

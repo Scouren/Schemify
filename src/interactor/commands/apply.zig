@@ -66,11 +66,14 @@ pub fn applyReqs(e: *Editor, reqs: *Reqs) Allocator.Error!bool {
             changed = true;
         },
         .moved => {}, // `met`
-        .nothing => try e.say("nothing to undo/redo"),
-        .rejected => |errs| if (errs.len == 0) try e.say("edit rejected: ") else {
-            try e.sayf("edit rejected: {s} {s}", .{ errs[0].code.asStr(), errs[0].code.meaning() });
+        .nothing => try e.refuse(
+            if (r.edit == .undo) "nothing to undo" else "nothing to redo",
+        ),
+        .rejected => |errs| if (errs.len == 0) try e.refuse("edit rejected: ") else {
+            const code = errs[0].code;
+            try e.refusef("edit rejected: {s} {s}", .{ code.asStr(), code.meaning() });
         },
-        .refused => |c| try e.sayf("edit refused: {s} {s}", .{ c.asStr(), c.meaning() }),
+        .refused => |c| try e.refusef("edit refused: {s} {s}", .{ c.asStr(), c.meaning() }),
     };
     for (meets, outcomes.items, reqs.items) |m, o, r| if (m) |x| try met(e, r.doc, x, o);
     e.generation +%= applied;

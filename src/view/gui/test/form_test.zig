@@ -127,7 +127,7 @@ const Rig = struct {
         var intents: view.Intents = .{};
         var f = r.ctx.begin(&in);
         view.draw(&f, &m, &ch, &intents);
-        keys.push(&in, &ch, &intents);
+        keys.push(&in, &ch, &m, &intents);
         r.out = f.end(.{});
         for (intents.slice()) |i| switch (i) {
             .canvas => |p| r.downs += @intFromBool(p == .down or p == .wheel),

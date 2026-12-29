@@ -69,6 +69,10 @@ pub const Tabs = struct {
     active: u8 = 0,
     levels: [LEVELS_MAX]Level = undefined,
     status: std.ArrayList(u8) = .empty,
+    /// What the status says is a refusal or a failure (`Editor.refuse`).
+    refused: bool = false,
+    /// How often something was said: by it the frame knows how old the status is.
+    said: u32 = 0,
 
     /// Frees every tab, level name and the status.
     pub fn deinit(t: *Tabs, gpa: Allocator) void {
@@ -198,6 +202,23 @@ pub const Tabs = struct {
         assert(t.slot() != null);
     }
 
+    /// Moves tab `from` to the place of tab `to`; both asserted open. The active tab stays it.
+    pub fn move(t: *Tabs, from: usize, to: usize) void {
+        const items = t.tabs.items;
+        assert(from < items.len);
+        assert(to < items.len);
+        const block = items[t.active].block;
+        const tab = items[from];
+        if (from < to) {
+            @memmove(items[from..to], items[from + 1 .. to + 1]);
+        } else @memmove(items[to + 1 .. from + 1], items[to..from]);
+        items[to] = tab;
+        for (items, 0..) |x, i| if (x.block == block) {
+            t.active = @intCast(i);
+        };
+        assert(items[t.active].block == block);
+    }
+
     /// Closes the active tab (asserted open); `active` stays in range. Returns whether no
     /// tab is left, in which case the caller creates an untitled `.shcomp` and opens it.
     pub fn closeActive(t: *Tabs, gpa: Allocator) bool {
@@ -298,6 +319,8 @@ pub const Tabs = struct {
         while (n < msg.len and n > 0 and msg[n] & 0xc0 == 0x80) n -= 1;
         t.status.clearRetainingCapacity();
         try t.status.appendSlice(gpa, msg[0..n]);
+        t.refused = false;
+        t.said +%= 1;
         assert(t.status.items.len <= STATUS_MAX);
         assert(msg.len <= STATUS_MAX or n + 4 > STATUS_MAX);
     }

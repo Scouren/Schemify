@@ -45,14 +45,25 @@ pub fn run(
     switch (cmd) {
         .ascend => {
             e.g.tool = .idle;
-            if (!tabs.popLevel(e.gpa)) try e.say("already at the top level");
+            if (!tabs.popLevel(e.gpa)) try e.refuse("already at the top level");
         },
         .new_schematic, .tab_new, .new_window_tab => try newCell(e, .shcomp, .schematic),
         .new_symbol => try newCell(e, .shprim, .symbol),
         .close => try close(e),
         .quit => try quit(e),
-        .tab_select => if (tabOf(e, node)) |i| switchTab(e, i),
-        .tab_close => if (tabOf(e, node)) |i| try closeTab(e, i),
+        .tab_select => if (tabOf(e, arg, node)) |i| switchTab(e, i),
+        .tab_close => if (tabOf(e, arg, node)) |i| try closeTab(e, i),
+        .tab_close_others => if (tabOf(e, arg, node)) |i| try closeOthers(e, i),
+        .tab_copy_path => if (tabOf(e, arg, node)) |i| try copyPath(e, i),
+        .tab_menu => if (tabOf(e, arg, node)) |i| {
+            e.dialogs.showAt(.{ .tab_menu = @intCast(i) }, "dialog.ctx", e.window_at);
+        },
+        .tab_move => {
+            var it = std.mem.tokenizeScalar(u8, arg, ' ');
+            const from = tabOf(e, it.next() orelse "", "") orelse return true;
+            const to = tabOf(e, it.next() orelse "", "") orelse return true;
+            tabs.move(from, to);
+        },
         .tab_next, .tab_prev => {
             const n = tabs.tabs.items.len;
             assert(n > 0);
@@ -141,19 +152,19 @@ fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Err
     if (have.len == 0) {
         name = try std.fmt.allocPrint(a, "{s}.{s}", .{ name, ext });
     } else if (!std.mem.eql(u8, have[1..], ext)) {
-        return e.sayf("{s}: a {s} keeps its extension", .{ name, ext });
+        return e.refusef("{s}: a {s} keeps its extension", .{ name, ext });
     }
     const rel = if (name[0] == '/') name else try e.project.place(a, name);
     const path = try std.fs.path.resolveAlloc(a, &.{ e.session.cellRoot(), rel });
     if (std.mem.eql(u8, e.session.docs.pathOf(h) orelse "", path)) {
-        return e.say("same file: use Save");
+        return e.refuse("same file: use Save");
     }
-    if (opening.relToCells(e, path) == null) return e.sayf("{s}: outside the project", .{path});
+    if (opening.relToCells(e, path) == null) return e.refusef("{s}: outside the project", .{path});
     for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) {
-        return e.sayf("{s}: exists, choose another name", .{path});
+        return e.refusef("{s}: exists, choose another name", .{path});
     };
     if (e.session.docs.handleOf(&e.project, path) != null) {
-        return e.sayf("{s}: open in another tab, choose another name", .{name});
+        return e.refusef("{s}: open in another tab, choose another name", .{name});
     }
     try saving.copy(e, h, path, try d.canonical(e.gpa), symbol);
 }
@@ -190,10 +201,46 @@ pub fn dropDoc(e: *Editor, h: DocHandle) void {
     if (e.project.close(e.gpa, h)) |_| {} else |err| assert(err == error.E040);
 }
 
-/// The tab a node names with its last word.
-fn tabOf(e: *const Editor, node: []const u8) ?usize {
-    const i = std.fmt.parseInt(usize, node_id.afterLast(node, '.'), 10) catch return null;
+/// The tab the argument names, else the node with its last word.
+fn tabOf(e: *const Editor, arg: []const u8, node: []const u8) ?usize {
+    const word = if (arg.len > 0) arg else node_id.afterLast(node, '.');
+    const i = std.fmt.parseInt(usize, word, 10) catch return null;
     return if (i < e.session.tabs.tabs.items.len) i else null;
+}
+
+/// Closes every tab but `keep`; one whose changes that would lose stays open.
+fn closeOthers(e: *Editor, keep: usize) Allocator.Error!void {
+    const tabs = &e.session.tabs;
+    var at = keep;
+    var stay: usize = 0;
+    var i = tabs.tabs.items.len;
+    while (i > 0) {
+        i -= 1;
+        if (i == at) continue;
+        switchTab(e, i);
+        if (try asks.loses(e)) {
+            stay += 1;
+            continue;
+        }
+        try closeActive(e);
+        if (i < at) at -= 1;
+    }
+    switchTab(e, at);
+    assert(tabs.tabs.items.len == stay + 1);
+    if (stay == 0) return;
+    const f = "{d} tab{s} with unsaved changes stay{s} open";
+    try e.sayf(f, .{ stay, if (stay == 1) "" else "s", if (stay == 1) "s" else "" });
+}
+
+/// Puts the path of tab `i`'s file on the clipboard.
+fn copyPath(e: *Editor, i: usize) Allocator.Error!void {
+    const tabs = &e.session.tabs;
+    const path = if (tabs.tabs.items[i].text) |v| v.path else blk: {
+        break :blk e.session.docs.pathOf(tabs.shownAt(i).doc) orelse return;
+    };
+    e.out.clipboard.clearRetainingCapacity();
+    try e.out.clipboard.appendSlice(e.gpa, path);
+    try e.sayf("copied the path of {s}", .{std.fs.path.basename(path)});
 }
 
 /// Closes tab `i` as `close` does. The tab that was open stays open, unless this one asks first:

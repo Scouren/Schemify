@@ -250,6 +250,12 @@ return {
   { "key", "Down", "view.pan_down" },
   { "key", "Up", "view.pan_up" },
 
+  -- Ctrl+Tab and Ctrl+PageDown go through the tabs as in a browser (not xschem).
+  { "key", "Ctrl+Tab", "tab.next" },
+  { "key", "Ctrl+Shift+Tab", "tab.prev" },
+  { "key", "Ctrl+PageDown", "tab.next" },
+  { "key", "Ctrl+PageUp", "tab.prev" },
+
   -- Mouse chords (canvas gestures): middle-drag pans; right-drag zooms a box (a right click
   -- opens the context menu); the wheel zooms, Shift+wheel and Ctrl+wheel pan. Bind a chord to
   -- any other command to run it instead.
