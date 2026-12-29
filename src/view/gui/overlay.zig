@@ -69,10 +69,14 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     const th: lcgf.widgets_base.Theme = .{};
     var open = true;
     const backdrop = if (drawer) lcgf.types.Color.transparent else scrim;
-    if (!dialog_w.beginFace(w.f, &th, .from(DIALOG), &open, face, backdrop)) {
-        w.out.push(.close_dialog);
-        return;
-    }
+    // The keys of a popup above it are the popup's, its Escape too.
+    const in = w.f.in;
+    var quiet = in.*;
+    quiet.events = &.{};
+    if (w.ch.menus_len > 0) w.f.in = &quiet;
+    const goes_on = dialog_w.beginFace(w.f, &th, .from(DIALOG), &open, face, backdrop);
+    w.f.in = in;
+    if (!goes_on) return w.out.push(.close_dialog);
     const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
     if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
     view.walkChildren(w, d);
@@ -84,8 +88,10 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     assert(w.depth == 0);
 }
 
-/// The button of dialog `d` that Enter presses: the first of class `dialog-default`.
+/// The button of dialog `d` that Enter presses: the first of class `dialog-default`, while no
+/// other has the keyboard.
 fn defaultOf(w: *const view.Walk, d: NodeIx) ?NodeIx {
+    if (w.ch.keyed != ui.NO_NODE) return null;
     const t = w.m.t;
     const class = t.styles.row(w.m.s.find("dialog-default") orelse return null);
     for (d + 1..t.nodes.items(.end)[d]) |i| {
@@ -130,6 +136,16 @@ const BESIDE = "activity";
 /// A dialog whose class grows is a page: it covers the area right of the icon bar, as tall as
 /// it (the whole window in a UI without one).
 fn cover(w: *const view.Walk, face: *lcgf.types.Style) void {
+    const r = pageRect(w);
+    face.float = true;
+    face.offset = .{ r.x0, r.y0 };
+    face.size = .{ .px(r.x1 - r.x0), .px(r.y1 - r.y0) };
+    face.min = .{ 0, 0 };
+    face.max = .{ w.f.in.viewport[0], w.f.in.viewport[1] };
+}
+
+/// Where a page is.
+pub fn pageRect(w: *const view.Walk) lcgf.types.Rect {
     const vp = w.f.in.viewport;
     var at: lcgf.types.Rect = .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = vp[1] };
     if (w.m.s.find(BESIDE)) |sym| if (w.m.t.nodes.find(sym)) |i| {
@@ -137,11 +153,7 @@ fn cover(w: *const view.Walk, face: *lcgf.types.Style) void {
         if (r.y1 > r.y0) at = r;
     };
     assert(at.y1 >= at.y0);
-    face.float = true;
-    face.offset = .{ at.x1, at.y0 };
-    face.size = .{ .px(@max(vp[0] - at.x1, 0)), .px(at.y1 - at.y0) };
-    face.min = .{ 0, 0 };
-    face.max = .{ vp[0], vp[1] };
+    return .{ .x0 = at.x1, .y0 = at.y0, .x1 = @max(vp[0], at.x1), .y1 = at.y1 };
 }
 
 /// Draws the open popup chain over a transparent scrim; a press on the scrim or Escape
