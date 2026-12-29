@@ -301,16 +301,16 @@ pub fn hear(r: *Runner, t: runner.Sink.Tables) !void {
     const a = arena.allocator();
     for (try c.hears(a)) |w| {
         const j = switch (w) {
-            .running, .cancelled => |x| x,
+            .compiling, .running, .cancelled => |x| x,
             .done => |x| x.job,
             .failed => |x| x.job,
             .up, .over => continue,
         };
         if (j >= t.jobs.len() or t.jobs.state.items[j].finished()) continue;
         if (t.jobs.state.items[j] == .pending) continue; // of a run with more jobs than were asked
-        if (w == .running) {
-            try c.runs(j);
-            try t.jobs.setState(gpa, j, .running);
+        if (w == .running or w == .compiling) {
+            try c.runs(j, if (w == .compiling) runner.COMPILING else "");
+            if (w == .running) try t.jobs.setState(gpa, j, .running);
             continue;
         }
         c.over(j);
@@ -327,12 +327,13 @@ pub fn hear(r: *Runner, t: runner.Sink.Tables) !void {
                 else
                     .{ .status = .{ .exited = x.exited orelse 0 } },
             }),
-            .running, .up, .over => unreachable, // above
+            .compiling, .running, .up, .over => unreachable, // above
         }
         try t.finished.append(gpa, j);
     }
     const log = if (r.cfg.host != null) L.STDERR else L.STDOUT;
     for (c.running.items) |*x| {
+        if (t.jobs.state.items[x.job] != .running) continue; // its log is an earlier run's
         try process.tail(io, gpa, try join(a, try r.jobDir(a, x.job), log), &x.tail);
     }
     const why = try c.look(a) orelse return;
