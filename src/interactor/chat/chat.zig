@@ -538,6 +538,7 @@ pub const Chat = struct {
                 try c.focusInput(e); // Shift+Tab: the person writes on
             },
             .agent_model => try c.modelClick(e, arg),
+            .gate_add_block => try answers.addBlock(c, e, arg),
             else => {},
         }
         c.key +%= 1;

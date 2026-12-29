@@ -7,6 +7,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
+const doc = @import("../../entity/doc/doc.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const selection = @import("../../entity/selection/selection.zig");
 const ed = @import("editor.zig");
@@ -17,15 +18,26 @@ const ObjKey = selection.ObjKey;
 /// The margin around a picked finding, in scene units.
 const MARGIN = 60;
 
-/// One finding as the panel lists it: `{code} {cell}[ {path}][ {param}]: {detail}`.
+/// One finding as the panel lists it: `{code} {cell}[ {path}][ {what}]: {detail}`, where `what`
+/// is the name of the part it is about, else the param when the detail does not say it.
 pub fn line(w: *std.Io.Writer, e: *const Editor, i: usize) std.Io.Writer.Error!void {
     const c = &e.elab.checks;
     assert(i < c.code.items.len);
     try w.print("{s} {s}", .{ c.code.items[i].asStr(), c.cell.items[i] });
-    for ([_][]const u8{ c.path.items[i], c.param.items[i] }) |x| {
-        if (x.len > 0) try w.print(" {s}", .{x});
-    }
-    try w.print(": {s}", .{c.detail.items[i]});
+    const param, const detail = .{ c.param.items[i], c.detail.items[i] };
+    const said = param.len > 0 and std.mem.indexOf(u8, detail, param) != null;
+    const what = part(e, c.object.items[i]) orelse if (said) "" else param;
+    for ([_][]const u8{ c.path.items[i], what }) |x| if (x.len > 0) try w.print(" {s}", .{x});
+    try w.print(": {s}", .{detail});
+}
+
+/// The name of instance `obj` of the document the findings are of; null for any other object.
+fn part(e: *const Editor, obj: doc.ObjId) ?[]const u8 {
+    if (obj == .none) return null;
+    const d = e.project.doc(e.elab.checks.doc orelse return null) orelse return null;
+    const loc = d.findId(obj) orelse return null;
+    if (loc.table != .instances) return null;
+    return d.strings.get(d.instances.items(.name)[loc.row]);
 }
 
 /// `checks.pick` on `node` (`checks.row.<i>`): selects and zooms to row `i`'s object.

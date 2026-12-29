@@ -282,6 +282,21 @@ pub fn offerOf(arg: []const u8) ?struct { u32, u64 } {
     return if (std.mem.eql(u8, same, arg)) .{ n, hash } else null;
 }
 
+/// Simulation → Add as a design-flow block: the active cell (or the project-relative `arg`), whose
+/// steps from schematic to layout the agent then checks off.
+pub fn addBlock(c: *Chat, e: *Editor, arg: []const u8) !void {
+    const a = e.frame.allocator();
+    const h, _ = e.active() orelse return;
+    const path = e.session.docs.pathOf(h) orelse return e.say("save the cell first");
+    const own = std.mem.cutPrefix(u8, path, e.session.root) orelse
+        return e.say("this cell is not of the project");
+    const cell = if (arg.len > 0) arg else std.mem.trimStart(u8, own, "/");
+    const block = std.fs.path.stem(cell);
+    if (try harness.gates.addBlock(&c.h, a, block, cell)) |why| return e.say(why);
+    try e.sayf("{s} is a block of the design flow: the agent checks its steps off, from " ++
+        "schematic to layout", .{block});
+}
+
 /// The click on a ⋮ menu row that takes an Always back (`core.agent.deny.g<id>`). Whether there
 /// was one of that number.
 pub fn revoke(c: *Chat, e: *Editor, arg: []const u8) !bool {
