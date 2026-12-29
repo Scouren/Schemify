@@ -70,7 +70,7 @@ pub fn pane(b: &Backend, rows: &[(char, String)], note: &str) -> String {
     t.push_str("node scm.refresh button\n  parent scm.head\n  label Refresh\n");
     let _ = write!(t, "  command {name}.refresh\n  tooltip ");
     push_value(&mut t, &format!("Read the {title} status again"));
-    t.push_str("\n  style dock-button\n");
+    t.push_str("\n  style scm-refresh\n");
     t.push_str("node scm.list scroll\n  parent scm.pane\n  style dialog-list-scroll\n");
     if !note.is_empty() {
         t.push_str("node scm.note label\n  parent scm.list\n  label ");

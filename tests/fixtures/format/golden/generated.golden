@@ -1721,10 +1721,10 @@ prose mxts39
 prose h2505c
   | {name}
 
-#difftext gen2 29
-- pin 59
-- arc
-- wire 38fdng
+#difftext gen2 91
+- pin 59: out -150 -506018.137
+- arc: -300 180 560 0 -90.5
+- wire 38fdng: 610 360 700 -140
 
 #in-o gen3 966
 schemify 1 shbench
@@ -2083,33 +2083,32 @@ code "u{41}\\753" spice
 #
 #1u=|
 
-#difftext gen3 645
-~ schemify [attrs: doc, pdk]
-+ inst 6za2v9
-+ inst hv20nv
-+ inst zx9hx7
-- wire 2nqw2z
-+ wire 7yr4j4
-+ wire 98q783
-- wire b81scb
-+ wire d4ks06
-- wire dk5b6d
-+ wire ga3x12
-- wire s5nb7n
-- wire s5wcj6
-- noconn 4q4nzy
-- text 17fyhx
-- text 84d8ds
-+ text bmh2y2
-+ text s03rsk
-- constraint a238kc
-- waive h0y0za
-+ waive kjbz5b
-+ waive n65mjm
-+ var 1u850
-+ var 398
-- corner 
-{name}828
+#difftext gen3 1143
+~ schemify: doc nfet_01v8   -> (none), pdk sky130 -> (none)
++ inst 6za2v9 x y : sky130:nfet_01v8
++ inst hv20nv    : ./ota5t
++ inst zx9hx7: ./ota5t
+- wire 2nqw2z: -400 510 398545.464 120
++ wire 7yr4j4: -2100957.847 750 960 -270
++ wire 98q783: -140 -239477.222 160 -787064.043
+- wire b81scb: -80 -230 -20 700
++ wire d4ks06: -230 80 470 770
+- wire dk5b6d: -170 993516.598 720 -372580.215
++ wire ga3x12: -980 1879430.711 -170 -990
+- wire s5nb7n: 800 500 890 -300
+- wire s5wcj6: -720 400 890 -322788.886
+- noconn 4q4nzy: 503969.631 -170
+- text 17fyhx: -380 690 MR270  x ynfet_01v8
+- text 84d8ds: 1938337.337 -340 MR180 µ 
++ text bmh2y2: 860 -120 MR270 W x y
++ text s03rsk: -290 -360 R90 0.5
+- constraint a238kc: plugin.thing
+- waive h0y0za: 0 W
++ waive kjbz5b: 6za2v9 W
++ waive n65mjm: 6za2v9 W
++ var 1u 850: " W
++ var 398: \n=
+- corner  {name}828
 + corner -3x y217
 - corner =µ😀279
 - config  828
@@ -2122,10 +2121,10 @@ code "u{41}\\753" spice
 - montecarlo 300
 - montecarlo {name}463
 - optimize nfet_01v8542
-- output   162
-- spec #	756
-+ code =203
-+ code W1u218
+- output    162: µ😀u{41}
+- spec # 756
++ code =203: ngspice
++ code W 1u218: ngspice
 
 #in-o gen4 771
 schemify 1 shcomp
@@ -2718,9 +2717,9 @@ body sp
 #u{41}
 #
 
-#difftext gen6 24
-- pin 382
-- inst 7pnqyt
+#difftext gen6 47
+- pin 382: in 810 -370
+- inst 7pnqyt: core:res
 
 #in-o gen7 758
 schemify 1 shbench
@@ -3081,54 +3080,53 @@ code {name}165 python
 #-3~
 >>>>>>> theirs
 
-#difftext gen7 747
-~ schemify [attrs: doc, pdk]
-+ inst 9n040n
-+ inst qvx1x1
-+ inst sem61c
-- wire 3t7mtq
-- wire 92my3x
-+ wire bvwhj9
-+ wire fgt27b
-- wire ghe0qb
-- wire pf22pw
-- wire pgkd9p
-+ wire qeyj90
-+ wire xyvmaf
-+ label ax0157
-+ label v7k6m9
-+ noconn zdskfj
-+ text h2v456
-+ text v71mk0
-- text zts542
-- constraint 89kqm9
-- constraint mkypx3
-+ waive cnjdzg
+#difftext gen7 1277
+~ schemify: doc 0.5| -> \n, pdk sky130 -> (none)
++ inst 9n040n  : sky130:nfet_01v8
++ inst qvx1x1: core:res
++ inst sem61c: sky130:nfet_01v8
+- wire 3t7mtq: -860 850 475101.807 530
+- wire 92my3x: -510 269894.491 -380 560
++ wire bvwhj9: -610 -30 -150 -220
++ wire fgt27b: 60 -540 150 840
+- wire ghe0qb: 290 -150 610 -1249442.736
+- wire pf22pw: -1062725.452 290 550 520
+- wire pgkd9p: -753316.69 720 1958853.075 697755.175
++ wire qeyj90: -80 -730 307210.611 -740
++ wire xyvmaf: 960 570 924787.202 -110
++ label ax0157: 410 730 R0 é"
++ label v7k6m9: 670 147357.68 MR0 #
++ noconn zdskfj: 1686505.564 -280
++ text h2v456: -140 410 R270 é
++ text v71mk0: 590 780 MR0 ""
+- text zts542: 540850.883 2027949.534 R0 énfet_01v8
+- constraint 89kqm9: match
+- constraint mkypx3: symmetry
++ waive cnjdzg: 9n040n W
 + prose w321zd
-+ var "0.5327
-+ var =éé982
-- var \n	 927
++ var "0.5327: nfet_01v8{name}😀
++ var =éé982: ""
+- var \n  927:  nfet_01v8 
 + corner =nfet_01v8(323
 + corner µ705
 + config \n{name}|93
-- sweep 1u\n269
+- sweep 1u\n 269
 + sweep nfet_01v8😀257
 - sweep u{41}561
-+ montecarlo 
-684
++ montecarlo  684
 + montecarlo W a793
 - montecarlo u{41}-3973
 - optimize 691
 + optimize =941
 - optimize x y547
-- output   443
-+ output (W480
-- output 303
-+ output 944
+- output   443: ""
++ output (W480: {name}
+- output 303:  
++ output  944: x y nfet_01v8
 + spec 1u=532
 - spec a#nfet_01v8977
 + spec |0.5237
-- code 569
+- code 569: python
 
 #in-o gen8 1118
 schemify 1 shcomp
@@ -4134,52 +4132,46 @@ code "{name}x y335" python
 #😀W
 >>>>>>> theirs
 
-#difftext gen11 603
-~ schemify [attrs: doc]
-+ inst 0ky0yn
-+ inst 231qc6
-+ inst c1bfpv
-+ wire 6pt3tj
-+ wire h9eh67
-+ wire hs67b4
-+ wire s8zq9r
-+ noconn 0fj1dm
-+ noconn 2jrwdt
-- noconn h64xax
-- text 6vjphf
-- text cg0wgv
-- constraint f3nz08
-- waive 7ec40z
-+ waive ez45an
-- waive mw2hbq
-+ waive zybxcp
+#difftext gen11 944
+~ schemify: doc {name} é -> ""
++ inst 0ky0yn =: sky130:nfet_01v8
++ inst 231qc6: ./ota5t
++ inst c1bfpv: sky130:nfet_01v8
++ wire 6pt3tj: 610 100 790 760
++ wire h9eh67: -220 520 930 -230
++ wire hs67b4: -878541.162 -110 -492041.182 -980
++ wire s8zq9r: -550 -740 -290 320
++ noconn 0fj1dm: -750 30
++ noconn 2jrwdt: 870 -820
+- noconn h64xax: 648739.518 220
+- text 6vjphf: 770 720 MR0 (
+- text cg0wgv: -710 -700 MR0 nfet_01v8-3
+- constraint f3nz08: plugin.thing
+- waive 7ec40z: 0 W
++ waive ez45an: 0ky0yn W
+- waive mw2hbq: 0 W
++ waive zybxcp: 0ky0yn W
 - prose t9ennr
-+ var 	506
-+ var 
-566
-- var 😀(
-701
++ var  506: {name}😀u{41}
++ var  566: -3µ
+- var 😀( 701: #0.5
 - corner   954
 + corner µ  161
-- sweep  
-(506
-- sweep 240
-+ sweep  
-854
+- sweep   (506
+- sweep  240
++ sweep   854
 + sweep 322
 - optimize 373
 - optimize |145
-+ optimize   😀324
-- output 😀x y131
-+ spec   nfet_01v8968
++ optimize    😀324
+- output 😀x y 131: \nfet_01v8
++ spec   nfet_01v8 968
 - spec nfet_01v8392
-- spec x y
-
-357
-+ code ((175
-+ code -3436
-- code =924
-- code 1uW15
+- spec x y  357
++ code ((175: spice
++ code -3 436: ngspice
+- code =924: python
+- code  1uW15: ngspice
 
 #in-o gen12 960
 schemify 1 shcomp
@@ -4407,10 +4399,10 @@ var "{name}x y{name}345" "\\  \\"
 #
 #0.5-3a
 
-#difftext gen12 37
-- poly
-- port tt6ja5
-+ noconn qvh58f
+#difftext gen12 91
+- poly: 640 -10 10 430
+- port tt6ja5: -460 190 MR0 {name}|
++ noconn qvh58f: -230 74101.749
 
 #in-o gen13 1367
 schemify 1 shbench
@@ -4741,8 +4733,8 @@ code é1u😀695 spice
 
 #= -3
 
-#difftext gen13 25
-~ wire 058qcd [comments]
+#difftext gen13 24
+~ wire 058qcd: comments
 
 #in-o gen14 819
 schemify 1 shcomp
@@ -4949,8 +4941,8 @@ waive 1n5yyh 7r18bw W
 waive td0927 4pfys5 W
   reason "W\\n0.5"
 
-#difftext gen14 14
-- inst 935pda
+#difftext gen14 25
+- inst 935pda W: ./ota5t
 
 #in-o gen15 1574
 schemify 1 shbench
@@ -5314,41 +5306,40 @@ code "x y#690" python
 #	 
 >>>>>>> theirs
 
-#difftext gen15 770
-~ schemify [attrs: doc]
-- inst a17tqw
-- inst ah5d05
-- inst cpbnyh
-+ inst dmjvyk
-+ inst mjfezb
-- inst pyv26h
-+ inst r0e2xz
-- inst r537ks
-+ inst zkg8s8
-- wire 0sm79k
-- wire 3n5kgj
-- wire 8d9yyd
-- wire fsq0sh
-- wire w4085f
-+ label 60hvqf
-+ label 6pshc8
-- label w6sqkf
-- label wh5wkn
-+ noconn fec9z7
-- noconn v3xewv
-- noconn vt4wgy
-- text 1yktrp
-- text hmxwqe
-+ text qnzpnq
-+ text tqv0e1
-+ constraint 4feq70
-+ constraint kawg5s
-- waive yamqsy
-- waive zd4qg3
+#difftext gen15 1286
+~ schemify: doc "" -> (none)
+- inst a17tqw \ µ: core:res
+- inst ah5d05: ./ota5t
+- inst cpbnyh \n : core:res
++ inst dmjvyk é: core:res
++ inst mjfezb -3: sky130:nfet_01v8
+- inst pyv26h  : core:res
++ inst r0e2xz a: core:res
+- inst r537ks u{41}  : ./ota5t
++ inst zkg8s8 (\: sky130:nfet_01v8
+- wire 0sm79k: -906017.711 -630 870 610
+- wire 3n5kgj: -640 520 944054.16 320
+- wire 8d9yyd: 150 930 670 860
+- wire fsq0sh: -300 50 280 760
+- wire w4085f: -150 220 550 460
++ label 60hvqf: 600 500 R0 nfet_01v8|
++ label 6pshc8: 820 -670 R0 "
+- label w6sqkf: 550 510 MR90 😀  
+- label wh5wkn: 180 -480 MR0 é\
++ noconn fec9z7: 690 -840
+- noconn v3xewv: 750 -710
+- noconn vt4wgy: -730 0
+- text 1yktrp: 314076.231 330 R270 \😀 
+- text hmxwqe: 660 800 R180 ""
++ text qnzpnq: 48028.689 -860 R90 ##\
++ text tqv0e1: -1331818.783 400 R180 ""
++ constraint 4feq70: plugin.thing
++ constraint kawg5s: match
+- waive yamqsy: a17tqw W
+- waive zd4qg3: a17tqw W
 + prose qhvqdd
-- corner  \n	709
-- corner 
-😀342
+- corner  \n 709
+- corner   😀342
 + config x y963
 - config {name}  124
 - config µ708
@@ -5357,15 +5348,15 @@ code "x y#690" python
 - montecarlo 819
 - montecarlo \n803
 + montecarlo µW847
-- optimize 92
+- optimize  92
 - optimize 518
-- output "#914
-+ output 38
-- output 728
+- output "#914: x y\
++ output 38: ""
+- output 728: 😀\n
 - spec 0.5223
 - spec u{41}293
-+ code =µ965
-- code a190
++ code =µ965: ngspice
+- code a190: spice
 
 #in-o gen16 964
 schemify 1 shcomp
@@ -5610,8 +5601,8 @@ var "\"120" "#\t\u{0}"
 #-3µu{41}
 #a~\n
 
-#difftext gen16 14
-+ inst agxrba
+#difftext gen16 35
++ inst agxrba \ : sky130:nfet_01v8
 
 #in-o gen17 1058
 schemify 1 shbench
@@ -5862,8 +5853,8 @@ optimize "(a\u{d}246"
 
 output "  587" "|"
 
-#difftext gen17 20
-- constraint bdk2dg
+#difftext gen17 30
+- constraint bdk2dg: symmetry
 
 #in-o gen18 950
 schemify 1 shcomp
@@ -6112,8 +6103,8 @@ waive jy6vf9 67rv5s W
 prose jf3zrx
   | a
 
-#difftext gen18 14
-- port j0smer
+#difftext gen18 32
+- port j0smer: 10 -570 R0 µéW
 
 #in-o gen19 611
 schemify 1 shbench
@@ -6421,33 +6412,33 @@ code "\n0.5(200" ngspice
 #
 >>>>>>> theirs
 
-#difftext gen19 414
-~ schemify [attrs: doc, pdk]
-- wire 2j5sar
-+ wire arhhyp
-+ wire cyqbe6
-+ wire t15ja6
-+ label 6jx51q
-+ label jpmqzc
-+ text chfmx3
-+ text frr5qs
-- text gavd86
-- constraint 9mtyyk
-- constraint e6fd43
-+ constraint nc0fm7
+#difftext gen19 697
+~ schemify: doc "" -> 1u , pdk sky130 -> (none)
+- wire 2j5sar: -400 17949.962 160 580
++ wire arhhyp: -104026.227 920 2059655.731 -46811.371
++ wire cyqbe6: -765219.309 -360 -590 100
++ wire t15ja6: -710 862981.066 590 -940
++ label 6jx51q: -690 570 MR180  
++ label jpmqzc: 600 330 MR0 \n1uW
++ text chfmx3: 1909819.678 -970 MR90 ""
++ text frr5qs: 230 -500 R0 ""
+- text gavd86: 640 330 R0 \nx y
+- constraint 9mtyyk: symmetry
+- constraint e6fd43: plugin.thing
++ constraint nc0fm7: plugin.thing
 - prose h8378n
 + prose jnvqm4
 + prose t5f13t
-- var \|😀939
+- var \|😀939: ""
 - corner   124
 + corner 178
 - corner x y\175
-+ config 	1u=773
-- sweep 199
-- montecarlo |-3373
++ config  1u=773
+- sweep  199
+- montecarlo  |-3373
 - montecarlo 187
 - spec a643
-- code 928
+- code 928: python
 
 #in-o gen20 1454
 schemify 1 shcomp
@@ -6916,8 +6907,8 @@ spec "é  W643"
 
 #
 
-#difftext gen21 14
-- inst 3q17h7
+#difftext gen21 27
+- inst 3q17h7   : core:res
 
 #in-o gen22 1021
 schemify 1 shcomp
@@ -7206,8 +7197,8 @@ var "\u{d}814" "nfet_01v8  µ"
 
 body sp
 
-#difftext gen22 14
-+ wire 8vxg40
+#difftext gen22 32
++ wire 8vxg40: 10 -300 510 -330
 
 #in-o gen23 1282
 schemify 1 shbench
@@ -7583,56 +7574,56 @@ output u{41}707 "\u{0}"
 spec "\"|198"
   min 60
 
-#difftext gen23 773
-~ schemify [attrs: doc]
-+ inst 00nxqe
-- inst 70fdbm
-+ inst 8js0k0
-- inst bx0v1j
-- inst f6tsb1
-- inst fkkzgt
-+ inst y5xrfz
-+ inst yaz6hm
-+ inst z1fncf
-- wire c55dtc
-- wire e48me6
-- wire mjcyz0
-+ wire qzyaps
-- wire xsjfk5
-- label 9kc92p
-+ label s6twkj
-+ label w1b3gb
-- noconn qr571q
-- noconn twfg0s
-- text 11xny6
-+ text khj0jm
-- constraint c85d3n
-- constraint v2pvhp
-- waive 2cbmap
-- waive a954z9
+#difftext gen23 1257
+~ schemify: doc "" -> (none)
++ inst 00nxqe ": ./ota5t
+- inst 70fdbm  : core:res
++ inst 8js0k0 1u : ./ota5t
+- inst bx0v1j \n : ./ota5t
+- inst f6tsb1 é   : sky130:nfet_01v8
+- inst fkkzgt: ./ota5t
++ inst y5xrfz é": core:res
++ inst yaz6hm \n1u|: sky130:nfet_01v8
++ inst z1fncf nfet_01v81uW: core:res
+- wire c55dtc: -180 140 650 570
+- wire e48me6: -1668712.934 11819.083 -370 -635373.092
+- wire mjcyz0: 430 -610 430 610
++ wire qzyaps: 870 270 1995875.473 260
+- wire xsjfk5: 300 500 920 -990
+- label 9kc92p: -520 -210 MR270 \n=
++ label s6twkj: -300 440 R180   \n
++ label w1b3gb: 660 1232166.259 R270 é
+- noconn qr571q: -242508.01 450
+- noconn twfg0s: -210 1384311.78
+- text 11xny6: -30 670 R0  \
++ text khj0jm: 1591321.628 270 MR180 é
+- constraint c85d3n: plugin.thing
+- constraint v2pvhp: match
+- waive 2cbmap: 70fdbm W
+- waive a954z9: 70fdbm W
 - prose c88ekh
 + prose qpkd31
-- var 	327
-+ var  nfet_01v8982
+- var  327: a"\
++ var  nfet_01v8982: " 
 + corner   667
 + corner 1u903
-- config 	Wu{41}983
-+ config 770
+- config  Wu{41}983
++ config  770
 - sweep "µ 982
-+ sweep 0.5	é635
++ sweep 0.5 é635
 - sweep 612
-+ montecarlo 	681
++ montecarlo  681
 - montecarlo 310
 + montecarlo 343
 - montecarlo 934
 - optimize 393
 - optimize u{41}  -3873
-- output 261
-+ output u{41}707
-- output 😀\342
+- output 261: ""
++ output u{41}707:  
+- output 😀\342:   
 - spec nfet_01v8W\47
-- code (797
-- code u{41}=751
+- code (797: python
+- code u{41}=751: spice
 
 #in-o gen24 1219
 schemify 1 shcomp
@@ -7946,8 +7937,8 @@ prose nt3zfe
 
 #{name}
 
-#difftext gen24 16
-+ noconn 7tf10b
+#difftext gen24 26
++ noconn 7tf10b: -420 190
 
 #in-o gen25 875
 schemify 1 shbench
@@ -8465,8 +8456,8 @@ body sp
 
 #1u
 
-#difftext gen26 14
-- inst mzp1sh
+#difftext gen26 30
+- inst mzp1sh {name}: ./ota5t
 
 #in-o gen27 516
 schemify 1 shbench
@@ -8702,38 +8693,37 @@ code "😀 638" spice
 
 #-3|\
 
-#difftext gen27 466
-+ inst 2dv4x9
-- wire mfd5j0
-- label 8f9apw
-- label ajaq7a
-+ label atb08r
-+ label g0k8qx
-- noconn 4hqrqs
-- noconn hc97sn
-+ noconn xa9hsz
-- text qce4yp
-- text vvbaap
-+ constraint 9swqjj
-+ waive 0xt50h
-+ waive h99n17
+#difftext gen27 717
++ inst 2dv4x9   : core:res
+- wire mfd5j0: -500 700 730 -160
+- label 8f9apw: -610 690 MR180 ""
+- label ajaq7a: 670 -260 R180  x y
++ label atb08r: 840 950 MR270 (0.5=
++ label g0k8qx: -2038143.36 190 MR90  a
+- noconn 4hqrqs: 1400737.393 1212708.614
+- noconn hc97sn: 150 0
++ noconn xa9hsz: -160 -1185674.925
+- text qce4yp: 210 -100 MR180    
+- text vvbaap: 570 430 MR90  
++ constraint 9swqjj: match
++ waive 0xt50h: 2dv4x9 W
++ waive h99n17: 2dv4x9 W
 - config  0.5 890
 + config 466
 - config u{41}a"509
-- sweep 
- 850
+- sweep   850
 + sweep   =x y730
 - sweep 51
-+ sweep Wu{41}	385
-+ montecarlo  267
++ sweep Wu{41} 385
++ montecarlo  267
 + optimize   0.568
-+ output 0.5u{41}881
++ output 0.5u{41}881: 😀
 - spec "796
-+ spec -341
++ spec -3 41
 + spec |é689
-- spec (384
-+ code 1u551
-+ code 😀 638
+- spec  (384
++ code 1u551: spice
++ code 😀 638: spice
 
 #in-o gen28 1178
 schemify 1 shcomp
@@ -9049,8 +9039,8 @@ body sp
   | 1u
   | ~
 
-#difftext gen28 7
-+ rect
+#difftext gen28 42
++ rect: -1461238.755 1192094.831 -360 370
 
 #in-o gen29 737
 schemify 1 shbench
@@ -9712,46 +9702,44 @@ spec "#|937"
 code "é\u{0}\\787" spice
   |
 
-#difftext gen31 594
-~ schemify [attrs: doc]
-- inst 067e3s
-+ inst 3axq04
-+ inst g7qfjt
-- inst y36ar0
-+ wire 7e0rmm
-- wire 9p2rtp
-- wire mgm3cv
-+ wire qhej1f
-+ wire wkhyxj
-- label 8s95xk
-+ label hbah39
-- label pafpk5
-+ noconn j56109
-- noconn r0me0v
-- noconn s59qcc
-+ constraint j9ma5m
-+ constraint kw8nxr
-- waive cy5jx5
-+ waive mktp9z
+#difftext gen31 965
+~ schemify: doc  \n  -> (none)
+- inst 067e3s: sky130:nfet_01v8
++ inst 3axq04: core:res
++ inst g7qfjt W  a: core:res
+- inst y36ar0 #é: core:res
++ wire 7e0rmm: -800 -450 890 520
+- wire 9p2rtp: -80 5216.216 1481250.593 670
+- wire mgm3cv: -760 -2144979.267 -350 -338633.04
++ wire qhej1f: -640 -570 -210 650
++ wire wkhyxj: -890 390 150 -560
+- label 8s95xk: 150 -105922.436 MR180 µu{41}\
++ label hbah39: 770 -780 R90  1u
+- label pafpk5: 490 -70 MR180  {name}
++ noconn j56109: -900 207428.99
+- noconn r0me0v: 950 -120
+- noconn s59qcc: 210 -99585.504
++ constraint j9ma5m: symmetry
++ constraint kw8nxr: symmetry
+- waive cy5jx5: 067e3s W
++ waive mktp9z: 3axq04 W
 - prose 8pa13y
 + corner #989
-- corner 😀
-	421
+- corner 😀  421
 + config -3839
-- config 1u	91
+- config 1u 91
 + config éé\n729
 - sweep |  323
-+ montecarlo 
- \n73
++ montecarlo   \n73
 - montecarlo 47
-- montecarlo =u{41}	852
+- montecarlo =u{41} 852
 - optimize 344
 + optimize \n"567
 - optimize a"27
-+ output #=786
-- code  {name}815
-- code 909
-+ code é \787
++ output #=786:   
+- code   {name}815: ngspice
+- code 909: ngspice
++ code é \787: spice
 
 #in-o gen32 1100
 schemify 1 shcomp
@@ -10008,8 +9996,8 @@ var 208 µ
 #{name}é-3
 #x y#
 
-#difftext gen32 16
-- noconn n4gze5
+#difftext gen32 25
+- noconn n4gze5: 50 -550
 
 #in-o gen33 433
 schemify 1 shbench
@@ -10468,9 +10456,9 @@ body sp
 #1u-3
 #😀
 
-#difftext gen34 42
-~ impl sch [attrs: format]
-- waive 96j189
+#difftext gen34 66
+~ impl sch: format (none) -> spice (=0.5
+- waive 96j189: 8a3wwn W
 
 #in-o gen35 974
 schemify 1 shbench
@@ -10803,29 +10791,29 @@ code =780 ngspice
 #é
 >>>>>>> theirs
 
-#difftext gen35 549
-~ schemify [attrs: doc, pdk]
-+ inst 84jpv1
-+ inst dfmpb6
-+ inst vawwjq
-- wire 031vzm
-- wire 91yk6r
-- wire agtgpn
-- wire chs5d9
-- wire p1a200
-- label 1ac0b0
-+ noconn 9e5jak
-+ noconn bm9wtg
-- noconn xz5qt4
-+ text 2hvcxv
-- text 42qy27
-+ text 6cjmzr
-- constraint bw80pw
-- constraint c17n3x
+#difftext gen35 967
+~ schemify: doc W -> (none), pdk sky130 -> (none)
++ inst 84jpv1 x y": ./ota5t
++ inst dfmpb6 x yu{41} : sky130:nfet_01v8
++ inst vawwjq  1u-3: ./ota5t
+- wire 031vzm: 760 -410419.594 1554423.763 80
+- wire 91yk6r: 130 730 550 -40
+- wire agtgpn: -94704.905 150 30 -860424.756
+- wire chs5d9: 210 -420 2007482.764 -1000
+- wire p1a200: -332340.135 -370 -790 890
+- label 1ac0b0: -1241601.503 -1868158.549 R90 µ  
++ noconn 9e5jak: 470 -270
++ noconn bm9wtg: 450 590
+- noconn xz5qt4: -1155631.7 390
++ text 2hvcxv: -880 730 MR0 nfet_01v8Wu{41}
+- text 42qy27: 690 -90 R90 \#
++ text 6cjmzr: 2045664.569 -30 R270 ""
+- constraint bw80pw: symmetry
+- constraint c17n3x: plugin.thing
 - prose vnzry4
-+ var |	x y224
++ var | x y224: ""
 - corner 708
-- corner =410
+- corner = 410
 + config W280
 - config µ\354
 - config 😀662
@@ -10833,12 +10821,12 @@ code =780 ngspice
 - montecarlo 0.5672
 - montecarlo x y\n572
 - optimize 584
-+ output 0.5950
-+ output 533
-- output 676
-- output x y(\546
-- spec \n29
-- code x y709
++ output 0.5  950: (nfet_01v8 
++ output 533: ""
+- output 676: =
+- output x y(\546: |u{41}
+- spec \n 29
+- code x y709: spice
 
 #in-o gen36 940
 schemify 1 shcomp
@@ -11060,8 +11048,8 @@ constraint yj9dag plugin.thing
 #W
 #-3#
 
-#difftext gen36 15
-- waive dy7ext
+#difftext gen36 25
+- waive dy7ext: 1hh585 W
 
 #in-o gen37 629
 schemify 1 shbench
@@ -11240,8 +11228,8 @@ code "\nnfet_01v8x y53" python
 code "\\n520" python
   | "x y|
 
-#difftext gen37 14
-+ text pcvkjc
+#difftext gen37 32
++ text pcvkjc: 540 -210 MR90 ""
 
 #in-o gen38 910
 schemify 1 shcomp
@@ -11422,11 +11410,11 @@ prose dsxv5x
 
 #\n
 
-#difftext gen38 56
-- inst kqf4g7
-- inst mh5rzm
-- inst xmzja2
-- port ajyz6y
+#difftext gen38 151
+- inst kqf4g7 "u{41}W: core:res
+- inst mh5rzm nfet_01v8: sky130:nfet_01v8
+- inst xmzja2 😀: sky130:nfet_01v8
+- port ajyz6y: -869857.37 -920 MR180 ""
 
 #in-o gen39 870
 schemify 1 shbench
@@ -11757,48 +11745,47 @@ code "\u{0}😀358" python
 #a=
 >>>>>>> theirs
 
-#difftext gen39 607
-~ schemify [attrs: pdk]
-- inst c9ny0q
-- inst jdpwqw
-+ inst yraz2b
-- inst zewk59
-- wire 7arjd9
-+ wire bpak86
-- wire ety92q
-+ wire my68vq
-+ wire p2nkbd
-+ wire wp6m9r
-+ wire zmhrqa
-+ label 1c5x77
-- noconn dq4cgz
-- noconn h2y00b
-+ noconn nb8nwj
-- text f97jqq
-+ text krva4a
-+ text nr0cab
-- text yyy9pj
-+ constraint hzqzaf
-+ waive 4xs514
-+ waive 8qsqhn
-- waive 9ajfdg
-- waive dyhhgd
-+ var 555
-+ var u{41}
-|493
+#difftext gen39 1084
+~ schemify: pdk (none) -> sky130
+- inst c9ny0q \ : ./ota5t
+- inst jdpwqw x y : sky130:nfet_01v8
++ inst yraz2b 0.5: sky130:nfet_01v8
+- inst zewk59: core:res
+- wire 7arjd9: -770 -360 -480 -380
++ wire bpak86: 20 700 980 -850
+- wire ety92q: -190 -740 20 140
++ wire my68vq: -1167836.66 980 -60 370
++ wire p2nkbd: -1479613.412 -590 -730 1006850.848
++ wire wp6m9r: -920 460 710 70
++ wire zmhrqa: -650 1679472.785 -50 -180
++ label 1c5x77: -790 -940 R270 =😀
+- noconn dq4cgz: -710 650
+- noconn h2y00b: 670 -510
++ noconn nb8nwj: 90 -70
+- text f97jqq: 294424.415 -250 R90 (
++ text krva4a: -811195.845 -430 R90 ""
++ text nr0cab: 480 -230 MR270 "µ
+- text yyy9pj: 393298.34 680 MR180 -3W 
++ constraint hzqzaf: plugin.thing
++ waive 4xs514: yraz2b W
++ waive 8qsqhn: yraz2b W
+- waive 9ajfdg: c9ny0q W
+- waive dyhhgd: c9ny0q W
++ var 555: x yx yé
++ var u{41} |493: ""
 - corner 127
 - config 12
-+ config  215
++ config    215
 - sweep a(\n965
 + sweep µµ364
 - sweep 😀943
-+ optimize 	 161
-+ output  0.5210
-+ spec 	 790
++ optimize   161
++ output  0.5210: WW
++ spec   790
 + spec "1u😀182
-+ code  😀358
-- code u{41}-3 606
-- code x y396
++ code  😀358: python
+- code u{41}-3 606: spice
+- code x y396: ngspice
 
 #in-o gen40 910
 schemify 1 shcomp
@@ -12183,10 +12170,10 @@ montecarlo "\"482"
 #u{41}
 #-3é
 
-#difftext gen41 63
-- label 5ba7p2
-- label e9j3hz
-- waive hmwamv
+#difftext gen41 107
+- label 5ba7p2: 590 560 MR180  
+- label e9j3hz: 660 740 R180 a\
+- waive hmwamv: jegp04 W
 + config =-31u582
 
 #in-o gen42 1024
@@ -12722,53 +12709,51 @@ spec "|#=829"
 #
 >>>>>>> theirs
 
-#difftext gen43 662
-~ schemify [attrs: doc]
-+ inst 1cwezh
-- inst 2dr9gp
-- inst 571k2y
-+ inst 8db6a1
-+ inst fsq3g7
-- inst mxvhwh
-- inst p3pqzf
-- inst w0hbam
-+ inst z7038y
-+ inst zkpc4q
-+ wire 10fta4
-- wire 22ntmd
-+ wire g7q6j1
-- wire yfdhbj
-+ wire z599yh
-- label pqejmw
-- label x0mw9c
-+ noconn 755326
-- text n4k3fk
-+ text wgw3jj
-- waive eznr9z
-+ waive t5djw6
-- waive zrs29g
+#difftext gen43 1134
+~ schemify: doc (none) -> # 
++ inst 1cwezh: ./ota5t
+- inst 2dr9gp: ./ota5t
+- inst 571k2y -3: core:res
++ inst 8db6a1 (: core:res
++ inst fsq3g7: sky130:nfet_01v8
+- inst mxvhwh  \: sky130:nfet_01v8
+- inst p3pqzf {name}{name}: sky130:nfet_01v8
+- inst w0hbam  \n: ./ota5t
++ inst z7038y \: core:res
++ inst zkpc4q 😀W(: sky130:nfet_01v8
++ wire 10fta4: -830 511684.673 660 -70
+- wire 22ntmd: -22859.942 -877669.188 -740 -440
++ wire g7q6j1: -140 -230 730 831715.13
+- wire yfdhbj: -150 530 40552.357 -450
++ wire z599yh: -570 480 400 540
+- label pqejmw: -958792.375 -390 R180 ""
+- label x0mw9c: 310 620 R90  
++ noconn 755326: -340 620
+- text n4k3fk: 890 -700 MR180 W
++ text wgw3jj: 110 -1274832.251 MR270 (
+- waive eznr9z: 2dr9gp W
++ waive t5djw6: 1cwezh W
+- waive zrs29g: 2dr9gp W
 - prose 1cj8wd
-- var ((48
-- var 834
-+ config 
- 156
+- var ((48: x y😀{name}
+- var  834: \n{name}
++ config   156
 - config  (517
 + config 395
 - config 958
-+ sweep x yW 276
++ sweep x yW 276
 - montecarlo "-3(687
 - montecarlo µ😀594
 - optimize a\nµ24
 - optimize x y48
-- output 608
-- output W\n807
-+ output u{41}983
+- output 608: ""
+- output W\n 807:  
++ output u{41}983: ""
 + spec  µ\n260
 + spec |#=829
 - spec µ|é802
-- code 
-=335
-- code 293
+- code   =335: python
+- code 293: python
 
 #in-o gen44 1352
 schemify 1 shcomp
@@ -13087,9 +13072,9 @@ body sp
 
 #
 
-#difftext gen44 23
-- pin 37
-- inst 8ahaxg
+#difftext gen44 60
+- pin 37: inout 130 600
+- inst 8ahaxg  1u: sky130:nfet_01v8
 
 #in-o gen45 904
 schemify 1 shbench
@@ -13528,9 +13513,9 @@ body sp
 #	 
 # |é
 
-#difftext gen46 28
-+ inst 8b9f9e
-- inst xy61vb
+#difftext gen46 61
++ inst 8b9f9e: sky130:nfet_01v8
+- inst xy61vb é-3: core:res
 
 #in-o gen47 434
 schemify 1 shbench
@@ -13873,40 +13858,40 @@ code "\"\t289" python
 #
 >>>>>>> theirs
 
-#difftext gen47 518
-+ inst f2jprv
-+ inst qp4gx6
-+ inst qxxxha
-+ inst vjpg58
-+ inst x4dbqy
-+ wire 73b2zx
-+ wire 9ame93
-+ wire jabb6n
-+ wire qbth0b
-- wire r06m83
-+ noconn 9m2heb
-+ noconn ham9t9
-- noconn n3jf5p
-+ text th4y90
-- constraint n27n6q
-- constraint sar4q7
-- waive 1b8ftq
-+ waive 52vwkk
-- waive x05jan
+#difftext gen47 881
++ inst f2jprv µ: ./ota5t
++ inst qp4gx6  : core:res
++ inst qxxxha  µ": ./ota5t
++ inst vjpg58   ": sky130:nfet_01v8
++ inst x4dbqy a{name}: sky130:nfet_01v8
++ wire 73b2zx: -910 -90 -670 -850
++ wire 9ame93: -1561103.787 1436650.768 -1303956.365 316387.381
++ wire jabb6n: -880 1551885.989 -250 1055960.044
++ wire qbth0b: -384104.705 1481811.226 290 -900
+- wire r06m83: -819915.406 -630 -380 660
++ noconn 9m2heb: 1648238.718 520
++ noconn ham9t9: 270 -880
+- noconn n3jf5p: -630 460
++ text th4y90: -930 -320 MR0 ""
+- constraint n27n6q: match
+- constraint sar4q7: symmetry
+- waive 1b8ftq: 0 W
++ waive 52vwkk: f2jprv W
+- waive x05jan: 0 W
 + prose c4kvg7
-- var "497
-- config µ219
+- var "497: 1u|
+- config µ 219
 - sweep -3\na992
-+ sweep 1u"	927
++ sweep 1u" 927
 - sweep 378
-+ sweep \n\n956
++ sweep  \n\n956
 + montecarlo u{41}131
 + montecarlo 😀{name}é159
 + optimize {name} é722
-+ output #0.5345
-+ output 76
++ output #0.5 345:  =
++ output 76: =
 + spec 115
-- code 879
+- code 879: spice
 
 #in-o gen48 767
 schemify 1 shcomp
@@ -14090,8 +14075,8 @@ prose 1xfevg
 
 ##
 
-#difftext gen48 14
-+ port 5y1rrb
+#difftext gen48 40
++ port 5y1rrb: -760 -360 MR270 éu{41}\
 
 #in-o gen49 868
 schemify 1 shbench
@@ -14327,12 +14312,10 @@ code 605 python
   |
   | 😀~~
 
-#difftext gen49 41
+#difftext gen49 53
 - config 962
 - sweep W628
-- output 
-|
-22
+- output  | 22: |nfet_01v8
 
 #in-o gen50 909
 schemify 1 shcomp
@@ -14786,39 +14769,35 @@ code 102 spice
   | {name}1u
   | \n\nW
 
-#difftext gen51 455
-- inst j1cz8t
-- inst qna5g0
-+ inst ref7p4
-- inst sxdgq6
-- inst xc50n9
-+ wire jh3k0j
-- wire qb5xbq
-- label pqzh50
-+ noconn k10xhx
-+ noconn nr6yak
-- noconn xnjtap
-+ constraint c8e3a2
-- constraint wfncwh
-- var  {name} 521
-+ var |
-729
+#difftext gen51 678
+- inst j1cz8t u{41}=x y: core:res
+- inst qna5g0 x y µ: core:res
++ inst ref7p4 -3 u{41}: core:res
+- inst sxdgq6 -3\n: core:res
+- inst xc50n9 \n: ./ota5t
++ wire jh3k0j: -560 490 -380 -980
+- wire qb5xbq: -700 -710 -220 -600
+- label pqzh50: -753227.217 930 MR90   
++ noconn k10xhx: -550 520
++ noconn nr6yak: -250 550
+- noconn xnjtap: 670 -660
++ constraint c8e3a2: match
+- constraint wfncwh: symmetry
+- var  {name} 521: µ0.5
++ var | 729: é=
 + sweep 0.5#\234
 + sweep 117
 - montecarlo  #nfet_01v8107
 - montecarlo 39
 + montecarlo =\  854
 + montecarlo {name}µ728
-+ optimize 
-900
-+ output 	61
-- output "
-33
-+ output u{41}909
-- spec 1u |545
++ optimize  900
++ output  61: ""
+- output "  33:  -3é
++ output u{41}909:   
+- spec 1u |545
 + spec \n"212
-+ spec \
-977
++ spec  \ 977
 
 #in-o gen52 1001
 schemify 1 shcomp
@@ -15393,9 +15372,9 @@ spec "\\n932"
 #{name}µ 
 #u{41}W\n
 
-#difftext gen53 41
-~ inst b0fj8j [attrs: nf]
-- label zkj1vm
+#difftext gen53 61
+~ inst b0fj8j: nf (none) -> \
+- label zkj1vm: 900 30 R90  #a
 
 #in-o gen54 1064
 schemify 1 shcomp
@@ -15630,8 +15609,8 @@ waive qq1hpk j2mtcg W
 var 132 "\\n "
   unit um
 
-#difftext gen54 14
-+ wire 9m98nm
+#difftext gen54 42
++ wire 9m98nm: -364785.118 -560 -480 -250
 
 #in-o gen55 1089
 schemify 1 shbench
@@ -16127,10 +16106,9 @@ prose fg741q
 
 #nfet_01v8nfet_01v8
 
-#difftext gen56 51
-~ pin 
-u{41}u{41}544 [attrs: domain]
-- inst 2kp88h
+#difftext gen56 83
+~ pin  u{41}u{41}544: domain (none) -> digital
+- inst 2kp88h  -3: sky130:nfet_01v8
 
 #in-o gen57 1237
 schemify 1 shbench
@@ -16481,8 +16459,8 @@ code -3579 python
 
 ##=
 
-#difftext gen57 16
-+ noconn 7w1dge
+#difftext gen57 25
++ noconn 7w1dge: 300 790
 
 #in-o gen58 1227
 schemify 1 shcomp
@@ -16801,8 +16779,8 @@ body sp
 #=
 #
 
-#difftext gen58 14
-+ inst vcmk4k
+#difftext gen58 26
++ inst vcmk4k  : core:res
 
 #in-o gen59 1024
 schemify 1 shbench
@@ -17167,48 +17145,46 @@ code u{41}127 python
 =======
 >>>>>>> theirs
 
-#difftext gen59 851
-~ schemify [attrs: doc]
-+ inst 6md7je
-- inst g3q7kx
-+ inst gqcpek
-- inst rzvkf7
-+ inst wd3rx3
-+ wire 08w7sc
-+ wire 4a3bqn
-- wire 8y1xeq
-- wire cx1r1w
-+ wire nnpk03
-+ wire rxdppj
-+ wire vc4f83
-+ label 200dgb
-- label 6e545q
-- label 8tneer
-+ noconn 4jgk0t
-- noconn qngpvn
-+ noconn ytvyws
-+ text jnyb34
-+ text tvf0s2
-- text w51240
-- constraint 51vw11
-+ constraint 820sk8
-- waive 7vh4y8
-+ waive ty4874
-+ waive yrtjdw
+#difftext gen59 1373
+~ schemify: doc #u{41}{name} -> ""
++ inst 6md7je: core:res
+- inst g3q7kx aW : sky130:nfet_01v8
++ inst gqcpek: ./ota5t
+- inst rzvkf7 0.5"0.5: core:res
++ inst wd3rx3 =\ : core:res
++ wire 08w7sc: -980 810 -110 640
++ wire 4a3bqn: -310 -670 450 686820.944
+- wire 8y1xeq: -1042017.067 670 -830 829483.412
+- wire cx1r1w: -1699221.241 341899.04 340 70
++ wire nnpk03: -800 250 -620 1402060.232
++ wire rxdppj: -800 430 620 570
++ wire vc4f83: -570 500 189359.105 990
++ label 200dgb: -600 350 R270 ""
+- label 6e545q: 320 -980 R90 x y(
+- label 8tneer: -440 -290 R90 "
++ noconn 4jgk0t: -700 490
+- noconn qngpvn: -610 -420
++ noconn ytvyws: 390 50
++ text jnyb34: 18615.796 260 MR90  {name}
++ text tvf0s2: 740 930 R180 -3x y
+- text w51240: -630 -450 MR180 0.5 
+- constraint 51vw11: plugin.thing
++ constraint 820sk8: plugin.thing
+- waive 7vh4y8: g3q7kx W
++ waive ty4874: 6md7je W
++ waive yrtjdw: 6md7je W
 + prose 1cxvxt
 - prose kmrv1j
 + prose rspp0c
-+ var 680
-- var \
-=32
-+ corner 
-647
++ var 680: ""
+- var \ =32: ""
++ corner  647
 - corner 158
 - config 133
-+ config \\n	507
++ config \\n 507
 + config \n{name}761
 - config 😀é337
-- sweep 	 #172
+- sweep   #172
 - sweep 306
 + montecarlo (441
 - montecarlo 1u832
@@ -17216,17 +17192,15 @@ code u{41}127 python
 - optimize #215
 + optimize 255
 + optimize \609
-+ output Wµ=673
++ output Wµ=673: -3|
 - spec 398
-- spec \n\
-934
+- spec \n\ 934
 + spec {name}884
-+ spec µ
-984
-- code \n220
-+ code nfet_01v8730
-+ code u{41}127
-- code x y671
++ spec µ 984
+- code \n220: ngspice
++ code nfet_01v8730: ngspice
++ code u{41}127: python
+- code x y671: python
 
 #in-o gen60 716
 schemify 1 shcomp
@@ -17642,9 +17616,9 @@ code "\"\t499" python
 #
 #
 
-#difftext gen61 42
-+ var 113
-~ corner u{41}|933 [attrs: lib]
+#difftext gen61 63
++ var 113:  # 
+~ corner u{41}|933: lib (none) -> models.lib tt
 
 #in-o gen62 1030
 schemify 1 shcomp
@@ -17885,8 +17859,8 @@ text 7s361w -650 440 R180 "\"-3{name}"
 
 body sp
 
-#difftext gen62 16
-- noconn a8h2sy
+#difftext gen62 26
+- noconn a8h2sy: 740 -570
 
 #in-o gen63 454
 schemify 1 shbench
@@ -18168,41 +18142,40 @@ code "-3\u{0}515" ngspice
 #
 #-30.5nfet_01v8
 
-#difftext gen63 502
-~ schemify [attrs: doc]
-+ inst s4nqkx
-- wire 8yary1
-+ wire hmcyqq
-+ wire sj8g8e
-+ label 837m4n
-- label xcv11d
-+ noconn 13d3z9
-+ noconn hq2j7x
-- constraint vbfwdt
-- waive fxfqa6
-- waive menj98
-+ waive p1v8kd
-+ waive za3ass
+#difftext gen63 718
+~ schemify: doc (none) -> 1u u{41}
++ inst s4nqkx -3: ./ota5t
+- wire 8yary1: -440 520 856903.605 -807390.805
++ wire hmcyqq: 250 -10 360 800
++ wire sj8g8e: -960 130 840 430
++ label 837m4n: 110 210 MR0 ""
+- label xcv11d: -780 -90 MR0  
++ noconn 13d3z9: 960 330
++ noconn hq2j7x: 770 410
+- constraint vbfwdt: match
+- waive fxfqa6: 0 W
+- waive menj98: 0 W
++ waive p1v8kd: s4nqkx W
++ waive za3ass: s4nqkx W
 + prose tzamcp
-+ var ||980
-+ var =621
++ var | |980: 0.5nfet_01v8
++ var  =621: 1u
 - corner \|-3119
 + config 402
 + config 416
 - config 912
 - config \{name}856
-+ sweep 
-W(534
++ sweep  W(534
 + sweep 410
 + optimize 273
 + optimize 311
 - optimize 377
-+ output -333
-+ output 608
-+ spec 😀940
++ output -333: =1u
++ output 608: 😀 
++ spec  😀940
 + spec W|531
 - spec x y=nfet_01v8191
-+ code 542
++ code  542: python
 
 #in-o gen64 891
 schemify 1 shcomp
@@ -18423,10 +18396,10 @@ prose 1tr853
 prose qgckey
   | 0.5#
 
-#difftext gen64 53
-- pin é=595
-~ inst mrfb6z [attrs: L]
-- inst rcbtvz
+#difftext gen64 89
+- pin  é=595: inout 440 -790
+~ inst mrfb6z = : L (none) -> ""
+- inst rcbtvz a: core:res
 
 #in-o gen65 924
 schemify 1 shbench
@@ -18812,9 +18785,9 @@ body sp
 
 #\
 
-#difftext gen66 31
-- wire sef40t
-~ body sp [text]
+#difftext gen66 63
+- wire sef40t: -230 844515.524 204662.363 -630
+~ body sp: text
 
 #in-o gen67 1102
 schemify 1 shbench
@@ -19137,40 +19110,40 @@ code 858 spice
 #😀😀é
 >>>>>>> theirs
 
-#difftext gen67 518
-~ schemify [attrs: doc]
-- inst 14rrky
-+ inst 2wn615
-- inst 3r38mz
-- inst 8nn3v0
-- wire 2gc79w
-+ wire 42xx1k
-- wire 8g5xn2
-- wire 9dq6rq
-- wire q5h5r6
-- wire ykqmvk
-- label jjfwxz
-+ label st57am
-+ noconn 304e7k
-+ noconn 6ec6ge
-- noconn kzr6gh
-+ text 507ntf
-+ text 8tahh9
-- constraint dvkwpx
-- constraint rekmgz
-+ constraint tx0ckr
-- corner 	347
+#difftext gen67 907
+~ schemify: doc | -> ""
+- inst 14rrky x y(: sky130:nfet_01v8
++ inst 2wn615: core:res
+- inst 3r38mz: core:res
+- inst 8nn3v0: core:res
+- wire 2gc79w: -10 200 930 -1745907.922
++ wire 42xx1k: -460 640 -170 740
+- wire 8g5xn2: -320 886099.997 130 570
+- wire 9dq6rq: -870 -578214.775 480 -280
+- wire q5h5r6: 580 -800 600 -1127841.932
+- wire ykqmvk: -890 -2032141.275 420 -30
+- label jjfwxz: -820 840310.349 R180 \
++ label st57am: -810 360 R270 😀" 
++ noconn 304e7k: -280 610
++ noconn 6ec6ge: -530 600
+- noconn kzr6gh: 1063485.848 880
++ text 507ntf: 1288720.559 180 MR270 éé
++ text 8tahh9: 670 300 MR270 \ 
+- constraint dvkwpx: plugin.thing
+- constraint rekmgz: symmetry
++ constraint tx0ckr: symmetry
+- corner  347
 - corner {name}0.5(361
 - config 346
 + config u{41}588
 - montecarlo "a638
-- montecarlo a "47
+- montecarlo a "47
 + optimize |1u6
 + spec 824
 + spec u{41}246
-+ code 180
-+ code 858
-- code 😀|820
++ code  180: spice
++ code 858: spice
+- code 😀|820: python
 
 #in-o gen68 660
 schemify 1 shcomp
@@ -19356,9 +19329,9 @@ body sp
 #~😀
 #a
 
-#difftext gen68 53
-~ param {name}=-3710 [attrs: zz-extra]
-- port np0yyt
+#difftext gen68 73
+~ param {name}=-3710: zz-extra (none) -> W 
+- port np0yyt: 400 860 R0 ""
 
 #in-o gen69 798
 schemify 1 shbench
@@ -19583,10 +19556,10 @@ code 946 spice
 #a
 #
 
-#difftext gen69 60
-~ inst ndzpt1 [attrs: nf]
-+ label bcvvwp
-- montecarlo \ 650
+#difftext gen69 92
+~ inst ndzpt1  : nf (none) -> ""
++ label bcvvwp: 373812.021 -590 R270   
+- montecarlo \ 650
 
 #in-o gen70 1291
 schemify 1 shcomp
@@ -20109,52 +20082,52 @@ code {name}=341 spice
 #x y
 >>>>>>> theirs
 
-#difftext gen71 722
-~ schemify [attrs: doc, pdk]
-- inst 95t6r7
-- inst exjtww
-- inst hm64a1
-+ inst qnm3t0
-- inst qytzzx
-- inst saxyv6
-- wire 8c6w68
-+ wire ygbzhz
-+ label a10q4n
-- label aqnv1b
-- label cjs52m
-+ label n9kh3x
-- noconn z2nc0w
-- text 9m5tdk
-- text z1hfrp
-+ constraint 2gwqq9
-+ waive 3s1avt
-+ waive pb7mk3
-- waive wzqysa
+#difftext gen71 1123
+~ schemify: doc (none) ->   |, pdk sky130 -> (none)
+- inst 95t6r7  \: ./ota5t
+- inst exjtww µ: ./ota5t
+- inst hm64a1 "  : core:res
++ inst qnm3t0  😀#: core:res
+- inst qytzzx é 0.5: ./ota5t
+- inst saxyv6 {name}W": ./ota5t
+- wire 8c6w68: -538240.729 -200 -810 -672240.085
++ wire ygbzhz: -540 -840 520 -508715.781
++ label a10q4n: 350 900 MR270 a 
+- label aqnv1b: 1788341.335 140 MR270  (
+- label cjs52m: 830 860 R180  
++ label n9kh3x: -1725201.644 -770 MR180 😀0.5
+- noconn z2nc0w: 180 -30
+- text 9m5tdk: -30 720 R0 -3
+- text z1hfrp: 150 -710 R90   
++ constraint 2gwqq9: match
++ waive 3s1avt: qnm3t0 W
++ waive pb7mk3: qnm3t0 W
+- waive wzqysa: 95t6r7 W
 + prose 0ckw2h
 + prose 899xt5
 - prose fejjzb
 + prose g6m3xr
-- var {name}0.5W570
+- var {name}0.5W570: ""
 - corner 1ux y\n140
 - corner |😀308
 - config   |703
 - config 189
-- sweep   x y24
+- sweep    x y24
 - sweep 55
 - montecarlo 0.5( 249
 - montecarlo 951
-+ output 	163
-- output   a989
-+ output 553
-- output u{41}x y376
-+ spec 	-3x y267
++ output    163:  
+- output   a 989: µ\n
++ output 553: µ😀#
+- output u{41}x y376: ""
++ spec  -3x y267
 - spec 758
 + spec =750
 - spec |470
-- code 0.5461
-- code nfet_01v8nfet_01v8619
-+ code u{41}#	133
-+ code {name}=341
+- code 0.5461: spice
+- code nfet_01v8nfet_01v8619: python
++ code u{41}# 133: python
++ code {name}=341: spice
 
 #in-o gen72 361
 schemify 1 shcomp
@@ -20261,11 +20234,11 @@ var 383 =
   unit um
   v2:hint "x y \n"
 
-#difftext gen72 64
-+ inst z1d053
-- wire 3xtrae
-- text yz18n0
-~ prose e2dgq8 [text]
+#difftext gen72 118
++ inst z1d053 0.5: core:res
+- wire 3xtrae: -220 -500 240 -540
+- text yz18n0: 210 230 MR180 0.5(=
+~ prose e2dgq8: text
 
 #in-o gen73 887
 schemify 1 shbench
@@ -20506,10 +20479,10 @@ code -3W554 python
 
 #
 
-#difftext gen73 52
-- wire n3bhc2
-- noconn 6npwz3
-~ prose 2vjcvn [text]
+#difftext gen73 89
+- wire n3bhc2: -450 -10 1907858.928 -610
+- noconn 6npwz3: -950 -190
+~ prose 2vjcvn: text
 
 #in-o gen74 662
 schemify 1 shcomp
@@ -20699,8 +20672,8 @@ body sp
 ##
 #
 
-#difftext gen74 27
-~ impl sch [attrs: format]
+#difftext gen74 41
+~ impl sch: format (none) -> cdl X{name}
 
 #in-o gen75 638
 schemify 1 shbench
@@ -21098,8 +21071,8 @@ prose k09hr4
 #(\n"
 #-3~{name}
 
-#difftext gen76 13
-- param #589
+#difftext gen76 23
+- param #589: {name}a 
 
 #in-o gen77 1116
 schemify 1 shbench
@@ -21382,9 +21355,9 @@ code nfet_01v8254 spice
 #
 #| x y
 
-#difftext gen77 30
-+ wire 4fz4tr
-+ noconn 2ed49v
+#difftext gen77 64
++ wire 4fz4tr: -87552.174 -920 580 720
++ noconn 2ed49v: -580 30
 
 #in-o gen78 971
 schemify 1 shcomp
@@ -21650,9 +21623,9 @@ prose 72s7jz
 
 body sp
 
-#difftext gen78 24
-- impl sp
-- text evqtyd
+#difftext gen78 58
+- impl sp: spice
+- text evqtyd: 110756.684 830 R180 😀a
 
 #in-o gen79 912
 schemify 1 shbench
@@ -22000,37 +21973,37 @@ code nfet_01v8Wnfet_01v8447 python
   |
   |
 
-#difftext gen79 767
-~ schemify [attrs: doc]
-+ inst 1wqjjq
-+ inst akqkhv
-+ inst k8p450
-+ inst sgje57
-+ inst y9vre7
-+ wire 89qhc1
-- wire 8keqbs
-+ wire 8rvpht
-- wire d2hdnm
-- wire fbq2qs
-- wire j8t8qf
-- label 3deeh9
-- label gtr5k3
-+ label jqmdgr
-+ label zq1508
-- noconn ekgmkx
-- noconn ges968
-+ noconn jc77sv
-+ noconn n4edh1
-- text q2px0c
-- constraint 8qyqkc
-+ waive 3ry0hn
-- waive a13zff
-+ waive maeh9e
-- waive v996kx
+#difftext gen79 1250
+~ schemify: doc (none) -> ""
++ inst 1wqjjq x yx ya: ./ota5t
++ inst akqkhv \n😀: ./ota5t
++ inst k8p450: core:res
++ inst sgje57 ( : ./ota5t
++ inst y9vre7  {name}0.5: ./ota5t
++ wire 89qhc1: -850 -170 540 -980
+- wire 8keqbs: 10 670 60 -300
++ wire 8rvpht: 270 -1237098.509 960 870
+- wire d2hdnm: -760 640 590 370
+- wire fbq2qs: -930 -950 260 190
+- wire j8t8qf: -540 -750 560 2005491.079
+- label 3deeh9: -1468606.524 -1212542.281 MR180 ""
+- label gtr5k3: 770 -320 MR90  
++ label jqmdgr: 40 -60 R270 -3 
++ label zq1508: 2121009.006 90 R90 1unfet_01v8
+- noconn ekgmkx: -1062261.815 -2001490.504
+- noconn ges968: -2032700.127 670
++ noconn jc77sv: -509825.551 -640
++ noconn n4edh1: 40 -950
+- text q2px0c: -170 816130.291 MR270  
+- constraint 8qyqkc: symmetry
++ waive 3ry0hn: 1wqjjq W
+- waive a13zff: 0 W
++ waive maeh9e: 1wqjjq W
+- waive v996kx: 0 W
 - prose f9sygh
 + prose m24sar
 - prose sq9ke5
-+ var #248
++ var #248: ""
 + corner 678
 - corner a"=107
 + config |0.5605
@@ -22038,18 +22011,18 @@ code nfet_01v8Wnfet_01v8447 python
 + sweep 1u89
 + sweep 322
 - sweep u{41}😀(657
-+ montecarlo   280
++ montecarlo   280
 - montecarlo (é444
 + montecarlo µ303
 + optimize 81
 - optimize a(\267
 - optimize é50
-+ output 58
++ output 58: #u{41}
 + spec 0.5é\n31
 + spec \n\né166
-- code   	976
-- code   é  79
-+ code 0.5{name}244
+- code    976: python
+- code   é  79: ngspice
++ code 0.5 {name}244: ngspice
 
 #in-o gen80 587
 schemify 1 shcomp
@@ -22289,10 +22262,10 @@ code =a=136 python
   |
   |
 
-#difftext gen81 51
-- waive ae993a
-- waive psb29p
-~ code =a=136 [text]
+#difftext gen81 70
+- waive ae993a: 9sd4fk W
+- waive psb29p: 9sd4fk W
+~ code =a=136: text
 
 #in-o gen82 889
 schemify 1 shcomp
@@ -22518,8 +22491,8 @@ waive m28d11 a2v2f7 W
 
 #
 
-#difftext gen82 11
-- pin a(18
+#difftext gen82 24
+- pin a(18: in -270 420
 
 #in-o gen83 1335
 schemify 1 shbench
@@ -22988,43 +22961,43 @@ code µµ887 ngspice
 #a
 >>>>>>> theirs
 
-#difftext gen83 841
-+ inst 77q2xk
-- inst 9ddstm
-+ inst artbbx
-- inst ftfh8x
-+ inst fx4yvj
-- inst jb2jk2
-- inst paysgq
-- inst s26khh
-+ inst xabqcv
-+ wire 2vftch
-+ wire b484ty
-- wire cckrpn
-- wire dm804p
-- wire fsefaa
-+ wire mnjkr9
-+ wire tsq5wy
-+ label 0319ke
-+ label 1zak1n
-- label 5xnsyc
-- noconn 7kshs7
-+ noconn a6scph
-- noconn t3cw27
-+ text 7ms6cy
-- text cs9fkh
-- text hkee3n
-+ text rkw6e9
-+ constraint a654br
-- constraint htwn3b
-- constraint jrj4pf
-+ constraint k3rt93
-+ waive 1pn58v
-+ waive egrjd0
+#difftext gen83 1509
++ inst 77q2xk W😀0.5: ./ota5t
+- inst 9ddstm nfet_01v8#u{41}: ./ota5t
++ inst artbbx \n=😀: sky130:nfet_01v8
+- inst ftfh8x  a": sky130:nfet_01v8
++ inst fx4yvj 1u: ./ota5t
+- inst jb2jk2 |x y: core:res
+- inst paysgq: sky130:nfet_01v8
+- inst s26khh: ./ota5t
++ inst xabqcv  #: ./ota5t
++ wire 2vftch: -710 764347.514 670 -1637523.553
++ wire b484ty: -1526812.263 1397669.151 80 -920
+- wire cckrpn: -350 130 1998016.932 540
+- wire dm804p: 90 -1000 330 1087927.043
+- wire fsefaa: -600 540 1158798.098 -260
++ wire mnjkr9: 510 -480 510 160
++ wire tsq5wy: -460 250 552677.625 -690
++ label 0319ke: 539161.248 210 MR270 "µ
++ label 1zak1n: -880 -640 R0 😀
+- label 5xnsyc: -660 -90 R90   
+- noconn 7kshs7: -400 -710
++ noconn a6scph: 661677.507 890
+- noconn t3cw27: 393015.164 720
++ text 7ms6cy: -170 -300 R270 W\n 
+- text cs9fkh: -210 865751.793 MR180  1u
+- text hkee3n: 480 -730 R0 (
++ text rkw6e9: -570 170 MR270 =é\
++ constraint a654br: plugin.thing
+- constraint htwn3b: plugin.thing
+- constraint jrj4pf: plugin.thing
++ constraint k3rt93: match
++ waive 1pn58v: 77q2xk W
++ waive egrjd0: 77q2xk W
 + prose 0v1mfn
-- var u{41}{name}143
+- var  u{41}{name}143: ( 
 + corner a279
-+ corner 514
++ corner  514
 - config 0.5334
 + config 680
 - sweep =1u|918
@@ -23032,19 +23005,18 @@ code µµ887 ngspice
 + montecarlo 207
 - optimize  #478
 - optimize 557
-+ output 
-553
-- output -3 598
-- output -3"a920
-+ output =u{41}371
++ output  553: nfet_01v8\"
+- output -3 598: \  (
+- output -3"a920: ""
++ output =u{41}371: ""
 + spec 373
 + spec =779
 - spec u{41}226
-- spec {name}nfet_01v8 6
-+ code 161
-- code a=208
-- code |\933
-+ code µµ887
+- spec {name}nfet_01v8 6
++ code 161: spice
+- code a=208: python
+- code |\933: spice
++ code µµ887: ngspice
 
 #in-o gen84 949
 schemify 1 shcomp
@@ -24031,46 +24003,45 @@ spec "\u{7f}215"
 #é"\
 >>>>>>> theirs
 
-#difftext gen87 566
-- inst 4wwm2x
-- inst 828pd5
-- inst gg8cf7
-+ inst hx4109
-- inst q9j9xf
-- wire 1j0jks
-- wire f311sh
-- wire xe4f6n
-+ label nha310
-- noconn 2xffa0
-- noconn a3nmrv
-+ noconn kf4re9
-+ noconn rmk9eb
-+ text 3e1jq6
-- text 4cqqqh
-+ text 7zn505
-- text tzech3
-+ constraint ep5kjf
-+ waive 18jn2c
-- waive rp1kvx
-- waive wz5ren
+#difftext gen87 937
+- inst 4wwm2x: core:res
+- inst 828pd5 ": sky130:nfet_01v8
+- inst gg8cf7 W: sky130:nfet_01v8
++ inst hx4109 \ {name}: core:res
+- inst q9j9xf  : sky130:nfet_01v8
+- wire 1j0jks: -870 -330 -730 860
+- wire f311sh: -1000 -920 -340 -210
+- wire xe4f6n: -350 620 -280 -70
++ label nha310: -280 980 MR180 ""
+- noconn 2xffa0: -310 280
+- noconn a3nmrv: -370 660
++ noconn kf4re9: -800 640
++ noconn rmk9eb: 370 660
++ text 3e1jq6: -960 620 R0 ""
+- text 4cqqqh: -310 -600 R270  0.5{name}
++ text 7zn505: 392036.538 624922.657 R270 ""
+- text tzech3: -390 -60 MR270 u{41}-3
++ constraint ep5kjf: plugin.thing
++ waive 18jn2c: hx4109 W
+- waive rp1kvx: 4wwm2x W
+- waive wz5ren: 4wwm2x W
 + prose 0d7j5s
 + prose 6tm36f
 - prose ty1bw9
-+ corner  350
++ corner   350
 - corner 368
 - corner 😀828
 + config 1
 - config 502
 - config 777
 + sweep é\158
-+ montecarlo   	778
++ montecarlo    778
 - optimize 159
-+ optimize nfet_01v884
-+ output a323
++ optimize  nfet_01v884
++ output a323:  -3
 - spec |373
-- code 944
-- code \0.5
-316
+- code 944: spice
+- code \0.5 316: ngspice
 
 #in-o gen88 496
 schemify 1 shcomp
@@ -24206,9 +24177,9 @@ constraint fqxhaj symmetry
 #u{41}x y
 #a-3
 
-#difftext gen88 53
-- port 4q2gzz
-~ constraint fqxhaj [attrs: tolerance]
+#difftext gen88 76
+- port 4q2gzz: 620 740 MR270 ""
+~ constraint fqxhaj: tolerance (none) -> ""
 
 #in-o gen89 626
 schemify 1 shbench
@@ -24372,7 +24343,7 @@ spec 636
   min 60
 
 #difftext gen89 21
-+ montecarlo #-3 539
++ montecarlo #-3 539
 
 #in-o gen90 735
 schemify 1 shcomp
@@ -24800,49 +24771,48 @@ code "\\#{name}17" python
 #
 >>>>>>> theirs
 
-#difftext gen91 643
-~ schemify [attrs: doc]
-+ inst 1dqzmg
-+ inst 1qq72k
-- inst 2n97v4
-- inst dg3qez
-- inst g3w730
-+ inst n4r89g
-+ inst v4msny
-+ inst wj6xas
-- wire 0a4ftc
-- wire 2egmea
-- wire 91za17
-- wire qwcez6
-- wire vxkxx0
-- noconn ygccpw
-+ text 9vt2v1
-+ text p6cxvt
-+ waive 3z889h
-+ waive ffzp7a
+#difftext gen91 1019
+~ schemify: doc (none) -> ""
++ inst 1dqzmg =\W: sky130:nfet_01v8
++ inst 1qq72k µ: ./ota5t
+- inst 2n97v4  : sky130:nfet_01v8
+- inst dg3qez x y: sky130:nfet_01v8
+- inst g3w730 |: ./ota5t
++ inst n4r89g   : core:res
++ inst v4msny µ#: sky130:nfet_01v8
++ inst wj6xas \: sky130:nfet_01v8
+- wire 0a4ftc: -400 -940 -150 -30
+- wire 2egmea: -190 -779754.753 990 530
+- wire 91za17: 480 -600 830 -870
+- wire qwcez6: -990 -450 -810 470
+- wire vxkxx0: -760 -400 780 -560
+- noconn ygccpw: -320 190
++ text 9vt2v1: 227111.196 540 MR0  
++ text p6cxvt: -220 -550 MR90  u{41}
++ waive 3z889h: 1dqzmg W
++ waive ffzp7a: 1dqzmg W
 - prose 5am46p
 - prose 7p0vht
 + prose asreaa
-+ var W    411
-- var |{name}\n283
++ var W    411: x y#
+- var |{name}\n283: 1u=W
 + corner ((u{41}995
 - config a337
 - config u{41}\n 730
 + config µ=995
-- sweep  (163
+- sweep  (163
 - sweep |u{41}648
 - montecarlo 198
 - montecarlo 569
 + optimize  932
-- output x y557
-- output µ-3 884
+- output x y557: ""
+- output µ-3 884: é
 - spec "nfet_01v8-3540
 + spec nfet_01v8527
-- code 0.5
-653
-- code 295
-+ code 97
-+ code \#{name}17
+- code 0.5 653: spice
+- code 295: spice
++ code 97: spice
++ code \#{name}17: python
 
 #in-o gen92 959
 schemify 1 shcomp
@@ -25057,9 +25027,9 @@ constraint 1jsn6h match
 #
 #{name}😀W
 
-#difftext gen92 43
-~ wire 4s5vac [attrs: bus]
-- noconn r10hpy
+#difftext gen92 69
+~ wire 4s5vac: bus (none) -> true
+- noconn r10hpy: -1797200.061 -100
 
 #in-o gen93 933
 schemify 1 shbench
@@ -25272,9 +25242,9 @@ code µ497 ngspice
   |
   | u{41}
 
-#difftext gen93 30
-- inst rjrdjs
-- noconn krt126
+#difftext gen93 70
+- inst rjrdjs (W-3: core:res
+- noconn krt126: -471081.074 1386972.797
 
 #in-o gen94 1025
 schemify 1 shcomp
@@ -25883,42 +25853,41 @@ code 977 spice
   | -3
   |   é
 
-#difftext gen95 523
-~ schemify [attrs: doc]
-- inst 2q0fvd
-- inst g5ysy2
-+ inst j4v84v
-- inst jmnr5x
-- inst tqwwjm
-- inst xfe6dq
-+ wire 6ntz66
-+ wire 8453r1
-- wire dqvbrt
-+ wire e7md5p
-+ wire h2de0w
-- wire jbyzge
-- wire r0kz26
-+ label 0addth
-+ label cynndb
-+ text 7t58fn
-- text bft754
-- text wybyxg
-- constraint 5b7a3m
-+ constraint 6swppr
-- constraint sgtfte
+#difftext gen95 954
+~ schemify: doc 0.5{name} -> =" 
+- inst 2q0fvd {name}|(: core:res
+- inst g5ysy2 1u\  : core:res
++ inst j4v84v -3x yu{41}: ./ota5t
+- inst jmnr5x 1u: core:res
+- inst tqwwjm: core:res
+- inst xfe6dq é: ./ota5t
++ wire 6ntz66: -250 570 -90 -840
++ wire 8453r1: -2116156.626 720 -1273758.92 -150
+- wire dqvbrt: -980 -290 240 -100
++ wire e7md5p: -740 40 -550 -880
++ wire h2de0w: -100 340 200 370
+- wire jbyzge: 110 328409.739 22712.285 -120
+- wire r0kz26: -600 120 60 304379.732
++ label 0addth: 500 -920 MR180 😀
++ label cynndb: -790 200 MR0 W(
++ text 7t58fn: -20 1804916.442 MR90  
+- text bft754: -770 910 R180 {name}
+- text wybyxg: 710 10 MR90     é
+- constraint 5b7a3m: match
++ constraint 6swppr: plugin.thing
+- constraint sgtfte: match
 + prose n25d6d
-+ var "240
++ var " 240: {name}u{41}
 + config |857
 + sweep 1uµ963
 + montecarlo  \n607
-+ montecarlo Wé
-265
++ montecarlo Wé 265
 - montecarlo é570
 - optimize 532
 - optimize \nW=35
-+ output 799
-+ code 397
-+ code 977
++ output 799: -3é
++ code 397: python
++ code 977: spice
 
 #in-o gen96 786
 schemify 1 shcomp
@@ -26335,9 +26304,9 @@ spec 1u569
 code "😀x y358" spice
   |  
 
-#difftext gen97 49
-- wire 8wfak3
-- constraint 3emx81
+#difftext gen97 89
+- wire 8wfak3: -960 1312299.259 250 700
+- constraint 3emx81: plugin.thing
 - prose a807v4
 
 #in-o gen98 1136
@@ -26597,8 +26566,8 @@ var "\\325" "|"
 #
 #µé=
 
-#difftext gen98 20
-+ constraint nkxcp8
+#difftext gen98 34
++ constraint nkxcp8: plugin.thing
 
 #in-o gen99 973
 schemify 1 shbench
@@ -26918,54 +26887,51 @@ code "\\é44" python
 #\n\
 >>>>>>> theirs
 
-#difftext gen99 673
-~ schemify [attrs: doc]
-+ inst 7r6nqa
-- inst 8dpq7q
-+ inst c4dfyc
-+ inst eb57h9
-- inst gyss5d
-- inst ry3dfy
-+ inst t84p0j
-- inst t97f2e
-+ inst vptzet
-- inst vxj6j4
-+ wire fn9ndj
-+ wire vtqfd9
-- text bdkpdg
-+ text qgx8tt
-- text yc3ar5
-- constraint 14ezpx
-+ waive 1sfwrn
-+ waive p2eg6y
-- waive r67n0b
+#difftext gen99 1063
+~ schemify: doc (none) -> |  
++ inst 7r6nqa é#(: ./ota5t
+- inst 8dpq7q: sky130:nfet_01v8
++ inst c4dfyc: core:res
++ inst eb57h9 | \n: sky130:nfet_01v8
+- inst gyss5d ": ./ota5t
+- inst ry3dfy =W: sky130:nfet_01v8
++ inst t84p0j   : sky130:nfet_01v8
+- inst t97f2e \n: sky130:nfet_01v8
++ inst vptzet µ: sky130:nfet_01v8
+- inst vxj6j4 \n : sky130:nfet_01v8
++ wire fn9ndj: -320 620 720 -410
++ wire vtqfd9: -570 860 -240 -220
+- text bdkpdg: 390 620 R0 0.5 
++ text qgx8tt: -1366054.057 -610 R90 ""
+- text yc3ar5: 50 -150 MR180 u{41}
+- constraint 14ezpx: match
++ waive 1sfwrn: 7r6nqa W
++ waive p2eg6y: 7r6nqa W
+- waive r67n0b: 8dpq7q W
 + prose t0wwx1
 - prose zk7g3k
-- var 368
-+ var \n0.5W824
-+ var x ynfet_01v8"447
-+ corner 	=739
+- var 368: {name}
++ var \n0.5W824: ""
++ var x ynfet_01v8"447: W{name}
++ corner  = 739
 - corner nfet_01v8884
 + config x y 450
 - config é 732
-+ sweep 
-  913
++ sweep    913
 + sweep #787
 - sweep a637
 + montecarlo 815
-+ montecarlo 772
-- optimize \n
-158
++ montecarlo  772
+- optimize \n 158
 - optimize {name}679
-- output 184
-+ output 1ua 868
-- output \n	766
-+ output x y278
-+ spec 	968
-- code 	
-471
-- code 591
-+ code 592
+- output 184: ""
++ output 1ua 868: ""
+- output \n 766:      
++ output x y278:  (
++ spec  968
+- code   471: spice
+- code 591: spice
++ code 592: python
 
 #in-o gen100 1294
 schemify 1 shcomp
@@ -27356,10 +27322,10 @@ code (nfet_01v8455 ngspice
 #nfet_01v8
 #
 
-#difftext gen101 50
-- constraint em2pxk
+#difftext gen101 70
+- constraint em2pxk: plugin.thing
 + montecarlo 209
-- output 823
+- output 823: a0.5
 
 #in-o gen102 1086
 schemify 1 shcomp
@@ -27653,11 +27619,11 @@ prose a2vrxx
 # 😀~
 #  
 
-#difftext gen102 68
-- pin 0.5\a880
-~ rect [fields] [attrs: layer]
-- rect
-+ label 6qgk2v
+#difftext gen102 172
+- pin 0.5\a880: out 250 -320
+~ rect: 890 446221.452 860 350 -> -631809.76 730 -690 -470, layer 4 -> (none)
+- rect: -631809.76 730 -690 -470
++ label 6qgk2v: -180 600 R90 ||
 
 #in-o gen103 1065
 schemify 1 shbench
@@ -28055,57 +28021,55 @@ spec "\u{7f}W977"
 #W
 >>>>>>> theirs
 
-#difftext gen103 763
-~ schemify [attrs: doc]
-- inst 9p1txq
-- inst b0dj3s
-- inst cbvqmf
-- inst t4279f
-- inst y3t47r
-+ inst yeejy5
-+ wire 64ya43
-+ wire 75c58y
-- wire cfmxdy
-+ wire faa5rh
-+ wire h2tbrv
-- wire mnzhwt
-- wire rj0wn9
-- wire rqfj3v
-+ label krfr0a
-+ label kv5z2v
-- label tb4466
-- label xwx8yk
-- noconn 9cgz6b
-+ noconn ncyp3p
-- noconn p231xv
-+ noconn vm9tms
-- text 6a0d9k
-+ text g8s3ma
-+ constraint 3bkryc
-- constraint fhewcg
-- constraint saabfr
-+ constraint sj1fsn
-+ waive j4bjv7
-- waive yhceqp
+#difftext gen103 1309
+~ schemify: doc \n ->   -3\n
+- inst 9p1txq: core:res
+- inst b0dj3s ": sky130:nfet_01v8
+- inst cbvqmf: sky130:nfet_01v8
+- inst t4279f {name}: core:res
+- inst y3t47r a: core:res
++ inst yeejy5 " {name}: ./ota5t
++ wire 64ya43: -780 991732.539 150 -560
++ wire 75c58y: -481883.795 -830 60 -10
+- wire cfmxdy: -1833945.474 770 890 780
++ wire faa5rh: -610 460 420 410
++ wire h2tbrv: -1199901.689 980 800 1872680.787
+- wire mnzhwt: 230 950 658540.051 -850
+- wire rj0wn9: -94201.55 66687.998 600 80
+- wire rqfj3v: 590 -810 880 -590
++ label krfr0a: 290 10 R90 W😀 
++ label kv5z2v: 930 360 MR0 ""
+- label tb4466: -370 -717868.611 R90 ""
+- label xwx8yk: -1361196.014 130 R0  " 
+- noconn 9cgz6b: -140 830
++ noconn ncyp3p: -730 -110
+- noconn p231xv: -410 1745754.156
++ noconn vm9tms: -830 300
+- text 6a0d9k: 820 -70 R180 #0.5
++ text g8s3ma: -480 -130 R180 ""
++ constraint 3bkryc: symmetry
+- constraint fhewcg: match
+- constraint saabfr: symmetry
++ constraint sj1fsn: symmetry
++ waive j4bjv7: yeejy5 W
+- waive yhceqp: 9p1txq W
 + prose vdgsrf
-+ var {name}µé248
++ var {name}µé248:   😀 
 + config  1uµ244
-+ config 1u722
++ config 1u 722
 - config \n-3 554
 - config nfet_01v8\n(426
 - sweep -30.5µ636
 + sweep 443
 + sweep 504
-+ montecarlo #|
-145
++ montecarlo #| 145
 - montecarlo 59
 + montecarlo = 433
-+ optimize   
-441
++ optimize    441
 + optimize 455
-+ spec "-387
-+ spec W977
-- code 767
++ spec  "-387
++ spec  W977
+- code 767: spice
 
 #in-o gen104 746
 schemify 1 shcomp
@@ -28574,8 +28538,8 @@ waive 921165 0 W
 #-3 1u
 #
 
-#difftext gen106 14
-- port fb28j7
+#difftext gen106 37
+- port fb28j7: -1616530.47 620 R0 ""
 
 #in-o gen107 964
 schemify 1 shbench
@@ -28929,49 +28893,49 @@ code 790 spice
 #(#
 >>>>>>> theirs
 
-#difftext gen107 654
-~ schemify [attrs: doc, pdk]
-+ inst 4rjzh0
-- inst k2a1b4
-- inst k6y5z4
-- inst n2km71
-+ inst ntwmnz
-- inst p9g686
-- inst t0yd7m
-+ inst tmcnx9
-- wire 83p9ds
-+ wire gvntrc
-- wire rmwkmd
-+ wire sh5mwh
-+ wire tsq624
-- wire y357v4
-+ label gzxqr2
-- label wy3jnh
-+ label yankcn
-+ noconn 5vv9gq
-+ noconn ff3wsv
-+ text 0fey68
-+ constraint 3zecs3
-+ constraint f1rqmx
-- constraint gdwrf1
-+ waive 4qxnev
-+ waive 6rq2gt
+#difftext gen107 1113
+~ schemify: doc \nx y  -> (none), pdk (none) -> sky130
++ inst 4rjzh0 -3a: sky130:nfet_01v8
+- inst k2a1b4: ./ota5t
+- inst k6y5z4: core:res
+- inst n2km71 \: ./ota5t
++ inst ntwmnz: core:res
+- inst p9g686  é0.5: core:res
+- inst t0yd7m: ./ota5t
++ inst tmcnx9: ./ota5t
+- wire 83p9ds: 660 330 541845.783 -590
++ wire gvntrc: -50 -150 1179579.772 720
+- wire rmwkmd: -80 -320 140 -870
++ wire sh5mwh: -133594.072 -720 760 105803.86
++ wire tsq624: -1665279.024 -170 420 820
+- wire y357v4: -690 -724675.03 510 -670
++ label gzxqr2: 900 -276659.465 R0 µ
+- label wy3jnh: 410 913471.135 MR0  \
++ label yankcn: 880 -490 R0 ""
++ noconn 5vv9gq: -930 960
++ noconn ff3wsv: -260 -370
++ text 0fey68: -460 1184131.204 R90 ""
++ constraint 3zecs3: plugin.thing
++ constraint f1rqmx: plugin.thing
+- constraint gdwrf1: symmetry
++ waive 4qxnev: 4rjzh0 W
++ waive 6rq2gt: 4rjzh0 W
 - config 385
 - config 86
 + sweep 498
 + sweep 929
-- sweep {name}W193
+- sweep  {name}W193
 - montecarlo 1u\n634
 + montecarlo 257
 - montecarlo |970
 - optimize ({name}a244
 - optimize µ508
-- output  464
-- output =472
+- output   464: ""
+- output =472: ""
 - spec 105
 + spec u{41}#542
 - spec µ991
-+ code (-378
++ code (-378: spice
 
 #in-o gen108 818
 schemify 1 shcomp
@@ -29184,9 +29148,9 @@ var 419 ""
 prose 491pm3
   | éW  
 
-#difftext gen108 35
-- pin 0.5=-394
-+ constraint yctq5p
+#difftext gen108 58
+- pin 0.5=-394: out 610 -10
++ constraint yctq5p: symmetry
 
 #in-o gen109 985
 schemify 1 shbench
@@ -29440,10 +29404,10 @@ code 183 ngspice
 #~
 #
 
-#difftext gen109 62
-- inst 7s1gx9
-- sweep  W193
-~ optimize µ|a470 [attrs: goal]
+#difftext gen109 92
+- inst 7s1gx9  1uu{41}: core:res
+- sweep   W193
+~ optimize µ|a470: goal (none) -> gain max
 
 #in-o gen110 406
 schemify 1 shcomp
@@ -29827,34 +29791,34 @@ code 420 python
 #\
 >>>>>>> theirs
 
-#difftext gen111 645
-+ inst bxnv82
-- inst gwz1ba
-- inst pe5xxh
-- inst ry96ah
-- inst sk2zzc
-- inst w7rbk0
-- wire s4prp8
-- wire x0k15s
-+ label 9rh9vf
-- label cmnx60
-- label epw4jq
-+ label kyvh05
-- noconn kawmpe
-- noconn wfmqec
-- text a29ye3
-+ text c6rsb8
-- text k9qra5
-+ constraint 4ddh2d
-- constraint m5wt3g
-+ constraint yvdx27
-- waive 1540n6
-+ waive 1zsq5s
-+ waive fderbk
+#difftext gen111 1041
++ inst bxnv82    : ./ota5t
+- inst gwz1ba \n1u|: ./ota5t
+- inst pe5xxh    : ./ota5t
+- inst ry96ah x y: ./ota5t
+- inst sk2zzc {name}: core:res
+- inst w7rbk0  : sky130:nfet_01v8
+- wire s4prp8: -120 840 664181.029 970
+- wire x0k15s: 760 20 990 390
++ label 9rh9vf: 220 -990 R90  
+- label cmnx60: 110 20786.633 R0 #
+- label epw4jq: 860 780 R180 ""
++ label kyvh05: 370 -200 MR90  0.5
+- noconn kawmpe: -660 -700
+- noconn wfmqec: -955395.55 680
+- text a29ye3: -1286226.442 160 MR90   W 
++ text c6rsb8: 970 320 MR0 nfet_01v8=µ
+- text k9qra5: -350 -1868921.994 MR0 é
++ constraint 4ddh2d: match
+- constraint m5wt3g: plugin.thing
++ constraint yvdx27: plugin.thing
+- waive 1540n6: gwz1ba W
++ waive 1zsq5s: bxnv82 W
++ waive fderbk: bxnv82 W
 - prose kvsvxx
 + prose t06vws
-- var 533
-+ var {name}"0.5352
+- var 533: ""
++ var {name}"0.5352:  
 - corner 472
 + corner 477
 - corner \n1u745
@@ -29862,14 +29826,13 @@ code 420 python
 + sweep 802
 - sweep =822
 + montecarlo u{41}  109
-- montecarlo "415
+- montecarlo  "415
 + optimize nfet_01v8480
 + optimize x y 715
-- output 0.5784
-- spec 
-\n 397
+- output  0.5784: ""
+- spec  \n 397
 - spec nfet_01v8x yµ549
-+ code 420
++ code 420: python
 
 #in-o gen112 701
 schemify 1 shcomp
@@ -30055,8 +30018,8 @@ waive js3xn0 4ky4w5 W
 waive jyyqnj 4ky4w5 W
   reason "#\u{7f}\n"
 
-#difftext gen112 13
-- pin   (591
+#difftext gen112 27
+- pin   (591: in -740 -220
 
 #in-o gen113 1021
 schemify 1 shbench
@@ -30304,10 +30267,9 @@ output 😀706 u{41}
 
 code 20 python
 
-#difftext gen113 31
-- inst 5axb5h
-- code 
-u{41}561
+#difftext gen113 52
+- inst 5axb5h 0.5: ./ota5t
+- code  u{41}561: python
 
 #in-o gen114 862
 schemify 1 shcomp
@@ -30555,10 +30517,10 @@ body sp
 
 #
 
-#difftext gen114 50
-~ impl sp [attrs: format]
-+ stext
-- noconn nmjx5k
+#difftext gen114 105
+~ impl sp: format (none) -> spice W
++ stext: -530 -422028.607 R270 =-3W
+- noconn nmjx5k: -1935855.09 470
 
 #in-o gen115 890
 schemify 1 shbench
@@ -30943,8 +30905,8 @@ text j1gfp8 250 850 MR180 0.5
 
 var 64 nfet_01v8
 
-#difftext gen116 14
-- inst 3r3sqn
+#difftext gen116 39
+- inst 3r3sqn u{41}\: sky130:nfet_01v8
 
 #in-o gen117 912
 schemify 1 shbench
@@ -31209,8 +31171,8 @@ code "\u{0}\u{0}-3893" spice
 #1uu{41}
 #1u
 
-#difftext gen117 22
-~ prose 65en6b [text]
+#difftext gen117 21
+~ prose 65en6b: text
 
 #in-o gen118 1299
 schemify 1 shcomp
@@ -31539,8 +31501,8 @@ prose hcegsv
 
 #
 
-#difftext gen118 14
-+ wire hd7kvy
+#difftext gen118 40
++ wire hd7kvy: -488827.633 990 920 -460
 
 #in-o gen119 1050
 schemify 1 shbench
@@ -31885,53 +31847,52 @@ spec "\\n\"171"
 ##
 #\-3
 
-#difftext gen119 722
-~ schemify [attrs: doc, pdk]
-- inst fybbah
-- inst k737p0
-+ inst s2qr3s
-- wire pwt7dh
-- wire zasbcb
-- label 0tfzaq
-- label r2bqbq
-+ label rd9xyz
-+ label v1hnyq
-+ noconn 1e3ct6
-- noconn 810nh7
-+ noconn eszk2p
-- noconn rpsmy8
-+ text e89gry
-- text pcvrmt
-+ text yx51vn
-+ constraint mkk1yh
-- constraint p0f0h3
-- waive byyft6
-+ waive fz9g1x
-+ waive myxj34
-- waive var3hn
+#difftext gen119 1151
+~ schemify: doc #µ ->   =, pdk sky130 -> (none)
+- inst fybbah é: ./ota5t
+- inst k737p0 1ué : core:res
++ inst s2qr3s  (é: sky130:nfet_01v8
+- wire pwt7dh: 450 2089342.653 46411.074 830
+- wire zasbcb: 120 -220 260 -320
+- label 0tfzaq: 384579.681 -820804.842 R270 (=  
+- label r2bqbq: 1656455.057 -298437.998 R90 -3
++ label rd9xyz: 607393.261 -120 R90 #|0.5
++ label v1hnyq: 70 -100 MR90 0.5|
++ noconn 1e3ct6: -920 -260
+- noconn 810nh7: -130 49649.124
++ noconn eszk2p: 120 -640
+- noconn rpsmy8: 950 660
++ text e89gry: -680 -330 R180 x y#
+- text pcvrmt: 340 1860702.895 MR0 ""
++ text yx51vn: 500 1064490.073 MR0 -3é0.5
++ constraint mkk1yh: symmetry
+- constraint p0f0h3: symmetry
+- waive byyft6: fybbah W
++ waive fz9g1x: s2qr3s W
++ waive myxj34: s2qr3s W
+- waive var3hn: fybbah W
 + prose 0wg70t
 - prose a4w30q
 - prose ca35b6
 + prose d127rb
-- var 907
+- var 907: |\n
 + corner 270
-+ corner 628
-+ config 
-961
-+ config 1uu{41} 0
++ corner  628
++ config  961
++ config 1uu{41} 0
 - config 1ué 770
-- config x y	678
+- config x y 678
 - sweep 301
-- montecarlo 	é474
+- montecarlo  é474
 + montecarlo 98
-+ montecarlo \|882
++ montecarlo \ |882
 - montecarlo a0.50.5201
 - optimize (u{41} 586
-- optimize 😀 323
-+ output x y 231
+- optimize 😀 323
++ output x y 231:  
 + spec 880
 + spec =u{41}306
-- code \n218
+- code \n218: python
 
 #in-o gen120 1075
 schemify 1 shcomp
@@ -32389,8 +32350,8 @@ code µ962 python
   |
   | µ
 
-#difftext gen121 33
-+ inst 57kra7
+#difftext gen121 54
++ inst 57kra7  ": sky130:nfet_01v8
 - montecarlo   411
 
 #in-o gen122 879
@@ -32608,8 +32569,8 @@ var nfet_01v8711 ""
 
 prose a0375j
 
-#difftext gen122 14
-- wire dr75f6
+#difftext gen122 32
+- wire dr75f6: -280 -740 10 -40
 
 #in-o gen123 1020
 schemify 1 shbench
@@ -32904,33 +32865,32 @@ code "=    410" ngspice
   | \nfet_01v8
   |
 
-#difftext gen123 596
-~ schemify [attrs: doc]
-- inst 4re2cm
-+ inst 578t70
-- inst ja1pxm
-- inst jbs0dc
-- inst mrzxnz
-- inst w8wek6
-+ wire 02dftt
-+ wire 7bng7r
-+ wire c6p54k
-+ wire d4gn8b
-+ wire dqr2ge
-+ label jnj7ew
-+ label jsdty9
-- text 78w6xb
-- text h5wdrt
-+ text nf03n8
-+ text xzh31a
-- constraint ftpkyy
-- constraint g6ey4g
+#difftext gen123 1063
+~ schemify: doc W -> u{41}µ"
+- inst 4re2cm: ./ota5t
++ inst 578t70 {name} : ./ota5t
+- inst ja1pxm -3: ./ota5t
+- inst jbs0dc nfet_01v8: ./ota5t
+- inst mrzxnz ax yé: sky130:nfet_01v8
+- inst w8wek6: sky130:nfet_01v8
++ wire 02dftt: -641161.8 -150 376740.338 -50
++ wire 7bng7r: -920 -150 410 2026602.138
++ wire c6p54k: -560 -660 580 820
++ wire d4gn8b: 43224.218 480 914767.957 560
++ wire dqr2ge: -2019125.628 370 -160 -300
++ label jnj7ew: -1859250.036 -433886.54 R270  
++ label jsdty9: 480 380 MR270  1u
+- text 78w6xb: 360 -2104181.788 R270 \# 
+- text h5wdrt: 1935292.942 -1934670.486 R270 ""
++ text nf03n8: 710 120 R90   µ
++ text xzh31a: 320 -520 R0 -3   
+- constraint ftpkyy: plugin.thing
+- constraint g6ey4g: plugin.thing
 + prose p5txep
-+ var #(0
-+ var 
-551
++ var #(0:  
++ var   551:   1ué
 - corner 750
-- config u{41}\173
+- config  u{41}\173
 - config 1uW517
 + config 650
 + config =="247
@@ -32940,11 +32900,11 @@ code "=    410" ngspice
 - montecarlo 966
 - optimize 44
 - optimize \n381
-+ output 402
-+ output 765
-+ code 739
-+ code =    410
-- code é801
++ output 402: 😀  
++ output 765: #( 
++ code 739: python
++ code =    410: ngspice
+- code  é 801: python
 
 #in-o gen124 986
 schemify 1 shcomp
@@ -33173,8 +33133,8 @@ var "x y875" "\"\n"
 #nfet_01v8\n
 #0.5
 
-#difftext gen124 29
-~ inst 5nt4q0 [attrs: a-b:c]
+#difftext gen124 36
+~ inst 5nt4q0 \: a-b:c (none) -> ""
 
 #in-o gen125 712
 schemify 1 shbench
@@ -33515,8 +33475,8 @@ body sp
 #{name}µ
 #
 
-#difftext gen126 14
-+ inst 4v9ppz
+#difftext gen126 32
++ inst 4v9ppz: sky130:nfet_01v8
 
 #in-o gen127 598
 schemify 1 shbench
@@ -33811,43 +33771,41 @@ code 😀😀431 ngspice
 #u{41}
 >>>>>>> theirs
 
-#difftext gen127 526
-~ schemify [attrs: doc]
-+ inst eeqv35
-+ wire 9za2d2
-+ wire brb912
-+ wire jv89es
-+ wire k9sj1c
-- wire kf7eft
-- label tswb1a
-- noconn pvzc4c
-+ noconn ttct38
-- text 27xz58
-+ text mjbdxy
-+ waive asm3ef
-+ waive ej22s2
+#difftext gen127 832
+~ schemify: doc ( -> (none)
++ inst eeqv35 #"nfet_01v8: core:res
++ wire 9za2d2: 350 100 760 -714589.351
++ wire brb912: -410 70 710 -1467412.025
++ wire jv89es: -590 -480 -330 0
++ wire k9sj1c: 230 -730 490 1664213.522
+- wire kf7eft: -620 -163768.08 390 220
+- label tswb1a: 430 80 MR0   😀
+- noconn pvzc4c: 1744761.476 580
++ noconn ttct38: 720 670
+- text 27xz58: -650 -1107596.928 R90 ""
++ text mjbdxy: 670 270 R270  nfet_01v8
++ waive asm3ef: eeqv35 W
++ waive ej22s2: eeqv35 W
 + prose 0zc0k8
-- var 599
-- var x y221
+- var 599: u{41}  |
+- var x y221:  1u1u
 - corner 718
-- corner \n#	813
-+ corner u{41}
-359
+- corner \n# 813
++ corner u{41} 359
 + config 0.5{name}727
 + config 110
 + sweep   |181
 + sweep "358
 - sweep x ynfet_01v8795
 - montecarlo 627
-- montecarlo a	 791
-- output 184
-+ output 249
-- output \n=92
-+ output |494
-- spec 
-#77
+- montecarlo a  791
+- output 184: W\ 
++ output 249: ""
+- output \n=92: ""
++ output |494: 0.5 
+- spec   #77
 + spec \nu{41}|23
-+ code 1u  W544
++ code 1u  W544: python
 
 #in-o gen128 711
 schemify 1 shcomp
@@ -34038,10 +33996,10 @@ body sp
 ##
 #
 
-#difftext gen128 62
-~ pin 0.5é846 [attrs: x.future]
-- inst hf4m7r
-+ port ddarcc
+#difftext gen128 118
+~ pin  0.5é846: x.future (none) -> ""
+- inst hf4m7r éu{41}0.5: core:res
++ port ddarcc: 555209.68 710 MR270 {name}1u
 
 #in-o gen129 661
 schemify 1 shbench
@@ -34722,27 +34680,27 @@ code a😀945 python
 #
 >>>>>>> theirs
 
-#difftext gen131 631
-~ schemify [attrs: doc]
-- inst py89q4
-- inst s6x4az
-- wire 3yf4e4
-+ wire aj2kzp
-+ wire e9ky2t
-+ wire x1q9gv
-- label 28srfh
-- label bq4ye0
-- noconn 2kqefv
-- text khwdxj
-- text kqjgvt
-+ text sk6yb6
-+ text trwv5a
-+ constraint 0jtagj
-+ constraint 7r8zg0
-- waive 21x5b8
-- var 1u856
-+ var 1uµ470
-- var a308
+#difftext gen131 1011
+~ schemify: doc   -> ""
+- inst py89q4 x y  : ./ota5t
+- inst s6x4az 1u: ./ota5t
+- wire 3yf4e4: -990 -540 -90 -1270793.437
++ wire aj2kzp: -80 10 790 -2050835.444
++ wire e9ky2t: -480 -570 -440 330
++ wire x1q9gv: -380 859996.299 54718.974 365944.784
+- label 28srfh: 2140242.048 -500 MR270  \ 
+- label bq4ye0: 926747.128 -460 MR180  \n
+- noconn 2kqefv: 180 60
+- text khwdxj: 730 500 MR270  {name} 
+- text kqjgvt: -420 520 R0 µ
++ text sk6yb6: -450 -300 R90 ""
++ text trwv5a: 310 280 R90 u{41}#
++ constraint 0jtagj: plugin.thing
++ constraint 7r8zg0: plugin.thing
+- waive 21x5b8: py89q4 W
+- var 1u856: nfet_01v8 
++ var 1uµ470:  0.5
+- var a308: ""
 - corner 917
 + config 613
 - config 979
@@ -34754,16 +34712,16 @@ code a😀945 python
 + optimize a508
 - optimize u{41}0.5=36
 - optimize éé194
-- output 0.5a562
-+ output \{name}x y816
-+ output u{41}830
-- output 😀=258
+- output 0.5a562: \
++ output \{name}x y816: |  nfet_01v8
++ output u{41}830: ""
+- output 😀=258: ""
 + spec #983
 - spec (576
 - spec 423
 + spec 669
-+ code a😀945
-- code |\n435
++ code a😀945: python
+- code |\n435: python
 
 #in-o gen132 665
 schemify 1 shcomp
@@ -35253,11 +35211,10 @@ spec W497
 code 994 ngspice
   | #
 
-#difftext gen133 61
-+ wire hfrv8y
-~ optimize 0.5599 [attrs: goal]
-- output  
-962
+#difftext gen133 102
++ wire hfrv8y: -440 340 300 220
+~ optimize 0.5599: goal (none) -> power target 1m
+- output   962: -3a
 
 #in-o gen134 515
 schemify 1 shcomp
@@ -35420,8 +35377,8 @@ body sp
 #
 #|
 
-#difftext gen134 15
-+ pin #😀805
+#difftext gen134 30
++ pin #😀805: inout 240 920
 
 #in-o gen135 946
 schemify 1 shbench
@@ -36160,10 +36117,10 @@ code 😀{name}822 spice
 
 #
 
-#difftext gen137 50
-- wire 6t95a4
-- label 734ejz
-+ code 😀{name}822
+#difftext gen137 116
+- wire 6t95a4: -610 280 -30 -1901400.778
+- label 734ejz: 430 -408764.634 R270  {name}1u
++ code 😀{name}822: spice
 
 #in-o gen138 1089
 schemify 1 shcomp
@@ -36431,8 +36388,8 @@ body sp
 #{name}u{41}|
 #\nu{41}
 
-#difftext gen138 14
-- port e97m0m
+#difftext gen138 31
+- port e97m0m: -850 20 R270  \
 
 #in-o gen139 1168
 schemify 1 shbench
@@ -36757,51 +36714,49 @@ code "{name}  W998" python
 # é\
 >>>>>>> theirs
 
-#difftext gen139 682
-~ schemify [attrs: doc, pdk]
-- inst 0bgz7q
-- inst 2ysjp5
-- inst 3d3dzs
-+ inst 3hh5nb
-- inst 55fz6f
-+ inst 5aehg0
-- inst 8zsnvc
-+ inst w61vw7
-+ inst y3g7c4
-+ inst ybhcht
-+ wire 2pm3kn
-- wire 36jq1t
-+ wire bnnt1y
-- wire eqeskp
-- wire h37jw9
-- wire kyvyd2
-- wire rvev44
-- label am3hpx
-- label psd033
-- noconn fxx9a2
-- noconn gbczw1
-- text w35h22
-- constraint jmjef5
-- constraint k687xd
-+ constraint m1s00j
+#difftext gen139 1176
+~ schemify: doc (none) -> 1u, pdk (none) -> sky130
+- inst 0bgz7q  a=: ./ota5t
+- inst 2ysjp5 1u0.5 : sky130:nfet_01v8
+- inst 3d3dzs: sky130:nfet_01v8
++ inst 3hh5nb ": ./ota5t
+- inst 55fz6f nfet_01v8: core:res
++ inst 5aehg0: core:res
+- inst 8zsnvc: ./ota5t
++ inst w61vw7: sky130:nfet_01v8
++ inst y3g7c4  1u : core:res
++ inst ybhcht 😀: core:res
++ wire 2pm3kn: 300 -965061.347 450 -820
+- wire 36jq1t: 170 -800 710 -10
++ wire bnnt1y: -830 670 -530 330
+- wire eqeskp: -970 410 590 110
+- wire h37jw9: -490 -410 621950.586 -500
+- wire kyvyd2: -1336680.766 -730 -70 450
+- wire rvev44: -540 1217203.526 520 200
+- label am3hpx: 720 -931549.326 R180 \
+- label psd033: 370 -540 MR0 u{41}
+- noconn fxx9a2: 440 -1654724.54
+- noconn gbczw1: -300 350
+- text w35h22: 460 1953635.361 R180 -3 
+- constraint jmjef5: match
+- constraint k687xd: symmetry
++ constraint m1s00j: symmetry
 - corner W µ778
-- config 	u{41}"127
+- config  u{41}"127
 + sweep \761
 + sweep \n383
 + montecarlo   \ 661
 + optimize 802
 - optimize =é0.5905
-+ optimize \n881
++ optimize \n 881
 - optimize nfet_01v823
-+ output u{41}1unfet_01v8627
-+ output 😀327
-+ spec (
-443
-+ spec |
-645
-- code 974
-+ code {name}  W998
-- code =885
++ output u{41}1unfet_01v8627: ""
++ output 😀327:  0.5
++ spec ( 443
++ spec | 645
+- code  974: python
++ code {name}  W998: python
+- code  =885: spice
 
 #in-o gen140 770
 schemify 1 shcomp
@@ -37244,8 +37199,8 @@ code é959 spice
 #1u\n
 #
 
-#difftext gen141 12
-- output 39
+#difftext gen141 19
+- output 39: é\n 
 
 #in-o gen142 780
 schemify 1 shcomp
@@ -37469,8 +37424,8 @@ var =W263 "\u{7f}"
 #-3
 #
 
-#difftext gen142 14
-+ inst wd90te
+#difftext gen142 32
++ inst wd90te: sky130:nfet_01v8
 
 #in-o gen143 581
 schemify 1 shbench
@@ -37795,40 +37750,40 @@ spec a955
 #\
 >>>>>>> theirs
 
-#difftext gen143 549
-~ schemify [attrs: doc, pdk]
-- inst 5b9942
-- inst bkt8zz
-+ inst fgc4av
-- inst xhzfbf
-+ inst zpjtrx
-- wire 3h7p6m
-- wire 7jntm0
-- wire dyq1m0
-- wire y5bhy5
-+ label d2pzgw
-- label f631mp
-+ label h3k3q7
-- text 18tha6
-+ text 1xt89c
-+ text 5dcpgd
-- text j6dqwf
-+ constraint jps08w
-+ constraint m5hyhn
-+ waive nsv6n1
-+ waive xs8w0a
+#difftext gen143 934
+~ schemify: doc (none) ->  , pdk (none) -> sky130
+- inst 5b9942 \é: ./ota5t
+- inst bkt8zz (: core:res
++ inst fgc4av: sky130:nfet_01v8
+- inst xhzfbf 😀u{41}": ./ota5t
++ inst zpjtrx x ya#: sky130:nfet_01v8
+- wire 3h7p6m: -380 -10 370 -820
+- wire 7jntm0: -41563.97 -60 150 -770
+- wire dyq1m0: -290 2006497.147 810 380
+- wire y5bhy5: -360 -350 -60 890
++ label d2pzgw: 140 -350 R0 =nfet_01v8"
+- label f631mp: -780 -650 MR270 ""
++ label h3k3q7: 770 350 R90  #(
+- text 18tha6: -760 -510 R0 \n W
++ text 1xt89c: 840 890 MR270   
++ text 5dcpgd: 390 190 MR0 {name}
+- text j6dqwf: -40 220 R180 µ
++ constraint jps08w: match
++ constraint m5hyhn: match
++ waive nsv6n1: fgc4av W
++ waive xs8w0a: fgc4av W
 + prose gcfv1b
 + config 574
 + config W#95
-+ sweep 	-3"400
-+ montecarlo 0.5911
++ sweep  -3"400
++ montecarlo  0.5911
 - optimize  a293
 + optimize 358
 + optimize 504
-+ output =147
-- output \n635
-- output u{41}é|710
-+ output 😀{name}	25
++ output =147:  Wé
+- output \n635: -3 
+- output u{41}é|710: é
++ output 😀{name} 25: ""
 + spec (664
 + spec a955
 
@@ -38798,52 +38753,51 @@ code 871 python
 #
 >>>>>>> theirs
 
-#difftext gen147 682
-~ schemify [attrs: doc]
-+ inst 0hagmb
-+ inst 5dhrfk
-+ inst fbbyyy
-+ inst n0edf7
-+ inst wp2n1n
-+ wire 0h7hc9
-- wire 1msphp
-- wire 5wh0xr
-- wire ab54kp
-- wire ajv1ty
-+ wire gh1jvj
-+ wire svy0bp
-+ wire z3rv8n
-- label hx5f04
-+ noconn 04mwtk
-+ noconn 35xts2
-- text 2pakgw
-- text cp04th
-- constraint 7xqec1
-- waive enwj45
-- waive twdmqk
+#difftext gen147 1158
+~ schemify: doc (none) -> \n😀 
++ inst 0hagmb \n: ./ota5t
++ inst 5dhrfk {name} : sky130:nfet_01v8
++ inst fbbyyy: sky130:nfet_01v8
++ inst n0edf7  #0.5: ./ota5t
++ inst wp2n1n 😀x y: sky130:nfet_01v8
++ wire 0h7hc9: -301538.416 630 330 1817034.508
+- wire 1msphp: 970 1627646.182 446025.56 -630
+- wire 5wh0xr: -450 500 -220 1295386.717
+- wire ab54kp: -900 110 -590 340
+- wire ajv1ty: -570 -40 -220 -380
++ wire gh1jvj: 590 -400 600 880
++ wire svy0bp: -830 260 -90 -960
++ wire z3rv8n: -690 -630 360 270
+- label hx5f04: -1902647.179 890 MR0 ""
++ noconn 04mwtk: -110 100
++ noconn 35xts2: -1449670.929 -1847954.247
+- text 2pakgw: -680 -1865942.952 MR270 nfet_01v8|
+- text cp04th: 80 -570 MR0 "a
+- constraint 7xqec1: match
+- waive enwj45: 0 W
+- waive twdmqk: 0 W
 + prose g34qma
 - prose tmqjc8
-- var   0.5349
-- var 381
+- var    0.5349: a |
+- var 381: é
 + corner (648
 - config é75
 - sweep 418
-- montecarlo  {name}708
+- montecarlo  {name}708
 + montecarlo 1u481
 + montecarlo 622
 - montecarlo 941
 - optimize  {name}715
 + optimize nfet_01v8974
-+ optimize nfet_01v8W 552
-- output 
-388
-+ output W(W330
++ optimize nfet_01v8W 552
+- output  388: µ =
++ output W(W330: #
 - spec W61
 + spec a391
-- code  62
-- code -3#{name}977
-+ code 521
-+ code 871
+- code  62: python
+- code -3#{name}977: python
++ code 521: ngspice
++ code 871: python
 
 #in-o gen148 1136
 schemify 1 shcomp
@@ -39139,8 +39093,8 @@ var "nfet_01v8{name}x y330" "x y"
   unit um
   zz-extra 😀
 
-#difftext gen148 7
-- poly
+#difftext gen148 51
+- poly: 990 -235765.528 -10 -1880081.123 -950 -220
 
 #in-o gen149 1073
 schemify 1 shbench
@@ -39436,8 +39390,8 @@ code aéW638 ngspice
 ##
 #
 
-#difftext gen149 14
-+ text 7spt9v
+#difftext gen149 31
++ text 7spt9v: 290 320 R0  (  
 
 #in-o gen150 902
 schemify 1 shcomp
@@ -39914,52 +39868,52 @@ code 793 spice
 #
 #a|
 
-#difftext gen151 709
-~ schemify [attrs: doc]
-+ inst 1m3v4q
-+ inst bnsvq8
-- inst e13ssv
-- inst pjfyy3
-- inst xp7vtw
-- inst yx3a6b
-+ wire 33bj5c
-+ wire 454h4j
-- wire 62fk1s
-- wire 9wa7gc
-- wire ntgqbd
-+ wire ntpjg6
-- wire qk94aa
-- wire wf17kg
-+ label gnzwpe
-+ noconn q1rr73
-+ text eaxjdh
-+ text zhdeez
-- constraint 1wzvem
-+ constraint w4jp13
-- waive 0ty64n
-+ waive nf94c9
-- waive t2kzkr
-+ waive wwzc9q
+#difftext gen151 1169
+~ schemify: doc a0.5  -> (none)
++ inst 1m3v4q x y": ./ota5t
++ inst bnsvq8: sky130:nfet_01v8
+- inst e13ssv 😀: core:res
+- inst pjfyy3: sky130:nfet_01v8
+- inst xp7vtw #éa: core:res
+- inst yx3a6b =: ./ota5t
++ wire 33bj5c: -1688671.528 -220 590 350
++ wire 454h4j: -390 -730 830 -50
+- wire 62fk1s: -310 570 -250 -80
+- wire 9wa7gc: -570 840 810 700
+- wire ntgqbd: -610 -130 740 170
++ wire ntpjg6: -450 370 520 898817.326
+- wire qk94aa: 740 -410 946905.521 100
+- wire wf17kg: -739958.953 -300 -770 801105.475
++ label gnzwpe: -210 90 MR90 ""
++ noconn q1rr73: 930 -50
++ text eaxjdh: -390 0 R90 x y-30.5
++ text zhdeez: 530 1834273.685 MR0 ""
+- constraint 1wzvem: plugin.thing
++ constraint w4jp13: symmetry
+- waive 0ty64n: e13ssv W
++ waive nf94c9: 1m3v4q W
+- waive t2kzkr: e13ssv W
++ waive wwzc9q: 1m3v4q W
 + prose 54fnja
 - prose cd4s4s
-+ var 	545
-- var |aa381
++ var    545: ""
+- var |aa381:    
 + corner   705
 - corner 821
-+ corner u{41}149
++ corner u{41}  149
 - corner éé759
 + config -3#nfet_01v8302
 - sweep #= 906
-+ sweep #|530
-- montecarlo u{41}  	579
++ sweep # |530
+- montecarlo u{41}   579
 + montecarlo u{41}a(876
 - optimize 190
 + optimize W606
-- output "u{41}-3757
-+ output é(W847
-- output é674
-+ code 29
-+ code 793
+- output "u{41}-3757: ""
++ output é(W847: ""
+- output é674: 😀-3
++ code 29: python
++ code 793: spice
 
 #in-o gen152 530
 schemify 1 shcomp
@@ -40079,11 +40033,11 @@ noconn jfdfjg -180 160
 #Wnfet_01v8-3
 #{name}
 
-#difftext gen152 68
-~ pin -3942 [attrs: v2:hint]
-- pin 0.5409
-- param |81
-+ inst j0zzxr
+#difftext gen152 117
+~ pin -3942: v2:hint (none) -> -3
+- pin 0.5409: inout 80 -770
+- param |81: =
++ inst j0zzxr u{41} W: sky130:nfet_01v8
 
 #in-o gen153 921
 schemify 1 shbench
@@ -40293,8 +40247,8 @@ code "nfet_01v8  µ53" spice
 
 #"
 
-#difftext gen153 25
-- inst ch5m30
+#difftext gen153 41
+- inst ch5m30  0.5 : core:res
 - spec 824
 
 #in-o gen154 1023
@@ -40566,9 +40520,9 @@ body sp
 
 # 0.5=
 
-#difftext gen154 31
-- wire vcsekb
-~ body sp [text]
+#difftext gen154 47
+- wire vcsekb: 30 360 710 -670
+~ body sp: text
 
 #in-o gen155 546
 schemify 1 shbench
@@ -40931,8 +40885,8 @@ waive 3ep5s4 49bdeg W
 #
 #
 
-#difftext gen156 26
-~ pin 937 [attrs: domain]
+#difftext gen156 33
+~ pin 937: domain (none) -> real
 
 #in-o gen157 1249
 schemify 1 shbench
@@ -41247,7 +41201,7 @@ output 0.5444 -3
 code 412 spice
 
 #difftext gen157 35
-- config 	#=509
+- config  #=509
 - sweep "={name}13
 
 #in-o gen158 919
@@ -41494,10 +41448,10 @@ prose 1jmx6a
 
 body sp
 
-#difftext gen158 38
-- wire 5x0st0
-+ wire t58a1n
-+ var 974
+#difftext gen158 93
+- wire 5x0st0: -2085580.33 -950 -654074.728 450
++ wire t58a1n: 90 -510 310 930
++ var 974: "\
 
 #in-o gen159 761
 schemify 1 shbench
@@ -41873,27 +41827,27 @@ code 801 spice
 # 1u
 >>>>>>> theirs
 
-#difftext gen159 554
-~ schemify [attrs: doc, pdk]
-+ inst 5mqfdm
-+ inst ea0ze7
-+ inst f9jw6m
-+ inst gn448r
-+ inst n284yw
-+ wire bdrhj5
-+ wire f3qt9p
-- wire zm0y1x
-- label 215pvn
-- label e5qq2h
-+ noconn 2jnthz
-- noconn 6s6yq9
-- text 3as3jv
-- text sx1pr6
-+ constraint k0v52r
-- waive 17wcsx
+#difftext gen159 897
+~ schemify: doc µé" -> \ , pdk sky130 -> (none)
++ inst 5mqfdm é: sky130:nfet_01v8
++ inst ea0ze7: sky130:nfet_01v8
++ inst f9jw6m éx y: sky130:nfet_01v8
++ inst gn448r: ./ota5t
++ inst n284yw  ((: sky130:nfet_01v8
++ wire bdrhj5: -740 -960 690 -930
++ wire f3qt9p: -210 220 -120 -590
+- wire zm0y1x: 500 820 690 -400
+- label 215pvn: 440 600 R0  |\
+- label e5qq2h: -90 115060.509 MR180 nfet_01v8#{name}
++ noconn 2jnthz: 930 410
+- noconn 6s6yq9: 580 640
+- text 3as3jv: -200 1528080.223 MR180 µ
+- text sx1pr6: 910 910 MR270    
++ constraint k0v52r: plugin.thing
+- waive 17wcsx: 0 W
 + prose 4de85k
 - prose b2jvrg
-- var W{name} 108
+- var W{name} 108: W#
 - corner =#46
 - corner nfet_01v8570
 + config 😀\n😀382
@@ -41902,10 +41856,10 @@ code 801 spice
 + sweep 67
 + montecarlo 92
 + montecarlo W\n466
-- montecarlo |-3	633
-- optimize   237
+- montecarlo |-3 633
+- optimize   237
 - optimize u{41}a73
-+ output -3a732
-+ output 1u777
-- output {name}580
++ output -3a732:  #
++ output 1u777: nfet_01v8{name}  
+- output {name} 580: -3a
 

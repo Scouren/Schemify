@@ -43,12 +43,32 @@ pub fn contribute(w: *Writer, a: Allocator, v: *const TextView) !void {
     }
     // The lines alone are the scroll pane, windowed (`gui.ui.WINDOWED`).
     try w.writeAll("node textview scroll\n  parent textview.pane\n  style text-view\n");
-    try rows(w, a, if (v.found) |f| f.lines else v.body, v.found == null);
+    const how: How = if (v.found != null)
+        .found
+    else if (std.mem.endsWith(u8, v.title, "(diff)")) .diff else .file;
+    try rows(w, a, if (v.found) |f| f.lines else v.body, how);
 }
 
-/// Writes `text` as rows `textview.line.<i>` under `textview`; `numbered` prefixes each
-/// with its line number (found lines carry their own). Rows are in `a`'s scratch.
-fn rows(w: *Writer, a: Allocator, text: []const u8, numbered: bool) !void {
+/// What the lines are: a file's; the found ones, which carry their numbers; a version control
+/// package's diff, whose added and removed lines have the colours a diff has.
+const How = enum { file, found, diff };
+
+/// The class of line `raw` of a diff: by its first character, but the heads of a file's names.
+fn diffClass(raw: []const u8) []const u8 {
+    if (raw.len == 0 or std.mem.startsWith(u8, raw, "+++") or std.mem.startsWith(u8, raw, "---")) {
+        return "text-view-body";
+    }
+    return switch (raw[0]) {
+        '+' => "text-view-plus",
+        '-' => "text-view-minus",
+        '@', '~' => "text-view-at",
+        else => "text-view-body",
+    };
+}
+
+/// Writes `text` as rows `textview.line.<i>` under `textview`, numbered but for the found ones.
+/// Rows are in `a`'s scratch.
+fn rows(w: *Writer, a: Allocator, text: []const u8, how: How) !void {
     const start = w.end;
     var it = std.mem.splitScalar(u8, text, '\n');
     var n: usize = 0;
@@ -56,14 +76,14 @@ fn rows(w: *Writer, a: Allocator, text: []const u8, numbered: bool) !void {
         const raw = it.next() orelse break;
         if (it.peek() == null and raw.len == 0) break; // the final newline
         var line: std.ArrayList(u8) = .empty;
-        if (numbered) try line.print(a, "{d:>5}  ", .{n + 1});
+        if (how != .found) try line.print(a, "{d:>5}  ", .{n + 1});
         for (std.mem.trimEnd(u8, raw, "\r")) |c| {
             if (c == '\t') try line.appendSlice(a, "    ") else try line.append(a, c);
         }
         if (line.items.len == 0) try line.append(a, ' ');
         try w.print("node textview.line.{d} label\n  parent textview\n", .{n});
         try records.attr(w, "label", line.items);
-        try records.attr(w, "style", "text-view-body");
+        try records.attr(w, "style", if (how == .diff) diffClass(raw) else "text-view-body");
         n += 1;
     }
     var left: usize = 0;
@@ -83,10 +103,12 @@ test "one row per line, numbered, tabs expanded, none left out" {
     defer arena.deinit();
     var buf: [1 << 12]u8 = undefined;
     var w: Writer = .fixed(&buf);
-    try rows(&w, arena.allocator(), "* top\nR1\ta b\n\nend\n", true);
+    try rows(&w, arena.allocator(), "* top\nR1\ta b\n\nend\n", .file);
     const out = w.buffered();
     try std.testing.expect(std.mem.indexOf(u8, out, "node textview.line.3 label") != null);
     try std.testing.expect(std.mem.indexOf(u8, out, "node textview.line.4 ") == null);
     try std.testing.expect(std.mem.indexOf(u8, out, "label \"    2  R1    a b\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, out, "label \"    3  \"") != null);
+    try std.testing.expectEqualStrings("text-view-plus", diffClass("+R1 a b"));
+    try std.testing.expectEqualStrings("text-view-body", diffClass("+++ b/README.md"));
 }

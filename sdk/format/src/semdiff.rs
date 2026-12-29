@@ -4,12 +4,14 @@
 //!
 //! Contents: `pub fn diff_text`
 
-use crate::diff::{ChangeKind, Parts, diff};
+use crate::diff::{Change, ChangeKind, Parts, diff};
 use crate::document::{Document, NONE};
+use crate::identity;
 
-/// The semantic diff of `a` (old) and `b` (new): per change `+`, `-` or `~`, the record's
-/// word and key, and for a changed record the parts that differ (`[fields]`, `[text]`,
-/// `[comments]`, `[attrs: k1, k2]`); empty when they are equal. Cost: one [`diff`].
+/// The semantic diff of `a` (old) and `b` (new), a line a change: `+`, `-` or `~`, the
+/// record's word and key, its `name`, and after a colon what it holds (its other fields) or,
+/// for a changed one, each field run and attribute as `old -> new` (`(none)`: not there), and
+/// `text` or `comments` where those differ. Empty when they are equal. Cost: one [`diff`].
 ///
 /// # Examples
 ///
@@ -20,8 +22,7 @@ use crate::document::{Document, NONE};
 /// let (old, new) = (format!("{cell}  W 4u\n"), format!("{cell}  W 6u\n"));
 /// let (a, b) = (format::parse(old.as_bytes())?, format::parse(new.as_bytes())?);
 /// assert_eq!(format::diff_text(&a, &a), "");
-/// assert!(format::diff_text(&a, &b).starts_with("~ inst m1"));
-/// assert!(format::diff_text(&a, &b).ends_with("[attrs: W]\n"));
+/// assert_eq!(format::diff_text(&a, &b), "~ inst m1 M1: W 4u -> 6u\n");
 /// # Ok::<(), format::ParseError>(())
 /// ```
 ///
@@ -40,35 +41,28 @@ pub fn diff_text(a: &Document<'_>, b: &Document<'_>) -> String {
             ChangeKind::Changed => ('~', b, c.b),
         };
         assert_ne!(r, NONE, "{sign} change without its record");
-        if c.kind == ChangeKind::Changed {
-            assert_ne!(
-                c.parts,
-                Parts::default(),
-                "a changed record differs somewhere"
-            );
-        } else {
-            assert_eq!(c.parts, Parts::default(), "only a changed record has parts");
-            assert!(c.keys.is_empty(), "only a changed record has keys");
-        }
         let (k1, k2) = doc.record_key(r);
         out.push(sign);
         out.push(' ');
         out.push_str(doc.record_word(r));
-        for k in [k1, k2].into_iter().filter(|k| !k.is_empty()) {
+        let words = [k1, k2, name_of(doc, r)];
+        for k in words.into_iter().filter(|k| !k.is_empty()) {
             out.push(' ');
-            out.push_str(k);
+            push_text(&mut out, k);
         }
-        if c.kind == ChangeKind::Changed {
-            assert!(c.keys.start <= c.keys.end);
-            assert!(
-                c.keys.end as usize <= d.keys.len(),
-                "a change's keys lie in the diff's key table"
-            );
-            push_changed_parts(
-                &mut out,
-                c.parts,
-                &d.keys[c.keys.start as usize..c.keys.end as usize],
-            );
+        let parts = if c.kind == ChangeKind::Changed {
+            changes(a, b, c)
+        } else {
+            let rest: Vec<&str> = doc.fields(r).skip(key_len(doc, r)).collect();
+            if rest.is_empty() {
+                Vec::new()
+            } else {
+                vec![joined(rest.into_iter())]
+            }
+        };
+        if !parts.is_empty() {
+            out.push_str(": ");
+            out.push_str(&parts.join(", "));
         }
         out.push('\n');
     }
@@ -78,31 +72,73 @@ pub fn diff_text(a: &Document<'_>, b: &Document<'_>) -> String {
 
 // ---- private ----
 
-/// Appends ` [fields] [text] [comments] [attrs: k1, k2]` for the parts a changed record
-/// differs in.
-fn push_changed_parts(out: &mut String, parts: Parts, keys: &[&str]) {
-    if !keys.is_empty() {
-        assert!(
-            parts.contains(Parts::ATTRS),
-            "attribute keys differ only with ATTRS"
-        );
+/// What differs in changed record `c`, a text each.
+fn changes(a: &Document<'_>, b: &Document<'_>, c: &Change) -> Vec<String> {
+    let mut parts = Vec::new();
+    if c.parts.contains(Parts::FIELDS) {
+        let old = joined(a.fields(c.a).skip(key_len(a, c.a)));
+        let new = joined(b.fields(c.b).skip(key_len(b, c.b)));
+        parts.push(format!("{old} -> {new}"));
     }
-    let names = [
-        (Parts::FIELDS, "fields"),
-        (Parts::VERBATIM, "text"),
-        (Parts::COMMENTS, "comments"),
-    ];
-    let differing = names.into_iter().filter(|(p, _)| parts.contains(*p));
-    for (_, name) in differing {
-        out.push_str(" [");
-        out.push_str(name);
-        out.push(']');
+    if c.parts.contains(Parts::ATTRS) {
+        for ids in identity::join_attrs(&[a, b], [c.a, c.b, NONE]) {
+            let side = |d: &Document<'_>, id: u32| (id != NONE).then(|| joined(d.attr_values(id)));
+            let (old, new) = (side(a, ids[0]), side(b, ids[1]));
+            if old == new && ids[0] != NONE && a.attr_values(ids[0]).eq(b.attr_values(ids[1])) {
+                continue;
+            }
+            let key = if ids[0] == NONE {
+                b.attr_key(ids[1])
+            } else {
+                a.attr_key(ids[0])
+            };
+            let none = || "(none)".to_owned();
+            let (old, new) = (old.unwrap_or_else(none), new.unwrap_or_else(none));
+            parts.push(format!("{key} {old} -> {new}"));
+        }
     }
-    if !keys.is_empty() {
-        out.push_str(" [attrs: ");
-        out.push_str(&keys.join(", "));
-        out.push(']');
+    for (part, name) in [(Parts::VERBATIM, "text"), (Parts::COMMENTS, "comments")] {
+        if c.parts.contains(part) {
+            parts.push(name.to_owned());
+        }
     }
+    assert!(!parts.is_empty(), "a changed record differs somewhere");
+    parts
+}
+
+/// The `name` of record `r`, as an instance has one; "" none.
+fn name_of<'d>(doc: &'d Document<'_>, r: u32) -> &'d str {
+    let named = doc.attrs(r).find(|&i| doc.attr_key(i) == "name");
+    named.and_then(|i| doc.attr_value(i, 0)).unwrap_or("")
+}
+
+/// How many of record `r`'s first fields are its key.
+fn key_len(doc: &Document<'_>, r: u32) -> usize {
+    let (k1, k2) = doc.record_key(r);
+    usize::from(!k1.is_empty()) + usize::from(!k2.is_empty())
+}
+
+/// `texts` on one line, a space between two; `(none)` for none.
+fn joined<'t>(texts: impl Iterator<Item = &'t str>) -> String {
+    let mut out = String::new();
+    for (i, t) in texts.enumerate() {
+        if i > 0 {
+            out.push(' ');
+        }
+        push_text(&mut out, t);
+    }
+    if out.is_empty() {
+        out.push_str("(none)");
+    }
+    out
+}
+
+/// Appends `s` on the line: a control character is a space, an empty text `""`.
+fn push_text(out: &mut String, s: &str) {
+    if s.is_empty() {
+        out.push_str("\"\"");
+    }
+    out.extend(s.chars().map(|c| if c.is_ascii_control() { ' ' } else { c }));
 }
 
 #[cfg(test)]
@@ -117,8 +153,6 @@ mod tests {
         );
         assert_eq!(super::diff_text(&da, &da), "");
         let t = super::diff_text(&da, &db);
-        assert_eq!(t.lines().count(), 1, "{t}");
-        assert!(t.starts_with("~ inst m1"), "{t}");
-        assert!(t.contains("[attrs: W]"), "{t}");
+        assert_eq!(t, "~ inst m1 M1: W 4u -> 6u\n");
     }
 }
