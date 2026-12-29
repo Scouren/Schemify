@@ -1,16 +1,18 @@
 //! Settings → Agent's tools: what the agent may do, in words. Two lists and a third when packages
 //! add tools, under the settings dialog's `list` frame: each effect with its default verdict
 //! (freely, asks you, never), then the tools as an agent is offered them (`families.zig`), each
-//! with the question it answers and its strictest verdict. Read-only: the person's rules file
-//! changes a verdict, the page says where it is. The search box filters the tools. Pure: the
-//! tables and `Editor.tools_dyn` in, records out; only ordinary ids and `settings-*` styles, so
-//! a theme restyles it.
+//! with what it does and its strictest verdict, then each package with the names of its own. What
+//! a tool's row tells the agent is written for a program and is not shown. Read-only: a rules file
+//! changes a verdict (README, "Your own agent"). The search box filters the tools. Pure: the tables
+//! and `Editor.tools_dyn` in, records out; only ordinary ids and `settings-*` styles, so a theme
+//! restyles it.
 
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const families = @import("../../entity/agent/families.zig");
+const mcp = @import("../../entity/agent/mcp.zig");
 const toolcenter = @import("../../entity/toolcenter/toolcenter.zig");
 const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
@@ -40,6 +42,34 @@ const SAYS = std.enums.EnumArray(Effect, []const u8).init(.{
     .consent = "Answers a question that is put to you",
 });
 
+/// What each of the app's tools does, for the person, in the order of `families.FAMILIES`.
+const DOES = [families.FAMILIES.len][2][]const u8{
+    .{ "netlist_read", "Reads a cell or a bench as a netlist" },
+    .{ "netlist_stage", "Proposes a changed circuit" },
+    .{ "edit_stage", "Proposes changes of a bench, a cell's parameters or a script" },
+    .{ "sim_run", "Simulates a bench" },
+    .{ "sim_search", "Searches for sizes that meet a bench's specs" },
+    .{ "job", "Waits for long work, or stops it" },
+    .{ "results_read", "Reads what a run measured" },
+    .{ "device_op", "Reads the operating point and the noise of a run's devices" },
+    .{ "waves_measure", "Measures a run's waveforms" },
+    .{ "pdk_devices", "Looks up the devices of your kits" },
+    .{ "gate_check", "Has Schemify check a finished block" },
+    .{ "editor_state", "Sees what is open, selected and proposed in the window" },
+    .{ "layout_check", "Checks a cell's layout" },
+    .{ "editor_show", "Shows you something in the window, or takes a picture of it" },
+    .{ "command_run", "Runs any other command of the window" },
+    .{ "netlist_files", "Writes and translates netlist files" },
+    .{ "topology", "Looks up proven circuits" },
+    .{ "store", "Finds and installs packages, simulators and kits" },
+    .{ "python", "Runs Python with Schemify's own packages" },
+    .{ "skill_read", "Reads the skills you keep" },
+};
+
+comptime {
+    for (DOES, families.FAMILIES) |d, f| assert(std.mem.eql(u8, d[0], f.name));
+}
+
 /// Appends the page under `dialog.settings.list` (the dialog is open on it).
 pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     assert(e.dialogs.open == .settings);
@@ -47,20 +77,19 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     var n: usize = 0;
     if (query.len == 0) {
         try head(w, a, &n, "What the agent may do");
-        try hint(w, a, &n, "Ask mode lets it only read. A line `allow`, `ask` or `deny` and " ++
-            "a tool's name in `~/.local/state/schemify/prompt/tools.rules` changes what is " ++
-            "below; a project's `.schemify/rules/tools.rules` can only make it stricter.");
+        try hint(w, a, &n, "In Ask mode it only reads. In Agent mode:");
         for (std.enums.values(Effect)) |ef| try effectRow(w, a, &n, ef, e);
     }
     try head(w, a, &n, "Its tools");
-    var shown = try toolRows(w, a, &n, query, &families.FAMILIES);
-    if (e.tools_dyn) |d| {
-        const rows = try a.alloc(Tool, d.rows.len);
-        for (rows, 0..) |*r, i| r.* = d.rows.get(i);
-        const more = try families.added(a, rows);
-        if (more.len > 0) try head(w, a, &n, "Tools your packages add");
-        shown += try toolRows(w, a, &n, query, more);
+    var shown: usize = 0;
+    for (DOES, &families.FAMILIES) |d, *f| {
+        if (!matches(query, d[0]) and !matches(query, d[1])) continue;
+        var worst: Verdict = .allow;
+        for (f.members) |m| worst = stricter(worst, families.rowOf(m));
+        try line(w, a, &n, worst, d[0], d[1]);
+        shown += 1;
     }
+    if (e.tools_dyn) |d| shown += try packageRows(w, a, &n, query, d);
     if (shown == 0) try hint(w, a, &n, "No tool matches.");
 }
 
@@ -80,29 +109,41 @@ fn usual(ef: Effect) Verdict {
     };
 }
 
-/// A row for each family `query` finds; how many.
-fn toolRows(
+/// A row for each package that adds tools `query` finds, with their names; how many.
+fn packageRows(
     w: *Writer,
     a: Allocator,
     n: *usize,
     query: []const u8,
-    list: []const families.Family,
+    d: *const toolcenter.Dynamic,
 ) Error!usize {
-    const pol: policy.Policy = .{};
     var shown: usize = 0;
-    for (list) |*f| {
-        const says = if (f.lead.len > 0) f.lead else families.member(f, "").?.line();
-        if (!matches(query, f.name) and !matches(query, says)) continue;
+    for (d.pkgs.items) |p| {
         var worst: Verdict = .allow;
-        for (f.members) |m| {
-            const v = policy.decide(families.rowOf(m), .agent, &pol, .{}).verdict;
-            if (@backingInt(v) > @backingInt(worst)) worst = v;
+        var names: std.ArrayList(u8) = .empty;
+        for (0..d.rows.len) |i| {
+            const t = d.rows.get(i);
+            if (t.source != .package or t.source.package != p.id or !mcp.offered(&t)) continue;
+            worst = stricter(worst, &t);
+            const dot = std.mem.indexOfScalar(u8, t.name, '.');
+            const own = if (dot) |x| t.name[x + 1 ..] else t.name;
+            const before = if (names.items.len > 0) ", " else "Its tools: ";
+            try names.print(a, "{s}{s}", .{ before, own });
         }
-        try line(w, a, n, worst, f.name, says);
+        std.mem.replaceScalar(u8, names.items, '_', ' ');
+        if (names.items.len == 0) continue;
+        if (!matches(query, p.who.name) and !matches(query, names.items)) continue;
+        if (shown == 0) try head(w, a, n, "Tools your packages add");
+        try line(w, a, n, worst, p.who.name, names.items);
         shown += 1;
     }
-    assert(shown <= list.len);
     return shown;
+}
+
+/// The stricter of `v` and what the policy says of a call of `t` by the agent.
+fn stricter(v: Verdict, t: *const Tool) Verdict {
+    const own = policy.decide(t, .agent, &.{}, .{}).verdict;
+    return if (@backingInt(own) > @backingInt(v)) own else v;
 }
 
 fn matches(query: []const u8, text: []const u8) bool {
@@ -127,18 +168,14 @@ fn line(
         .ask => "Asks you",
         .deny => "Never",
     };
-    const parts = [_]struct { text: []const u8, style: []const u8 }{
-        .{ .text = word, .style = if (v == .allow) "settings-free" else "settings-asks" },
-        .{ .text = name, .style = "settings-key" },
-        .{ .text = says, .style = "settings-says" },
-    };
-    for (parts, 0..) |p, k| {
-        if (p.text.len == 0) continue;
-        const cid = try std.fmt.allocPrint(a, "{s}.{d}", .{ id, k });
-        try rec.node(w, cid, "label", id);
-        try rec.attr(w, "label", p.text);
-        try rec.attr(w, "style", p.style);
+    const free = if (v == .allow) "settings-free" else "settings-asks";
+    try rec.label(w, try std.fmt.allocPrint(a, "{s}.0", .{id}), id, word, free);
+    if (name.len > 0) {
+        try rec.label(w, try std.fmt.allocPrint(a, "{s}.1", .{id}), id, name, "settings-tool");
     }
+    try rec.node(w, try std.fmt.allocPrint(a, "{s}.2", .{id}), "prose", id); // it may be long
+    try rec.attr(w, "value", says);
+    try rec.attr(w, "style", "settings-says");
 }
 
 fn head(w: *Writer, a: Allocator, n: *usize, text: []const u8) Error!void {

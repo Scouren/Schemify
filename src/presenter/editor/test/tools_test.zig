@@ -39,7 +39,7 @@ test "the page of the agent's tools says what it may do, and lists its tools and
     defer e.deinit();
     var dyn: toolcenter.Dynamic = .empty;
     defer dyn.deinit(gpa);
-    _ = (try dyn.add(gpa, 7, PKG, .read)).ok;
+    _ = (try dyn.addOf(gpa, 7, .{ .name = "importer" }, PKG, .read)).ok;
     e.tools_dyn = &dyn;
     var m: root.Model = .init(gpa);
     defer m.deinit();
@@ -52,15 +52,18 @@ test "the page of the agent's tools says what it may do, and lists its tools and
     for ([_][]const u8{ "Freely", "Asks you", "Never" }) |word| {
         try has(a, "  label \"{s}\"\n", .{word});
     }
-    // The tools as an agent is offered them, not the rows behind them; a package's by its name.
+    // The tools as an agent is offered them, not the rows behind them; a package with its own, and
+    // nothing of what a row tells the agent.
     try has(a, "  label \"netlist_stage\"\n", .{});
     try t.expect(!pt.has(a, "  label \"netlist.stage\"\n"));
-    try has(a, "  label \"netlist_import2\"\n", .{});
-    try has(a, "  label \"Import a SPICE netlist.\"\n", .{});
+    try has(a, "  value \"Proposes a changed circuit\"\n", .{});
+    try has(a, "  label \"importer\"\n", .{});
+    try has(a, "  value \"Its tools: import2\"\n", .{});
+    try t.expect(!pt.has(a, "Import a SPICE netlist."));
     // The search filters the tools; nothing else shows.
     try pt.run(&e, "settings.search", "import2");
     const found = try pt.present(&shell, &e, &m);
-    try t.expect(pt.has(found, "  label \"netlist_import2\"\n"));
+    try t.expect(pt.has(found, "  label \"importer\"\n"));
     try t.expect(!pt.has(found, "  label \"netlist_stage\"\n"));
     try t.expect(!pt.has(found, "  label \"What the agent may do\"\n"));
     // Another section shows no tool.

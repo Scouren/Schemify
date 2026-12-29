@@ -33,7 +33,7 @@ fn among(names: []const []const u8, name: []const u8) bool {
 
 /// Whether the client is offered package row `t`: not a provider row, which only the core tool of
 /// its capability calls, nor one its author calls deprecated.
-fn offered(t: *const Tool) bool {
+pub fn offered(t: *const Tool) bool {
     if (t.source == .command) return false;
     if (t.provides.len > 0 and !std.mem.eql(u8, t.provides, "script.run")) return false;
     return !std.mem.startsWith(u8, t.doc, "Deprecated");

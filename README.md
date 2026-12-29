@@ -73,6 +73,9 @@ conversation: a chat you open again goes on where it was. What it may do:
 
 - It changes a design only by staging: you see the change on the canvas and as a card, and accept it.
 - Its own tools (a shell, a file edit) ask you in the pane. *Ask* mode lets it read only.
+- Settings, *Agent's tools*, says what it does freely and what it asks you first. A line `allow`, `ask` or `deny` and a
+  tool's name ([`docs/spec/tools.md`](docs/spec/tools.md)) in `~/.local/state/schemify/prompt/tools.rules` changes that;
+  a project's `.schemify/rules/tools.rules` can only make it stricter.
 - In a private or NDA project only a program that can be kept from its own tools is started (Claude Code,
   OpenCode), and no picture leaves.
 - A program that runs files a project brings (hooks, plugins) is not started in a project you do not trust.
