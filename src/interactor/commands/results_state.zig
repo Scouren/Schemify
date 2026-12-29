@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const run_entity = @import("../../entity/run/run.zig");
+const wave = @import("../../entity/wave/wave.zig");
 
 const Jobs = run_entity.Jobs;
 const Results = run_entity.Results;
@@ -84,6 +85,40 @@ pub const Tables = struct {
     dir: []const u8,
     live: bool,
 };
+
+/// What job `j` of `t` has for `key` (its corner, its sample's number, its `name=value`s, each var
+/// once and as the number it came to), in `a`; null for the bench's own.
+// tidy: allow-fn(allocation-in-loop) a handful of vars, joined in the frame's arena
+pub fn keyText(a: Allocator, t: Tables, j: u32, key: Key) Allocator.Error!?[]const u8 {
+    const jobs = t.jobs;
+    switch (key) {
+        .config => return jobs.configOf(j),
+        .corner => return jobs.cornerOf(j),
+        .sample => {
+            const n = jobs.sample.items[j];
+            if (n == run_entity.limits.NO_SAMPLE) return null;
+            return try std.fmt.allocPrint(a, "{d:>4}", .{n}); // so that they sort as numbers
+        },
+        .vars => {},
+    }
+    const from, const to = jobs.assignRange(j);
+    if (from == to) return null;
+    var out: std.ArrayList(u8) = .empty;
+    for (from..to) |k| {
+        const x = jobs.assignment(@intCast(k));
+        const later = for (k + 1..to) |i| {
+            if (std.mem.eql(u8, jobs.assignment(@intCast(i)).name, x.name)) break true;
+        } else false;
+        if (later) continue; // the last one counts
+        var buf: [wave.si_max]u8 = undefined;
+        const v = for (t.results.vars, 0..) |n, i| {
+            if (std.mem.eql(u8, n, x.name)) break t.results.varValue(j, @intCast(i));
+        } else null;
+        const text = if (v) |y| wave.formatSi(&buf, y, 4) else x.value;
+        try out.print(a, "{s}{s}={s}", .{ if (out.items.len > 0) " " else "", x.name, text });
+    }
+    return out.items;
+}
 
 /// The pane's own state.
 pub const State = struct {

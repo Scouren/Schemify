@@ -12,9 +12,17 @@ const std = @import("std");
 const assert = std.debug.assert;
 const wave = @import("../../entity/wave/wave.zig");
 const decimate = @import("decimate.zig");
+const ticks_mod = @import("ticks.zig");
 
 const Allocator = std.mem.Allocator;
 const Vertex = decimate.Vertex;
+const TICKS_MAX = ticks_mod.TICKS_MAX;
+const DIGITS = ticks_mod.DIGITS;
+const digitsOf = ticks_mod.digitsOf;
+const niceTicks = ticks_mod.nice;
+const decadeTicks = ticks_mod.decades;
+const said = ticks_mod.said;
+const width = ticks_mod.width;
 
 /// Lanes drawn at most.
 pub const LANES_MAX = 8;
@@ -22,12 +30,10 @@ pub const LANES_MAX = 8;
 const LANES_DEFAULT = 4;
 /// Sweep steps drawn per lane at most.
 pub const STEPS_MAX = 16;
-/// Ticks per axis at most.
-const TICKS_MAX = 24;
+/// Significant digits of a y tick that fit beside the lanes.
+const DIGITS_MAX = 6;
 /// Label height, px.
-pub const TEXT_PX: f32 = 11;
-/// One label character's width, px (the bundled font's advance is 0.6 em).
-const CHAR_W: f32 = TEXT_PX * 0.6;
+pub const TEXT_PX = ticks_mod.TEXT_PX;
 /// Space left of the lanes (the y tick labels), px.
 const MARGIN_L: f32 = 62;
 /// Space above the lanes, px.
@@ -60,8 +66,8 @@ pub const Look = struct {
 pub const Kind = enum(u8) { grid, frame, cursor };
 /// One line segment.
 const Seg = struct { a: Vertex, b: Vertex, kind: Kind };
-/// Vertices `first .. first + n` of `verts` are one polyline of lane `lane`; a vertex that is not
-/// finite is a gap in it.
+/// Vertices `first .. first + n` of `verts` are one polyline in the colour of lane `lane`; a vertex
+/// that is not finite is a gap in it.
 pub const Line = struct { first: u32, n: u32, lane: u8 };
 /// What a label says: `tick` and `axis` are dim, `cursor` a cursor's place, `name` and `readout`
 /// take their lane's colour.
@@ -97,6 +103,8 @@ pub const Input = struct {
     hover: ?f32 = null,
     /// The x range being dragged over, dock px.
     band: ?[2]f32 = null,
+    /// The runs the plot's steps are of, in order: a colour each, and their names over the lane.
+    runs: []const wave.Run = &.{},
 };
 
 /// The dock's lists, rebuilt by `build`.
@@ -252,15 +260,15 @@ pub const Dock = struct {
         });
         try d.box(gpa, rect);
         const sy = wave.Scale.init(a.lo, a.hi, a.scale, rect[3], rect[1]);
-        try d.yTicks(gpa, sy, rect, at.k);
+        const base = try d.yTicks(gpa, sy, rect, at.k);
         const own = p.vars[col].name;
-        var nb: [128]u8 = undefined;
+        var nb: [160]u8 = undefined;
         const name = switch (at.pick.part) {
             .real => if (log) std.fmt.bufPrint(&nb, "|{s}|", .{own}) catch own else own,
             .db => std.fmt.bufPrint(&nb, "{s} dB", .{own}) catch own,
             .phase => std.fmt.bufPrint(&nb, "{s} deg", .{own}) catch own,
         };
-        try d.put(gpa, .{ rect[0], at.y[0] + 1 }, .name, at.k, name);
+        try d.head(gpa, in, at, name, base);
         const sc: decimate.Scales = .{ .x = sx, .y = sy };
         for (steps(p)) |st| {
             const first: u32 = @intCast(d.verts.items.len);
@@ -268,9 +276,44 @@ pub const Dock = struct {
             try decimate.decimate(gpa, xs, ys[st.start..st.end], sc, &d.verts);
             try d.clip(gpa, first);
             const n: u32 = @intCast(d.verts.items.len - first);
-            if (n > 1) try d.lines.append(gpa, .{ .first = first, .n = n, .lane = at.k });
+            if (n < 2) continue;
+            var color = at.k;
+            for (in.runs, 0..) |run, i| if (run.from <= st.start) {
+                color = @intCast(i % LANES_MAX);
+            };
+            try d.lines.append(gpa, .{ .first = first, .n = n, .lane = color });
         }
         try d.readout(gpa, in, ys, at, unitOf(p, at.pick));
+    }
+
+    /// The words over lane `at`: its name, what its ticks count from when that is not 0, and the
+    /// runs in the colours of their curves, as many as there is room for.
+    fn head(
+        d: *Dock,
+        gpa: Allocator,
+        in: Input,
+        at: LaneAt,
+        name: []const u8,
+        base: Base,
+    ) Allocator.Error!void {
+        const y = at.y[0] + 1;
+        var x = d.x_px[0];
+        const role: Role = if (in.runs.len > 0) .axis else .name;
+        try d.put(gpa, .{ x, y }, role, at.k, name);
+        x += width(name);
+        if (base.digits > 0) {
+            var buf: [wave.si_max + 8]u8 = undefined;
+            var w: std.Io.Writer = .fixed(&buf);
+            said(&w, " from ", base.value, base.digits, unitOf(in.plot, at.pick));
+            try d.put(gpa, .{ x, y }, role, at.k, w.buffered());
+            x += width(w.buffered());
+        }
+        for (in.runs, 0..) |run, i| {
+            x += 2 * ticks_mod.CHAR_W;
+            if (x + width(run.name) > d.x_px[1]) return;
+            try d.put(gpa, .{ x, y }, .name, @intCast(i % LANES_MAX), run.name);
+            x += width(run.name);
+        }
     }
 
     /// The range of `ys` over the x in view: the samples there, and the curve where it enters and
@@ -281,8 +324,8 @@ pub const Dock = struct {
         const m = wave.extent(xs, ys, steps(p), lo, hi);
         var out = [2]f64{ m.min, m.max };
         for (steps(p)) |st| for ([_]f64{ lo, hi }) |x| {
-            const y = interpolate(xs[st.start..st.end], ys[st.start..st.end], x) orelse continue;
-            out = .{ @min(out[0], y), @max(out[1], y) };
+            const y = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], x);
+            if (y) |v| out = .{ @min(out[0], v), @max(out[1], v) };
         };
         if (log and out[0] <= 0) out[0] = (positiveRange(ys) orelse return null)[0];
         return if (out[0] <= out[1]) out else null;
@@ -317,14 +360,19 @@ pub const Dock = struct {
         }
     }
 
-    /// Grid lines and right-aligned labels at the nice values of lane rect `r`; a range with none
-    /// inside is labelled at its ends.
-    fn yTicks(d: *Dock, gpa: Allocator, sy: wave.Scale, r: [4]f32, k: u8) Allocator.Error!void {
+    /// The value the labels of a lane count from, which takes `digits` to tell; 0 digits: 0.
+    const Base = struct { value: f64 = 0, digits: usize = 0 };
+
+    /// Grid lines and right-aligned labels at the nice values of lane rect `r`. The labels of a
+    /// nearly constant curve would all read the same, or not fit: they count from the lowest one.
+    fn yTicks(d: *Dock, gpa: Allocator, sy: wave.Scale, r: [4]f32, k: u8) Allocator.Error!Base {
         var ticks: [TICKS_MAX]f64 = undefined;
         const lo, const hi = .{ sy.value(r[3]), sy.value(r[1]) };
         const want: usize = @max(3, @as(usize, @intFromFloat((r[3] - r[1]) / 24)));
         const decades = sy.scale == .log and hi >= lo * 100;
         const all = if (decades) decadeTicks(lo, hi, &ticks) else niceTicks(lo, hi, want, &ticks);
+        const digits = digitsOf(all);
+        const base: Base = if (digits > DIGITS_MAX) .{ .value = all[0], .digits = digits } else .{};
         var last = r[3] + TEXT_PX;
         for (all) |t| {
             const y = sy.px(t);
@@ -333,9 +381,10 @@ pub const Dock = struct {
             if (last - y < TEXT_PX) continue; // its label would lie on the one below
             last = y;
             var buf: [wave.si_max]u8 = undefined;
-            const s = wave.formatSi(&buf, t, 4);
+            const s = wave.formatSi(&buf, t - base.value, @min(digits, DIGITS_MAX));
             try d.put(gpa, .{ r[0] - 4 - width(s), y - TEXT_PX / 2 }, .tick, k, s);
         }
+        return base;
     }
 
     /// Where the cursors stand, dock px: A and B, or the pointer.
@@ -372,18 +421,18 @@ pub const Dock = struct {
         };
         var v: [2]?f64 = .{ null, null };
         for (in.at, &v) |x, *o| if (x) |t| {
-            o.* = interpolate(xs[st.start..st.end], ys[st.start..st.end], t);
+            o.* = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], t);
         };
         var buf: [160]u8 = undefined;
         var w: std.Io.Writer = .fixed(&buf);
         if (in.at[0] == null and in.at[1] == null) {
             const px = d.cursors(in)[0] orelse return;
             const x = d.xScale().value(px);
-            const y = interpolate(xs[st.start..st.end], ys[st.start..st.end], x) orelse return;
-            said(&w, "", y, unit);
+            const y = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], x) orelse return;
+            said(&w, "", y, DIGITS, unit);
         }
-        for (v, [2][]const u8{ "A ", "B " }) |x, name| if (x) |y| said(&w, name, y, unit);
-        if (v[0]) |a| if (v[1]) |b| said(&w, "B-A ", b - a, unit);
+        for (v, [2][]const u8{ "A ", "B " }) |x, name| if (x) |y| said(&w, name, y, DIGITS, unit);
+        if (v[0]) |a| if (v[1]) |b| said(&w, "B-A ", b - a, DIGITS, unit);
         const s = w.buffered();
         if (s.len > 0) try d.put(gpa, .{ d.x_px[1] - width(s), at.y[0] + 1 }, .readout, at.k, s);
     }
@@ -399,6 +448,7 @@ pub const Dock = struct {
             decadeTicks(d.x_range[0], d.x_range[1], &ticks)
         else
             niceTicks(d.x_range[0], d.x_range[1], want, &ticks);
+        const digits = digitsOf(xticks);
         const name_w = width(x0.name);
         var last: f32 = 0; // where the label before ends
         for (xticks) |t| {
@@ -410,7 +460,7 @@ pub const Dock = struct {
             }
             var buf: [wave.si_max + 8]u8 = undefined;
             var w: std.Io.Writer = .fixed(&buf);
-            said(&w, "", t, x0.kind.unit());
+            said(&w, "", t, digits, x0.kind.unit());
             const s = w.buffered();
             const at = x - width(s) / 2;
             if (at < last or at + width(s) > d.x_px[1] - name_w - 6) continue; // the axis's name
@@ -424,7 +474,7 @@ pub const Dock = struct {
             const px = c orelse continue;
             var buf: [wave.si_max + 8]u8 = undefined;
             var w: std.Io.Writer = .fixed(&buf);
-            said(&w, name, sx.value(px), x0.kind.unit());
+            said(&w, name, sx.value(px), DIGITS, x0.kind.unit());
             const s = w.buffered();
             const at = std.math.clamp(px - width(s) / 2, from, @max(in.size[0] - width(s), from));
             try d.put(gpa, .{ at, bottom + 17 }, .cursor, 0, s);
@@ -455,25 +505,6 @@ pub const Dock = struct {
         try d.labels.append(gpa, l);
     }
 };
-
-/// The width of label `s`, about.
-fn width(s: []const u8) f32 {
-    const n = std.unicode.utf8CountCodepoints(s) catch s.len;
-    return CHAR_W * @as(f32, @floatFromInt(n));
-}
-
-/// `<name><value><unit>` after two spaces when something is written already.
-fn said(w: *std.Io.Writer, name: []const u8, v: f64, unit: []const u8) void {
-    var buf: [wave.si_max]u8 = undefined;
-    const gap = if (w.end > 0) "  " else "";
-    const bare = std.mem.eql(u8, unit, "dB") or std.mem.eql(u8, unit, "deg"); // no prefix to these
-    const text = if (bare)
-        std.fmt.bufPrint(&buf, "{d:.2}", .{std.math.clamp(v, -1e9, 1e9)}) catch ""
-    else
-        wave.formatSi(&buf, v, 4);
-    // tidy: allow(swallowed-error) the buffers hold what is written into them
-    w.print("{s}{s}{s}{s}{s}", .{ gap, name, text, if (bare) " " else "", unit }) catch {};
-}
 
 /// The unit of what `pick` shows.
 fn unitOf(p: *const wave.RawPlot, pick: Pick) []const u8 {
@@ -560,21 +591,6 @@ fn positiveRange(x: []const f64) ?[2]f64 {
     return if (lo > hi) null else .{ lo, hi };
 }
 
-/// Ticks at the powers of ten inside `[lo, hi]` (at most `TICKS_MAX`, the decades thinned).
-fn decadeTicks(lo: f64, hi: f64, out: *[TICKS_MAX]f64) []const f64 {
-    assert(lo > 0);
-    assert(lo < hi);
-    var e = @ceil(std.math.log10(lo) - 1e-9);
-    const top = std.math.log10(hi) + 1e-9;
-    const stride: f64 = @max(1, @ceil((top - e + 1) / TICKS_MAX));
-    var n: usize = 0;
-    while (e <= top and n < TICKS_MAX) : (e += stride) {
-        out[n] = std.math.pow(f64, 10, e);
-        n += 1;
-    }
-    return out[0..n];
-}
-
 /// The finite range `[lo, hi]` of `ys`; null when no sample is finite.
 pub fn range(ys: []const f64) ?[2]f64 {
     var lo: f64 = std.math.inf(f64);
@@ -585,34 +601,6 @@ pub fn range(ys: []const f64) ?[2]f64 {
         hi = @max(hi, y);
     }
     return if (lo > hi) null else .{ lo, hi };
-}
-
-/// Ticks of 1, 2 or 5 times a power of ten inside `[lo, hi]`, about `want` of them, in `out`.
-fn niceTicks(lo: f64, hi: f64, want: usize, out: *[TICKS_MAX]f64) []const f64 {
-    assert(lo < hi);
-    const raw = (hi - lo) / @as(f64, @floatFromInt(@max(want, 1)));
-    const mag = std.math.pow(f64, 10, @floor(std.math.log10(raw)));
-    const m = raw / mag;
-    const step = mag * @as(f64, if (m < 1.5) 1 else if (m < 3) 2 else if (m < 7) 5 else 10);
-    var t = @ceil(lo / step) * step;
-    var n: usize = 0;
-    while (t <= hi + step * 1e-9 and n < TICKS_MAX) : (n += 1) {
-        out[n] = if (@abs(t) < step * 1e-9) 0 else t;
-        t += step;
-    }
-    return out[0..n];
-}
-
-/// `y` at `x` by linear interpolation over ascending `xs`; null outside them or on a
-/// non-finite neighbour.
-pub fn interpolate(xs: []const f64, ys: []const f64, x: f64) ?f64 {
-    assert(xs.len == ys.len);
-    if (xs.len == 0 or xs[0] > xs[xs.len - 1] or x < xs[0] or x > xs[xs.len - 1]) return null;
-    const hi = @min(wave.partitionLess(xs, x), xs.len - 1);
-    if (hi == 0 or xs[hi] == x) return if (std.math.isFinite(ys[hi])) ys[hi] else null;
-    const t = (x - xs[hi - 1]) / (xs[hi] - xs[hi - 1]);
-    const y = ys[hi - 1] + (ys[hi] - ys[hi - 1]) * t;
-    return if (std.math.isFinite(y)) y else null;
 }
 
 const RAW = "Title: t\nDate: d\nPlotname: Transient Analysis\nFlags: real\n" ++
@@ -711,21 +699,6 @@ test "a dock too small or a plot without an x span draws nothing" {
     try t.expectEqual(@as(usize, 0), d.lines.items.len);
 }
 
-test "nice ticks and interpolation" {
-    const t = std.testing;
-    var buf: [TICKS_MAX]f64 = undefined;
-    const ticks = niceTicks(0, 1, 5, &buf);
-    try t.expectEqual(@as(usize, 6), ticks.len);
-    try t.expectEqual(@as(f64, 0), ticks[0]);
-    try t.expectApproxEqAbs(@as(f64, 1), ticks[5], 1e-12);
-    const xs = [_]f64{ 0, 1, 2 };
-    const ys = [_]f64{ 0, 10, 0 };
-    try t.expectEqual(@as(?f64, 5), interpolate(&xs, &ys, 0.5));
-    try t.expectEqual(@as(?f64, null), interpolate(&xs, &ys, 3));
-    var b: [wave.si_max]u8 = undefined;
-    try t.expectEqualStrings("500\u{b5}", wave.formatSi(&b, 5e-4, 4));
-}
-
 test "an AC plot is a dB lane and a phase lane per signal over a log frequency axis" {
     const t = std.testing;
     const a = t.allocator;
@@ -759,11 +732,7 @@ test "an AC plot is a dB lane and a phase lane per signal over a log frequency a
     // The pole: 0 dB at the low end, -60 dB three decades above it; phase heads to -90.
     try t.expect(d.lanes.items[0].hi < 5 and d.lanes.items[0].lo < -55);
     try t.expect(d.lanes.items[1].lo < -85 and d.lanes.items[1].hi < 5);
-    // Decade ticks: 10 Hz, 100 Hz, ... labelled in SI.
-    var ticks: [TICKS_MAX]f64 = undefined;
-    const dec = decadeTicks(1, 1e6, &ticks);
-    try t.expectEqual(@as(usize, 7), dec.len);
-    var found = false;
+    var found = false; // 10 Hz, 100 Hz, ... labelled in SI
     for (d.labels.items) |l| found = found or std.mem.eql(u8, d.str(l), "1kHz");
     try t.expect(found);
     var names: usize = 0;
@@ -778,6 +747,50 @@ test "phase is unwrapped" {
     unwrap(&deg);
     try std.testing.expectEqual(@as(f64, 185), deg[1]);
     try std.testing.expectEqual(@as(f64, 200), deg[2]);
+}
+
+fn has(d: *const Dock, role: Role, text: []const u8) bool {
+    for (d.labels.items) |l| if (l.role == role and std.mem.eql(u8, d.str(l), text)) return true;
+    return false;
+}
+
+test "ticks of a nearly constant curve differ: more digits, else counted from the lowest" {
+    const t = std.testing;
+    var diag: wave.Diag = .init(t.allocator);
+    const vars = [_]wave.Variable{
+        .{ .name = "v-sweep", .kind = .voltage }, .{ .name = "v(ib)", .kind = .voltage },
+    };
+    var d: Dock = .{};
+    defer d.deinit(t.allocator);
+    for ([_]f64{ 1e-4, 1e-8 }, 0..) |rise, i| {
+        const re = try t.allocator.dupe(f64, &.{ 0, 1, 0.366, 0.366 + rise });
+        var plot = try wave.RawPlot.fromColumns(t.allocator, "DC", &vars, re, &.{}, &diag);
+        defer plot.deinit(t.allocator);
+        try d.build(t.allocator, .{ .plot = &plot, .shown = &.{}, .size = .{ 600, 200 } });
+        for (d.labels.items, 0..) |x, k| for (d.labels.items[0..k]) |y| {
+            const same = x.role == .tick and y.role == .tick and x.at[0] < 62 and y.at[0] < 62;
+            try t.expect(!same or !std.mem.eql(u8, d.str(x), d.str(y)));
+        };
+        try t.expect(has(&d, .tick, if (i == 0) "366.02m" else "2n"));
+        try t.expectEqual(i == 1, has(&d, .name, " from 366mV"));
+    }
+}
+
+test "the curves of several runs have a colour each and their names over the lane" {
+    const t = std.testing;
+    var plot = try fixture(t.allocator);
+    defer plot.deinit(t.allocator);
+    var d: Dock = .{};
+    defer d.deinit(t.allocator);
+    const steps = [_]wave.Step{ .{ .start = 0, .end = 1 }, .{ .start = 1, .end = 3 } };
+    var two = plot;
+    two.steps = &steps;
+    const runs = [_]wave.Run{ .{ .name = "ff", .from = 0 }, .{ .name = "tt", .from = 1 } };
+    const in: Input = .{ .plot = &two, .shown = &.{2}, .size = .{ 600, 200 }, .runs = &runs };
+    try d.build(t.allocator, in);
+    try t.expectEqual(@as(usize, 1), d.lines.items.len); // one point is no curve
+    try t.expectEqual(@as(u8, 1), d.lines.items[0].lane);
+    try t.expect(has(&d, .axis, "v(b)") and has(&d, .name, "ff") and has(&d, .name, "tt"));
 }
 
 test "a zoomed dock fits its lanes to what is in view and cuts the curves at its edges" {

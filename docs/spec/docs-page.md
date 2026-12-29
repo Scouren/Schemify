@@ -126,8 +126,9 @@ A ```` ```plot ```` fence holds one calculator-mode expression ([expr.md](expr.m
 `db(v(out))`). The page splits the prose block at the fence and puts a graph slot there, drawn
 from the results the Results pane shows when the page's cell is their bench or a cell below it.
 The slot is a `graph` node of style `docs-graph` (170 px), autoscaled, with one curve per finished
-job of the run: every sweep point, corner and Monte Carlo sample (the selected job's first; at most
-16 jobs), each on the last dataset of its job's raw file that evaluates the expression. A complex
+job of the run: every sweep point, corner and Monte Carlo sample (at most 16 jobs, the selected one
+among them), each on the last dataset of its job's raw file that evaluates the expression. Several
+jobs have a colour each, and over the graph what tells them apart (`ff`, `ss`, `tt`). A complex
 result (`v(out)` of an AC analysis) is two lanes, dB and phase. Without results the slot says
 `no results yet`; an expression that does not evaluate, or is a number and no curve, says why
 instead of a graph. A page draws at most 8 graphs. A click on a slot opens its block's text.

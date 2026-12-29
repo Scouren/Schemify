@@ -61,6 +61,8 @@ pub const window = axis.window;
 /// The least and the largest sample, and those with x in a range.
 pub const span = axis.span;
 pub const extent = axis.extent;
+/// See `axis.interpolate`.
+pub const interpolate = axis.interpolate;
 /// The axis that covers a range, with room beside it.
 pub const fitRange = axis.fitRange;
 /// Count of the leading samples below a value (binary search).
@@ -76,6 +78,8 @@ pub const Variable = plot.Variable;
 pub const VarKind = plot.VarKind;
 /// One sweep step.
 pub const Step = plot.Step;
+/// A run whose curve is among a plot's steps.
+pub const Run = plot.Run;
 /// Why a file could not be read.
 pub const RawError = plot.RawError;
 /// Every reader failure, allocation included.

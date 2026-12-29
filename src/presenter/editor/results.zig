@@ -83,7 +83,7 @@ fn columns(a: Allocator, e: *const Editor, t: rs.Tables) Error!Columns {
     for (std.enums.values(rs.Key)) |k| {
         var len: usize = 0;
         for (0..@min(t.jobs.len(), ROWS_MAX)) |j| {
-            const text = try order.keyText(a, t, @intCast(j), k) orelse continue;
+            const text = try rs.keyText(a, t, @intCast(j), k) orelse continue;
             len = @max(len, text.len);
         }
         if (len > 0) try keys.append(a, .{ .of = k, .wide = len > NARROW });
@@ -361,7 +361,7 @@ fn row(w: *Writer, a: Allocator, t: rs.Tables, c: Columns, j: u32, sel: bool) Er
     try rec.attr(w, "command", "results.pick");
     try rec.attr(w, "style", if (sel) "results-pick-sel" else "results-pick");
     for (c.keys) |k| {
-        const text = try order.keyText(a, t, j, k.of) orelse "-";
+        const text = try rs.keyText(a, t, j, k.of) orelse "-";
         const id = try fmt(a, "{s}.{s}", .{ rid, @tagName(k.of) });
         try rec.label(w, id, rid, std.mem.trimStart(u8, text, " "), cell(k.wide));
     }
@@ -382,7 +382,7 @@ fn bestRow(w: *Writer, a: Allocator, e: *const Editor, t: rs.Tables, c: Columns)
     try rec.attr(w, "command", "results.pick");
     try rec.attr(w, "style", "results-pick");
     for (c.keys) |k| {
-        const text = try order.keyText(a, t, b.job, k.of) orelse "-";
+        const text = try rs.keyText(a, t, b.job, k.of) orelse "-";
         try rec.label(w, try fmt(a, "{s}.{t}", .{ rid, k.of }), rid, text, cell(k.wide));
     }
     try jobCells(w, a, t, c, b.job, rid);

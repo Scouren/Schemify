@@ -203,8 +203,8 @@ pub fn span(x: []const f64, scale: AxisScale) MinMax {
 }
 
 /// Min and max of `ys` over the samples whose x is in `[x_lo, x_hi]`, step by step (`steps`
-/// partition the columns); a step whose x is not ascending is taken whole. `MinMax.empty`
-/// when nothing is in range. Used by autoscale.
+/// partition the columns, x running one way in each). `MinMax.empty` when nothing is in range. Used
+/// by autoscale.
 pub fn extent(xs: []const f64, ys: []const f64, steps: []const Step, x_lo: f64, x_hi: f64) MinMax {
     assert(xs.len == ys.len);
     var all = MinMax.empty;
@@ -219,6 +219,9 @@ pub fn extent(xs: []const f64, ys: []const f64, steps: []const Step, x_lo: f64, 
         if (x.len == 0 or x[0] <= x[x.len - 1]) {
             a = partitionLess(x, x_lo);
             b = @max(a, partitionLessEq(x, x_hi));
+        } else { // a sweep that runs downwards
+            a = std.sort.partitionPoint(f64, x, x_hi, above);
+            b = @max(a, std.sort.partitionPoint(f64, x, x_lo, atLeast));
         }
         const m = expr.minmax(y[a..b]);
         all.min = @min(all.min, m.min);
@@ -227,6 +230,14 @@ pub fn extent(xs: []const f64, ys: []const f64, steps: []const Step, x_lo: f64, 
     assert(!std.math.isNan(all.min));
     assert(!std.math.isNan(all.max));
     return all;
+}
+
+fn above(v: f64, x: f64) bool {
+    return x > v;
+}
+
+fn atLeast(v: f64, x: f64) bool {
+    return x >= v;
 }
 
 /// Count of the leading `x < v` (Rust `partition_point(|x| x < v)`; NaN compares false).
@@ -253,6 +264,26 @@ pub fn partitionLessEq(x: []const f64, v: f64) usize {
     }
     assert(lo <= x.len);
     return lo;
+}
+
+/// `y` at `x` by linear interpolation over `xs`, which ascend or (a sweep may run downwards)
+/// descend; null outside them or on a non-finite neighbour.
+pub fn interpolate(xs: []const f64, ys: []const f64, x: f64) ?f64 {
+    assert(xs.len == ys.len);
+    if (xs.len == 0) return null;
+    const a, const b = .{ xs[0], xs[xs.len - 1] };
+    if (!(x >= @min(a, b) and x <= @max(a, b))) return null;
+    const before = struct {
+        fn f(c: struct { f64, bool }, v: f64) bool {
+            return if (c[1]) v > c[0] else v < c[0];
+        }
+    }.f;
+    const at = std.sort.partitionPoint(f64, xs, .{ x, a > b }, before);
+    const hi = @min(at, xs.len - 1);
+    if (hi == 0 or xs[hi] == x) return if (std.math.isFinite(ys[hi])) ys[hi] else null;
+    const t = (x - xs[hi - 1]) / (xs[hi] - xs[hi - 1]);
+    const y = ys[hi - 1] + (ys[hi] - ys[hi - 1]) * t;
+    return if (std.math.isFinite(y)) y else null;
 }
 
 /// `v` or `log10 v`.
@@ -346,4 +377,18 @@ test "extent respects window and steps" {
     try testing.expectEqual(MinMax{ .min = -4, .max = 9 }, extent(&xs, &ys, &all, 0, 2));
     const first = [_]Step{.{ .start = 0, .end = 3 }};
     try testing.expectEqual(MinMax.empty, extent(&xs, &ys, &first, 5, 6));
+    const down = [_]f64{ 0, -1, -2, -3, -4, -5 }; // a sweep that runs downwards
+    try testing.expectEqual(MinMax{ .min = -1, .max = 7 }, extent(&down, &ys, &all, -2, -0.5));
+    try testing.expectEqual(MinMax.empty, extent(&down, &ys, &all, 1, 2));
+}
+
+test "a value between two samples, of a sweep up or down" {
+    const t = testing;
+    const xs = [_]f64{ 0, 1, 2 };
+    const ys = [_]f64{ 0, 10, 0 };
+    try t.expectEqual(@as(?f64, 5), interpolate(&xs, &ys, 0.5));
+    try t.expectEqual(@as(?f64, null), interpolate(&xs, &ys, 3));
+    const down = [_]f64{ 0, -0.1, -0.2 };
+    try t.expectEqual(@as(?f64, 5), interpolate(&down, &ys, -0.05));
+    try t.expectEqual(@as(?f64, 0), interpolate(&down, &ys, -0.2));
 }

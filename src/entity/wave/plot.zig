@@ -13,6 +13,8 @@ const text = @import("../text/text.zig");
 const Allocator = std.mem.Allocator;
 /// One sweep step `[start, end)`: expr's type, so the calculator borrows `steps` as is.
 pub const Step = expr.Step;
+/// A run whose curve is among the steps of a plot: its name, and its first sample.
+pub const Run = struct { name: []const u8, from: u32 };
 
 /// Why a `.raw` file could not be read; details in the `Diag`.
 pub const RawError = error{ Empty, Header, Truncated, Values, NoPlots };
