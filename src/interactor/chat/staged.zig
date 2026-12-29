@@ -109,6 +109,19 @@ pub fn accept(c: *Chat, e: *Editor, card: *Card) !bool {
     return false;
 }
 
+/// The cards of accepted changes a restore of the design took back say so.
+pub fn undone(c: *Chat, e: *Editor) !void {
+    const a = e.frame.allocator();
+    for (c.pane.cards.items) |*card| {
+        if (card.state != .accepted and card.state != .auto) continue;
+        const stands = if (card.file) |f| there: {
+            const abs = try std.fs.path.resolve(a, &.{ c.setup.root, card.path });
+            break :there harness.undo.baseOf(try harness.undo.readOld(c.ctx.io, a, abs)) != f.base;
+        } else try stacks.stands(e, card);
+        if (!stands) card.state = .undone;
+    }
+}
+
 /// The bar's Accept all or Reject all: the open cards it stands under, and nothing else. A file
 /// whose card is cut and that was not opened is not accepted here: its own Accept is.
 pub fn decideAll(c: *Chat, e: *Editor, yes: bool) !void {

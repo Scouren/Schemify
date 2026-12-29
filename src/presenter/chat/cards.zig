@@ -67,10 +67,12 @@ fn card(w: *Writer, in: view.Inputs, c: Card, k: u32) Writer.Error!void {
         .accepted => "Accepted",
         .rejected => "Rejected",
         .auto => view.AUTO,
+        .undone => "Taken back",
     };
     const state = view.print(&buf, "{s}.state", .{h});
     try view.label(w, state, h, "chat-card-state", said);
-    if (c.state == .rejected or c.file != null) return; // Restore takes a written file back
+    // Restore takes a written file back.
+    if (c.state == .rejected or c.state == .undone or c.file != null) return;
     var n_id: [32]u8 = undefined;
     const undo = view.print(&n_id, "agent.undo.{d}", .{k});
     const many = c.stages.len > 1; // each is an undo entry of its own

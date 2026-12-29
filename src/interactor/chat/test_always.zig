@@ -57,7 +57,7 @@ test "Always: the card says what it grants; the click grants that and answers th
     const id = try ask(&w, v);
     const arg = try mark(&w, v, id);
     try t.expect(try button(&w, arg));
-    try t.expect(w.drawn("label \"Yes, always allow tools.list in this chat\"")); // whole
+    try t.expect(w.drawn("value \"Yes, always allow tools.list in this chat\"")); // whole
     try w.click(.agent_allow, arg);
     try t.expectEqual(.ok, World.ask(v, id)[0]);
     try t.expectEqual(@as(usize, 1), v.h.grants.list().len);

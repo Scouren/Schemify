@@ -478,6 +478,18 @@ test "going back to a message by the mouse: Undo under it, Escape, the tick off,
         }
     }.f);
     try t.expect(!composed(w.sc(), "core.agent.restore.b0"));
+    // The design alone: it is taken back, and the question is answered.
+    try t.expectEqual(1, w.chat().h.undos.items.len);
+    s = try w.click(&s, "core.agent.restore.0");
+    try t.expectEqual(0, w.chat().h.undos.items.len);
+    try t.expectEqual(null, w.chat().pane.back);
+    try t.expectEqual(@as(u32, 2), rows(&w).len());
+    s = try w.click(&s, "agent.edit.0");
+    s = try w.until(struct {
+        fn f(x: *World) bool {
+            return composed(x.sc(), "core.agent.restore.c0") and !x.sc().ed.flags.ui_stale;
+        }
+    }.f);
     _ = try w.click(&s, "core.agent.restore.c0");
     try t.expectEqual(@as(u32, 0), rows(&w).len());
     try t.expectEqualStrings("size it", w.chat().pane.draft.items);
@@ -1543,6 +1555,40 @@ test "a long log: Page Up, Jump to latest with what came since, and find goes to
     try t.expect(row.y0 >= pane.y0 - 1 and row.y1 <= pane.y1 + 1);
 }
 
+test "find goes to the match itself, in an answer longer than the pane and in a folded message" {
+    var w: World = undefined;
+    try w.init(&.{}, true);
+    defer w.deinit();
+    _ = try openPane(&w);
+    const c = &w.chat().conv;
+    var said: std.Io.Writer.Allocating = .init(w.arena.allocator());
+    for (0..60) |i| try said.writer.print("line {d}.\n\n", .{i});
+    _ = try c.rows.push(t.allocator, .user, .ok, said.written(), "");
+    _ = try c.rows.push(t.allocator, .text, .ok, said.written(), "");
+    try t.expect(try w.sc().ed.chat.pushClick(t.allocator, .agent_toggle, "find"));
+    // The answer's, then the message's, which opens for it; then a word both have 60 times.
+    const steps = [_][3][]const u8{
+        .{ "find?line 40.", "agent.r1", "2 of 2" }, .{ "find_prev", "agent.r0", "1 of 2" },
+        .{ "find?line", "agent.r1", "120 of 120" }, .{ "find_next", "agent.r0", "1 of 120" },
+    };
+    for (steps) |x| {
+        const typed = std.mem.startsWith(u8, x[0], "find?");
+        const cmd: editor.Cmd = if (typed) .agent_pick else .agent_toggle;
+        try t.expect(try w.sc().ed.chat.pushClick(t.allocator, cmd, x[0]));
+        // In one recording: a new one lays the window out anew.
+        const four = "frame\nframe\nframe\nframe\n";
+        const script = "frame\nviewport 800 600\n" ++ four ++ four ++ four ++ four;
+        const s = try replay.runWith(&w.app, script, World.REAL);
+        try t.expectEqualStrings(x[2], labelOf(w.sc(), "agent.find.count"));
+        const pane = try rectOf(&s, w.sc(), "agent.log");
+        const y = (try rectOf(&s, w.sc(), x[1])).y0 + w.sc().chrome.select.mark.?.y;
+        if (y >= pane.y0 and y + 16 <= pane.y1) continue;
+        std.debug.print("{s}: {d} in {any}\n", .{ x[0], y, pane });
+        return error.OutOfSight;
+    }
+    try t.expect(w.chat().pane.opened().isSet(0));
+}
+
 test "a click on the round button scrolls and opens nothing under it" {
     var w: World = undefined;
     try w.init(&.{}, true);
@@ -1827,9 +1873,10 @@ test "Alt+Y with Always on the card allows once and grants nothing" {
     const row = (try v.rows.push(v.gpa, .ask, .running, r.ask.why, "")).?;
     v.rows.rows.items(.ask)[row] = r.ask.id;
     for (0..4) |_| _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\n");
+    const always = w.sc().tables.nodes.find(w.sc().strings.find("core.agent.ask.o2.said").?).?;
     try t.expectEqualStrings(
         "Yes, always allow tools.list in this chat",
-        labelOf(w.sc(), "core.agent.ask.o2.t"),
+        w.sc().strings.get(w.sc().tables.nodes.items(.value)[always]),
     );
     try typeAt(&w, 100, "frame\n");
     try typeAt(&w, 200, "press 28 alt\nframe\n");

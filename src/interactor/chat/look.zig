@@ -1,5 +1,5 @@
 //! Find in the shown conversation (U3): the words looked for and which match is shown. The scan
-//! is the presenter's (`find.matches`); a match inside a folded turn or run of reads opens it.
+//! is the presenter's (`find.zig`); a match inside a folded turn, run of reads or message opens it.
 //! Allocation failure is the only error.
 
 const std = @import("std");
@@ -7,12 +7,10 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const chat = @import("../../entity/chat/port.zig");
 const pane = chat.pane;
-const harness = @import("../harness/harness.zig");
 const editor = @import("../commands/editor.zig");
 const presenter = @import("../../presenter/chat/chat.zig");
 const Chat = @import("chat.zig").Chat;
 
-const ROWS_MAX = harness.transcript.ROWS_MAX + 1;
 /// Bytes of words kept.
 const WORDS_MAX = 256;
 
@@ -64,25 +62,25 @@ fn show(p: *chat.Pane, bit: u32) void {
     if (bit < pane.Rows.bit_length and !p.opened().isSet(bit)) p.toggle(bit);
 }
 
-/// What the pane shows of it; opens the turn and the run of reads the match is folded in.
+/// What the pane shows of it; opens the turn, the run of reads and the message the match is folded
+/// in.
 pub fn view(c: *Chat) ?presenter.Look {
     const l = &c.look;
     if (!l.on) return null;
     const v = &c.conv;
-    var buf: [ROWS_MAX]u32 = undefined;
-    const found = presenter.find.matches(&v.rows, l.text(), &buf);
-    l.all = @intCast(found.len);
-    if (found.len == 0) return .{ .words = l.text() };
-    const back = @min(l.back orelse 0, @as(u32, @intCast(found.len - 1)));
+    l.all = presenter.find.count(&v.rows, l.text());
+    if (l.all == 0) return .{ .words = l.text() };
+    const back = @min(l.back orelse 0, l.all - 1);
     if (l.back != null) l.back = back;
-    const at: u32 = @intCast(found.len - 1 - back);
-    const row = found[at];
-    if (presenter.hiddenIn(&v.rows, v.busy, row)) |u| show(&c.pane, pane.WORK + u);
-    if (presenter.call_rows.foldOf(&v.rows, row)) |f| show(&c.pane, pane.FOLD + f);
+    const hit = presenter.find.at(&v.rows, l.text(), back).?;
+    if (presenter.hiddenIn(&v.rows, v.busy, hit.row)) |u| show(&c.pane, pane.WORK + u);
+    if (presenter.call_rows.foldOf(&v.rows, hit.row)) |f| show(&c.pane, pane.FOLD + f);
+    const said = v.rows.kindOf(hit.row) == .user;
+    if (said and presenter.said_rows.folds(v.rows.textOf(hit.row))) show(&c.pane, hit.row);
     // tidy: allow(swallowed-error) a row's number is at most ten digits
-    const node = std.fmt.bufPrint(&l.node, "agent.r{d}", .{row}) catch unreachable;
-    const all: u32 = @intCast(found.len);
-    assert(at < all);
+    const node = std.fmt.bufPrint(&l.node, "agent.r{d}", .{hit.row}) catch unreachable;
     const to = if (l.back == null) "" else node;
-    return .{ .words = l.text(), .at = at + 1, .all = all, .node = to };
+    const at = l.all - back;
+    assert(at > 0);
+    return .{ .words = l.text(), .at = at, .all = l.all, .node = to, .nth = hit.nth };
 }

@@ -1,4 +1,4 @@
-//! The past conversations' overlay (`dialog.chats`): newest first, narrowed by what the person
+//! The past conversations' overlay (`dialog.chats`): the one used last first, narrowed by what the person
 //! types to those whose title or words hold all of it. What each said is read when the overlay
 //! opens, off the frame (50 long chats are 20 ms): until it is there, the titles are searched. The
 //! rows are the presenter's. Allocation failure is the only error.

@@ -40,8 +40,8 @@ const LONG = 400;
 const LINES = 8;
 /// Bytes of a question that is the card's title.
 const LINE = 48;
-/// Bytes of what Always grants that fit in its answer's line.
-const SHORT = 40;
+/// Bytes of what Always grants that stand in its answer's own words.
+const SHORT = 36;
 /// The box of the answers: the one place a key looks for one.
 const LIST = "core.agent.ask.buttons";
 /// The box of what is asked.
@@ -173,7 +173,7 @@ fn line(w: *Writer, k: u32) Writer.Error!void {
 }
 
 /// Always: the answer, and what it grants, whole and as text (it is wider than the call above it):
-/// in its line, or under it. No key presses it.
+/// in its line, which breaks where the pane is narrow, or under it. No key presses it.
 fn always(
     w: *Writer,
     in: view.Inputs,
@@ -189,9 +189,16 @@ fn always(
     var says: [32]u8 = undefined;
     const title = view.print(&says, "core.agent.ask.o{d}.t", .{k});
     if (words.len <= SHORT and std.mem.indexOfScalar(u8, words, '\n') == null) {
-        try row(w, id, rowOf(in), until);
-        try view.node(w, title, "label", id, saysOf(in));
-        try w.writeAll("  label \"Yes, always allow ");
+        if (in.wide) {
+            try row(w, id, rowOf(in), until);
+            try view.node(w, title, "label", id, saysOf(in));
+        } else {
+            try row(w, id, "core.chat-ask-scope", until);
+            // `.said`: as it is, no Markdown (`view/gui/prose_node.zig`).
+            const said = view.print(&says, "core.agent.ask.o{d}.said", .{k});
+            try view.node(w, said, "prose", id, "core.chat-ask-says-long");
+        }
+        try w.print("  {s} \"Yes, always allow ", .{if (in.wide) "label" else "value"});
         try rec.escape(w, words);
         return w.writeAll(" in this chat\"\n");
     }

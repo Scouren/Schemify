@@ -69,6 +69,7 @@ return {
   { "style", "core.chat-ask-key", fg = "9f9f9f", bg = "3a3a3a", font = 11, height = 18,
     radius = 5, pad = 6 },
   { "style", "core.chat-ask-says", fg = "cccccc", font = 14, height = 20, pad = 0, grow = 1 },
+  { "style", "core.chat-ask-says-long", fg = "cccccc", font = 14, grow = 1 },
   { "style", "core.chat-ask-says-wide", fg = "cccccc", font = 12, height = 18, pad = 0 },
   { "style", "core.chat-ask-line", bg = "3a3a3a", height = 1 },
   { "style", "core.chat-danger", bg = "212121", border = 1, border_color = "2a2a2a", radius = 12,

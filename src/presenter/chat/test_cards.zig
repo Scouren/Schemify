@@ -377,8 +377,8 @@ test "a plan written is no line: the find does not go to it" {
     defer f.deinit();
     _ = try f.step("todo.write", .ok, "x");
     _ = try f.step("todo.write", .failed, "x");
-    var buf: [8]u32 = undefined;
-    try t.expectEqualSlices(u32, &.{1}, find.matches(&f.r, "todo", &buf));
+    try t.expectEqual(1, find.count(&f.r, "todo"));
+    try t.expectEqual(find.Hit{ .row = 1, .nth = 0 }, find.at(&f.r, "todo", 0));
 }
 
 test "find: what holds the words, the bar, and the row the log goes to" {
@@ -387,19 +387,24 @@ test "find: what holds the words, the bar, and the row the log goes to" {
     _ = try f.r.push(gpa, .user, .ok, "Size the TAIL source", "");
     const i = try f.step("netlist.stage", .ok, "x");
     try f.r.setShow(gpa, i, "ota.shcomp\ntail source\n");
-    _ = try f.r.push(gpa, .text, .ok, "Done.", "");
-    var buf: [8]u32 = undefined;
-    try t.expectEqualSlices(u32, &.{ 0, 1 }, find.matches(&f.r, "tail", &buf));
-    try t.expectEqualSlices(u32, &.{1}, find.matches(&f.r, "netlist.", &buf));
-    try t.expectEqual(@as(usize, 0), find.matches(&f.r, "", &buf).len);
-    try t.expectEqual(@as(usize, 1), find.matches(&f.r, "tail", buf[0..1]).len); // room for one
+    _ = try f.r.push(gpa, .text, .ok, "Done: the tail, and its Tail.", "");
+    // Newest first: each of a message's, and a call's line once.
+    const hits = [_]find.Hit{
+        .{ .row = 2, .nth = 1 }, .{ .row = 2, .nth = 0 }, .{ .row = 1, .nth = 0 },
+        .{ .row = 0, .nth = 0 },
+    };
+    try t.expectEqual(hits.len, find.count(&f.r, "tail"));
+    for (hits, 0..) |x, k| try t.expectEqual(x, find.at(&f.r, "tail", @intCast(k)));
+    try t.expectEqual(null, find.at(&f.r, "tail", hits.len));
+    try t.expectEqual(1, find.count(&f.r, "netlist."));
+    try t.expectEqual(0, find.count(&f.r, ""));
     try f.draw(IN);
     try t.expect(!f.has("agent.find.text") and f.has("command \"agent.toggle.find\""));
     var in = IN;
-    in.look = .{ .words = "ta\"il", .at = 2, .all = 2, .node = "agent.r1" };
+    in.look = .{ .words = "ta\"il", .at = 2, .all = 2, .node = "agent.r1", .nth = 1 };
     try f.draw(in);
     try t.expect(f.has("node agent.find.text text_input\n") and f.has("value \"ta\\\"il\""));
-    try t.expect(f.has("label \"2 of 2\""));
+    try t.expect(f.has("label \"2 of 2\"") and f.has("style chat-find-bar\n  value \"1\"\n"));
     for ([_][3][]const u8{
         .{ "prev", "Previous (Enter)", icons.ICON_CARET_UP },
         .{ "next", "Next (Shift+Enter)", icons.ICON_CARET },

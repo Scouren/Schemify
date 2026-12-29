@@ -38,8 +38,9 @@ pub const PLAN = 4 * OPEN_MAX;
 /// A conversation's open rows, runs, raw texts, turns and plans.
 pub const Rows = std.StaticBitSet(5 * OPEN_MAX);
 
-/// What became of a staged change; `auto`: accepted by Dangerously Allow, not by a click.
-pub const Decided = enum(u2) { open, accepted, rejected, auto };
+/// What became of a staged change; `auto`: accepted by Dangerously Allow, not by a click; `undone`:
+/// accepted, and taken back with the design (`rewind.zig`).
+pub const Decided = enum(u3) { open, accepted, rejected, auto, undone };
 
 /// A list over the composer (`agent.toggle.<name>`): what waits, the files that change.
 pub const Fold = enum { queue, changes };

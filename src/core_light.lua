@@ -34,6 +34,7 @@ return {
   { "style", "core.chat-ask-scope", hover_bg = "e0e0e0" },
   { "style", "core.chat-ask-key", fg = "6a6a6a", bg = "e0e0e0" },
   { "style", "core.chat-ask-says", fg = "3b3b3b" },
+  { "style", "core.chat-ask-says-long", fg = "3b3b3b" },
   { "style", "core.chat-ask-says-wide", fg = "3b3b3b" },
   { "style", "core.chat-ask-line", bg = "e0e0e0" },
   { "style", "core.chat-danger", bg = "fafafa", border_color = "ececec" },

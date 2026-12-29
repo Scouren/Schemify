@@ -26,8 +26,8 @@ const todo = @import("todo.zig");
 const turn = @import("turn.zig");
 const queue = @import("queue.zig");
 const ask_mod = @import("ask.zig");
-/// Find's bar and its scan of the rows.
 pub const activity = @import("activity.zig");
+/// Find's bar and its scan of the rows.
 pub const find = @import("find.zig");
 const icons = @import("icons.zig");
 const agents = @import("../../entity/agent/agents.zig");
@@ -40,6 +40,8 @@ pub const Look = find.Look;
 /// What the calls' and the other rows' records are made of.
 pub const call_rows = calls;
 pub const log_rows = rows_mod;
+/// A message of the person's, which may be folded.
+pub const said_rows = @import("said.zig");
 /// Dangerously Allow's nodes (the interactor answers them).
 pub const danger = @import("danger.zig");
 

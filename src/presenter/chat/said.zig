@@ -44,12 +44,12 @@ pub fn row(
     try view.node(w, box, "panel", line, "chat-user");
     const text = r.textOf(i);
     const most = shown(text);
-    const folds = most < text.len and i < chat.pane.OPEN_MAX;
-    const open = !folds or in.open.isSet(i);
+    const cut = most < text.len and i < chat.pane.OPEN_MAX;
+    const open = !cut or in.open.isSet(i);
     // As they typed it, a pasted netlist's lines too: no Markdown (`view/gui/prose_node.zig`).
     try view.node(w, view.print(&buf, "{s}.said", .{id}), "prose", box, "chat-user-text");
     try rec.attr(w, "value", if (open) text else text[0..most]);
-    if (folds) {
+    if (cut) {
         try view.node(w, view.print(&buf, "{s}.more", .{id}), "button", box, "chat-said-more");
         try rec.attr(w, "label", if (open) "Show less" else "Show more");
         try rec.attr(w, "command", view.print(&buf, "agent.toggle.{d}", .{i}));
@@ -87,6 +87,11 @@ fn actions(
     try rec.attr(w, "icon", icons.ICON_UNDO);
     try rec.attr(w, "tooltip", "Undo to this point");
     try rec.attr(w, "command", undo);
+}
+
+/// Whether message `text` has more than is shown before "Show more".
+pub fn folds(text: []const u8) bool {
+    return shown(text) < text.len;
 }
 
 /// How much of `text` fits `LINES_MAX` lines: all of it, or up to a character, at a blank when the

@@ -22,7 +22,7 @@ const State = harness.transcript.State;
 
 /// Where the files are, under the project.
 pub const DIR = ".schemify/tools/chat";
-/// Conversations listed, newest first.
+/// Conversations listed, the one used last first.
 pub const LISTED = 50;
 /// Bytes of a file read back (a longer one is refused).
 pub const FILE_MAX = 16 << 20;
@@ -32,8 +32,9 @@ const SEARCH_MAX = 512 << 10;
 const DIGITS = 15;
 const HEAD = "{\"v\":1,\"title\":";
 
-/// One listed conversation: when it started (ms since the epoch, its file's name), its title.
-pub const Past = struct { ms: u64, title: []const u8 };
+/// One listed conversation: when it started (ms since the epoch, its file's name), when something
+/// was last said in it, and its title.
+pub const Past = struct { ms: u64, used: u64, title: []const u8 };
 
 /// The file of conversation `ms`, in `a`.
 pub fn pathOf(a: Allocator, root: []const u8, ms: u64) Allocator.Error![]const u8 {
@@ -188,29 +189,52 @@ pub fn copy(gpa: Allocator, to: *Transcript, from: *const Transcript, i: u32) Al
     assert(to.kindOf(k) == r.kind);
 }
 
-/// The project's newest conversations, in `a`. No directory: none.
+/// The project's conversations used last, in `a`. No directory: none.
 pub fn list(io: std.Io, a: Allocator, root: []const u8) Allocator.Error![]const Past {
     assert(std.fs.path.isAbsolute(root));
     const dir_path = try std.fs.path.join(a, &.{ root, DIR });
     var d = std.Io.Dir.cwd().openDir(io, dir_path, .{ .iterate = true }) catch return &.{};
     defer d.close(io);
-    var all: std.ArrayList(u64) = .empty;
+    var all: std.ArrayList(Past) = .empty;
     var it = d.iterate();
     while (it.next(io) catch null) |f| {
         if (f.kind != .file) continue;
-        try all.append(a, msOf(f.name) orelse continue);
+        const ms = msOf(f.name) orelse continue;
+        try all.append(a, .{ .ms = ms, .used = lastUse(io, d, f.name) orelse ms, .title = "" });
     }
-    std.mem.sort(u64, all.items, {}, std.sort.desc(u64));
+    std.mem.sort(Past, all.items, {}, struct {
+        fn before(_: void, x: Past, y: Past) bool {
+            return if (x.used == y.used) x.ms > y.ms else x.used > y.used;
+        }
+    }.before);
     var out: std.ArrayList(Past) = .empty;
-    for (all.items[0..@min(all.items.len, LISTED)]) |ms| {
+    for (all.items[0..@min(all.items.len, LISTED)]) |p| {
         var name: [DIGITS + 5]u8 = undefined;
-        const n = std.fmt.bufPrint(&name, "{d:0>15}.json", .{ms}) catch continue;
+        const n = std.fmt.bufPrint(&name, "{d:0>15}.json", .{p.ms}) catch continue;
         var head: [512]u8 = undefined;
         const got = d.readFile(io, n, &head) catch continue;
-        try out.append(a, .{ .ms = ms, .title = try titleIn(a, got) orelse continue });
+        const title = try titleIn(a, got) orelse continue;
+        try out.append(a, .{ .ms = p.ms, .used = p.used, .title = title });
     }
     assert(out.items.len <= LISTED);
     return out.items;
+}
+
+/// When something was last said in the conversation in file `name` of `d`: the times of its last row
+/// that has them, in the file's last bytes; null when they show none. (The file's own time is a
+/// rename's or a draft's too.) No text of a row looks like that: its quotes are escaped.
+fn lastUse(io: std.Io, d: std.Io.Dir, name: []const u8) ?u64 {
+    const f = d.openFile(io, name, .{}) catch return null;
+    defer f.close(io);
+    var buf: [16 << 10]u8 = undefined;
+    const size = f.length(io) catch return null;
+    const tail = buf[0 .. f.readPositionalAll(io, &buf, size -| buf.len) catch return null];
+    const key = ",\"t\":[";
+    const at = (std.mem.lastIndexOf(u8, tail, key) orelse return null) + key.len;
+    var it = std.mem.splitScalar(u8, std.mem.sliceTo(tail[at..], ']'), ',');
+    var last: u64 = 0;
+    while (it.next()) |x| last = @max(last, std.fmt.parseInt(u64, x, 10) catch 0);
+    return if (last > 0) last else null;
 }
 
 /// A conversation's words for the search, in `a`: its title, and what was said if the file is
@@ -266,7 +290,8 @@ pub fn listed(c: *Chat, title: []const u8) !void {
         return;
     };
     const rest = c.past[0..@min(c.past.len, LISTED - 1)];
-    const head = [_]Past{.{ .ms = c.file_ms, .title = try a.dupe(u8, title) }};
+    const name = try a.dupe(u8, title);
+    const head = [_]Past{.{ .ms = c.file_ms, .used = c.wallMs(), .title = name }};
     c.past = try std.mem.concat(a, Past, &.{ &head, rest });
     assert(c.past.len <= LISTED);
 }

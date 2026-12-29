@@ -127,14 +127,20 @@ pub fn settle(e: *Editor, card: *Card) !bool {
     if (card.state != .open or card.file != null) return false;
     const h: DocHandle = .{ .index = card.doc[0], .generation = card.doc[1] };
     if ((try idsOf(e, h)).len > 0) return false;
-    card.state = .rejected;
-    const o = e.project.openRef(h) orelse return true;
+    card.state = if (try stands(e, card)) .accepted else .rejected;
+    return true;
+}
+
+/// Whether the newest change of document card `card` is on its undo stack: accepted, not undone.
+pub fn stands(e: *Editor, card: *const Card) !bool {
+    assert(card.file == null);
+    const h: DocHandle = .{ .index = card.doc[0], .generation = card.doc[1] };
+    const o = e.project.openRef(h) orelse return false;
     for (@min(card.depth, o.undo.len)..o.undo.len) |k| {
         const said = try staged.visible(e.frame.allocator(), o.undo.at(k).label);
-        if (std.mem.eql(u8, said, card.label)) card.state = .accepted;
+        if (std.mem.eql(u8, said, card.label)) return true;
     }
-    assert(card.state != .open);
-    return true;
+    return false;
 }
 
 /// The click on a stack card's Accept (`yes`) or Reject: `arg` is `s<doc>_<generation>_<hash>_<n>`

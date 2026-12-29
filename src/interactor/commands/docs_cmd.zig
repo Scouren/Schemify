@@ -311,7 +311,8 @@ pub fn typed(e: *Editor, node: []const u8, text: []const u8) Allocator.Error!boo
     return true;
 }
 
-/// Commits `text` as field `what` of var `row`, or says why not.
+/// Commits `text` as field `what` of var `row`, or says why not. Returns the field to write in
+/// next: after its name its value, else the same one.
 fn setVar(
     e: *Editor,
     reqs: *apply.Reqs,
@@ -319,14 +320,18 @@ fn setVar(
     d: *const Document,
     at: Field,
     text: []const u8,
-) Allocator.Error!void {
+) Allocator.Error!What {
     e.page.sel = at.row;
     const a = e.frame.allocator();
     if (at.what == .name) {
         const name = std.mem.trim(u8, text, " \t\r\n");
-        if (nameRefusal(d, at.row, name)) |why| return e.sayf("{s}: {s}", .{ name, why });
+        if (nameRefusal(d, at.row, name)) |why| {
+            try e.sayf("{s}: {s}", .{ name, why });
+            return .name;
+        }
     }
     try apply.commit(e, reqs, h, "edit variable", try varOps(a, d, at.row, at.what, text));
+    return if (at.what == .name) .expr else at.what;
 }
 
 /// Runs docs command `cmd`. Returns whether anything visible changed.
@@ -361,7 +366,9 @@ pub fn run(
             else
                 e.page.field orelse return false;
             e.page.close();
-            try setVar(e, reqs, h, d, at, text);
+            const next = try setVar(e, reqs, h, d, at, text);
+            // Enter keeps the keyboard on the page: the canvas's keys edit the drawing.
+            if (node.len > 0) keyboard(e, at.row, next);
         },
         .docs_prose_ok => if (e.page.editing) |r| {
             const text = if (arg.len > 0) arg else try a.dupe(u8, e.page.typed.items);

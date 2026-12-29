@@ -85,7 +85,7 @@ pub const Chat = struct {
     out: std.Io.Writer.Allocating,
     /// The log's records as written last (`presenter.Log`).
     log: presenter.Log,
-    /// Past conversations (`history.list`), newest first; strings in `past_arena`.
+    /// Past conversations (`history.list`), the one used last first; strings in `past_arena`.
     past: []const history.Past = &.{},
     past_arena: std.heap.ArenaAllocator,
     /// The shown conversation's file (its ms; 0: none yet) and the rows it holds.
@@ -798,6 +798,7 @@ pub const Chat = struct {
         assert(c.reqs.items.len == 0);
         var said: std.ArrayList(u8) = .empty;
         try harness.undo.restoreTo(&c.h, a, cp.mark, &said);
+        try staged.undone(c, e);
         const n = r.requests.len;
         try e.sayf("{d} change{s} of the design taken back.{s}{s}", .{
             n, if (n == 1) "" else "s", if (said.items.len > 0) "\n" else "", said.items,
@@ -868,7 +869,7 @@ pub const Chat = struct {
         for (c.past, 0..) |p, i| {
             if (p.ms == c.file_ms) open_past = @intCast(i);
             if (!picking or !c.picker.has(i)) continue;
-            const when = presenter.log_rows.ago(&whens[n], at, p.ms);
+            const when = presenter.log_rows.ago(&whens[n], at, p.used);
             past[n] = .{ .title = p.title, .when = when, .n = @intCast(i), .ms = p.ms };
             n += 1;
         }
