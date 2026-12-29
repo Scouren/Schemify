@@ -108,6 +108,8 @@ pub const Chrome = struct {
     /// turned its box back from there (`scroll.zig`).
     output_end: f32 = 0,
     output_held: bool = false,
+    /// Frames to draw though nothing asks for one: a scroll bar came or went (`scroll.zig`).
+    owed: u8 = 0,
     /// Where a held scroll bar was grabbed, px below its thumb's top.
     grab: f32 = 0,
     /// The box that scrolls sideways: how far it is, and how wide its rows are (`scroll.sideEnd`).

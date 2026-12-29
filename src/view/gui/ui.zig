@@ -219,6 +219,8 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     }
     overlay.popups(&w);
     overlay.tooltip(&w);
+    if (ch.owed > 0) f.ctx.waker.post();
+    ch.owed -|= 1;
     warnFull(f, ch);
     assert(w.depth == 0);
 }
