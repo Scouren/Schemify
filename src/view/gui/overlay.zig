@@ -92,11 +92,12 @@ pub fn dialog(w: *view.Walk, d: NodeIx) void {
     if (!goes_on) return w.out.push(.close_dialog);
     const back = w.f.ctx.inter.response(popover.partId(.from(DIALOG), .backdrop));
     if (back.clicked and (w.m.light or w.m.dialog_at != null)) w.out.push(.close_dialog);
-    walkList(w, d);
+    const under = w.ch.menus_len > 0; // a dropdown's list above it has the keys
+    if (!under) walkList(w, d);
     const typing = w.ch.focus != .none; // Enter is the field's then
     view.walkChildren(w, d);
     const at = if (w.ch.hl != ui.NO_NODE) w.ch.hl else defaultOf(w, d);
-    if (!typing and popover.keyPressed(w.f.in, popover.keys.enter)) if (at) |b| {
+    if (!typing and !under and popover.keyPressed(w.f.in, popover.keys.enter)) if (at) |b| {
         w.out.push(.{ .command = .{ .node = b } });
     };
     dialog_w.end(w.f);
@@ -439,6 +440,7 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
     const p = if (cascade) Props.ofClass(t, t.nodes.items(.class)[c], .item) else Props.of(t, c);
     const open = cascade and w.ch.menus_len > k + 1 and w.ch.menus[k + 1] == c;
     const checked = t.nodes.items(.checked)[c] != .none;
+    pointed(w, c);
     const r = row_mod.row(w.f, .{
         .id = view.idOf(t, c),
         .props = p,
@@ -449,6 +451,7 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
         .swatch = view.swatchOf(w, c),
         .disabled = t.nodes.isTrue(w.m.s, c, .disabled),
         .active = open or w.ch.hl == c,
+        .unmarked = w.ch.hl != ui.NO_NODE,
         .clickable = true,
         .rests = t.nodes.isTrue(w.m.s, c, .disabled),
         .arrow = if (cascade) .right else .none,
@@ -471,6 +474,13 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
     if (!r.clicked) return;
     if (t.nodes.items(.command)[c] != .none) w.out.push(.{ .command = .{ .node = c } });
     w.ch.menus_len = 0;
+}
+
+/// Row `c` of a menu, about to be drawn: the pointer that moved onto it takes the mark from the row
+/// the keyboard left it on, so one row is lit, the one Enter runs.
+pub fn pointed(w: *view.Walk, c: NodeIx) void {
+    if (w.ch.ptr.moved == 0 or w.flag(c, .disabled)) return;
+    if (w.f.ctx.inter.response(view.idOf(w.m.t, c)).hovered) w.ch.hl = c;
 }
 
 /// The popups' keys (module doc); true when they closed every popup.

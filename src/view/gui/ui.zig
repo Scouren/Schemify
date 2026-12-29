@@ -464,6 +464,8 @@ fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
     const t = w.m.t;
     const top = w.parent().?;
     assert(t.nodes.items(.kind)[i] == .item);
+    const menu = w.m.dialog_at != null;
+    if (menu) overlay.pointed(w, i);
     const r = row_mod.row(w.f, .{
         .id = idOf(t, i),
         .props = p,
@@ -475,6 +477,7 @@ fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
         .room = row_mod.room(w.f.lastRect(idOf(t, i)), p),
         .disabled = w.flag(i, .disabled),
         .active = w.m.dialog != NO_NODE and w.ch.hl == i,
+        .unmarked = menu and w.ch.hl != NO_NODE,
         .clickable = t.nodes.items(.command)[i] != .none,
         .rests = w.flag(i, .disabled) and t.nodes.items(.tooltip)[i] != .none,
         .parent_row = top.row,
@@ -506,7 +509,7 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .accel = if (kind == .dropdown) w.str(i, .accel) else "",
         .beside = true,
         .room = overlay.room(w, top.node, kind) orelse row_mod.room(w.f.lastRect(idOf(t, i)), p),
-        .cap = if (kind == .tab) strip_view.TAB_MAX else share_view.row(w, i, p),
+        .cap = if (kind == .tab) strip_view.TAB_MAX * p.fontPx() else share_view.row(w, i, p),
         .check = if (checkable) w.flag(i, .checked) else null,
         .tick = if (w.ch.icons) |ic| ic.get(icon.TICK) else null,
         .swatch = if (kind == .label) swatchOf(w, i) else null,

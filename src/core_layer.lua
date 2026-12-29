@@ -132,5 +132,5 @@ return {
   { "style", "core.slot-bad", fg = "e57373", font = 13 },
   { "style", "core.slot-field-label", fg = "8a909a", font = 12, width = 84, height = 26, pad_y = 6 },
   { "style", "core.slot-field", fg = "d0d3d8", bg = "121418", border = 1, border_color = "3a3e46",
-    radius = 4, width = 380, height = 26, pad = 8, pad_y = 4, font = 13 },
+    radius = 4, width = 380, grow = 1, height = 26, pad = 8, pad_y = 4, font = 13 },
 }

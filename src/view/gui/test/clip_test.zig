@@ -219,7 +219,10 @@ test "a popup taller than the window stays in it and scrolls: by the wheel, and 
             .{ .kind = .press, .code = lcgf.widgets_popover.keys.up },
         };
         var in: lcgf.input.Input = .{ .viewport = .{ 800, 600 }, .wheel = .{ 0, s.wheel } };
-        if (s.up) in.events = &up;
+        if (s.up) {
+            in.events = &up;
+            ch.hl = ui.NO_NODE; // the pointer that came onto the popup marked a row
+        }
         in.pointer = at;
         var f = ctx.begin(&in);
         view.draw(&f, &m, &ch, &intents);

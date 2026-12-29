@@ -16,9 +16,9 @@ const Props = look.Props;
 const Walk = ui_view.Walk;
 const idOf = ui_view.idOf;
 
-/// Px a tab takes at most, the buttons in it aside: a longer name is cut in its middle, and its
-/// tooltip says it whole.
-pub const TAB_MAX = 200;
+/// Font sizes a tab takes at most, the buttons in it aside: a longer name is cut in its middle, and
+/// its tooltip says it whole.
+pub const TAB_MAX = 200.0 / 13.0;
 /// Px the pointer moves before a pressed tab is dragged, and the width of the bar where it lands.
 const DRAG_PX = 6;
 const DROP_PX = 2;

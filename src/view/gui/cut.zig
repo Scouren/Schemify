@@ -44,6 +44,11 @@ fn ellipsis() []const u8 {
     return if (real_text) "\u{2026}" else "...";
 }
 
+/// Whether nothing but that is left of a label that was cut.
+pub fn isBare(label: []const u8) bool {
+    return std.mem.eql(u8, label, ellipsis());
+}
+
 /// The advance of character `c`, in font sizes; a character of another face counts as a digit.
 fn advance(c: u21, bold: bool) f32 {
     if (!real_text) return MONO;
