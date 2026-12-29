@@ -89,13 +89,19 @@ pub fn instance(b: *Build, src: *const Src, d: *const Document, i: usize, st: *S
     const c0 = geometry.place(o, at, .{ p.bbox[0], p.bbox[1] });
     const c1 = geometry.place(o, at, .{ p.bbox[2], p.bbox[3] });
     const obj = try b.sc.objs.push(b.gpa, key, .{ c0[0], c0[1], c1[0], c1[1] }, .box);
-    try graphics(b, p, o, at, obj, st);
+    const box = boxed(src, row);
+    if (box) try b.rect(c0, c1, .{ .layer = L.SYMBOL }, obj) else {
+        try graphics(b, p, o, at, obj, st);
+    }
     for (p.pins.items) |pin| {
         const q = geometry.place(o, at, pin);
         const lo = Pt{ q[0] -| PIN_HALF, q[1] -| PIN_HALF };
         try b.rect(lo, .{ q[0] +| PIN_HALF, q[1] +| PIN_HALF }, .{ .layer = L.PIN }, obj);
         try b.connAt(q, obj);
     }
+    if (box and src.look.texts) try boxNames(b, d, inst, .{ c0, c1 }, obj);
+    assert(b.sc.objs.len() == objects + 1);
+    if (box or !src.look.texts) return;
     const ctx: Ctx = .{
         .d = d,
         .i = i,
@@ -108,6 +114,26 @@ pub fn instance(b: *Build, src: *const Src, d: *const Document, i: usize, st: *S
         _ = try b.text(q[0], f, st.text.items, obj);
     }
     assert(b.sc.objs.len() == objects + 1);
+}
+
+/// Whether an instance of cell `row` is a box in `src.look`.
+fn boxed(src: *const Src, row: ?u32) bool {
+    return switch (src.look.boxes) {
+        .none => false,
+        .cells => src.project.cells.rows.items(.kind)[row orelse return false] == .shcomp,
+        .all => true,
+    };
+}
+
+/// What a boxed instance says, clear of what stands at its pins: its name over the box between
+/// `ends`, its cell under it.
+fn boxNames(b: *Build, d: *const Document, inst: anytype, ends: [2]Pt, obj: u32) !void {
+    const box = geometry.boxOf(ends[0], ends[1]);
+    const f: scene.Font = .{ .size = 10 * UNIT, .layer = L.TEXT };
+    const ref = d.strings.get(inst.cell);
+    const cell = ref[if (std.mem.lastIndexOfAny(u8, ref, ":/")) |k| k + 1 else 0..];
+    _ = try b.text(.{ box[0], box[1] -| 12 * UNIT }, f, d.strings.get(inst.name), obj);
+    _ = try b.text(.{ box[0], box[3] }, f, cell, obj);
 }
 
 /// The symbol's lines, rects, arcs and polys through the placement `o` at `at`.
@@ -161,6 +187,7 @@ pub fn revalueTexts(
     assert(o < sc.objs.len());
     const inst = d.instances.get(i);
     const row = try st.resolve(src, d, inst.cell);
+    if (!src.look.texts or boxed(src, row)) return true; // none of its texts shows a value
     const p = (if (row) |r| src.syms.get(r) else null) orelse return false; // a placeholder
     const ctx: Ctx = .{
         .d = d,

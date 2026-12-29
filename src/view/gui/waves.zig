@@ -27,8 +27,13 @@ const L_GRID: u8 = 0;
 const L_FRAME: u8 = 1;
 const L_TICK: u8 = 2;
 const L_CURSOR: u8 = 3;
-/// The plot's background.
-const BACKGROUND: u32 = 0x14161aff;
+/// The plot's background, in a dark window and in a light one.
+const BACKGROUND = [2]u32{ 0x14161aff, 0xffffffff };
+/// The fixed rows' colours, for each.
+const FIXED_COLORS = [2][FIXED]u32{
+    .{ 0x2a2e35ff, 0x555c66ff, 0x9aa4b0ff, 0xe8e8e8ff },
+    .{ 0xe4e7ebff, 0xaab0b9ff, 0x59606bff, 0x24292fff },
+};
 /// Dirty ranges the instance rows keep (the node is redrawn whole).
 const DIRTY = 4;
 
@@ -53,6 +58,7 @@ pub const Key = struct {
     plot: usize = 0,
     /// The window's label atlas the labels were made at; 0 for bundled-font glyphs.
     atlas: u64 = 0,
+    light: bool = false,
 };
 
 /// The dock and its packed rows.
@@ -67,6 +73,8 @@ pub const Draw = struct {
     /// The window's label maker (the app's): a window with fonts samples every canvas glyph
     /// from its atlas, where the bundled font's cells draw nothing.
     labels: lcgf_app.Labels = .{},
+    /// The window is light (the app's).
+    light: bool = false,
 
     /// Frees the lists and rows.
     pub fn deinit(d: *Draw, gpa: Allocator) void {
@@ -89,6 +97,7 @@ pub const Draw = struct {
             .cursor = in.cursor,
             .plot = @intFromPtr(in.plot),
             .atlas = if (d.labels.available()) @as(u64, d.labels.generation()) + 1 else 0,
+            .light = d.light,
         };
         if (d.key) |k| if (std.meta.eql(k, key)) return false;
         d.key = null;
@@ -179,16 +188,22 @@ pub const Draw = struct {
     }
 
     fn palette(d: *Draw, k: *const dock.Dock) void {
-        const fixed = [FIXED]struct { u32, f32 }{
-            .{ 0x2a2e35ff, 1 }, .{ 0x555c66ff, 1 }, .{ 0x9aa4b0ff, 1 }, .{ 0xe8e8e8ff, 1 },
-        };
-        for (fixed, 0..) |f, i| d.layers[i] = .of(.{ .stroke = .hex(f[0]), .width = f[1] });
+        const fixed = FIXED_COLORS[@intFromBool(d.light)];
+        for (fixed, 0..) |c, i| d.layers[i] = .of(.{ .stroke = .hex(c), .width = 1 });
         for (0..dock.LANES_MAX) |i| {
-            const c: u32 = if (i < k.lanes.items.len) k.lanes.items[i].color else 0xffffffff;
+            var c: u32 = if (i < k.lanes.items.len) k.lanes.items[i].color else 0xffffffff;
+            if (d.light) c = darker(c);
             d.layers[FIXED + i] = .of(.{ .stroke = .hex(c), .width = 1.5 });
         }
     }
 };
+
+/// Trace colour `c`, which reads on black, as it reads on white.
+fn darker(c: u32) u32 {
+    var out: u32 = c & 0xff;
+    for ([_]u5{ 8, 16, 24 }) |at| out |= (((c >> at) & 0xff) * 6 / 10) << at;
+    return out;
+}
 
 fn world(v: [2]f32) [2]i32 {
     const x = std.math.clamp(v[0] * SCALE, -1e9, 1e9);
@@ -204,7 +219,8 @@ fn finite(v: [2]f32) bool {
 pub fn node(f: *Frame, id: Id, d: *const Draw) lcgf.types.Node {
     assert(f.ctx.canvas_hook != null);
     assert(d.ready());
-    return f.canvas(id, .{ .size = .{ .fill, .fill }, .fill = Color.hex(BACKGROUND) }, &d.shapes, .{
+    const ground: Color = .hex(BACKGROUND[@intFromBool(d.light)]);
+    return f.canvas(id, .{ .size = .{ .fill, .fill }, .fill = ground }, &d.shapes, .{
         .camera = .{ .scale = 1.0 / @as(f32, SCALE) },
         .palette = &d.pal,
         .ranges = &d.ranges,

@@ -124,6 +124,20 @@ pub const StyleProp = enum(u8) {
     /// Number of style props; one bit each in a `u32` set mask.
     pub const COUNT = @typeInfo(StyleProp).@"enum".field_names.len;
 
+    /// Whether its value is a colour.
+    pub fn isColour(p: StyleProp) bool {
+        return @backingInt(p) <= @backingInt(StyleProp.@"border-color");
+    }
+
+    /// Whether its value is a length, px, which grows with the interface.
+    pub fn isLength(p: StyleProp) bool {
+        return switch (p) {
+            .border, .radius, .font, .pad, .@"pad-y", .gap => true,
+            .width, .@"min-width", .height, .mark, .underline => true,
+            else => false,
+        };
+    }
+
     /// Parses the record spelling; null for any other word.
     pub fn parse(s: []const u8) ?StyleProp {
         assert(s.len < 1 << 30);
@@ -136,7 +150,7 @@ pub const StyleProp = enum(u8) {
     pub fn parseValue(p: StyleProp, s: []const u8) ?u32 {
         assert(@backingInt(p) < COUNT);
         assert(s.len < 1 << 30);
-        if (@backingInt(p) <= @backingInt(StyleProp.@"border-color")) return colour(s);
+        if (p.isColour()) return colour(s);
         switch (p) {
             .face => return index(&FACES, s),
             .@"align" => return index(&.{ "start", "center" }, s),

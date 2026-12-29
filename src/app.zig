@@ -18,7 +18,8 @@
 //! `compose` (the UI presented and composed), `canvas_area` (the canvas, waves and layout
 //! presenters), `projects` (opening, switching, saves and the state files), `answers` (the files
 //! a pane reads, links), `boot` (start-up and the plugin host's wiring), `doors` (the plugin
-//! ports), `focus` (the field with the keyboard) and `dev` (dev builds' frame hooks).
+//! ports), `focus` (the field with the keyboard), `appearance` (the system's light or dark) and
+//! `dev` (dev builds' frame hooks).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -46,6 +47,7 @@ const interactor = struct {
 const theme_rows = @import("theme_rows.zig");
 const sel_marks = @import("sel_marks.zig");
 const sim_rig = @import("sim_rig.zig");
+const appearance = @import("app/appearance.zig");
 const boot = @import("app/boot.zig");
 const canvas_area = @import("app/canvas_area.zig");
 const compose = @import("app/compose.zig");
@@ -103,11 +105,6 @@ pub const App = struct {
         };
         const s = app.ed orelse return &.{};
         return s.pictures.images(&s.images, s.icons.image());
-    }
-
-    /// The UI zoom, percent (`view.ui_zoom_*`): the window scales by it over the system's.
-    pub fn zoom(app: *const App) u16 {
-        return if (app.ed) |s| s.ed.opts.ui_zoom else 100;
     }
 
     /// Frees the editor screen.
@@ -270,7 +267,9 @@ pub const Screen = struct {
     dev_frames: u8 = 0,
     /// The themes the picker lists (`theme_rows.zig`) and what the tables were composed with.
     themes: []const theme_rows.Row = &theme_rows.BUNDLED,
-    composed_light: bool = false,
+    composed_look: compose.Look = .{},
+    /// The size of the interface the docks' splits are kept for (1: normal).
+    docks_size: f32 = 1,
     /// `compose.zig`'s hash of the plugins' records the tables were composed with.
     composed_sets: u64 = 0,
     /// `Table.keymaps_epoch` of the person's config the tables were composed with.
@@ -297,6 +296,8 @@ pub const Screen = struct {
     writing: u1 = 0,
     /// The person closed the window: the next frame runs `file.quit` (`App.closing`).
     closing: bool = false,
+    /// What the system was asked of light and dark (`app/appearance.zig`).
+    appearance: appearance.Asked = .{},
     /// The process context `create` took (a project switch opens the other project with it).
     ctx: ?*const platform.Context = null,
 
@@ -362,6 +363,7 @@ pub const Screen = struct {
         if (s.store) |st| st.destroy();
         if (s.update) |u| u.destroy();
         if (s.host) |h| h.destroy();
+        s.appearance.deinit();
         if (s.writing == 1) s.writer.deinit(); // waits for the saves on the queue
         s.ed.deinit();
         s.pm.deinit();
@@ -400,9 +402,8 @@ pub const Screen = struct {
         s.chrome.fresh = s.chrome.resized or !same; // or composed, below
         s.chrome.resized = false;
         const keys = if (s.ed.cfg) |c| c.table.keymaps_epoch else null;
-        const light = s.ed.opts.light != s.composed_light;
-        if (s.ed.theme.stale or light or keys != s.keymaps_epoch) {
-            s.ed.theme.stale = false; // a theme pick, the light switch, a key: compose again
+        if (s.ed.theme.stale or compose.lookOf(s) != s.composed_look or keys != s.keymaps_epoch) {
+            s.ed.theme.stale = false; // a theme pick, light or dark, the size, a key
             try compose.compose(s);
             s.ed.flags.ui_stale = true;
         }
@@ -473,6 +474,7 @@ pub const Screen = struct {
             if (try u.frame(&s.ed)) _ = lcgf.scheduler.timer(f, .from("sfy.update"), 0.05, .repeat);
         }
         try projects.pump(s);
+        try appearance.follow(s, f);
         try canvas_area.presentCanvas(s, labels);
         dev.devHooks(s);
         if (editor.frame.wakeMs(&s.ed, .{})) |ms| {
@@ -500,15 +502,21 @@ pub const Screen = struct {
 
     /// Each shown dock's split starts at its pane's `size` until the person drags it, so a pane's
     /// content never sizes the dock. A layout's sizes (`ed.dock_size.want`) go into the splits, and
-    /// the splits' sizes back to the editor (`ed.dock_size.px`) for "Save layout as...".
+    /// the splits' sizes back to the editor (`ed.dock_size.px`) for "Save layout as...". A saved
+    /// size is one of the interface at its normal size: the docks grow and shrink with it.
     fn dockSizes(s: *Screen) void {
         const splits = [_][]const u8{ "dock.left.split", "dock.right.split", "dock.bottom.split" };
         comptime assert(splits.len == panes.docks.Dock.COUNT);
+        const size = @as(f32, @floatFromInt(s.ed.opts.ui_zoom)) / 100;
+        const grown = size / s.docks_size;
+        s.docks_size = size;
         for (std.enums.values(panes.docks.Dock)) |dock| {
             const i = @backingInt(dock);
             const split = s.strings.find(splits[i]) orelse continue;
+            const was = s.chrome.kept(split, -1);
+            if (was > 0 and grown != 1) s.chrome.keep(split, @round(was * grown));
             if (s.ed.dock_size.want[i]) |px| {
-                s.chrome.keep(split, @floatFromInt(px));
+                s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
                 s.ed.dock_size.want[i] = null;
             }
             const id = s.ed.docks.shown(dock) orelse continue;
@@ -517,9 +525,9 @@ pub const Screen = struct {
             if (s.chrome.kept(split, 0) <= 0) { // never dragged, or a double click took it back
                 const px = s.tables.panes.rows.items(.size)[row];
                 assert(px > 0);
-                s.chrome.keep(split, @floatFromInt(px));
+                s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
             }
-            const kept = s.chrome.kept(split, 0);
+            const kept = s.chrome.kept(split, 0) / size;
             s.ed.dock_size.px[i] = @intFromFloat(std.math.clamp(@round(kept), 1, 4096));
         }
     }

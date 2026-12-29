@@ -98,6 +98,7 @@ pub fn family(c: Cmd) Family {
         => .agent,
         .checks_toggle,
         .layout,
+        .layout_delete,
         .layout_save,
         .pane_toggle,
         .pane_to_bottom,

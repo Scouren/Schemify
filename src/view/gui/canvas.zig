@@ -84,13 +84,11 @@ pub fn canvasNode(w: *Walk, i: NodeIx, p: Props) bool {
     s.clip = true;
     const id = idOf(t, i);
     const picture = std.mem.eql(u8, w.m.s.get(t.nodes.items(.id)[i]), LAYOUT);
-    if (picture) s.fill = layout_view.ground;
+    const drawn = picture and w.m.layout != null and w.m.layout.?.ready();
+    if (drawn) s.fill = layout_view.ground;
     const n = w.f.open(id, s);
-    if (picture) {
-        if (w.m.layout) |lv| if (lv.ready()) {
-            _ = layout_view.node(w.f, id.with(0), lv);
-        };
-    } else {
+    if (drawn) _ = layout_view.node(w.f, id.with(0), w.m.layout.?);
+    if (!picture) {
         if (w.m.canvas) |cm| if (cm.scene.ready) {
             _ = draw(w.f, id.with(0), cm);
         };

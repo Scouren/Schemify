@@ -336,6 +336,7 @@ view.dim_colors	run_view
 view.docs	run_view
 view.fullscreen	run_view
 view.layout	layout
+view.layout_delete	layout
 view.layout_save	layout
 view.line_width_decrease	run_view
 view.line_width_increase	run_view

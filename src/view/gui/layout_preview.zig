@@ -24,7 +24,8 @@ const OTHER = 7;
 
 /// World units per logical px (sub-pixel vertices keep their place).
 const SCALE = 8;
-/// The picture's background, in every theme: the kits' colours are lost on white.
+/// A picture's background, in every theme: the kits' colours are lost on white. The page without
+/// one has the theme's.
 pub const ground: Color = .hex(0x121418ff);
 /// The margin round the fitted picture, px.
 const MARGIN: f32 = 12;

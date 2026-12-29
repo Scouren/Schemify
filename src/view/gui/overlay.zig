@@ -399,6 +399,8 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
         .label = w.m.s.get(t.nodes.items(.label)[c]),
         .accel = w.m.s.get(t.nodes.items(.accel)[c]),
         .check = if (checked) t.nodes.isTrue(w.m.s, c, .checked) else null,
+        .tick = if (w.ch.icons) |ic| ic.get(icon.TICK) else null,
+        .swatch = view.swatchOf(w, c),
         .disabled = t.nodes.isTrue(w.m.s, c, .disabled),
         .active = open or w.ch.hl == c,
         .clickable = true,
@@ -503,9 +505,6 @@ fn beside(t: *const ui.UiTables, title: NodeIx, dir: i2) ?NodeIx {
     assert(n > 0);
     return menus[if (dir > 0) (at + 1) % n else (at + n - 1) % n];
 }
-
-/// The width of the icon bar at the window's left.
-const BAR_W: f32 = 44;
 
 /// Where an unmeasured tooltip is laid out, its first frame: far off the window's top left.
 const OFF_SCREEN: f32 = 1 << 15;
@@ -645,7 +644,10 @@ pub fn tooltip(w: *view.Walk) void {
     const was = w.f.lastRect(id);
     var placed = tooltip_w.bubbleStyle(&th, at);
     // Beside a button of the window's own left bar: under it are the other buttons.
-    if (at.x1 <= BAR_W) placed.offset = .{ at.x1 + th.gap, at.y0 };
+    const bar = if (w.m.s.find(BESIDE)) |sym| t.nodes.find(sym) else null;
+    if (bar) |b| if (i > b and i < t.nodes.items(.end)[b]) {
+        placed.offset = .{ at.x1 + th.gap, at.y0 };
+    };
     if (was.x1 > was.x0) {
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
         placed.offset = tipOffset(placed.offset, at, size, w.f.in.viewport, th.gap);

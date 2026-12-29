@@ -41,55 +41,57 @@ pub const OPTIONS = [_]OptSpec{
         .user_only = false,
         .group = "Appearance",
         .kind = .bool,
-        .doc = "Light canvas colours (View → Light); also on with `theme_mode = \"light\"`.",
+        .doc = "A light canvas. It goes with `theme_mode` until it is turned over (View, " ++
+            "Light or dark canvas).",
     },
     .{
         .key = "theme",
         .user_only = false,
         .group = "Appearance",
         .kind = .name,
-        .doc = "The theme: `modern` (Modern Dark, the default), `xschem` (xschem Classic) or " ++
-            "the id of an installed theme package (§5). Kept across restarts when picked in " ++
-            "the View menu.",
+        .doc = "The look: `modern` (Modern, the default), `xschem` (xschem Classic) or " ++
+            "the id of an installed theme package. Kept across restarts when picked " ++
+            "in the View menu.",
     },
     .{
         .key = "theme_mode",
         .user_only = false,
         .group = "Appearance",
         .kind = .{ .word = .{ .words = &.{ "dark", "light", "system" } } },
-        .doc = "Dark or light chrome and canvas, or follow the system's choice. Kept across " ++
-            "restarts.",
+        .doc = "A dark or a light window, its canvas with it, or whichever the system " ++
+            "asks for. Kept across restarts.",
     },
     .{
         .key = "ui_zoom",
         .user_only = false,
         .group = "Appearance",
         .kind = .{ .number = .{ .scale = 100, .min = 50, .max = 300 } },
-        .doc = "Scale of the whole UI over the system's (View → Zoom UI in, out, reset), " ++
-            "stored in percent. Kept across restarts.",
+        .doc = "Size of the menus, panes and texts over the system's (View, Larger " ++
+            "interface), stored in percent. Kept across restarts.",
     },
     .{
         .key = "layer_colors",
         .user_only = false,
         .group = "Appearance",
         .kind = .colors,
-        .doc = "Canvas colour per layer `0`–`21` over the theme's (View → Change current layer " ++
-            "color); `\"#rrggbb\"` is accepted. Assign the whole table: reading returns a " ++
-            "copy, so changing one of its entries sets nothing.",
+        .doc = "Canvas colour per layer `0`–`21` over the theme's (View, Colour of the " ++
+            "current layer); `\"#rrggbb\"` is accepted. In Lua, assign the whole table: " ++
+            "reading returns a copy, so changing one of its entries sets nothing.",
     },
     .{
         .key = "dim",
         .user_only = false,
         .group = "Appearance",
         .kind = .{ .number = .{ .scale = 100, .min = 0, .max = 100 } },
-        .doc = "Dims the canvas toward its background (View → Dim colors), stored in percent.",
+        .doc = "Dims the canvas toward its background (View, Dim the colours), stored in " ++
+            "percent.",
     },
     .{
         .key = "line_width",
         .user_only = false,
         .group = "Appearance",
         .kind = .{ .number = .{ .scale = 10, .min = 1, .max = 100 } },
-        .doc = "Canvas line width in pixels (View → Set line width), stored in tenths of a " ++
+        .doc = "Canvas line width in pixels (View, Line width), stored in tenths of a " ++
             "pixel.",
     },
     .{

@@ -60,8 +60,6 @@ pub const Error = Writer.Error || Allocator.Error;
 pub const Inputs = struct {
     tables: *const ui.UiTables,
     strings: *const ui.Strings,
-    /// The active theme's id.
-    theme: []const u8 = "modern",
     /// The status bar's PDK segment (`sky130A 1a2b3c4`; empty: removed).
     pdk: []const u8 = "",
     /// The first remote simulator host (empty: removed).
@@ -155,7 +153,7 @@ pub fn present(e: *const Editor, in: Inputs, m: *Model, scratch: Allocator) Erro
     if (has(in, "tabs")) try guest.write(w, scratch, e, in.user);
     if (has(in, "status")) try status(w, scratch, e, in);
     try integration(w, scratch, e);
-    try parity.contribute(w, e, in.theme);
+    try parity.contribute(w, e);
     try trust.contribute(w, e);
     if (e.dialogs.open == .palette) try palette.contribute(w, &e.palette);
     if (e.chat.flow and has(in, "menu.simulation")) try w.writeAll(GATE_ITEM);
@@ -214,7 +212,8 @@ fn firstSteps(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void
         try records.node(w, try fmt(a, "canvas.start.{d}", .{i}), "item", "canvas.start");
         try records.attr(w, "label", x[0]);
         try records.attr(w, "command", x[1]);
-        try records.attr(w, "style", "canvas-start-step");
+        // The sheet they stand on is light or dark on its own.
+        try records.attr(w, "style", if (e.opts.light) "canvas-start-lit" else "canvas-start-step");
     }
 }
 

@@ -1,6 +1,7 @@
 //! Named dock layouts: `view.layout.<name>` shows the panes a layout the config defines names,
 //! `view.layout_save` asks a name and keeps the docks as that layout in `lua/layouts.lua` (written
-//! whole through `Editor.saves.plain`, off the frame; the user's `init.lua` is never touched).
+//! whole through `Editor.saves.plain`, off the frame; the user's `init.lua` is never touched), and
+//! `view.layout_delete.<name>` forgets it. View, Layouts lists them.
 //!
 //! The docks' split sizes belong to the view: the app copies each shown dock's size into
 //! `Editor.dock_size.px` every frame and takes `Editor.dock_size.want` (a layout's sizes)
@@ -106,14 +107,13 @@ pub fn syncPalette(e: *Editor) Allocator.Error!void {
     e.palette_extra = s.rows.items;
 }
 
-/// "Save layout as..." with `name`: each dock's shown pane and size into the config's table and
-/// `<config>/lua/layouts.lua`. Says the result.
-pub fn save(e: *Editor, name: []const u8) Allocator.Error!void {
-    assert(name.len < 1 << 16);
+/// "Save layout as..." with the name typed: each dock's shown pane and size into the config's table
+/// and `<config>/lua/layouts.lua`. Says the result.
+pub fn save(e: *Editor, typed: []const u8) Allocator.Error!void {
+    assert(typed.len < 1 << 16);
     const cfg = e.cfg orelse return e.say("layout: no config in this session");
-    if (!goodWord(name)) {
-        return e.sayf("layout \"{s}\": one word of A-Z a-z 0-9 _ -", .{name});
-    }
+    var buf: [NAME_MAX]u8 = undefined;
+    const name = wordOf(&buf, typed) orelse return e.say("a layout's name needs a letter or a digit");
     const a = cfg.arena_state.allocator(); // the table keeps `l`: its texts live as long
     var l: layout.Layout = .{ .name = try a.dupe(u8, name) };
     for (std.enums.values(Dock)) |d| {
@@ -127,25 +127,68 @@ pub fn save(e: *Editor, name: []const u8) Allocator.Error!void {
     if (try cfg.saveLayout(l, &text, scratch.allocator())) |why| {
         return e.sayf("layout: {s}", .{why});
     }
-    try syncPalette(e);
-    const root = cfg.root orelse return e.sayf(
-        "layout {s}: saved for this session (no config directory)",
-        .{name},
-    );
-    const path = try std.fs.path.join(scratch.allocator(), &.{ root, layout.FILE });
-    try saving.write(e, path, text.items);
-    try e.sayf("layout {s}: saved (view.layout.{s})", .{ name, name });
+    if (try stored(e, cfg, text.items)) {
+        try e.sayf("layout {s} saved: View, Layouts opens it", .{name});
+    } else try e.sayf("layout {s} saved for this session (no config directory)", .{name});
 }
 
-/// One word of `[A-Za-z0-9_-]`, at most 64 bytes.
-fn goodWord(s: []const u8) bool {
-    if (s.len == 0 or s.len > 64) return false;
-    for (s) |c| if (!std.ascii.isAlphanumeric(c) and c != '_' and c != '-') return false;
+/// `view.layout_delete.<name>`: the saved layout goes from the table and the file.
+pub fn delete(e: *Editor, arg: []const u8) Allocator.Error!bool {
+    assert(arg.len < 1 << 16);
+    e.flags.ui_stale = true;
+    const name = std.mem.trim(u8, arg, " \t\r\n");
+    const cfg = e.cfg orelse {
+        try e.say("view.layout_delete: no config in this session");
+        return true;
+    };
+    var scratch: std.heap.ArenaAllocator = .init(e.gpa);
+    defer scratch.deinit();
+    var text: std.ArrayList(u8) = .empty; // the arena's: `removeLayout` appends with it
+    if (try cfg.removeLayout(name, &text, scratch.allocator())) {
+        _ = try stored(e, cfg, text.items);
+        try e.sayf("layout {s} deleted", .{name});
+    } else try e.sayf("no saved layout is named \"{s}\"", .{name});
     return true;
 }
 
-test "a word is one of A-Za-z0-9_-" {
-    try std.testing.expect(goodWord("two-col_1"));
-    try std.testing.expect(!goodWord("two col"));
-    try std.testing.expect(!goodWord(""));
+/// The layouts changed: the palette lists them again and the file is queued with `text`; false
+/// without a config directory to keep it in.
+fn stored(e: *Editor, cfg: *const config.Config, text: []const u8) Allocator.Error!bool {
+    try syncPalette(e);
+    const root = cfg.root orelse return false;
+    const path = try std.fs.path.join(e.frame.allocator(), &.{ root, layout.FILE });
+    try saving.write(e, path, text);
+    return true;
+}
+
+const NAME_MAX = 64;
+
+/// `typed` as the one word a layout is named by: each run of other characters than `[A-Za-z0-9_-]`
+/// is a dash. Null when nothing is left of it.
+fn wordOf(buf: *[NAME_MAX]u8, typed: []const u8) ?[]const u8 {
+    var n: usize = 0;
+    var gap = false;
+    for (typed) |c| {
+        const kept = std.ascii.isAlphanumeric(c) or c == '_' or c == '-';
+        if (!kept) gap = n > 0;
+        if (!kept) continue;
+        if (n + @intFromBool(gap) >= buf.len) break;
+        if (gap) buf[n] = '-';
+        n += @intFromBool(gap);
+        gap = false;
+        buf[n] = c;
+        n += 1;
+    }
+    assert(n <= buf.len);
+    return if (n == 0) null else buf[0..n];
+}
+
+test "a layout's name is one word of what was typed" {
+    const t = std.testing;
+    var buf: [NAME_MAX]u8 = undefined;
+    try t.expectEqualStrings("two-col_1", wordOf(&buf, "two-col_1").?);
+    try t.expectEqualStrings("My-layout-2", wordOf(&buf, " My layout: 2 ").?);
+    try t.expectEqual(null, wordOf(&buf, " ?! "));
+    const long: [2 * NAME_MAX]u8 = @splat('a');
+    try t.expectEqual(NAME_MAX, wordOf(&buf, &long).?.len);
 }

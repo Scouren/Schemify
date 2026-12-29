@@ -14,6 +14,7 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const text = @import("../../entity/text/text.zig");
 const editor = @import("../../interactor/commands/editor.zig");
+const icon = @import("../ui/icon.zig");
 const rec = @import("records.zig");
 const parity = @import("parity.zig");
 const tools_page = @import("tools_page.zig");
@@ -24,9 +25,6 @@ const q = rec.quote;
 
 /// The width a row's doc text wraps at, logical px (the dialog is 920 wide at least).
 const DOC_WIDTH = "700";
-
-/// The tick a checked box shows (16-unit icon box).
-const CHECK = "M3 8.5 L6.5 12 L13 4.5";
 
 /// A presenter's error: the writer's or the scratch arena's.
 pub const Error = Writer.Error || Allocator.Error;
@@ -53,8 +51,9 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     var count: usize = 0;
     const sim_row = editor.settings_tools.simulatorRow();
     const sims = settings_tools.matches(lower, settings_tools.SIM_WORDS);
+    const now = editor.settings_cmd.live(e);
     for (0..rows.ORDER.len) |r| {
-        const row = try rows.row(a, cfg, s.scope, r);
+        const row = try rows.row(a, cfg, now, s.scope, r);
         const g = groupIndex(row.spec.group);
         const in_group = s.group == null or isGroup(s.group, row.spec.group);
         const picker = r == sim_row and sims and in_group;
@@ -261,17 +260,18 @@ fn writeRow(w: *Writer, a: Allocator, e: *const Editor, r: usize, row: rows.Row)
     if (row.control == .check) {
         up = try std.fmt.allocPrint(a, "dialog.settings.line.{d}", .{r});
         try rec.panel(w, up, col, "settings-checkline");
-        try writeControl(w, a, r, up, row);
+        try writeControl(w, a, e, r, up, row);
     }
-    if (spec.doc.len > 0) {
+    const what = if (row.control == .hidden) "The layers the canvas draws." else spec.doc;
+    if (what.len > 0) {
         try w.print("node dialog.settings.doc.{d} prose\n", .{r});
         try rec.attr(w, "parent", up);
-        try rec.attr(w, "value", spec.doc);
+        try rec.attr(w, "value", what);
         try rec.attr(w, "style", "settings-doc");
     }
     if (std.mem.eql(u8, spec.key, "theme")) {
         try themePicker(w, a, e, col, row.lock != null);
-    } else if (row.control != .check) try writeControl(w, a, r, col, row);
+    } else if (row.control != .check) try writeControl(w, a, e, r, col, row);
 }
 
 fn mark(
@@ -308,9 +308,16 @@ fn field(w: *Writer, f: Field) Writer.Error!void {
     if (f.locked) try w.writeAll("  disabled 1\n");
 }
 
-// tidy: allow-fn(allocation-in-loop) a layer's id and label texts, in the frame arena
 /// Row `r`'s control, disabled while locked.
-fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: rows.Row) Error!void {
+// tidy: allow(too-many-parameters) a control's place in the page and what it shows
+fn writeControl(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    r: usize,
+    parent: []const u8,
+    row: rows.Row,
+) Error!void {
     assert(r < rows.ORDER.len);
     const locked = row.lock != null;
     const line = try std.fmt.allocPrint(a, "dialog.settings.line.{d}", .{r});
@@ -321,7 +328,7 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
             try rec.attr(w, "parent", parent);
             // The label is the box's accessible name: the icon stands for it.
             try rec.attr(w, "label", try rows.title(a, row.spec.key));
-            try rec.attr(w, "icon", CHECK);
+            try rec.attr(w, "icon", icon.TICK);
             try w.print("  command settings.toggle.{d}\n  checked {d}\n", .{ r, @intFromBool(b) });
             try rec.attr(w, "style", "settings-check");
             if (locked) try w.writeAll("  disabled 1\n");
@@ -354,29 +361,84 @@ fn writeControl(w: *Writer, a: Allocator, r: usize, parent: []const u8, row: row
             .style = "settings-text",
             .locked = locked,
         }),
-        .layers => |cs| for (cs, 0..) |c, l| {
-            const lid = try std.fmt.allocPrint(a, "dialog.settings.layer.{d}-{d}.line", .{ r, l });
-            try rec.panel(w, lid, parent, "settings-line");
-            try w.print("node dialog.settings.layer.{d}-{d}.key label\n", .{ r, l });
-            try rec.attr(w, "parent", lid);
-            const name = if (l < parity.LAYER_NAMES.len) parity.LAYER_NAMES[l] else "";
-            try rec.attr(w, "label", if (name.len > 0)
-                try std.fmt.allocPrint(a, "Layer {d} ({s})", .{ l, name })
-            else
-                try std.fmt.allocPrint(a, "Layer {d}", .{l}));
-            try rec.attr(w, "style", "settings-layer");
-            const hex = if (c) |rgb| try std.fmt.allocPrint(a, "{x:0>6}", .{rgb}) else "";
-            const fid = try std.fmt.allocPrint(a, "layer.{d}-{d}", .{ r, l });
-            try field(w, .{
-                .id = fid,
-                .parent = lid,
-                .value = hex,
-                .command = "settings.color",
-                .style = "settings-input",
-                .locked = locked,
-            });
-        },
+        .hidden => |bits| try layerBoxes(w, a, e, r, parent, bits, locked),
+        .layers => |cs| try layerFields(w, a, e, r, parent, cs, locked),
     }
+}
+
+// tidy: allow-fn(allocation-in-loop) a layer's id and label texts, in the frame arena
+/// A check box for each canvas layer: on while the canvas draws it.
+// tidy: allow(too-many-parameters) a control's place in the page and what it shows
+fn layerBoxes(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    r: usize,
+    parent: []const u8,
+    bits: u22,
+    locked: bool,
+) Error!void {
+    for (1..editor.USER_LAYERS) |l| {
+        const lid = try layerLine(w, a, e, r, parent, l);
+        const on = bits & (@as(u22, 1) << @intCast(l)) == 0;
+        try w.print("node dialog.settings.val.{d}-{d} checkbox\n", .{ r, l });
+        try rec.attr(w, "parent", lid);
+        try rec.attr(w, "label", try std.fmt.allocPrint(a, "Show layer {d}", .{l}));
+        try rec.attr(w, "icon", icon.TICK);
+        try w.print("  command settings.toggle.{d}-{d}\n", .{ r, l });
+        try w.print("  checked {d}\n  order -1\n", .{@intFromBool(on)});
+        try rec.attr(w, "style", "settings-check");
+        if (locked) try w.writeAll("  disabled 1\n");
+    }
+}
+
+// tidy: allow-fn(allocation-in-loop) a layer's id and label texts, in the frame arena
+/// A field for each canvas layer's colour; an empty one shows the theme's.
+// tidy: allow(too-many-parameters) a control's place in the page and what it shows
+fn layerFields(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    r: usize,
+    parent: []const u8,
+    cs: anytype,
+    locked: bool,
+) Error!void {
+    for (cs, 0..) |c, l| {
+        const lid = try layerLine(w, a, e, r, parent, l);
+        try field(w, .{
+            .id = try std.fmt.allocPrint(a, "layer.{d}-{d}", .{ r, l }),
+            .parent = lid,
+            .value = if (c) |rgb| try std.fmt.allocPrint(a, "{x:0>6}", .{rgb}) else "",
+            .command = "settings.color",
+            .style = "settings-input",
+            .locked = locked,
+        });
+        const now = try std.fmt.allocPrint(a, "{x:0>6}", .{parity.layerColor(e, l)});
+        try rec.attr(w, "label", now);
+    }
+}
+
+/// The line of canvas layer `l` in row `r`, its colour and its name at the left; its id.
+// tidy: allow(too-many-parameters) a line's place in the page and what it shows
+fn layerLine(
+    w: *Writer,
+    a: Allocator,
+    e: *const Editor,
+    r: usize,
+    parent: []const u8,
+    l: usize,
+) Error![]const u8 {
+    const lid = try std.fmt.allocPrint(a, "dialog.settings.layer.{d}-{d}.line", .{ r, l });
+    try rec.panel(w, lid, parent, "settings-line");
+    try w.print("node dialog.settings.layer.{d}-{d}.key label\n", .{ r, l });
+    try rec.attr(w, "parent", lid);
+    const name = if (l < parity.LAYER_NAMES.len) parity.LAYER_NAMES[l] else "";
+    const gap = if (name.len > 0) "  " else "";
+    try rec.attr(w, "label", try std.fmt.allocPrint(a, "{d}{s}{s}", .{ l, gap, name }));
+    try rec.attr(w, "value", try std.fmt.allocPrint(a, "{x:0>6}", .{parity.layerColor(e, l)}));
+    try rec.attr(w, "style", "settings-layer");
+    return lid;
 }
 
 /// A choice row's select: the chosen word, its words as the dropdown's items.

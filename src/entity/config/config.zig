@@ -559,6 +559,7 @@ pub const Config = struct {
     pub const setStep = writes.setStep;
     pub const removeTool = writes.removeTool;
     pub const saveLayout = writes.saveLayout;
+    pub const removeLayout = writes.removeLayout;
     pub const impose = writes.impose;
 };
 

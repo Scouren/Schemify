@@ -7,6 +7,7 @@
 const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
+const lcgf_app = @import("lcgf_app");
 const editor = @import("interactor/commands/editor.zig");
 const platform = @import("interactor/platform/platform.zig");
 const raster = @import("presenter/raster/raster.zig");
@@ -17,8 +18,9 @@ comptime {
     assert(editor.export_cmd.PNG_MAX_PX == raster.IMAGE_MAX);
 }
 
-/// Draws every queued PNG of `e` and writes it with `io` (the pump's `exportBytes`).
-pub fn pump(e: *Editor, io: std.Io) Allocator.Error!void {
+/// Draws every queued PNG of `e`, its texts in the window's fonts (`labels`), and writes it with
+/// `io` (the pump's `exportBytes`).
+pub fn pump(e: *Editor, io: std.Io, labels: lcgf_app.Labels) Allocator.Error!void {
     const q = &e.saves.pending.exports.pngs;
     assert(q.items.len <= 1 << 16);
     while (q.pop()) |job| {
@@ -31,6 +33,7 @@ pub fn pump(e: *Editor, io: std.Io) Allocator.Error!void {
             .h = job.h,
             .pal = &job.pal,
             .grid = job.grid,
+            .labels = labels,
         }) catch |err| switch (err) {
             error.OutOfMemory => return error.OutOfMemory,
             else => {

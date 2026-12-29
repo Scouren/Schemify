@@ -170,7 +170,7 @@ fn change(e: *Editor, cmd: Cmd, r: ?usize, word: ?usize, text: []const u8) Alloc
     const scope = e.settings.scope;
     const at = r orelse return e.sayf("{s}: no such row", .{cmd.name()});
     if (at >= options.OPTIONS.len) return e.sayf("{s}: no such row", .{cmd.name()});
-    const row = try rows.row(a, cfg, scope, at);
+    const row = try rows.row(a, cfg, live(e), scope, at);
     if (row.lock) |why| return e.sayf("{s}: {s}", .{ row.spec.key, why });
     const lit: ?[]const u8 = if (cmd == .settings_reset) null else switch (try rows.literal(
         a,
@@ -235,6 +235,21 @@ pub fn follow(e: *Editor, was: *const options.Options) Allocator.Error!void {
     for (options.OPTIONS, 0..) |o, i| if (!now.get(i).eql(was.get(i))) try apply(e, o.key);
 }
 
+/// The options as they are now, whoever set them, and as the config alone has them: the menus, the
+/// keys and the layer commands change some without it.
+pub fn live(e: *const Editor) rows.Live {
+    const table = &e.cfg.?.table.opts;
+    var o = e.opts.toOptions(table);
+    o.theme = e.theme.id();
+    o.layer_colors = @splat(null);
+    for (e.layer_colors.items) |c| if (c[0] < o.layer_colors.len) {
+        o.layer_colors[c[0]] = c[1];
+    };
+    var own = table.*;
+    if (!e.cfg.?.table.assigned(options.find("light").?)) own.light = theme_cmd.isLight(e);
+    return .{ .now = o, .own = own };
+}
+
 /// Runs option `key` as the config now resolves it: the editor's options and layer colours.
 fn apply(e: *Editor, key: []const u8) !void {
     const cfg = e.cfg.?;
@@ -242,6 +257,12 @@ fn apply(e: *Editor, key: []const u8) !void {
     var o = e.opts.toOptions(&cfg.table.opts);
     o.set(i, cfg.table.opts.get(i));
     e.opts = .fromOptions(&o);
+    // The canvas goes with the theme mode, and by itself once `light` is somebody's own choice.
+    e.opts.light = o.light;
+    const own = std.mem.eql(u8, key, "light");
+    if (std.mem.eql(u8, key, "theme_mode") or (own and !cfg.table.assigned(i))) {
+        e.opts.light = theme_cmd.isLight(e);
+    }
     if (std.mem.eql(u8, key, "layer_colors")) try applyColors(e);
     if (std.mem.eql(u8, key, "theme") and o.theme.len > 0) {
         _ = try theme_cmd.pick(e, o.theme);

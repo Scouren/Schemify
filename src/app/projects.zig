@@ -143,7 +143,7 @@ fn seed(ctx: *const platform.Context) u64 {
 pub fn pump(s: *Screen) !void {
     const e = &s.ed;
     try editor.saving.pump(e, s.writer.io, &s.writer);
-    try export_png.pump(e, s.writer.io);
+    try export_png.pump(e, s.writer.io, s.cm.scene.labels);
     try answers.give(s);
     if (e.saves.project_reload) try reloadProject(s);
     if (e.saves.reindex.items.len > 0) try reindexLibs(s);
@@ -327,7 +327,8 @@ pub fn saveSplit(s: *Screen) !void {
         .ok => |bytes| bytes,
         .err => "", // the first divider dragged
     };
-    const px = s.chrome.kept(id, 0);
+    const dock = std.mem.startsWith(u8, s.strings.get(id), "dock.");
+    const px = @round(s.chrome.kept(id, 0) / if (dock) s.docks_size else 1);
     try e.saves.plain.ensureUnusedCapacity(s.gpa, 1);
     const path = try s.gpa.dupe(u8, file);
     errdefer s.gpa.free(path);

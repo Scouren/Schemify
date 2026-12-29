@@ -89,6 +89,14 @@ pub const Src = struct {
     syms: *const Symbols,
     epoch: u32 = 0,
     values: ?*const elab.state.CellState = null,
+    look: Look = .{},
+};
+
+/// How instances are drawn: every one as its symbol, or those with a schematic of their own or all
+/// of them as boxes; and whether the texts of a symbol show.
+pub const Look = struct {
+    boxes: enum(u2) { none, cells, all } = .none,
+    texts: bool = true,
 };
 
 /// A palette layer and stroke style.
@@ -166,8 +174,14 @@ pub const Objects = struct {
 /// A connection point (pin, wire end, label anchor, noconn) and its owner (`NONE`: dead).
 pub const Conn = struct { p: Pt, owner: u32, stamp: u32 };
 
-/// What a scene was built from: document, view, document epoch, symbol cache epoch.
-pub const Built = struct { h: doc.open.DocHandle, view: View, epoch: u32, symbols: u32 };
+/// What a scene was built from: document, view, document epoch, symbol cache epoch, look.
+pub const Built = struct {
+    h: doc.open.DocHandle,
+    view: View,
+    epoch: u32,
+    symbols: u32,
+    look: Look = .{},
+};
 
 /// Object key → object index, keys packed in a `u64`, one multiply per hash (never iterated,
 /// so the order is never seen).

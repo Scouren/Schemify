@@ -1010,6 +1010,9 @@ view.fullscreen	shbench	run	run	run	run	run
 view.layout	shcomp	run	run	run	run	run
 view.layout	shprim	run	run	run	run	run
 view.layout	shbench	run	run	run	run	run
+view.layout_delete	shcomp	run	run	run	run	run
+view.layout_delete	shprim	run	run	run	run	run
+view.layout_delete	shbench	run	run	run	run	run
 view.layout_save	shcomp	run	run	run	run	run
 view.layout_save	shprim	run	run	run	run	run
 view.layout_save	shbench	run	run	run	run	run

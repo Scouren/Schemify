@@ -98,6 +98,7 @@ pub fn pdf(
             .h = h,
             .syms = &e.syms,
             .epoch = e.generation,
+            .look = canvas_ops.look(e),
         };
         try scene.build(sc, e.gpa, src, .schematic);
         const b = exports.bounds(&sc.prims) orelse continue;

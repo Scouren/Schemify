@@ -76,3 +76,36 @@ pub fn expectSame(want: []const u8, got: []const u8) !void {
         }
     }
 }
+
+test "boxed instances draw their box and names, and hidden texts draw none" {
+    const gpa = testing.allocator;
+    const fx = &fixture.FIXTURES[4];
+    var l = try fixture.load(gpa, fx);
+    defer l.deinit(gpa);
+    const h = try l.open(gpa, fx, "", "top.shcomp");
+    var syms: scene.Symbols = .{};
+    defer syms.deinit(gpa);
+    try fixture.refreshSymbols(gpa, &l.p, h, &syms);
+    const looks = [_]scene.Look{
+        .{}, .{ .texts = false }, .{ .boxes = .all }, .{ .boxes = .all, .texts = false },
+    };
+    var lens: [looks.len][scene.KINDS]u32 = undefined;
+    for (looks, &lens) |look, *n| {
+        var sc: scene.Scene = .{};
+        defer sc.deinit(gpa);
+        const src: scene.Src = .{ .project = &l.p, .h = h, .syms = &syms, .look = look };
+        try scene.build(&sc, gpa, src, .schematic);
+        n.* = scene.build_mod.counts(&sc);
+        try testing.expectEqual(look, sc.built.?.look);
+        // Another look is no update of this one: the scene is built again.
+        var other = src;
+        other.look.texts = !look.texts;
+        try testing.expect(!try scene.update(&sc, gpa, other, &.{}));
+        try testing.expectEqual(other.look, sc.built.?.look);
+    }
+    const lines, const texts = .{ 0, 5 };
+    try testing.expect(lens[1][texts] < lens[0][texts]);
+    try testing.expectEqual(lens[0][lines], lens[1][lines]);
+    try testing.expect(lens[2][lines] < lens[0][lines]);
+    try testing.expect(lens[3][texts] < lens[2][texts]);
+}

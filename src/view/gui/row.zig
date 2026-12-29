@@ -1,5 +1,5 @@
 //! The one place every label, button, item, tab, checkbox, dropdown and menu row is painted: a
-//! framed row of [check] [icon] [text] [accel] [arrow] with colours picked from its state. LCGF's
+//! framed row of [check] [swatch] [icon] [text] [accel] [arrow] with colours picked from its state. LCGF's
 //! own buttons paint from one page theme, so a row builds its nodes from tier-0 calls with the
 //! colours of its class.
 //!
@@ -39,6 +39,10 @@ pub const Row = struct {
     beside: bool = false,
     /// A check column: null when not checkable, else whether it is checked.
     check: ?bool = null,
+    /// The tick of a checked row, from the atlas; none: a filled square.
+    tick: ?lcgf.widgets_icon.Icon = null,
+    /// A colour the row stands for (a canvas layer's), before its label.
+    swatch: ?Color = null,
     disabled: bool = false,
     /// Painted in `active-*` (a checked tab or button, an open menu or dropdown).
     active: bool = false,
@@ -77,7 +81,8 @@ pub fn row(f: *Frame, r: Row) Response {
     if (r.active and p.get(.mark) > 0) markBar(f, p, fg);
     if (r.active and p.get(.underline) > 0) underlineBar(f, p, f.lastRect(r.id));
     // A checkable row with an icon is the box itself: its frame, and the icon when it is on.
-    if (r.icon == null) if (r.check) |on| checkBox(f, px, fg, on);
+    if (r.icon == null) if (r.check) |on| checkBox(f, px, fg, .{ .on = on, .tick = r.tick });
+    if (r.swatch) |c0| swatch(f, px, c0, p.color(.@"border-color"));
     if (r.icon) |ic| if (r.check orelse true) {
         _ = f.leaf(.none, iconStyle(ic, fg));
     };
@@ -226,14 +231,32 @@ fn markStyle(p: Props, fg: Color, active: bool) ?Style {
     };
 }
 
-/// The check column: 1.2 font sizes wide, a filled square when checked.
-fn checkBox(f: *Frame, px: f32, fg: Color, on: bool) void {
+const Check = struct { on: bool, tick: ?lcgf.widgets_icon.Icon };
+
+/// The check column: 1.2 font sizes wide, a tick when checked.
+fn checkBox(f: *Frame, px: f32, fg: Color, c: Check) void {
     assert(px > 0);
-    const side = @round(px * 0.5);
     const side_w = @round(px * 1.2);
     const col: Style = .{ .size = .{ .px(side_w), .px(px) }, .main = .center, .cross = .center };
     _ = f.open(.none, col);
-    _ = f.leaf(.none, .{ .size = .{ .px(side), .px(side) }, .fill = if (on) fg else .transparent });
+    defer f.close();
+    if (!c.on) return;
+    const side = @round(px * 0.5);
+    var mark: Style = .{ .size = .{ .px(side), .px(side) }, .fill = fg };
+    if (c.tick) |ic| {
+        mark = iconStyle(ic, fg);
+        mark.size = .{ .px(px), .px(px) };
+    }
+    _ = f.leaf(.none, mark);
+}
+
+/// A colour's square before a label, with an edge that shows it on a ground of its own colour.
+fn swatch(f: *Frame, px: f32, c: Color, edge: Color) void {
+    const side = @round(px * 0.9);
+    const cell: Style = .{ .size = .{ .px(@round(px * 1.5)), .px(px) }, .cross = .center };
+    _ = f.open(.none, cell);
+    const size: [2]lcgf.types.Size = .{ .px(side), .px(side) };
+    _ = f.leaf(.none, .{ .size = size, .fill = c, .border = 1, .border_color = edge, .radius = 2 });
     f.close();
 }
 

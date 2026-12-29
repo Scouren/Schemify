@@ -50,6 +50,7 @@ test "default ui composes without health rows" {
     const want = [_][]const u8{
         "File",      "Edit",       "Options", "View", "Properties", "Layers",  "Tools",    "Symbol",
         "Highlight", "Simulation", "Waves",   "Help", "-",          "Netlist", "Simulate",
+        "", "", // the room before the project's name, and the name
     };
     const bar = f.node("menubar");
     var c = bar + 1;
@@ -366,4 +367,59 @@ test "compose fails cleanly on every allocation failure" {
             tb.deinit(a);
         }
     }.run, .{ &s, &b });
+}
+
+test "a light window takes a token's light value, and a later plain one over it" {
+    const base = "color a 101010\ncolor a.light f0f0f0\ncolor b 202020\ncolor b.light e0e0e0\n" ++
+        "style *\n  font 13\nstyle menubar\n  bg @a\n  fg @b\n  height 25\n  border 1\n";
+    const theme: ui.Set = .{ .name = "package", .body = "color b 303030\n" };
+    for ([_]bool{ false, true }) |light| {
+        var s: Strings = .{};
+        defer s.deinit(gpa);
+        var rej: [2]std.ArrayList(Reject) = @splat(.empty);
+        var tb = try ui.composeSets(gpa, &s, .{
+            .base = base,
+            .sets = &.{theme},
+            .light = light,
+        }, &rej);
+        defer tb.deinit(gpa);
+        const bar = tb.styles.row(s.find("menubar").?);
+        const a: u32 = if (light) 0xf0f0f0ff else 0x101010ff;
+        try t.expectEqual(a, tb.styles.lookup(bar, .bg));
+        try t.expectEqual(0x303030ff, tb.styles.lookup(bar, .fg)); // the package's, in both
+        // Larger: every length grows, a line stays whole.
+        tb.styles.scale(150);
+        try t.expectEqual(38, tb.styles.lookup(bar, .height));
+        try t.expectEqual(1, tb.styles.lookup(bar, .border));
+        try t.expectEqual(20, tb.styles.get(bar, .menubar, .font));
+        try t.expectEqual(a, tb.styles.lookup(bar, .bg));
+    }
+}
+
+test "a package that restyles the whole window colours the classes it does not know" {
+    const base = "color ground 101010\ncolor ink f0f0f0\nstyle *\n  fg @ink\n" ++
+        "style menubar\n  bg @ground\nstyle toolbar\n  bg @ground\n" ++
+        "style core.dialog\n  bg @ground\n";
+    const looks = [_][]const u8{
+        "style *\n  fg 00ff00\nstyle menubar\n  bg 202040\n", // a theme of classes alone
+        "style menubar\n  bg 202040\n", // one class restyled is that class's
+        "color ground 303030\nstyle *\n  fg 00ff00\nstyle menubar\n  bg 202040\n",
+    };
+    for (looks, [_]u32{ 0x202040ff, 0x101010ff, 0x303030ff }) |look, want| {
+        var s: Strings = .{};
+        defer s.deinit(gpa);
+        var rej: [2]std.ArrayList(Reject) = @splat(.empty);
+        const set: ui.Set = .{ .name = "package", .body = look };
+        var tb = try ui.composeSets(gpa, &s, .{ .base = base, .sets = &.{set} }, &rej);
+        defer tb.deinit(gpa);
+        const row = struct {
+            fn bg(x: *const UiTables, strings: *const Strings, name: []const u8) ?u32 {
+                return x.styles.lookup(x.styles.row(strings.find(name).?), .bg);
+            }
+        }.bg;
+        try t.expectEqual(0x202040ff, row(&tb, &s, "menubar"));
+        try t.expectEqual(want, row(&tb, &s, "toolbar"));
+        // Never what the person is asked.
+        try t.expectEqual(0x101010ff, row(&tb, &s, "core.dialog"));
+    }
 }

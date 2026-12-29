@@ -85,7 +85,7 @@ test "a layout saved by name brings its docks and sizes back" {
     try t.expectEqualStrings("/cfg/lua/layouts.lua", w.path);
     try t.expect(std.mem.indexOf(u8, w.bytes, "schemify.layout.define(\"two-dock\", { left = " ++
         "\"explorer\", bottom = \"checks\", sizes = { left = 300, bottom = 180 } })\n") != null);
-    try t.expectEqualStrings("layout two-dock: saved (view.layout.two-dock)", e.status());
+    try t.expectEqualStrings("layout two-dock saved: View, Layouts opens it", e.status());
     try t.expectEqual(@as(usize, 1), cfg.table.layouts.items.len);
     try t.expectEqual(@as(usize, 1), e.palette_extra.len);
     try t.expectEqualStrings("view.layout.two-dock", e.palette_extra[0][0]);
@@ -115,7 +115,7 @@ test "a layout saved by name brings its docks and sizes back" {
     try t.expectEqual(@as(?u16, 300), again.table.layouts.items[0].sizes[0]);
 }
 
-test "a layout name must be one word, and an unknown layout is said" {
+test "a layout's name becomes one word, it is deleted by it, and an unknown one is said" {
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
     var reqs: std.ArrayList(config.Request) = .empty;
@@ -126,8 +126,17 @@ test "a layout name must be one word, and an unknown layout is said" {
     settings_cmd.attach(&e, &cfg);
     try run(&e, "view.layout_save", "", .user);
     try run(&e, "dialog.enter_text.ok", "two words", .user);
-    try t.expectEqualStrings("layout \"two words\": one word of A-Z a-z 0-9 _ -", e.status());
-    try t.expectEqual(@as(usize, 0), e.saves.plain.items.len);
+    try t.expectEqualStrings("layout two-words saved: View, Layouts opens it", e.status());
+    try t.expectEqual(1, cfg.table.layouts.items.len);
+    try run(&e, "view.layout_save", "", .user);
+    try run(&e, "dialog.enter_text.ok", " ?", .user);
+    try t.expectEqualStrings("a layout's name needs a letter or a digit", e.status());
+    try run(&e, "view.layout_delete.two-words", "", .user);
+    try t.expectEqualStrings("layout two-words deleted", e.status());
+    try t.expectEqual(0, cfg.table.layouts.items.len + e.palette_extra.len);
+    try t.expect(std.mem.indexOf(u8, lastWrite(&e).bytes, "two-words") == null);
+    try run(&e, "view.layout_delete.two-words", "", .user);
+    try t.expectEqualStrings("no saved layout is named \"two-words\"", e.status());
     try run(&e, "view.layout.nope", "", .user);
     try t.expectEqualStrings("view.layout: no layout named \"nope\"", e.status());
 }
@@ -158,7 +167,7 @@ test "a theme pick and the zoom keep the view state; the config's own values win
     // Zoom steps by 10 inside 50..300, and reset goes back to 100.
     for (0..3) |_| try run(&e, "view.ui_zoom_in", "", .user);
     try t.expectEqual(@as(u16, 130), e.opts.ui_zoom);
-    try t.expectEqualStrings("UI zoom: 130%", e.status());
+    try t.expectEqualStrings("Interface size: 130%", e.status());
     try t.expect(std.mem.indexOf(u8, lastWrite(&e).bytes, "ui_zoom 1.3\n") != null);
     for (0..40) |_| try run(&e, "view.ui_zoom_out", "", .user);
     try t.expectEqual(@as(u16, 50), e.opts.ui_zoom);

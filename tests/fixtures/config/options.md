@@ -4,13 +4,13 @@
 | `grid` | number in [0.001, 1000000] | `20` | Grid step, schematic units. |
 | `show_grid` | boolean | `true` | Draw the grid. |
 | `grid_axes` | boolean | `false` | Draw the x = 0 and y = 0 axes. |
-| `light` | boolean | `false` | Light canvas colours (View → Light); also on with `theme_mode = "light"`. |
-| `theme` | name | `"modern"` | The theme: `modern` (Modern Dark, the default), `xschem` (xschem Classic) or the id of an installed theme package (§5). Kept across restarts when picked in the View menu. |
-| `theme_mode` | `"dark"`, `"light"`, `"system"` | `"dark"` | Dark or light chrome and canvas, or follow the system's choice. Kept across restarts. |
-| `ui_zoom` | number in [0.5, 3] | `1` | Scale of the whole UI over the system's (View → Zoom UI in, out, reset), stored in percent. Kept across restarts. |
-| `layer_colors` | table `{ [layer] = "rrggbb" }` | `{}` | Canvas colour per layer `0`–`21` over the theme's (View → Change current layer color); `"#rrggbb"` is accepted. Assign the whole table: reading returns a copy, so changing one of its entries sets nothing. |
-| `dim` | number in [0, 1] | `0` | Dims the canvas toward its background (View → Dim colors), stored in percent. |
-| `line_width` | number in [0.1, 10] | `1` | Canvas line width in pixels (View → Set line width), stored in tenths of a pixel. |
+| `light` | boolean | `false` | A light canvas. It goes with `theme_mode` until it is turned over (View, Light or dark canvas). |
+| `theme` | name | `"modern"` | The look: `modern` (Modern, the default), `xschem` (xschem Classic) or the id of an installed theme package. Kept across restarts when picked in the View menu. |
+| `theme_mode` | `"dark"`, `"light"`, `"system"` | `"dark"` | A dark or a light window, its canvas with it, or whichever the system asks for. Kept across restarts. |
+| `ui_zoom` | number in [0.5, 3] | `1` | Size of the menus, panes and texts over the system's (View, Larger interface), stored in percent. Kept across restarts. |
+| `layer_colors` | table `{ [layer] = "rrggbb" }` | `{}` | Canvas colour per layer `0`–`21` over the theme's (View, Colour of the current layer); `"#rrggbb"` is accepted. In Lua, assign the whole table: reading returns a copy, so changing one of its entries sets nothing. |
+| `dim` | number in [0, 1] | `0` | Dims the canvas toward its background (View, Dim the colours), stored in percent. |
+| `line_width` | number in [0.1, 10] | `1` | Canvas line width in pixels (View, Line width), stored in tenths of a pixel. |
 | `variable_width` | boolean | `false` | Line width follows the zoom. |
 | `layer` | number in [0, 21] | `4` | Current drawing layer of lines, rectangles, polygons and arcs. |
 | `hidden` | number in [0, 4194303] | `0` | Hidden canvas layers, bit `l` for layer `l`. |

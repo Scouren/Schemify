@@ -58,6 +58,8 @@ const Control = union(enum) {
     choice: struct { words: []const []const u8, at: ?usize, unset: bool },
     text: []const u8,
     layers: options.Colors,
+    /// The canvas layers hidden, a bit each: a check box a layer.
+    hidden: u22,
 };
 
 /// One option as the overlay shows it in one scope.
@@ -68,15 +70,28 @@ pub const Row = struct {
     lock: ?[]const u8,
     /// A layer above this scope sets it.
     note: ?[]const u8,
-    /// This scope's file holds it.
+    /// This scope's file holds it, or a menu or a key changed it since: `Reset` undoes both.
     modified: bool,
 };
+
+/// The `hidden` option.
+const HIDDEN = options.find("hidden").?;
 
 /// What a control's change writes: the literal, or why it is refused.
 const Lit = union(enum) { ok: []const u8, bad: []const u8 };
 
-/// Row `r` (below `OPTIONS.len`) in `scope`; its texts live in `a`.
-pub fn row(a: Allocator, c: *const config.Config, scope: Scope, r: usize) Allocator.Error!Row {
+/// The options as they are, and as the config alone has them (`settings_cmd.live`).
+pub const Live = struct { now: options.Options, own: options.Options };
+
+/// Row `r` (below `OPTIONS.len`) in `scope`, showing what is on now; its texts live in `a`.
+// tidy: allow(too-many-parameters) the config, what is on, and the row
+pub fn row(
+    a: Allocator,
+    c: *const config.Config,
+    live: Live,
+    scope: Scope,
+    r: usize,
+) Allocator.Error!Row {
     assert(r < OPTIONS.len);
     const i = ORDER[r];
     const spec = &OPTIONS[i];
@@ -92,10 +107,14 @@ pub fn row(a: Allocator, c: *const config.Config, scope: Scope, r: usize) Alloca
     if (lock == null) lock, note = locks(scope, spec.user_only, set);
     return .{
         .spec = spec,
-        .control = try control(a, c.table.opts.get(i), spec.kind),
+        .control = if (i == HIDDEN)
+            .{ .hidden = live.now.hidden }
+        else
+            try control(a, live.now.get(i), spec.kind),
         .lock = lock,
         .note = note,
-        .modified = c.settings[@backingInt(scope)].get(spec.key) != null,
+        .modified = c.settings[@backingInt(scope)].get(spec.key) != null or
+            !live.now.get(i).eql(live.own.get(i)),
     };
 }
 
@@ -192,6 +211,12 @@ pub fn literal(a: Allocator, r: Row, cmd: Cmd, word: ?usize, text: []const u8) !
             return .{ .ok = out.items };
         },
         .layers => |cs| if (cmd == .settings_color) return layer(a, cs, word, text),
+        .hidden => |now| if (cmd == .settings_toggle) {
+            const l = word orelse return .{ .bad = "no such layer" };
+            if (l == 0 or l >= config.table.USER_LAYERS) return .{ .bad = "no such layer" };
+            const bit = @as(u22, 1) << @intCast(l);
+            return .{ .ok = try std.fmt.allocPrint(a, "{d}", .{now ^ bit}) };
+        },
     }
     return .{ .bad = try std.fmt.allocPrint(a, "{s} does not fit this option", .{cmd.name()}) };
 }
@@ -213,9 +238,15 @@ fn layer(a: Allocator, cs: options.Colors, word: ?usize, text: []const u8) !Lit 
     return .{ .ok = out.items };
 }
 
+/// What the rows whose key says too little are called.
+const TITLES = [_][2][]const u8{
+    .{ "hidden", "Visible layers" }, .{ "light", "Light canvas" }, .{ "ui_zoom", "Interface size" },
+};
+
 /// `show_grid` as `Show grid`.
 pub fn title(a: Allocator, key: []const u8) Allocator.Error![]const u8 {
     assert(key.len > 0);
+    for (TITLES) |t| if (std.mem.eql(u8, key, t[0])) return a.dupe(u8, t[1]);
     const out = try a.dupe(u8, key);
     for (out) |*c| {
         if (c.* == '_' or c.* == '-') c.* = ' ';

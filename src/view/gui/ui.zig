@@ -544,6 +544,14 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     return true;
 }
 
+/// The colour item or label `i` stands for: its `value`, `rrggbb`; null with another or none.
+pub fn swatchOf(w: *const Walk, i: NodeIx) ?lcgf.types.Color {
+    const text = w.str(i, .value);
+    if (text.len != 6) return null;
+    const rgb = std.fmt.parseInt(u32, text, 16) catch return null;
+    return .hex((rgb << 8) | 0xff);
+}
+
 /// An `item` under a container (the palette's ranked rows): its label, its `accel` key
 /// right-aligned, a click runs its command.
 fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
@@ -555,6 +563,9 @@ fn itemRow(w: *Walk, i: NodeIx, p: Props) void {
         .props = p,
         .label = w.str(i, .label),
         .accel = w.m.s.get(t.nodes.items(.accel)[i]),
+        .check = if (t.nodes.items(.checked)[i] != .none) w.flag(i, .checked) else null,
+        .tick = if (w.ch.icons) |ic| ic.get(icon.TICK) else null,
+        .swatch = swatchOf(w, i),
         .room = row_mod.room(w.f.lastRect(idOf(t, i)), p),
         .disabled = w.flag(i, .disabled),
         .active = w.ch.hl == i,
@@ -591,6 +602,8 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .room = overlay.room(w, top.node, kind) orelse row_mod.room(w.f.lastRect(idOf(t, i)), p),
         .cap = if (kind == .tab) strip_view.TAB_MAX else share_view.row(w, i, p),
         .check = if (checkable) w.flag(i, .checked) else null,
+        .tick = if (w.ch.icons) |ic| ic.get(icon.TICK) else null,
+        .swatch = if (kind == .label) swatchOf(w, i) else null,
         .disabled = w.flag(i, .disabled),
         .active = open or ((kind == .tab or kind == .button) and w.flag(i, .checked)),
         .clickable = opens or t.nodes.items(.command)[i] != .none,

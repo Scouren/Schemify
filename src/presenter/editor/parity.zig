@@ -17,14 +17,38 @@ const work = @import("work.zig");
 const Cmd = commands.Cmd;
 const Editor = editor.Editor;
 
-/// Named canvas layers (index = layer); the rest are numbered.
-pub const LAYER_NAMES = [_][]const u8{ "BG", "WIRE", "GRID", "TEXT", "", "PIN" };
+/// Named canvas layers (index = layer), as the Layers menu names them; the rest are numbered.
+pub const LAYER_NAMES = [_][]const u8{
+    "Background", "Wires", "Grid", "Text", "Symbols", "Pins",
+};
+/// The Layers menu's named rows; the rest are `layers.<n>`.
+const LAYER_ROWS = [_][]const u8{ "0_bg", "1_wire", "2_grid", "3_text", "4", "5_pin" };
 
-/// Appends the parity records; `theme` is the active theme's id.
-pub fn contribute(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void {
+/// The colour of canvas layer `l`, `rrggbb`, shown or not.
+pub fn layerColor(e: *const Editor, l: usize) u24 {
+    const p = editor.export_cmd.viewPalette(e, e.camera().scale);
+    return @truncate((if (l == 2) p.grid else p.color[l]) >> 8);
+}
+
+/// Appends the parity records.
+pub fn contribute(w: *Writer, e: *const Editor) Writer.Error!void {
     const start = w.end;
-    try menuChecks(w, e, theme);
+    try menuChecks(w, e);
+    for (0..editor.USER_LAYERS) |l| for ([_]bool{ true, false }) |mark| {
+        try w.writeAll("set layers.");
+        if (l < LAYER_ROWS.len) try w.writeAll(LAYER_ROWS[l]) else try w.print("{d}", .{l});
+        if (mark) {
+            try w.print(" checked {d}\n", .{@intFromBool(l == e.opts.layer)});
+        } else try w.print(" value {x:0>6}\n", .{layerColor(e, l)});
+    };
+    const root = e.session.root;
+    try w.writeAll("set menubar.project label ");
+    try rec.quote(w, std.fs.path.basename(root));
+    try w.writeAll("\nset menubar.project tooltip ");
+    try rec.quote(w, root);
+    try w.writeByte('\n');
     try recentRows(w, e);
+    try layoutMenu(w, e);
     try chromeRemovals(w, e);
     try dialogRows(w, e);
     assert(w.end > start); // the check marks are always written
@@ -32,7 +56,7 @@ pub fn contribute(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!
 }
 
 /// Menu check marks, then the status bar's mode and stretch labels.
-fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void {
+fn menuChecks(w: *Writer, e: *const Editor) Writer.Error!void {
     const o = e.opts;
     const flags = [_]struct { []const u8, bool }{
         .{ "options.auto_join_trim_wires", o.auto_trim },
@@ -58,7 +82,7 @@ fn menuChecks(w: *Writer, e: *const Editor, theme: []const u8) Writer.Error!void
         .{ "symbol.show_symbols.show_symbol_details", o.show_symbols == 0 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_subcirc", o.show_symbols == 1 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_all_sym", o.show_symbols == 2 },
-        .{ "view.theme.xschem", std.mem.eql(u8, theme, "xschem") },
+        .{ "view.theme.xschem", std.mem.eql(u8, e.theme.id(), "xschem") },
     };
     comptime assert(flags.len == 24);
     for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
@@ -87,6 +111,24 @@ fn recentRows(w: *Writer, e: *const Editor) Writer.Error!void {
     assert(w.end > start); // a row or `(none)`
 }
 
+/// View, Layouts: the named layouts, and under Delete those the editor saved. No menu without any.
+fn layoutMenu(w: *Writer, e: *const Editor) Writer.Error!void {
+    const cfg = e.cfg orelse return w.writeAll("remove menu.view.layouts\n");
+    if (cfg.table.layouts.items.len == 0) return w.writeAll("remove menu.view.layouts\n");
+    for (cfg.table.layouts.items) |l| {
+        try w.print("node view.layout.{s} item\n  parent menu.view.layouts\n", .{l.name});
+        try w.print("  label \"{s}\"\n  command view.layout.{s}\n", .{ l.name, l.name });
+    }
+    if (cfg.saved_layouts.items.len == 0) return;
+    try w.writeAll("node menu.view.layouts.sep separator\n  parent menu.view.layouts\n" ++
+        "node menu.view.layouts.delete menu\n  parent menu.view.layouts\n  label \"Delete\"\n");
+    for (cfg.saved_layouts.items) |l| {
+        try w.print("node view.layout_delete.{s} item\n", .{l.name});
+        try w.print("  parent menu.view.layouts.delete\n  label \"{s}\"\n", .{l.name});
+        try w.print("  command view.layout_delete.{s}\n", .{l.name});
+    }
+}
+
 /// Canvas-only view removes the chrome; a hidden toolbar removes the toolbar.
 fn chromeRemovals(w: *Writer, e: *const Editor) Writer.Error!void {
     const o = e.opts;
@@ -108,7 +150,7 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
         .pane_menu => |pane| try paneMenu(w, e, pane),
         .tab_menu => |i| try tabMenu(w, e, i),
         .view_menu => |n| try work.menu(w, e, @fromBackingInt(n)),
-        .layers => try layerRows(w, e.opts.hidden),
+        .layers => try layerRows(w, e),
         .file => |text| {
             try w.writeAll("set dialog.edit_file.text value ");
             try rec.quoteMultiline(w, text);
@@ -282,15 +324,17 @@ fn menuHead(w: *Writer, i: usize, label: []const u8) Writer.Error!void {
     try w.writeByte('\n');
 }
 
-/// The layers dialog: layers 1..21 `NN-name`, checked while shown.
-fn layerRows(w: *Writer, hidden: u22) Writer.Error!void {
+/// The layers dialog: layers 1..21 as the Layers menu writes them, checked while shown.
+fn layerRows(w: *Writer, e: *const Editor) Writer.Error!void {
+    const hidden = e.opts.hidden;
     const start = w.end;
     comptime assert(editor.USER_LAYERS <= 22);
     for (1..editor.USER_LAYERS) |l| {
         const name = if (l < LAYER_NAMES.len) LAYER_NAMES[l] else "";
         try w.print("node dialog.layers.row.{d} item\n  parent dialog.layers.list\n  label ", .{l});
         // Plain ASCII: the label needs no escape.
-        try w.print("\"{d:0>2}{s}{s}\"", .{ l, if (name.len > 0) "-" else "", name });
+        try w.print("\"{d}{s}{s}\"", .{ l, if (name.len > 0) "  " else "", name });
+        try w.print("\n  value {x:0>6}", .{layerColor(e, l)});
         const shown = hidden & (@as(u22, 1) << @intCast(l)) == 0;
         try w.print("\n  command layers.toggle.{d}\n  checked {d}\n  style list-row\n", .{
             l,

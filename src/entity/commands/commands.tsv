@@ -336,6 +336,7 @@ view.dim_colors	DimColors	0	0	0	-	Settings	0	Dim every layer toward the backgrou
 view.docs	DocsToggle	0	0	0	-	View	0	Show / hide the active tab's docs page beside the canvas.
 view.fullscreen	Fullscreen	0	0	0	-	View	1	Toggle the canvas-only view (menus, toolbar, tabs and status hidden).
 view.layout	Layout	0	1	0	-	View	0	Apply named layout `<name>` (`view.layout.<name>`, `schemify.layout.define`).
+view.layout_delete	LayoutDelete	0	1	0	-	Settings	0	Forget saved layout `<name>` (`view.layout_delete.<name>`; rewrites `lua/layouts.lua`).
 view.layout_save	LayoutSave	0	0	0	-	Settings	0	Save the docks as a named layout (asks the name; writes `lua/layouts.lua`).
 view.line_width_decrease	LineWidthDown	0	0	0	-	Settings	0	Thinner lines (-0.5 px).
 view.line_width_increase	LineWidthUp	0	0	0	-	Settings	0	Thicker lines (+0.5 px).
