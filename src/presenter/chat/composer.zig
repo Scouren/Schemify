@@ -166,12 +166,8 @@ fn effortName(word: []const u8) []const u8 {
     return word;
 }
 
-/// Models the picker lists; the others are found by name (`/model`), for a menu does not scroll.
-const SHOWN_MAX = 14;
-
 /// The model picker, one pill: the program's name or the model picked, and how hard it thinks in
-/// a dimmer word. It lists the programs, the program's own choice, each model it offers, and then
-/// the efforts.
+/// a dimmer word. It lists the programs, each with its models beside it, and then the efforts.
 fn models(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(in.models.len < 1 << 16);
     const picked = in.pane.model();
@@ -186,34 +182,7 @@ fn models(w: *Writer, in: view.Inputs) Writer.Error!void {
     try rec.attr(w, "accel", if (hard) effortName(in.efforts[in.pane.effort]) else "");
     try rec.attr(w, "tooltip", "The agent, its model, and how hard it thinks");
     try programs.items(w, in);
-    var buf: [48]u8 = undefined;
-    try view.node(w, "agent.model.m0", "item", "agent.model", "chat-item");
-    try rec.attr(w, "label", "Its own choice");
-    try rec.attr(w, "command", "agent.model.0");
-    try rec.attr(w, "checked", if (picked.len == 0) "1" else "0");
-    var shown: usize = 0;
-    for (in.models, 1..) |m, k| {
-        if (std.mem.eql(u8, m.id, "default")) continue; // the row above
-        const on = std.mem.eql(u8, m.id, picked);
-        if (shown == SHOWN_MAX and !on) continue;
-        shown += @intFromBool(!on);
-        const id = view.print(&buf, "agent.model.m{d}", .{k});
-        try view.node(w, id, "item", "agent.model", "chat-item");
-        try rec.attr(w, "label", m.name);
-        if (m.note.len > 0) try rec.attr(w, "tooltip", m.note);
-        try rec.attr(w, "command", view.print(&buf, "agent.model.{d}", .{k}));
-        try rec.attr(w, "checked", if (on) "1" else "0");
-    }
-    if (in.models.len > SHOWN_MAX + 1) {
-        try view.node(w, "agent.model.more", "item", "agent.model", "chat-item");
-        var said: [48]u8 = undefined;
-        const text = view.print(&said, "All {d}: type /model", .{in.models.len});
-        try rec.attr(w, "label", text);
-        try rec.attr(w, "command", "agent.pick.model");
-    }
-    if (in.efforts.len < 2) return;
-    try view.node(w, "agent.model.sep", "separator", "agent.model", "chat-sep");
-    try efforts(w, in);
+    if (in.efforts.len > 1) try efforts(w, in);
 }
 
 /// How hard the model thinks, a list of its own behind the model's. A model that does not take it
@@ -222,16 +191,18 @@ fn efforts(w: *Writer, in: view.Inputs) Writer.Error!void {
     assert(in.gate == .open);
     try view.node(w, "agent.effort", "menu", "agent.model", "chat-item");
     try rec.attr(w, "label", "Thinking effort");
+    const now: usize = if (in.thinks) in.pane.effort else 0;
+    try rec.attr(w, "accel", effortName(in.efforts[@min(now, in.efforts.len - 1)]));
+    try rec.attr(w, "checked", "0"); // its words stand under the programs' names
     for (in.efforts, 0..) |n, k| {
         var buf: [48]u8 = undefined;
         const id = view.print(&buf, "agent.effort.e{d}", .{k});
         try view.node(w, id, "item", "agent.effort", "chat-item");
         try rec.attr(w, "label", effortName(n));
         try rec.attr(w, "command", view.print(&buf, "agent.model.e{d}", .{k}));
-        const now: usize = if (in.thinks) in.pane.effort else 0;
         try rec.attr(w, "checked", if (k == now) "1" else "0");
         const tip = if (in.thinks)
-            "Harder is slower and uses more of your plan"
+            "Harder is slower and costs more"
         else
             "This model sets its own thinking";
         try rec.attr(w, "tooltip", tip);

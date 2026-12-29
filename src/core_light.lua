@@ -19,6 +19,8 @@ return {
   { "style", "core.chat-primary", bg = "005fb8", hover_bg = "00529e", border_color = "005fb8" },
   { "style", "core.chat-quiet", fg = "6e6e6e", hover_fg = "3b3b3b" },
   { "style", "core.chat-login", bg = "005fb8", hover_bg = "00529e" },
+  { "style", "core.chat-key", fg = "3b3b3b", hover_bg = "e8e8e8", hover_fg = "1f1f1f",
+    border_color = "cecece" },
   { "style", "core.chat-ask", bg = "fafafa", border_color = "e0e0e0" },
   { "style", "core.chat-ask-title", fg = "6a6a6a" },
   { "style", "core.chat-ask-tool", fg = "6a6a6a" },

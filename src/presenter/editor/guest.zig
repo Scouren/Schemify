@@ -12,6 +12,7 @@ const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 const config = @import("../../entity/config/config.zig");
 const editor = @import("../../interactor/commands/editor.zig");
+const icon = @import("../ui/icon.zig");
 const records = @import("records.zig");
 const state_rows = @import("state_rows.zig");
 
@@ -53,11 +54,14 @@ fn tabs(w: *Writer, a: Allocator, r: *const Rows) Error!void {
             try w.writeAll("set tab.0 label ");
             try records.quote(w, name);
             try w.print("\nset tab.0 checked {d}\nset tab.0 order -1\n", .{checked});
-            continue;
+        } else {
+            try w.print("node tab.{d} tab\n  parent tabs\n  label ", .{i});
+            try records.quote(w, name);
+            try w.print("\n  command tab.select\n  checked {d}\n  order -1\n", .{checked});
         }
-        try w.print("node tab.{d} tab\n  parent tabs\n  label ", .{i});
-        try records.quote(w, name);
-        try w.print("\n  command tab.select\n  checked {d}\n  order -1\n", .{checked});
+        try w.print("node tab.close.{d} button\n  parent tab.{d}\n  label Close\n", .{ i, i });
+        try w.writeAll("  command tab.close\n  tooltip \"Close (middle click)\"\n" ++
+            "  icon \"" ++ icon.CROSS ++ "\"\n  style tab-close\n");
     }
     assert(titles.len == r.tab_doc.items.len);
 }

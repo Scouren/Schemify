@@ -22,6 +22,7 @@ const presenter = @import("../../presenter/chat/chat.zig");
 pub const setup = @import("setup.zig");
 const doors = @import("doors.zig");
 const store_jobs = @import("store_jobs.zig");
+const offers = @import("offers.zig");
 const programs = @import("programs.zig");
 const history = @import("history.zig");
 const menu = @import("menu.zig");
@@ -212,6 +213,7 @@ pub const Chat = struct {
         try plan.frame(c);
         try picker.poll(c, e);
         try programs.poll(c);
+        const listing = try offers.frame(c, e.docks.isOpen("agent"));
         const v = &c.conv;
         if (c.setup.dev_prompt.len > 0 and programs.gate(c) == .open) {
             try c.send(e, c.setup.dev_prompt);
@@ -235,7 +237,7 @@ pub const Chat = struct {
         try c.present(e);
         try c.devLog();
         assert(c.reqs.items.len == 0); // every door call applied its requests
-        const out = c.programs.login != null or c.picker.reading != null or c.writing();
+        const out = c.programs.login != null or c.picker.reading != null or c.writing() or listing;
         return v.busy or c.h.jobs.items.len > 0 or out or c.store.jobs.polling();
     }
 
@@ -551,10 +553,16 @@ pub const Chat = struct {
         return picker.pick(c, e, num(arg) orelse return);
     }
 
-    /// `agent.model.<k>`: the k-th model the program offers (0: its own choice); `e<k>` how hard
-    /// it thinks, `a<k>` another program, `login` its sign-in.
+    /// `agent.model.p<i>m<k>`: the k-th model program i offers (0: its own choice), and the program
+    /// with it; `<k>`: of the program used; `e<k>` how hard it thinks, `a<k>` another program,
+    /// `login` its sign-in and `key` the one with an API key.
     fn modelClick(c: *Chat, e: *Editor, arg: []const u8) !void {
-        if (std.mem.eql(u8, arg, "login")) return programs.signIn(c, e);
+        if (std.mem.eql(u8, arg, "login")) return programs.signIn(c, e, .plan);
+        if (std.mem.eql(u8, arg, "key")) return programs.signIn(c, e, .key);
+        if (std.mem.startsWith(u8, arg, "p")) {
+            const i, const k = std.mem.cutScalar(u8, arg[1..], 'm') orelse return;
+            return programs.pick(c, e, num(i) orelse return, num(k) orelse return);
+        }
         if (std.mem.startsWith(u8, arg, "a")) {
             return programs.use(c, e, num(arg[1..]) orelse return);
         }
@@ -564,7 +572,7 @@ pub const Chat = struct {
             c.pane.effort = if (k < n) @intCast(k) else 0;
         } else {
             const k = num(arg) orelse 0;
-            const all = c.conv.models;
+            const all = offers.of(c, c.conv.cfg.which);
             c.pane.pick(if (k > 0 and k <= all.len) all[k - 1].id else "");
         }
         try c.picked(e.frame.allocator());
@@ -762,7 +770,8 @@ pub const Chat = struct {
         c.lendPane();
         const a = e.frame.allocator();
         var rows: [agents.ALL.len]presenter.Program = undefined;
-        const model = for (v.models) |*m| {
+        const models = offers.of(c, v.cfg.which);
+        const model = for (models) |*m| {
             if (std.mem.eql(u8, m.id, c.pane.model())) break m;
         } else null;
         try presenter.records(&c.out.writer, .{
@@ -770,11 +779,11 @@ pub const Chat = struct {
             .gate = programs.gate(c),
             .rows = &v.rows,
             .busy = v.busy,
-            .models = v.models,
+            .models = models,
             .thinks = if (model) |m| m.thinks else true,
             .efforts = agents.of(v.cfg.which).efforts,
             .programs = programs.rows(c, &rows),
-            .login_said = c.programs.said,
+            .login_said = if (c.programs.said.len > 0) c.programs.said else v.lack_why.items,
             .activity_drawer = activity.shown(c, e),
             .picking = picking,
             .seeking = c.picker.seek,

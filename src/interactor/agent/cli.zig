@@ -38,13 +38,12 @@ pub const Cli = struct {
     listener: Io.Future(void) = undefined,
 
     /// Starts `argv` in `cwd` with the environment of `ctx`, on whose `PATH` alone the program is
-    /// looked for: a test's has none, so no test starts the person's. `more` is set beside it, when
-    /// it has a name.
+    /// looked for: a test's has none, so no test starts the person's. `more` is set beside it.
     pub fn start(
         ctx: *const platform.Context,
         argv: []const []const u8,
         cwd: []const u8,
-        more: [2][]const u8,
+        more: []const [2][]const u8,
     ) !*Cli {
         assert(argv.len > 0);
         assert(std.fs.path.isAbsolute(cwd));
@@ -58,7 +57,7 @@ pub const Cli = struct {
         errdefer ctx.gpa.destroy(c);
         var env = try ctx.environ.clone(ctx.gpa);
         defer env.deinit();
-        if (more[0].len > 0) try env.put(more[0], more[1]);
+        for (more) |x| if (x[0].len > 0) try env.put(x[0], x[1]);
         var child = try std.process.spawn(io, .{
             .argv = words[0..argv.len],
             .environ_map = &env,
@@ -211,7 +210,7 @@ test "lines go both ways, stderr is kept, and what it started ends with it" {
     const ctx: platform.Context = .{ .io = t.io, .gpa = t.allocator, .environ = &env };
     var c = try Cli.start(&ctx, &.{
         "sh", "-c", "echo oops >&2; sleep 600 & while read x; do echo \"got $x $MORE\"; done",
-    }, "/tmp", .{ "MORE", "too" });
+    }, "/tmp", &.{.{ "MORE", "too" }});
     defer c.stop();
     try c.send("one\ntwo\n");
     var got: std.ArrayList([]u8) = .empty;

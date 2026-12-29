@@ -322,6 +322,7 @@ pub const Cmd = enum(u16) {
     symbols_boxes_all,
     symbols_boxes_sub,
     symbols_details,
+    tab_close,
     tab_new,
     tab_next,
     tab_prev,

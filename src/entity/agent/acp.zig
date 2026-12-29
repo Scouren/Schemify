@@ -155,7 +155,7 @@ pub const Driver = struct {
         const at = if (failed) |e| event.member(t, e, "code") else null;
         const code = if (at) |c| t.asNum(c) orelse 0 else 0;
         const r = event.member(t, root, "result") orelse root;
-        if (code == AUTH) try out.append(a, .signed_out);
+        if (code == AUTH) try out.append(a, .{ .signed_out = "" });
         switch (id) {
             .hello => try out.append(a, .opens),
             .session => {

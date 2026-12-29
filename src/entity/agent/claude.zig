@@ -31,6 +31,14 @@ const TOOLS_AGENT = "Bash,Read,Grep,Glob,Edit,Write,WebFetch,WebSearch,ToolSearc
 const TOOLS_READ = "Read,Grep,Glob,WebFetch,WebSearch,ToolSearch";
 const TOOLS_PRIVATE = "ToolSearch";
 
+/// `SETTINGS` with the members `more` at its end (`Start.sign_in`).
+fn settings(a: Allocator, more: []const u8) Allocator.Error![]const u8 {
+    if (more.len == 0) return SETTINGS;
+    assert(more[0] == ',');
+    const end = std.mem.lastIndexOfScalar(u8, SETTINGS, '}').?;
+    return std.mem.concat(a, u8, &.{ SETTINGS[0..end], more, "}" });
+}
+
 /// The conversation, as text. One per process.
 pub const Driver = struct {
     /// Text of the message that is being answered came as it was written.
@@ -61,9 +69,8 @@ pub const Driver = struct {
             "--output-format",                "stream-json",
             "--verbose",                      "--include-partial-messages",
             "--permission-prompt-tool",       "stdio",
-            "--strict-mcp-config",            "--mcp-config",
-            given,                            "--settings",
-            SETTINGS,                         "--setting-sources",
+            "--strict-mcp-config",            "--settings",
+            try settings(a, s.sign_in),       "--setting-sources",
             if (s.trusted) "project" else "", "--tools",
             switch (s.reach) {
                 .all => TOOLS_AGENT,
@@ -71,6 +78,7 @@ pub const Driver = struct {
                 .none => TOOLS_PRIVATE,
             },
         });
+        if (s.exe.len > 0) try out.appendSlice(a, &.{ "--mcp-config", given });
         if (s.model.len > 0) try out.appendSlice(a, &.{ "--model", s.model });
         if (s.effort > 0) try out.appendSlice(a, &.{ "--effort", EFFORTS[s.effort] });
         if (s.session.len > 0) try out.appendSlice(a, &.{ "--resume", s.session });
@@ -178,10 +186,11 @@ pub const Driver = struct {
     /// A whole message: its calls, and its text when it did not stream (one the program wrote
     /// itself: a limit, a failure).
     fn message(r: *Driver, a: Allocator, t: *Tree, root: Node, out: *std.ArrayList(Event)) !void {
-        if (std.mem.eql(u8, str(t, root, "error"), "authentication_failed")) {
-            return out.append(a, .signed_out);
-        }
         const m = t.get(root, "message") orelse return;
+        if (std.mem.eql(u8, str(t, root, "error"), "authentication_failed")) {
+            const why = if (t.get(m, "content")) |x| try resultText(a, t, x) else "";
+            return out.append(a, .{ .signed_out = why });
+        }
         const own = std.mem.eql(u8, str(t, m, "model"), "<synthetic>");
         for (t.items(t.get(m, "content") orelse return)) |b| {
             const kind = str(t, b, "type");
@@ -405,6 +414,22 @@ test "a turn's lines read as the session, streamed text, a call, its result and 
     try testing.expectEqualStrings("no", result[0].result.text);
 }
 
+test "its sign-in settings go behind the window's rules; with no tools it is given no server" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const r: Driver = .{};
+    const more = ",\"apiKeyHelper\":\"pass claude\"";
+    const argv = try r.argv(a, .{ .exe = "", .root = "/", .sign_in = more });
+    const at = for (argv, 0..) |x, i| {
+        try testing.expect(!std.mem.eql(u8, x, "--mcp-config"));
+        if (std.mem.eql(u8, x, "--settings")) break i;
+    } else return error.NoSettings;
+    const got = try std.json.parseFromSlice(std.json.Value, a, argv[at + 1], .{});
+    try testing.expectEqualStrings("pass claude", got.value.object.get("apiKeyHelper").?.string);
+    try testing.expect(got.value.object.get("permissions").?.object.contains("deny"));
+}
+
 test "a turn ends done, stopped or with why it failed" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
@@ -462,9 +487,10 @@ test "signed out, a limit and the models are told apart" {
     const a = arena.allocator();
     var r: Driver = .{};
     const out = try one(a, &r,
-        \\{"type":"assistant","error":"authentication_failed","message":{}}
+        \\{"type":"assistant","error":"authentication_failed","message":{"content":[
+        \\ {"type":"text","text":"Invalid API key"}]}}
     );
-    try testing.expect(out[0] == .signed_out);
+    try testing.expectEqualStrings("Invalid API key", out[0].signed_out);
     const limit = try one(a, &r,
         \\{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":1798682400}}
     );

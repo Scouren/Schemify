@@ -57,14 +57,18 @@ language server's `workspace.library`. A `schemify.project` of before still open
 
 Install one of these, sign in to it, and pick it in the agent pane (Ctrl+Shift+L):
 
-| Agent | Sign in with | Speaks |
-|---|---|---|
-| [Claude Code](https://claude.com/claude-code) | `claude auth login` | its `stream-json` mode |
-| [Codex](https://developers.openai.com/codex) | `codex login` | `codex app-server` |
-| [OpenCode](https://opencode.ai) | `opencode auth login` | the Agent Client Protocol |
-| [Antigravity](https://antigravity.google) | `agy login` | the Agent Client Protocol |
+| Agent | Sign in with | With an API key | Speaks |
+|---|---|---|---|
+| [Claude Code](https://claude.com/claude-code) | `claude auth login` | `claude auth login --console`, `ANTHROPIC_API_KEY`, or its `settings.json` | its `stream-json` mode |
+| [Codex](https://developers.openai.com/codex) | `codex login` | `printenv OPENAI_API_KEY \| codex login --with-api-key` | `codex app-server` |
+| [OpenCode](https://opencode.ai) | `opencode auth login` | the same | the Agent Client Protocol |
+| [Antigravity](https://antigravity.google) | `agy login` | | the Agent Client Protocol |
 
-Schemify starts the program you installed, unchanged, and never sees your password or key. The program keeps the
+The pill under the message box picks the agent, one of the models it offers you, and how hard it thinks. Of Claude
+Code's `~/.claude/settings.json` Schemify hands on what signs it in (`apiKeyHelper`, the clouds' refresh commands and
+`env`, so Bedrock, Vertex or a proxy work as in your terminal); your hooks and allowed commands stay out.
+
+Schemify starts the program you installed, unchanged, and keeps no password or key. The program keeps the
 conversation: a chat you open again goes on where it was. What it may do:
 
 - It changes a design only by staging: you see the change on the canvas and as a card, and accept it.

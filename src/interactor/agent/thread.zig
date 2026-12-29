@@ -25,6 +25,7 @@ const Session = @import("session.zig").Session;
 const Queue = @import("queue.zig").Queue;
 const job_rows = @import("job_rows.zig");
 const events = @import("events.zig");
+const sign_in = @import("sign_in.zig");
 const Transcript = entity.transcript.Transcript;
 
 /// How long a stopped turn may take to end before the program is ended (ms).
@@ -65,6 +66,8 @@ pub const Thread = struct {
     returned: ?[]u8 = null,
     busy: bool = false,
     lack: Lack = .none,
+    /// Why the person is signed out, as the program says it ("" it does not).
+    lack_why: std.ArrayList(u8) = .empty,
     driver: agents.Driver,
     cli: ?*Cli = null,
     /// A hash of what the running program was started with.
@@ -117,6 +120,7 @@ pub const Thread = struct {
         if (c.returned) |x| c.gpa.free(x);
         c.id.deinit(c.gpa);
         c.sent.deinit(c.gpa);
+        c.lack_why.deinit(c.gpa);
         c.job_rows.deinit(c.gpa);
         c.models_arena.deinit();
         c.prelude.deinit(c.gpa);
@@ -173,13 +177,17 @@ pub const Thread = struct {
         defer arena.deinit();
         const a = arena.allocator();
         c.h.policy.private = try harness.design.privacy(c.h, a) == .private;
-        const now = c.key();
+        const s = try sign_in.of(c.ctx, a, c.cfg.which);
+        const now = c.key(s);
         if (c.cli != null and c.started == now) return;
         c.quit();
         if (try c.refusal(a) != null) return; // `start` says it
         c.driver = .init(c.cfg.which);
-        const argv = try c.driver.argv(a, c.opening());
-        const env = agents.envOf(c.cfg.which, c.reach());
+        var with = c.opening();
+        with.sign_in = s.settings;
+        const argv = try c.driver.argv(a, with);
+        const own = [_][2][]const u8{agents.envOf(c.cfg.which, c.reach())};
+        const env = try std.mem.concat(a, [2][]const u8, &.{ &own, s.env });
         c.cli = Cli.start(c.ctx, argv, c.cfg.root, env) catch |e| switch (e) {
             error.OutOfMemory => return error.OutOfMemory,
             else => {
@@ -383,9 +391,11 @@ pub const Thread = struct {
     }
 
     /// A hash of what the program is started with.
-    fn key(c: *const Thread) u64 {
+    fn key(c: *const Thread, s: sign_in.SignIn) u64 {
         var k: std.hash.Wyhash = .init(@backingInt(c.cfg.which));
         k.update(c.cfg.model);
+        k.update(s.settings);
+        for (s.env) |x| for (x) |word| k.update(word);
         k.update(&.{
             @intCast(c.cfg.effort), @backingInt(c.reach()), @intFromBool(c.cfg.trusted),
         });

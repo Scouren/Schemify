@@ -264,6 +264,7 @@ pub fn family(c: Cmd) Family {
         .save,
         .save_as,
         .save_as_symbol,
+        .tab_close,
         .tab_new,
         .tab_next,
         .tab_prev,

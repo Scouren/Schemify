@@ -61,8 +61,8 @@ pub const Event = union(enum) {
     unasked: []const u8,
     /// Something for the person to read.
     note: []const u8,
-    /// The person has to sign in at the program.
-    signed_out,
+    /// The person has to sign in at the program; why, as it says it ("" it does not).
+    signed_out: []const u8,
     /// The plan's limit: until when it holds (Unix s, 0: not said).
     limit: i64,
     /// A message for the program that needs nobody: written to it as it is.

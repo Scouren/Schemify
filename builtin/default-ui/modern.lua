@@ -60,6 +60,7 @@ return {
   { "style", "tabs", bg = "@chrome", height = 22, pad = 2, gap = 2 },
   { "style", "tab", bg = "@chrome2", fg = "@dim", active_bg = "@row-on", active_fg = "@text",
     hover_bg = "@row-on", border = 0, radius = 0, pad = 6, height = 21 },
+  { "style", "tab-close", bg = "00000000", fg = "@dim", hover_fg = "@text", radius = 3 },
   { "style", "tab-new", bg = "@chrome", fg = "@dim", border = 0, radius = 0, pad = 6, height = 21 },
   { "style", "canvas", bg = "@canvas" },
   { "style", "status", bg = "@chrome", height = 24, pad = 6, gap = 8 },

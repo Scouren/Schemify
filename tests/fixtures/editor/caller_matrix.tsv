@@ -887,6 +887,9 @@ symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	shbench	run	run	run
 symbol.show_symbols.show_symbol_details	shcomp	run	run	run	run	run
 symbol.show_symbols.show_symbol_details	shprim	run	run	run	run	run
 symbol.show_symbols.show_symbol_details	shbench	run	run	run	run	run
+tab.close	shcomp	run	run	run	run	run
+tab.close	shprim	run	run	run	run	run
+tab.close	shbench	run	run	run	run	run
 tab.new	shcomp	run	run	run	run	run
 tab.new	shprim	run	run	run	run	run
 tab.new	shbench	run	run	run	run	run

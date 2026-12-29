@@ -56,6 +56,8 @@ pub const Row = struct {
     /// The parent lays its children along x; it stretches them across.
     parent_row: bool = false,
     stretch: bool = false,
+    /// Rows of its own follow at its end: the caller builds them and closes it.
+    open: bool = false,
 };
 
 /// Builds row `r`; returns what input did to it (clicks only when clickable, not disabled).
@@ -97,7 +99,7 @@ pub fn row(f: *Frame, r: Row) Response {
             _ = f.leaf(.none, iconStyle(ic, fg));
         } else _ = f.text(if (r.arrow == .right) " ▸" else " ▾", look.text(p, fg));
     }
-    f.close();
+    if (!r.open) f.close();
     var out = resp;
     out.clicked = resp.clicked and live;
     assert(!out.clicked or live);
@@ -115,8 +117,8 @@ fn frameStyle(r: Row) Style {
     const lead = r.icon != null and r.lead;
     const tail = r.accel.len > 0 or r.arrow != .none;
     // The gap keeps a key or an arrow off the label; a checkable row's box sits at its label, so
-    // there the filler before the key is the gap (`row`).
-    const boxed = r.check != null and r.accel.len > 0;
+    // there the filler before the key or the arrow is the gap (`row`).
+    const boxed = r.check != null and tail;
     s.gap = if (tail and !boxed) p.px(.gap) else if (lead) @max(p.px(.gap), 4) else 0;
     s.main = if (p.get(.@"align") == 1) .center else .start;
     if (r.icon != null and !r.lead) {

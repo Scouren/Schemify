@@ -125,6 +125,13 @@ test "settled cards, answered asks, Restore, models" {
         .rows = &r,
         .now_ms = 1_000 + 5 * 60_000,
         .models = &models,
+        .programs = &.{.{
+            .name = "One",
+            .here = true,
+            .used = true,
+            .site = "https://one.example",
+            .models = &models,
+        }},
     });
     defer gpa.free(text);
     try parses(text);
@@ -135,8 +142,10 @@ test "settled cards, answered asks, Restore, models" {
     try t.expect(has(text, "label \"Allowed: allow?\""));
     try t.expect(has(text, "label \"Accepted\"") and has(text, "command \"edit.undo\""));
     try t.expect(has(text, "label \"Big one\"\n  accel \"\"\n  tooltip"));
-    try t.expect(has(text, "node agent.model.m2 item") and has(text, "tooltip \"slow\""));
-    try t.expect(!has(text, "node agent.model.m1 ")); // the program's own choice is a row already
+    try t.expect(has(text, "node agent.program.a0 menu\n  parent agent.model\n"));
+    try t.expect(has(text, "node agent.program.a0.m2 item\n  parent agent.program.a0\n"));
+    try t.expect(has(text, "tooltip \"slow\"\n  command \"agent.model.p0m2\"\n  checked \"1\""));
+    try t.expect(!has(text, "agent.program.a0.m1 ")); // the program's own choice is a row already
     try t.expect(!has(text, "agent.review")); // nothing open
 }
 
@@ -187,6 +196,13 @@ test "with no program the pane lists them, signed out it offers the sign-in; off
     const shell = try render(in);
     defer gpa.free(shell);
     try t.expect(has(shell, "Run `one login` in a terminal") and has(shell, "I have signed in"));
+    try t.expect(!has(shell, "API key"));
+    other[0].key = .browser;
+    const keyed = try render(in);
+    defer gpa.free(keyed);
+    try parses(keyed);
+    try t.expect(has(keyed, "node core.agent.login.key button"));
+    try t.expect(has(keyed, "command \"agent.model.key\""));
     const off = try render(.{ .pane = &pane, .gate = .off });
     defer gpa.free(off);
     try parses(off);

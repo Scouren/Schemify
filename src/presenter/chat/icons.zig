@@ -27,7 +27,7 @@ pub const ICON_OPEN = icon.CARET;
 /// Done: a tick of a box.
 pub const ICON_OK = "M 3.5 8.5 L 6.5 11.5 L 12.5 4.5";
 /// Close.
-pub const ICON_BAD = "M 4 4 L 12 12 M 12 4 L 4 12";
+pub const ICON_BAD = icon.CROSS;
 /// Copy.
 pub const ICON_COPY = "M 6 5.5 L 12.5 5.5 L 12.5 13 L 6 13 Z M 3.5 10.5 L 3.5 3 L 10 3";
 /// Back to this point.

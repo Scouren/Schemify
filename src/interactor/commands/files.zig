@@ -50,11 +50,8 @@ pub fn run(
         .new_symbol => try newCell(e, .shprim, .symbol),
         .close => try close(e),
         .quit => try quit(e),
-        .tab_select => {
-            const word = node_id.afterLast(node, '.');
-            const i = std.fmt.parseInt(usize, word, 10) catch return true;
-            if (i < tabs.tabs.items.len) switchTab(e, i);
-        },
+        .tab_select => if (tabOf(e, node)) |i| switchTab(e, i),
+        .tab_close => if (tabOf(e, node)) |i| try closeTab(e, i),
         .tab_next, .tab_prev => {
             const n = tabs.tabs.items.len;
             assert(n > 0);
@@ -190,6 +187,26 @@ pub fn dropDoc(e: *Editor, h: DocHandle) void {
 }
 
 /// Activates tab `i`; the tool in progress ends.
+/// The tab a node names with its last word.
+fn tabOf(e: *const Editor, node: []const u8) ?usize {
+    const i = std.fmt.parseInt(usize, node_id.afterLast(node, '.'), 10) catch return null;
+    return if (i < e.session.tabs.tabs.items.len) i else null;
+}
+
+/// Closes tab `i` as `close` does. The tab that was open stays open, unless this one asks first:
+/// then it shows what it asks about.
+fn closeTab(e: *Editor, i: usize) Allocator.Error!void {
+    const tabs = &e.session.tabs;
+    const was = tabs.active;
+    const n = tabs.tabs.items.len;
+    if (i != was) {
+        e.confirm = null; // the last question was about another tab
+        switchTab(e, i);
+    }
+    try close(e);
+    if (i != was and tabs.tabs.items.len < n) switchTab(e, if (i < was) was - 1 else was);
+}
+
 fn switchTab(e: *Editor, i: usize) void {
     assert(i < e.session.tabs.tabs.items.len);
     e.g.tool = .idle;

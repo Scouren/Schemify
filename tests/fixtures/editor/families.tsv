@@ -295,6 +295,7 @@ symbol.show_symbols.cycle	run_view
 symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	run_view
 symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	run_view
 symbol.show_symbols.show_symbol_details	run_view
+tab.close	run_file
 tab.new	run_file
 tab.next	run_file
 tab.prev	run_file

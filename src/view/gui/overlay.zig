@@ -189,9 +189,9 @@ pub fn panelId(t: *const ui.UiTables, m: NodeIx) Id {
     return view.idOf(t, m).with(0xD0);
 }
 
-/// Popup `k` of the chain: below its title (or dropdown), or right of its cascade row; kept
-/// inside the window as a tooltip is (`tipOffset`: above the dropdown when it would run off
-/// the bottom). One taller than its room is cut to it and scrolls (`turn`). Its first frame lays
+/// Popup `k` of the chain: below its title (or dropdown), kept inside the window as a tooltip is
+/// (`tipOffset`: above the dropdown when it would run off the bottom), or beside the popup its
+/// cascade row is in (`cascadeOffset`). One taller than its room is cut to it and scrolls (`turn`). Its first frame lays
 /// it out off screen to learn its size and asks for the next.
 fn panel(w: *view.Walk, k: u8) void {
     const t = w.m.t;
@@ -202,19 +202,18 @@ fn panel(w: *view.Walk, k: u8) void {
     var s = look.frame(p);
     s.dir = .y;
     s.float = true;
-    const at: [2]f32 = if (k == 0)
-        .{ anchor.x0, anchor.y1 }
-    else
-        .{ anchor.x1, anchor.y0 - p.px(.@"pad-y") };
     const id = panelId(t, m);
     const was = w.f.lastRect(id);
     const vp = w.f.in.viewport;
     s.clip = true;
-    s.max[1] = if (k == 0) @max(vp[1] - at[1], anchor.y0) else vp[1];
+    s.max[1] = if (k == 0) @max(vp[1] - anchor.y1, anchor.y0) else vp[1];
     if (was.x1 > was.x0) {
         turn(w, k, was);
         const size: [2]f32 = .{ was.x1 - was.x0, was.y1 - was.y0 };
-        s.offset = tipOffset(at, anchor, size, vp, 0);
+        s.offset = if (k == 0)
+            tipOffset(.{ anchor.x0, anchor.y1 }, anchor, size, vp, 0)
+        else
+            cascadeOffset(w.f.lastRect(panelId(t, w.ch.menus[k - 1])), anchor, size, vp);
     } else {
         w.ch.menus_off[k] = 0;
         s.offset = .{ -OFF_SCREEN, -OFF_SCREEN };
@@ -401,6 +400,37 @@ fn tipOffset(below: [2]f32, at: lcgf.types.Rect, size: [2]f32, vp: [2]f32, gap: 
         std.math.clamp(o[0], 0, @max(0, vp[0] - size[0])),
         std.math.clamp(o[1], 0, @max(0, vp[1] - size[1])),
     };
+}
+
+/// Where a cascade of `size` goes: at the right of the popup `of` it opens from, its first row
+/// level with the row `at`, or at the left where the window `vp` has no room at the right. With
+/// room at neither it keeps to the side that has more, over as little of `of` as it can.
+fn cascadeOffset(of: lcgf.types.Rect, at: lcgf.types.Rect, size: [2]f32, vp: [2]f32) [2]f32 {
+    assert(size[0] >= 0);
+    assert(size[1] >= 0);
+    const right = of.x1 + size[0] <= vp[0] or vp[0] - of.x1 >= of.x0;
+    const x = if (right) of.x1 else of.x0 - size[0];
+    const pad = at.x0 - of.x0; // a popup's rows are as far from its top as from its side
+    return .{
+        std.math.clamp(x, 0, @max(0, vp[0] - size[0])),
+        std.math.clamp(at.y0 - pad, 0, @max(0, vp[1] - size[1])),
+    };
+}
+
+test "cascadeOffset: beside its popup, at the side with room, never over it while it fits" {
+    const t = std.testing;
+    const vp: [2]f32 = .{ 800, 600 };
+    const size: [2]f32 = .{ 200, 150 };
+    const row: lcgf.types.Rect = .{ .x0 = 104, .y0 = 300, .x1 = 296, .y1 = 324 };
+    const of: lcgf.types.Rect = .{ .x0 = 100, .y0 = 200, .x1 = 300, .y1 = 400 };
+    try t.expectEqual([2]f32{ 300, 296 }, cascadeOffset(of, row, size, vp));
+    // At the window's right edge: to the left. At its bottom: up as far as it takes.
+    const edge: lcgf.types.Rect = .{ .x0 = 590, .y0 = 400, .x1 = 790, .y1 = 598 };
+    const last: lcgf.types.Rect = .{ .x0 = 594, .y0 = 570, .x1 = 786, .y1 = 594 };
+    try t.expectEqual([2]f32{ 390, 450 }, cascadeOffset(edge, last, size, vp));
+    // Room at neither side: over a part of it.
+    const o = cascadeOffset(.{ .x0 = 150, .y0 = 0, .x1 = 290, .y1 = 90 }, last, size, .{ 380, 600 });
+    try t.expectEqual(@as(f32, 0), o[0]);
 }
 
 test "tipOffset: below the row, flipped left and up at the window's edges, never outside" {

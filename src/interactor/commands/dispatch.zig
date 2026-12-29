@@ -115,7 +115,7 @@ pub fn run(
     };
     if (menu and cmd != .dialog_close) e.closeDialog(); // a row runs as from the menubar
     if (e.dialogs.modal() and !dialogCmd(e, cmd, fam)) return false; // xschem: no-ops
-    if (cmd != .close and cmd != .quit) e.confirm = null;
+    if (cmd != .close and cmd != .tab_close and cmd != .quit) e.confirm = null;
     if (fam == .trust and !std.mem.eql(u8, node, cmd.name())) {
         try e.sayf("{s}: answers only its dialog's button", .{cmd.name()});
         return false;

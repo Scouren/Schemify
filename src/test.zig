@@ -271,6 +271,7 @@ test {
     _ = @import("entity/zip/test_zip.zig");
     _ = @import("interactor/agent/cli.zig");
     _ = @import("interactor/agent/show_text.zig");
+    _ = @import("interactor/agent/sign_in.zig");
     _ = @import("interactor/agent/test_session.zig");
     _ = @import("interactor/agent/test_show.zig");
     _ = @import("interactor/agent/test_thread.zig");

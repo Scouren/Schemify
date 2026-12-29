@@ -405,7 +405,13 @@ fn node(w: *Walk, i: NodeIx) bool {
         .button => if (scroll_view.jumps(w, i)) scroll_view.jump(w, i, p) else {
             rowNode(w, i, kind, p);
         },
-        .label, .tab, .checkbox, .dropdown, .menu => rowNode(w, i, kind, p),
+        .tab => {
+            const holds = t.nodes.items(.end)[i] > i + 1 and w.depth < DEPTH_MAX;
+            rowNode(w, i, kind, p);
+            if (holds) push(w, i, kind);
+            return holds;
+        },
+        .label, .checkbox, .dropdown, .menu => rowNode(w, i, kind, p),
         .text_input => field_view.field(w, i, p, false),
         .text_area => field_view.field(w, i, p, true),
         .graph => graphNode(w, i, p),
@@ -580,8 +586,13 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         .lead = lead,
         .parent_row = top.row,
         .stretch = !top.row or top.stretch,
+        .open = kind == .tab and t.nodes.items(.end)[i] > i + 1 and w.depth < DEPTH_MAX,
     });
     overlay.tipTarget(w, i, r);
+    // The middle button on a tab presses the button in it, which closes it.
+    if (kind == .tab and r.hovered and w.ch.ptr.pressed[1] and t.nodes.items(.end)[i] > i + 1) {
+        w.out.push(.{ .command = .{ .node = i + 1 } });
+    }
     // A button's `input` is its right press: the menu of what it opens.
     const menu = kind == .button and t.nodes.items(.input)[i] != .none and !w.flag(i, .disabled);
     if (menu and r.hovered and w.ch.ptr.pressed[2] and w.m.dialog == NO_NODE) {
@@ -598,6 +609,19 @@ fn rowNode(w: *Walk, i: NodeIx, kind: Kind, p0: Props) void {
         return;
     }
     if (r.clicked or keyed.pressed(w, i, r)) w.out.push(.{ .command = .{ .node = i } });
+}
+
+/// Tab `i` is open for the rows it holds, at its end.
+fn push(w: *Walk, i: NodeIx, kind: Kind) void {
+    assert(w.depth < DEPTH_MAX);
+    w.stack[w.depth] = .{
+        .end = w.m.t.nodes.items(.end)[i],
+        .node = i,
+        .kind = kind,
+        .row = true,
+        .stretch = false,
+    };
+    w.depth += 1;
 }
 
 /// The icon of row `i` (a button, dropdown or label), null when it has none placed.

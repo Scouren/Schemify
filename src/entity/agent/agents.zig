@@ -1,6 +1,6 @@
 //! The agent programs a person can use in the pane, and the one shape their drivers have: the
 //! words a program is started with, the messages written to it, its lines read into `Event`s.
-//! The person installs and signs in to a program themselves; Schemify never sees a credential.
+//! The person installs and signs in to a program themselves; Schemify keeps no credential.
 //!
 //! A driver has: `argv`; `hello`, written first; `open`, written when the program says `opens`;
 //! `say` and `stop`; `ready`, whether it can be spoken to; `read`, its lines; `steers`, whether
@@ -23,7 +23,8 @@ pub const Say = event.Say;
 
 /// What a conversation is started or gone on with.
 pub const Start = struct {
-    /// This program's own path: the agent starts `<exe> mcp --pane <root>` for the tools.
+    /// This program's own path: the agent starts `<exe> mcp --pane <root>` for the tools ("" it
+    /// has none: it only says what it offers).
     exe: []const u8,
     root: []const u8,
     /// Where the window's socket is found (`XDG_RUNTIME_DIR`); "" not set.
@@ -38,6 +39,9 @@ pub const Start = struct {
     /// The project's own settings for the agent count: they can run commands, so only those of
     /// a project the person trusts.
     trusted: bool = false,
+    /// What Claude Code's own settings say about signing in (`interactor/agent/sign_in.zig`):
+    /// members of a JSON object, each with a comma before it.
+    sign_in: []const u8 = "",
 };
 
 pub const Reach = enum { all, reads, none };
@@ -55,6 +59,12 @@ pub const Agent = struct {
     /// `login_words`.
     login: []const []const u8 = &.{},
     login_words: []const u8,
+    /// The words that sign a person in with an API key, in their browser (none: `key_words`, in a
+    /// terminal).
+    login_key: []const []const u8 = &.{},
+    key_words: []const u8 = "",
+    /// It says which models it offers without a conversation (`Driver.list`).
+    lists: bool = false,
     /// How hard it can be told to think, the first being its own choice.
     efforts: []const []const u8,
     /// It can be kept from its own tools, as a private project asks.
@@ -87,6 +97,8 @@ pub const ALL = [_]Agent{
         .site = "https://claude.com/claude-code",
         .login = &.{ "claude", "auth", "login" },
         .login_words = "claude auth login",
+        .login_key = &.{ "claude", "auth", "login", "--console" },
+        .lists = true,
         .efforts = &claude.EFFORTS,
         .closes = true,
     },
@@ -97,6 +109,8 @@ pub const ALL = [_]Agent{
         .site = "https://developers.openai.com/codex",
         .login = &.{ "codex", "login" },
         .login_words = "codex login",
+        .key_words = "printenv OPENAI_API_KEY | codex login --with-api-key",
+        .lists = true,
         .efforts = &codex.EFFORTS,
         .closes = false,
     },
@@ -221,6 +235,14 @@ pub const Driver = union(Which) {
         return switch (d.*) {
             inline else => |*x| x.open(gpa, out, s),
         };
+    }
+
+    /// Appends what asks for the models alone, once the program said `opens`; for one that `lists`.
+    pub fn list(d: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
+        switch (d.*) {
+            .codex => try codex.list(gpa, out),
+            .claude, .opencode, .antigravity => {}, // its greeting is answered with them
+        }
     }
 
     /// Appends the person's words.

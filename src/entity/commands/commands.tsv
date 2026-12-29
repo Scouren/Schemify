@@ -8,7 +8,7 @@ agent.edit	AgentEdit	1	1	0	-	Consent	0	Agent chat: ask whether to go back to the
 agent.history	AgentHistory	1	1	0	-	Consent	0	Agent chat: open past conversation `<n>` of this project, newest first (`agent.history.<n>`; `.schemify/tools/chat/`); `agent.history.list` and `.search` open their drawer, to browse or with its search, `.activity` the one of the subagents and background tasks, where `.all` lists every settled task; `.c<k>` shows the `<k>`-th subagent's chat.
 agent.image	AgentImage	1	1	0	-	Consent	0	Agent chat: attach an image to the next message (`agent.image.file`: a file the person picks, `agent.image.paste`: the clipboard's image) or drop attached image `<n>` (`agent.image.<n>`). Only the person's click: it reads their files.
 agent.mode	AgentMode	1	1	0	-	Consent	0	Agent chat: the mode of the next turns (`agent.mode.ask`: read-only tools, `agent.mode.agent`: the agent may stage edits and run benches).
-agent.model	AgentModel	1	1	0	-	Consent	0	Agent chat: the model preference `<n>` of the list the gateway offers (`agent.model.<n>`); the gateway's router may choose another.
+agent.model	AgentModel	1	1	0	-	Consent	0	Agent chat: model `<n>` of those the agent program offers (`agent.model.<n>`, 0 its own choice), or of program `<i>`, which is used from then on (`agent.model.p<i>m<n>`); `.a<i>` uses program `<i>`, `.e<n>` sets how hard it thinks, `.login` and `.key` sign in to it.
 agent.new	AgentNew	1	0	0	-	Consent	0	Agent chat: start a new conversation (the current one stays in the history).
 agent.pick	AgentPick	1	1	0	-	Consent	0	Agent chat: take suggestion `<n>` of the list the input box shows while its text starts with `/` (a skill) or ends with an `@` word (a context chip) (`agent.pick.<n>`); `agent.pick.r<n>` asks the agent, in fixed words, to make failed read or run `<n>` again.
 agent.prompt	AgentPrompt	1	1	0	-	Consent	0	Agent chat: the Prompt settings page: `agent.prompt.<word>` turns a part on, off or to a replacement, or shows the session's exact prompt; a text area's edit is `<field> <text>` (the area's node names the field). Only the person: it rewrites their prompt files.
@@ -295,6 +295,7 @@ symbol.show_symbols.cycle	SymbolsCycle	0	0	0	-	View	0	Cycle the three symbol dis
 symbol.show_symbols.show_instance_bounding_boxes_for_all_sym	SymbolsBoxesAll	0	0	0	-	View	0	Draw every instance as a box.
 symbol.show_symbols.show_instance_bounding_boxes_for_subcirc	SymbolsBoxesSub	0	0	0	-	View	0	Draw schematic-cell instances as boxes.
 symbol.show_symbols.show_symbol_details	SymbolsDetails	0	0	0	-	View	0	Draw instances with their symbol graphics.
+tab.close	TabClose	0	0	0	-	Commit	1	Close tab `<n>` (`tab.close.<n>`).
 tab.new	TabNew	0	0	0	-	View	1	New tab (new schematic).
 tab.next	TabNext	0	0	0	-	View	1	Next tab.
 tab.prev	TabPrev	0	0	0	-	View	1	Previous tab.

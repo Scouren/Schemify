@@ -53,8 +53,10 @@ pub fn apply(c: *Thread, a: Allocator, e: agents.Event) Allocator.Error!void {
             return;
         },
         .note => |text| try c.note(text),
-        .signed_out => {
+        .signed_out => |why| {
             c.lack = .login;
+            c.lack_why.clearRetainingCapacity();
+            try c.lack_why.appendSlice(c.gpa, why);
             if (c.busy and c.waits) try c.ended(.failed, "");
         },
         .limit => |until| try limited(c, a, until),

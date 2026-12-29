@@ -191,6 +191,36 @@ test "close and quit ask once with unsaved edits; tabs cycle" {
     try t.expectEqual(@as(usize, 1), e.session.tabs.tabs.items.len);
 }
 
+test "a tab's own button closes it: the open one stays, and an unsaved one is asked about first" {
+    const text = try fixture("ota5t.shcomp");
+    defer gpa.free(text);
+    var e = try open(text, "ota5t.shcomp");
+    defer e.deinit();
+    const tabs = &e.session.tabs;
+    const ask = "unsaved changes: Ctrl+S to save, or close again to discard";
+    for (0..3) |_| _ = try run(&e, "tab.new", "", "", .user);
+    _ = try run(&e, "tab.close", "", "tab.close.9", .user); // none such
+    _ = try run(&e, "tab.close", "", "tab.close.1", .user);
+    try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
+    try t.expectEqual(@as(u8, 2), tabs.active); // the last one, as before
+    // Two unsaved tabs: each is asked about, though the other was a moment ago.
+    for ([_][]const u8{ "tab.select.0", "tab.select.1" }) |n| {
+        _ = try run(&e, "tab.select", "", n, .user);
+        _ = try run(&e, "properties.edit_header_license_text", "", "", .user);
+        _ = try run(&e, "props.field", "x", "dialog.props.val.0", .user);
+        _ = try run(&e, "props.ok", "", "", .user);
+    }
+    _ = try run(&e, "tab.select", "", "tab.select.2", .user);
+    for ([_][]const u8{ "tab.close.0", "tab.close.1", "tab.close.0" }, [_]u8{ 0, 1, 0 }) |n, at| {
+        _ = try run(&e, "tab.close", "", n, .user);
+        try t.expectEqualStrings(ask, e.status());
+        try t.expectEqual(at, tabs.active);
+        try t.expectEqual(@as(usize, 3), tabs.tabs.items.len);
+    }
+    _ = try run(&e, "tab.close", "", "tab.close.0", .user);
+    try t.expectEqual(@as(usize, 2), tabs.tabs.items.len);
+}
+
 test "chat buttons answer their own node" {
     const text = try fixture("ota5t.shcomp");
     defer gpa.free(text);

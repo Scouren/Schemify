@@ -10,6 +10,7 @@ const agents = @import("../../entity/agent/agents.zig");
 const presenter = @import("../../presenter/chat/chat.zig");
 const platform = @import("../platform/platform.zig");
 const cli = @import("../agent/cli.zig");
+const offers = @import("offers.zig");
 const picks = @import("picks.zig");
 const editor = @import("../commands/editor.zig");
 const Chat = @import("chat.zig").Chat;
@@ -24,11 +25,13 @@ pub const State = struct {
     login: ?platform.process.Spawned = null,
     said: []const u8 = "",
     said_buf: [160]u8 = undefined,
+    offers: [N]offers.Offer = @splat(.{}),
 
     pub fn deinit(s: *State) void {
         // ponytail: the window waits here for a sign-in left open in the browser; its child is
         // ended with the window's own group on most desktops. Kill it when Spawned can.
         if (s.login) |*x| x.deinit();
+        for (&s.offers) |*o| o.deinit();
         s.* = undefined;
     }
 };
@@ -71,6 +74,9 @@ pub fn rows(c: *const Chat, out: *[N]presenter.Program) []const presenter.Progra
             .used = x.which == c.conv.cfg.which,
             .site = x.site,
             .terminal = if (x.login.len == 0) x.login_words else "",
+            .key = if (x.login_key.len > 0) .browser else .{ .terminal = x.key_words },
+            .models = offers.of(c, x.which),
+            .asks = if (!x.lists) .unused else if (offers.pending(c, x.which)) .now else .unsaid,
         };
     }
     return out;
@@ -91,17 +97,30 @@ pub fn use(c: *Chat, e: *Editor, k: u32) !void {
     try c.picked(e.frame.allocator());
 }
 
-/// Runs the program's own sign-in, which opens the person's browser.
-pub fn signIn(c: *Chat, e: *Editor) !void {
+/// The person picks model `k` of program `i` (0: its own choice), and the program with it.
+pub fn pick(c: *Chat, e: *Editor, i: u32, k: u32) !void {
+    if (i >= N) return;
+    const which = agents.ALL[i].which;
+    if (which != c.conv.cfg.which) try use(c, e, i);
+    if (which != c.conv.cfg.which) return; // it said why
+    const all = offers.of(c, which);
+    c.pane.pick(if (k > 0 and k <= all.len) all[k - 1].id else "");
+    try c.picked(e.frame.allocator());
+}
+
+/// Runs the program's own sign-in, which opens the person's browser: with the account of their
+/// plan, or (`key`) the one their API key is of.
+pub fn signIn(c: *Chat, e: *Editor, how: enum { plan, key }) !void {
     const s = &c.programs;
     if (s.login != null) return;
     const x = agents.of(c.conv.cfg.which);
-    if (x.login.len == 0) { // the person did it in a terminal
+    const given = if (how == .key) x.login_key else x.login;
+    if (given.len == 0) { // the person did it in a terminal
         c.conv.lack = .none;
         return;
     }
     var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
-    const words = try e.frame.allocator().dupe([]const u8, x.login);
+    const words = try e.frame.allocator().dupe([]const u8, given);
     words[0] = cli.found(c.ctx, &buf, x.program) orelse
         return e.sayf("{s} is not on PATH: get it at {s}", .{ x.name, x.site });
     s.login = platform.process.spawnStart(c.ctx, c.setup.root, words, "", null) catch |err|
@@ -124,6 +143,7 @@ pub fn poll(c: *Chat) !void {
     if (out.status == 0) {
         s.said = "";
         c.conv.lack = .none;
+        offers.again(c);
         return;
     }
     const why = std.mem.trim(u8, out.bytes, " \r\n");

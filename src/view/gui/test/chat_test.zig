@@ -328,7 +328,7 @@ test "a turn in the pane: stream, an ask with its question, Allow, the staged ca
     const time = try std.fmt.bufPrint(&foot, "agent.r{d}.time", .{rows(&w).len() - 1});
     try t.expectEqualStrings("now · AI, check its work", labelOf(w.sc(), time));
     try t.expect(composed(w.sc(), "core.agent.accept_all"));
-    try t.expectEqualStrings("Big", labelOf(w.sc(), "agent.model.m2"));
+    try t.expectEqualStrings("Big", labelOf(w.sc(), "agent.program.a0.m2"));
     try t.expectEqualStrings("make M1 wider\n", w.seen());
     const e = &w.sc().ed;
     const h = e.session.docs.handle.items[0];
@@ -1181,6 +1181,31 @@ test "the first icon opens the conversations to browse; a press beside them or E
     s = try w.until(open);
     _ = try w.click(&s, "dialog.chats.tools");
     try t.expectEqual(.store, std.meta.activeTag(w.sc().ed.dialogs.open));
+}
+
+test "the models are listed before the first word, and one picked then is the one it starts with" {
+    var w: World = undefined;
+    try w.init(&.{STEP2}, true);
+    defer w.deinit();
+    _ = try openPane(&w);
+    _ = try w.until(struct {
+        fn f(x: *World) bool {
+            return composed(x.sc(), "agent.program.a0.m2");
+        }
+    }.f);
+    try t.expect(w.chat().conv.cli == null and rows(&w).len() == 0);
+    try t.expectEqualStrings("Big", labelOf(w.sc(), "agent.program.a0.m2"));
+    try t.expectEqualStrings("agent.program.a0", nameOfParent(w.sc(), "agent.program.a0.m2"));
+    try t.expect(try w.sc().ed.chat.pushClick(t.allocator, .agent_model, "p0m2"));
+    _ = try replay.run(&w.app, "frame\nviewport 800 600\nframe\nframe\n");
+    try t.expectEqualStrings("Big", labelOf(w.sc(), "agent.model"));
+    try t.expectEqualStrings(w.chat().pane.model(), w.chat().conv.cfg.model);
+    try t.expect(w.chat().pane.model().len > 0);
+}
+
+fn nameOfParent(sc: *const Screen, name: []const u8) []const u8 {
+    const i = sc.tables.nodes.find(sc.strings.find(name).?).?;
+    return sc.strings.get(sc.tables.nodes.items(.id)[sc.tables.nodes.items(.parent)[i]]);
 }
 
 test "a thinking level is shown only for a model that takes one" {

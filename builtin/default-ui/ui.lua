@@ -34,6 +34,7 @@ return {
   { "style", "spacer", grow = 1 },
   { "style", "tabs", bg = "c3c3c3", dir = "row", height = 23, pad = 1, gap = 2 },
   { "style", "tab", bg = "d9d9d9", pad = 5, height = 20, border = 1, active_bg = "90ee90" },
+  { "style", "tab-close", width = 16, height = 16, bg = "00000000", radius = 3 },
   { "style", "tab-new", bg = "d9d9d9", pad = 4, height = 18, border = 1 },
   { "style", "canvas", grow = 1, bg = "000000" },
   { "style", "work", dir = "row", hover_bg = "3874d8", grow = 1, stretch = 1 },

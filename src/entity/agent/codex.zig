@@ -24,6 +24,13 @@ pub const EFFORTS = [_][]const u8{ "", "low", "medium", "high", "xhigh", "max" }
 /// The ids of what is asked of it; an answer to any other is not waited for.
 const Id = enum(u8) { hello = 1, account, models, thread, turn, other };
 
+const LIST = "{\"id\":3,\"method\":\"model/list\",\"params\":{}}\n";
+
+/// Appends what asks for the models alone.
+pub fn list(gpa: Allocator, out: *Out) Allocator.Error!void {
+    try out.appendSlice(gpa, "{\"method\":\"initialized\"}\n" ++ LIST);
+}
+
 pub const Driver = struct {
     thread: event.Kept(128) = .{},
     /// The turn that runs; "" none.
@@ -55,7 +62,7 @@ pub const Driver = struct {
         d.effort = @intCast(s.effort);
         try out.appendSlice(gpa, "{\"method\":\"initialized\"}\n" ++
             "{\"id\":2,\"method\":\"account/read\",\"params\":{}}\n" ++
-            "{\"id\":3,\"method\":\"model/list\",\"params\":{}}\n{\"id\":4,\"method\":\"thread/");
+            LIST ++ "{\"id\":4,\"method\":\"thread/");
         try out.appendSlice(gpa, if (s.session.len > 0) "resume" else "start");
         try out.appendSlice(gpa, "\",\"params\":{\"cwd\":");
         try json.writeStr(s.root, gpa, out);
@@ -148,7 +155,8 @@ pub const Driver = struct {
                 const need = event.member(t, r, "requiresOpenaiAuth") orelse return;
                 const account = event.member(t, r, "account");
                 const none = if (account) |x| t.tagOf(x) != .obj else true;
-                if (none and (t.asBool(need) orelse false)) try out.append(a, .signed_out);
+                const asks = t.asBool(need) orelse false;
+                if (none and asks) try out.append(a, .{ .signed_out = "" });
             },
             .models => {
                 var first = true;
@@ -317,7 +325,7 @@ fn ended(a: Allocator, t: *Tree, turn: Node, out: *std.ArrayList(Event)) Allocat
     if (!std.mem.eql(u8, how, "failed")) return out.append(a, .{ .end = .{ .how = .done } });
     const e = event.member(t, turn, "error") orelse turn;
     const info = str(t, e, "codexErrorInfo");
-    if (std.mem.eql(u8, info, "unauthorized")) try out.append(a, .signed_out);
+    if (std.mem.eql(u8, info, "unauthorized")) try out.append(a, .{ .signed_out = "" });
     const limit = std.mem.eql(u8, info, "usageLimitExceeded");
     if (limit) try out.append(a, .{ .limit = 0 });
     try out.append(a, .{ .end = .{

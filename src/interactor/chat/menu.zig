@@ -18,6 +18,7 @@ const Editor = editor.Editor;
 
 const skills_menu = @import("skills_menu.zig");
 const models_menu = @import("models_menu.zig");
+const offers = @import("offers.zig");
 const agents = @import("../../entity/agent/agents.zig");
 const compose = harness.compose;
 pub const Choice = presenter.Choice;
@@ -151,7 +152,7 @@ pub fn draft(c: *Chat, text: []const u8) !void {
     const caret = caretOf(c.pane.draft.items, text);
     const was = nothing(c.pane.draft.items);
     try c.pane.setDraft(c.gpa, text);
-    c.menu.models = c.conv.models;
+    c.menu.models = offers.of(c, c.conv.cfg.which);
     const other = try c.menu.typed(&c.h, c.pane.draft.items, caret);
     if (other or was != nothing(text)) c.key +%= 1;
     assert(c.pane.draft.items.len == text.len);
@@ -166,7 +167,7 @@ pub fn write(c: *Chat, e: *Editor, text: []const u8) !void {
     try c.pane.setDraft(c.gpa, text);
     c.pane.sent +%= 1; // a new field, its caret at the end
     c.menu.close();
-    c.menu.models = c.conv.models;
+    c.menu.models = offers.of(c, c.conv.cfg.which);
     _ = try c.menu.typed(&c.h, text, text.len);
     try c.focusInput(e);
 }
