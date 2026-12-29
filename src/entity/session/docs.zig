@@ -77,14 +77,15 @@ pub const Docs = struct {
         assert(d.row(h).? == d.len() - 1);
     }
 
-    /// Row `i`'s document has another file now, and another journal (both copied).
+    /// Document `h` lies at `path` with journal `journal` now (both copied).
     pub fn move(
         d: *Docs,
         gpa: Allocator,
-        i: usize,
+        h: DocHandle,
         path: []const u8,
         journal: []const u8,
     ) Allocator.Error!void {
+        const i = d.row(h).?;
         const p = try gpa.dupe(u8, path);
         errdefer gpa.free(p);
         const j = try gpa.dupe(u8, journal);
@@ -93,7 +94,6 @@ pub const Docs = struct {
         d.path.items[i] = p;
         d.journal.items[i] = j;
         d.seen.items[i] = .{};
-        assert(d.path.items.len == d.len());
     }
 
     /// The row of `h`, if the session opened it.

@@ -22,6 +22,7 @@ const session_mod = @import("../../entity/session/session.zig");
 const opening = @import("opening.zig");
 const chores = @import("chores.zig");
 const disk = @import("disk.zig");
+const platform = @import("../platform/platform.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
@@ -58,9 +59,10 @@ pub const Job = struct {
     bytes: ?[]u8,
     ticket: ?u64 = null,
     done: ?Done = null,
+    /// The person said to write over what is there, or is read-only.
+    replace: bool = false,
     /// Save As: the copy is of the symbol alone, and the original had unsaved edits.
-    symbol: bool = false,
-    dirty: bool = false,
+    copy: struct { symbol: bool = false, dirty: bool = false } = .{},
 };
 
 /// A journal write without an outcome: replace the file, or append (`gpa`-owned).
@@ -159,6 +161,11 @@ pub const Outcome = enum(u8) { queued, clean, refused };
 /// Queues `h`'s save: the document's canonical text now, the write on the writer's thread.
 /// A clean document is not rewritten; a refusal says why in the status.
 pub fn save(e: *Editor, h: DocHandle) Allocator.Error!Outcome {
+    return saveOver(e, h, false);
+}
+
+/// `save`; `replace`: also over a file that is in a new document's way, or read-only.
+pub fn saveOver(e: *Editor, h: DocHandle, replace: bool) Allocator.Error!Outcome {
     const s = &e.saves;
     assert(s.jobs.items.len <= JOBS_MAX);
     if (s.isSaving(h)) {
@@ -194,7 +201,13 @@ pub fn save(e: *Editor, h: DocHandle) Allocator.Error!Outcome {
     errdefer e.gpa.free(own);
     // The first save of a new document makes its file; it replaces none.
     const kind: Kind = if (e.project.openRef(h).?.disk.len == 0) .first else .doc;
-    try s.jobs.append(e.gpa, .{ .kind = kind, .doc = h, .path = own, .bytes = bytes });
+    try s.jobs.append(e.gpa, .{
+        .kind = kind,
+        .doc = h,
+        .path = own,
+        .bytes = bytes,
+        .replace = replace,
+    });
     return .queued;
 }
 
@@ -204,7 +217,7 @@ pub fn copy(
     h: DocHandle,
     path: []const u8,
     bytes: []u8,
-    symbol: bool,
+    how: struct { symbol: bool, replace: bool },
 ) Allocator.Error!void {
     assert(path.len > 0);
     assert(path[0] == '/');
@@ -221,8 +234,8 @@ pub fn copy(
         .doc = h,
         .path = own,
         .bytes = bytes,
-        .symbol = symbol,
-        .dirty = e.project.isDirty(h),
+        .replace = how.replace,
+        .copy = .{ .symbol = how.symbol, .dirty = e.project.isDirty(h) },
     });
 }
 
@@ -298,17 +311,22 @@ fn sendPlain(e: *Editor, w: anytype, p: Plain) Allocator.Error!void {
     try e.sayf("{s}", .{msg});
 }
 
-/// Queues `j`'s bytes on `w`; a new file onto an existing one is answered at once.
+/// Queues `j`'s bytes on `w`; a new file onto an existing one, and a save of a read-only one, are
+/// answered at once.
 fn send(e: *Editor, io: std.Io, w: anytype, j: *Job) Allocator.Error!void {
     const bytes = j.bytes orelse return;
     assert(j.ticket == null);
     assert(j.done == null);
-    if (j.kind != .doc and exists(io, j.path)) {
-        const why = try e.gpa.dupe(u8, "exists, choose another name");
-        j.done = .{ .bytes = bytes, .err = why };
+    const why: ?[]const u8 = if (j.replace)
+        null
+    else if (j.kind == .doc)
+        if (platform.fs.readOnly(io, j.path)) "it is read-only" else null
+    else if (platform.fs.exists(io, j.path)) "exists, choose another name" else null;
+    if (why) |m| {
+        j.done = .{ .bytes = bytes, .err = try e.gpa.dupe(u8, m) };
     } else if (j.kind == .doc) {
-        if (try disk.newer(e, io, j.doc, j.path)) |why| {
-            j.done = .{ .bytes = bytes, .err = try e.gpa.dupe(u8, why) };
+        if (try disk.newer(e, io, j.doc, j.path)) |other| {
+            j.done = .{ .bytes = bytes, .err = try e.gpa.dupe(u8, other) };
         } else j.ticket = @backingInt(try w.save(j.path, bytes));
     } else j.ticket = @backingInt(try w.save(j.path, bytes));
     j.bytes = null;
@@ -324,12 +342,6 @@ fn take(e: *Editor, ticket: anytype, bytes: []u8, err: ?[]const u8) void {
     }
     e.gpa.free(bytes);
     if (err) |m| e.gpa.free(m);
-}
-
-fn exists(io: std.Io, path: []const u8) bool {
-    assert(path.len > 0);
-    std.Io.Dir.cwd().access(io, path, .{}) catch return false;
-    return true;
 }
 
 /// Frame step 8: applies the saves that landed, in queue order: the document is clean
@@ -369,6 +381,8 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
         try flushJournal(e, h); // the journal's `save` record
         try noteIndex(e, h);
         try e.out.saved.append(e.gpa, h); // plugins hear `Saved`
+        if (j.kind == .first) try opening.remember(e, h);
+        if (j.kind == .first and j.replace) try reindex(e, 0); // the index has the old one
         try e.sayf("saved {s}", .{name});
     } else |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
@@ -389,24 +403,24 @@ fn landedDoc(e: *Editor, j: Job) Allocator.Error!void {
 fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
     const done = j.done.?;
     assert(j.kind == .copy);
+    if (done.err) |msg| return e.sayf("{s}: {s}", .{ files.shownPath(e, j.path), msg });
     const rel = opening.relToCells(e, j.path) orelse
         return e.sayf("{s}: outside the project", .{j.path});
-    if (done.err) |msg| return e.sayf("{s}: {s}", .{ rel, msg });
     const new = (try opening.openBytes(e, 0, j.path, rel, done.bytes, null)) orelse return;
     const alone = e.project.doc(new).?.kind == .shprim; // it has no schematic to show
     const view: session_mod.View = if (alone) .symbol else .schematic;
     const tabs = &e.session.tabs;
     // A symbol saved alone is no copy to go on with: the cell stays in its tab.
-    if (tabs.tabs.items[tabs.active].depth == 1 and !j.symbol) {
+    if (tabs.tabs.items[tabs.active].depth == 1 and !j.copy.symbol) {
         e.flags.sel_moved = tabs.show(&e.sel, new, view, false) or e.flags.sel_moved;
     } else try tabs.openTab(e.gpa, &e.sel, new, view, false);
-    if (j.dirty and !j.symbol and e.project.doc(j.doc) != null and !shows(e, j.doc)) {
+    if (j.copy.dirty and !j.copy.symbol and e.project.doc(j.doc) != null and !shows(e, j.doc)) {
         files.dropDoc(e, j.doc);
     }
     try opening.remember(e, new);
-    try noteIndex(e, new);
+    if (j.replace) try reindex(e, 0) else try noteIndex(e, new);
     e.g.tool = .idle;
-    try e.sayf("saved as {s}", .{rel});
+    try e.sayf("saved as {s}", .{files.shownPath(e, j.path)});
 }
 
 /// A new cell or bench file landed: its library is indexed again (an instance in the parent
@@ -414,11 +428,10 @@ fn landedCopy(e: *Editor, j: Job) Allocator.Error!void {
 fn landedNew(e: *Editor, j: Job) Allocator.Error!void {
     const done = j.done.?;
     assert(j.kind == .cell or j.kind == .bench);
+    if (done.err) |msg| return e.sayf("{s}: {s}", .{ files.shownPath(e, j.path), msg });
     const rel = opening.relToCells(e, j.path) orelse
         return e.sayf("{s}: outside the project", .{j.path});
-    if (done.err) |msg| return e.sayf("{s}: {s}", .{ rel, msg });
-    const rows = e.saves.reindex.items;
-    if (std.mem.indexOfScalar(u8, rows, 0) == null) try e.saves.reindex.append(e.gpa, 0);
+    try reindex(e, 0);
     if (j.kind == .cell) return e.sayf("new cell {s}", .{rel});
     const new = (try opening.openBytes(e, 0, j.path, rel, done.bytes, null)) orelse return;
     try e.session.tabs.openTab(e.gpa, &e.sel, new, .schematic, false);
@@ -430,14 +443,18 @@ fn landedNew(e: *Editor, j: Job) Allocator.Error!void {
 fn noteIndex(e: *Editor, h: DocHandle) Allocator.Error!void {
     const o = e.project.openRef(h) orelse return;
     if (e.project.cells.find(o.lib, o.dir, o.stem, o.doc.kind) != null) return;
+    try reindex(e, o.lib);
+}
+
+/// Queues library row `lib` to be indexed again.
+pub fn reindex(e: *Editor, lib: u8) Allocator.Error!void {
     const rows = e.saves.reindex.items;
     assert(rows.len <= session_mod.LIBS_MAX);
-    for (rows) |r| if (r == o.lib) return;
-    try e.saves.reindex.append(e.gpa, o.lib);
+    if (std.mem.indexOfScalar(u8, rows, lib) == null) try e.saves.reindex.append(e.gpa, lib);
 }
 
 /// Whether any tab level shows `h`.
-fn shows(e: *const Editor, h: DocHandle) bool {
+pub fn shows(e: *const Editor, h: DocHandle) bool {
     const t = &e.session.tabs;
     for (t.tabs.items) |tab| {
         for (t.levelsOf(tab)) |level| if (level.doc.eql(h)) return true;

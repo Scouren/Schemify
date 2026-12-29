@@ -14,7 +14,9 @@ const frame = @import("../frame.zig");
 const dispatch = @import("../dispatch.zig");
 const apply = @import("../apply.zig");
 const saving = @import("../saving.zig");
+const platform = @import("../../platform/platform.zig");
 const opening = @import("../opening.zig");
+const queue = @import("../queue.zig");
 const text_tab = @import("../text_tab.zig");
 const Editor = ed.Editor;
 const gpa = t.allocator;
@@ -78,6 +80,8 @@ pub const Fix = struct {
     e: Editor,
     w: Sync = .{},
     h: doc.open.DocHandle,
+    env: std.process.Environ.Map,
+    ctx: platform.Context,
 
     /// `sub`: where the editor thinks `a.shcomp` lives (null: in the directory).
     pub fn init(f: *Fix, sub: ?[]const u8) !void {
@@ -100,6 +104,9 @@ pub const Fix = struct {
         var s = try session_mod.Session.init(gpa, f.root, &.{f.root});
         errdefer s.deinit(gpa);
         f.e = .init(gpa, p, s);
+        f.env = .init(gpa);
+        f.ctx = .{ .io = t.io, .gpa = gpa, .environ = &f.env };
+        f.e.sim.ctx = &f.ctx;
         const path = try std.fs.path.join(gpa, &.{ f.root, sub orelse "a.shcomp" });
         defer gpa.free(path);
         try f.addDoc(o.handle, path);
@@ -118,6 +125,7 @@ pub const Fix = struct {
 
     pub fn deinit(f: *Fix) void {
         f.e.deinit();
+        f.env.deinit();
         f.w.deinit();
         gpa.free(f.root);
         f.tmp.cleanup();
@@ -211,7 +219,7 @@ test "save as copies to a new file and edits it in place of the old one" {
     defer f.deinit();
     try f.edit(f.h);
     try f.run("file.save_as", "b");
-    try t.expect(std.mem.startsWith(u8, f.e.status(), "saved as "));
+    try t.expectEqualStrings("saved as b.shcomp", f.e.status());
     const b = try f.read("b.shcomp");
     defer gpa.free(b);
     try t.expect(std.mem.indexOf(u8, b, "wire") != null);
@@ -223,15 +231,111 @@ test "save as copies to a new file and edits it in place of the old one" {
     try t.expectEqualStrings("b.shcomp", f.e.session.docs.name(h));
     try t.expect(!f.e.project.isDirty(h));
     try t.expect(f.e.project.doc(f.h) == null); // its unsaved edits moved to the copy
-    // Neither the same file nor a file that exists.
     try f.run("file.save_as", "b");
-    try t.expectEqualStrings("same file: use Save", f.e.status());
-    try f.run("file.save_as", "a.shcomp");
-    try t.expect(std.mem.endsWith(u8, f.e.status(), "exists, choose another name"));
+    try t.expectEqualStrings("That is its own file: Save writes it", f.e.status());
     try f.run("file.save_as", "c.shprim");
-    try t.expect(std.mem.endsWith(u8, f.e.status(), "a shcomp keeps its extension"));
+    try t.expectEqualStrings("The name must end in .shcomp, or in nothing", f.e.status());
     try f.run("file.save_as", "/elsewhere/c");
-    try t.expect(std.mem.endsWith(u8, f.e.status(), "outside the project"));
+    try t.expectEqualStrings("That is outside the project's folder", f.e.status());
+    // A file in the way is asked about.
+    try f.run("file.save_as", "a.shcomp");
+    try t.expectEqualStrings("a.shcomp is there already. Replace it?", f.e.dialogs.open.ask.title);
+    try f.run("dialog.close", "");
+    const kept = try f.read("a.shcomp");
+    defer gpa.free(kept);
+    try t.expectEqualStrings(SEED, kept);
+    try f.run("file.save_as", "a.shcomp");
+    try f.run("dialog.ask.no", ""); // Replace
+    const over = try f.read("a.shcomp");
+    defer gpa.free(over);
+    try t.expectEqualStrings(b, over);
+    try t.expectEqualStrings("a.shcomp", f.e.session.docs.name(f.e.active().?[0]));
+}
+
+test "the first save of a new cell asks for its name, and what waited for it goes on" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try f.run("file.clear_schematic", "");
+    const h, _ = f.e.active().?;
+    try f.edit(h);
+    try f.run("file.save", "");
+    try t.expect(f.e.dialogs.open.text.purpose == .save_as);
+    try f.run("dialog.enter_text.ok", "");
+    try t.expectEqualStrings("Type a name", f.e.dialogs.open.text.note); // it stays
+    try f.run("dialog.enter_text.ok", "a");
+    try t.expectEqualStrings("That cell is open in a tab", f.e.dialogs.open.text.note);
+    try f.tmp.dir.writeFile(t.io, .{ .sub_path = "c.shcomp", .data = SEED });
+    try f.run("dialog.enter_text.ok", "c");
+    try t.expectEqualStrings("c.shcomp is there already. Replace it?", f.e.dialogs.open.ask.title);
+    try f.run("dialog.close", ""); // it is no other cell's namesake now
+    try t.expect(std.mem.startsWith(u8, f.e.session.docs.name(h), "untitled"));
+    try f.run("file.close_schematic", "");
+    try f.run("dialog.ask.yes", ""); // Save: under what name?
+    try f.run("dialog.enter_text.ok", "sub/fresh");
+    const got = try f.read("sub/fresh.shcomp");
+    defer gpa.free(got);
+    try t.expect(std.mem.indexOf(u8, got, "wire") != null);
+    try t.expect(f.e.project.doc(h) == null or !saving.shows(&f.e, h)); // and it closed
+}
+
+test "a new cell whose name cannot be written may take another" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    try f.run("file.clear_schematic", "");
+    const h, _ = f.e.active().?;
+    try f.edit(h);
+    try f.run("file.save_as", "blocker/x"); // a file is where the folder would be
+    try t.expect(std.mem.indexOf(u8, f.e.status(), "x.shcomp not saved: ") != null);
+    try f.run("file.save_as", "y");
+    try t.expectEqualStrings("saved y.shcomp", f.e.status());
+    try t.expect((f.e.active().?[0]).eql(h));
+}
+
+test "a read-only file is written only when the person says so" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    const mode: std.Io.File.Permissions = .fromMode(0o444);
+    try f.tmp.dir.setFilePermissions(t.io, "a.shcomp", mode, .{});
+    try f.edit(f.h);
+    try f.run("file.save", "");
+    try t.expectEqualStrings("a.shcomp is read-only. Save it anyway?", f.e.dialogs.open.ask.title);
+    const kept = try f.read("a.shcomp");
+    defer gpa.free(kept);
+    try t.expectEqualStrings(SEED, kept);
+    try f.run("dialog.close", "");
+    try t.expect(f.e.project.isDirty(f.h));
+    try queue.command(&f.e, "file.save", ""); // nobody to ask
+    try f.settle();
+    try t.expectEqualStrings("a.shcomp not saved: it is read-only", f.e.status());
+    try t.expect(f.e.dialogs.open == .none);
+}
+
+test "a part built into the program is saved as a copy in the project" {
+    var f: Fix = undefined;
+    try f.init(null);
+    defer f.deinit();
+    const bytes = doc.core_lib.coreFile("res").?;
+    const own = "<builtin>/core/res.shprim";
+    const h = (try opening.openBytes(&f.e, 1, own, "res.shprim", bytes, null)).?;
+    try opening.showOpened(&f.e, h);
+    try f.run("file.save", "");
+    try t.expect(f.e.dialogs.open == .none); // nothing to save
+    var reqs: apply.Reqs = .empty;
+    defer reqs.deinit(gpa);
+    const a = f.e.frame.allocator();
+    const ops = (try doc.optext.opsFromText(a, "insert line 0 0 10 0\n", .shprim)).ok;
+    try apply.commit(&f.e, &reqs, h, "line", ops);
+    _ = try apply.applyReqs(&f.e, &reqs);
+    try f.run("file.save", "");
+    try f.run("dialog.enter_text.ok", "res");
+    try t.expectEqualStrings("saved as res.shprim", f.e.status());
+    const got = try f.read("res.shprim");
+    defer gpa.free(got);
+    try t.expect(got.len > bytes.len);
+    try t.expect(f.e.project.doc(h) == null); // the part is as it was
 }
 
 test "open and open recent read the file in a tab and keep the recent list" {
@@ -264,7 +368,7 @@ test "open and open recent read the file in a tab and keep the recent list" {
     try f.run("file.open_recent", "x");
     try t.expect(std.mem.indexOf(u8, f.e.status(), "not a recent-file index") != null);
     try f.run("file.open", "missing.shcomp");
-    try t.expect(std.mem.startsWith(u8, f.e.status(), "file.open missing.shcomp: "));
+    try t.expectEqualStrings("missing.shcomp: there is no such file", f.e.status());
 }
 
 test "reload reads the file again unless the document has unsaved edits" {

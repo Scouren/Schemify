@@ -236,7 +236,8 @@ test "the waves chooser lists the project's raw files and shows the picked one" 
     // A typed path with no matching row is read too.
     try runNode(&f, "waves.load", "", "");
     try runNode(&f, "choose.filter", "dialog.choose.filter", "runs/none.raw");
-    try t.expectEqualStrings("runs/none.raw: no such file", f.e.status());
+    const none = "runs/none.raw cannot be read: No such file or directory";
+    try t.expectEqualStrings(none, f.e.status());
 }
 
 test "a raw file that does not read leaves the open waves as they were" {

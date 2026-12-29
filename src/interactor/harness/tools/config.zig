@@ -166,7 +166,7 @@ fn settingsSet(h: *Harness, a: Allocator, args: Args) Allocator.Error!Reply {
                 "each option's type)", .{why}) };
         }
     }
-    if (try persistSettings(h, a, scope)) |e| {
+    if (try persistSettings(h, a, scope, key)) |e| {
         return .{ .err = try std.fmt.allocPrint(a, "settings.set: {s}", .{e}) };
     }
     const now = cfg.settings[@backingInt(scope)].get(key);
@@ -180,19 +180,25 @@ fn settingsSet(h: *Harness, a: Allocator, args: Args) Allocator.Error!Reply {
     return .{ .done = out.items };
 }
 
-/// Writes `scope`'s settings file from the loaded config; the failure text or null.
+/// Writes the loaded config's value of `key` to `scope`'s settings file, whose other lines stay;
+/// the failure text or null.
 pub fn persistSettings(
     h: *Harness,
     a: Allocator,
     scope: config.settings.Scope,
+    key: []const u8,
 ) Allocator.Error!?[]const u8 {
     const cfg = h.ports.config orelse return "no config in this run";
     const dir = h.ports.config_dirs[@backingInt(scope)];
     if (dir.len == 0) return "no settings file in this run";
-    var text: std.ArrayList(u8) = .empty;
-    try cfg.settings[@backingInt(scope)].write(a, &text);
+    const io = h.ports.ctx.?.io;
     const path = try std.fs.path.join(a, &.{ dir, config.settings.FILE });
-    return platform.fs.writeAtomic(h.ports.ctx.?.io, a, path, text.items);
+    const old = switch (try platform.fs.read(io, a, path)) {
+        .ok => |b| b,
+        .err => "", // none yet
+    };
+    const now = cfg.settings[@backingInt(scope)].get(key);
+    return platform.fs.writeAtomic(io, a, path, try config.settings.edit(a, a, old, key, now));
 }
 
 fn scopeOf(word: []const u8) config.settings.Scope {

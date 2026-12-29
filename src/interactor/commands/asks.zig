@@ -10,12 +10,17 @@ const Cmd = @import("../../entity/commands/cmd.zig").Cmd;
 const doc = @import("../../entity/doc/doc.zig");
 const router = @import("../../router/dialog.zig");
 const ed = @import("editor.zig");
+const export_cmd = @import("export_cmd.zig");
 const files = @import("files.zig");
 const queue = @import("queue.zig");
 const saving = @import("saving.zig");
 const symbol_cmd = @import("symbol_cmd.zig");
+const script_cmd = @import("script_cmd.zig");
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
+
+const OVER = " is there already. Replace it?";
+const LOST = "What it holds now is lost.";
 
 fn open(e: *Editor, a: router.Ask) void {
     assert(a.title.len > 0);
@@ -133,6 +138,68 @@ pub fn beforeChat(e: *Editor, title: []const u8, ms: u64) Allocator.Error!void {
     });
 }
 
+/// Asks before the save `as` writes over the file at `path`: its own, which is read-only, or another
+/// that is there.
+pub fn beforeOver(e: *Editor, as: router.SaveAs, path: []const u8) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = files.shownPath(e, path);
+    const own = std.mem.eql(u8, path, e.session.docs.pathOf(as.doc) orelse "");
+    const title = if (own) " is read-only. Save it anyway?" else OVER;
+    open(e, .{
+        .what = if (own) .read_only else .replace,
+        .title = try std.mem.concat(s, u8, &.{ name, title }),
+        .why = if (own) "Somebody guards it against changes. It stays read-only." else LOST,
+        .yes = if (own) "Save as…" else "Another name",
+        .no = if (own) "Save anyway" else "Replace",
+        .path = try s.dupe(u8, path),
+        .save = as,
+    });
+}
+
+/// The answer to `beforeOver`: another name (what Enter gives), or `path` is written over.
+fn letGo(e: *Editor, q: router.Ask, path: []const u8, rename: bool) Allocator.Error!void {
+    const as = q.save.?;
+    if (e.project.doc(as.doc) == null) return; // closed meanwhile
+    if (rename) {
+        e.openText(.{ .save_as = as }, if (as.symbol) "Save symbol as" else "Save as");
+        e.dialogs.open.text.typed = try e.dialogs.strings().dupe(u8, files.shownPath(e, path));
+    } else if (q.what == .read_only) {
+        _ = try saving.saveOver(e, as.doc, true);
+        if (as.then.len > 0) e.saves.pending.wait = as.then;
+    } else if (try files.saveAs(e, as, path, true)) |why| try e.say(why);
+}
+
+/// Asks before export `cmd` writes over the file at `path`.
+pub fn exportOver(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const shown = files.shownPath(e, path);
+    open(e, .{
+        .what = .export_over,
+        .title = try std.mem.concat(s, u8, &.{ shown, OVER }),
+        .why = LOST,
+        .yes = "Another name",
+        .no = "Replace",
+        .path = try s.dupe(u8, path),
+        .cmd = cmd,
+    });
+}
+
+/// Says that the project file does not read, for `why` (it names the file and the line), and offers
+/// to mend it.
+pub fn brokenProject(e: *Editor, why: []const u8) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const name = std.mem.sliceTo(why, ':');
+    const rest = std.mem.trimStart(u8, why[name.len..], ": ");
+    const line = "Line {s}. The project is open without its libraries until this is right.";
+    open(e, .{
+        .what = .broken,
+        .title = try std.fmt.allocPrint(s, "{s} has a mistake", .{name}),
+        .why = try std.fmt.allocPrint(s, line, .{rest}),
+        .yes = "Edit the file",
+        .path = try std.fs.path.join(s, &.{ e.session.root, name }),
+    });
+}
+
 fn unsaved(e: *Editor) Allocator.Error![]const DocHandle {
     var all: std.ArrayList(DocHandle) = .empty;
     try e.project.handles(e.frame.allocator(), &all);
@@ -164,11 +231,14 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
     };
     const path = try e.frame.allocator().dupe(u8, q.path); // the dialog's strings go with it
     const lib = q.lib;
-    const what = q.what;
     if (!yes and q.no.len == 0) return false;
     e.closeDialog();
-    switch (what) {
+    switch (q.what) {
         .symbol => try queue.command(e, Cmd.make_symbol.name(), symbol_cmd.REPLACE),
+        .replace, .read_only => try letGo(e, q, path, yes),
+        .export_over => if (yes) {
+            try export_cmd.ask(e, q.cmd.?, files.shownPath(e, path));
+        } else try export_cmd.start(e, q.cmd.?, path),
         .delete => {
             const own = try e.gpa.dupe(u8, path);
             errdefer e.gpa.free(own);
@@ -190,12 +260,21 @@ pub fn answer(e: *Editor, yes: bool) Allocator.Error!bool {
             for (lost) |h| try discard(e, h);
             try files.leave(e);
         },
+        .broken => try script_cmd.edit(e, e.frame.allocator(), path),
     }
     return true;
 }
 
-/// Saves `all`, and runs `then` again once they landed: one that did not is asked about again.
+/// Saves `all`, and runs `then` again once they landed: one that did not is asked about again. What
+/// one of them needs to know first (`files.askFirst`) comes before any.
 fn saveThen(e: *Editor, all: []const DocHandle, then: Cmd) Allocator.Error!bool {
+    for (all) |h| if (try files.askFirst(e, h, then.name())) {
+        const tabs = &e.session.tabs;
+        for (tabs.tabs.items, 0..) |tab, i| for (tabs.levelsOf(tab)) |level| {
+            if (level.doc.eql(h)) tabs.switchTab(i); // what is asked about is in sight
+        };
+        return true;
+    };
     for (all) |h| if (try saving.save(e, h) == .refused) return true; // it said why
     if (e.saves.busy()) {
         e.saves.pending.wait = then.name();

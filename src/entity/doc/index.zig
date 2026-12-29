@@ -22,6 +22,10 @@ pub const File = struct { path: []const u8, bytes: []const u8 };
 /// A finding about one file of a listing.
 pub const PathDiag = struct { path: []const u8, diag: code_mod.Diag };
 
+/// A file of library row `lib` that cannot be used, or the library itself (`rel` ""), and why, in
+/// words for a person.
+pub const Problem = struct { lib: u8, rel: []const u8 = "", why: []const u8 };
+
 const SYMBOL_RANK: u8 = 2;
 
 /// Returns the sha256 of `bytes`.

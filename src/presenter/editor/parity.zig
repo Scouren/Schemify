@@ -191,6 +191,12 @@ fn dialogRows(w: *Writer, e: *const Editor) Writer.Error!void {
             try w.writeAll("set dialog.edit_file.text value ");
             try rec.quoteMultiline(w, text);
             try w.writeAll("\nset dialog.edit_file.text input field.typed\n");
+            const own = e.sim.door.editing; // a file that is no cell
+            if (own.len > 0) {
+                try w.writeAll("set dialog.edit_file.title label \"");
+                try rec.escape(w, std.fs.path.basename(own));
+                try w.writeAll(" (Ctrl+Enter or OK saves it)\"\n");
+            }
         },
         .ask => |q| {
             for ([_][2][]const u8{

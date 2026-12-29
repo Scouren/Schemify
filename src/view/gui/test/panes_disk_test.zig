@@ -40,6 +40,7 @@ test "Search finds in a cell that is not open; a file of the Explorer opens; the
     _ = try replay.run(&app, FRAME);
     try t.expectEqual(1, e.find.hits.items.len);
     try t.expectEqualStrings("VREFINT", e.find.hits.items[0].name);
+    try e.say(""); // that the cell opened, which one more frame would empty
     try t.expectEqual(null, editor.frame.wakeMs(e, .{}));
 
     try t.expectEqual(1, e.session.tabs.tabs.items.len);

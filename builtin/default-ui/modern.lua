@@ -219,6 +219,7 @@ return {
   { "style", "tree-head", fg = "@dim", hover_fg = "@text", hover_bg = "@chrome" },
   { "style", "tree-rule", fg = "@line" },
   { "style", "tree-mark", fg = "@dim", font = 11, face = "mono" },
+  { "style", "tree-bad", fg = "@chat-warn", font = 11, face = "mono" },
 
   -- --- end ui-shell docks ---
   -- --- ui-chat: the agent chat's colours (the classes are the default UI's, "ui-chat") ------------

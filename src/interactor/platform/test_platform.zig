@@ -394,6 +394,23 @@ test "environment, clock, clipboard table" {
     try testing.expectEqualStrings("pbpaste", c.tools(.macos, false)[0].read[0]);
 }
 
+test "a file written over keeps its permissions" {
+    var tmp = Tmp.init();
+    defer tmp.t.cleanup();
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const path = try tmp.join(a, "x");
+    try testing.expectEqual(null, try fs.writeAtomic(io, a, path, "1"));
+    try testing.expect(!fs.readOnly(io, path));
+    const cwd = std.Io.Dir.cwd();
+    try cwd.setFilePermissions(io, path, .fromMode(0o440), .{});
+    try testing.expectEqual(null, try fs.writeAtomic(io, a, path, "2"));
+    try testing.expectEqualStrings("2", (try fs.read(io, a, path)).ok);
+    const st = try cwd.statFile(io, path, .{});
+    try testing.expectEqual(0o440, st.permissions.toMode() & 0o777);
+}
+
 test "project archive: listed files under <name>/, deterministic" {
     var tmp = Tmp.init();
     defer tmp.t.cleanup();
@@ -404,14 +421,14 @@ test "project archive: listed files under <name>/, deterministic" {
         try testing.expectEqual(null, try fs.writeAtomic(io, a, try tmp.join(a, f), f));
     }
     const root = try tmp.join(a, "proj");
-    const out = (try platform.project.exportProject(io, a, root)).ok;
-    try testing.expectEqualStrings(try tmp.join(a, "proj/.schemify/export/proj.zip"), out);
+    const out = try tmp.join(a, "proj/out/all.zip"); // inside: it does not hold itself
+    try testing.expectEqual(null, try platform.project.exportProject(io, a, root, out));
     const bytes = (try fs.read(io, a, out)).ok;
     var rows: std.ArrayList(@import("../../entity/zip/zip.zig").Entry) = .empty;
     try testing.expectEqual(null, try @import("../../entity/zip/zip.zig").read(a, bytes, 1 << 20, &rows));
     try testing.expectEqual(2, rows.items.len);
     try testing.expectEqualStrings("proj/lib/a.shprim", rows.items[0].name);
     try testing.expectEqualStrings("proj/top.shcomp", rows.items[1].name);
-    const again = (try platform.project.exportProject(io, a, root)).ok;
-    try testing.expectEqualSlices(u8, bytes, (try fs.read(io, a, again)).ok);
+    try testing.expectEqual(null, try platform.project.exportProject(io, a, root, out));
+    try testing.expectEqualSlices(u8, bytes, (try fs.read(io, a, out)).ok);
 }

@@ -121,9 +121,9 @@ file.close_schematic	Close	0	0	0	-	Commit	1	Close the active tab.
 file.component_browser	ComponentBrowser	0	0	0	-	View	0	The insert-symbol chooser.
 file.create_new_window_tab	NewWindowTab	0	0	0	-	View	1	New empty schematic in a new tab (xschem "Create new window/tab").
 file.delete_files	DeleteFiles	1	0	0	-	Consent	0	Delete a cell file of the project from disk: chooser, then the same pick again to confirm.
-file.export_cdl	ExportCdl	0	0	0	-	View	0	File → Export CDL netlist: the active cell's netlist in the CDL dialect, written to `.schemify/netlist/` like `n`, leaving the simulator dialect as it is.
-file.export_project	ExportProject	0	0	0	-	Leaves	0	Pack the project into a zip (`.schemify/export/<name>.zip`; a download on the web).
-file.image_export.eps_selection_export	ExportEps	0	0	0	-	Writes	0	Export the selection (else the whole drawing) as Encapsulated PostScript.
+file.export_cdl	ExportCdl	0	0	0	-	View	0	File → Export CDL netlist: the active cell's netlist in the CDL dialect, leaving the simulator dialect as it is. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<cell>.cdl`.
+file.export_project	ExportProject	0	0	0	-	Leaves	1	Pack the project into a zip without its hidden folders, so without an installed kit. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<name>.zip`.
+file.image_export.eps_selection_export	ExportEps	0	0	0	-	Writes	0	Export the selection as Encapsulated PostScript; refused when nothing is selected.
 file.image_export.hierarchical_pdf_ps_export	ExportPdfHier	0	0	0	-	Writes	0	Export the active cell and every schematic below it as a multi-page PDF.
 file.image_export.pdf_ps_export	ExportPdf	0	0	0	-	Writes	0	Export the selection, else the visible area, as PDF.
 file.image_export.pdf_ps_export_full	ExportPdfFull	0	0	0	-	Writes	0	Export the whole drawing as PDF.

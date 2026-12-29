@@ -2,7 +2,8 @@
 //! over the scene's canvas tables); this file picks the drawing (whole, selection, visible area),
 //! the look (`opts` and the view palette), the file name, and queues the bytes. The editor does no
 //! I/O: files wait in `Queue` for the pump (`answer`, with `io`), which writes them and says
-//! `exported <path>`; PNGs wait for the window app's raster (`src/export_png.zig`); the
+//! `exported <path>`. The person is asked where each goes (`ask`); a script or the agent names the
+//! file or gets it in `.schemify/export/`. PNGs wait for the window app's raster (`src/export_png.zig`); the
 //! hierarchical PDF opens the cells below the active one in the pump. A refusal is the status line;
 //! allocation failure is the only error.
 
@@ -17,6 +18,10 @@ const platform = @import("../platform/platform.zig");
 const scene = @import("../../entity/scene/scene.zig");
 const ed = @import("editor.zig");
 const hier = @import("export_hier.zig");
+const asks = @import("asks.zig");
+const files = @import("files.zig");
+const net_cmd = @import("net_cmd.zig");
+const net_elab = @import("net_elab.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
@@ -51,8 +56,8 @@ pub const Queue = struct {
     /// The picture of the waves shown, for the window app to draw (`app/canvas_area.zig`): where
     /// it goes.
     waves: ?[]u8 = null,
-    /// Export project: pack the project into `.schemify/export/<name>.zip`.
-    project: bool = false,
+    /// Export project: pack the project into this file (`gpa`-owned).
+    project: ?[]u8 = null,
 
     /// Frees every row.
     pub fn deinit(q: *Queue, gpa: Allocator) void {
@@ -63,6 +68,7 @@ pub const Queue = struct {
         for (q.pngs.items) |p| gpa.free(p.path);
         for (q.hier.items) |h| gpa.free(h.path);
         if (q.waves) |x| gpa.free(x);
+        if (q.project) |p| gpa.free(p);
         q.files.deinit(gpa);
         q.pngs.deinit(gpa);
         q.hier.deinit(gpa);
@@ -71,12 +77,13 @@ pub const Queue = struct {
 
     /// Whether the pump has something to do.
     pub fn busy(q: *const Queue) bool {
-        return q.files.items.len > 0 or q.pngs.items.len > 0 or q.hier.items.len > 0 or q.project;
+        return q.files.items.len > 0 or q.pngs.items.len > 0 or q.hier.items.len > 0 or
+            q.project != null;
     }
 };
 
-/// Whether `cmd` is an export or the project import.
-pub fn owns(cmd: Cmd) bool {
+/// Whether `cmd` is an export.
+fn owns(cmd: Cmd) bool {
     return switch (cmd) {
         .export_png,
         .export_png_full,
@@ -86,23 +93,127 @@ pub fn owns(cmd: Cmd) bool {
         .export_pdf_hier,
         .export_eps,
         .export_project,
+        .export_cdl,
         => true,
         else => false,
     };
 }
 
-/// Runs export `cmd` on the shown document `h` with `arg` (the file, else
-/// `.schemify/export/<cell>.<ext>`). Returns whether anything visible changed.
-pub fn run(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
+/// What each export calls its file, after the cell's name.
+fn ending(cmd: Cmd) []const u8 {
+    return switch (cmd) {
+        .export_png, .export_png_full => ".png",
+        .export_svg => ".svg",
+        .export_pdf, .export_pdf_full => ".pdf",
+        .export_pdf_hier => "-cells.pdf",
+        .export_eps => "-selection.eps",
+        .export_cdl => ".cdl",
+        .export_project => ".zip",
+        else => unreachable, // `owns` holds the exports
+    };
+}
+
+/// Runs export `cmd` with `arg`, the file; with none the person is asked for it, anybody else gets
+/// `.schemify/export/<cell>.<ext>`. Returns whether anything visible changed.
+pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(owns(cmd));
-    assert(e.opts.png_scale > 0);
-    switch (cmd) {
-        .export_project => e.saves.pending.exports.project = true,
-        .export_png, .export_png_full => try png(e, h, cmd, arg),
-        .export_pdf_hier => try queueHier(e, h, arg),
-        else => try vector(e, h, cmd, arg),
-    }
+    const a = e.frame.allocator();
+    const given = std.mem.trim(u8, arg, " \t\r\n");
+    const by_hand = if (e.who) |w| w == .user else false;
+    if (cmd == .export_eps and e.selected().len == 0) {
+        try e.say("nothing is selected: select what goes in the picture");
+    } else if (given.len > 0) {
+        try start(e, cmd, try std.fs.path.resolveAlloc(a, &.{ e.session.root, given }));
+    } else if (!by_hand) {
+        const dir = &.{ e.session.root, ".schemify", "export", try named(e, cmd) };
+        try start(e, cmd, try std.fs.path.join(a, dir));
+    } else if (cmd == .export_project) {
+        try ask(e, cmd, try std.fs.path.join(a, &.{ "..", try named(e, cmd) }));
+    } else try ask(e, cmd, try std.fs.path.join(a, &.{ "export", try named(e, cmd) }));
     return true;
+}
+
+/// The file name export `cmd` offers, in the frame's arena.
+fn named(e: *Editor, cmd: Cmd) Allocator.Error![]const u8 {
+    const levels = net_elab.stack(e);
+    const h = levels[if (cmd == .export_cdl) 0 else levels.len - 1].doc; // CDL is the top cell's
+    const of = if (cmd == .export_project)
+        std.fs.path.basename(e.session.root)
+    else
+        std.fs.path.stem(e.session.docs.name(h));
+    return std.mem.concat(e.frame.allocator(), u8, &.{ of, ending(cmd) });
+}
+
+/// Asks where export `cmd` goes, offering `file`.
+pub fn ask(e: *Editor, cmd: Cmd, file: []const u8) Allocator.Error!void {
+    const s = e.dialogs.strings();
+    const typed = try s.dupe(u8, file); // `file` may be the closed dialog's
+    e.openText(.{ .export_to = cmd }, switch (cmd) {
+        .export_png, .export_png_full => "Export PNG to",
+        .export_svg => "Export SVG to",
+        .export_eps => "Export the selection (EPS) to",
+        .export_pdf_hier => "Export PDF, a page per cell, to",
+        .export_cdl => "Export the CDL netlist to",
+        .export_project => "Export the project (zip) to",
+        else => "Export PDF to",
+    });
+    const kit = if (cmd == .export_project) try kitLeftOut(e, s) else "";
+    e.dialogs.open.text.typed = typed;
+    e.dialogs.open.text.note = if (kit.len > 0) try std.fmt.allocPrint(
+        s,
+        "It holds everything but the kit in {s}: whoever opens it installs that.",
+        .{kit},
+    ) else "In the project's folder, or a full path";
+}
+
+/// The first library the manifest takes from a hidden folder, which no archive holds: a kit the
+/// PDKs page installed.
+fn kitLeftOut(e: *const Editor, a: Allocator) Allocator.Error![]const u8 {
+    for (e.project.libs.rows.items(.source)) |s| switch (s) {
+        .path => |p| if (std.mem.startsWith(u8, p, ".schemify/")) return a.dupe(u8, p),
+        else => {},
+    };
+    return "";
+}
+
+/// The answer to `ask`: `file` (under the project's folder, or a full path; the export's own ending
+/// where it has none). One that is there is asked about.
+pub fn to(e: *Editor, cmd: Cmd, file: []const u8) Allocator.Error!void {
+    const a = e.frame.allocator();
+    const end = ending(cmd);
+    const ext = end[std.mem.lastIndexOfScalar(u8, end, '.').?..];
+    const whole = if (std.fs.path.extension(file).len > 0)
+        file
+    else
+        try std.mem.concat(a, u8, &.{ file, ext });
+    const path = try std.fs.path.resolveAlloc(a, &.{ e.session.root, whole });
+    const io = if (e.sim.ctx) |c| c.io else return start(e, cmd, path);
+    if (platform.fs.isDir(io, path)) return e.sayf("{s} is a folder: name a file", .{file});
+    if (platform.fs.exists(io, path)) return asks.exportOver(e, cmd, path);
+    try start(e, cmd, path);
+}
+
+/// Export `cmd` of what is shown goes to `path` (absolute).
+pub fn start(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
+    assert(e.opts.png_scale > 0);
+    assert(path[0] == '/');
+    const h, _ = e.active() orelse return;
+    const x = &e.saves.pending.exports;
+    switch (cmd) {
+        .export_project => {
+            const own = try e.gpa.dupe(u8, path);
+            if (x.project) |old| e.gpa.free(old);
+            x.project = own;
+        },
+        .export_png, .export_png_full => try png(e, cmd, path),
+        .export_pdf_hier => {
+            const own = try e.gpa.dupe(u8, path);
+            errdefer e.gpa.free(own);
+            try x.hier.append(e.gpa, .{ .path = own, .top = h });
+        },
+        .export_cdl => try net_cmd.exportCdl(e, path),
+        else => try vector(e, cmd, path),
+    }
 }
 
 /// What the canvas and the exports draw with under a camera of `scale`: the theme's palette
@@ -166,26 +277,6 @@ fn page(e: *const Editor) exports.Page {
     return .{ .paper = e.opts.export_page.paper, .portrait = e.opts.export_page.portrait };
 }
 
-/// Where an export goes: `arg` (absolute, or under the project root), else
-/// `<root>/.schemify/export/<cell>.<ext>`. `a`-owned.
-fn exportPath(
-    e: *const Editor,
-    a: Allocator,
-    h: DocHandle,
-    arg: []const u8,
-    ext: []const u8,
-) ![]u8 {
-    assert(ext.len > 0);
-    assert(std.mem.indexOfScalar(u8, ext, '.') == null);
-    const given = std.mem.trim(u8, arg, " \t\r\n");
-    if (given.len > 0) return std.fs.path.resolve(a, &.{ e.session.root, given });
-    const file = std.fs.path.basename(e.session.docs.pathOf(h) orelse "untitled");
-    const dot = std.mem.lastIndexOfScalar(u8, file, '.') orelse file.len;
-    const stem = if (dot == 0) file else file[0..dot];
-    const name = try std.fmt.allocPrint(a, "{s}.{s}", .{ stem, ext });
-    return std.fs.path.join(a, &.{ e.session.root, ".schemify", "export", name });
-}
-
 /// The visible canvas area in world milli-units.
 fn viewWorldRect(e: *const Editor) [4]i32 {
     const cam = e.camera();
@@ -227,17 +318,14 @@ fn selection(e: *Editor) Allocator.Error!?canvas.CanvasPrims {
 /// A drawing to write: the table and the world box it is fitted to (null: nothing drawn).
 const Pick = struct { prims: *const canvas.CanvasPrims, box: ?[4]i32 };
 
-/// What `cmd` draws: the whole scene padded, the selection when there is one (EPS, PDF), or the
+/// What `cmd` draws: the whole scene padded, the selection (EPS, and PDF when there is one), or the
 /// visible area (PDF of no selection).
 fn pick(e: *const Editor, cmd: Cmd, chosen: ?*const canvas.CanvasPrims) Pick {
     const whole = boxOf(&e.scene.prims);
     const sel = if (chosen) |c| boxOf(c) else null;
     return switch (cmd) {
         .export_svg, .export_pdf_full => .{ .prims = &e.scene.prims, .box = whole },
-        .export_eps => if (chosen) |c|
-            .{ .prims = c, .box = sel }
-        else
-            .{ .prims = &e.scene.prims, .box = whole },
+        .export_eps => .{ .prims = chosen.?, .box = sel },
         .export_pdf => if (chosen) |c|
             .{ .prims = c, .box = sel }
         else
@@ -246,7 +334,7 @@ fn pick(e: *const Editor, cmd: Cmd, chosen: ?*const canvas.CanvasPrims) Pick {
     };
 }
 
-fn vector(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!void {
+fn vector(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
     var chosen = try selection(e);
     defer if (chosen) |*c| c.deinit(e.gpa);
     const p = pick(e, cmd, if (chosen) |*c| c else null);
@@ -254,27 +342,15 @@ fn vector(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!v
     assert(box[0] <= box[2]);
     assert(box[1] <= box[3]);
     const lk = look(e);
-    const ext = if (cmd == .export_svg) "svg" else if (cmd == .export_eps) "eps" else "pdf";
     const out = switch (cmd) {
         .export_svg => try exports.svg(e.gpa, p.prims, box, lk),
         .export_eps => try exports.eps(e.gpa, p.prims, box, lk, page(e)),
         else => try exports.pdf(e.gpa, &.{.{ .prims = p.prims, .bounds = box }}, lk, page(e)),
     };
     errdefer e.gpa.free(out);
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    const path = try e.gpa.dupe(u8, try exportPath(e, arena.allocator(), h, arg, ext));
-    errdefer e.gpa.free(path);
-    try e.saves.pending.exports.files.append(e.gpa, .{ .path = path, .bytes = out });
-}
-
-fn queueHier(e: *Editor, h: DocHandle, arg: []const u8) Allocator.Error!void {
-    assert(e.saves.pending.exports.hier.items.len < 1 << 16);
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    const path = try e.gpa.dupe(u8, try exportPath(e, arena.allocator(), h, arg, "pdf"));
-    errdefer e.gpa.free(path);
-    try e.saves.pending.exports.hier.append(e.gpa, .{ .path = path, .top = h });
+    const own = try e.gpa.dupe(u8, path);
+    errdefer e.gpa.free(own);
+    try e.saves.pending.exports.files.append(e.gpa, .{ .path = own, .bytes = out });
 }
 
 /// The pixel size and world box of a PNG: the visible canvas, or the whole drawing at one
@@ -322,17 +398,15 @@ fn pngSize(e: *Editor, full: bool) Allocator.Error!?PngSize {
     return .{ .cam = cam, .w = @intFromFloat(px[0]), .h = @intFromFloat(px[1]) };
 }
 
-fn png(e: *Editor, h: DocHandle, cmd: Cmd, arg: []const u8) Allocator.Error!void {
+fn png(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
     const size = try pngSize(e, cmd == .export_png_full) orelse return;
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    const path = try e.gpa.dupe(u8, try exportPath(e, arena.allocator(), h, arg, "png"));
-    errdefer e.gpa.free(path);
+    const own = try e.gpa.dupe(u8, path);
+    errdefer e.gpa.free(own);
     const k = @as(f64, @floatFromInt(e.opts.png_scale)) / 100.0;
     var pal = viewPalette(e, size.cam.scale / k);
     for (&pal.width) |*x| x.* *= @floatCast(k); // at twice the pixels a line is as thick
     try e.saves.pending.exports.pngs.append(e.gpa, .{
-        .path = path,
+        .path = own,
         .cam = size.cam,
         .w = size.w,
         .h = size.h,
@@ -358,14 +432,19 @@ pub fn answer(e: *Editor, io: std.Io) Allocator.Error!void {
         const bytes = try hier.pdf(e, io, arena.allocator(), j.top, look(e), page(e));
         try written(e, io, j.path, bytes orelse continue);
     }
-    if (q.project) {
-        q.project = false;
+    if (q.project) |path| {
+        q.project = null;
+        defer e.gpa.free(path);
         var arena: std.heap.ArenaAllocator = .init(e.gpa);
         defer arena.deinit();
-        switch (try platform.project.exportProject(io, arena.allocator(), e.session.root)) {
-            .ok => |p| try e.sayf("exported project {s}", .{p}),
-            .err => |m| try e.sayf("export project: {s}", .{m}),
+        const a = arena.allocator();
+        if (try platform.project.exportProject(io, a, e.session.root, path)) |m| {
+            return e.sayf("export project: {s}", .{m});
         }
+        const kit = try kitLeftOut(e, a);
+        const without = "exported {s} without the kit in {s}";
+        if (kit.len > 0) return e.sayf(without, .{ files.shownPath(e, path), kit });
+        try e.sayf("exported {s}", .{files.shownPath(e, path)});
     }
 }
 
@@ -376,5 +455,5 @@ pub fn written(e: *Editor, io: std.Io, path: []const u8, bytes: []const u8) Allo
     if (try platform.project.exportBytes(io, arena.allocator(), path, bytes)) |m| {
         return e.sayf("export: {s}", .{m});
     }
-    try e.sayf("exported {s}", .{path});
+    try e.sayf("exported {s}", .{files.shownPath(e, path)});
 }

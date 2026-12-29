@@ -10,14 +10,14 @@ entries 235
 8	file.rename	File: Rename or move…	F2
 9	file.reload	File: Reload from disk	Alt+S
 10	file.merge	File: Merge in a schematic…	B
-11	file.image_export.png_export	Export image: PNG	Print
-12	file.image_export.svg_export	Export image: SVG	Alt+*
-13	file.image_export.pdf_ps_export	Export image: PDF or PostScript	*
-14	file.image_export.pdf_ps_export_full	Export image: PDF or PostScript, whole drawing	
-15	file.image_export.hierarchical_pdf_ps_export	Export image: PDF or PostScript, every cell below	
-16	file.image_export.eps_selection_export	Export image: EPS of the selection	
+11	file.image_export.png_export	Export image: PNG…	Print
+12	file.image_export.svg_export	Export image: SVG…	Alt+*
+13	file.image_export.pdf_ps_export	Export image: PDF…	*
+14	file.image_export.pdf_ps_export_full	Export image: PDF, whole drawing…	
+15	file.image_export.hierarchical_pdf_ps_export	Export image: PDF, a page per cell below…	
+16	file.image_export.eps_selection_export	Export image: EPS of the selection…	
 17	file.export_cdl	File: Export CDL netlist…	
-18	file.export_project	File: Export project (zip)	
+18	file.export_project	File: Export project (zip)…	
 19	file.delete_files	File: Delete a cell file…	Ctrl+D
 20	file.close_schematic	File: Close	Ctrl+W
 21	file.quit	File: Quit	Ctrl+Q
@@ -273,9 +273,9 @@ entries 235
 230
 221
 16
-13
 15
 14
+13
 11
 12
 20
@@ -510,9 +510,9 @@ entries 235
 230
 221
 16
-13
 15
 14
+13
 11
 12
 20
@@ -763,7 +763,6 @@ entries 235
 62
 172
 153
-14
 102
 20
 60
@@ -927,24 +926,24 @@ entries 235
 130
 71
 108
+76
+13
 11
 12
-76
 95
 230
 101
-18
 17
 233
 234
+18
 162
-13
-16
+14
 100
 104
-14
-161
+16
 15
+161
 207
 103
 == net	
@@ -1021,10 +1020,10 @@ entries 235
 133
 130
 132
-11
 128
 227
 228
+11
 191
 190
 34
@@ -1036,8 +1035,8 @@ entries 235
 38
 63
 103
-16
 90
+16
 176
 147
 142
@@ -1091,8 +1090,8 @@ entries 235
 55
 179
 103
-100
 14
+100
 144
 205
 16
@@ -1231,10 +1230,10 @@ entries 235
 60
 212
 51
+14
 16
 229
 55
-14
 15
 80
 150
@@ -1261,9 +1260,10 @@ entries 235
 160
 194
 205
+79
+13
 11
 12
-79
 50
 198
 34
@@ -1274,8 +1274,8 @@ entries 235
 37
 63
 47
-13
 175
+14
 16
 169
 193
@@ -1283,9 +1283,8 @@ entries 235
 165
 55
 62
-170
-14
 15
+170
 195
 66
 67
@@ -1315,13 +1314,13 @@ entries 235
 102
 158
 == export	
+13
 11
 12
-18
 17
-13
-16
+18
 14
+16
 15
 == hl	
 167
@@ -1376,10 +1375,11 @@ entries 235
 184
 220
 92
-16
+14
 183
 104
 197
+16
 187
 147
 141
@@ -1391,7 +1391,6 @@ entries 235
 154
 153
 142
-14
 102
 34
 40
@@ -1399,8 +1398,8 @@ entries 235
 61
 162
 160
-161
 15
+161
 == zzz	
 == layer	
 220
@@ -1446,7 +1445,6 @@ entries 235
 179
 155
 174
-13
 173
 177
 171
@@ -1463,13 +1461,12 @@ entries 235
 172
 170
 156
-14
 205
-15
 158
 66
 32
 92
 16
 229
+15
 102

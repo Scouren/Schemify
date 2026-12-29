@@ -33,6 +33,7 @@ const ed = @import("editor.zig");
 const saving = @import("saving.zig");
 const files = @import("files.zig");
 const sim_follow = @import("sim_follow.zig");
+const export_cmd = @import("export_cmd.zig");
 const net_elab = @import("net_elab.zig");
 const sim_pick = @import("sim_pick.zig");
 const script_cmd = @import("script_cmd.zig");
@@ -62,7 +63,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
         .netlist => try netlistOf(e, .top, null, then),
         .netlist_top => try netlistOf(e, .level, null, then),
         .edit_netlist => try netlistOf(e, .top, null, .edit),
-        .export_cdl => try netlistOf(e, .top, ed.dialectIndex("cdl").?, then),
+        .export_cdl => return export_cmd.run(e, cmd, arg),
         .script_edit, .script_run => try script_cmd.run(e, cmd, arg),
         .text_find => try text_tab.find(e, arg),
         .list_nets, .list_nets_buses => try listNets(e, cmd == .list_nets_buses),
@@ -75,6 +76,14 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     }
     e.flags.ui_stale = true;
     return true;
+}
+
+/// File → Export CDL netlist: that of the tab's top cell to the file `path`.
+pub fn exportCdl(e: *Editor, path: []const u8) Allocator.Error!void {
+    toSchematic(e);
+    const cdl = ed.dialectIndex("cdl").?;
+    const then: Then = if (e.flags.show_netlist) .show else .nothing;
+    try netlistTo(e, .top, cdl, .{ .then = then, .path = path });
 }
 
 /// On a text tab: the schematic tab before it (else after it) becomes active, so the
@@ -96,6 +105,14 @@ fn toSchematic(e: *Editor) void {
 /// errors, emits in dialect `fixed` (an index of `ed.DIALECTS`; null: the active
 /// simulator's, see the file doc), and hands it to `written`.
 fn netlistOf(e: *Editor, of: Of, fixed: ?u8, then: Then) Allocator.Error!void {
+    try netlistTo(e, of, fixed, .{ .then = then });
+}
+
+/// What is done with a netlist, and the file it goes to (null: the project's
+/// `.schemify/netlist/<cell>.<ext>`).
+const Goes = struct { then: Then, path: ?[]const u8 = null };
+
+fn netlistTo(e: *Editor, of: Of, fixed: ?u8, goes: Goes) Allocator.Error!void {
     assert(fixed == null or fixed.? < spines.DIALECTS.len);
     const levels = net_elab.stack(e);
     if (levels.len == 0) return e.say("netlist: no schematic tab");
@@ -105,7 +122,7 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, then: Then) Allocator.Error!void {
     defer arena.deinit();
     const a = arena.allocator();
     if (fixed == null) if (try scriptSim(e, a)) |picked| {
-        return netlistScript(e, &arena, h, path, picked, then);
+        return netlistScript(e, &arena, h, path, picked, goes.then);
     };
     const row = spines.DIALECTS[fixed orelse e.dialect];
     var made = switch (try net_elab.elaborate(e, a, h, row.dialect)) {
@@ -123,8 +140,9 @@ fn netlistOf(e: *Editor, of: Of, fixed: ?u8, then: Then) Allocator.Error!void {
         defer map.deinit(e.gpa);
         try netlist.emit(e.gpa, &arena, &made, row.dialect, &text, &map);
     }
-    const out = try spines.netlistFile(a, e.session.root, std.fs.path.stem(path), row.dialect);
-    try written(e, a, row.word, out, text.items, then);
+    const stem = std.fs.path.stem(path);
+    const out = goes.path orelse try spines.netlistFile(a, e.session.root, stem, row.dialect);
+    try written(e, a, row.word, out, text.items, goes.then);
 }
 
 /// Netlist `text` of simulator `word` goes to file `path`, then into a text tab or to the program
@@ -138,7 +156,7 @@ fn written(
     then: Then,
 ) Allocator.Error!void {
     assert(path.len > 0);
-    const shown = if (std.mem.cutPrefix(u8, path, e.session.root)) |p| p[1..] else path;
+    const shown = files.shownPath(e, path);
     if (then != .edit) {
         try saving.write(e, path, text);
         try e.sayf("netlist ({s}) written: {s} ({d} lines)", .{ word, shown, lineCount(text) });

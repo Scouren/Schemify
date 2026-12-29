@@ -184,9 +184,9 @@ fn frame(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     try w.print("set dialog.settings.scope.user checked {d}\n", .{@intFromBool(user)});
     try w.print("set dialog.settings.scope.project checked {d}\n", .{@intFromBool(!user)});
     if (!editor.settings_cmd.projectOpen(e)) {
-        try w.writeAll("set dialog.settings.scope.project disabled 1\n" ++
+        try w.writeAll("set dialog.settings.scope.project label \"Project: not trusted\"\n" ++
             "set dialog.settings.scope.project tooltip " ++
-            "\"Trust this project to change its settings\"\n");
+            "\"This project's settings are not read. Click to trust it\"\n");
     }
     try w.writeAll("set dialog.settings.search value ");
     try q(w, s.query);

@@ -160,6 +160,13 @@ pub fn withSplit(
     return text(gpa, &d, sizes, out.items);
 }
 
+/// Layout file `bytes` with the docks `d`; the sizes and the dividers as they were.
+pub fn withDocks(a: Allocator, bytes: []const u8, d: *const Docks) Allocator.Error![]u8 {
+    var was: Docks = .{};
+    const sizes = try parse(a, a, bytes, &was);
+    return text(a, d, sizes, try splits(a, bytes));
+}
+
 fn set(doc: *format.Document, gpa: Allocator, k: []const u8, v: []const u8) Allocator.Error!void {
     assert(v.len < 1 << 20);
     assert(k.len > 0);

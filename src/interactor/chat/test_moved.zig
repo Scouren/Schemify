@@ -16,6 +16,8 @@ const BASE = [_][]const u8{
 /// The open cell with a Verilog-A body of `BASE`.
 fn start(w: *World) !void {
     try w.init();
+    errdefer w.deinit(); // its threads would outlive a test that fails here
+    try w.ed().say(""); // that the cell opened
     try mine(w, "insert impl va veriloga\nset_attr schemify 0 default sch\n");
     try mine(w, try record(w, "insert body va", &BASE));
     try w.frame();

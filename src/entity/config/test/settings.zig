@@ -96,6 +96,30 @@ test "a written file runs in lua to the same values" {
     try t.expectEqual(0, by_reader.cfg.table.opts_set);
 }
 
+test "a change of one option leaves every other line of the file" {
+    var arena: std.heap.ArenaAllocator = .init(h.gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const old = "-- the team's\nschemify.opt.snap = 2.5\nlocal x = 1\nschemify.opt.grid = 20";
+    try t.expectEqualStrings(
+        "-- the team's\nschemify.opt.snap = 5\nlocal x = 1\nschemify.opt.grid = 20\n",
+        try settings.edit(a, a, old, "snap", "5"),
+    );
+    try t.expectEqualStrings(
+        "-- the team's\nlocal x = 1\nschemify.opt.grid = 20\n",
+        try settings.edit(a, a, old, "snap", null),
+    );
+    try t.expectEqualStrings(
+        old ++ "\nschemify.opt[\"p.k\"] = 1\n",
+        try settings.edit(a, a, old, "p.k", "1"),
+    );
+    var s: settings.Settings = .{};
+    try t.expectEqual(null, try s.set(a, "snap", "5", .release));
+    var whole: std.ArrayList(u8) = .empty;
+    try s.write(a, &whole);
+    try t.expectEqualStrings(whole.items, try settings.edit(a, a, "", "snap", "5"));
+}
+
 test "layers override in the spec order" {
     const user_files = [_]config.File{.{ .path = settings.FILE, .bytes = "schemify.opt.snap = 1\nschemify.opt.grid = 1\nschemify.opt.dim = " ++
         "0.1\n" ++

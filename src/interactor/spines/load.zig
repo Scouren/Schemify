@@ -20,6 +20,7 @@ const project_file = @import("project_file.zig");
 const Project = doc.project.Project;
 const Res = platform.Res;
 const File = doc.index.File;
+const Problem = doc.index.Problem;
 
 /// Pseudo-directory of the bundled `core` library: its cells come from the binary.
 const BUILTIN_DIR = "<builtin>/core";
@@ -36,8 +37,9 @@ pub const Ctx = struct {
     gpa: Allocator,
     a: Allocator,
     extra: []const Extra = &.{},
-    /// The journal of the cell file opened, whose unsaved edits it is offered (`Opened.recovery`).
-    journal: ?[]const u8 = null,
+    /// Where `load` puts why the project file does not read, loading the project without it; null:
+    /// that refuses the load.
+    broken: ?*[]const u8 = null,
 };
 
 /// A loaded project. Invariant: `lib_dir.len == project.libs.rows.len`.
@@ -47,30 +49,49 @@ pub const Loaded = struct {
     lib_dir: []const ?[]const u8,
     /// Non-fatal findings (unfetched libraries, index diagnostics, the tech map).
     notes: []const []const u8,
+    /// The same, by library and file.
+    problems: []const Problem,
     /// The bytes of the `keep` file as the index read them (`gpa`-owned).
     kept: ?[]u8,
 };
 
 /// What `indexAll` and `reload` give besides the project.
-pub const Dirs = struct { lib_dir: []const ?[]const u8, notes: []const []const u8 };
+pub const Dirs = struct {
+    lib_dir: []const ?[]const u8,
+    notes: []const []const u8,
+    problems: []const Problem,
+};
 
 /// Loads the project whose manifest is in `root`, keeping the bytes of cell file `keep` if
-/// a library lists it. Errors: the manifest or lockfile does not parse; the tech map or
-/// the bundled core library is refused by code.
+/// a library lists it. Errors: the manifest or lockfile does not parse (`Ctx.broken`); the tech map
+/// or the bundled core library is refused by code.
 pub fn load(c: Ctx, root: []const u8, seed: u64, keep: ?[]const u8) Allocator.Error!Res(Loaded) {
     assert(root.len > 0);
     assert(root[0] == '/');
-    const manifest = switch (try project_file.read(c.io, c.a, root)) {
-        .ok => |t| t,
-        .err => |e| return .{ .err = e },
-    };
     const lock = try readOptional(c, root, "schemify.lock");
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(c.gpa);
-    var project = Project.init(c.gpa, manifest, lock, seed, &diags) catch |e| switch (e) {
-        error.OutOfMemory => return error.OutOfMemory,
-        else => return .{ .err = try parseText(c, root, diags.items) },
+    const why: []const u8 = switch (try project_file.read(c.io, c.a, root)) {
+        .ok => |text| if (Project.init(c.gpa, text, lock, seed, &diags)) |p|
+            return loaded(c, p, root, keep)
+        else |e| switch (e) {
+            error.OutOfMemory => return error.OutOfMemory,
+            else => try parseText(c, root, diags.items),
+        },
+        .err => |e| e,
     };
+    (c.broken orelse return .{ .err = why }).* = why;
+    diags.clearRetainingCapacity();
+    const p = Project.init(c.gpa, null, null, seed, &diags) catch |e| switch (e) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => unreachable, // no manifest: nothing to refuse
+    };
+    return loaded(c, p, root, keep);
+}
+
+/// `load` past the manifest: `p` (moved in) with its libraries indexed.
+fn loaded(c: Ctx, p: Project, root: []const u8, keep: ?[]const u8) Allocator.Error!Res(Loaded) {
+    var project = p;
     var kept: ?[]u8 = null;
     const dirs = indexAll(c, &project, root, keep, &kept) catch |e| {
         project.deinit(c.gpa);
@@ -83,6 +104,7 @@ pub fn load(c: Ctx, root: []const u8, seed: u64, keep: ?[]const u8) Allocator.Er
                 .project = project,
                 .lib_dir = d.lib_dir,
                 .notes = d.notes,
+                .problems = d.problems,
                 .kept = kept,
             } };
         },
@@ -158,8 +180,10 @@ fn inUse(c: Ctx, project: *const Project, manifest: ?[]const u8) Allocator.Error
 }
 
 /// Indexes library `row` from the cell files under `dir`, skipping the `skip` subtrees.
-/// Returns the bytes of file `keep` when it is one of them (`gpa`-owned). Errors: a file
-/// cannot be read, or indexing reports a code or a diagnostic (the first).
+/// Returns the bytes of file `keep` when it is one of them (`gpa`-owned). A file that cannot be
+/// read or is damaged is listed all the same, as one of `out` (texts in `c.a`): one bad file costs
+/// the others nothing. Error: indexing reports a code.
+// tidy: allow(too-many-parameters) as `load`, for one library, and what is wrong in it
 pub fn index(
     c: Ctx,
     p: *Project,
@@ -167,6 +191,7 @@ pub fn index(
     dir: []const u8,
     skip: []const []const u8,
     keep: ?[]const u8,
+    out: *std.ArrayList(Problem),
 ) Allocator.Error!Res(?[]u8) {
     assert(row < p.libs.rows.len);
     assert(dir.len > 0);
@@ -182,12 +207,18 @@ pub fn index(
     for (listed.items) |path| {
         const rel = (try paths.relPath(s, list_dir, path)) orelse continue;
         if (!isCellFile(rel)) continue;
-        if (keep) |k| if (paths.order(path, k) == .eq) {
-            kept = files.items.len;
-        };
         const bytes = extraOf(c, path) orelse switch (try platform.fs.read(c.io, s, path)) {
             .ok => |b| b,
-            .err => |e| return .{ .err = try c.a.dupe(u8, e) },
+            .err => |e| {
+                const os = std.mem.cutPrefix(u8, e, path) orelse e;
+                const why = try std.fmt.allocPrint(c.a, "it cannot be read{s}", .{os});
+                try out.append(c.a, .{ .lib = row, .rel = try c.a.dupe(u8, rel), .why = why });
+                files.appendAssumeCapacity(.{ .path = rel, .bytes = "" });
+                continue;
+            },
+        };
+        if (keep) |k| if (paths.order(path, k) == .eq) {
+            kept = files.items.len;
         };
         files.appendAssumeCapacity(.{ .path = rel, .bytes = bytes });
     }
@@ -206,23 +237,34 @@ pub fn index(
     defer pd.deinit(c.gpa);
     _ = p.indexLibrary(c.gpa, name, dir, files.items, &pd) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
-        else => |ce| return .{ .err = try std.fmt.allocPrint(c.a, "lib {s}: {s}", .{
-            name,
-            doc.Code.fromError(ce).asStr(),
-        }) },
+        else => |ce| return .{ .err = doc.Code.fromError(ce).meaning() },
     };
-    if (pd.items.len > 0) {
-        const d = pd.items[0];
-        return .{ .err = try std.fmt.allocPrint(c.a, "{s}/{s}: {s} {s}", .{
-            name,
-            d.path,
-            d.diag.code.asStr(),
-            d.diag.detail,
-        }) };
-    }
+    try damaged(c.a, row, files.items, pd.items, out);
     assert(kept == null or kept.? < files.items.len);
     const k = kept orelse return .{ .ok = null };
     return .{ .ok = try c.gpa.dupe(u8, files.items[k].bytes) };
+}
+
+/// Adds to `out` why the files of library `row` that `diags` names are damaged; one that is there
+/// already could not be read at all.
+fn damaged(
+    a: Allocator,
+    row: u8,
+    files: []const File,
+    diags: []const doc.index.PathDiag,
+    out: *std.ArrayList(Problem),
+) Allocator.Error!void {
+    next: for (diags) |d| {
+        for (out.items) |x| {
+            if (x.lib == row and std.mem.eql(u8, x.rel, d.path)) continue :next;
+        }
+        const bytes = for (files) |f| {
+            if (std.mem.eql(u8, f.path, d.path)) break f.bytes;
+        } else "";
+        const meaning = d.diag.code.meaning();
+        const why = if (d.diag.line == 0) meaning else try doc.code.explain(a, bytes, d.diag);
+        try out.append(a, .{ .lib = row, .rel = try a.dupe(u8, d.path), .why = why });
+    }
 }
 
 /// The bytes of cell file `rel` in library row `lib` (in `c.a`), its path (under
@@ -368,63 +410,75 @@ fn indexAll(
 ) Allocator.Error!Res(Dirs) {
     assert(kept.* == null);
     const root = try cellRoot(c.a, p, home);
-    var notes: std.ArrayList([]const u8) = .empty;
-    const lib_dir = try libDirs(c.a, p, home, root, &notes);
+    var out: std.ArrayList(Problem) = .empty;
+    const lib_dir = try libDirs(c, p, home, root, &out);
     var nested: std.ArrayList([]const u8) = try .initCapacity(c.a, lib_dir.len);
     for (lib_dir[1..]) |d| if (d) |x| nested.appendAssumeCapacity(try paths.normal(c.a, x));
     const skip = try c.a.alloc([]const u8, nested.items.len);
-    for (lib_dir, 0..) |d, row| {
+    for (lib_dir, 0..) |d, r| {
         const dir = d orelse continue;
+        const row: u8 = @intCast(r);
         const own = try paths.normal(c.a, dir);
         var n: usize = 0;
         for (nested.items) |x| if (!std.mem.eql(u8, x, own)) {
             skip[n] = x;
             n += 1;
         };
-        switch (try index(c, p, @intCast(row), dir, skip[0..n], keep)) {
+        switch (try index(c, p, row, dir, skip[0..n], keep, &out)) {
             .ok => |got| if (kept.* == null) {
                 kept.* = got;
             } else if (got) |g| c.gpa.free(g),
-            .err => |e| try notes.append(c.a, e),
+            .err => |e| try out.append(c.a, .{ .lib = row, .why = e }),
         }
     }
-    if (try techMap(c, p, home, root, &notes)) |e| return .{ .err = e };
+    if (try techMap(c, p, home, root, &out)) |e| return .{ .err = e };
     if (try core(c, p)) |e| return .{ .err = e };
     assert(lib_dir.len == p.libs.rows.len);
-    return .{ .ok = .{ .lib_dir = lib_dir, .notes = notes.items } };
+    const notes = try c.a.alloc([]const u8, out.items.len);
+    const names = p.libs.rows.items(.name);
+    for (notes, out.items) |*n, x| n.* = if (x.rel.len == 0)
+        try std.fmt.allocPrint(c.a, "lib {s}: {s}", .{ names[x.lib], x.why })
+    else
+        try std.fmt.allocPrint(c.a, "{s}/{s}: {s}", .{ names[x.lib], x.rel, x.why });
+    return .{ .ok = .{ .lib_dir = lib_dir, .notes = notes, .problems = out.items } };
 }
 
-/// Each library row's directory and the unfetched-source notes.
+/// Each library row's directory; what is not there, or not fetched, is one of `out`.
 fn libDirs(
-    a: Allocator,
+    c: Ctx,
     p: *const Project,
     home: []const u8,
     root: []const u8,
-    notes: *std.ArrayList([]const u8),
+    out: *std.ArrayList(Problem),
 ) Allocator.Error![]?[]const u8 {
+    const a = c.a;
     const rows = p.libs.rows.slice();
     assert(rows.len <= doc.library.LIBS_MAX);
-    const out = try a.alloc(?[]const u8, rows.len);
-    for (out, rows.items(.source), rows.items(.subdir), rows.items(.name)) |*d, s, sub, n| {
+    const dirs = try a.alloc(?[]const u8, rows.len);
+    for (dirs, rows.items(.source), rows.items(.subdir), 0..) |*d, s, sub, r| {
+        var why: []const u8 = "";
         d.* = switch (s) {
             .project => root,
             .path => |path| blk: {
                 const base = try from(a, home, root, path);
-                break :blk if (sub) |x| try join(a, base, x) else base;
+                const dir = if (sub) |x| try join(a, base, x) else base;
+                const shown = if (sub) |x| try join(a, path, x) else path;
+                if (!platform.fs.isDir(c.io, dir)) {
+                    why = try std.fmt.allocPrint(a, "there is no folder {s}", .{shown});
+                }
+                break :blk dir;
             },
             .builtin, .map => null,
             .git, .url => blk: {
-                try notes.append(a, try std.fmt.allocPrint(
-                    a,
-                    "lib {s}: {s} sources are not fetched yet",
-                    .{ n, s.word() },
-                ));
+                const later = "{s} sources are not fetched yet";
+                why = try std.fmt.allocPrint(a, later, .{s.word()});
                 break :blk null;
             },
         };
+        if (why.len > 0) try out.append(a, .{ .lib = @intCast(r), .why = why });
     }
-    assert(out.len == rows.len);
-    return out;
+    assert(dirs.len == rows.len);
+    return dirs;
 }
 
 /// A manifest path: beside the manifest (`.schemify/...`) or from the cell root.
@@ -440,13 +494,13 @@ fn from(
 }
 
 /// pdk: `lib tech map <file>` indexed as a one-file listing. Returns a hard error text (a code
-/// refusal); a read failure or an unloaded map is a note.
+/// refusal); a read failure or an unloaded map is one of `out`.
 fn techMap(
     c: Ctx,
     p: *Project,
     home: []const u8,
     root: []const u8,
-    notes: *std.ArrayList([]const u8),
+    out: *std.ArrayList(Problem),
 ) Allocator.Error!?[]const u8 {
     assert(p.libs.rows.len > 0);
     const row = p.libs.find(doc.library.TECH_LIB) orelse return null;
@@ -458,7 +512,7 @@ fn techMap(
     const bytes = switch (try platform.fs.read(c.io, c.a, try from(c.a, home, root, path))) {
         .ok => |b| b,
         .err => |e| {
-            try notes.append(c.a, try std.fmt.allocPrint(c.a, "lib tech: {s}", .{e}));
+            try out.append(c.a, .{ .lib = row, .why = e });
             return null;
         },
     };
@@ -472,8 +526,7 @@ fn techMap(
         }),
     };
     if (p.techMap() == null) {
-        const why = try p.explainTech(c.a, "nmos", "core");
-        try notes.append(c.a, try std.fmt.allocPrint(c.a, "lib tech: {s}", .{why}));
+        try out.append(c.a, .{ .lib = row, .why = try p.explainTech(c.a, "nmos", "core") });
     }
     return null;
 }

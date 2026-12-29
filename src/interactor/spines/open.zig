@@ -37,8 +37,6 @@ pub const Opened = struct {
     /// Load notes: unfetched libraries, index findings.
     notes: []const []const u8,
     top: DocHandle,
-    /// The unsaved edits `Ctx.journal` holds of it: it refuses edits until they are settled.
-    recovery: doc.open.Recovery = .none,
     /// Cell files that exist only for this open (`load.Extra`), which `openRow` serves.
     extra: []const load.Extra = &.{},
 
@@ -174,11 +172,11 @@ pub fn openInText(
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(c.gpa);
     const res = if (loaded.kept) |bytes|
-        loaded.project.openIndexed(c.gpa, name, at.rel, bytes, c.journal, &diags)
+        loaded.project.openIndexed(c.gpa, name, at.rel, bytes, null, &diags)
     else if (text) |b|
         loaded.project.open(c.gpa, name, at.rel, b, null, &diags)
     else switch (try platform.fs.read(c.io, c.a, abs)) {
-        .ok => |b| loaded.project.open(c.gpa, name, at.rel, b, c.journal, &diags),
+        .ok => |b| loaded.project.open(c.gpa, name, at.rel, b, null, &diags),
         .err => |e| {
             loaded.project.deinit(c.gpa);
             return .{ .io = try std.fmt.allocPrint(c.a, "{s}{s}", .{ file, e[abs.len..] }) };
@@ -200,7 +198,6 @@ pub fn openInText(
         .lib_dir = loaded.lib_dir,
         .notes = loaded.notes,
         .top = opened.handle,
-        .recovery = opened.recovery,
         .extra = c.extra,
     } };
 }

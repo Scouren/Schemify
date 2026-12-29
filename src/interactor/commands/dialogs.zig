@@ -28,6 +28,7 @@ const saving = @import("saving.zig");
 const rename = @import("rename.zig");
 const choose_pick = @import("choose_pick.zig");
 const search_cmd = @import("search_cmd.zig");
+const export_cmd = @import("export_cmd.zig");
 const disk = @import("disk.zig");
 const docs_cmd = @import("docs_cmd.zig");
 const props_cmd = @import("props_cmd.zig");
@@ -506,6 +507,17 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
     const txt = try a.dupe(u8, std.mem.trim(u8, if (arg.len == 0) t.typed else arg, " \t\r\n"));
     var purpose = t.purpose;
     if (purpose == .path) purpose.path.from = try a.dupe(u8, purpose.path.from); // it goes with it
+    if (purpose == .save_as) {
+        const as = purpose.save_as;
+        if (try files.saveAs(e, as, txt, false)) |why| { // the dialog stays, and says why
+            const s = e.dialogs.strings();
+            e.dialogs.open.text.note = try s.dupe(u8, why);
+            e.dialogs.open.text.typed = try s.dupe(u8, txt);
+            e.flags.ui_stale = true;
+        } else if (e.dialogs.open == .text) e.closeDialog(); // else it asks about a file there
+        return;
+    }
+    if (purpose == .export_to and txt.len == 0) return; // it waits for a name
     e.closeDialog();
     if (txt.len == 0) return; // xschem: empty text places nothing
     const what: tool_mod.Placement = switch (purpose) {
@@ -518,8 +530,9 @@ fn enterTextOk(e: *Editor, arg: []const u8) Allocator.Error!void {
             _ = try view.run(e, .layer_color, txt);
             return;
         },
-        .save_as => |p| return files.saveAsActive(e, txt, p.symbol),
         .path => |x| return rename.want(e, x.from, txt, x.copy),
+        .save_as => unreachable, // above
+        .export_to => |c| return export_cmd.to(e, c, txt),
         .layout_name => {
             return layout_cmd.save(e, txt);
         },

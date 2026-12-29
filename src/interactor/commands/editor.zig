@@ -53,6 +53,7 @@ pub const store_cmd = @import("store_cmd.zig");
 pub const saving = @import("saving.zig");
 pub const opening = @import("opening.zig");
 pub const chores = @import("chores.zig");
+pub const asks = @import("asks.zig");
 pub const disk = @import("disk.zig");
 pub const elab_step = @import("elab_step.zig");
 pub const eval_text = @import("eval_text.zig");

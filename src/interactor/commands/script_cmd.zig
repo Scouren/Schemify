@@ -25,6 +25,7 @@ const sim_pick = @import("sim_pick.zig");
 const text_tab = @import("text_tab.zig");
 const run_mod = @import("../run/run.zig");
 const setup = @import("../layout/layout.zig").setup;
+const project_file = @import("../spines/spines.zig").project_file;
 const sim_keep = @import("sim_keep.zig");
 const rs = @import("results_state.zig");
 const kept_script = run_mod.kept_script;
@@ -235,8 +236,9 @@ fn target(e: *Editor, a: Allocator, what: []const u8, arg: []const u8) Allocator
     return path;
 }
 
-/// Opens `path` in the edit-file dialog (an empty one when the file is new).
-fn edit(e: *Editor, a: Allocator, path: []const u8) Allocator.Error!void {
+/// Opens `path`, a script or the project file, in the edit-file dialog (an empty one when the file
+/// is new).
+pub fn edit(e: *Editor, a: Allocator, path: []const u8) Allocator.Error!void {
     const ctx = e.sim.ctx orelse return e.say("script.edit: no platform in this session");
     const text = switch (try platform.fs.read(ctx.io, a, path)) {
         .ok => |b| b,
@@ -274,9 +276,17 @@ pub fn saveEdit(e: *Editor, typed: []const u8) Allocator.Error!bool {
     const a = e.frame.allocator();
     const text = try a.dupe(u8, typed); // the dialog's strings go with it
     const path = e.sim.door.editing;
+    const name = try a.dupe(u8, std.fs.path.basename(path));
+    if (project_file.isName(name)) { // written now: the reload reads it in this frame
+        if (try platform.fs.writeAtomic(e.sim.ctx.?.io, a, path, text)) |why| {
+            try e.say(why);
+            return true;
+        }
+        e.closeDialog();
+        return @import("opening.zig").projectReload(e);
+    }
     try saving.write(e, path, text);
     e.closeDialog();
-    const name = try a.dupe(u8, std.fs.path.basename(path));
     const shown = if (e.session.tabs.textView()) |v| std.mem.eql(u8, v.path, path) else false;
     if (shown) try text_tab.open(e, name, path, text_tab.cut(text));
     try e.sayf("script.edit: {s} saved (script.run runs it)", .{name});

@@ -93,7 +93,7 @@ test "Export CDL writes another dialect and keeps the simulator's" {
     defer arena.deinit();
     try open(&b, arena.allocator(), null);
     defer b.deinit();
-    try run(&b, "file.export_cdl", "");
+    try run(&b, "file.export_cdl", "top.cdl");
     try t.expect(std.mem.endsWith(u8, b.e.saves.plain.items[0].path, "/top.cdl"));
     try t.expectEqual(@as(u8, 0), b.e.dialect);
     b.e.session.tabs.switchTab(0); // the netlist tab is read-only: back to the schematic

@@ -13,6 +13,7 @@ const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const doc = @import("../doc/doc.zig");
 const DocHandle = doc.open.DocHandle;
+const Problem = doc.index.Problem;
 
 pub const docs = @import("docs.zig");
 pub const tabs = @import("tabs.zig");
@@ -38,6 +39,8 @@ pub const Session = struct {
     tabs: Tabs = .{},
     recent: Recent = .{},
     recovery: std.ArrayList(Offer) = .empty,
+    /// The files and libraries that cannot be used, which the Explorer marks (`gpa`-owned).
+    problems: std.ArrayList(Problem) = .empty,
     /// The next `untitled<N>` number.
     untitled: u32 = 0,
 
@@ -64,6 +67,8 @@ pub const Session = struct {
         s.tabs.deinit(gpa);
         s.recent.deinit(gpa);
         s.recovery.deinit(gpa);
+        s.dropProblems(gpa, null, "");
+        s.problems.deinit(gpa);
         gpa.free(s.root);
         s.* = undefined;
     }
@@ -120,6 +125,41 @@ pub const Session = struct {
         assert(s.recovery.items.len <= doc.open.DOCS_MAX);
         for (s.recovery.items, 0..) |o, i| {
             if (o.doc.eql(h)) return s.recovery.orderedRemove(i);
+        }
+        return null;
+    }
+
+    /// Adds what is wrong with file `x.rel` of library `x.lib` (copied).
+    pub fn addProblem(s: *Session, gpa: Allocator, x: Problem) Allocator.Error!void {
+        s.dropProblems(gpa, x.lib, x.rel);
+        try s.problems.ensureUnusedCapacity(gpa, 1);
+        const rel = try gpa.dupe(u8, x.rel);
+        errdefer gpa.free(rel);
+        s.problems.appendAssumeCapacity(.{
+            .lib = x.lib,
+            .rel = rel,
+            .why = try gpa.dupe(u8, x.why),
+        });
+    }
+
+    /// Forgets the problems of library `lib` (null: of all), or of its file `rel` alone.
+    pub fn dropProblems(s: *Session, gpa: Allocator, lib: ?u8, rel: []const u8) void {
+        var i = s.problems.items.len;
+        while (i > 0) {
+            i -= 1;
+            const x = s.problems.items[i];
+            if (lib) |l| if (x.lib != l) continue;
+            if (rel.len > 0 and !std.mem.eql(u8, rel, x.rel)) continue;
+            gpa.free(x.rel);
+            gpa.free(x.why);
+            _ = s.problems.orderedRemove(i);
+        }
+    }
+
+    /// What is wrong with file `rel` of library row `lib`, or with the library (`rel` "").
+    pub fn problem(s: *const Session, lib: u8, rel: []const u8) ?[]const u8 {
+        for (s.problems.items) |x| {
+            if (x.lib == lib and std.mem.eql(u8, x.rel, rel)) return x.why;
         }
         return null;
     }

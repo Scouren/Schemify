@@ -358,6 +358,7 @@ pub fn prompt(e: *Editor) Err!bool {
     s.init = null;
     s.granted = false;
     s.nothing = false;
+    if (e.cfg) |cfg| if (cfg.project_ran) try dropProject(e, cfg);
     var arena = s.arena.promote(e.gpa);
     defer s.arena = arena.state; // what `inspect` and `ask` allocated stays owned by `s`
     _ = arena.reset(.retain_capacity);
@@ -384,6 +385,14 @@ pub fn prompt(e: *Editor) Err!bool {
     }
 }
 
+/// The question of the open project is asked again (`prompt`): the person went on without trust and
+/// now wants what only a trusted project has.
+pub fn askAgain(e: *Editor) void {
+    const s = &e.trust;
+    if (s.asked) |r| e.gpa.free(r);
+    s.asked = null;
+}
+
 /// Opens (or refreshes) the dialog with `note`.
 fn ask(e: *Editor, note: []const u8) Allocator.Error!void {
     const text = try e.dialogs.strings().dupe(u8, note);
@@ -407,7 +416,12 @@ pub fn run(e: *Editor, cmd: Cmd) Allocator.Error!bool {
         s.init = null;
         s.granted = false;
         e.closeDialog();
-        try e.sayf("project plugins off ({s}): values keep their cached results", .{names.items});
+        if (names.items.len == 0) {
+            try e.sayf("project not trusted: {s} is not used", .{init.rel});
+        } else {
+            const off = "project plugins off ({s}): values keep their cached results";
+            try e.sayf(off, .{names.items});
+        }
         return true;
     }
     if (init.missing()) try startFetch(e, init) else try trustAndReload(e);
@@ -554,6 +568,14 @@ fn applyProject(e: *Editor, src: *const config.Sources) Allocator.Error!void {
     const chosen = cfg.table.layerOf(config.options.find("simulator").?);
     if (chosen == .project or chosen == .project_settings) @import("sim_choice.zig").follow(e);
     e.flags.ui_stale = true;
+}
+
+/// Takes the settings of the project that was open back out of the config and the editor's options.
+fn dropProject(e: *Editor, cfg: *config.Config) Allocator.Error!void {
+    const was = cfg.table.opts;
+    cfg.startProject();
+    cfg.settings[1] = .{};
+    try @import("settings_cmd.zig").follow(e, &was);
 }
 
 /// Queues `<state>/trusted-projects` (oldest first).

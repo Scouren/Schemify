@@ -15,6 +15,7 @@ const commands = @import("../../entity/commands/cmd.zig");
 const doc = @import("../../entity/doc/doc.zig");
 const format = @import("../../entity/format/format.zig");
 const text = @import("../../entity/text/text.zig");
+const router = @import("../../router/dialog.zig");
 const ed = @import("editor.zig");
 const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
@@ -26,6 +27,7 @@ const chores = @import("chores.zig");
 const descend_cmd = @import("descend_cmd.zig");
 const export_cmd = @import("export_cmd.zig");
 const rename = @import("rename.zig");
+const platform = @import("../platform/platform.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const Reqs = apply.Reqs;
@@ -74,8 +76,10 @@ pub fn run(
         .save => {
             const tab = tabs.tabs.items[tabs.active];
             const top = tabs.levelsOf(tab)[0].doc;
+            const by_hand = if (e.who) |w| w == .user else false; // a script cannot answer
             for ([_]DocHandle{ h, top }, 0..) |d, k| {
                 if (k == 1 and d.eql(h)) break;
+                if (by_hand and try askFirst(e, d, "")) break;
                 if (try saving.save(e, d) == .queued) {
                     try e.sayf("saving {s}", .{e.session.docs.name(d)});
                 }
@@ -89,7 +93,7 @@ pub fn run(
         .export_pdf_hier,
         .export_eps,
         .export_project,
-        => return export_cmd.run(e, h, cmd, arg),
+        => return export_cmd.run(e, cmd, arg),
         .descend, .descend_symbol, .open_sub_tab, .open_symbol_tab => {
             return descend_cmd.run(e, h, cmd);
         },
@@ -108,18 +112,18 @@ pub fn run(
         .merge => try dialogs.openChooser(e, .merge),
         .delete_files => try dialogs.openChooser(e, .delete),
         .save_as, .save_as_symbol => {
+            const as: router.SaveAs = .{ .doc = h, .symbol = cmd == .save_as_symbol };
             if (std.mem.trim(u8, arg, " \t\r\n").len > 0) {
-                try saveAs(e, h, arg, cmd == .save_as_symbol);
+                if (try saveAs(e, as, arg, false)) |why| try e.say(why);
                 return true;
             }
-            const symbol = cmd == .save_as_symbol;
-            const rel = relToRoot(e.session.root, e.session.docs.pathOf(h) orelse "");
-            const title = if (symbol) "Save the symbol alone as" else "Save as";
-            e.openText(.{ .save_as = .{ .symbol = symbol } }, title);
+            if (!as.symbol and try askName(e, h, "")) return true;
+            e.openText(.{ .save_as = as }, if (as.symbol) "Save the symbol alone as" else "Save as");
             const s = e.dialogs.strings();
+            const rel = shownPath(e, e.session.docs.pathOf(h) orelse "");
             const stem = rel[0 .. rel.len - std.fs.path.extension(rel).len];
-            e.dialogs.open.text.typed = if (symbol)
-                try std.fmt.allocPrint(s, "{s}_sym", .{stem})
+            e.dialogs.open.text.typed = if (as.symbol)
+                try std.mem.concat(s, u8, &.{ stem, "_sym" })
             else
                 try s.dupe(u8, rel);
         },
@@ -137,52 +141,98 @@ pub fn run(
     return true;
 }
 
-/// Save As `arg` (a project-relative or absolute path, the kind's extension added when
-/// missing) for the active document, from the dialog's text.
-pub fn saveAsActive(e: *Editor, arg: []const u8, symbol: bool) Allocator.Error!void {
-    const h, _ = e.active() orelse return;
-    try saveAs(e, h, arg, symbol);
+/// Asks what document `h` needs before it is saved: its name (`askName`), or whether to write over
+/// its file though it is read-only. `then` runs once it is saved ("": nothing). Whether it asked.
+pub fn askFirst(e: *Editor, h: DocHandle, then: []const u8) Allocator.Error!bool {
+    if (try askName(e, h, then)) return true;
+    const path = e.session.docs.pathOf(h) orelse return false;
+    const ctx = e.sim.ctx orelse return false;
+    if (!e.project.isDirty(h) or !platform.fs.readOnly(ctx.io, path)) return false;
+    try asks.beforeOver(e, .{ .doc = h, .then = then }, path);
+    return true;
 }
 
-/// Queues a copy of `h` as file `arg`: a bare name goes where the manifest's `place` rules route
-/// it, under the cell root; the copy must not exist. `symbol`: of its symbol alone.
-fn saveAs(e: *Editor, h: DocHandle, arg: []const u8, symbol: bool) Allocator.Error!void {
-    const d = e.project.doc(h) orelse return;
-    if (symbol and d.kind == .shbench) return e.say("Not saved: a bench has no symbol");
-    var arena: std.heap.ArenaAllocator = .init(e.gpa);
-    defer arena.deinit();
-    const a = arena.allocator();
-    const kind: format.FileKind = if (symbol) .shprim else d.kind;
+/// Asks what to call document `h` when it has no name of its own: a new cell, or a part built into
+/// the program, whose copy goes in the project. Whether it asked.
+fn askName(e: *Editor, h: DocHandle, then: []const u8) Allocator.Error!bool {
+    const name = e.session.docs.name(h);
+    const path = e.session.docs.pathOf(h) orelse return false;
+    const bundled = path[0] != '/';
+    const unnamed = e.project.isNew(h) and std.mem.startsWith(u8, name, "untitled");
+    if (!unnamed and !(bundled and e.project.isDirty(h))) return false;
+    if (missing(e.project.doc(h).?) != null) return false; // the save says what it lacks
+    const s = e.dialogs.strings();
+    e.openText(.{ .save_as = .{ .doc = h, .then = then } }, if (bundled)
+        try std.fmt.allocPrint(s, "Save a copy of {s} as", .{std.fs.path.stem(name)})
+    else
+        "Name this cell");
+    e.dialogs.open.text.note = if (bundled)
+        "It is built into Schemify and stays as it is. The copy goes in the project."
+    else
+        "It goes in the project's folder, or in one of its folders: amps/ota";
+    return true;
+}
+
+/// Saves the document of `as` as `arg` (a project-relative or absolute path, the kind's extension
+/// added when missing): a bare name goes where the manifest's `place` rules route it, under the
+/// cell root. A new document takes the name, another is copied. `replace`: over a file that is
+/// there, which is asked about otherwise. `as.symbol`: its symbol alone. Why not, or null.
+pub fn saveAs(
+    e: *Editor,
+    as: router.SaveAs,
+    arg: []const u8,
+    replace: bool,
+) Allocator.Error!?[]const u8 {
+    const d = e.project.doc(as.doc) orelse return "the cell was closed";
+    if (as.symbol and d.kind == .shbench) return "A bench has no symbol";
+    const a = e.frame.allocator();
+    const kind: format.FileKind = if (as.symbol) .shprim else d.kind;
     const ext = @tagName(kind);
     var name = std.mem.trim(u8, arg, " \t\r\n");
-    assert(name.len > 0);
+    if (name.len == 0 or name[name.len - 1] == '/') return "Type a name";
     const have = std.fs.path.extension(name);
     if (have.len == 0) {
         name = try std.fmt.allocPrint(a, "{s}.{s}", .{ name, ext });
     } else if (!std.mem.eql(u8, have[1..], ext)) {
-        return e.refusef("{s}: a {s} keeps its extension", .{ name, ext });
+        return try std.fmt.allocPrint(a, "The name must end in .{s}, or in nothing", .{ext});
     }
     const none = "the cell has no symbol yet: Symbol > Make the symbol from the schematic makes it";
-    const lacks = if (symbol and d.pins.len == 0) none else missing(d);
-    if (nameProblem(std.fs.path.stem(name)) orelse lacks) |w| return e.sayf("Not saved: {s}", .{w});
+    const lacks = if (as.symbol and d.pins.len == 0) none else missing(d);
+    if (nameProblem(std.fs.path.stem(name)) orelse lacks) |w| {
+        return try std.fmt.allocPrint(a, "Not saved: {s}", .{w});
+    }
     const rel = if (name[0] == '/') name else try e.project.place(a, name);
     const path = try std.fs.path.resolveAlloc(a, &.{ e.session.cellRoot(), rel });
-    if (std.mem.eql(u8, e.session.docs.pathOf(h) orelse "", path)) {
-        return e.refuse("same file: use Save");
-    }
-    if (opening.relToCells(e, path) == null) return e.refusef("{s}: outside the project", .{path});
-    for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) {
-        return e.refusef("{s}: exists, choose another name", .{name});
+    const now = e.session.docs.pathOf(as.doc) orelse "";
+    const new = e.project.isNew(as.doc);
+    if (std.mem.eql(u8, now, path) and !new) return "That is its own file: Save writes it";
+    const inside = opening.relToCells(e, path) orelse
+        return "That is outside the project's folder";
+    for (e.saves.jobs.items) |j| if (std.mem.eql(u8, j.path, path)) return "It is being saved";
+    if (e.session.docs.handleOf(&e.project, path)) |other| if (!other.eql(as.doc)) {
+        // One read for a netlist or a drawing is nobody's to lose.
+        if (saving.shows(e, other) or e.project.isDirty(other)) return "That cell is open in a tab";
+        dropDoc(e, other);
     };
-    if (e.session.docs.handleOf(&e.project, path) != null) {
-        return e.refusef("{s}: open in another tab, choose another name", .{name});
-    }
     if (otherKind(e, std.fs.path.stem(name), kind)) |k| {
-        return e.sayf("{s}: there is a .{t} of this name, choose another name", .{ name, k });
+        return try std.fmt.allocPrint(a, "There is a .{t} of this name: choose another", .{k});
     }
-    const alone = symbol and d.kind != .shprim;
-    const bytes = if (alone) try symbolText(e, d) else try d.canonical(e.gpa);
-    try saving.copy(e, h, path, bytes, symbol);
+    if (!replace) if (e.sim.ctx) |c| if (platform.fs.exists(c.io, path)) {
+        try asks.beforeOver(e, as, path);
+        return null;
+    };
+    if (new and !as.symbol) {
+        try e.project.rename(e.gpa, as.doc, inside);
+        const journal = try journalPath(a, e.session.root, path);
+        try e.session.docs.move(e.gpa, as.doc, path, journal);
+        if (try saving.saveOver(e, as.doc, replace) == .refused) return e.status();
+    } else {
+        const alone = as.symbol and d.kind != .shprim;
+        const bytes = if (alone) try symbolText(e, d) else try d.canonical(e.gpa);
+        try saving.copy(e, as.doc, path, bytes, .{ .symbol = as.symbol, .replace = replace });
+    }
+    if (as.then.len > 0) e.saves.pending.wait = as.then;
+    return null;
 }
 
 /// The kind of the project's own file of this `stem` that is not of `kind`: a library has a name
@@ -378,6 +428,14 @@ pub fn journalPath(a: Allocator, root: []const u8, file: []const u8) Allocator.E
     const out = try std.fmt.allocPrint(a, "{s}/.schemify/journal/{s}.journal", .{ root, rel });
     assert(std.mem.startsWith(u8, out, root));
     return out;
+}
+
+/// `path` as the window names it: from the project's folder, whole when it lies elsewhere.
+pub fn shownPath(e: *const Editor, path: []const u8) []const u8 {
+    const root = e.session.root;
+    const inside = path.len > root.len + 1 and std.mem.startsWith(u8, path, root) and
+        path[root.len] == '/';
+    return if (inside) path[root.len + 1 ..] else path;
 }
 
 /// `file` relative to `root`, or its last component when it is outside.
