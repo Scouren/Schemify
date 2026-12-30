@@ -365,6 +365,45 @@ test "a plugin's short tool holds no frame; each call gets its own answer" {
     }
 }
 
+test "an answer that came is given though the next call starts in the same frame" {
+    var dyn: toolcenter.Dynamic = .empty;
+    defer dyn.deinit(t.allocator);
+    const rows = "schemify 1 tools\ntool slow.look\n  effect read\n  runs plugin\n" ++
+        "  doc\n    | Look.\n  example\n    | {}\n";
+    try t.expect(try dyn.addOf(t.allocator, 3, .{ .name = "slow" }, rows, .read) == .ok);
+    var slow: Slow = .{};
+    var w: World = undefined;
+    try w.init("ask slow.look\n");
+    defer w.deinit();
+    const a = w.arena.allocator();
+    w.h.ports.dyn = &dyn;
+    w.s.listed = dyn.epoch;
+    w.h.ports.plugin = slow.door();
+    try w.open("{\"elicitation\":{}}");
+    var yes: [2][]const u8 = undefined;
+    const call = "{{\"id\":{d},\"method\":\"tools/call\",\"params\":" ++
+        "{{\"name\":\"slow_look\",\"arguments\":{{}}}}}}";
+    const allow = "{{\"id\":\"{s}\",\"result\":{{\"action\":\"accept\"," ++
+        "\"content\":{{\"allow\":true}}}}}}";
+    for (&yes, 5..) |*y, id| {
+        try w.send(try std.fmt.allocPrint(a, call, .{id}));
+        const ask = try w.line();
+        const name = ask[std.mem.indexOf(u8, ask, "\"ask-").? + 1 ..];
+        y.* = try std.fmt.allocPrint(a, allow, .{std.mem.sliceTo(name, '"')});
+    }
+    try w.send(yes[0]);
+    while (w.h.away.run == null) try w.s.frame(&w.h);
+    // The second yes and the first answer are there when the next frame comes.
+    try w.send(yes[1]);
+    try t.io.sleep(.fromMilliseconds(100), .awake);
+    slow.done = true;
+    try w.expect("\"id\":5");
+    try t.expectEqual(2, slow.calls);
+    slow.done = true;
+    try w.expect("\"id\":6");
+    try t.expectEqual(0, slow.waited);
+}
+
 test "an answer is for what was asked: a call whose files changed meanwhile asks anew, then waits" {
     var slow: Slow = .{};
     var w: World = undefined;

@@ -88,6 +88,8 @@ pub const Away = struct {
     /// Calls told to come again.
     early: u32 = 0,
     lost: u8 = 0,
+    /// An answer came this frame: the calls that wait are made again though the next one runs.
+    fresh: bool = false,
     run: ?Run = null,
     kept: std.ArrayList(Kept) = .empty,
     /// Holds `kept`, and the texts of it and `run`.
@@ -101,8 +103,10 @@ pub const Away = struct {
         w.arena.deinit();
     }
 
-    /// Every held call has come again: with nothing running, none of them waits for an answer.
+    /// The frame ends: every held call has come again. With nothing running, none of them waits for
+    /// an answer.
     pub fn clear(w: *Away) void {
+        w.fresh = false;
         if (w.run != null or w.kept.items.len == 0) return;
         w.kept = .empty;
         _ = w.arena.reset(.retain_capacity);
@@ -177,7 +181,8 @@ fn start(
 pub fn early(h: *const Harness) ports.Early {
     const door = h.ports.plugin orelse return .{};
     const x: ports.Early = if (door.early) |f| f(door.ctx) else .{};
-    return .{ .calls = x.calls +% h.away.early, .starting = x.starting or h.away.run != null };
+    const runs = h.away.run != null and !h.away.fresh;
+    return .{ .calls = x.calls +% h.away.early, .starting = x.starting or runs };
 }
 
 /// Takes in the answer of the call that runs, once it came. Never blocks.
@@ -197,6 +202,7 @@ pub fn step(h: *Harness) Allocator.Error!void {
         .err => |why| .{ .err = why },
     };
     try w.kept.append(a, .{ .caller = run.caller, .key = run.key, .got = res });
+    w.fresh = true;
 }
 
 /// The call, the frame waiting for its answer.
