@@ -176,7 +176,9 @@ fn acted(in: Input) bool {
 
 /// Whether a run, a check or a save goes on.
 fn working(e: *const Editor) bool {
-    return e.sim.polling() or e.layout.polling() or e.saves.busy() or e.update.busy();
+    // Not a journal's write, which each edit leaves behind.
+    const saves = e.saves.jobs.items.len > 0 or e.saves.pending.busy();
+    return e.sim.polling() or e.layout.polling() or saves or e.update.busy();
 }
 
 /// Whether any of `events` hit-tests the scene: a press, a release, or a move while a

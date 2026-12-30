@@ -30,7 +30,7 @@ pub const Error = Writer.Error || Allocator.Error;
 /// What each effect is, for the person.
 const SAYS = std.enums.EnumArray(Effect, []const u8).init(.{
     .read = "Reads circuits, netlists, results and the project's text files",
-    .view = "Shows you something in the window",
+    .view = "Opens a cell, a panel or a page in the window",
     .stage = "Stages a change, which you accept or reject",
     .spawn = "Runs a simulator, a layout check or a search for sizes",
     .writes = "Writes a file that is not a design",

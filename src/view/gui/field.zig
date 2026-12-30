@@ -86,6 +86,7 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
         mine.events = typing(if (took) evs[0..@min(in.events.len, evs.len)] else in.events, &evs);
         w.f.in = &mine;
     }
+    if (focused and !area) mine.events = untilEnter(mine.events);
     if (focused and !long and !fits(ed, in.text)) {
         mine.events = withoutText(mine.events, &evs);
         w.f.in = &mine;
@@ -305,6 +306,12 @@ fn chorded(events: []const KeyEvent, code: u8, mods: u8) bool {
         if (e.kind == .press and e.code == code and @as(u8, @bitCast(e.mods)) == mods) return true;
     }
     return false;
+}
+
+/// `events` up to the Enter that submits the line: a key pressed after it is no part of the text.
+fn untilEnter(events: []const KeyEvent) []const KeyEvent {
+    for (events, 1..) |e, n| if (e.kind == .press and e.code == ENTER) return events[0..n];
+    return events;
 }
 
 /// Copies `events` to `out` without the presses of the keys that type a character: the editor does

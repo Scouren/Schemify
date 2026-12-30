@@ -137,7 +137,7 @@ pub const unit: Axis = .{ .lo = 0, .hi = 1, .scale = .linear };
 const far: f64 = 64.0;
 
 /// An axis covering `[lo, hi]` padded by `pad` spans each side (transformed units). A single
-/// value widens to ±half its magnitude (at least ±0.5), or a decade each way on a log axis;
+/// value widens to ±half its magnitude (0 to ±0.5), or a decade each way on a log axis;
 /// `pad == 0` keeps the exact data ends. Null when empty, not finite, or not positive on log.
 pub fn fitRange(lo: f64, hi: f64, scale: AxisScale, pad: f64) ?Axis {
     assert(std.math.isFinite(pad));
@@ -152,7 +152,7 @@ pub fn fitRange(lo: f64, hi: f64, scale: AxisScale, pad: f64) ?Axis {
         return if (a.valid()) a else null;
     }
     const d: f64 = if (!wide) switch (scale) {
-        .linear => @max(@abs(t0), 1.0) * 0.5,
+        .linear => if (t0 == 0) 0.5 else @abs(t0) * 0.5,
         .log => 1.0,
     } else pad * (t1 - t0);
     const fitted = Axis.fromTs(t0 - d, t1 + d, scale);

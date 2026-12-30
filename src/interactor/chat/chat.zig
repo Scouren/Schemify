@@ -636,7 +636,7 @@ pub const Chat = struct {
         }
         // A button that has nothing to do with the canvas does not leave the keyboard to it.
         const box = switch (cmd) {
-            .agent_new, .agent_copy, .agent_model, .agent_drop, .agent_edit => true,
+            .agent_new, .agent_copy, .agent_model, .agent_drop, .agent_edit, .agent_toggle => true,
             else => false,
         };
         if (box and e.dialogs.focus_next == null and !e.dialogs.modal()) try c.focusInput(e);

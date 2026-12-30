@@ -268,7 +268,11 @@ pub const Dock = struct {
             .db => std.fmt.bufPrint(&nb, "{s} dB", .{own}) catch own,
             .phase => std.fmt.bufPrint(&nb, "{s} deg", .{own}) catch own,
         };
-        try d.head(gpa, in, at, name, base);
+        var said_buf: [160]u8 = undefined;
+        const reads = d.readout(&said_buf, in, ys, at, name);
+        const end = d.x_px[1] - width(reads);
+        try d.head(gpa, in, at, .{ .name = name, .base = base, .end = end - 2 * ticks_mod.CHAR_W });
+        try d.put(gpa, .{ end, at.y[0] + 1 }, .readout, at.k, reads);
         const sc: decimate.Scales = .{ .x = sx, .y = sy };
         for (steps(p)) |st| {
             const first: u32 = @intCast(d.verts.items.len);
@@ -283,34 +287,34 @@ pub const Dock = struct {
             };
             try d.lines.append(gpa, .{ .first = first, .n = n, .lane = color });
         }
-        try d.readout(gpa, in, ys, at, unitOf(p, at.pick));
+        for (d.cursors(in)) |c| if (c) |px| {
+            const seg: Seg = .{ .a = .{ px, rect[1] }, .b = .{ px, rect[3] }, .kind = .cursor };
+            try d.segs.append(gpa, seg);
+        };
     }
 
-    /// The words over lane `at`: its name, what its ticks count from when that is not 0, and the
-    /// runs in the colours of their curves, as many as there is room for.
-    fn head(
-        d: *Dock,
-        gpa: Allocator,
-        in: Input,
-        at: LaneAt,
-        name: []const u8,
-        base: Base,
-    ) Allocator.Error!void {
+    const Head = struct { name: []const u8, base: Base, end: f32 };
+
+    /// The words over lane `at`: its name, and as far as there is room up to `end`, what its ticks
+    /// count from when that is not 0, and the runs in the colours of their curves.
+    fn head(d: *Dock, gpa: Allocator, in: Input, at: LaneAt, of: Head) Allocator.Error!void {
+        const base = of.base;
         const y = at.y[0] + 1;
         var x = d.x_px[0];
         const role: Role = if (in.runs.len > 0) .axis else .name;
-        try d.put(gpa, .{ x, y }, role, at.k, name);
-        x += width(name);
+        try d.put(gpa, .{ x, y }, role, at.k, of.name);
+        x += width(of.name);
         if (base.digits > 0) {
             var buf: [wave.si_max + 8]u8 = undefined;
             var w: std.Io.Writer = .fixed(&buf);
             said(&w, " from ", base.value, base.digits, unitOf(in.plot, at.pick));
+            if (x + width(w.buffered()) > of.end) return;
             try d.put(gpa, .{ x, y }, role, at.k, w.buffered());
             x += width(w.buffered());
         }
         for (in.runs, 0..) |run, i| {
             x += 2 * ticks_mod.CHAR_W;
-            if (x + width(run.name) > d.x_px[1]) return;
+            if (x + width(run.name) > of.end) return;
             try d.put(gpa, .{ x, y }, .name, @intCast(i % LANES_MAX), run.name);
             x += width(run.name);
         }
@@ -402,39 +406,36 @@ pub const Dock = struct {
         return out;
     }
 
-    /// The cursors' lines in this lane, and its value at each in its head, at the right: `A 312mV
-    /// B 45mV  B-A -267mV`, or the value under the pointer.
+    /// The value of lane `at` at each cursor, for its head: `A 312mV B 45mV  B-A -267mV` (without
+    /// the difference where it has no room beside `name`), or that under the pointer; "" none.
     fn readout(
-        d: *Dock,
-        gpa: Allocator,
+        d: *const Dock,
+        buf: *[160]u8,
         in: Input,
         ys: []const f64,
         at: LaneAt,
-        unit: []const u8,
-    ) Allocator.Error!void {
+        name: []const u8,
+    ) []const u8 {
+        const unit = unitOf(in.plot, at.pick);
         const xs = in.plot.col(0);
         const st = in.plot.steps[0];
-        for (d.cursors(in)) |c| if (c) |px| {
-            const y0 = at.y[0] + HEAD_H;
-            const seg: Seg = .{ .a = .{ px, y0 }, .b = .{ px, at.y[1] }, .kind = .cursor };
-            try d.segs.append(gpa, seg);
-        };
         var v: [2]?f64 = .{ null, null };
         for (in.at, &v) |x, *o| if (x) |t| {
             o.* = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], t);
         };
-        var buf: [160]u8 = undefined;
-        var w: std.Io.Writer = .fixed(&buf);
+        var w: std.Io.Writer = .fixed(buf);
         if (in.at[0] == null and in.at[1] == null) {
-            const px = d.cursors(in)[0] orelse return;
+            const px = d.cursors(in)[0] orelse return "";
             const x = d.xScale().value(px);
-            const y = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], x) orelse return;
+            const y = wave.interpolate(xs[st.start..st.end], ys[st.start..st.end], x) orelse
+                return "";
             said(&w, "", y, DIGITS, unit);
         }
-        for (v, [2][]const u8{ "A ", "B " }) |x, name| if (x) |y| said(&w, name, y, DIGITS, unit);
+        for (v, [2][]const u8{ "A ", "B " }) |x, of| if (x) |y| said(&w, of, y, DIGITS, unit);
+        const two = w.end;
         if (v[0]) |a| if (v[1]) |b| said(&w, "B-A ", b - a, DIGITS, unit);
-        const s = w.buffered();
-        if (s.len > 0) try d.put(gpa, .{ d.x_px[1] - width(s), at.y[0] + 1 }, .readout, at.k, s);
+        const room = d.x_px[1] - d.x_px[0] - width(name) - 2 * ticks_mod.CHAR_W;
+        return if (width(w.buffered()) <= room) w.buffered() else w.buffered()[0..two];
     }
 
     /// The x ticks, grid lines through every lane, the axis's name and the cursors' x under them.
@@ -449,7 +450,9 @@ pub const Dock = struct {
         else
             niceTicks(d.x_range[0], d.x_range[1], want, &ticks);
         const digits = digitsOf(xticks);
-        const name_w = width(x0.name);
+        // The axis's name where two numbers fit beside it: they are worth more.
+        const named = d.x_px[1] - d.x_px[0] >= width(x0.name) + 180;
+        const name_w = if (named) width(x0.name) else -6;
         var last: f32 = 0; // where the label before ends
         for (xticks) |t| {
             const x = sx.px(t);
@@ -467,7 +470,7 @@ pub const Dock = struct {
             last = at + width(s) + 6;
             try d.put(gpa, .{ at, bottom + 3 }, .tick, 0, s);
         }
-        try d.put(gpa, .{ d.x_px[1] - name_w, bottom + 3 }, .axis, 0, x0.name);
+        if (named) try d.put(gpa, .{ d.x_px[1] - name_w, bottom + 3 }, .axis, 0, x0.name);
         const free = in.at[0] == null and in.at[1] == null;
         var from: f32 = 0;
         for (d.cursors(in), [2][]const u8{ if (free) "" else "A ", "B " }) |c, name| {

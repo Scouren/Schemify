@@ -250,6 +250,13 @@ test "save as goes on in the new file, with what can be undone" {
     defer gpa.free(over);
     try t.expectEqualStrings(b, over);
     try t.expectEqualStrings("a.shcomp", f.e.session.docs.name(f.e.active().?[0]));
+    // What is undone past the save, and drawn after, is kept for a crash.
+    try f.run("edit.undo", "");
+    try f.edit(h);
+    try f.settle();
+    const log = try f.read(".schemify/journal/a.shcomp.journal");
+    defer gpa.free(log);
+    try t.expect(std.mem.indexOf(u8, log, "tx ") != null);
 }
 
 test "the first save of a new cell asks for its name, and what waited for it goes on" {

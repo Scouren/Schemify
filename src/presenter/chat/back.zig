@@ -39,18 +39,19 @@ pub fn confirm(w: *Writer, in: view.Inputs, i: u32, id: []const u8) Writer.Error
         try view.node(w, view.print(&buf, "{s}.note", .{box}), "prose", box, "chat-confirm-text");
         try rec.attr(w, "value", text);
     }
-    var bar_buf: [56]u8 = undefined;
-    const bar = view.print(&bar_buf, "{s}.buttons", .{box});
-    try view.node(w, bar, "panel", box, "chat-confirm-row");
     var core: [48]u8 = undefined;
     // The design alone, the chat kept: not while a turn runs, which would change it again.
     if (has and !in.busy) {
         const only = view.print(&core, "core.agent.restore.{d}", .{i});
-        try view.node(w, only, "button", bar, "core.chat-quiet");
+        // On a line of its own: the three buttons are wider than a narrow pane.
+        try view.node(w, only, "button", box, "core.chat-quiet");
         try rec.attr(w, "label", "Only the design, keep the chat");
         try rec.attr(w, "tooltip", "Revert the agent's changes since this message; yours stay");
         try rec.attr(w, "command", only);
     }
+    var bar_buf: [56]u8 = undefined;
+    const bar = view.print(&bar_buf, "{s}.buttons", .{box});
+    try view.node(w, bar, "panel", box, "chat-confirm-row");
     try view.node(w, view.print(&buf, "{s}.space", .{box}), "panel", bar, "spacer");
     try view.node(w, view.print(&buf, "{s}.cancel", .{box}), "button", bar, "chat-stop");
     try rec.attr(w, "label", "Cancel");
@@ -60,18 +61,18 @@ pub fn confirm(w: *Writer, in: view.Inputs, i: u32, id: []const u8) Writer.Error
     try view.button(w, bar, yes, "Undo", yes, true);
 }
 
-/// "Take back the agent's design changes", ticked or not; a click on its words flips it too.
+/// "Also undo the design changes", ticked or not; a click on its words flips it too.
 fn tick(w: *Writer, box: []const u8, on: bool) Writer.Error!void {
     assert(std.mem.startsWith(u8, box, "agent.r"));
     const line = "agent.back.line";
     try view.node(w, line, "panel", box, "chat-confirm-row");
     try rec.attr(w, "command", "agent.edit.design");
     try view.node(w, TICK, "checkbox", line, if (on) "chat-check-on" else "chat-check");
-    try rec.attr(w, "label", "Take back the agent's design changes");
+    try rec.attr(w, "label", "Also undo the design changes");
     try rec.attr(w, "icon", icons.ICON_OK);
     try rec.attr(w, "checked", if (on) "1" else "0");
     try rec.attr(w, "command", "agent.edit.design");
-    const text = "Take back the agent's design changes";
+    const text = "Also undo the design changes";
     try view.label(w, "agent.back.text", line, "chat-confirm-choice", text);
 }
 

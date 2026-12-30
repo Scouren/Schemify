@@ -99,6 +99,11 @@ test "a stage under review is a diff with a scene per view and a list to jump in
     try t.expectEqual(plain + 2, e.scene.objs.len());
     try t.expectEqual(plain_decor, decor(&e));
     try t.expectEqual(@as(usize, 0), v.tint.rows.len);
+    // Colours that change draw it again (`app/compose.zig`), with nothing left to take off later.
+    try cmd(&e, "view.diff.diff", "");
+    v.drawn.? = visual_cmd.State.STALE;
+    _ = try frame.step(&e, .{}, 9);
+    try t.expect(v.tint.rows.len >= 2 and v.drawn.? != visual_cmd.State.STALE);
     try cmd(&e, "view.diff.before", "");
     try t.expectEqual(plain, e.scene.objs.len());
     try cmd(&e, "view.diff", "bogus");

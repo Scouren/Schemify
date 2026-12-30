@@ -227,7 +227,8 @@ pub fn compose(s: *Screen) !void {
         s.pal.color[canvas.layer.DIFF_ADD],
         s.pal.color[canvas.layer.DIFF_MOD],
     };
-    s.ed.visual.drawn = null; // a diff on show is drawn again in the new colours
+    // A diff on show is drawn again in the new colours.
+    if (s.ed.visual.drawn) |*key| key.* = editor.visual_cmd.State.STALE;
     s.ed.canvas_palette = s.pal;
     const k = &s.tables.keymap;
     const rows = try s.arena.allocator().alloc(keymap.Keymap.Row, k.chord.items.len);

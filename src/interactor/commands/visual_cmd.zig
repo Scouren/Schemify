@@ -154,6 +154,12 @@ pub const State = struct {
         return if (s.key) |k| k == .stage else false;
     }
 
+    /// A `drawn` that is no scene's key (`sceneKey`): it is drawn again.
+    pub const STALE = 3;
+    comptime {
+        assert(std.enums.values(View).len <= STALE);
+    }
+
     /// The scene's key: the diff generation and the view.
     fn sceneKey(s: *const State) u64 {
         return (@as(u64, s.generation) << 2) | @backingInt(s.view);

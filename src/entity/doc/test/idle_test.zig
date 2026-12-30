@@ -1,6 +1,7 @@
 //! Idle work: the disk hash is taken in idle steps, not in the commit; a save or quit with idle
 //! work pending writes the right bytes; a first journal's history is encoded in idle steps;
-//! `openIndexed` reuses the index digest; a commit below the first save starts no journal.
+//! `openIndexed` reuses the index digest; what is undone below the first save, and
+//! drawn after, is in the journal.
 
 const std = @import("std");
 const builtin = @import("builtin");
@@ -242,7 +243,7 @@ test "open indexed matches the journal with the index digest" {
     try std.testing.expect(p.hashPending(o.handle));
 }
 
-test "a commit below the first save starts no journal" {
+test "what is undone below the first save, and drawn after, is recovered" {
     var p = try newProject();
     defer p.deinit(gpa);
     var a = std.heap.ArenaAllocator.init(gpa);
@@ -255,12 +256,7 @@ test "a commit below the first save starts no journal" {
     try p.saved(gpa, h, s1);
     try std.testing.expect(try common.runOn(&p, ar, h, .undo) == .undone);
     try commitVar(&p, ar, h, "b");
-    try std.testing.expectEqual(null, try p.takeJournal(gpa, h));
     try std.testing.expect(p.isDirty(h));
-    const file = (try p.save(gpa, h)).?;
-    defer gpa.free(file);
-    try p.saved(gpa, h, file);
-    try commitVar(&p, ar, h, "c");
     try p.settleJournal(gpa, h);
     const j = (try p.takeJournal(gpa, h)).?;
     defer gpa.free(j.text);
@@ -269,9 +265,9 @@ test "a commit below the first save starts no journal" {
     defer q.deinit(gpa);
     var diags: std.ArrayList(format.Diagnostic) = .empty;
     defer diags.deinit(gpa);
-    const o = try q.open(gpa, "", "fresh.shcomp", file, j.text, &diags);
+    const o = try q.open(gpa, "", "fresh.shcomp", s1, j.text, &diags);
     gpa.free(o.diags);
-    try std.testing.expectEqual(doc.open.Recovery{ .offer = 1 }, o.recovery);
+    try std.testing.expectEqual(doc.open.Recovery{ .offer = 2 }, o.recovery);
     _ = try q.recover(gpa, o.handle);
     try std.testing.expectEqualStrings(
         try disk_mod.canon(ar, &p, h),

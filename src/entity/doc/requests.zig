@@ -115,6 +115,12 @@ fn stepHistory(p: *Project, c: Ctx, r: *const EditRequest) Allocator.Error!Outco
     assert(undoing or r.edit == .redo);
     const o = p.openRef(r.doc) orelse return .{ .refused = .E040 };
     if (open_mod.refused(o)) return .{ .refused = .E044 };
+    // A journal begins at the file's state, which a new edit after this undo may put out of reach:
+    // it has to begin now. What an earlier undo left to redo is no part of one.
+    if (undoing and o.undo.len > 0 and !o.journal.started and o.disk.len > 0) {
+        const reachable = if (o.saved_depth) |d| d <= o.undo.len else false;
+        if (reachable) try sidecar.rewriteJournalLazy(c.gpa, o);
+    }
     const res = if (undoing) try undoTop(c.gpa, c.scratch, o) else try redoTop(c.gpa, c.scratch, o);
     return switch (res) {
         .none => .nothing,

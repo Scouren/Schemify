@@ -491,7 +491,7 @@ fn picked(w: *const view.Walk, m: NodeIx) NodeIx {
 /// Row `c` of a menu, about to be drawn: the pointer that moved onto it takes the mark from the row
 /// the keyboard left it on, so one row is lit, the one Enter runs.
 pub fn pointed(w: *view.Walk, c: NodeIx) void {
-    if (w.ch.ptr.moved == 0 or w.flag(c, .disabled)) return;
+    if (w.flag(c, .disabled) or (w.ch.ptr.moved == 0 and w.ch.hl != ui.NO_NODE)) return;
     if (w.f.ctx.inter.response(view.idOf(w.m.t, c)).hovered) w.ch.hl = c;
 }
 

@@ -169,7 +169,7 @@ fn viewCmd(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!void {
             try setText(e.gpa, &s.from, arg);
             try s.sayFrom(e.gpa, "", false); // of what was there before
         },
-        .store_file => if (std.mem.trim(u8, s.from, " ").len == 0) {
+        .store_file => if (s.from_bad or std.mem.trim(u8, s.from, " ").len == 0) {
             try browse.open(e, .package);
         } else try push(e, .{ .private = .{ .how = .file, .from = s.from } }),
         .store_git => try push(e, .{ .private = .{ .how = .git, .from = s.from } }),

@@ -194,7 +194,7 @@ fn stateSlot(
     const c = &s.checked;
     const failed = c.result == .fails and c.host.len == 0 and std.mem.eql(u8, c.name, o.row.id);
     if (failed and o.own.len > 0) {
-        return label(w, id, row, "Your own, and its check failed", "core.slot-bad");
+        return label(w, id, row, "Your own, check failed", "core.slot-bad");
     }
     try label(w, id, row, try o.state(a), if (o.usable()) "core.slot-here" else "core.slot-away");
 }
