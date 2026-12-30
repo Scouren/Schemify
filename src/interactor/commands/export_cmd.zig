@@ -22,6 +22,7 @@ const asks = @import("asks.zig");
 const files = @import("files.zig");
 const net_cmd = @import("net_cmd.zig");
 const net_elab = @import("net_elab.zig");
+const transfer_cmd = @import("transfer_cmd.zig");
 const Cmd = commands.Cmd;
 const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
@@ -94,6 +95,8 @@ fn owns(cmd: Cmd) bool {
         .export_eps,
         .export_project,
         .export_cdl,
+        .export_virtuoso,
+        .export_xschem,
         => true,
         else => false,
     };
@@ -109,6 +112,8 @@ fn ending(cmd: Cmd) []const u8 {
         .export_eps => "-selection.eps",
         .export_cdl => ".cdl",
         .export_project => ".zip",
+        .export_xschem => "-xschem", // a folder
+        .export_virtuoso => transfer_cmd.EXT,
         else => unreachable, // `owns` holds the exports
     };
 }
@@ -119,6 +124,9 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(owns(cmd));
     const a = e.frame.allocator();
     const given = std.mem.trim(u8, arg, " \t\r\n");
+    if (cmd == .export_xschem or cmd == .export_virtuoso) {
+        if (!try transfer_cmd.ready(e)) return true;
+    }
     if (cmd == .export_eps and e.selected().len == 0) {
         try e.say("nothing is selected: select what goes in the picture");
     } else if (given.len > 0) {
@@ -154,6 +162,8 @@ pub fn ask(e: *Editor, cmd: Cmd, file: []const u8) Allocator.Error!void {
         .export_pdf_hier => "Export PDF, a page per cell, to",
         .export_cdl => "Export the CDL netlist to",
         .export_project => "Export the project (zip) to",
+        .export_xschem => "Export to xschem, into the folder",
+        .export_virtuoso => "Export to Virtuoso, as",
         else => "Export PDF to",
     });
     const kit = if (cmd == .export_project) try kitLeftOut(e, s) else "";
@@ -180,15 +190,21 @@ fn kitLeftOut(e: *const Editor, a: Allocator) Allocator.Error![]const u8 {
 pub fn to(e: *Editor, cmd: Cmd, file: []const u8) Allocator.Error!void {
     const a = e.frame.allocator();
     const end = ending(cmd);
-    const ext = end[std.mem.lastIndexOfScalar(u8, end, '.').?..];
-    const whole = if (std.fs.path.extension(file).len > 0)
+    const folder = cmd == .export_xschem;
+    const ext = if (std.mem.lastIndexOfScalar(u8, end, '.')) |i| end[i..] else "";
+    const whole = if (folder or std.fs.path.extension(file).len > 0)
         file
     else
         try std.mem.concat(a, u8, &.{ file, ext });
     const path = try std.fs.path.resolveAlloc(a, &.{ e.session.root, whole });
     const io = if (e.sim.ctx) |c| c.io else return start(e, cmd, path);
-    if (platform.fs.isDir(io, path)) return e.sayf("{s} is a folder: name a file", .{file});
-    if (platform.fs.exists(io, path)) return asks.exportOver(e, cmd, path);
+    const there = platform.fs.isDir(io, path);
+    if (there and !folder) return e.refusef("{s} is a folder: name a file", .{file});
+    if (folder and !there and platform.fs.exists(io, path)) {
+        return e.refusef("{s} is a file: name a folder", .{file});
+    }
+    const holds = !folder or (there and (try platform.fs.children(io, a, path)).len > 0);
+    if (holds and platform.fs.exists(io, path)) return asks.exportOver(e, cmd, path);
     try start(e, cmd, path);
 }
 
@@ -211,6 +227,7 @@ pub fn start(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
             try x.hier.append(e.gpa, .{ .path = own, .top = h });
         },
         .export_cdl => try net_cmd.exportCdl(e, path),
+        .export_xschem, .export_virtuoso => try transfer_cmd.exportTo(e, cmd, path),
         else => try vector(e, cmd, path),
     }
 }

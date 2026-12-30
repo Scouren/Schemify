@@ -1,5 +1,5 @@
-//! File → Import xschem: the program `schemify-interop` makes a Schemify project of a folder of
-//! xschem drawings (`.sch`, `.sym`), which stay as they are, and the window goes to its first cell.
+//! File → Import → xschem drawings: the program `schemify-interop` makes a project of a folder of
+//! drawings (`.sch`, `.sym`), which stay as they are, and the window goes to its first cell.
 //! The same is offered where a folder is opened that holds drawings and no cell. The symbols the
 //! drawings place are looked for in their folder, in xschem's own library and in the kits of
 //! `PDK_ROOT`; a part whose symbol is not found is left out and is a line of the import's report.
@@ -15,7 +15,10 @@ const chores = @import("chores.zig");
 const Editor = ed.Editor;
 const fs = platform.fs;
 
-const PROGRAM = "schemify-interop";
+/// The converter, which ships beside the app.
+pub const PROGRAM = "schemify-interop";
+pub const NO_PROGRAM = "It needs the program " ++ PROGRAM ++
+    ", which Schemify's releases bring along";
 const REPORT = "import-report";
 /// Folders of symbols the program is told of at most.
 const ROOTS_MAX = 24;
@@ -79,13 +82,9 @@ pub fn start(e: *Editor, src: []const u8, given: []const u8) Allocator.Error!?[]
     const taken = fs.exists(ctx.io, out) and
         (!fs.isDir(ctx.io, out) or (try fs.children(ctx.io, a, out)).len > 0);
     if (taken) return "There is something there already: name a new folder";
-    var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
-    const program = platform.process.onPath(ctx.io, &buf, PROGRAM, ctx.environ.get("PATH"));
-    if (std.mem.eql(u8, program, PROGRAM)) {
-        return "It needs the program " ++ PROGRAM ++ ", which Schemify's releases bring along";
-    }
+    const converter = try program(ctx, a) orelse return NO_PROGRAM;
     var words: std.ArrayList([]const u8) = .empty;
-    try words.appendSlice(a, &.{ program, "xschem-import", src });
+    try words.appendSlice(a, &.{ converter, "xschem-import", src });
     for (try symbolFolders(ctx, a, src)) |dir| try words.appendSlice(a, &.{ "--root", dir });
     const rc = try std.fs.path.join(a, &.{ src, "xschemrc" });
     if (fs.exists(ctx.io, rc)) try words.appendSlice(a, &.{ "--xschemrc", rc });
@@ -98,6 +97,13 @@ pub fn start(e: *Editor, src: []const u8, given: []const u8) Allocator.Error!?[]
     e.saves.pending.import = .{ .task = task, .out = own };
     try e.sayf("importing {s}", .{std.fs.path.basename(src)});
     return null;
+}
+
+/// The converter's path; null: it is not on this computer.
+pub fn program(ctx: *const platform.Context, a: Allocator) Allocator.Error!?[]const u8 {
+    var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
+    const found = platform.process.onPath(ctx.io, &buf, PROGRAM, ctx.environ.get("PATH"));
+    return if (std.mem.eql(u8, found, PROGRAM)) null else try a.dupe(u8, found);
 }
 
 /// Where the symbols may lie that the drawings of `src` place: a reference is relative to a folder

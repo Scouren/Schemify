@@ -20,6 +20,7 @@ const import_cmd = @import("import_cmd.zig");
 const opening = @import("opening.zig");
 const packages = @import("../packages/packages.zig");
 const store_cmd = @import("store_cmd.zig");
+const transfer_cmd = @import("transfer_cmd.zig");
 const Editor = ed.Editor;
 const Row = dialogs.Row;
 const fs = platform.fs;
@@ -27,7 +28,7 @@ const fs = platform.fs;
 /// Whether the chooser for `purpose` with `typed` in its filter lists folders, not cells.
 pub fn browses(purpose: router.ChooseFor, typed: []const u8) bool {
     return switch (purpose) {
-        .project, .import, .package => true,
+        .project, .import, .package, .virtuoso => true,
         .open => typed.len > 0 and (typed[0] == '/' or typed[0] == '~'),
         else => false,
     };
@@ -39,7 +40,8 @@ pub fn open(e: *Editor, purpose: router.ChooseFor) Allocator.Error!void {
     const a = e.frame.allocator();
     const above = std.fs.path.dirname(e.session.root) orelse "/";
     try dialogs.openChooser(e, purpose);
-    const path = if (purpose == .package) "~" else try shown(e, a, above);
+    const from = if (purpose == .virtuoso) e.session.root else above; // where an export goes too
+    const path = if (purpose == .package) "~" else try shown(e, a, from);
     try dialogs.refill(e, try slashed(a, path));
 }
 
@@ -81,6 +83,7 @@ fn opens(purpose: router.ChooseFor, name: []const u8) bool {
     return switch (purpose) {
         .import => false,
         .package => std.mem.endsWith(u8, name, "." ++ packages.file.EXT),
+        .virtuoso => std.mem.endsWith(u8, name, transfer_cmd.EXT),
         else => spines.load.isCellFile(name),
     };
 }
@@ -98,6 +101,7 @@ pub fn rows(
     const inside = typed.len == 0 or typed[typed.len - 1] == '/';
     const dir = if (inside) path else std.fs.path.dirname(path) orelse "/";
     const word = if (inside) "" else std.fs.path.basename(path);
+    const one_file = purpose == .package or purpose == .virtuoso;
     if (!fs.isDir(io, dir)) return make(a, out, purpose, path);
     var here: Holds = .{};
     var exact = inside;
@@ -108,7 +112,7 @@ pub fn rows(
         const full = try std.fs.path.join(a, &.{ dir, name });
         if (fs.isDir(io, full)) {
             exact = exact or std.mem.eql(u8, name, word);
-            const held = if (purpose == .package) Holds{ .all = 1 } else try Holds.of(io, a, full);
+            const held = if (one_file) Holds{ .all = 1 } else try Holds.of(io, a, full);
             const about = try held.about(a);
             const label = try slashed(a, name);
             try out.append(a, .{ .label = label, .about = about, .pick = .{ .folder = full } });
@@ -124,7 +128,7 @@ pub fn rows(
         const pick: router.Pick = .{ .folder = above };
         try out.append(a, .{ .label = "../", .about = "the folder above", .pick = pick });
     }
-    if (purpose == .package) return; // a file, never a folder
+    if (one_file) return; // never a folder
     const useful = if (purpose == .import)
         here.drawings > 0
     else
@@ -156,6 +160,7 @@ pub fn picked(e: *Editor, purpose: router.ChooseFor, path: []const u8) Allocator
     const io = (e.sim.ctx orelse return).io;
     if (purpose == .import) return import_cmd.ask(e, path);
     if (purpose == .package) return store_cmd.fromFile(e, path);
+    if (purpose == .virtuoso) return transfer_cmd.importFile(e, path);
     if (!fs.exists(io, path)) std.Io.Dir.cwd().createDirPath(io, path) catch |err| {
         return e.sayf("{s} cannot be made: {s}", .{ path, platform.osText(err) });
     };

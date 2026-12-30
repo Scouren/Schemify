@@ -30,6 +30,7 @@ const saving = @import("saving.zig");
 const rename = @import("rename.zig");
 const choose_pick = @import("choose_pick.zig");
 const search_cmd = @import("search_cmd.zig");
+const transfer_cmd = @import("transfer_cmd.zig");
 const export_cmd = @import("export_cmd.zig");
 const disk = @import("disk.zig");
 const docs_cmd = @import("docs_cmd.zig");
@@ -337,7 +338,8 @@ const Cells = struct {
             .merge, .compare => cell.kind == .shprim, // only files with a schematic
             .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
             .open => false,
-            .waves, .deck, .project, .import, .package => unreachable, // they list no cell
+            .waves, .deck => unreachable, // they list no cell
+            .project, .import, .package, .virtuoso => unreachable, // nor do these
         };
         // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
         // tells them apart.
@@ -469,7 +471,11 @@ fn propsOk(e: *Editor, reqs: *Reqs, h: DocHandle, node: []const u8) Allocator.Er
             std.mem.eql(u8, node, "dialog.props.val.2");
         return search_cmd.ok(e, reqs, h, fields, if (replace) .replace else .find);
     }
-    assert(p.of == .header); // the search dialog returned above
+    if (p.of == .pull) {
+        _ = try transfer_cmd.pull(e, p.fields);
+        return true;
+    }
+    assert(p.of == .header); // the others returned above
     // The ops live in the frame's arena; the dialog's strings go with the close.
     const a = e.frame.allocator();
     var ops: std.ArrayList(doc.Op) = .empty;

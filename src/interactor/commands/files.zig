@@ -21,6 +21,7 @@ const node_id = @import("node_id.zig");
 const apply = @import("apply.zig");
 const browse = @import("browse.zig");
 const saving = @import("saving.zig");
+const transfer_cmd = @import("transfer_cmd.zig");
 const opening = @import("opening.zig");
 const dialogs = @import("dialogs.zig");
 const asks = @import("asks.zig");
@@ -93,6 +94,8 @@ pub fn run(
         .export_pdf_hier,
         .export_eps,
         .export_project,
+        .export_virtuoso,
+        .export_xschem,
         => return export_cmd.run(e, cmd, arg),
         .descend, .descend_symbol, .open_sub_tab, .open_symbol_tab => {
             return descend_cmd.run(e, h, cmd);
@@ -139,6 +142,8 @@ pub fn run(
             );
         },
         .import_xschem => try browse.open(e, .import),
+        .import_virtuoso => try browse.open(e, .virtuoso),
+        .pull_virtuoso => try transfer_cmd.askPull(e),
         .open_recent => {
             const i = std.fmt.parseInt(usize, std.mem.trim(u8, arg, " \t\r\n"), 10) catch {
                 try e.sayf("{f}: not a recent-file index", .{DebugStr{ .s = arg }});

@@ -359,10 +359,12 @@ test {
     _ = @import("interactor/commands/test/sim_va_test.zig");
     _ = @import("interactor/commands/test/store_test.zig");
     _ = @import("interactor/commands/test/subckt_test.zig");
+    _ = @import("interactor/commands/test/transfer_test.zig");
     _ = @import("interactor/commands/test/trust_test.zig");
     _ = @import("interactor/commands/test/view_state_test.zig");
     _ = @import("interactor/commands/test/visual_test.zig");
     _ = @import("interactor/commands/text_tab.zig");
+    _ = @import("interactor/commands/transfer_cmd.zig");
     _ = @import("interactor/commands/update_cmd.zig");
     _ = @import("interactor/commands/vertex_cmd.zig");
     _ = @import("interactor/commands/visual_cmd.zig");

@@ -21,6 +21,7 @@ const Editor = ed.Editor;
 const DocHandle = doc.open.DocHandle;
 
 const OVER = " is there already. Replace it?";
+const HOLDS = " holds files already.";
 const LOST = "What it holds now is lost.";
 
 fn open(e: *Editor, a: router.Ask) void {
@@ -212,13 +213,14 @@ fn letGo(e: *Editor, q: router.Ask, path: []const u8, rename: bool) Allocator.Er
 /// Asks before export `cmd` writes over the file at `path`.
 pub fn exportOver(e: *Editor, cmd: Cmd, path: []const u8) Allocator.Error!void {
     const s = e.dialogs.strings();
+    const folder = cmd == .export_xschem;
     const shown = files.shownPath(e, path);
     open(e, .{
         .what = .export_over,
-        .title = try std.mem.concat(s, u8, &.{ shown, OVER }),
-        .why = LOST,
+        .title = try std.mem.concat(s, u8, &.{ shown, if (folder) HOLDS else OVER }),
+        .why = if (folder) "Those of the names it exports are written over." else LOST,
         .yes = "Another name",
-        .no = "Replace",
+        .no = if (folder) "Export there" else "Replace",
         .path = try s.dupe(u8, path),
         .cmd = cmd,
     });

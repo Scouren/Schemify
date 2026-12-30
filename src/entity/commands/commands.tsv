@@ -122,8 +122,10 @@ file.close_schematic	Close	0	0	0	-	Commit	1	Close the active tab.
 file.component_browser	ComponentBrowser	0	0	0	-	View	0	The insert-symbol chooser.
 file.create_new_window_tab	NewWindowTab	0	0	0	-	View	1	New empty schematic in a new tab (xschem "Create new window/tab").
 file.delete_files	DeleteFiles	1	0	0	-	Consent	0	Delete a cell file of the project from disk: chooser, then the same pick again to confirm.
-file.export_cdl	ExportCdl	0	0	0	-	View	1	File → Export CDL netlist: the active cell's netlist in the CDL dialect, leaving the simulator dialect as it is. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<cell>.cdl`.
+file.export_cdl	ExportCdl	0	0	0	-	View	1	File → Export → CDL netlist: the active cell's netlist in the CDL dialect, leaving the simulator dialect as it is. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<cell>.cdl`.
 file.export_project	ExportProject	0	0	0	-	Leaves	1	Pack the project into a zip without its hidden folders, so without an installed kit. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<name>.zip`.
+file.export_virtuoso	ExportVirtuoso	0	0	0	-	Writes	0	Export the active cell and those below it as a `.sfyx` file for Cadence Virtuoso, with a report of what did not cross and what to type there. The argument is the file; the person is asked for it, anybody else gets `.schemify/export/<cell>.sfyx`.
+file.export_xschem	ExportXschem	0	0	0	-	Writes	0	Export the active cell and those below it as xschem drawings, with a report of what did not cross. The argument is the folder; the person is asked for it, anybody else gets `.schemify/export/<cell>-xschem`.
 file.image_export.eps_selection_export	ExportEps	0	0	0	-	Writes	0	Export the selection as Encapsulated PostScript; refused when nothing is selected.
 file.image_export.hierarchical_pdf_ps_export	ExportPdfHier	0	0	0	-	Writes	0	Export the active cell and every schematic below it as a multi-page PDF.
 file.image_export.pdf_ps_export	ExportPdf	0	0	0	-	Writes	0	Export the selection, else the visible area, as PDF.
@@ -131,12 +133,14 @@ file.image_export.pdf_ps_export_full	ExportPdfFull	0	0	0	-	Writes	0	Export the w
 file.image_export.png_export	ExportPng	0	0	0	-	Writes	0	Export the visible canvas as PNG (the CPU raster of `render::Painter`) at the PNG scale (`options.png_export_scale`).
 file.image_export.png_export_full	ExportPngFull	0	0	0	-	Writes	0	Export the whole drawing as PNG: one pixel per schematic unit times the PNG scale.
 file.image_export.svg_export	ExportSvg	0	0	0	-	Writes	0	Export the whole drawing as SVG.
+file.import_virtuoso	ImportVirtuoso	1	0	0	-	Consent	1	Import a `.sfyx` file, which Virtuoso wrote (`SfyExport`), into the project: a chooser for the file.
 file.import_xschem	ImportXschem	1	0	0	-	Consent	1	Make a project of a folder of xschem drawings and open it: a chooser for the folder, then where the project goes.
 file.merge	Merge	0	0	0	-	Commit	0	Insert another cell's schematic attached to the pointer (xschem merge).
 file.open	Open	0	0	0	-	View	1	The open-cell chooser; with an argument (`lib:cell`, a project cell, or a path relative to the project root) opens that cell directly, errors in the status line.
 file.open_most_recent	OpenMostRecent	0	0	0	-	View	1	Reopen the most recently opened file.
 file.open_project	OpenProject	1	0	0	-	Consent	1	Open another project: its folder or a cell file in it, from a chooser that browses folders; a folder that is not there is made.
 file.open_recent	OpenRecent	0	1	0	-	View	1	Reopen entry `<i>` of the recent-files list (`file.open_recent.<i>`).
+file.pull_virtuoso	PullVirtuoso	1	0	0	-	Consent	1	Import a library from a server where Virtuoso runs, over ssh: a dialog for the server, the library and its cells.
 file.quit	Quit	0	0	0	-	Consent	1	Quit.
 file.reload	Reload	0	0	0	-	Commit	0	Reload the active document from disk.
 file.rename	Rename	1	0	0	-	Consent	0	Rename the active cell's file or move it to another folder of the project, and correct the cells that place it: asks for the new path, or takes it as argument.

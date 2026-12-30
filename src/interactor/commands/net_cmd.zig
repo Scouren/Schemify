@@ -79,7 +79,7 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     return true;
 }
 
-/// File → Export CDL netlist: that of the tab's top cell to the file `path`.
+/// File → Export → CDL netlist: that of the tab's top cell to the file `path`.
 pub fn exportCdl(e: *Editor, path: []const u8) Allocator.Error!void {
     toSchematic(e);
     const cdl = ed.dialectIndex("cdl").?;

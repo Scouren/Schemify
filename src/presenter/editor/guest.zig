@@ -199,6 +199,7 @@ fn fields(w: *Writer, a: Allocator, p: *const router.Props) Error!void {
             },
         }
     }
+    if (p.of == .pull) try w.writeAll("set dialog.props.ok label Import\n");
     if (p.of != .search) return;
     try w.writeAll("set dialog.props.ok label Find\nset dialog.props.cancel order 1\n" ++
         "node dialog.props.replace button\n  parent dialog.props.buttons\n" ++
@@ -215,6 +216,7 @@ fn chooseTitle(d: state_rows.DialogRow) []const u8 {
     if (eq(u8, p, "open")) return "Open a cell: type its name, or a path that starts with / or ~";
     if (eq(u8, p, "project")) return "Open a project: its folder, or a cell in it";
     if (eq(u8, p, "import")) return "Import xschem drawings: their folder";
+    if (eq(u8, p, "virtuoso")) return "Import from Virtuoso: the .sfyx file it wrote";
     if (eq(u8, p, "package")) return "Install a package: its .schemify-plugin file";
     if (eq(u8, p, "waves"))
         return "Open a waveform file: pick one, or type the path of a .raw file";

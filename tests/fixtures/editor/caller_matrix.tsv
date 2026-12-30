@@ -374,6 +374,12 @@ file.export_cdl	shbench	run	run	run	run	run
 file.export_project	shcomp	run	run	run	run	run
 file.export_project	shprim	run	run	run	run	run
 file.export_project	shbench	run	run	run	run	run
+file.export_virtuoso	shcomp	run	run	run	run	run
+file.export_virtuoso	shprim	run	run	run	run	run
+file.export_virtuoso	shbench	run	run	run	run	run
+file.export_xschem	shcomp	run	run	run	run	run
+file.export_xschem	shprim	run	run	run	run	run
+file.export_xschem	shbench	run	run	run	run	run
 file.image_export.eps_selection_export	shcomp	run	run	run	run	run
 file.image_export.eps_selection_export	shprim	run	run	run	run	run
 file.image_export.eps_selection_export	shbench	run	run	run	run	run
@@ -395,6 +401,9 @@ file.image_export.png_export_full	shbench	run	run	run	run	run
 file.image_export.svg_export	shcomp	run	run	run	run	run
 file.image_export.svg_export	shprim	run	run	run	run	run
 file.image_export.svg_export	shbench	run	run	run	run	run
+file.import_virtuoso	shcomp	run	file.import_virtuoso: needs you (a click or a key), not a Lua call	file.import_virtuoso: needs you (a click or a key), not the command stream	file.import_virtuoso: needs you (a click or a key), not a plugin	file.import_virtuoso: needs you (a click or a key), not the agent
+file.import_virtuoso	shprim	run	file.import_virtuoso: needs you (a click or a key), not a Lua call	file.import_virtuoso: needs you (a click or a key), not the command stream	file.import_virtuoso: needs you (a click or a key), not a plugin	file.import_virtuoso: needs you (a click or a key), not the agent
+file.import_virtuoso	shbench	run	file.import_virtuoso: needs you (a click or a key), not a Lua call	file.import_virtuoso: needs you (a click or a key), not the command stream	file.import_virtuoso: needs you (a click or a key), not a plugin	file.import_virtuoso: needs you (a click or a key), not the agent
 file.import_xschem	shcomp	run	file.import_xschem: needs you (a click or a key), not a Lua call	file.import_xschem: needs you (a click or a key), not the command stream	file.import_xschem: needs you (a click or a key), not a plugin	file.import_xschem: needs you (a click or a key), not the agent
 file.import_xschem	shprim	run	file.import_xschem: needs you (a click or a key), not a Lua call	file.import_xschem: needs you (a click or a key), not the command stream	file.import_xschem: needs you (a click or a key), not a plugin	file.import_xschem: needs you (a click or a key), not the agent
 file.import_xschem	shbench	run	file.import_xschem: needs you (a click or a key), not a Lua call	file.import_xschem: needs you (a click or a key), not the command stream	file.import_xschem: needs you (a click or a key), not a plugin	file.import_xschem: needs you (a click or a key), not the agent
@@ -413,6 +422,9 @@ file.open_project	shbench	run	file.open_project: needs you (a click or a key), n
 file.open_recent	shcomp	run	run	run	run	run
 file.open_recent	shprim	run	run	run	run	run
 file.open_recent	shbench	run	run	run	run	run
+file.pull_virtuoso	shcomp	run	file.pull_virtuoso: needs you (a click or a key), not a Lua call	file.pull_virtuoso: needs you (a click or a key), not the command stream	file.pull_virtuoso: needs you (a click or a key), not a plugin	file.pull_virtuoso: needs you (a click or a key), not the agent
+file.pull_virtuoso	shprim	run	file.pull_virtuoso: needs you (a click or a key), not a Lua call	file.pull_virtuoso: needs you (a click or a key), not the command stream	file.pull_virtuoso: needs you (a click or a key), not a plugin	file.pull_virtuoso: needs you (a click or a key), not the agent
+file.pull_virtuoso	shbench	run	file.pull_virtuoso: needs you (a click or a key), not a Lua call	file.pull_virtuoso: needs you (a click or a key), not the command stream	file.pull_virtuoso: needs you (a click or a key), not a plugin	file.pull_virtuoso: needs you (a click or a key), not the agent
 file.quit	shcomp	run	run	run	run	run
 file.quit	shprim	run	run	run	run	run
 file.quit	shbench	run	run	run	run	run

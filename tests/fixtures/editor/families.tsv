@@ -124,6 +124,8 @@ file.create_new_window_tab	run_file
 file.delete_files	run_file
 file.export_cdl	run_net
 file.export_project	run_file
+file.export_virtuoso	run_file
+file.export_xschem	run_file
 file.image_export.eps_selection_export	run_file
 file.image_export.hierarchical_pdf_ps_export	run_file
 file.image_export.pdf_ps_export	run_file
@@ -131,12 +133,14 @@ file.image_export.pdf_ps_export_full	run_file
 file.image_export.png_export	run_file
 file.image_export.png_export_full	run_file
 file.image_export.svg_export	run_file
+file.import_virtuoso	run_file
 file.import_xschem	run_file
 file.merge	run_file
 file.open	run_file
 file.open_most_recent	run_file
 file.open_project	run_file
 file.open_recent	run_file
+file.pull_virtuoso	run_file
 file.quit	run_file
 file.reload	run_file
 file.rename	run_file

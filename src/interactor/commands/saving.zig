@@ -112,6 +112,8 @@ pub const Saves = struct {
     recent_path: ?[]u8 = null,
     /// `project.reload` was asked: the app re-reads the manifest and the index.
     project_reload: bool = false,
+    /// That reload says nothing: what asked for it has said more.
+    reload_quiet: bool = false,
     /// When the project's files were last looked at (`disk.look`), and the libraries' folders.
     looked_ms: u64 = 0,
     folders: std.ArrayList(disk.Folder) = .empty,

@@ -7,7 +7,8 @@
 //!   is (a saving document is dirty until its bytes land).
 //! - `switch_to`: another project's folder, or a file in one; the app replaces the project when no
 //!   save is in flight and the person knows what it costs (`asks.beforeSwitch`, `replaceProject`).
-//! - `import`: xschem's drawings are being read (`import_cmd.zig`).
+//! - `import`: xschem's drawings are being read (`import_cmd.zig`); `transfer`: cells go to xschem
+//!   or Virtuoso, or come from there (`transfer_cmd.zig`).
 //! - `renames`: a cell file's new path (`rename.zig`), once no save is in flight.
 //! - `removes`, `list_raw`/`raw`: Delete files, and the waves chooser's `*.raw` listing (the
 //!   deck chooser's rule decks, from the project and the kit's `libs.tech`).
@@ -28,6 +29,7 @@ const export_cmd = @import("export_cmd.zig");
 const rename = @import("rename.zig");
 const sim_follow = @import("sim_follow.zig");
 const import_cmd = @import("import_cmd.zig");
+const transfer_cmd = @import("transfer_cmd.zig");
 const Editor = ed.Editor;
 
 /// Files a chooser lists at most.
@@ -62,6 +64,7 @@ pub const Pending = struct {
     wait: ?[]const u8 = null,
     switch_to: ?Switch = null,
     import: ?import_cmd.Running = null,
+    transfer: ?transfer_cmd.Running = null,
     /// Image exports and the project archive (`export_cmd.zig`).
     exports: export_cmd.Queue = .{},
 
@@ -79,6 +82,7 @@ pub const Pending = struct {
             x.task.deinit(); // waits for it
             gpa.free(x.out);
         }
+        if (p.transfer) |*x| x.deinit(gpa);
         p.exports.deinit(gpa);
         p.* = undefined;
     }
@@ -104,7 +108,7 @@ pub const Pending = struct {
     pub fn busy(p: *const Pending) bool {
         assert(p.removes.items.len <= 1 << 16);
         return p.removes.items.len > 0 or p.renames.items.len > 0 or p.list_raw or
-            p.wait != null or p.import != null or p.exports.busy();
+            p.wait != null or p.import != null or p.transfer != null or p.exports.busy();
     }
 };
 
@@ -173,6 +177,7 @@ pub fn answer(e: *Editor, io: std.Io) Allocator.Error!void {
         try listRaw(e, io);
     }
     try import_cmd.poll(e, io);
+    try transfer_cmd.poll(e, io);
     try export_cmd.answer(e, io);
 }
 

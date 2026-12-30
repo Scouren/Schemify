@@ -325,7 +325,8 @@ pub fn projectReload(e: *Editor) Allocator.Error!bool {
 pub fn projectReloaded(e: *Editor, dirs: []const ?[]const u8) Allocator.Error!void {
     assert(dirs.len == e.project.libs.rows.len);
     try e.session.setLibDirs(e.gpa, dirs);
-    try e.sayf("project reloaded: {d} libraries", .{dirs.len - 1});
+    if (!e.saves.reload_quiet) try e.sayf("project reloaded: {d} libraries", .{dirs.len - 1});
+    e.saves.reload_quiet = false;
     try librariesChanged(e);
 }
 
