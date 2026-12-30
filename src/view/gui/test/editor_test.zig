@@ -348,6 +348,28 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
     try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
 }
 
+test "a divider under the hand builds the rows in sight, and every row once it is let go" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    const s = try openBy(&app, "activity.explorer");
+    const r = try rectOf(&s, sc, "explorer.cell.box");
+    const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
+    var rec: [512]u8 = undefined;
+    const held = DRAG ++ "pointer {d} {d}\nframe\npointer {d} {d}\nframe\n";
+    const up = [_]f32{ at[1] - 20, at[1] - 30 };
+    const drag = try std.fmt.bufPrint(&rec, held, .{ at[0], at[1], at[0], up[0], at[0], up[1] });
+    _ = try replay.run(&app, drag);
+    try t.expect(sc.chrome.resized);
+    try t.expect(!sc.chrome.fresh);
+    var buf: [128]u8 = undefined;
+    const pointer = "frame\nviewport 800 600\npointer {d} {d}\nframe\n";
+    _ = try replay.run(&app, try std.fmt.bufPrint(&buf, pointer, .{ at[0], up[1] }));
+    try t.expect(!sc.chrome.resized);
+}
+
 test "a dragged divider is where it was left after a restart, and only that one is saved" {
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();

@@ -114,11 +114,11 @@ pub const Chrome = struct {
     grab: f32 = 0,
     /// The box that scrolls sideways: how far it is, and how wide its rows are (`scroll.sideEnd`).
     side: struct { off: f32 = 0, wide: f32 = 0 } = .{},
-    /// This frame shows rows no earlier one measured (the UI was composed, the window or a
-    /// divider moved): every row is built. Else a scroll pane builds the rows it shows
+    /// This frame shows rows no earlier one measured (the UI was composed, the window was sized
+    /// or a divider let go): every row is built. Else a scroll pane builds the rows it shows
     /// (`culled`). The app sets it; a host that never does builds every row.
     fresh: bool = true,
-    /// A divider was dragged this frame: the next one is `fresh`.
+    /// A divider moved: the first frame with the button up is `fresh`.
     resized: bool = false,
     /// A frame ran past the context's limits and that was logged (once).
     full_warned: bool = false,

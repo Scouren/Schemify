@@ -417,8 +417,10 @@ pub const Screen = struct {
         _ = s.arena.reset(.retain_capacity);
         const same = std.meta.eql(s.shown_size, in.viewport) and s.shown_scale == in.scale;
         s.settled = @intFromBool(same);
-        s.chrome.fresh = s.chrome.resized or !same; // or composed, below
-        s.chrome.resized = false;
+        // A dragged divider's rows out of sight are measured again once it is let go: every row
+        // of a long list is work for each frame of the drag. Or composed, below.
+        s.chrome.fresh = !same or (s.chrome.resized and !in.buttons.left);
+        s.chrome.resized = s.chrome.resized and in.buttons.left;
         if (s.ed.theme.reload) try boot.loadThemes(s, s.arena.allocator(), null);
         const keys = if (s.ed.cfg) |c| c.table.keymaps_epoch else null;
         if (s.ed.theme.stale or compose.lookOf(s) != s.composed_look or keys != s.keymaps_epoch) {
