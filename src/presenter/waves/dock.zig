@@ -444,7 +444,7 @@ pub const Dock = struct {
         const bottom = d.lanes.items[d.lanes.items.len - 1].rect[3];
         const x0 = in.plot.vars[0];
         var ticks: [TICKS_MAX]f64 = undefined;
-        const want: usize = @max(2, @as(usize, @intFromFloat((d.x_px[1] - d.x_px[0]) / 90)));
+        const want: usize = @max(4, @as(usize, @intFromFloat((d.x_px[1] - d.x_px[0]) / 90)));
         const xticks = if (d.x_log and d.x_range[1] >= d.x_range[0] * 10)
             decadeTicks(d.x_range[0], d.x_range[1], &ticks)
         else
