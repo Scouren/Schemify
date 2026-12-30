@@ -101,6 +101,8 @@ const Job = struct {
     id: u32,
     /// How long it may be the one its plugin works on.
     limit_ms: i64,
+    /// The call that wants its plugin after a `short` one waits for it (`startShort`).
+    kind: enum { long, short } = .long,
     running: bool = true,
     ok: bool = true,
     text: []u8 = &.{},
@@ -408,6 +410,7 @@ pub const Host = struct {
 
     pub const startTool = jobs.startTool;
     pub const startToolFor = jobs.startToolFor;
+    pub const startShort = jobs.startShort;
     pub const pollTool = jobs.pollTool;
     pub const stopTool = jobs.stopTool;
     pub const callTool = jobs.callTool;

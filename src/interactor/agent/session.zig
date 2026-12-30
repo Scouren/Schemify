@@ -2,7 +2,8 @@
 //! the one tool door (`Harness.call`), on the window's frame, as the editor's own thread. A call
 //! that must be asked about is put to the person at their agent (`mcp.elicit`); one that started a
 //! long job is held a while, so a short simulation is one answer and not two; one whose plugin is
-//! still starting is made again once that is up, so the window does not wait for it.
+//! still starting, or works on it (`tools/away.zig`), is made again after that, and those behind it
+//! wait their turn: the window waits for neither.
 //!
 //! Spine: `frame` = messages → calls → settle what waits. Every reply passes the door, which
 //! scrubs kit text and caps it. Pinned while the server runs. Allocation failure is the only error.
@@ -13,6 +14,7 @@ const Allocator = std.mem.Allocator;
 const json = @import("../../entity/json/json.zig");
 const mcp = @import("../../entity/agent/mcp.zig");
 const harness = @import("../harness/harness.zig");
+const away = harness.away;
 const platform = @import("../platform/platform.zig");
 const server_mod = @import("server.zig");
 const Harness = harness.Harness;
@@ -98,7 +100,8 @@ pub const Session = struct {
             s.listed = epochOf(h);
             try s.server.setTools(try listOf(s.gpa, h));
         }
-        if (s.again.items.len > 0 and !early(h).starting) {
+        try away.step(h);
+        if (s.again.items.len > 0 and !away.early(h).starting) {
             var calls = s.again;
             s.again = .empty;
             defer calls.deinit(s.gpa);
@@ -114,12 +117,14 @@ pub const Session = struct {
         }
         s.inbox.clearRetainingCapacity();
         try s.settle(h);
+        h.away.clear();
     }
 
     /// How soon the next frame is due (ms) for the calls and clients there are.
     // ponytail: a timer, since LCGF has no wake a worker thread may call; with one the window
     // would sleep until a message came.
-    pub fn wakeMs(s: *const Session) u32 {
+    pub fn wakeMs(s: *const Session, h: *const Harness) u32 {
+        if (h.away.run != null) return 10; // a plugin's short tool is about to answer
         return if (s.open) 50 else 1000;
     }
 
@@ -136,10 +141,18 @@ pub const Session = struct {
         return out.toOwnedSlice(gpa);
     }
 
-    /// What came too early for a plugin that is starting.
-    fn early(h: *const Harness) harness.ports.Early {
-        const door = h.ports.plugin orelse return .{};
-        return if (door.early) |f| f(door.ctx) else .{};
+    /// Names the call `id` of `peer` for as long as it waits (`Away.caller`): never 0.
+    fn callerOf(peer: u32, id: []const u8) u64 {
+        return std.hash.Wyhash.hash(peer, id) | 1;
+    }
+
+    /// Keeps message `text` of `peer`, a call `id`, to be made after those that wait.
+    fn later(s: *Session, peer: u32, id: []const u8, text: []const u8) Allocator.Error!void {
+        try s.again.ensureUnusedCapacity(s.gpa, 1);
+        const own = try s.gpa.dupe(u8, id);
+        errdefer s.gpa.free(own);
+        const copy = try s.gpa.dupe(u8, text);
+        s.again.appendAssumeCapacity(.{ .peer = peer, .id = own, .text = copy });
     }
 
     fn forget(s: *Session, x: Again) void {
@@ -174,6 +187,8 @@ pub const Session = struct {
             return s.cancel(h, peer, id.items);
         }
         const id = try mcp.idOf(a, &t, root) orelse return;
+        // Calls run in order: a run sees the edit that was sent before it.
+        if (s.again.items.len > 0) return s.later(peer, id, text);
         const wire = if (t.get(params, "name")) |n| t.asStr(n) orelse "" else "";
         var given: std.ArrayList(u8) = .empty;
         if (t.get(params, "arguments")) |n| {
@@ -192,16 +207,14 @@ pub const Session = struct {
             try json.write(&t, n, a, &token);
         h.policy.private = try harness.design.privacy(h, a) == .private;
         const next = h.tasks.next;
-        const before = early(h).calls;
+        const before = away.early(h).calls;
+        h.away.caller = callerOf(peer, id);
+        defer h.away.caller = 0;
         const r = try h.call(a, row.name, args);
         // It changed nothing, and its answer is another once the plugin is up. An ask is no answer.
         const same = r == .err or (r == .done and row.effect == .read);
-        if (same and early(h).calls != before) {
-            try s.again.ensureUnusedCapacity(s.gpa, 1);
-            const own = try s.gpa.dupe(u8, id);
-            errdefer s.gpa.free(own);
-            const copy = try s.gpa.dupe(u8, text);
-            return s.again.appendAssumeCapacity(.{ .peer = peer, .id = own, .text = copy });
+        if (same and away.early(h).calls != before) {
+            return s.later(peer, id, text);
         }
         const waits: u32 = if (r != .done) 0 else if (std.mem.eql(u8, row.name, "task.status"))
             try runningOf(h, a, args)
@@ -291,14 +304,21 @@ pub const Session = struct {
         const i = for (s.held.items, 0..) |c, i| {
             if (c.on == .ask and c.on.ask == ask and c.peer == peer) break i;
         } else return;
-        if (yes and early(h).starting) { // perhaps the one it needs: `settle` runs it
+        if (yes and away.early(h).starting) { // perhaps the one it needs: `settle` runs it
             s.held.items[i].yes = true;
+            return;
+        }
+        const next = h.tasks.next;
+        const before = away.early(h).calls;
+        h.away.caller = callerOf(peer, s.held.items[i].id);
+        defer h.away.caller = 0;
+        const r = try h.answer(a, ask, yes);
+        if (r == .err and away.early(h).calls != before) {
+            s.held.items[i].yes = true; // `settle` answers it again
             return;
         }
         const c = s.held.orderedRemove(i);
         defer s.free(c);
-        const next = h.tasks.next;
-        const r = try h.answer(a, ask, yes);
         const waits = if (h.tasks.next > next) h.tasks.next - 1 else 0;
         try s.reply(h, a, .{ .peer = peer, .id = c.id, .token = c.token }, r, waits);
     }
@@ -343,7 +363,7 @@ pub const Session = struct {
         var i: usize = 0;
         while (i < s.held.items.len) {
             const c = &s.held.items[i];
-            if (c.on == .ask and (!c.yes or early(h).starting)) {
+            if (c.on == .ask and (!c.yes or away.early(h).starting)) {
                 i += 1;
                 continue;
             }
@@ -352,8 +372,10 @@ pub const Session = struct {
             const a = arena.allocator();
             const task = switch (c.on) {
                 .task => |id| id,
-                .ask => |id| { // held again or answered: gone from here either way
+                .ask => |id| {
+                    const n = s.held.items.len;
                     try s.answered(h, a, c.peer, id, true);
+                    if (s.held.items.len == n) i += 1; // it waits on
                     continue;
                 },
             };

@@ -13,6 +13,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const json = @import("../../../entity/json/json.zig");
+const platform = @import("../../platform/platform.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const doc = @import("../../../entity/doc/doc.zig");
 const elab = @import("../../../entity/elab/elab.zig");
@@ -111,11 +112,10 @@ pub fn stage(h: *Harness, a: Allocator, args: Args) Allocator.Error!Reply {
         .hints = if (args.list("hints").len > 0) try strs(a, args, "hints") else null,
     };
     const keep = std.mem.eql(u8, args.optStr("layout") orelse "keep", "keep");
-    return stagePatch(h, a, args.str("cell"), patch, args.str("label"), keep, &.{});
+    return stagePatch(h, a, args.str("cell"), patch, args.str("label"), keep);
 }
 
-/// Stages `patch` of cell `rel`: `netlist.stage` and `netlist.import` (whose subcircuits may
-/// hold more lines than one tool argument's list).
+/// Stages `patch` of cell `rel` (`change`).
 pub fn stagePatch(
     h: *Harness,
     a: Allocator,
@@ -123,44 +123,63 @@ pub fn stagePatch(
     patch: lines.Patch,
     label: []const u8,
     keep: bool,
-    siblings: []const cell_mod.Sibling,
 ) Allocator.Error!Reply {
+    return switch (try change(h, a, rel, patch, keep, &.{})) {
+        .ok => |c| staged(h, a, label, rel, c.ops, c.card),
+        .err => |why| .{ .err = why },
+    };
+}
+
+/// A checked change of a cell: the op lines, and what its card says.
+pub const Change = struct { ops: []const u8, card: []const u8 };
+pub const ChangeRes = platform.Res(Change);
+
+/// `patch` of cell `rel`, checked and drawn; nothing is staged. `siblings` are cells staged with
+/// it (`netlist.import`).
+pub fn change(
+    h: *Harness,
+    a: Allocator,
+    rel: []const u8,
+    patch: lines.Patch,
+    keep: bool,
+    siblings: []const cell_mod.Sibling,
+) Allocator.Error!ChangeRes {
     assert(rel.len > 0);
     var l = switch (try cell_mod.loadWith(h, a, rel, siblings)) {
         .ok => |l| l,
         .err => |e| return .{ .err = e },
     };
     defer l.deinit(h.gpa);
-    if (patch.hints) |hs| if (try draw.hints.check(a, hs)) |why| return fail(a, "{s}", .{why});
+    if (patch.hints) |hs| if (try draw.hints.check(a, hs)) |why| return no(a, "{s}", .{why});
     const p = switch (try lines.apply(a, &l.cell, &patch)) {
         .ok => |p| p,
-        .err => |e| return fail(a, "{s}", .{e}),
+        .err => |e| return no(a, "{s}", .{e}),
     };
-    if (try cell_mod.checkLines(a, &l, &p)) |why| return fail(a, "{s}", .{why});
+    if (try cell_mod.checkLines(a, &l, &p)) |why| return no(a, "{s}", .{why});
     var ops: Out = .empty;
     var card: Out = .empty;
     const kind = lines.classify(&l.cell, &p);
     if (!kind.contains(.topology) and keep) {
         if (try draw.diff.quickOps(a, &l.sheet, &l.cell, &p, &ops, true)) |why| {
-            return fail(a, "{s}", .{why});
+            return no(a, "{s}", .{why});
         }
         try card.print(a, "{s} only; no redraw", .{quickWord(kind)});
     } else {
         if (patch.ports != null) if (try draw.symbol_gen.check(a, p.cell.ports)) |why| {
-            return fail(a, "{s}", .{why});
+            return no(a, "{s}", .{why});
         };
         const gone = try removedPorts(a, &l.cell, &p.cell);
-        if (try parentsUsing(h, a, &l, gone)) |why| return fail(a, "{s}", .{why});
-        if (p.cell.lines.len > cell_mod.DEVICES_MAX) return fail(a, "{d} devices: more than a " ++
+        if (try parentsUsing(h, a, &l, gone)) |why| return no(a, "{s}", .{why});
+        if (p.cell.lines.len > cell_mod.DEVICES_MAX) return no(a, "{d} devices: more than a " ++
             "foreground redraw draws ({d})", .{ p.cell.lines.len, cell_mod.DEVICES_MAX });
-        if (p.cell.lines.len == 0) return fail(a, "the cell would have no instance left to " ++
+        if (p.cell.lines.len == 0) return no(a, "the cell would have no instance left to " ++
             "draw: give at least one in `set`", .{});
         switch (try redraw.run(h, a, &l, &p, keep, &ops, &card)) {
             .ok => {},
-            .err => |e| return fail(a, "{s}", .{e}),
+            .err => |e| return no(a, "{s}", .{e}),
         }
     }
-    return staged(h, a, label, rel, ops.items, card.items);
+    return .{ .ok = .{ .ops = ops.items, .card = card.items } };
 }
 
 /// The cell's port names that `new` no longer has.
@@ -275,7 +294,7 @@ fn quickWord(k: lines.Kind) []const u8 {
 }
 
 /// Stages `ops` through the port and answers the card.
-fn staged(
+pub fn staged(
     h: *Harness,
     a: Allocator,
     why_label: []const u8,
@@ -306,6 +325,10 @@ fn lineCount(text: []const u8) usize {
 }
 
 fn fail(a: Allocator, comptime f: []const u8, args: anytype) Allocator.Error!Reply {
+    return .{ .err = (try no(a, f, args)).err };
+}
+
+fn no(a: Allocator, comptime f: []const u8, args: anytype) Allocator.Error!ChangeRes {
     return .{ .err = try std.fmt.allocPrint(a, "netlist.stage: " ++ f, args) };
 }
 

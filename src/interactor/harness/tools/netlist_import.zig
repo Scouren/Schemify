@@ -93,18 +93,26 @@ pub fn run(h: *Harness, a: Allocator, args: Args) Allocator.Error!Reply {
     const order = (try leavesFirst(a, got.subs)) orelse
         return fail(a, "the subcircuits instantiate each other in a cycle", .{});
     var staged: std.ArrayList([]const u8) = .empty;
-    var siblings: std.ArrayList(cell_mod.Sibling) = .empty;
     var gaps: std.ArrayList([]const u8) = .empty;
     try gaps.appendSlice(a, got.gaps[0..@min(got.gaps.len, GAPS_MAX)]);
-    for (order) |k| {
+    // Every drawing before the first stage: a call that has to come again for one left nothing.
+    var siblings: std.ArrayList(cell_mod.Sibling) = .empty;
+    const changes = try a.alloc(nl.Change, order.len);
+    for (order, changes) |k, *c| {
         const sub = got.subs[k];
         const cell = try cellPath(a, dir, sub.name, ".shcomp");
-        const r = try stageSub(h, a, sub, cell, siblings.items);
-        if (r == .err) return fail(a, "{s}: {s} ({d} cells before it stay staged: reject them)", .{
-            cell, r.err, staged.items.len,
-        });
-        try staged.append(a, cell);
+        c.* = switch (try drawSub(h, a, sub, cell, siblings.items)) {
+            .ok => |x| x,
+            .err => |why| return fail(a, "{s}: {s}", .{ cell, why }),
+        };
         try siblings.append(a, .{ .rel = cell, .ports = sub.ports });
+    }
+    for (order, siblings.items, changes) |k, sib, c| {
+        const label = try std.fmt.allocPrint(a, "import {s}", .{got.subs[k].name});
+        const r = try nl.staged(h, a, label, sib.rel, c.ops, c.card);
+        const left = "{s}: {s} ({d} cells before it stay staged: reject them)";
+        if (r == .err) return fail(a, left, .{ sib.rel, r.err, staged.items.len });
+        try staged.append(a, sib.rel);
     }
     var bench_path: []const u8 = "";
     if (has_top) {
@@ -530,22 +538,21 @@ fn visit(
     return true;
 }
 
-/// Stages one subcircuit as cell `cell` through `netlist.stage`'s own path.
-fn stageSub(
+/// One subcircuit as cell `cell`, through `netlist.stage`'s own path.
+fn drawSub(
     h: *Harness,
     a: Allocator,
     sub: Sub,
     cell: []const u8,
     siblings: []const cell_mod.Sibling,
-) Allocator.Error!Reply {
+) Allocator.Error!nl.ChangeRes {
     if (sub.lines.len == 0) return .{ .err = "it has no device card to draw" };
     if (sub.ports.len == 0) return .{ .err = "it has no port" };
     const ports = try a.alloc([]const u8, sub.ports.len);
     for (ports, sub.ports) |*o, p| o.* = try std.fmt.allocPrint(a, "{s}:{s}", .{ p[0], p[1] });
     const hints = if (sub.hints.len > 0) sub.hints else null;
     const patch: draw.lines.Patch = .{ .set = sub.lines, .ports = ports, .hints = hints };
-    const label = try std.fmt.allocPrint(a, "import {s}", .{sub.name});
-    return nl.stagePatch(h, a, cell, patch, label, true, siblings);
+    return nl.change(h, a, cell, patch, true, siblings);
 }
 
 /// Stages the top level as a new bench holding it in a `code netlist spice` block.

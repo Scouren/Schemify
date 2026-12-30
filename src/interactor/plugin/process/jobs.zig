@@ -52,6 +52,26 @@ pub fn startToolFor(
     return begin(h, i, name, args, ms);
 }
 
+/// `startTool` of a short tool, which `callTool` would wait for: refused as there while a long job
+/// runs, stopped after as long.
+pub fn startShort(
+    h: *Host,
+    i: usize,
+    name: []const u8,
+    args: []const u8,
+) Allocator.Error!platform.Res(u32) {
+    h.lock.lockUncancelable(h.io);
+    defer h.lock.unlock(h.io);
+    const p = h.plugins.items[i];
+    pump(h, p, 0, null);
+    for (p.jobs.items) |j| if (j.running and j.kind == .long) return .{ .err = BUSY };
+    const got = try begin(h, i, name, args, h.tool_ms);
+    if (got == .ok) p.jobs.items[p.jobs.items.len - 1].kind = .short;
+    return got;
+}
+
+const BUSY = "busy: wait for the running task (task.list)";
+
 /// Sends the call; lock held.
 fn begin(
     h: *Host,
@@ -162,9 +182,11 @@ pub fn callTool(
         h.lock.lockUncancelable(h.io);
         defer h.lock.unlock(h.io);
         pump(h, p, 0, null); // a job that has answered does not count
-        for (p.jobs.items) |j| if (j.running) {
-            return .{ .err = "busy: wait for the running task (task.list)" };
-        };
+        for (0..p.jobs.items.len) |k| {
+            const j = p.jobs.items[k]; // `pump` takes none away
+            if (j.running and j.kind == .short) pump(h, p, h.tool_ms, j.id);
+            if (p.jobs.items[k].running) return .{ .err = BUSY };
+        }
         const got = try begin(h, i, name, args, h.job_ms);
         if (got == .err) return .{ .err = got.err };
         pump(h, p, h.tool_ms, got.ok);

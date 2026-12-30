@@ -377,10 +377,16 @@ fn stageCell(
     var ops: Out = .empty;
     try insertVars(a, &ops, "param", vars.items);
     const label = try std.fmt.allocPrint(a, "{s} from the library (agent)", .{e.name});
+    const patch: draw.lines.Patch = .{ .set = set.items, .ports = ports.items };
+    // Drawn before anything is staged: a call that has to come again for it left nothing.
+    const held: cell_mod.Sibling = .{ .rel = path, .ops = ops.items };
+    const change = switch (try nl.change(h, a, path, patch, true, &.{held})) {
+        .ok => |c| c,
+        .err => |why| return fail(a, "{s}", .{why}),
+    };
     const door = h.ports.stage.?;
     if (try door.run(door.ctx, path, ops.items, label)) |why| return fail(a, "{s}", .{why});
-    const patch: draw.lines.Patch = .{ .set = set.items, .ports = ports.items };
-    const drawn = try nl.stagePatch(h, a, path, patch, label, true, &.{});
+    const drawn = try nl.staged(h, a, label, path, change.ops, change.card);
     if (drawn == .err) return fail(a, "{s} (the variables of {s} are staged: tell the person to " ++
         "reject them)", .{ drawn.err, path });
     var o = try reply.Obj.begin(a);

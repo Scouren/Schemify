@@ -181,6 +181,7 @@ pub fn wirePorts(
             .ctx = sc.host.?,
             .call = doors.pluginCall,
             .start = doors.pluginStart,
+            .short = doors.pluginShort,
             .poll = doors.pluginPoll,
             .ready = doors.pluginReady,
             .early = doors.pluginEarly,

@@ -335,6 +335,15 @@ pub const Plugin = struct {
         package: u32,
         ticket: u32,
     ) Allocator.Error!?platform.Res([]const u8) = null,
+    /// `start` of a short tool: it is stopped as soon as `call` would stop it, and refused while a
+    /// job of its package runs. Null: every short tool is `call`ed.
+    short: ?*const fn (
+        ctx: *anyopaque,
+        a: Allocator,
+        package: u32,
+        name: []const u8,
+        args: []const u8,
+    ) Allocator.Error!platform.Res(u32) = null,
     /// Whether a call of `package` waits for nothing but its answer: its child is up; or why that
     /// could not start. One that does not run is started, and `early` counts the call. Null: `call`
     /// waits for it.

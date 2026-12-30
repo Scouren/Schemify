@@ -14,6 +14,7 @@ const json = @import("../../../entity/json/json.zig");
 const platform = @import("../../platform/platform.zig");
 const call_mod = @import("call.zig");
 const provider = @import("provider.zig");
+const away = @import("away.zig");
 const Harness = call_mod.Harness;
 const Out = std.ArrayList(u8);
 
@@ -72,8 +73,8 @@ pub const SVG = ".schemify/draw/drawing.svg";
 
 const Got = struct { placement: []const u8, report: []const u8 };
 
-/// Writes the deck and `inputs` into the draw directory, has the draw plugin place it, reads
-/// `placement.json` and `report.json` back.
+/// Has the draw plugin place the deck and `inputs`, handed over in the draw directory, and gives
+/// back `placement.json` and `report.json`.
 fn drawn(
     h: *Harness,
     a: Allocator,
@@ -82,24 +83,31 @@ fn drawn(
     svg: bool,
 ) Allocator.Error!platform.Res(Got) {
     const io = h.ports.ctx.?.io;
-    const dir_path = try std.fs.path.join(a, &.{ h.ports.root, ".schemify", "draw" });
-    var dir = openDir(io, dir_path) catch |e| return .{ .err = try ioText(a, dir_path, e) };
+    const path = try std.fs.path.join(a, &.{ h.ports.root, ".schemify", "draw" });
+    var dir = openDir(io, path) catch |e| return .{ .err = try ioText(a, path, e) };
     defer dir.close(io);
-    const files = [_][2][]const u8{
-        .{ "symbols.json", if (inputs) |i| i[0] else "{}" },
-        .{ "start.json", if (inputs) |i| i[1] else "{}" },
-        .{ "draw.py", script },
+    const files: away.Files = .{
+        .dir = Io.Dir.cwd().realPathFileAlloc(io, path, a) catch path,
+        .in = &.{
+            .{ "symbols.json", if (inputs) |i| i[0] else "{}" },
+            .{ "start.json", if (inputs) |i| i[1] else "{}" },
+            .{ "draw.py", script },
+        },
+        .out = if (svg) &BACK else BACK[0..2],
     };
-    for (files) |f| dir.writeFile(io, .{ .sub_path = f[0], .data = f[1] }) catch |e|
-        return .{ .err = try ioText(a, f[0], e) };
-    const abs = Io.Dir.cwd().realPathFileAlloc(io, dir_path, a) catch dir_path;
-    const opts: Opts = .{ .svg = svg, .symbols = inputs != null };
-    if (try callDraw(h, a, abs, opts)) |why| return .{ .err = why };
-    const placement = dir.readFileAlloc(io, "placement.json", a, .limited(64 << 20)) catch |e|
-        return .{ .err = try ioText(a, "placement.json", e) };
-    const report = dir.readFileAlloc(io, "report.json", a, .limited(64 << 20)) catch "";
-    return .{ .ok = .{ .placement = placement, .report = report } };
+    const got = switch (try callDraw(h, a, files, .{ .svg = svg, .symbols = inputs != null })) {
+        .ok => |x| x.files,
+        .err => |why| return .{ .err = why },
+    };
+    if (got[0].len == 0) return .{ .err = "the drawing plugin wrote no placement.json" };
+    // Another drawing may have begun since: the picture is this call's again.
+    if (svg) dir.writeFile(io, .{ .sub_path = BACK[2], .data = got[2] }) catch |e|
+        return .{ .err = try ioText(a, BACK[2], e) };
+    return .{ .ok = .{ .placement = got[0], .report = got[1] } };
 }
+
+/// The files the plugin writes; the last is a preview's picture.
+const BACK = [_][]const u8{ "placement.json", "report.json", "drawing.svg" };
 
 /// What one request asks of the draw plugin besides the deck.
 const Opts = struct {
@@ -111,27 +119,30 @@ const Opts = struct {
 
 const NO_PROVIDER = "no plugin provides draw (the built-in drawing plugin is not running)";
 
-/// Has the plugin that provides `draw` draw the deck prepared in `dir` (absolute); null when it
-/// wrote its files there, else why not. The plugin process is the warm worker: it stays up between
-/// calls, and the host kills it when one call passes its deadline. A line of the protocol is 64
-/// KiB, so the data goes by file, not by line.
-fn callDraw(h: *Harness, a: Allocator, dir: []const u8, opts: Opts) Allocator.Error!?[]const u8 {
-    assert(std.fs.path.isAbsolute(dir));
+/// Has the plugin that provides `draw` draw the deck of `files`. The plugin process is the warm
+/// worker: it stays up between calls, and the host kills it when one call passes its deadline.
+fn callDraw(h: *Harness, a: Allocator, files: away.Files, opts: Opts) Allocator.Error!away.Res {
+    assert(std.fs.path.isAbsolute(files.dir));
     const door = h.ports.plugin orelse
-        return "no plugin host is running (the drawing engine is a plugin)";
-    const found = provider.find(h, "draw") orelse return NO_PROVIDER;
+        return .{ .err = "no plugin host is running (the drawing engine is a plugin)" };
+    const found = provider.find(h, "draw") orelse return .{ .err = NO_PROVIDER };
     const program = h.ports.draw_program;
     var args: Out = .empty;
     try args.appendSlice(a, "{\"dir\":");
-    try json.writeStr(dir, a, &args);
+    try json.writeStr(files.dir, a, &args);
     try args.appendSlice(a, ",\"program\":");
     if (program.len == 0) try args.appendSlice(a, "null") else try json.writeStr(program, a, &args);
     try args.print(a, ",\"svg\":{s},\"symbols\":{s}}}", .{
         if (opts.svg) "true" else "false", if (opts.symbols) "true" else "false",
     });
-    return switch (try provider.call(h, a, door, found.package, found.tool.name, args.items)) {
-        .ok => null,
-        .err => |why| try std.fmt.allocPrint(a, "the draw job failed: {s}", .{why}),
+    return switch (try provider.callWith(h, a, door, .{
+        .package = found.package,
+        .name = found.tool.name,
+        .body = args.items,
+        .files = files,
+    })) {
+        .ok => |x| .{ .ok = x },
+        .err => |why| .{ .err = try std.fmt.allocPrint(a, "the draw job failed: {s}", .{why}) },
     };
 }
 

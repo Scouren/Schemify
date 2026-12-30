@@ -10,6 +10,7 @@ const platform = @import("../../platform/platform.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const call_mod = @import("call.zig");
 const ports = @import("ports.zig");
+const away = @import("away.zig");
 const Harness = call_mod.Harness;
 const Tool = toolcenter.Tool;
 
@@ -45,8 +46,7 @@ pub fn warm(h: *const Harness, t: *const Tool) void {
 /// again (`agent/session.zig`), so an agent rarely reads it.
 const STARTS = "its plugin is starting: make the call again in a moment";
 
-/// One call of package `package`'s tool `name` with JSON `body`, under the next call id; what it
-/// read of a kit is learned. The frame waits for the answer, but not for the plugin's start.
+/// One call of package `package`'s tool `name` with JSON `body` (`callWith`).
 pub fn call(
     h: *Harness,
     a: Allocator,
@@ -55,15 +55,25 @@ pub fn call(
     name: []const u8,
     body: []const u8,
 ) Allocator.Error!platform.Res([]const u8) {
-    if (door.ready) |ready| switch (ready(door.ctx, package)) {
+    return switch (try callWith(h, a, door, .{ .package = package, .name = name, .body = body })) {
+        .ok => |x| .{ .ok = x.text },
+        .err => |why| .{ .err = why },
+    };
+}
+
+/// One call; what it read of a kit is learned. The frame does not wait for the plugin's start, nor
+/// for its answer where the caller can come again (`away.zig`).
+pub fn callWith(
+    h: *Harness,
+    a: Allocator,
+    door: ports.Plugin,
+    c: away.Call,
+) Allocator.Error!away.Res {
+    if (door.ready) |ready| switch (ready(door.ctx, c.package)) {
         .ok => |now| if (!now) return .{ .err = STARTS },
         .err => |why| return .{ .err = try a.dupe(u8, why) },
     };
-    const id = h.next_id;
-    h.next_id += 1;
-    const got = try door.call(door.ctx, a, package, id, name, body);
-    try learn(h, a, door, package);
-    return got;
+    return away.call(h, a, door, c);
 }
 
 /// The kit-learn hook: the kit files package `package`'s guest read since the last time are

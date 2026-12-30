@@ -9,6 +9,7 @@ const harness = @import("../harness/harness.zig");
 const server = @import("server.zig");
 const Session = @import("session.zig").Session;
 const toolcenter = @import("../../entity/toolcenter/toolcenter.zig");
+const away = harness.away;
 
 const World = struct {
     arena: std.heap.ArenaAllocator,
@@ -247,4 +248,175 @@ test "a call whose plugin is starting is answered once it is up, and one asked a
         while (w.s.again.items.len > 0) try w.s.frame(&w.h);
         try t.expectEqual(1, late.calls);
     }
+}
+
+/// A plugin host whose short tool answers when the test says so: `{"n":<calls>}`.
+const Slow = struct {
+    done: bool = false,
+    calls: u32 = 0,
+    /// Calls the window waited for.
+    waited: u32 = 0,
+
+    fn call(
+        ctx: *anyopaque,
+        a: std.mem.Allocator,
+        _: u32,
+        _: u32,
+        _: []const u8,
+        _: []const u8,
+    ) std.mem.Allocator.Error!platform.Res([]const u8) {
+        const l: *Slow = @ptrCast(@alignCast(ctx));
+        l.calls += 1;
+        l.waited += 1;
+        return .{ .ok = try std.fmt.allocPrint(a, "{{\"n\":{d}}}", .{l.calls}) };
+    }
+
+    fn short(
+        ctx: *anyopaque,
+        _: std.mem.Allocator,
+        _: u32,
+        _: []const u8,
+        _: []const u8,
+    ) std.mem.Allocator.Error!platform.Res(u32) {
+        const l: *Slow = @ptrCast(@alignCast(ctx));
+        l.calls += 1;
+        l.done = false;
+        return .{ .ok = l.calls };
+    }
+
+    fn poll(
+        ctx: *anyopaque,
+        a: std.mem.Allocator,
+        _: u32,
+        ticket: u32,
+    ) std.mem.Allocator.Error!?platform.Res([]const u8) {
+        const l: *Slow = @ptrCast(@alignCast(ctx));
+        std.debug.assert(ticket == l.calls); // one at a time
+        if (!l.done) return null;
+        return .{ .ok = try std.fmt.allocPrint(a, "{{\"n\":{d}}}", .{ticket}) };
+    }
+
+    fn door(l: *Slow) harness.ports.Plugin {
+        return .{ .ctx = l, .call = call, .short = short, .poll = poll };
+    }
+};
+
+test "a plugin's short tool holds no frame; each call gets its own answer" {
+    var dyn: toolcenter.Dynamic = .empty;
+    defer dyn.deinit(t.allocator);
+    const rows = "schemify 1 tools\ntool slow.look\n  effect read\n  runs plugin\n" ++
+        "  doc\n    | Look.\n  example\n    | {}\n";
+    try t.expect(try dyn.addOf(t.allocator, 3, .{ .name = "slow" }, rows, .read) == .ok);
+    const look = "{{\"id\":{d},\"method\":\"tools/call\",\"params\":{{\"name\":\"slow_look\"," ++
+        "\"arguments\":{{}}}}}}";
+    for ([_][]const u8{ "", "ask slow.look\n" }) |rules| {
+        var slow: Slow = .{};
+        var w: World = undefined;
+        try w.init(rules);
+        defer w.deinit();
+        w.h.ports.dyn = &dyn;
+        w.s.listed = dyn.epoch;
+        w.h.ports.plugin = slow.door();
+        try w.open("{\"elicitation\":{}}");
+        // The same call twice is two calls, and the second waits for its turn.
+        for ([_]u32{ 5, 6 }) |id| {
+            try w.send(try std.fmt.allocPrint(w.arena.allocator(), look, .{id}));
+            if (rules.len == 0) continue;
+            const ask = try w.line();
+            const at = std.mem.indexOf(u8, ask, "\"ask-").? + 1;
+            const name = ask[at .. at + std.mem.indexOfScalar(u8, ask[at..], '"').?];
+            try w.send(try std.fmt.allocPrint(w.arena.allocator(), "{{\"id\":\"{s}\",\"result\":" ++
+                "{{\"action\":\"accept\",\"content\":{{\"allow\":true}}}}}}", .{name}));
+        }
+        while (w.s.again.items.len + w.s.held.items.len < 2) try w.s.frame(&w.h);
+        while (w.h.away.run == null) try w.s.frame(&w.h);
+        for (0..5) |_| try w.s.frame(&w.h);
+        try t.expect(!try w.readable());
+        try t.expectEqual(1, slow.calls);
+        slow.done = true;
+        const first = try w.line();
+        try t.expect(std.mem.indexOf(u8, first, "\"id\":5") != null);
+        try t.expect(std.mem.indexOf(u8, first, "\\\"n\\\":1") != null);
+        while (slow.calls < 2) try w.s.frame(&w.h);
+        slow.done = true;
+        const second = try w.line();
+        try t.expect(std.mem.indexOf(u8, second, "\"id\":6") != null);
+        try t.expect(std.mem.indexOf(u8, second, "\\\"n\\\":2") != null);
+        try t.expectEqual(0, slow.waited);
+        try t.expectEqual(0, w.h.asks.items.len);
+        try t.expectEqual(0, w.h.away.kept.items.len);
+        // The answer of a call that was taken back is nobody's: the next one asks anew.
+        if (rules.len > 0) continue;
+        try w.send(try std.fmt.allocPrint(w.arena.allocator(), look, .{7}));
+        while (w.h.away.run == null) try w.s.frame(&w.h);
+        try w.send("{\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":7}}");
+        while (w.s.again.items.len > 0) try w.s.frame(&w.h);
+        slow.done = true;
+        while (w.h.away.run != null) try w.s.frame(&w.h);
+        try w.send(try std.fmt.allocPrint(w.arena.allocator(), look, .{7}));
+        while (w.h.away.run == null) try w.s.frame(&w.h);
+        // Nor does a call that was sent after it, and needs no plugin, overtake it.
+        try w.send("{\"id\":8,\"method\":\"tools/call\",\"params\":" ++
+            "{\"name\":\"job\",\"arguments\":{\"what\":\"list\"}}}");
+        while (w.s.again.items.len < 2) try w.s.frame(&w.h);
+        slow.done = true;
+        try w.expect("\\\"n\\\":4");
+        try w.expect("\"id\":8");
+    }
+}
+
+test "an answer is for what was asked: a call whose files changed meanwhile asks anew, then waits" {
+    var slow: Slow = .{};
+    var w: World = undefined;
+    try w.init("");
+    defer w.deinit();
+    const a = w.arena.allocator();
+    w.h.ports.plugin = slow.door();
+    const door = w.h.ports.plugin.?;
+    const dir = w.dir;
+    var in = [1][2][]const u8{.{ "deck", "v1" }};
+    const c: away.Call = .{ .package = 0, .name = "draw", .body = "{}", .files = .{
+        .dir = dir,
+        .in = &in,
+        .out = &.{"placed"},
+    } };
+    const put = struct {
+        fn put(at: []const u8, text: []const u8) !void {
+            var d = try std.Io.Dir.cwd().openDir(t.io, at, .{});
+            defer d.close(t.io);
+            try d.writeFile(t.io, .{ .sub_path = "placed", .data = text });
+        }
+    }.put;
+    w.h.away.caller = 9;
+    try t.expect(try away.call(&w.h, a, door, c) == .err);
+    try put(dir, "of v1");
+    slow.done = true;
+    try away.step(&w.h);
+    // The design changed: what was drawn of the old one is not taken for it.
+    in[0][1] = "v2";
+    try t.expect(try away.call(&w.h, a, door, c) == .err);
+    try t.expectEqual(2, slow.calls);
+    try put(dir, "of v2");
+    slow.done = true;
+    try away.step(&w.h);
+    const got = try away.call(&w.h, a, door, c);
+    try t.expectEqualStrings("of v2", got.ok.files[0]);
+    // Another caller has none of it.
+    w.h.away.caller = 11;
+    try t.expect(try away.call(&w.h, a, door, c) == .err);
+    slow.done = true;
+    try away.step(&w.h);
+    w.h.away.clear();
+    // One whose design never stands still is waited for in the end.
+    w.h.away.caller = 13;
+    for ([_][]const u8{ "a", "b", "c" }) |text| {
+        in[0][1] = text;
+        try t.expect(try away.call(&w.h, a, door, c) == .err);
+        slow.done = true;
+        try away.step(&w.h);
+    }
+    try t.expectEqual(0, slow.waited);
+    in[0][1] = "d";
+    try t.expect(try away.call(&w.h, a, door, c) == .ok);
+    try t.expectEqual(1, slow.waited);
 }

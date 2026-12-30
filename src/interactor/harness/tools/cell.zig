@@ -51,9 +51,13 @@ pub const Loaded = struct {
     }
 };
 
-/// A cell another call of this import stages, which a cell of the same call may instantiate:
-/// its project-relative path and ports (`netlist.import`).
-pub const Sibling = struct { rel: []const u8, ports: []const lines.Pair };
+/// A new cell the same call stages after the drawing: its project-relative path, the ports that a
+/// cell instantiating it connects (`netlist.import`), and what else it holds by then (op lines).
+pub const Sibling = struct {
+    rel: []const u8,
+    ports: []const lines.Pair = &.{},
+    ops: []const u8 = "",
+};
 
 const Load = platform.Res(Loaded);
 
@@ -96,7 +100,7 @@ pub fn loadWith(
         const path = try platform.paths.absolute(a, root, sib.rel);
         // The editor has the staged cell itself.
         for (extra) |x| if (platform.paths.order(x.path, path) == .eq) continue :next;
-        try all.append(a, .{ .path = path, .bytes = try siblingBytes(h, a, sib.ports) });
+        try all.append(a, .{ .path = path, .bytes = try siblingBytes(h, a, sib) });
     }
     return loadIn(h, a, rel, all.items, true);
 }
@@ -258,9 +262,8 @@ pub fn checkLines(a: Allocator, l: *const Loaded, p: *const lines.Patched) Alloc
 
 // ---- private ----
 
-/// The text of an empty cell with the generated symbol of `ports`: what a cell of the same
-/// import needs to instantiate a sibling.
-fn siblingBytes(h: *Harness, a: Allocator, ports: []const lines.Pair) Allocator.Error![]const u8 {
+/// The text of sibling `s`: an empty cell with the generated symbol of its ports, after its ops.
+fn siblingBytes(h: *Harness, a: Allocator, s: Sibling) Allocator.Error![]const u8 {
     var why: Out = .empty;
     var d = doc.Document.fromText(h.gpa, NEW_CELL, 1, &why) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
@@ -268,7 +271,9 @@ fn siblingBytes(h: *Harness, a: Allocator, ports: []const lines.Pair) Allocator.
     };
     defer d.deinit(h.gpa);
     var ops: Out = .empty;
-    try draw.symbol_gen.ops(a, &d, ports, draw.symbol_gen.WIDTH, &ops);
+    const width = draw.symbol_gen.WIDTH;
+    if (s.ports.len > 0) try draw.symbol_gen.ops(a, &d, s.ports, width, &ops);
+    try ops.appendSlice(a, s.ops);
     const decoded = switch (try doc.optext.opsFromText(a, ops.items, .shcomp)) {
         .ok => |x| x,
         .err => return NEW_CELL,

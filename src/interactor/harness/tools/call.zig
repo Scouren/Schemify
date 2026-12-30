@@ -23,6 +23,7 @@ const undo = @import("undo.zig");
 const kits_mod = @import("kits.zig");
 const state = @import("state.zig");
 const entity = @import("../../../entity/harness/harness.zig");
+const away = @import("away.zig");
 const jobs = @import("jobs.zig");
 const errors = @import("errors.zig");
 const cut = @import("cut.zig");
@@ -67,6 +68,8 @@ pub const Harness = struct {
     /// The asks the person answered for this chat (`consent.zig`).
     grants: consent.Grants = .{},
     next_id: u32 = 1,
+    /// The short tool of a plugin that runs while the frame goes on.
+    away: away.Away,
     /// The last `LOG_MAX` outcome lines (`<tool>: ok|error|denied`), oldest first.
     log: std.ArrayList([]u8) = .empty,
     /// How the call that ended last ended (`errors.Class`); `ok` while one runs.
@@ -107,13 +110,14 @@ pub const Harness = struct {
 
     /// A door over `ports` under `policy`; nothing is read until the first call.
     pub fn init(gpa: Allocator, ports: Ports, policy: Policy) Harness {
-        return .{ .gpa = gpa, .ports = ports, .policy = policy };
+        return .{ .gpa = gpa, .ports = ports, .policy = policy, .away = .init(gpa) };
     }
 
     /// Stops every job, then frees the door's tables.
     pub fn deinit(h: *Harness) void {
         assert(h.asks.items.len <= ASKS_MAX);
         jobs.deinitAll(h);
+        h.away.deinit();
         for (h.asks.items) |q| {
             h.gpa.free(q.name);
             h.gpa.free(q.args);
@@ -201,15 +205,17 @@ pub const Harness = struct {
     }
 
     /// The person's answer to asked call `id`: yes runs it as `call` would past the gate, unless
-    /// the gate denies it now.
+    /// the gate denies it now. One that came too early (`away.early`) can be answered again, by a
+    /// caller that can come again.
     pub fn answer(h: *Harness, a: Allocator, id: u32, yes: bool) Allocator.Error!Reply {
         const i = for (h.asks.items, 0..) |q, i| {
             if (q.id == id) break i;
         } else return .{ .err = try std.fmt.allocPrint(a, "no call waits as {d}", .{id}) };
-        const q = h.asks.orderedRemove(i);
+        const q = h.asks.items[i];
         assert(q.name.len > 0);
-        defer h.gpa.free(q.name);
-        defer h.gpa.free(q.args);
+        const before = away.early(h).calls;
+        var stays = false;
+        defer if (!stays) h.dropAsk(id);
         h.class = .ok;
         if (!yes) return h.refuse(a, q.name, .denied, try consent.declined(a, q.name));
         // The row may be gone, or another: its package was removed or updated while it waited.
@@ -230,7 +236,9 @@ pub const Harness = struct {
         if (consent.gate(h, &t, ok_args) == .deny) {
             return h.refuse(a, q.name, .denied, try consent.refusal(a, h, &t, ok_args));
         }
-        return h.finish(a, q.name, try h.run(a, &t, ok_args, q.args));
+        const r = try h.finish(a, q.name, try h.run(a, &t, ok_args, q.args));
+        stays = h.away.caller != 0 and r == .err and away.early(h).calls != before;
+        return r;
     }
 
     /// Whether asked call `id` may be answered yes with no click (`consent.automatic`), under
@@ -270,6 +278,10 @@ pub const Harness = struct {
         const id = h.next_id;
         h.next_id += 1;
         try receipts.callStarted(h, id, t.name, text);
+        // One record is one call: it is not made twice.
+        const caller = h.away.caller;
+        h.away.caller = 0;
+        defer h.away.caller = caller;
         const r = try exec.run(h, a, t, args);
         try receipts.callSettled(h, id, if (r == .err) "failed" else "done");
         if (r != .err) if (undo.reverseOf(t.name)) |how| {

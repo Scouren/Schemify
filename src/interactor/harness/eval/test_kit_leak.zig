@@ -214,9 +214,11 @@ test "eval: no_tool_returns_kit_text: every call of a plugin goes through the pl
         while (try walk.next(t.io)) |e| {
             if (e.kind != .file or !std.mem.endsWith(u8, e.path, ".zig")) continue;
             if (std.mem.eql(u8, e.path, "provider.zig")) continue;
+            if (std.mem.eql(u8, e.path, "away.zig")) continue; // its other half
             const body = try dir.readFileAlloc(t.io, e.path, t.allocator, .limited(1 << 22));
             defer t.allocator.free(body);
-            if (std.mem.indexOf(u8, body, "door.call(") != null) return error.CallsPastProvider;
+            if (std.mem.indexOf(u8, body, "door.call(") != null or
+                std.mem.indexOf(u8, body, "door.short.?(") != null) return error.CallsPastProvider;
         }
     }
 }

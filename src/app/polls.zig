@@ -28,7 +28,7 @@ pub fn jobs(s: *Screen, f: *Frame) !void {
         const more = try c.frame(&s.ed);
         if (more) _ = lcgf.scheduler.timer(f, .from("sfy.chat"), 0.05, .repeat);
         if (c.agent) |agent| {
-            const secs = @as(f32, @floatFromInt(agent.wakeMs())) / 1000;
+            const secs = @as(f32, @floatFromInt(agent.wakeMs(&c.h))) / 1000;
             _ = lcgf.scheduler.timer(f, .from("sfy.agent"), secs, .repeat);
         }
     }

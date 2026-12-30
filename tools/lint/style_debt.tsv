@@ -31,7 +31,7 @@ src/interactor/harness	column	164
 src/interactor/harness	fn-length	9
 src/interactor/harness	history	1
 src/interactor/harness	size	4
-src/interactor/harness	tidy	16
+src/interactor/harness	tidy	15
 src/interactor/layout	column	10
 src/interactor/layout	tidy	3
 src/interactor/netlist	column	11

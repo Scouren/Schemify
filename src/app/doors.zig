@@ -42,6 +42,20 @@ pub fn pluginStart(
     return host.toolStart(package, name, args);
 }
 
+/// `Ports.plugin`: a short tool started, while the frame goes on.
+pub fn pluginShort(
+    ctx: *anyopaque,
+    a: Allocator,
+    package: u32,
+    name: []const u8,
+    args: []const u8,
+) Allocator.Error!platform.Res(u32) {
+    _ = a; // the ticket needs no text
+    const host: *plugin_host.Bridge = @ptrCast(@alignCast(ctx));
+    const p = host.procs orelse return .{ .err = "no process plugin is running" };
+    return p.startShort(package, name, args);
+}
+
 /// `Ports.plugin`: the answer of a long tool once it came.
 pub fn pluginPoll(
     ctx: *anyopaque,

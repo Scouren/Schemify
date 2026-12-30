@@ -39,6 +39,7 @@ pub const design = @import("tools/design.zig");
 pub const reads = @import("tools/reads.zig");
 /// The pictures a call drew.
 pub const images = @import("tools/images.zig");
+pub const away = @import("tools/away.zig");
 /// Whether the model may call a tool row itself (one that provides a capability it may not).
 pub const callable = @import("tools/local.zig").callable;
 /// The org, project and person rules files read into a `toolcenter.Policy`.
