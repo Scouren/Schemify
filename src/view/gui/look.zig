@@ -24,7 +24,7 @@ const DISABLED_ALPHA: u32 = 102;
 pub const BOLD: lcgf.types.Font = @fromBackingInt(2);
 const MONO: lcgf.types.Font = @fromBackingInt(1);
 
-/// Every style prop of one node, resolved once (`UiStyles.get` per prop).
+/// Every style prop of one node, resolved once (`UiStyles.all`).
 pub const Props = struct {
     v: [P.COUNT]u32,
 
@@ -33,18 +33,13 @@ pub const Props = struct {
         assert(i < t.nodes.len());
         const class = t.nodes.items(.class)[i];
         const kind = t.nodes.items(.kind)[i];
-        var p: Props = undefined;
-        inline for (0..P.COUNT) |k| p.v[k] = t.styles.get(class, kind, @fromBackingInt(k));
-        assert(p.v.len == P.COUNT);
-        return p;
+        return .{ .v = t.styles.all(class, kind) };
     }
 
     /// Resolves prop `k` for kind `kind` with class row `class` alone (a menu title's look).
     pub fn ofClass(t: *const ui.UiTables, class: u16, kind: Kind) Props {
         assert(class == ui.NO_STYLE or class < t.styles.rows.len);
-        var p: Props = undefined;
-        inline for (0..P.COUNT) |k| p.v[k] = t.styles.get(class, kind, @fromBackingInt(k));
-        return p;
+        return .{ .v = t.styles.all(class, kind) };
     }
 
     /// One prop's raw value (0: unset).

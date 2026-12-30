@@ -110,8 +110,10 @@ const World = struct {
             for (std.enums.values(ui.Prop)) |p| {
                 try out.writer.print(" {t}={s}", .{ p, w.strings.get(n.prop(p)[i]) });
             }
+            const all = w.tables.styles.all(n.items(.class)[i], kind);
             for (std.enums.values(ui.StyleProp)) |p| {
                 const v = w.tables.styles.get(n.items(.class)[i], kind, p);
+                try std.testing.expectEqual(v, all[@backingInt(p)]);
                 try out.writer.print(" {t}={x}", .{ p, v });
             }
             try out.writer.writeByte('\n');

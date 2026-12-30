@@ -392,6 +392,13 @@ test "a light window takes a token's light value, and a later plain one over it"
         try t.expectEqual(38, tb.styles.lookup(bar, .height));
         try t.expectEqual(1, tb.styles.lookup(bar, .border));
         try t.expectEqual(20, tb.styles.get(bar, .menubar, .font));
+        // A node's whole look is each prop's own answer.
+        for (0..tb.styles.rows.len + 1) |r| for (std.enums.values(ui.Kind)) |kind| {
+            const class: u16 = if (r == tb.styles.rows.len) ui.NO_STYLE else @intCast(r);
+            for (tb.styles.all(class, kind), std.enums.values(ui.StyleProp)) |v, p| {
+                try t.expectEqual(tb.styles.get(class, kind, p), v);
+            }
+        };
         try t.expectEqual(a, tb.styles.lookup(bar, .bg));
     }
 }

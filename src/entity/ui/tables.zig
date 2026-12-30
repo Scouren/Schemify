@@ -317,6 +317,35 @@ pub const UiStyles = struct {
             s.lookup(s.default_row, p) orelse 0;
     }
 
+    /// Every prop as `get` resolves it, in one pass over the rows that style the node: the view
+    /// asks for a node's whole look several times a frame.
+    pub fn all(s: *const UiStyles, class: u16, kind: Kind) [StyleProp.COUNT]u32 {
+        assert(class == NO_STYLE or class < s.rows.len);
+        var v: [StyleProp.COUNT]u32 = @splat(0);
+        const values = s.rows.items(.value);
+        const sets = s.rows.items(.set);
+        if (class != NO_STYLE and s.rows.items(.core)[class]) {
+            const looks = [_]*const Look{ &s.app[Kind.COUNT], &s.app[@backingInt(kind)] };
+            for (looks) |l| lay(&v, &l.value, l.set);
+        } else for ([_]u16{ s.default_row, s.kind_row[@backingInt(kind)] }) |r| {
+            if (r != NO_STYLE) lay(&v, &values[r], sets[r]);
+        }
+        if (class != NO_STYLE) lay(&v, &values[class], sets[class]);
+        return v;
+    }
+
+    /// Lays the props `set` names of `value` over `v`.
+    fn lay(v: *[StyleProp.COUNT]u32, value: *const [StyleProp.COUNT]u32, set: u32) void {
+        const V = @Vector(StyleProp.COUNT, u32);
+        const bit: V = comptime blk: {
+            var b: [StyleProp.COUNT]u32 = undefined;
+            for (&b, 0..) |*x, k| x.* = 1 << k;
+            break :blk b;
+        };
+        const has = @as(V, @splat(set)) & bit != @as(V, @splat(0));
+        v.* = @select(u32, has, @as(V, value.*), @as(V, v.*));
+    }
+
     /// Prop `p` of row `r` when that row sets it.
     pub fn lookup(s: *const UiStyles, r: u16, p: StyleProp) ?u32 {
         assert(@backingInt(p) < StyleProp.COUNT);
