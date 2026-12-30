@@ -5,7 +5,7 @@
 //! A case file is parts headed by `%% <word> [args] [@file]`: `base`, `plugin <name>`,
 //! `live <name>` (a live parse, the last plugin), `patch` (the next live text: `patchLast`,
 //! recomposing when refused) and `light`. `@default` (ui + keymap records), `@ui`,
-//! `@keymap`, `@modern` take the part's text from `builtin/default-ui`.
+//! `@keymap`, `@modern` take the part's text from `assets/ui`.
 
 const std = @import("std");
 const assert = std.debug.assert;

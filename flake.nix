@@ -6,12 +6,12 @@
     flake-utils.url = "github:numtide/flake-utils";
     zig-overlay.url = "github:mitchellh/zig-overlay";
     zig-overlay.inputs.nixpkgs.follows = "nixpkgs";
-    # SPRack (deps/) and the plugins' libraries (cktImg, GmIdW, Secular, in builtin/) are submodules,
-    # one pin each; `zig build install` lays them out in share/schemify/python.
+    # SPRack (deps/) is a submodule; the plugins are build.zig.zon's. `zig build install` lays them
+    # out in share/schemify/python.
     self.submodules = true;
     # The native CLI `schemify-interop` (PDK installs through ciel, xschem import/export; the
     # app finds it on PATH only), pinned to Interoperate's `main`.
-    interop.url = "github:Scouren/Interoperate/1af528f21456cd03ae7e9e20672b0aba9927b563";
+    interop.url = "github:Scouren/Interoperate/7a531a150ccfbc3372c57a3a37b25fc35affe455";
     interop.inputs.nixpkgs.follows = "nixpkgs";
     # SPRack's own flake (the submodule): VACASK and openvaf-r for the dev shell.
     sprack.url = "path:./deps/sprack";
@@ -57,7 +57,6 @@
               ./build.zig
               ./build.zig.zon
               ./src
-              ./builtin
               ./deps
               ./tools
             ];
@@ -182,7 +181,7 @@
           # One global cache per Zig store path: two Zig builds sharing ~/.cache/zig evict each other.
           shellHook = ''
             export ZIG_GLOBAL_CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/zig-${builtins.baseNameOf zig}"
-            # `zig build` (install) lays out the submodules' Python here.
+            # `zig build` (install) lays out SPRack's and the plugins' Python here.
             export SCHEMIFY_SPRACK="$PWD/zig-out/share/schemify/python"
             export LD_LIBRARY_PATH="${uiLibs}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           '';

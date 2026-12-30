@@ -485,6 +485,8 @@ pub const Store = struct {
     pdks: Pdks = .{},
     /// The PDKs tab's pick, `<family>[ <version>]`, or `remote` (empty: none); `gpa`-owned.
     pdk_pick: []u8 = &.{},
+    /// The program picked on a package's page that the app draws, until the page shows it.
+    page_pick: ?[]u8 = null,
     /// The PDKs tab's existing-kit path (`dialog.store.pdk.local.path`; `gpa`-owned).
     pdk_local: []u8 = &.{},
     /// The texts of `REMOTE_FIELDS` (`gpa`-owned).
@@ -535,6 +537,7 @@ pub const Store = struct {
         gpa.free(s.view.pick);
         gpa.free(s.view.pack);
         gpa.free(s.pdk_pick);
+        if (s.page_pick) |x| gpa.free(x);
         gpa.free(s.pdk_local);
         for (s.pdk_remote) |x| gpa.free(x);
         gpa.free(s.from);

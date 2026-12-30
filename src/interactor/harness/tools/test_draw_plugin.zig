@@ -1,4 +1,4 @@
-//! The drawing plugin for the harness tests: the built-in `builtin/cktimg` started by the
+//! The drawing plugin for the harness tests: the built-in `cktimg_plugin` started by the
 //! process-plugin host, its tool rows in a `Dynamic`, and the `Ports.plugin` door over the host
 //! (what the app's plugin bridge gives the agent's harness). Needs the Python bundle
 //! (`SCHEMIFY_SPRACK`, `zig build python`).
@@ -7,13 +7,14 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const platform = @import("../../platform/platform.zig");
+const shipped = @import("../../platform/shipped.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const process = @import("../../plugin/process/process.zig");
 const sheets = @import("../../packages/packages.zig").sheets;
 const engine = @import("../../run/engine.zig");
 const ports = @import("ports.zig");
 
-const PACKAGE = "builtin/cktimg";
+const PACKAGE = "cktimg_plugin";
 
 /// A running draw plugin and the rows and door that reach it.
 pub const Draw = struct {
@@ -31,14 +32,15 @@ pub const Draw = struct {
     ) !?Draw {
         const py = env.get("SCHEMIFY_SPRACK") orelse return null;
         const ctx: platform.Context = .{ .io = io, .gpa = gpa, .environ = env };
-        const tools = (try sheets.read(&ctx, a, .tools, PACKAGE ++ "/config/tools.lua")).ok;
+        const file = try shipped.path(a, PACKAGE ++ "/config/tools.lua");
+        const tools = (try sheets.read(&ctx, a, .tools, file)).ok;
         var d: Draw = .{ .host = try process.Host.create(gpa, io, root, env), .gpa = gpa };
         errdefer d.deinit();
         const why = try d.host.add(.{
             .name = "cktimg",
             .prefix = "cktimg",
             .argv = &.{ "python3", "src/plugin.py" },
-            .dir = PACKAGE,
+            .dir = try shipped.path(a, PACKAGE),
             .pydir = py,
             .tools = tools,
             .consented = true,

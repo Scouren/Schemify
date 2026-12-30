@@ -5,6 +5,7 @@
 //! git module (`tests/fixtures/cli/builtin/git.wasm`) as a module with a known pin.
 
 const std = @import("std");
+const shipped = @import("../platform/shipped.zig");
 const testing = std.testing;
 const pk = @import("packages.zig");
 const u = @import("test_util.zig");
@@ -211,12 +212,12 @@ test "Secular ships a module-less manifest with a skill" {
     const dir = std.Io.Dir.cwd();
     var env: std.process.Environ.Map = .init(a);
     const ctx: pk.Context = .{ .io = u.io, .gpa = a, .environ = &env };
-    const manifest = try pk.sheets.manifestPath(&ctx, a, "builtin/secular");
+    const manifest = try pk.sheets.manifestPath(&ctx, a, try shipped.path(a, "secular_plugin"));
     const text = (try pk.sheets.read(&ctx, a, .plugin, manifest)).ok;
     try testing.expect(u.has(text, "plugin secular\n"));
     try testing.expect(u.has(text, "  skill config/skill.md\n"));
     try testing.expect(!u.has(text, " path ") and !u.has(text, "grant"));
-    const skill_path = "builtin/secular/config/skill.md";
+    const skill_path = try shipped.path(a, "secular_plugin/config/skill.md");
     const skill = try dir.readFileAlloc(u.io, skill_path, a, .limited(1 << 16));
     try testing.expect(skill.len <= 1024 and u.has(skill, "python.run"));
 }

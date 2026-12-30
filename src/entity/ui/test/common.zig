@@ -1,4 +1,4 @@
-//! Test helpers: the default UI read from `builtin/default-ui`, parse-and-compose fixtures, and
+//! Test helpers: the default UI read from `assets/ui`, parse-and-compose fixtures, and
 //! file reads. Tests run from the repository root.
 
 // tidy: allow-file(allocation-in-loop) fixtures built once per test
@@ -15,7 +15,7 @@ const Contribution = ui.Contribution;
 const Reject = ui.Reject;
 
 /// The default UI's records, by the names `read` gives them under: the build makes them of
-/// `builtin/default-ui/*.lua`.
+/// `assets/ui/*.lua`.
 pub const UI_RECORDS = "ui.records";
 pub const KEYMAP_RECORDS = "keymap.records";
 pub const MODERN_RECORDS = "modern.records";

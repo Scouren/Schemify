@@ -29,7 +29,9 @@ tools/                              scripts that run on the person's computer, s
 tests/
 ```
 
-`schemify plugin new plugin <name>` writes one, and every plugin in [`builtin/`](../../builtin) is one.
+`schemify plugin new plugin <name>` writes one, and every plugin that ships with the app is one: [Checks](https://github.com/Scouren/Checks),
+[Simulators](https://github.com/Scouren/Simulators), and `schemify/` in the repositories of Interoperate, GmIdW,
+Secular and cktImg (`build.zig.zon` pins them).
 A file of `config/` is used because it is there; `plugin.lua` does not list it.
 
 Each Lua file is `return { ... }`. It runs in a sandbox when the app reads it (no files, no programs, no

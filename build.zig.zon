@@ -4,10 +4,34 @@
     .fingerprint = 0xdce2b0a0c05b4969,
     .minimum_zig_version = "0.18.0-dev.1151+8dfb7a7cc",
     .dependencies = .{
-        // The agent's Python libraries with a Zig extension; cktimg and gmidw are plain Python,
-        // read from their submodules.
+        // The netlist engine: a Python library with a Zig extension.
         .sprack = .{ .path = "deps/sprack" },
-        .secular = .{ .path = "builtin/secular/lib" },
+        // The plugins that ship with the app (build.zig `PLUGINS`), each a repository of its own.
+        // Interoperate's commit is flake.nix's too: its program comes from there.
+        .checks = .{
+            .url = "git+https://github.com/Scouren/Checks#51a44e9c517cf554c41dd010da199efa503702f9",
+            .hash = "N-V-__8AALBZAgDceEvk8Pz42jnNmudBPwaBnn9HpoMZL7Yg",
+        },
+        .simulators = .{
+            .url = "git+https://github.com/Scouren/Simulators#3a878a324bf0a1b7fcfa163ddf267c358e813122",
+            .hash = "N-V-__8AAE_VAACmX9GrnC4xXULdaHN9FRyrkVp-GGbJZKOj",
+        },
+        .gmidw = .{
+            .url = "git+https://github.com/Scouren/GmIdW#f74000ebe11d9b8268a59905e3664c0026b76660",
+            .hash = "N-V-__8AAAH6PwD_KZ_n9OHnFBadcHp7JpT4nQGHl0F3xbii",
+        },
+        .cktimg = .{
+            .url = "git+https://github.com/Scouren/cktImg#3531f1a6779f6ff37c7b3cbc207a55c84453b301",
+            .hash = "N-V-__8AABojEQAvSTuLw-C0o5fSQAba495sQnebgE5NMv0Z",
+        },
+        .secular = .{
+            .url = "git+https://github.com/Scouren/Secular#579bb328c24c9df513cce93bc26be021d2281ab2",
+            .hash = "rla-0.3.1-ePrNzNtwCABT-V33K-SnpaNAuj2G8ISJfBe-r5kHUNP-",
+        },
+        .interop = .{
+            .url = "git+https://github.com/Scouren/Interoperate#7a531a150ccfbc3372c57a3a37b25fc35affe455",
+            .hash = "N-V-__8AAFsAZABjVrPshGnw-FkPf3kU3PA0vXfsJ28flL-j",
+        },
         .lcgf = .{
             .url = "git+https://github.com/OmarSiwy/LCGF#1c1026f5dfeddc2a03c25d1f1a0d62ea9de6c141",
             .hash = "lcgf-0.5.0-ffQ2e7UHlADsG6KpHqNNM1ok-OkIMysdhcoe4p11gCRw",
@@ -19,5 +43,5 @@
             .hash = "N-V-__8AAIMvFABt-Qcpk24RD10ldEN743D8Q2e19Er8x3dJ",
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "src", "builtin", "deps", "assets", "LICENSE" },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "deps", "assets", "LICENSE" },
 }

@@ -209,6 +209,12 @@ fn tabGate(e: *Editor, name: []const u8, node: []const u8, who: Caller) Allocato
 /// reaches it as `git.diff` with `3`). A marketplace tab's (`ptab.<package>.pick`) reaches it as
 /// the page wrote it, its argument as one value (a person typed it).
 fn pluginEvent(e: *Editor, id: u32, name: []const u8, suffix: []const u8, arg: []const u8) !u32 {
+    if (id == keymap.commands.APP) {
+        const now = try e.gpa.dupe(u8, arg);
+        if (e.store.page_pick) |was| e.gpa.free(was);
+        e.store.page_pick = now;
+        return id;
+    }
     var own = name;
     if (suffix.len > 0 and std.mem.endsWith(u8, name, suffix) and name.len > suffix.len and
         name[name.len - suffix.len - 1] == '.')

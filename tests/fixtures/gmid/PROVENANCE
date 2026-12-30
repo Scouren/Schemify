@@ -1,9 +1,9 @@
-Goldens for builtin/gmidw/lib/schemify (GmIdW's own gm/Id process plugin package): src/interactor/plugin/bridge/test_gmid_plugin.zig
+Goldens for GmIdW's schemify/ (its own gm/Id process plugin package): src/interactor/plugin/bridge/test_gmid_plugin.zig
 checks the plugin child against them (every point, every miss, the 90 calls).
 
-Oracle: GmIdW python/lut.py (builtin/gmidw, revision cd1630f6cf4e2157b8af33074043827180fc7d51,
+Oracle: GmIdW python/lut.py (its repository, revision cd1630f6cf4e2157b8af33074043827180fc7d51,
 the pure-Python `gmidw` package; lut.py's point() is unchanged through v0.2.1, ddc27c2), run over the two sky130 sample tables.
-Tables: nfet_01v8.glut, pfet_01v8.glut = builtin/gmidw/lib/tests/fixtures/schemify/ota/gmid/ (copied
+Tables: nfet_01v8.glut, pfet_01v8.glut = GmIdW tests/fixtures/schemify/ota/gmid/ (copied
 unchanged; sky130 tt, 27 C, ngspice 44.2).
 
 points.tsv  Lut.point(key=x, l=, vds=) over keys gm_id/jd/gm_w, 12 L (on the grid, between, outside),
@@ -13,7 +13,7 @@ calls.tsv   the gmid.* expression functions at 3 biases per table (gm = gm_id*id
             w via Lut.w); columns: name table key l extra vds value.
 
 Regenerate (scratchpad script outside the repository; run with python3 -I, cwd outside the checkout):
-  python3 -I gen_gmid.py <repo>/builtin/gmidw <repo>/tests/fixtures/gmid
+  python3 -I gen_gmid.py <GmIdW> <repo>/tests/fixtures/gmid
 The generator is reproduced below.
 """Writes tests/fixtures/gmid/{points,calls}.tsv from GmIdW's lut.py (the oracle).
 usage: python3 -I gen_gmid.py <GmIdW checkout> <out dir>"""

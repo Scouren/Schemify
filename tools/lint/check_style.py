@@ -54,7 +54,7 @@ EXCLUDE = ("deps/", "tools/lint/fixtures/", "src/interactor/plugin/pyshim.zig")
 SKIP_DIRS = {".git", "zig-out", ".zig-cache", "zig-pkg", "target", "node_modules"}
 DEBT = os.path.join(REPO, "tools/lint/style_debt.tsv")
 INTERNAL = re.compile(r'"[^"]*(?:\bD\d{1,2}[:)]|\bspec §|not yet ported)')
-SHEETS = ["builtin/default-ui/ui.lua", "builtin/default-ui/modern.lua",
+SHEETS = ["assets/ui/ui.lua", "assets/ui/modern.lua",
           "src/core_layer.lua", "src/core_light.lua"]
 ROW = re.compile(r'\{\s*"(style|node)",\s*"([^"]+)"')
 CLASS = re.compile(r"[a-zA-Z][\w-]*(?:\.[\w-]+)*")

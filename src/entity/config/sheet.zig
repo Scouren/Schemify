@@ -30,6 +30,10 @@ pub const Beside = struct {
     theme: bool = false,
     /// `themes/`, a folder of them.
     themes: bool = false,
+    /// For a tab.lua that shows the package's programs: the text of `programs.lua`, and the one
+    /// picked ("" the first), a name of letters, digits, `_`, `.` and `-`.
+    programs_text: []const u8 = "",
+    pick: []const u8 = "",
 };
 
 pub const Text = union(enum) { ok: []const u8, err: []const u8 };
@@ -38,6 +42,7 @@ const Host = struct {
     a: Allocator,
     file: []const u8,
     src: []const u8,
+    programs: []const u8 = "",
     out: ?[]const u8 = null,
 
     fn answer(host: *anyopaque, id: lua.Raw, x: lua.Cx, nargs: u32) i32 {
@@ -45,10 +50,13 @@ const Host = struct {
         switch (id) {
             .find_module => {
                 const want = if (nargs > 0) x.string(0) orelse "" else "";
-                if (!std.mem.eql(u8, want, h.file)) return h.no(x, "a config file reads no other");
+                const programs = h.programs.len > 0 and std.mem.eql(u8, want, "programs.lua");
+                if (!programs and !std.mem.eql(u8, want, h.file)) {
+                    return h.no(x, "a config file reads no other");
+                }
                 var at: [256]u8 = undefined;
-                const chunk = std.fmt.bufPrint(&at, "@{s}", .{h.file}) catch "@config.lua";
-                switch (x.chunk(h.src, chunk)) {
+                const chunk = std.fmt.bufPrint(&at, "@{s}", .{want}) catch "@config.lua";
+                switch (x.chunk(if (programs) h.programs else h.src, chunk)) {
                     .ok => |f| {
                         x.ret(f);
                         return 1;
@@ -92,13 +100,17 @@ pub fn records(
         .err => |e| return .{ .err = try a.dupe(u8, e) },
     };
     defer vm.deinit();
-    var host: Host = .{ .a = a, .file = name, .src = src };
-    const head = "local KIND, FILE, HAVE = \"{t}\", \"{s}\", " ++
+    var host: Host = .{ .a = a, .file = name, .src = src, .programs = beside.programs_text };
+    for (beside.pick) |c| {
+        const word = std.ascii.isAlphanumeric(c) or std.mem.indexOfScalar(u8, "_.-", c) != null;
+        if (!word) return .{ .err = "no such program" };
+    }
+    const head = "local KIND, FILE, PICK, HAVE = \"{t}\", \"{s}\", \"{s}\", " ++
         "{{ tools = {}, programs = {}, tab = {}, skill = {}, theme = {}, " ++
         "themes = {} }} ";
     const b = beside;
     const text = try std.fmt.allocPrint(a, head ++ "{s}", .{
-        kind, name, b.tools, b.programs, b.tab, b.skill, b.theme, b.themes, SCRIPT,
+        kind, name, b.pick, b.tools, b.programs, b.tab, b.skill, b.theme, b.themes, SCRIPT,
     });
     if (vm.run(&host, "sheet", text)) |e| {
         const own = "sheet: ";

@@ -11,10 +11,8 @@ src/
   presenter/   tables in, UI records out
   view/        the window (on LCGF) and the command line
   app.zig      the frame
-builtin/       the plugins that ship with the app, one folder each (docs/plugins/README.md says what is in one);
-               `lib/`, a submodule, is the library it wraps. `rack.zig` draws the Simulators and Layout pages.
-               `default-ui/` is the window's own look and keys
-deps/          what the app is built on, as submodules: `sprack` writes every netlist and runs project
+assets/        fonts, the types an editor completes the Lua files from, and `ui/`: the window's own look and keys
+deps/          what the app is built on, as a submodule: `sprack` writes every netlist and runs project
                Python scripts (`src/interactor/run/engine.zig`)
 sdk/           what a plugin is built on: the ABI's library in Zig, the bindings of other languages, and the Rust
                crates for the file format and version control. `examples/plugins/` has a plugin in each language

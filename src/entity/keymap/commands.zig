@@ -68,6 +68,8 @@ pub const PluginRecord = struct { key: []const u8, owner: PluginId, tab: bool = 
 /// What the commands of a package's marketplace tab start with (`ptab.<package>.`). Only the app
 /// makes such a row: a plugin that declares one would take another's clicks.
 pub const TAB_PREFIX = "ptab.";
+/// The owner of the commands of a page the app itself answers: one of a package with no module.
+pub const APP: PluginId = std.math.maxInt(PluginId);
 
 /// Sorted, distinct names in one byte pool: name `i` is `bytes[end[i-1]..end[i]]`.
 pub const Names = struct {

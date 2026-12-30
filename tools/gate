@@ -93,7 +93,6 @@ pre_commit() {
 merge() {
   step python3 tools/lint/check_style.py --self-test
   step python3 tools/lint/test_perf_tidy.py
-  step python3 -I builtin/checks/tests/test_plugin.py
   step python3 src/interactor/harness/data/evals/run.py --selftest
   step zig fmt --check src build.zig
   step python3 tools/lint/check_style.py

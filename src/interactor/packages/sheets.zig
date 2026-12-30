@@ -35,6 +35,17 @@ pub fn read(
     kind: sheet.Kind,
     path: []const u8,
 ) Allocator.Error!Res([]const u8) {
+    return readPicked(ctx, a, kind, path, "");
+}
+
+/// `read`; a page of the package's programs shows program `pick` ("" the first).
+pub fn readPicked(
+    ctx: *const platform.Context,
+    a: Allocator,
+    kind: sheet.Kind,
+    path: []const u8,
+    pick: []const u8,
+) Allocator.Error!Res([]const u8) {
     assert(path.len > 0);
     const max: std.Io.Limit = .limited(sheet.TEXT_MAX);
     const text = std.Io.Dir.cwd().readFileAlloc(ctx.io, path, a, max) catch |e| switch (e) {
@@ -43,7 +54,11 @@ pub fn read(
     };
     if (!std.mem.endsWith(u8, path, ".lua")) return .{ .ok = text };
     const dir = std.fs.path.dirname(path) orelse ".";
-    var beside: sheet.Beside = .{};
+    var beside: sheet.Beside = .{ .pick = pick };
+    if (kind == .tab) {
+        const programs = try platform.fs.read(ctx.io, a, try at(a, dir, "programs.lua"));
+        if (programs == .ok) beside.programs_text = programs.ok;
+    }
     if (kind == .plugin) inline for (.{ "tools", "programs", "tab", "theme" }) |f| {
         @field(beside, f) = platform.fs.exists(ctx.io, try at(a, dir, f ++ ".lua"));
     };

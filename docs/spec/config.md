@@ -332,13 +332,13 @@ A package directory holds the module and, optionally, its manifest:
 
 ### Built-in packages
 
-The plugins that ship inside the app are in [`builtin/`](../../builtin), one folder each ([what is in one](../plugins/README.md)). The table in `src/interactor/packages/builtin.zig` pins those with a module: its repository, commit and sha256.
+The plugins that ship with the app are repositories of their own: [Checks](https://github.com/Scouren/Checks), [Simulators](https://github.com/Scouren/Simulators), [Interoperate](https://github.com/Scouren/Interoperate), [GmIdW](https://github.com/Scouren/GmIdW), [Secular](https://github.com/Scouren/Secular) and [cktImg](https://github.com/Scouren/cktImg), the last four with their package in `schemify/` ([what is in one](../plugins/README.md)). `build.zig.zon` pins the commit of each, and a release holds them, so the first start needs no network. The table in `src/interactor/packages/builtin.zig` pins those with a module: its repository, commit and sha256.
 
 - **Off unless enabled.** Nothing of a built-in loads until the user config, or a project init file the user trusts (§2), names it: `schemify.pack.add { { builtin = "gmid", grant = { "read_project" } } }`. Leaving the spec out leaves it off, and `{ builtin = "gmid", enabled = false }` in the user's config keeps it off even when a project names it (the store overlay's Disable writes that line, store.md §4).
 - **Grants as for any package.** It gets the intersection of its manifest's requests and the spec's `grant` (Capabilities, D7); `fuel` and `lazy` apply unchanged.
 - **No download, no lock.** The module is the app's own bytes: `sync`, `update` and `restore` fetch nothing and write no lockfile row (a row an earlier install left under that name is dropped); `clean` removes a leftover package directory of that name. Its version is the pinned commit and moves only with the app, so `outdated` never reports it.
 - **First-party `src` specs.** A `src` naming the built-in's repository (`github.com/Scouren/GmIdW`, or a former name: owner `OpenFAT`, `GmId-Visualizer`; any of the `https://`, `ssh://`, `git@host:` forms, `.git` or not, case-insensitive) **without** `rev`/`version` resolves to the built-in. Why: the plugins' READMEs give exactly that spec, so existing configs and projects keep working with no clone (and keep working if those repositories go private), and the module matches the app's ABI; a pinned `rev`/`version` is the user's choice of that exact code and stays a git package.
-- **Interoperate is a part of the app**, not one of these: its folder `builtin/interop` starts the native `schemify-interop plugin`, which ships beside the app. The folder's files and the flake input `interop` come from the same Interoperate commit; update both together.
+- **Interoperate is a part of the app**, not one of these: its package starts the native `schemify-interop plugin`, which ships beside the app. The package (`build.zig.zon`) and the program (the flake input `interop`) come from the same Interoperate commit; update both together.
 
 ### Themes
 
@@ -355,11 +355,11 @@ return {                                    -- config/theme.lua
 }
 ```
 
-A colour's name with its value is all most themes need. The names are the palette at the top of `builtin/default-ui/modern.lua`, about thirty; one left out stays Modern's. Beside them a theme may have rows, as `{ "style", "menubar", height = 40 }`.
+A colour's name with its value is all most themes need. The names are the palette at the top of `assets/ui/modern.lua`, about thirty; one left out stays Modern's. Beside them a theme may have rows, as `{ "style", "menubar", height = 40 }`.
 
 `name` is one word of `A–Z a–z 0–9 . _ -`. It lies over Modern. The rows are ordinary UI records (plugin-abi §7: `node`, `set`, `remove`, `style`, and the tokens `color <name> <hex>` and `size <name> <px>`) with a `-` in a key written `_`, so a theme may restyle and rearrange the whole UI. The editor composes a bundled theme before every plugin, so that what a plugin restyles shows, and a package's theme after them; the user's keymaps come last (D8 last wins); any edit of it that touches `core.*` is dropped and counted, as a plugin's is (plugin-abi §1). A theme grants nothing and requests nothing.
 
-- **Bundled:** `modern` ("Modern", the default, dark and light, `builtin/default-ui/modern.lua`) and `xschem` ("xschem Classic": the default UI alone, light-grey chrome over xschem's black canvas). The former id `default` reads as `modern`.
+- **Bundled:** `modern` ("Modern", the default, dark and light, `assets/ui/modern.lua`) and `xschem` ("xschem Classic": the default UI alone, light-grey chrome over xschem's black canvas). The former id `default` reads as `modern`.
 - **Choice:** `schemify.opt.theme = "<id>"` (§3), the settings overlay's theme picker, or View → Theme… (`view.theme`), the list of them all: type a part of a name, and Enter or a click tries one on. `view.theme.<id>` picks one outright (the active one again: back to `modern`). An id no theme has leaves `modern` and says so on the status line. A theme's file is read when it is picked, so hundreds of them cost the start nothing.
 - **Tokens:** a style value `@<name>` takes the value of the last `color`/`size` token of that name in any contribution, parsed for the prop that references it, once when the UI is composed; an unknown token, or a colour token on a length, leaves the prop as it was and is a health row. A package that restyles `*` gives the app's tokens their colours by the classes it restyles, unless it sets them itself, so a look written class by class covers the classes it does not know.
 - **Aliases:** a colour token may stand for another, `{ "color", "surface", "@chrome" }`, four deep at most.

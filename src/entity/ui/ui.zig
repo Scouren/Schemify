@@ -10,7 +10,7 @@
 //!
 //! Owners: `compose` and `patchLast` alone write `UiTables`; `Strings` is written by the parsers.
 //! The `DEFAULT_UI` (ui.records + keymap.records) is not embedded here: the module root cannot
-//! reach `builtin/`, and the app loads the default-ui plugin itself; the tests read the files
+//! reach `assets/ui/`, and the app loads the default-ui plugin itself; the tests read the files
 //! (`test/common.zig`).
 
 const std = @import("std");

@@ -40,6 +40,8 @@ const eql = std.mem.eql;
 
 /// Line 1 of a `tab.records`.
 pub const HEADER = "schemify 1 tab";
+/// Line 2 of a page of the package's programs, which the app answers (`sheet.lua` makes it).
+pub const PROGRAMS = "# programs";
 /// Longest body, bytes.
 pub const TEXT_MAX: usize = 256 << 10;
 /// Most nodes of one body.
@@ -91,6 +93,8 @@ pub const Body = struct {
     slots: []const Slot,
     /// The commands its nodes run, as the app names them (`ptab.<package>.pick`), each once.
     commands: []const []const u8,
+    /// It lists the package's programs (`PROGRAMS`).
+    programs: bool = false,
 };
 
 /// The body, or why it is refused (`line 3: ...`).

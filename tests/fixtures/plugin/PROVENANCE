@@ -27,13 +27,13 @@ Files:
   equal to this repository's; no hello.count event when `node tools.hello` or
   `command hello.count` is not composed);
   templates__template_empty / templates__not_wasm are the a_misbehaving_module_is_caught cases;
-  default_ui__loads_and_contributes loads builtin/default-ui/default_ui.wasm as "default-ui"
+  default_ui__loads_and_contributes loads assets/ui/default_ui.wasm as "default-ui"
   with no grants, one frame, then selection_changed and state_changed. The navigation and
-  saved-review records come from builtin/default-ui/ui.records. The guest embeds
-  them at compile time. Build the locked builtin/default-ui/Cargo.toml workspace with cargo
+  saved-review records come from assets/ui/ui.records. The guest embeds
+  them at compile time. Build the locked assets/ui/Cargo.toml workspace with cargo
   build --release --target wasm32-unknown-unknown and the public SDK at the repository gitlink.
   Copy wasm32-unknown-unknown/release/default_ui.wasm from the target directory into
-  builtin/default-ui. This build used rustc 1.99.1, LLD 22 and --remap-path-prefix to map
+  assets/ui. This build used rustc 1.99.1, LLD 22 and --remap-path-prefix to map
   the checkout to /schemify in embedded source locations. The order of the functions follows the
   checkout's path: built at /tmp/schemify-chat-navigation (a bind mount in bwrap will do), the
   guest of 4d83b0c8 comes out byte for byte, and the one committed here was built the same way

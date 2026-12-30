@@ -101,11 +101,11 @@ fn external(
 const SDK = "sdk/zig/schemify.zig";
 const PYSHIM = "src/interactor/plugin/pyshim.zig";
 
-/// The window's own look and keys (`builtin/default-ui`).
+/// The window's own look and keys (`assets/ui`).
 fn defaultUi(b: *Build) *Module {
-    const m = file(b, b.path("builtin/default-ui/default_ui.zig"));
+    const m = file(b, b.path("assets/ui/default_ui.zig"));
     for ([_][]const u8{ "ui", "keymap", "modern" }) |n| {
-        const x = records(b, "ui", b.fmt("builtin/default-ui/{s}.lua", .{n}), null);
+        const x = records(b, "ui", b.fmt("assets/ui/{s}.lua", .{n}), null);
         m.addImport(x.name, x.module);
     }
     return m;
@@ -131,29 +131,22 @@ fn records(b: *Build, kind: []const u8, path: []const u8, as: ?[]const u8) Impor
 }
 
 fn wasm(b: *Build, name: []const u8, root: []const u8) Import {
-    return .{ .name = b.fmt("{s}.wasm", .{name}), .module = file(b, guest(b, name, root, null)) };
+    return .{ .name = b.fmt("{s}.wasm", .{name}), .module = file(b, guest(b, name, root)) };
 }
 
 fn file(b: *Build, path: LazyPath) *Module {
     return b.createModule(.{ .root_source_file = path });
 }
 
-/// The wasm module of the plugin at `root`, over the Zig plugin SDK, with `extra` to embed.
-fn guest(b: *Build, name: []const u8, root: []const u8, extra: ?Import) LazyPath {
+/// The wasm module of the plugin at `root`, over the Zig plugin SDK.
+fn guest(b: *Build, name: []const u8, root: []const u8) LazyPath {
     const sdk = file(b, b.path(SDK));
-    // The page the Simulators and Layout tabs share.
-    const rack = file(b, b.path("builtin/rack.zig"));
-    rack.addImport("schemify", sdk);
     const exe = b.addExecutable(.{ .name = name, .root_module = b.createModule(.{
         .root_source_file = b.path(root),
         .target = b.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .freestanding }),
         .optimize = .small,
-        .imports = &.{
-            .{ .name = "schemify", .module = sdk },
-            .{ .name = "rack", .module = rack },
-        },
+        .imports = &.{.{ .name = "schemify", .module = sdk }},
     }) });
-    if (extra) |x| exe.root_module.addImport(x.name, x.module);
     exe.entry = .disabled;
     exe.rdynamic = true;
     return exe.getEmittedBin();
@@ -255,47 +248,39 @@ fn storeSign(b: *Build) void {
 }
 
 /// Where the app looks for the Python side: `<exe>/../share/schemify/python`, one folder for
-/// `sys.path` with each package under its import name, and `<name>_plugin/` per built-in plugin.
+/// `sys.path` with each package under its import name, and `<name>_plugin/` per plugin that ships.
 const BUNDLE = "share/schemify/python";
 
-/// A built-in plugin, `builtin/<name>/`: `config/` (Lua, `packages/sheets.zig`), `src/`, `tools/`
-/// (scripts that run on the person's computer), `tests/`, and its store page (icon.png, README.md,
-/// CHANGELOG.md). `lib/`, where there is one, is the repository it is made of.
+/// A plugin that ships with the app. Each is a repository of its own, at the commit build.zig.zon
+/// pins (dependency `name`), and in its folder `home` (the Schemify part of a library that is used
+/// without it too) a package as docs/plugins/README.md has it.
 const Plugin = struct {
     name: []const u8,
-    /// Its module: the Python container, one of its own at `src/plugin.zig`, or none.
-    module: enum { pyshim, own, none },
+    home: []const u8 = "schemify",
+    /// Its module: the Python container, or none.
+    module: enum { pyshim, none } = .pyshim,
     /// The folders that ship, beside `config/`.
     folders: []const []const u8 = &.{},
-    /// Where `config/` and the folders are, when not beside the page: in the repository it is.
-    from: ?[]const u8 = null,
+    /// Its library's packages, as Python imports them, and where they are.
+    library: ?[2][]const u8 = null,
 };
 
 const PLUGINS = [_]Plugin{
-    .{
-        .name = "gmidw",
-        .module = .pyshim,
-        .folders = &.{"src"},
-        .from = "builtin/gmidw/lib/schemify",
-    },
-    .{ .name = "cktimg", .module = .pyshim, .folders = &.{"src"} },
-    .{ .name = "checks", .module = .own, .folders = &.{"src"} },
-    .{ .name = "simulators", .module = .own, .folders = &.{"tools"} },
-    .{ .name = "interop", .module = .pyshim },
-    .{ .name = "secular", .module = .none },
+    .{ .name = "gmidw", .folders = &.{"src"}, .library = .{ "gmidw", "python" } },
+    .{ .name = "cktimg", .folders = &.{"src"}, .library = .{ "cktimg", "python" } },
+    .{ .name = "checks", .home = "", .folders = &.{"src"} },
+    .{ .name = "simulators", .home = "", .module = .none, .folders = &.{"tools"} },
+    .{ .name = "interop" },
+    .{ .name = "secular", .module = .none, .library = .{ "rla", "python/rla" } },
 };
 
 /// `python`: the bundle; `install` includes it.
 fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
-    const step = b.step("python", "Install the Python packages and the built-in plugins");
+    const step = b.step("python", "Install the Python packages and the plugins that ship");
     b.getInstallStep().dependOn(step);
     extensions(b, step, target);
-    for ([_][2][]const u8{
-        .{ "sprack", "deps/sprack/python" },
-        .{ "cktimg", "builtin/cktimg/lib/python" },
-        .{ "gmidw", "builtin/gmidw/lib/python" },
-        .{ "rla", "builtin/secular/lib/python/rla" },
-    }) |p| bundle(b, step, p[0], p[1], &.{ ".py", ".json" });
+    const library = &.{ ".py", ".json" };
+    bundle(b, step, "sprack", b.path("deps/sprack/python"), library);
     // What an editor completes and checks init.lua, a project's schemify.lua and a plugin's files
     // from.
     for ([_][]const u8{ "types.lua", "config.lua" }) |f| {
@@ -306,26 +291,17 @@ fn python(b: *Build, target: Build.ResolvedTarget) *Build.Step {
     place(b, step, b.path("src/interactor/run/engine/engine.py"), "schemify_engine", "engine.py");
     for (PLUGINS) |p| {
         const to = b.fmt("{s}_plugin", .{p.name});
-        const home = b.fmt("builtin/{s}", .{p.name});
+        const from = b.dependency(p.name, .{});
         for ([_][]const u8{ "icon.png", "README.md", "CHANGELOG.md" }) |f| {
-            place(b, step, b.path(b.fmt("{s}/{s}", .{ home, f })), to, f);
+            place(b, step, from.path(b.pathJoin(&.{ p.home, f })), to, f);
         }
-        const from = p.from orelse home;
         const ships = &.{ ".lua", ".md", ".lock", ".py", ".sh" };
         for ([_][]const []const u8{ &.{"config"}, p.folders }) |folders| for (folders) |f| {
-            const at = b.fmt("{s}/{s}", .{ from, f });
+            const at = from.path(b.pathJoin(&.{ p.home, f }));
             bundle(b, step, b.fmt("{s}/{s}", .{ to, f }), at, ships);
         };
-        switch (p.module) {
-            .none => {},
-            .pyshim => place(b, step, guest(b, "pyshim", PYSHIM, null), to, "pyshim.wasm"),
-            .own => {
-                const root = b.fmt("{s}/src/plugin.zig", .{home});
-                const offers = b.fmt("{s}/config/programs.lua", .{home});
-                const programs = records(b, "programs", offers, null);
-                place(b, step, guest(b, p.name, root, programs), to, b.fmt("{s}.wasm", .{p.name}));
-            },
-        }
+        if (p.library) |l| bundle(b, step, l[0], from.path(l[1]), library);
+        if (p.module == .pyshim) place(b, step, guest(b, "pyshim", PYSHIM), to, "pyshim.wasm");
     }
     return step;
 }
@@ -341,11 +317,11 @@ fn bundle(
     b: *Build,
     step: *Build.Step,
     to: []const u8,
-    from: []const u8,
+    from: LazyPath,
     only: []const []const u8,
 ) void {
     step.dependOn(&b.addInstallDirectory(.{
-        .source_dir = b.path(from),
+        .source_dir = from,
         .install_dir = .prefix,
         .install_subdir = b.fmt(BUNDLE ++ "/{s}", .{to}),
         .include_extensions = only,

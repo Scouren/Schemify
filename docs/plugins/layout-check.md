@@ -3,7 +3,7 @@
 The core's layout rows keep what only the core knows (blocks, gates, the cell's netlist, the
 person's program rows, evidence, recomputes). The programs and the layout code run in
 packages that declare they **provide a capability**. Core names no plugin. The built-in
-provider is the checks plugin (`builtin/checks`, prefix `checks`, started with the app
+provider is the [Checks](https://github.com/Scouren/Checks) plugin (prefix `checks`, started with the app
 like cktImg; Python standard library only). A store package can
 provide a capability instead. With no provider, every row below answers `no package provides
 <capability>: install one from the store`.
@@ -60,7 +60,7 @@ request; `layout.drc|lvs|erc|pex` also take a `tool` argument that names the pro
 call.
 
 Secular has no tools of its own: it is `rla` in the app's Python plus a skill, and the agent draws a
-layout by writing an rla script and running it with `python.run` (`builtin/secular/config/skill.md`). The
+layout by writing an rla script and running it with `python.run` (its `schemify/config/skill.md`). The
 script's GDS reaches the project through `python.run`'s `stage` list (to
 `.schemify/tools/layout/<block>/<cell>.gds`, where the checks read it), written when the person accepts.
 

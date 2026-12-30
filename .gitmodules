@@ -1,12 +1,3 @@
-[submodule "builtin/gmidw"]
-	path = builtin/gmidw/lib
-	url = https://github.com/Scouren/GmIdW.git
-[submodule "builtin/cktimg"]
-	path = builtin/cktimg/lib
-	url = https://github.com/Scouren/cktImg.git
 [submodule "builtin/sprack"]
 	path = deps/sprack
 	url = https://github.com/Scouren/SPRack.git
-[submodule "builtin/secular"]
-	path = builtin/secular/lib
-	url = https://github.com/Scouren/Secular.git

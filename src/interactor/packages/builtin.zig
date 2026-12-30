@@ -5,7 +5,7 @@
 //! is on by default (`ON_BY_DEFAULT` is empty). The version-control built-ins are the
 //! Version-Control store package now (`movedToStore`).
 //!
-//! The pins and manifests are under `builtin/<name>/`; a test checks this
+//! The pins and manifests are under `builtin/<name>/` beside this file; a test checks this
 //! table against them.
 
 const std = @import("std");

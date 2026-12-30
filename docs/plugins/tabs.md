@@ -84,9 +84,25 @@ The same rows, from one function (`interactor/commands/sim_choice.zig`), are the
 
 ### The Simulators tab
 
-`builtin/simulators/src/plugin.zig` is an ordinary module of this kind: it draws the tab from its
-`config/programs.lua` and puts the chooser in the Simulation menu. It has no child: netlists are the app's
-own work (`src/interactor/run/engine.zig`), written for whichever simulator is picked when a run starts.
+[Simulators](https://github.com/Scouren/Simulators) is a package with no code: `config/programs.lua` says
+which programs there are, and `config/tab.lua` asks for the page of them. Netlists are the app's own work
+(`src/interactor/run/engine.zig`), written for whichever simulator is picked when a run starts.
+
+### A page of programs
+
+A `config/tab.lua` with `groups` returns no rows. The app draws the page: the programs of
+`config/programs.lua` in those groups on the left, the picked one on the right, the person's own last.
+
+```lua
+---@type schemify.ProgramsPage
+return {
+  title = "Simulators",
+  about = "Draw once, simulate anywhere: the netlist is written for the one you pick.",
+  choose = "simulator",   -- or "layout": what the page also chooses
+  groups = { { "simulator", "SIMULATORS" }, { "compiler", "COMPILERS" } },
+  own = { row = "Your simulators", title = "Your own simulators", about = "Any program that ..." },
+}
+```
 
 ### A page a module draws
 

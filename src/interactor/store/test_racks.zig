@@ -9,19 +9,21 @@ const store = @import("../../entity/store/store.zig");
 const config = @import("../../entity/config/config.zig");
 const run = @import("../run/run.zig");
 const platform = @import("../platform/platform.zig");
+const shipped = @import("../platform/shipped.zig");
 const sheets = @import("../packages/packages.zig").sheets;
 
 const t = std.testing;
 const programs = store.programs;
 
 const FILES = [_][]const u8{
-    "builtin/simulators/config/programs.lua",
-    "builtin/checks/config/programs.lua",
+    "simulators_plugin/config/programs.lua",
+    "checks_plugin/config/programs.lua",
 };
 /// Rows of the table no page offers: programs of the system.
 const NOT_OFFERED = [_][]const u8{ "git", "interop" };
 
-fn rows(a: std.mem.Allocator, file: []const u8) ![]const programs.Row {
+fn rows(a: std.mem.Allocator, name: []const u8) ![]const programs.Row {
+    const file = try shipped.path(a, name);
     var env: std.process.Environ.Map = .init(a);
     const ctx: platform.Context = .{ .io = t.io, .gpa = a, .environ = &env };
     const src = switch (try sheets.read(&ctx, a, .programs, file)) {
@@ -102,7 +104,8 @@ test "what the Racks offer is reserved, pinned and complete" {
         for (r.ways) |w| {
             if (w.method != .page) try t.expect(w.bytes > 0);
             if (w.script.len == 0) continue;
-            const script = try std.fs.path.join(a, &.{ sheets.rootOf(file), w.script });
+            const home = sheets.rootOf(try shipped.path(a, file));
+            const script = try std.fs.path.join(a, &.{ home, w.script });
             _ = try std.Io.Dir.cwd().statFile(t.io, script, .{});
         }
     };

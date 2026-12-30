@@ -1,7 +1,7 @@
 //! The layout checks end to end as the in-app agent runs them: a `python.run` rla script draws a
 //! sky130 inverter with pin labels and stages its GDS at the block's path, the person accepts,
 //! and `layout.drc`, `layout.lvs`, `layout.erc` and `layout.pex` run through the real checks
-//! plugin (`builtin/checks`, started by the process host) with each tool word: magic (and
+//! plugin (`checks_plugin`, started by the process host) with each tool word: magic (and
 //! netgen), klayout, calibre. The cell is netlisted as the editor's LVS does.
 //!
 //! Runs only where the tools are: `SCHEMIFY_SPRACK` (the Python bundle: rla), a kit root that rla
@@ -20,6 +20,7 @@ const t = std.testing;
 const Allocator = std.mem.Allocator;
 const json = @import("../../../entity/json/json.zig");
 const platform = @import("../../platform/platform.zig");
+const shipped = @import("../../platform/shipped.zig");
 const config = @import("../../../entity/config/config.zig");
 const process = @import("../../plugin/process/process.zig");
 const sheets = @import("../../packages/packages.zig").sheets;
@@ -27,7 +28,7 @@ const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const call = @import("call.zig");
 const ports = @import("ports.zig");
 
-const PACKAGE = "builtin/checks";
+const PACKAGE = "checks_plugin";
 
 /// The rla script the agent writes: the inverter of Secular's examples/inverter, pins labelled,
 /// its GDS staged at the block's path.
@@ -127,7 +128,8 @@ const Checks = struct {
 
     fn start(a: Allocator, root: []const u8, env: *const std.process.Environ.Map, kit_root: []const u8, decks: []const []const u8) !Checks {
         const ctx: platform.Context = .{ .io = t.io, .gpa = t.allocator, .environ = env };
-        const tools = (try sheets.read(&ctx, a, .tools, PACKAGE ++ "/config/tools.lua")).ok;
+        const file = try shipped.path(a, PACKAGE ++ "/config/tools.lua");
+        const tools = (try sheets.read(&ctx, a, .tools, file)).ok;
         const ssh = try std.fs.path.join(a, &.{ env.get("HOME") orelse "/", ".ssh" });
         const host = try process.Host.create(t.allocator, t.io, root, env);
         errdefer host.destroy();
@@ -135,7 +137,7 @@ const Checks = struct {
             .name = "checks",
             .prefix = "checks",
             .argv = &.{ "python3", "src/plugin.py" },
-            .dir = PACKAGE,
+            .dir = try shipped.path(a, PACKAGE),
             .tools = tools,
             .consented = true,
             .grants = &.{

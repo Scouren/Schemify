@@ -3,7 +3,7 @@
 //! buffer in xschem dark and in the Modern theme's dark and light canvas with its first instance
 //! selected (the selection colour over the scene), a primitive's symbol, and the core symbol sheet.
 //! Palettes are the Modern theme's canvas tokens
-//! (`builtin/default-ui/modern.lua`). Pixels differ from the lavapipe goldens by
+//! (`assets/ui/modern.lua`). Pixels differ from the lavapipe goldens by
 //! decision (LCGF's canvas shader). A missing golden is written (blessed) and the test is skipped;
 //! delete it to re-bless, then look at it.
 // tidy: allow-file(missing-assertion) golden comparison: expect* are the checks

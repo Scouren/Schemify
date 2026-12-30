@@ -4,6 +4,9 @@
 //! the one before it, and core never waits. `store.tab` confines every body; the app composes only
 //! the tab that shows, as a package's records (`From.package`).
 //!
+//! A package may show its programs (`groups` in its tab.lua): the app makes that page, and a click
+//! on one has it made again with that one (`pick`).
+//!
 //! A module is heard at most four times a second; the newest page waits for its turn. It is told
 //! `tab.open` and `tab.close`, and each click or text of its own nodes, as command events.
 //!
@@ -14,6 +17,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const store = @import("../../entity/store/store.zig");
+const keymap = @import("../../entity/keymap/keymap.zig");
 const platform = @import("../platform/platform.zig");
 const editor = @import("../commands/editor.zig");
 const plugin_host = @import("../plugin/bridge/bridge.zig");
@@ -87,12 +91,20 @@ pub const PackTabs = struct {
         var waits = false;
         for (t.rows, 0..) |*r, i| {
             const p = packOf(b, r.package) orelse continue;
-            r.module = if (p.pkg.module.len > 0) b.moduleOf(p) else null;
+            const draws = p.pkg.module.len > 0 and !r.body.programs;
+            r.module = if (draws) b.moduleOf(p) else null;
             r.fault = b.faultOf(p);
             // A Rack's page is read when it changes (the Simulation menu shows a slot of it), an
             // installed package's while it shows.
             if (r.module) |id| if (r.shipped or at == i) {
                 waits = try t.take(e, b, id, i) or waits;
+            };
+        }
+        if (e.store.page_pick) |which| {
+            defer e.gpa.free(which);
+            e.store.page_pick = null;
+            if (at) |i| if (packOf(b, t.rows[i].package)) |p| {
+                try t.pick(e, ctx, i, p.pkg.tab, which);
             };
         }
         const row: ?*PackTab = if (at) |i| &t.rows[i] else null;
@@ -130,7 +142,7 @@ pub const PackTabs = struct {
                 continue;
             }
             const pics = try pictures(ctx, a, p.dir, &media);
-            const read = try page(ctx, a, key, p.pkg.tab, pics);
+            const read = try page(ctx, a, key, p.pkg.tab, pics, "");
             try rows.append(a, .{
                 .package = try a.dupe(u8, p.name),
                 .key = key,
@@ -187,6 +199,26 @@ pub const PackTabs = struct {
         return false;
     }
 
+    /// Has row `i` show the page in `path` with program `which` picked.
+    fn pick(
+        t: *PackTabs,
+        e: *Editor,
+        ctx: *const platform.Context,
+        i: usize,
+        path: []const u8,
+        which: []const u8,
+    ) !void {
+        assert(i < t.rows.len);
+        var next: std.heap.ArenaAllocator = .init(t.gpa);
+        errdefer next.deinit();
+        const read = try page(ctx, next.allocator(), t.rows[i].key, path, t.images[i], which);
+        if (read == .err) return next.deinit(); // no such program: the page stays
+        t.rows[i].body = read.ok;
+        t.live[i].arena.deinit();
+        t.live[i].arena = next;
+        e.flags.ui_stale = true;
+    }
+
     /// Tells the module whose tab opened or closed.
     fn tell(t: *PackTabs, e: *Editor, row: ?*const PackTab) !void {
         const now = if (row) |r| r.module else null;
@@ -212,7 +244,7 @@ pub const PackTabs = struct {
         e.flags.ui_stale = true;
         const list = if (row) |r| r.body.commands else &.{};
         const id = if (row) |r| r.module else null;
-        try b.setTabCommands(if (id == null) &.{} else list, id orelse 0);
+        try b.setTabCommands(list, id orelse keymap.commands.APP);
     }
 
     /// The row of the tab that shows; null while none does.
@@ -246,15 +278,16 @@ fn refusal(rows: []const PackTab, key: []const u8, title: []const u8, shipped: b
     return null;
 }
 
-/// The page in the file `path`, confined.
+/// The page in the file `path`, confined, with program `which` picked where it shows some.
 fn page(
     ctx: *const platform.Context,
     a: Allocator,
     key: []const u8,
     path: []const u8,
     images: []const store.Media,
+    which: []const u8,
 ) Allocator.Error!tab.Read {
-    const text = switch (try sheets.read(ctx, a, .tab, path)) {
+    const text = switch (try sheets.readPicked(ctx, a, .tab, path, which)) {
         .ok => |t| t,
         .err => |e| return .{ .err = e },
     };
@@ -262,7 +295,10 @@ fn page(
     if (!std.mem.startsWith(u8, text, tab.HEADER ++ "\n")) {
         return .{ .err = "line 1 must be `" ++ tab.HEADER ++ "`" };
     }
-    return tab.confine(a, key, text, images);
+    var read = try tab.confine(a, key, text, images);
+    const listed = std.mem.startsWith(u8, text, tab.HEADER ++ "\n" ++ tab.PROGRAMS ++ "\n");
+    if (read == .ok) read.ok.programs = listed;
+    return read;
 }
 
 /// The PNG files of `<dir>/images`, as a page names them, their bytes added to `media`. A file that

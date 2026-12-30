@@ -17,11 +17,12 @@ const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const commands = @import("../../../entity/commands/cmd.zig");
 const session = @import("session.zig");
 const tasks = @import("tasks.zig");
+const shipped = @import("../../platform/shipped.zig");
 
 const TASKS = "src/interactor/harness/data/evals/tasks.records";
 const STAGES = "src/interactor/harness/data/stages.records";
 const SCRIPTS = "tests/fixtures/harness/evals/scripts.records";
-const GMID = "builtin/gmidw/lib/schemify/config/tools.lua";
+const GMID = "gmidw_plugin/config/tools.lua";
 /// Tasks of the 29 no scripted run plays offline yet. Lower it when a script lands.
 const RECORDED_ONLY = 24;
 const KITS = [_][]const u8{ "none", "sky130", "gf180mcu", "ihp-sg13g2" };
@@ -38,7 +39,7 @@ fn load(a: std.mem.Allocator, path: []const u8) ![]const u8 {
 /// Whether the build has a tool, command or gm/Id plugin row of this name.
 fn resolves(a: std.mem.Allocator, name: []const u8) !bool {
     if (toolcenter.table.lookup(name) != null or commands.lookup(name) != null) return true;
-    var lines = std.mem.splitScalar(u8, try load(a, GMID), '\n');
+    var lines = std.mem.splitScalar(u8, try load(a, try shipped.path(a, GMID)), '\n');
     while (lines.next()) |l| {
         const row = "    name = \"";
         if (std.mem.startsWith(u8, l, row) and

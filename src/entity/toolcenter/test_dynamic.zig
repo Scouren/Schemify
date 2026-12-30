@@ -154,10 +154,11 @@ test "a command row is at least as strict as its command; a provider keeps its n
 }
 
 test "the shipped drawing plugin's rows parse and provide draw" {
-    const file = "builtin/cktimg/config/tools.lua";
     var arena: std.heap.ArenaAllocator = .init(gpa);
     defer arena.deinit();
     const a = arena.allocator();
+    const bundle = std.testing.environ.getPosix("SCHEMIFY_SPRACK") orelse return error.SkipZigTest;
+    const file = try std.fs.path.join(a, &.{ bundle, "cktimg_plugin/config/tools.lua" });
     const lua = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, file, a, .limited(1 << 16));
     const sheet = @import("../config/config.zig").sheet;
     const src = (try sheet.records(a, .tools, "tools.lua", lua, .{})).ok;

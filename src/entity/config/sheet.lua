@@ -247,9 +247,63 @@ local function uiRows(t, what)
   end
 end
 
+-- The page of a package's own programs, which `groups` in its tab.lua asks for: the list on the left,
+-- the one picked (`PICK`, first the first) on the right, the person's own under them. What installs,
+-- starts or decides something is the app's, in the slots.
+local function programsPage(t)
+  only(t, set "title about choose groups own", "tab")
+  local found, programs = pcall(require, "programs.lua")
+  if not found or type(programs) ~= "table" then fail("tab.groups", "config/programs.lua: " .. tostring(programs)) end
+  local rows, own = {}, t.own or {}
+  local function row(kind, id, more, ...)
+    more = more or {}
+    more[1], more[2] = "node", id
+    for i, v in ipairs { kind, ... } do more[i + 2] = v end
+    if kind == "slot" then more[1] = table.remove(more, 3) end
+    rows[#rows + 1] = more
+  end
+  local shown = PICK == "" and programs[1] or nil
+  for _, p in ipairs(programs) do if p.id == PICK then shown = p end end
+  local function tile(p) return p == shown and "tab-item-on" or "tab-item" end
+  local function entry(id, name, p)
+    row("panel", id, { parent = "side", command = "pick." .. (p and id or "-"), style = tile(p) })
+    row("panel", id .. ".t", { parent = id, style = "tab-tile-text" })
+    row("label", id .. ".n", { parent = id .. ".t", style = "tab-item-name", label = name })
+  end
+  row("label", "title", { style = "tab-h1", label = t.title })
+  row("label", "about", { style = "tab-muted", label = t.about })
+  if t.choose == "simulator" then row("slot", "menu", { parent = "menu.simulation" }, "choose", "simulator") end
+  row("slot", "chosen", {}, "choose", t.choose)
+  row("panel", "split", { style = "tab-split" })
+  row("panel", "side", { parent = "split", style = "tab-side" })
+  for _, g in ipairs(list(t, "groups", "tab", true)) do
+    row("label", g[1] .. ".h", { parent = "side", style = "tab-group", label = g[2] })
+    for _, p in ipairs(programs) do if p.group == g[1] then
+      entry(p.id, p.title, p)
+      row("slot", p.id .. ".is", { parent = p.id }, "state", p.id)
+    end end
+  end
+  row("label", "own.h", { parent = "side", style = "tab-group", label = "YOUR OWN" })
+  entry("own", own.row, nil)
+  row("panel", "page", { parent = "split", style = "tab-col" })
+  local p = shown or { title = own.title, about = own.about }
+  row("label", "p.n", { parent = "page", style = "tab-h1", label = p.title })
+  if p.publisher then row("label", "p.m", { parent = "page", style = "tab-muted", label = p.publisher }) end
+  row("prose", "p.a", { parent = "page", style = "tab-prose", value = p.about })
+  if not shown then row("slot", "p.own", { parent = "page" }, "add", t.choose) return uiRows(rows, "tab") end
+  if p.analyses then row("panel", "p.c", { parent = "page", style = "tab-row" }) end
+  for i, a in ipairs(p.analyses or {}) do
+    row("label", "p.c" .. i, { parent = "p.c", style = "tab-chip", label = a })
+  end
+  row("panel", "p.box", { parent = "page", style = "tab-card" })
+  row("slot", "p.is", { parent = "p.box" }, "program", p.id)
+  if p.note then row("prose", "p.note", { parent = "page", style = "tab-muted", value = p.note }) end
+  uiRows(rows, "tab")
+end
+
 function kinds.tab(t)
   put "schemify 1 tab"
-  uiRows(t, "tab")
+  if t.groups then put "# programs" programsPage(t) else uiRows(t, "tab") end
 end
 
 function kinds.ui(t) colours(t) uiRows(t, "row") end
@@ -257,6 +311,6 @@ function kinds.ui(t) colours(t) uiRows(t, "row") end
 local ok, t = pcall(require, FILE)
 if not ok then error((tostring(t):gsub("^sheet:%d+: ", "")), 0) end
 if type(t) ~= "table" then error(FILE .. ": it does not `return { ... }`", 0) end
-if KIND ~= "plugin" and KIND ~= "project" and KIND ~= "ui" then list({ row = t }, "row", nil, true) end
+if KIND ~= "plugin" and KIND ~= "project" and KIND ~= "ui" and not (KIND == "tab" and t.groups) then list({ row = t }, "row", nil, true) end
 kinds[KIND](t)
 schemify.notify(table.concat(out, "\n") .. "\n")

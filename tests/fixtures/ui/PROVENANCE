@@ -16,7 +16,7 @@ Case files (cases/*.ui) are inputs written for the port: parts headed `%% base`,
 `%% plugin <name>`, `%% live <name>`, `%% patch`, `%% light`, with `@default` (main's
 DEFAULT_UI: ui.records then keymap.records), `@ui`, `@keymap`, `@modern` naming the records
 files. The oracle read them from main's ui/default-plugin and ui/themes/modern; the Zig tests
-read builtin/default-ui/{default-plugin,themes/modern}, byte-identical to main's copies at
+read assets/ui/{default-plugin,themes/modern}, byte-identical to main's copies at
 92a48911 (checked with cmp when the goldens were made).
 
   default, modern, modern_light, layered_light   the default UI alone, with the modern theme

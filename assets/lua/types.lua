@@ -30,7 +30,7 @@
 --   config/plugin.lua    what it is and may do (required)       schemify.Plugin
 --   config/programs.lua  the programs it offers                 schemify.Program[]
 --   config/tools.lua     the tools its child answers            schemify.Tool[]
---   config/tab.lua       its page in the marketplace            schemify.TabRow[]
+--   config/tab.lua       its page in the marketplace            schemify.TabRow[], or schemify.ProgramsPage
 --   config/theme.lua     the look of a theme                    schemify.Theme
 --   config/themes/*.lua  or many, each named as its file is     schemify.Theme
 --   config/skill.md      what the agent is told of it (1 KiB)
@@ -141,7 +141,16 @@
 ---@field [integer] string
 ---@field [string] string|integer|string[]
 
--- A theme: colours of Schemify's palette by name (the top of builtin/default-ui/modern.lua has them
+-- config/tab.lua that lists the package's programs (config/programs.lua): the app draws the page, the
+-- list on the left and the picked program on the right, and answers its clicks.
+---@class (exact) schemify.ProgramsPage
+---@field title string
+---@field about string
+---@field choose "simulator"|"layout" What the page also chooses: which simulator runs, or what runs each layout check.
+---@field groups string[][] The list's parts: `{ <group of the programs>, <heading> }` each.
+---@field own { row: string, title: string, about: string } The person's own programs: the row's name, the page's title and what it says (Markdown).
+
+-- A theme: colours of Schemify's palette by name (the top of assets/ui/modern.lua has them
 -- all), over the Modern look, and rows that restyle more.
 ---@class schemify.Theme
 ---@field chrome? string What the window stands on, six hex digits. It makes the window light or dark.
@@ -161,7 +170,7 @@
 -- One row of the window or of a theme, as a page's, and also `{ "color", <name>, "4f8fc9" }`, which a
 -- style names as `"@<name>"`, and `{ "key", "Ctrl+S", <command> }`. A theme restyles: `{ "style",
 -- <class>, fg = "@wire", pad_y = 3 }`. The style and node names are those of
--- `builtin/default-ui/ui.lua`.
+-- `assets/ui/ui.lua`.
 ---@class schemify.UiRow
 ---@field [1] "style"|"color"|"node"|"set"|"remove"|"key"|"pane"
 ---@field [2] string
