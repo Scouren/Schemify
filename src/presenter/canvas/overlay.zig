@@ -98,7 +98,6 @@ pub const Overlays = struct {
     /// O(grid dots + path points).
     pub fn present(o: *Overlays, gpa: Allocator, in: Input) !void {
         assert(in.path.len <= PATH_MAX);
-        if (o.ready) o.shapes.clearDirty();
         const keys = [2]u64{ gridKey(in), previewKey(in) };
         const segs: u32 = @intCast(@min(in.segs.len, SEGS_MAX));
         const halo = @min(in.halo.len, SEGS_MAX);
@@ -278,6 +277,7 @@ test "grid dots follow the pitch and the band is two rects" {
     // The band goes: the grid's rows stay and only what follows them is written again.
     var bare = in;
     bare.band = null;
+    o.shapes.clearDirty(); // the host's, after its upload
     try o.present(gpa, bare);
     try std.testing.expectEqual(@as(u32, 3), o.shapes.len);
     try std.testing.expectEqual(@as(u32, 0), o.over[0].count);
@@ -288,4 +288,9 @@ test "grid dots follow the pitch and the band is two rects" {
     far.view = .{ .x0 = 0, .y0 = 0, .x1 = 2560, .y1 = 1440 };
     try o.present(gpa, far);
     try std.testing.expect(o.under[0].count > 0 and o.under[0].count <= GRID_DOTS_MAX);
+    // That frame was not shown, so not uploaded: its rows are still to be after the next one.
+    try o.present(gpa, far);
+    const all = o.shapes.dirty_all;
+    const from = if (o.shapes.dirty_len > 0) o.shapes.dirty[0].first else o.shapes.len;
+    try std.testing.expect(all or from == 0);
 }

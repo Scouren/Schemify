@@ -29,41 +29,66 @@ pub const Rows = [2 * 64]lcgf.draw_list.CanvasDraw;
 /// The overlays' palette (static: the renderer reads it after the frame is built).
 const OVERLAY_PENS: lcgf.canvas.Palette = .{ .layers = &presenter.overlay.PENS };
 
+/// The nodes a frame draws the canvas with (`draw`), for `redraw`.
+pub const Nodes = struct {
+    scene: lcgf.types.Node,
+    ghost: lcgf.types.Node,
+    /// The overlays' two, once they are ready.
+    under: ?lcgf.types.Node = null,
+    over: ?lcgf.types.Node = null,
+};
+
 /// The canvas node `id` drawing `m`: the grid (`id.with(1)`, over the background), the
 /// scene, a move's selection at its offset (`id.with(3)`), then the gesture previews
 /// (`id.with(2)`); the overlays float over the scene's rect.
 /// The scene node's rect is where the camera's view lies next frame.
-pub fn draw(f: *Frame, id: Id, m: *const presenter.Model) lcgf.types.Node {
+pub fn draw(f: *Frame, id: Id, m: *const presenter.Model) Nodes {
     std.debug.assert(f.ctx.canvas_hook != null);
     std.debug.assert(m.scene.ready);
     const bg: lcgf.types.Color = @bitCast(m.background);
     const over: lcgf.types.Style = .{ .size = .{ .pct(1), .pct(1) }, .float = true };
-    if (m.overlays.ready) {
-        var under = over;
-        under.fill = bg;
-        _ = f.canvas(id.with(1), under, &m.overlays.shapes, .{
-            .camera = m.camera,
-            .palette = &OVERLAY_PENS,
-            .ranges = &m.overlays.under,
-        });
-    }
-    const fill: lcgf.types.Color = if (m.overlays.ready) .transparent else bg;
-    const n = f.canvas(id, .{ .size = .{ .fill, .fill }, .fill = fill }, &m.scene.shapes, .{
-        .camera = m.camera,
-        .palette = &m.palette,
-        .ranges = &m.ranges,
-    });
-    if (m.ghost.items.len > 0) _ = f.canvas(id.with(3), over, &m.scene.shapes, .{
-        .camera = m.ghost_camera,
-        .palette = &m.palette,
-        .ranges = m.ghost.items,
-    });
-    if (m.overlays.ready) _ = f.canvas(id.with(2), over, &m.overlays.shapes, .{
-        .camera = m.camera,
-        .palette = &OVERLAY_PENS,
-        .ranges = &m.overlays.over,
-    });
-    return n;
+    var under = over;
+    under.fill = bg;
+    const ready = m.overlays.ready;
+    const fill: lcgf.types.Color = if (ready) .transparent else bg;
+    const scene: lcgf.types.Style = .{ .size = .{ .fill, .fill }, .fill = fill };
+    const gesture = &m.overlays.shapes;
+    const o = options(m);
+    return .{
+        .under = if (ready) f.canvas(id.with(1), under, gesture, o.under) else null,
+        .scene = f.canvas(id, scene, &m.scene.shapes, o.scene),
+        .ghost = f.canvas(id.with(3), over, &m.scene.shapes, o.ghost),
+        .over = if (ready) f.canvas(id.with(2), over, gesture, o.over) else null,
+    };
+}
+
+/// The nodes of this frame drawing `m` as it is now: it was presented again after they were
+/// built, from what the pointer did over them, so a pan, a zoom or a drag shows in the frame of
+/// its input and not in the one after.
+pub fn redraw(f: *Frame, n: Nodes, m: *const presenter.Model) void {
+    assert(m.scene.ready);
+    const o = options(m);
+    f.setCanvas(n.scene, &m.scene.shapes, o.scene);
+    f.setCanvas(n.ghost, &m.scene.shapes, o.ghost);
+    if (n.under) |x| f.setCanvas(x, &m.overlays.shapes, o.under);
+    if (n.over) |x| f.setCanvas(x, &m.overlays.shapes, o.over);
+}
+
+const Options = lcgf.frame.CanvasOptions;
+
+fn options(m: *const presenter.Model) struct {
+    under: Options,
+    scene: Options,
+    ghost: Options,
+    over: Options,
+} {
+    const pens = &OVERLAY_PENS;
+    return .{
+        .under = .{ .camera = m.camera, .palette = pens, .ranges = &m.overlays.under },
+        .scene = .{ .camera = m.camera, .palette = &m.palette, .ranges = &m.ranges },
+        .ghost = .{ .camera = m.ghost_camera, .palette = &m.palette, .ranges = m.ghost.items },
+        .over = .{ .camera = m.camera, .palette = pens, .ranges = &m.overlays.over },
+    };
 }
 
 /// A canvas float's distance from the canvas edge.
@@ -90,7 +115,7 @@ pub fn canvasNode(w: *Walk, i: NodeIx, p: Props) bool {
     if (drawn) _ = layout_view.node(w.f, id.with(0), w.m.layout.?);
     if (picture) layoutPointer(w, n) else {
         if (w.m.canvas) |cm| if (cm.scene.ready) {
-            _ = draw(w.f, id.with(0), cm);
+            w.ch.canvas = draw(w.f, id.with(0), cm);
         };
         canvasPointer(w, n);
     }

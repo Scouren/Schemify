@@ -33,8 +33,8 @@
             .hash = "N-V-__8AAFsAZABjVrPshGnw-FkPf3kU3PA0vXfsJ28flL-j",
         },
         .lcgf = .{
-            .url = "git+https://github.com/OmarSiwy/LCGF#1c1026f5dfeddc2a03c25d1f1a0d62ea9de6c141",
-            .hash = "lcgf-0.5.0-ffQ2e7UHlADsG6KpHqNNM1ok-OkIMysdhcoe4p11gCRw",
+            .url = "git+https://github.com/OmarSiwy/LCGF#46124455d3317071b455b9a8278429839fceb4bf",
+            .hash = "lcgf-0.5.0-ffQ2exiKlADP0sm9v7IyMnA_boTGG03joDAdv2B0hsrV",
         },
         // PUC-Rio Lua for the config sandbox (src/entity/config/build.zig); the tarball's
         // sha256 is 9fbf5e28…1e30, nixpkgs lua5_4.src.

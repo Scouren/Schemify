@@ -53,6 +53,8 @@ pub const Chrome = struct {
     /// The button (0 left, 1 middle, 2 right) of a press on the canvas still held (pointer
     /// capture).
     canvas_held: ?u8 = null,
+    /// The nodes this frame drew the schematic with (`canvas.redraw`), null without one.
+    canvas: ?canvas_view.Nodes = null,
     /// The same of a press on the layout's picture.
     layout_held: ?u8 = null,
     /// What the pointer did since last frame (`canvas.zig`).

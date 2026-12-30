@@ -203,6 +203,7 @@ pub fn draw(f: *Frame, m: *const Model, ch: *Chrome, out: *Intents) void {
     s.size = .{ .fill, .fill };
     s.shrink = true; // the window is the viewport, however tall its rows
     ch.menus_was = ch.menus_len;
+    ch.canvas = null;
     if (m.dialog == NO_NODE and ch.menus_len == 0) ch.hl = NO_NODE;
     ch.was_keyed = ch.keyed;
     ch.keyed = NO_NODE;

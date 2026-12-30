@@ -41,8 +41,13 @@ pub fn grabFrame(ctx: *anyopaque) ?raster.Pixels {
     return .{ .data = fb.pixels, .width = w, .height = h, .stride = fb.stride, .bgra = false };
 }
 
-/// How many canvas shape sets `list` draws from. A GPU window holds `SETS_MAX` of them.
-pub fn shapeSets(list: *const lcgf.draw_list.DrawList) u32 {
+/// Tests: the frames that drew the schematic with another camera than the editor had when they
+/// ended, so one behind the input.
+pub var drawn_late: u32 = 0;
+
+/// How many canvas shape sets `list`, a frame of `s`, draws from. A GPU window holds `SETS_MAX` of
+/// them.
+pub fn shapeSets(s: *const Screen, list: *const lcgf.draw_list.DrawList) u32 {
     var seen: [16]*const lcgf.canvas.Instances = undefined;
     var n: u32 = 0;
     for (0..list.cmd_len) |i| {
@@ -51,6 +56,9 @@ pub fn shapeSets(list: *const lcgf.draw_list.DrawList) u32 {
             else => continue,
         };
         const set = list.canvases[k].instances;
+        const moved = !std.meta.eql(list.canvases[k].camera, s.cm.camera);
+        const whole = list.canvases[k].ranges.ptr == &s.cm.ranges;
+        drawn_late += @intFromBool(whole and moved);
         if (std.mem.indexOfScalar(*const lcgf.canvas.Instances, seen[0..n], set) != null) continue;
         std.debug.assert(n < seen.len);
         seen[n] = set;
@@ -63,9 +71,9 @@ pub fn shapeSets(list: *const lcgf.draw_list.DrawList) u32 {
 /// let the app raise. One more draws nothing.
 pub const SETS_MAX = 4;
 
-/// Presents the canvas from the editor's scene (late canvas present: after interact,
-/// so the renderer draws this frame's edits).
-pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
+/// Presents the canvas from the editor's scene, and gives it to the nodes frame `f` drew it with:
+/// late, after interact, so the frame shows its own input's edits and camera.
+pub fn presentCanvas(s: *Screen, f: *Frame, labels: lcgf_app.Labels) !void {
     const sc = &s.ed.scene;
     if (sc.built == null or s.ed.canvas.x1 <= s.ed.canvas.x0) return;
     std.debug.assert(s.ed.canvas.y1 >= s.ed.canvas.y0);
@@ -92,6 +100,7 @@ pub fn presentCanvas(s: *Screen, labels: lcgf_app.Labels) !void {
         },
     });
     try s.cm.overlays.present(s.gpa, try overlayInput(s, &pal, labels));
+    if (s.chrome.canvas) |nodes| gui.canvas.redraw(f, nodes, &s.cm);
 }
 
 /// The grid, the axes, the crosshair and the gesture in progress, for the canvas overlays.

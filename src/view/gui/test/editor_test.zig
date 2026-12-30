@@ -12,6 +12,7 @@ const platform = @import("../../../interactor/platform/platform.zig");
 const config = @import("../../../entity/config/config.zig");
 const editor = @import("../../../interactor/commands/editor.zig");
 const app_mod = @import("../../../app.zig");
+const canvas_area = @import("../../../app/canvas_area.zig");
 
 const App = app_mod.App;
 const Screen = app_mod.Screen;
@@ -238,6 +239,24 @@ test "a pointer move shows its coordinates without presenting the UI; a held one
     try t.expect(sc.ed.g.tool == .box);
     try t.expect(!sc.ed.flags.ui_stale);
     try t.expect(!sc.ed.flags.status_stale);
+}
+
+test "a pan and a zoom are drawn in the frame of their input" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const e = &app.ed.?.ed;
+    const at_rest = "frame\nviewport 800 600\nframe\npointer 120 500\nframe\n";
+    _ = try replay.run(&app, at_rest);
+    e.setCamera(.{ .cx = 0, .cy = 0, .scale = 1 }); // an empty drawing is fitted at the least scale
+    const pan = at_rest ++ "buttons middle\nframe\npointer 180 530\nframe\n";
+    for ([_][]const u8{ pan, at_rest ++ "wheel 0 1\nframe\n" }) |rec| {
+        const before = .{ e.camera(), canvas_area.drawn_late };
+        _ = try replay.run(&app, rec);
+        try t.expect(!std.meta.eql(before[0], e.camera()));
+        try t.expectEqual(before[1], canvas_area.drawn_late);
+    }
 }
 
 test "opening and closing the bottom dock gives the canvas its room back" {

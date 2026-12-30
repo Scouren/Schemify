@@ -2,9 +2,8 @@
 //! (`pack.zig`), the drawn palette and the pens the rows use → LCGF's palette rows, the camera →
 //! LCGF's camera. Pure: reads `*const` entity tables and writes only its `Model`; an unchanged
 //! table, palette and camera do no work (idle frames pack nothing). The view draws the model with
-//! `Frame.canvas`; the host uploads the dirty instance ranges, and `present` takes the previous
-//! frame's dirty marks off first (LCGF's `clearDirty` contract: once per frame, after every
-//! renderer drew).
+//! `Frame.canvas`; the host uploads the dirty instance ranges and then takes their marks off
+//! (LCGF's `clearDirty`). Nobody else does: a frame the window did not show uploaded nothing.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -70,7 +69,6 @@ pub const Input = struct {
 /// Brings `m` up to date with `in`. Cost O(changed rows) after the first frame; O(1) when
 /// nothing changed.
 pub fn present(m: *Model, gpa: Allocator, in: Input) !void {
-    if (m.scene.ready) m.scene.shapes.clearDirty();
     m.scene.labels = in.labels;
     const repacked = !m.scene.ready or !in.prims.changesSince(&m.scene.cursor).isEmpty();
     try m.scene.pack(gpa, in.prims, in.palette.fill);

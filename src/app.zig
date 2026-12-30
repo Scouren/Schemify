@@ -104,7 +104,7 @@ pub const App = struct {
         if (@import("builtin").is_test) if (app.tree) |tree| {
             laid = tree.*;
             if (app.ed) |ed| if (ed.shown) |list| {
-                drawn_sets = canvas_area.shapeSets(list);
+                drawn_sets = canvas_area.shapeSets(ed, list);
             };
         };
         const s = app.ed orelse return &.{};
@@ -478,7 +478,7 @@ pub const Screen = struct {
         try polls.jobs(s, f);
         try projects.pump(s);
         try appearance.follow(s, f);
-        try canvas_area.presentCanvas(s, labels);
+        try canvas_area.presentCanvas(s, f, labels);
         dev.devHooks(s);
         try polls.wakes(s, f);
         s.toolkit_had = f.ctx.inter.focus;
