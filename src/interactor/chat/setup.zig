@@ -167,9 +167,9 @@ pub fn imposePolicy(
     for (notes.items) |n| std.log.warn("{s}", .{n});
 }
 
-/// The config `start` names, run: nothing for `--clean`; the `-u` file with its directory as the
-/// root; else the user's `init.lua`. Its `lua/` modules are not read yet, but the root's
-/// `lua/settings.lua`, `lua/tools.lua`, plugin files and `lua/layouts.lua` are (as the CLI's
+/// The config `start` names, run: the plugins that ship alone for `--clean`; the `-u` file with its
+/// directory as the root; else the user's `init.lua`. Its `lua/` modules are not read yet, but the
+/// root's `lua/settings.lua`, `lua/tools.lua`, plugin files and `lua/layouts.lua` are (as the CLI's
 /// boot reads them).
 // ponytail: the init file only; the CLI's boot reads `<root>/lua/` too (move it to the
 // config interactor when the GUI needs `require`).
@@ -188,43 +188,88 @@ pub fn loadConfig(
     };
     const where = platform.env.dirEnv(ctx);
     const dir, const init = switch (start) {
-        .clean => return config.Config.load(ctx.gpa, .clean, &.{}, env, a, reqs),
+        .clean => return shippedAlone(ctx, a, env, reqs),
         .file => |f| .{ std.fs.path.dirname(f) orelse ".", f },
         .user => switch (try config.dirs.stdpath(a, .config, platform.env.os, where)) {
             .ok => |d| .{ d, try std.fs.path.join(a, &.{ d, "init.lua" }) },
-            .err => return config.Config.load(ctx.gpa, .clean, &.{}, env, a, reqs),
+            .err => return shippedAlone(ctx, a, env, reqs),
         },
     };
-    try firstRun(ctx, a, dir);
+    const kept = try giveShipped(ctx, a, dir);
     const named = if (start == .file) init else null;
-    const src = try platform.config_files.sources(ctx.io, a, dir, init, named);
+    var src = try platform.config_files.sources(ctx.io, a, dir, init, named);
+    if (kept.len > 0) src.files = try std.mem.concat(a, config.File, &.{ src.files, kept });
     return config.Config.load(ctx.gpa, start, &src, env, a, reqs);
 }
 
-/// Built-ins a config directory starts with.
-const FIRST_RUN = [_][]const u8{ "gmid", "secular" };
+/// Beside the plugin files: the plugins that ship which this config was given, one name a line.
+/// Each is given once, so one the person takes out stays out, and one that ships later still comes. It
+/// goes with the config to another computer.
+const GIVEN = config.store.DIR ++ ".shipped";
+/// What a config from before that list was given.
+const GIVEN_BEFORE = "gmid\nsecular\n";
 
-/// Writes the plugin files of a config directory that has none, for the `FIRST_RUN` built-ins and
-/// the grants their manifests ask for. In files, not in the loader: the Marketplace, hot reload and
-/// the CLI read them too, and a built-in the person turns off, or takes out, stays so.
-/// An organisation's policy still drops what it does not allow. A directory that cannot be
-/// written starts without them.
-fn firstRun(ctx: *const platform.Context, a: Allocator, dir: []const u8) !void {
+/// Gives the config directory `dir` a plugin file for each plugin that ships and it was not given
+/// yet. In files, not in the loader: the Marketplace, hot reload and the CLI read them too. Returns
+/// the files that could not be written, for this run alone: nothing, or all that were due.
+fn giveShipped(ctx: *const platform.Context, a: Allocator, dir: []const u8) ![]const config.File {
     assert(dir.len > 0);
-    const path = try std.fs.path.join(a, &.{ dir, config.store.DIR });
+    const list = try std.fs.path.join(a, &.{ dir, GIVEN });
+    const folder = try std.fs.path.join(a, &.{ dir, config.store.DIR });
     const before = try std.fs.path.join(a, &.{ dir, config.store.FILE });
-    if (platform.fs.isDir(ctx.io, path) or platform.fs.exists(ctx.io, before)) return;
-    var file: config.store.StoreFile = .{};
-    for (FIRST_RUN) |name| {
-        const b = packages.builtin.byName(name).?;
-        try file.specs.append(a, .{
-            .name = name,
-            .source = .{ .builtin = name },
-            .grant = b.requested,
-            .fuel = b.fuel,
-        });
+    const old = platform.fs.isDir(ctx.io, folder) or platform.fs.exists(ctx.io, before);
+    const given = switch (try platform.fs.read(ctx.io, a, list)) {
+        .ok => |text| text,
+        .err => if (old) GIVEN_BEFORE else "",
+    };
+    var due: std.ArrayList([]const u8) = .empty;
+    for (&packages.builtin.TABLE) |*b| if (!listed(given, b.name)) try due.append(a, b.name);
+    if (due.items.len == 0) return &.{};
+    var file = try plugin_files.read(ctx, a, dir);
+    if (file.broken) return &.{}; // the person is told, and mends it first
+    for (due.items) |name| if (!file.names(name)) {
+        try file.specs.append(a, .{ .name = name, .source = .{ .builtin = name } });
+    };
+    const why = try plugin_files.save(ctx, a, dir, &file) orelse
+        try platform.fs.writeAtomic(ctx.io, a, list, try names(a));
+    const text = why orelse return &.{};
+    std.log.warn("{s}: {s}", .{ folder, text });
+    return shippedFiles(a, due.items);
+}
+
+fn listed(text: []const u8, name: []const u8) bool {
+    var lines = std.mem.tokenizeAny(u8, text, "\r\n");
+    while (lines.next()) |l| if (std.mem.eql(u8, l, name)) return true;
+    return false;
+}
+
+/// Every plugin that ships, one name a line.
+fn names(a: Allocator) Allocator.Error![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    for (&packages.builtin.TABLE) |*b| try out.print(a, "{s}\n", .{b.name});
+    return out.items;
+}
+
+/// Plugin files for `list`, as `giveShipped` would write them.
+fn shippedFiles(a: Allocator, list: []const []const u8) Allocator.Error![]const config.File {
+    const out = try a.alloc(config.File, list.len);
+    for (out, list) |*f, name| f.* = .{
+        .path = try config.store.fileFor(a, name),
+        .bytes = try std.fmt.allocPrint(a, "return {{ builtin = \"{s}\" }}\n", .{name}),
+    };
+    return out;
+}
+
+/// A config of the plugins that ship and nothing else, from no file.
+fn shippedAlone(
+    ctx: *const platform.Context,
+    a: Allocator,
+    env: config.Env,
+    reqs: *std.ArrayList(config.Request),
+) !config.Config {
+    var init: std.ArrayList(u8) = .empty;
+    for (&packages.builtin.TABLE) |*b| {
+        try init.print(a, "schemify.pack.add {{ {{ builtin = \"{s}\" }} }}\n", .{b.name});
     }
-    if (try plugin_files.save(ctx, a, dir, &file)) |why| {
-        std.log.warn("{s}: {s}", .{ path, why });
-    }
+    return config.Config.load(ctx.gpa, .user, &.{ .init = init.items }, env, a, reqs);
 }

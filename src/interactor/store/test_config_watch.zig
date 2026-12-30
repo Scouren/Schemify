@@ -85,8 +85,11 @@ test "a plugin file added by hand is applied; one with an error is named once" {
     try write(&w, "user/lua/plugins/eye.lua", file);
     try look(&w, 1_000);
     try t.expectEqualStrings("lua/plugins/eye.lua changed: applied", e.notice.text.items);
-    const spec = cfg.table.packs.items[0];
-    try t.expectEqualStrings("eye", spec.name);
+    const packs = cfg.table.packs.items;
+    const spec = for (packs) |p| {
+        if (std.mem.eql(u8, p.name, "eye")) break p;
+    } else return error.NotThere;
+    const shipped = packs.len - 1;
     try t.expectEqualStrings("eye.open", spec.lazy_command[0]);
     try t.expectEqual(.doc_opened, spec.lazy_event[0]);
     try t.expectEqualStrings("Ctrl+E", cfg.table.keymaps.items(.chord)[0]);
@@ -97,10 +100,10 @@ test "a plugin file added by hand is applied; one with an error is named once" {
     const said = e.notice.text.items;
     try t.expect(std.mem.startsWith(u8, said, "lua/plugins/eye.lua:2: "));
     try t.expectEqual(1, std.mem.count(u8, said, "eye.lua"));
-    try t.expectEqual(3, cfg.table.packs.items.len); // with the two of the first run
+    try t.expectEqual(shipped + 1, cfg.table.packs.items.len);
     try w.tmp.dir.deleteFile(t.io, "user/lua/plugins/eye.lua");
     try look(&w, 5_000);
-    try t.expect(cfg.table.packs.items.len == 2 and cfg.table.keymaps.len == 0);
+    try t.expect(cfg.table.packs.items.len == shipped and cfg.table.keymaps.len == 0);
 }
 
 test "what the app writes itself is not announced" {

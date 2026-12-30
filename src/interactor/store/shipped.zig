@@ -15,8 +15,6 @@ const platform = @import("../platform/platform.zig");
 pub const Page = struct {
     name: []const u8,
     summary: []const u8,
-    /// Part of the app: never turned off here.
-    always: bool,
     categories: []const []const u8,
     /// What it asks for, and why.
     asks: []const store.Grant = &.{},
@@ -30,25 +28,15 @@ pub const Page = struct {
 
 /// The pages of every built-in, from the first of `pydirs` that holds its directory.
 pub fn read(ctx: *const platform.Context, a: Allocator, pydirs: []const []const u8) Allocator.Error![]const Page {
-    const out = try a.alloc(Page, packages.builtin.TABLE.len + packages.builtin.PARTS.len);
-    for (out[0..packages.builtin.TABLE.len], &packages.builtin.TABLE) |*p, *b| {
-        const asks = try a.alloc(store.Grant, b.requested.len);
-        for (asks, b.requested, b.why) |*g, word, why| g.* = .{ .word = word, .reason = why };
+    const out = try a.alloc(Page, packages.builtin.TABLE.len);
+    for (out, &packages.builtin.TABLE) |*p, *b| {
+        const asks = try a.alloc(store.Grant, b.asks.len);
+        for (asks, b.asks) |*g, x| g.* = .{ .word = x[0], .reason = x[1] };
         p.* = .{
             .name = b.name,
             .summary = b.summary,
-            .always = false,
             .categories = b.categories,
             .asks = asks,
-        };
-        try fill(ctx, a, pydirs, b.shipped, p);
-    }
-    for (out[packages.builtin.TABLE.len..], &packages.builtin.PARTS) |*p, *b| {
-        p.* = .{
-            .name = b.name,
-            .summary = b.summary,
-            .always = true,
-            .categories = b.categories,
         };
         try fill(ctx, a, pydirs, b.shipped, p);
     }

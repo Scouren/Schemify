@@ -106,8 +106,7 @@ pub const Item = struct {
     bundle: bool = false,
     /// An installed plugin's switch: an `off` line turns it off and its spec stays.
     power: enum { on, off } = .on,
-    /// A part of the app, and a built-in's shipped version ("" unknown).
-    always: bool = false,
+    /// A built-in's shipped version ("" unknown).
     builtin_version: []const u8 = "",
 
     /// Whether the lists show it as installed: a built-in that is turned off too.
@@ -181,8 +180,6 @@ pub const Builtin = struct {
     /// Its shipped version and icon ("" and null: none shipped).
     version: []const u8 = "",
     icon: ?store.Media = null,
-    /// Part of the app: on, whatever a spec or an off line says.
-    always: bool = false,
     categories: []const []const u8 = &.{},
     asks: []const store.Grant = &.{},
 };
@@ -361,7 +358,7 @@ fn builtinItem(a: Allocator, out: *std.ArrayList(Item), in: Input, b: Builtin) !
     assert(b.name.len > 0);
     var named = false;
     for (in.packs) |p| named = named or (p.builtin != null and eql(p.builtin.?, b.name));
-    const on = b.always or (named and !listed(in.off, b.name));
+    const on = named and !listed(in.off, b.name);
     const at = find(out.items, b.name) orelse blk: {
         try out.append(a, .{ .name = b.name });
         break :blk out.items.len - 1;
@@ -372,7 +369,6 @@ fn builtinItem(a: Allocator, out: *std.ArrayList(Item), in: Input, b: Builtin) !
     it.update = null;
     it.summary = b.summary;
     it.publisher = FIRST_PARTY;
-    it.always = b.always;
     it.asks = b.asks;
     if (it.categories.len == 0) it.categories = b.categories;
     if (b.icon != null) it.shown.icon = b.icon;

@@ -330,7 +330,7 @@ fn uninstall(e: *Editor) Allocator.Error!void {
 fn disableBuiltin(e: *Editor) Allocator.Error!void {
     const it = e.store.picked() orelse return;
     if (it.canDisable() and it.power == .on) return push(e, .{ .disable = it.name });
-    if (it.have != .builtin or !it.have.builtin or it.kind == .theme or it.always) {
+    if (it.have != .builtin or !it.have.builtin or it.kind == .theme) {
         return e.sayf("{s}: not a built-in that can be turned off", .{it.name});
     }
     try push(e, .{ .disable = it.name });
@@ -349,17 +349,17 @@ fn enableBuiltin(e: *Editor) Allocator.Error!void {
     const b = packages.builtin.byName(it.name) orelse
         return e.sayf("{s}: not a first-party built-in", .{it.name});
     const a = e.dialogs.strings();
-    const rows = try a.alloc(Row, b.requested.len);
-    for (rows, b.requested, b.why) |*r, g, why| r.* = .{ .word = g, .reason = why, .new = false };
+    const rows = try a.alloc(Row, b.asks.len);
+    for (rows, b.asks) |*r, x| r.* = .{ .word = x[0], .reason = x[1], .new = false };
     e.store.consent = try ownConsent(a, .{
         .name = it.name,
         .version = it.builtin_version,
         .verb = "Enable",
         .rows = rows,
-        .grant = b.requested,
+        .grant = try b.words(a),
     });
     e.showDialog(.grants, "core.grants");
-    assert(e.store.consent.?.rows.len == b.requested.len);
+    assert(e.store.consent.?.rows.len == b.asks.len);
 }
 
 /// `c` with every string in the dialog arena `a`: the listing and the index it was made from

@@ -76,11 +76,6 @@ fn sshDir(ctx: *const platform.Context, a: Allocator) Allocator.Error![]const []
     return a.dupe([]const u8, &.{dir});
 }
 
-/// The parts of the app that are packages, by folder; the last wants a program beside the app.
-const PARTS = [_][]const u8{
-    "cktimg_plugin", "simulators_plugin", "checks_plugin", "interop_plugin",
-};
-
 /// Starts the plugin host on `sc`: the user's installed code packages load, and the editor's
 /// frame steps reach it (`Editor.host`). A package that cannot load is a warning, not a stop.
 pub fn startHost(
@@ -108,17 +103,11 @@ pub fn startHost(
     var notes: std.ArrayList([]const u8) = .empty;
     const specs = try plugin_host.hot.on(a, c.table.packs.items, c.store.off.items);
     const root = sc.ed.session.root;
-    // A build with no `schemify-interop` beside it (a plain `zig build`) goes without that part.
-    var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
-    const name = "schemify-interop";
-    const at = platform.process.onPath(ctx.io, &buf, name, ctx.environ.get("PATH"));
-    const interop = !std.mem.eql(u8, at, name);
     _ = try host.enableProcesses(ctx, a, root, .{
         .specs = specs,
         .paths = if (paths) |*x| x else null,
         .pydirs = pydirs,
         .engine = true,
-        .always = if (interop) &PARTS else PARTS[0 .. PARTS.len - 1],
         // Every child reads the user's simulator grammars, wherever they lie; one granted
         // `read:PDK_ROOT` the project's kit; the checks child ~/.ssh (Calibre's host) and decks.
         .ro = try grammarPaths(a, &c.table),

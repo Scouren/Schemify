@@ -78,8 +78,9 @@ pub fn enable(
 ) Allocator.Error!void {
     assert(name.len > 0);
     const paths = s.ready(e) orelse return;
-    const b = packages.builtin.byName(name) orelse
+    if (packages.builtin.byName(name) == null) {
         return e.sayf("{s}: not a first-party built-in", .{name});
+    }
     const j = try s.job_(packages.Report);
     const a = j.arena.allocator();
     const g = try a.alloc([]const u8, grant.len);
@@ -89,7 +90,6 @@ pub fn enable(
         .name = own,
         .source = .{ .builtin = own },
         .grant = g,
-        .fuel = b.fuel,
     };
     var next = try installs.without(a, &s.file, name); // drops the off line too
     try next.specs.append(a, spec);

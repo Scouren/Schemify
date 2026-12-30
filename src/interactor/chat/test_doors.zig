@@ -221,7 +221,8 @@ test "what a package adds: a loaded one's tools and commands, and the grants it 
     try w.holds("\"adds\":{\"tools\":[]", "store.info", "{\"kind\":\"plugin\",\"name\":\"cktimg\"}");
     const all = try w.ok("packages.list", "{}");
     try t.expect(std.mem.indexOf(u8, all, adds) != null);
-    try t.expect(std.mem.indexOf(u8, all, "\"refused\":[\"write_project\",\"spawn:ngspice\"") != null);
+    const refused = "\"refused\":[\"spawn:python3\",\"write_project\"";
+    try t.expect(std.mem.indexOf(u8, all, refused) != null);
 }
 
 test "pdk.list reads the project's installs and the known families" {

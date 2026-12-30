@@ -194,21 +194,25 @@ pub fn locate(
             spec.source.builtin, try join(a, &names, ", "),
         }) };
     }
-    // A shipped built-in lives in the app's own Python bundle (the bridge starts it from
-    // there): nothing under `<pack>` to find or pin, and nothing to fetch.
-    if (b) |row| if (row.shipped.len > 0) return .{ .ok = try grantsOf(a, spec, row.requested, .{
-        .name = spec.name,
-        .module = .{ .file = "" },
-        .builtin = row,
-        .grants = &.{},
-        .denied = &.{},
-        .unused = &.{},
-        .fuel = spec.fuel orelse row.fuel,
-        .lazy_command = spec.lazy_command,
-        .lazy_event = spec.lazy_event,
-    }) };
+    // A built-in is beside the app (the bridge starts it from there): nothing under `<pack>` to
+    // find, and nothing to fetch.
+    if (b) |row| {
+        var own = spec.*;
+        own.grant = try row.granted(a, spec);
+        return .{ .ok = try grantsOf(a, &own, try row.words(a), .{
+            .name = spec.name,
+            .module = .{ .file = "" },
+            .builtin = row,
+            .grants = &.{},
+            .denied = &.{},
+            .unused = &.{},
+            .fuel = spec.fuel,
+            .lazy_command = spec.lazy_command,
+            .lazy_event = spec.lazy_event,
+        }) };
+    }
     const dir = try packageDir(a, spec, paths);
-    const m = switch (try locateIn(ctx, a, dir, if (b) |x| x.name else spec.name)) {
+    const m = switch (try locateIn(ctx, a, dir, spec.name)) {
         .ok => |m| m,
         .err => |e| return .{ .err = e },
     };
@@ -219,17 +223,11 @@ pub fn locate(
         "not installed (no {s}); run `schemify pack sync`",
         .{m.wasm},
     ) };
-    if (b) |row| if (m.wasm.len > 0) {
-        if (try pinRefusal(ctx, a, m.wasm, row)) |e| return .{ .err = e };
-    };
     // A child's program is native code: the person consents to it with the `spawn:<program>`
     // grant its manifest requests (Host.add refuses it otherwise).
-    const requested = if (b) |row| row.requested else m.requested orelse spec.grant;
-    const fuel = if (b) |row| row.fuel else m.fuel;
-    return .{ .ok = try grantsOf(a, spec, requested, .{
+    return .{ .ok = try grantsOf(a, spec, m.requested orelse spec.grant, .{
         .name = spec.name,
         .module = .{ .file = m.wasm },
-        .builtin = b,
         .theme = m.theme,
         .child = m.child,
         .extras = m.extras,
@@ -238,31 +236,10 @@ pub fn locate(
         .denied = &.{},
         .unused = &.{},
         .commit = try headOf(ctx, a, dir),
-        .fuel = spec.fuel orelse fuel,
+        .fuel = spec.fuel orelse m.fuel,
         .lazy_command = spec.lazy_command,
         .lazy_event = spec.lazy_event,
     }) };
-}
-
-/// A built-in's module that is not its pin: the refusal; null when it matches.
-pub fn pinRefusal(
-    ctx: *const pk.Context,
-    a: Allocator,
-    wasm: []const u8,
-    b: *const builtin.Builtin,
-) Allocator.Error!?[]const u8 {
-    assert(wasm.len > 0);
-    assert(b.sha256.len == 64);
-    assert(wasm.len > 0);
-    const bytes = switch (try platform.fs.read(ctx.io, a, wasm)) {
-        .ok => |x| x,
-        .err => |e| return e,
-    };
-    const got = pk.sha256Hex(bytes);
-    if (std.mem.eql(u8, &got, b.sha256)) return null;
-    return try std.fmt.allocPrint(a, "{s}: sha256 {s} is not the pinned {s}", .{
-        wasm, got[0..12], b.sha256[0..12],
-    });
 }
 
 /// `out` with its grant columns: requested ∩ granted, denied, unused.

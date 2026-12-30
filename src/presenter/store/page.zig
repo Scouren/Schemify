@@ -167,7 +167,7 @@ fn strip(w: *Writer, in: v.Inputs, it: *const Item, a: Allocator) Error!void {
         },
         .builtin => |on| if (it.kind == .theme) {
             try useTheme(w, in.theme, it);
-        } else if (!it.always) {
+        } else {
             const turn = if (on) "core.store.disable" else "core.store.enable";
             try core(w, s, turn, if (on) "Disable" else "Enable");
         },
@@ -175,9 +175,7 @@ fn strip(w: *Writer, in: v.Inputs, it: *const Item, a: Allocator) Error!void {
     }
     const note: []const u8 = switch (it.have) {
         .hand => "Installed by your init.lua",
-        .builtin => |on| if (it.always)
-            "Part of Schemify"
-        else if (it.kind == .theme)
+        .builtin => |on| if (it.kind == .theme)
             (if (on) "Bundled with Schemify" else "Turned off by your init.lua")
         else if (on)
             "Built-in"

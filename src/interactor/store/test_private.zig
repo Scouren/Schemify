@@ -318,7 +318,7 @@ test "the organisation's policy: source, grant, approved bundle, publisher" {
     try t.expectEqualStrings("", try w.storeFile());
 }
 
-test "a built-in's page: its shipped logo, version, README and changelog; a part never turns off" {
+test "a built-in's page: its shipped logo, version, README and changelog, and its Disable" {
     var w: World = undefined;
     try w.init();
     defer w.deinit();
@@ -341,6 +341,10 @@ test "a built-in's page: its shipped logo, version, README and changelog; a part
     set.pydirs = try a.dupe([]const u8, &.{try w.path("py")});
     w.sc().store.?.destroy();
     w.sc().store = try store.Session.create(t.allocator, &w.ctx, set);
+    const lua = "return { builtin = \"checks\" }\n";
+    try w.tmp.dir.createDirPath(t.io, "user/lua/plugins");
+    try w.tmp.dir.writeFile(t.io, .{ .sub_path = "user/lua/plugins/checks.lua", .data = lua });
+    try w.sc().store.?.readFile();
     try open(&w);
     try w.cmd("store.pick", "checks", "store.pick");
     _ = try w.frame();
@@ -349,7 +353,7 @@ test "a built-in's page: its shipped logo, version, README and changelog; a part
     try t.expect(it.have.installed());
     try t.expect(it.shown.icon != null);
     try t.expectEqualStrings("1.4.2, built-in", over.labelOf(w.sc(), "dialog.store.d.ver"));
-    try t.expectEqualStrings("Part of Schemify", over.labelOf(w.sc(), "core.store.note"));
+    try t.expectEqualStrings("Built-in", over.labelOf(w.sc(), "core.store.note"));
     const md = over.valueOf(w.sc(), "dialog.store.d.readme");
     try t.expect(std.mem.startsWith(u8, md, "# It"));
     try t.expect(std.mem.indexOf(u8, md, "tracker") == null); // no image is ever fetched
@@ -357,7 +361,7 @@ test "a built-in's page: its shipped logo, version, README and changelog; a part
     _ = try w.frame();
     const log = over.valueOf(w.sc(), "dialog.store.d.readme");
     try t.expect(std.mem.indexOf(u8, log, "- Better.") != null);
-    try press(&w, "core.store.disable"); // no such button, and the command refuses it too
+    try press(&w, "core.store.disable");
     _ = try w.frame();
-    try t.expectEqualStrings("", try w.storeFile());
+    try t.expect(std.mem.indexOf(u8, try w.storeFile(), "enabled = false") != null);
 }

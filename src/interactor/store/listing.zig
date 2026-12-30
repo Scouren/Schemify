@@ -30,7 +30,7 @@ pub fn rebuild(s: *Session, e: *Editor) Allocator.Error!void {
     for ([_][]const PackSpec{ s.setup.hand, s.file.specs.items }, 0..) |list, from_file| {
         for (list) |*p| {
             if (from_file == 1 and handHas(s.setup.hand, p.name)) continue; // init.lua wins
-            var pack = packOf(p);
+            var pack = try packOf(a, p);
             if (from_file == 1) if (try private.fromLine(a, p)) |line| {
                 pack.have = .{ .store = store_ops.shownVersion(p) orelse "-" };
                 pack.private = line;
@@ -50,7 +50,6 @@ pub fn rebuild(s: *Session, e: *Editor) Allocator.Error!void {
         .summary = x.summary,
         .version = x.version,
         .icon = x.icon,
-        .always = x.always,
         .categories = x.categories,
         .asks = x.asks,
     };
@@ -93,7 +92,7 @@ fn handHas(hand: []const PackSpec, name: []const u8) bool {
 }
 
 /// How a spec shows in the listing.
-fn packOf(p: *const PackSpec) items.Pack {
+fn packOf(a: Allocator, p: *const PackSpec) Allocator.Error!items.Pack {
     const b = packages.builtinOf(p);
     const have: items.Have = if (store_ops.versionOf(p)) |v|
         .{ .store = v }
@@ -102,7 +101,7 @@ fn packOf(p: *const PackSpec) items.Pack {
         .name = p.name,
         .have = have,
         .builtin = if (b) |x| x.name else null,
-        .granted = p.grant,
+        .granted = if (b) |x| try x.granted(a, p) else p.grant,
         .project = p.project,
     };
 }

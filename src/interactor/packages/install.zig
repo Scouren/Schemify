@@ -93,11 +93,7 @@ fn run(
         if (pk.isBuiltin(spec)) {
             if (r) |k| lock.dropRow(&l, k);
             switch (try pk.locate(ctx, a, spec, paths)) {
-                .ok => |i| try report.ok(a, spec.name, try std.fmt.allocPrint(
-                    a,
-                    "built-in {s}",
-                    .{i.builtin.?.version()},
-                )),
+                .ok => try report.ok(a, spec.name, "built-in"),
                 .err => |e| try report.fail(a, spec.name, e),
             }
             continue;

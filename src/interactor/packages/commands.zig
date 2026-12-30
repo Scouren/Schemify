@@ -106,13 +106,9 @@ pub fn status(
         if (pk.isBuiltin(spec)) {
             switch (found) {
                 .ok => |m| {
-                    const v = m.builtin.?.version();
-                    const what = try std.fmt.allocPrint(
-                        a,
-                        "builtin {s} ok{s}",
-                        .{ v, try m.grantNotes(a) },
-                    );
-                    try report.ok(a, spec.name, what);
+                    const what = "built-in ok{s}";
+                    const notes = try m.grantNotes(a);
+                    try report.ok(a, spec.name, try std.fmt.allocPrint(a, what, .{notes}));
                 },
                 .err => |e| try report.fail(a, spec.name, e),
             }
@@ -156,13 +152,11 @@ pub fn list(a: Allocator, specs: []const PackSpec) Allocator.Error!Report {
             on = s;
             break;
         };
-        const by_spec = if (on) |s| (if (s.project) "on (project)" else "on") else null;
-        const state = by_spec orelse if (isDefault(b.name)) "on (default)" else "off";
-        try report.ok(
-            a,
-            b.name,
-            try std.fmt.allocPrint(a, "built-in {s} {s}", .{ b.version(), state }),
-        );
+        const s = on orelse {
+            try report.ok(a, b.name, "built-in off");
+            continue;
+        };
+        try report.ok(a, b.name, if (s.project) "built-in on (project)" else "built-in on");
     }
     for (specs) |*s| {
         if (builtin.movedToStore(s)) {
@@ -175,13 +169,6 @@ pub fn list(a: Allocator, specs: []const PackSpec) Allocator.Error!Report {
 
 /// The commands that need the paths; `list` does not.
 const Verb = enum { sync, update, restore, clean, status };
-
-fn isDefault(name: []const u8) bool {
-    assert(name.len > 0);
-    assert(builtin.ON_BY_DEFAULT.len <= builtin.TABLE.len);
-    for (builtin.ON_BY_DEFAULT) |n| if (std.mem.eql(u8, n, name)) return true;
-    return false;
-}
 
 /// The `schemify pack <command>` verb: prints the report to `out` (usage and refusals to
 /// `err`) and returns the exit code (0 ok, 1 a package failed, 2 usage or no paths).

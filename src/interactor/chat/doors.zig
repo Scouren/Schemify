@@ -215,7 +215,7 @@ fn refusedOf(a: Allocator, it: *const Item) Allocator.Error![]const []const u8 {
     var out: std.ArrayList([]const u8) = .empty;
     if (it.have == .builtin) {
         const b = packages.builtin.byName(it.name) orelse return out.items;
-        for (b.requested) |g| if (!holds(it, g)) try out.append(a, g);
+        for (b.asks) |x| if (!holds(it, x[0])) try out.append(a, x[0]);
     } else if (it.entry) |e| if (e.releases.len > 0) {
         for (e.releases[0].grants) |g| if (!holds(it, g.word)) try out.append(a, g.word);
     };

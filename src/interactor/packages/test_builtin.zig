@@ -1,8 +1,7 @@
-//! The built-ins are no longer embedded, so a built-in's module is the package installed under
-//! `<pack>/<name>` and must hash to the pin; `list` shows every built-in `off` by default. The VCS
-//! built-ins (git hg jj svn p4) moved to the Version-Control store package: their specs are refused
-//! with a note. Oracles: the pin and manifest files (`builtin/<name>/`), and the
-//! git module (`tests/fixtures/cli/builtin/git.wasm`) as a module with a known pin.
+//! The plugins that ship with the app: the table says what their manifests do, a `src` of a
+//! repository without a rev is the shipped plugin, `list` shows each on or off, and none is locked
+//! or fetched. The VCS built-ins (git hg jj svn p4) moved to the Version-Control store package: their
+//! specs are refused with a note.
 
 const std = @import("std");
 const shipped = @import("../platform/shipped.zig");
@@ -12,39 +11,24 @@ const u = @import("test_util.zig");
 const World = u.World;
 const spec = u.spec;
 
-const PINS = [_][2][]const u8{
-    .{ @embedFile("builtin/gmid/pin"), @embedFile("builtin/gmid/schemify.project") },
-};
-
-fn pinField(pin: []const u8, key: []const u8) []const u8 {
-    var it = std.mem.splitScalar(u8, pin, '\n');
-    while (it.next()) |l| {
-        const hit = std.mem.startsWith(u8, l, key) and l.len > key.len and l[key.len] == ' ';
-        if (hit) return l[key.len + 1 ..];
-    }
-    @panic("no pin field");
-}
-
 fn builtin(name: []const u8) pk.PackSpec {
     return spec(name, .{ .builtin = name });
 }
 
-test "the table equals the golden pins and manifests" {
+test "the table says what each plugin's manifest asks for, and why" {
     var arena: std.heap.ArenaAllocator = .init(u.gpa);
     defer arena.deinit();
-    const names = [_][]const u8{"gmid"};
-    for (pk.builtins[0..PINS.len], PINS, names) |b, files, n| {
-        try testing.expectEqualStrings(n, b.name);
-        try testing.expectEqualStrings(pinField(files[0], "repo"), b.repo);
-        try testing.expectEqualStrings(pinField(files[0], "commit"), b.commit);
-        try testing.expectEqualStrings(pinField(files[0], "sha256"), b.sha256);
-        try testing.expectEqualStrings(b.commit[0..12], b.version());
+    const a = arena.allocator();
+    var env: std.process.Environ.Map = .init(a);
+    const ctx: pk.Context = .{ .io = u.io, .gpa = a, .environ = &env };
+    for (&pk.builtins) |*b| {
+        const dir = try shipped.path(a, b.shipped);
+        const m = (try pk.manifest(&ctx, a, dir)).ok;
+        try testing.expectEqualStrings(b.name, m.name);
+        try testing.expectEqualDeep(m.requested, try b.words(a));
+        for (b.asks) |x| try testing.expect(x[1].len > 0);
+        try testing.expect(b.summary.len > 0 and b.categories.len > 0);
         try testing.expect(std.mem.startsWith(u8, b.repo, "github.com/Scouren/"));
-        try testing.expect(b.summary.len > 0);
-        const rec = (try pk.locate_mod.pluginRecord(arena.allocator(), files[1])).ok;
-        try testing.expectEqualStrings(n, rec.name);
-        try testing.expectEqualDeep(rec.requested, b.requested);
-        try testing.expectEqual(rec.fuel, b.fuel);
     }
 }
 
@@ -60,12 +44,8 @@ test "a first-party src without a rev is the built-in" {
     }
     const pinned = spec("gmid", .{ .git = .{ .url = "https://github.com/OpenFAT/GmId-Visualizer", .rev = "v0.3.0" } });
     try testing.expectEqual(null, pk.builtinOf(&pinned));
-    // Interoperate is a store package, not a built-in: its repository is an ordinary source.
-    for ([_][]const u8{ "https://github.com/Scouren/Interoperate", "git@github.com:OpenFAT/Interoperate" }) |url| {
-        const s = spec("x", .{ .git = .{ .url = url } });
-        try testing.expectEqual(null, pk.builtinOf(&s));
-    }
-    try testing.expectEqual(null, pk.builtinOf(&builtin("interop")));
+    const interop = spec("x", .{ .git = .{ .url = "https://github.com/Scouren/Interoperate" } });
+    try testing.expectEqualStrings("interop", pk.builtinOf(&interop).?.name);
     for ([_][]const u8{
         "https://github.com/someone/GmId-Visualizer",      "https://github.com/Scouren/GmId-Visualizer-fork",
         "https://github.com/OpenFAT/GmId-Visualizer-fork", "https://github.com/someone/GmIdW",
@@ -74,34 +54,6 @@ test "a first-party src without a rev is the built-in" {
         try testing.expectEqual(null, pk.builtinOf(&s));
     }
     try testing.expectEqual(null, pk.builtinOf(&spec("gmid", .{ .path = "/x/gmid" })));
-}
-
-/// A row whose pin is the git module, so that module is "the pinned one".
-const GIT_PIN: pk.Builtin = .{
-    .name = "pinned",
-    .summary = "a test row",
-    .repo = "github.com/Scouren/pinned",
-    .commit = "b6e91463728d549cc31e592da00caa1763d82aad",
-    .sha256 = "b3f67d15ca1f9be8265f6ffbc6ad27122837a486dc4646b4875f267f89363fa1",
-    .requested = &.{},
-};
-
-test "a module that hashes to the pin is accepted, another is refused with the pin" {
-    var w: World = undefined;
-    try w.init();
-    defer w.deinit();
-    const wasm = try std.Io.Dir.cwd().readFileAlloc(
-        u.io,
-        "tests/fixtures/cli/builtin/git.wasm",
-        w.a(),
-        .unlimited,
-    );
-    try w.write("data/pack/pinned/pinned.wasm", wasm);
-    const at = w.path("data/pack/pinned/pinned.wasm");
-    try testing.expectEqual(null, try pk.locate_mod.pinRefusal(&w.ctx, w.a(), at, &GIT_PIN));
-    try w.write("data/pack/pinned/pinned.wasm", "\x00asm changed");
-    const why = (try pk.locate_mod.pinRefusal(&w.ctx, w.a(), at, &GIT_PIN)).?;
-    try testing.expect(u.has(why, "is not the pinned b3f67d15ca1f"));
 }
 
 test "a shipped built-in locates with nothing under the pack; an unknown one lists the built-ins" {
@@ -115,9 +67,11 @@ test "a shipped built-in locates with nothing under the pack; an unknown one lis
     try testing.expectEqualStrings("", got.module.file);
     try testing.expectEqualStrings("gmid", got.builtin.?.name);
     try testing.expectEqualDeep(@as([]const []const u8, &.{"read_project"}), got.grants);
+    // Without a grant line it has all it asks for: it is the app's own.
+    s.grant = &.{};
+    try testing.expectEqual(8, (try pk.locate(&w.ctx, w.a(), &s, &p)).ok.grants.len);
     const e = (try pk.locate(&w.ctx, w.a(), &builtin("nosuch"), &p)).err;
-    try testing.expect(u.has(e, "gmid, secular"));
-    try testing.expect(!u.has(e, "interop"));
+    try testing.expect(u.has(e, "gmid, interop, secular"));
     try testing.expect(!u.has(e, "git"));
     // A stale module under the pack is not the bundle's: it is not read.
     try w.write("data/pack/gmid/gmid.wasm", "\x00asm changed");
@@ -183,23 +137,20 @@ test "built-ins are never locked, and clean keeps no built-in directory" {
     try testing.expect(!w.exists(w.path("data/pack/gmid")));
 }
 
-test "list shows every built-in on or off, all off by default" {
+test "list shows every built-in, on or off" {
     var arena: std.heap.ArenaAllocator = .init(u.gpa);
     defer arena.deinit();
     const a = arena.allocator();
     const off = try pk.list(a, &.{});
-    const want_off = [_][]const u8{
-        "gmid: built-in 2719c636401c off",
-        "secular: built-in dba1561967dd off",
-    };
-    try testing.expectEqualDeep(@as([]const []const u8, &want_off), off.lines.items);
+    try testing.expectEqual(pk.builtins.len, off.lines.items.len);
+    for (off.lines.items) |l| try testing.expect(std.mem.endsWith(u8, l, ": built-in off"));
     var project_spec = builtin("gmid");
     project_spec.project = true;
-    const on = try pk.list(a, &.{ project_spec, spec("dev", .{ .path = "/d" }) });
-    try testing.expectEqualStrings("gmid: built-in 2719c636401c on (project)", on.lines.items[0]);
-    try testing.expectEqualStrings("secular: built-in dba1561967dd off", on.lines.items[1]);
-    try testing.expectEqualStrings("dev: path", on.lines.items[2]);
-    try testing.expectEqual(3, on.lines.items.len);
+    const dev = spec("dev", .{ .path = "/d" });
+    const on = try pk.list(a, &.{ builtin("checks"), project_spec, dev });
+    try testing.expectEqualStrings("checks: built-in on", on.lines.items[0]);
+    try testing.expectEqualStrings("gmid: built-in on (project)", on.lines.items[2]);
+    try testing.expectEqualStrings("dev: path", on.lines.items[pk.builtins.len]);
 }
 
 test "Secular ships a module-less manifest with a skill" {
@@ -208,7 +159,7 @@ test "Secular ships a module-less manifest with a skill" {
     const a = arena.allocator();
     const b = pk.builtinOf(&builtin("secular")).?;
     try testing.expectEqualStrings("secular_plugin", b.shipped);
-    try testing.expectEqual(0, b.requested.len);
+    try testing.expectEqual(0, b.asks.len);
     const dir = std.Io.Dir.cwd();
     var env: std.process.Environ.Map = .init(a);
     const ctx: pk.Context = .{ .io = u.io, .gpa = a, .environ = &env };

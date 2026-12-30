@@ -48,7 +48,7 @@ test "the chat's setup honours -u <file> and --clean, not only the user's init.l
     try t.expectEqualStrings(defaults.simulator, clean.config.?.table.opts.simulator);
 }
 
-test "the packages lua/store.lua holds are in the config at start; a policy drops and locks" {
+test "the packages lua/store.lua held are in the config at start; a policy drops and locks" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -73,8 +73,10 @@ test "the packages lua/store.lua holds are in the config at start; a policy drop
     const cfg = s.config.?;
     defer cfg.deinit();
     const names = cfg.table.packs.items;
-    try t.expectEqual(2, names.len);
-    try t.expectEqualStrings("ours", names[0].name);
+    const at = for (names, 0..) |p, i| {
+        if (std.mem.eql(u8, p.name, "ours")) break i;
+    } else return error.NotThere;
+    try t.expectEqual(2, names[at].grant.len);
 
     // A policy that allows git only, and no network: the index package goes, the grant goes.
     const path = try std.fs.path.join(a, &.{ base, "policy" });
@@ -87,12 +89,13 @@ test "the packages lua/store.lua holds are in the config at start; a policy drop
     try t.expectEqualStrings("https://store.acme.example/index", cfg.table.opts.store_index);
     try t.expectEqual(1, cfg.table.policy.sources.items.len); // kept for the store's checks
     // A file that does not parse stops the app; no file allows everything.
-    try tmp.dir.writeFile(t.io, .{ .sub_path = "policy", .data = "schemify-policy 1\nsourc git\n" });
+    const bad = "schemify-policy 1\nsourc git\n";
+    try tmp.dir.writeFile(t.io, .{ .sub_path = "policy", .data = bad });
     try t.expectError(error.BadPolicy, setup.imposePolicy(&ctx, a, .dev, cfg, path));
     try setup.imposePolicy(&ctx, a, .dev, cfg, try std.fs.path.join(a, &.{ base, "none" }));
 }
 
-test "a first run has gm/Id and Secular on; one turned off stays off" {
+test "a new config has a file for each plugin that ships; one taken out stays out" {
     var arena: std.heap.ArenaAllocator = .init(t.allocator);
     defer arena.deinit();
     const a = arena.allocator();
@@ -105,25 +108,39 @@ test "a first run has gm/Id and Secular on; one turned off stays off" {
     try env.put("XDG_CONFIG_HOME", try std.fs.path.join(a, &.{ base, "xdg" }));
     try env.put("XDG_STATE_HOME", try std.fs.path.join(a, &.{ base, "state" }));
     const ctx: platform.Context = .{ .io = t.io, .gpa = t.allocator, .environ = &env };
+    const all = [_][]const u8{ "checks", "cktimg", "gmid", "interop", "secular", "simulators" };
     const s = try setup.load(&ctx, a, base, .dev, .user);
-    const packs = s.config.?.table.packs.items;
-    try t.expectEqual(2, packs.len);
-    try t.expectEqualStrings("gmid", packs[0].name);
-    try t.expect(packs[0].grant.len > 0);
-    try t.expectEqualStrings("secular", packs[1].name);
+    try expectPacks(s.config.?, &all);
     try t.expectEqual(@as(u2, 1), s.config.?.table.opts.agent_python); // ask, never unsandboxed
     s.config.?.deinit();
-    // The folder, whatever is left in it, is the person's.
-    for ([_][]const u8{ "gmid", "secular" }) |name| {
-        const file = try std.fmt.allocPrint(a, "xdg/schemify/lua/plugins/{s}.lua", .{name});
-        try tmp.dir.deleteFile(t.io, file);
-    }
+    const plugins = "xdg/schemify/lua/plugins/";
+    try tmp.dir.deleteFile(t.io, plugins ++ "cktimg.lua");
+    try tmp.dir.writeFile(t.io, .{
+        .sub_path = plugins ++ "secular.lua",
+        .data = "return { builtin = \"secular\", enabled = false }\n",
+    });
     const again = try setup.load(&ctx, a, base, .dev, .user);
     defer again.config.?.deinit();
-    try t.expectEqual(0, again.config.?.table.packs.items.len);
-    // `--clean` runs and writes nothing.
+    try t.expect(again.config.?.store.isOff("secular") and !again.config.?.store.names("cktimg"));
+    // `--clean` has them and writes nothing.
     try tmp.dir.deleteTree(t.io, "xdg");
     const clean = try setup.load(&ctx, a, base, .dev, .clean);
     defer clean.config.?.deinit();
+    try expectPacks(clean.config.?, &all);
     try t.expectError(error.FileNotFound, tmp.dir.access(t.io, "xdg", .{}));
+    // A config from before the list was given two of them, and may have taken those out.
+    try tmp.dir.createDirPath(t.io, plugins);
+    const old = try setup.load(&ctx, a, base, .dev, .user);
+    defer old.config.?.deinit();
+    try expectPacks(old.config.?, &.{ "checks", "cktimg", "interop", "simulators" });
+}
+
+fn expectPacks(cfg: *const config.Config, want: []const []const u8) !void {
+    const packs = cfg.table.packs.items;
+    try t.expectEqual(want.len, packs.len);
+    for (want) |name| {
+        for (packs) |p| {
+            if (std.mem.eql(u8, p.name, name)) break;
+        } else return error.NotThere;
+    }
 }
