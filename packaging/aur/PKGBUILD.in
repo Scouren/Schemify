@@ -11,11 +11,14 @@ pkgdesc='Schematic capture for analog/mixed-signal IC design (release binary)'
 arch=('x86_64')
 url='https://github.com/Scouren/Schemify'
 license=('@LICENSE@')
-# One binary, window and headless: the X11 shell needs no library.
+# One binary, window and headless: its Wayland and X11 windows need no library. The GPU draws them
+# where there is a Vulkan driver, the CPU elsewhere.
 # python-pip: schemify-interop's ciel builds its virtual environment (venv is part of python)
 # on first use, which needs the network.
 depends=('glibc' 'python' 'python-pip')
 optdepends=(
+  'vulkan-icd-loader: draw on the GPU (with the driver for yours)'
+  'libxcb: draw on the GPU on X11'
   'ngspice: simulation (ESpice, the default, is installed separately)'
   'vacask: the VACASK simulator (github.com/Scouren/SPRack)'
   'openvaf: Verilog-A models for ngspice and VACASK'

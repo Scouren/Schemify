@@ -91,16 +91,18 @@
         ];
 
         # `schemify` (src/main.zig, decision 7): the window and the headless mode in one binary.
-        # The X11 shell speaks the wire protocol over its socket and LCGF draws in software
-        # (`.render = .sw`), so no GUI library is loaded at run time: the binary links libc only.
+        # It speaks the Wayland and X11 protocols over their sockets and links libc only.
         # `dev` adds the dev verbs (netlist run tree annotate cmd rpc mcp; build option dev-cli).
         # Libraries LCGF opens at run time (dlopen), which NixOS's loader cannot find on its
         # own: fontconfig finds the system's faces (else the ASCII-only bitmap font), and the
         # Vulkan loader (which reads the system's drivers from /run/opengl-driver) draws on
-        # the GPU (else every frame is rasterised on the CPU).
+        # the GPU, on X11 with libxcb (else every frame is rasterised on the CPU). A binary run
+        # outside this shell and its wrapper finds the driver without the loader (LCGF's
+        # src/render/vk/icd.zig).
         uiLibs = lib.makeLibraryPath [
           pkgs.fontconfig
           pkgs.vulkan-loader
+          pkgs.libxcb
         ];
 
         schemifyBuild =
