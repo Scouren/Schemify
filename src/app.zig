@@ -472,7 +472,7 @@ pub const Screen = struct {
         try appearance.follow(s, f);
         try canvas_area.presentCanvas(s, labels);
         dev.devHooks(s);
-        polls.wakes(s, f);
+        try polls.wakes(s, f);
         s.toolkit_had = f.ctx.inter.focus;
         s.owedFrame(f);
         // A split's panes are sized by the room it had last frame.

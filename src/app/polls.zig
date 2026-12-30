@@ -8,6 +8,7 @@ const lcgf = @import("lcgf");
 const editor = @import("../interactor/commands/editor.zig");
 const canvas_area = @import("canvas_area.zig");
 const focus = @import("focus.zig");
+const title = @import("title.zig");
 const Screen = @import("../app.zig").Screen;
 const Frame = lcgf.frame.Frame;
 
@@ -40,8 +41,9 @@ pub fn jobs(s: *Screen, f: *Frame) !void {
     }
 }
 
-/// The timers of the editor's own work.
-pub fn wakes(s: *const Screen, f: *Frame) void {
+/// The timers of the editor's own work, and the window's title, as the frame left them.
+pub fn wakes(s: *Screen, f: *Frame) !void {
+    f.ctx.platform.title = try title.of(s.arena.allocator(), &s.ed);
     if (editor.frame.wakeMs(&s.ed, .{})) |ms| {
         const secs = @as(f32, @floatFromInt(ms)) / 1000;
         // A repeat, not a one-shot: a one-shot that fires is dropped, so a save that is

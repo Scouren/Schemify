@@ -9,8 +9,8 @@
         .sprack = .{ .path = "deps/sprack" },
         .secular = .{ .path = "builtin/secular/lib" },
         .lcgf = .{
-            .url = "git+https://github.com/OmarSiwy/LCGF#0a907e1bfe481244cfe7e191d51bb7deddca10c5",
-            .hash = "lcgf-0.5.0-ffQ2e3z1kwD4gfIteYG_9a03B0LSMJw5m_QGCMouCKpn",
+            .url = "git+https://github.com/OmarSiwy/LCGF#1c1026f5dfeddc2a03c25d1f1a0d62ea9de6c141",
+            .hash = "lcgf-0.5.0-ffQ2e7UHlADsG6KpHqNNM1ok-OkIMysdhcoe4p11gCRw",
         },
         // PUC-Rio Lua for the config sandbox (src/entity/config/build.zig); the tarball's
         // sha256 is 9fbf5e28…1e30, nixpkgs lua5_4.src.
