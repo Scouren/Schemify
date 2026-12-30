@@ -206,7 +206,11 @@ fn tests(b: *Build, src: Source, exe: *Build.Step.Compile, py: *Build.Step) void
 /// shell's SCHEMIFY_SPRACK is. Always runs: fixtures and the environment are read at run time.
 fn withBundle(b: *Build, exe: *Build.Step.Compile, py: *Build.Step) *Build.Step.Run {
     // The path is relative to the root, and the tests start children elsewhere: made absolute.
-    const script = "SCHEMIFY_SPRACK=$(cd \"$0\" && pwd) exec \"$@\"";
+    // The person's own settings, recent files and installs are none of a test's.
+    const script = "h=\"$PWD/.zig-cache/test-home\"; " ++
+        "export XDG_CONFIG_HOME=\"$h/config\" XDG_STATE_HOME=\"$h/state\"; " ++
+        "export XDG_DATA_HOME=\"$h/data\"; " ++
+        "SCHEMIFY_SPRACK=$(cd \"$0\" && pwd) exec \"$@\"";
     const run = b.addSystemCommand(&.{ "sh", "-c", script });
     run.addDirectoryArg(.{ .relative = .{ .base = .install_prefix, .sub_path = BUNDLE } });
     run.addArtifactArg(exe);
