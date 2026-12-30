@@ -142,7 +142,7 @@ fn consentNote(word: []const u8) []const u8 {
 }
 
 /// The Simulators or Layout tab while the package whose page it is does not run.
-const NO_RACK = "A part of Schemify draws this page, and it is not running here";
+const NO_RACK = "Its plugin is off: Plugins has it";
 
 // ---- the frame ----
 

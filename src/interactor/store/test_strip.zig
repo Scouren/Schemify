@@ -127,7 +127,9 @@ test "the themes: no tab, two ways to their list, and the way back" {
     s = try w.click(&s, "core.store.back");
     try t.expectEqual(.plugin, e.store.view.tab);
     s = try w.frame();
-    _ = try rect(&w, &s, "core.store.tab.layout");
+    _ = try rect(&w, &s, "core.store.tab.pdk");
+    // The tabs two plugins draw are not there without them.
+    try t.expectError(error.NoSuchNode, rect(&w, &s, "core.store.tab.layout"));
     try w.cmd("store.close", "", "");
     // From Settings, beside the choice of a theme; and back there.
     try w.cmd("view.settings", "appearance", "");

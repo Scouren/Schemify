@@ -427,7 +427,8 @@ test "a tab click switches the store's tab (PDKs, Simulators)" {
     // that frame itself, and the view is fresh when it returns.
     try t.expect(!w.sc().ed.flags.ui_stale);
     s = try w.frame();
-    s = try w.click(&s, "core.store.tab.sim");
+    try w.cmd("store.tab.sim", "", "core.store.tab.sim"); // its plugin is off: no tab
+    s = try w.frame();
     try t.expectEqual(.sim, w.sc().ed.store.view.tab);
 }
 
@@ -515,7 +516,8 @@ test "the Simulators tab lists the built-ins and a consented wrapper; Save write
     var s = try w.frame();
     s = try w.click(&s, "activity.packages");
     s = try w.frame();
-    s = try w.click(&s, "core.store.tab.sim");
+    try w.cmd("store.tab.sim", "", "core.store.tab.sim"); // its plugin is off: no tab
+    s = try w.frame();
     s = try w.until(struct {
         fn f(x: *World) bool {
             return x.sc().ed.store.sims.loaded;
@@ -579,7 +581,8 @@ test "sim.probe answers on a worker, sim.install says why not" {
     var s = try w.frame();
     s = try w.click(&s, "activity.packages");
     s = try w.frame();
-    s = try w.click(&s, "core.store.tab.sim");
+    try w.cmd("store.tab.sim", "", "core.store.tab.sim"); // its plugin is off: no tab
+    s = try w.frame();
     _ = try w.until(struct {
         fn f(x: *World) bool {
             return x.sc().ed.store.sims.loaded;
@@ -614,7 +617,8 @@ test "a program installs from the Simulators tab with consent, reaches PATH, and
             return std.mem.startsWith(u8, x.sc().ed.store.note, "Index serial 1");
         }
     }.f);
-    s = try w.click(&s, "core.store.tab.sim");
+    try w.cmd("store.tab.sim", "", "core.store.tab.sim"); // its plugin is off: no tab
+    s = try w.frame();
     s = try w.frame();
     // The program tiles sit below the simulator rows, past the 600 px viewport: pick by name.
     try w.cmd("store.pick", "hello", "");

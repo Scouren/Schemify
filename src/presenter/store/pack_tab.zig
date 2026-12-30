@@ -45,6 +45,9 @@ pub fn strip(w: *Writer, s: *const Store, a: Allocator) Error!void {
         return tabNode(w, "core.store.back", text, where, false);
     }
     for (TITLES) |t| {
+        // The two a plugin draws go with it, unless one is open: it says why it is empty.
+        const drawn = t[0] == .sim or t[0] == .layout;
+        if (drawn and s.rackOf(t[0]) == null and t[0] != s.view.tab) continue;
         const id = try rec.fmt(a, "core.store.tab.{s}", .{t[0].word()});
         const command = try rec.fmt(a, "store.tab.{s}", .{t[0].word()});
         try tabNode(w, id, t[1], command, t[0] == s.view.tab);
