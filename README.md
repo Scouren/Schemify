@@ -68,6 +68,13 @@ The pill under the message box picks the agent, one of the models it offers you,
 Code's `~/.claude/settings.json` Schemify hands on what signs it in (`apiKeyHelper`, the clouds' refresh commands and
 `env`, so Bedrock, Vertex or a proxy work as in your terminal); your hooks and allowed commands stay out.
 
+- **What is left of your plan** stands beside it ("57% left"): of the limit that is nearest, and a click lists them
+  all. With an API key there is no plan, and nothing stands there. Claude Code and Codex say it.
+- **Another account, or an API key in place of your plan**: the last row of that pill's list opens the sign-in.
+- **`/`** lists Schemify's own commands, your skills, your plugins, and what your agent has itself (Claude Code's
+  `/dataviz` and `/code-review`, Codex's skills). Your skills are in `~/.config/schemify/skills`, `~/.agents/skills` and
+  `~/.claude/skills`.
+
 Schemify starts the program you installed, unchanged, and keeps no password or key. The program keeps the
 conversation: a chat you open again goes on where it was. What it may do:
 

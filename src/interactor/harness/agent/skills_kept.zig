@@ -29,6 +29,7 @@ fn whereOf(h: *const call_mod.Harness, s: *const Skill) []const u8 {
     return switch (s.source) {
         .own => "own",
         .agents => "agents",
+        .claude => "claude",
         .plugin => "plugin",
         .project => h.ports.root,
     };

@@ -22,11 +22,13 @@ const str = event.str;
 pub const EFFORTS = [_][]const u8{ "", "low", "medium", "high", "xhigh", "max" };
 
 /// The ids of what is asked of it; an answer to any other is not waited for.
-const Id = enum(u8) { hello = 1, account, models, thread, turn, other };
+const Id = enum(u8) { hello = 1, account, models, thread, turn, other, limits, skills };
 
-const LIST = "{\"id\":3,\"method\":\"model/list\",\"params\":{}}\n";
+const LIST = "{\"id\":3,\"method\":\"model/list\",\"params\":{}}\n" ++ LIMITS ++
+    "{\"id\":8,\"method\":\"skills/list\",\"params\":{}}\n";
+const LIMITS = "{\"id\":7,\"method\":\"account/rateLimits/read\"}\n";
 
-/// Appends what asks for the models alone.
+/// Appends what asks for the models, the skills and the plan's use, and opens nothing.
 pub fn list(gpa: Allocator, out: *Out) Allocator.Error!void {
     try out.appendSlice(gpa, "{\"method\":\"initialized\"}\n" ++ LIST);
 }
@@ -53,6 +55,11 @@ pub const Driver = struct {
     pub fn hello(_: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
         try out.appendSlice(gpa, "{\"id\":1,\"method\":\"initialize\",\"params\":" ++
             "{\"clientInfo\":{\"name\":\"schemify\",\"title\":\"Schemify\",\"version\":\"1\"}}}\n");
+    }
+
+    /// Appends the question how much of the plan is used. No model hears it.
+    pub fn usage(_: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
+        try out.appendSlice(gpa, LIMITS);
     }
 
     /// Appends the opening of the conversation: a new one, or the one of `s.session`.
@@ -82,8 +89,14 @@ pub const Driver = struct {
         try out.appendSlice(gpa, "}}}}}}\n");
     }
 
-    /// Appends the person's words: a turn, or into the one that runs.
-    pub fn say(d: *Driver, gpa: Allocator, out: *Out, text: []const u8) Allocator.Error!void {
+    /// Appends the person's words: a turn, or into the one that runs, with the skill they name.
+    pub fn say(
+        d: *Driver,
+        gpa: Allocator,
+        out: *Out,
+        text: []const u8,
+        skill: ?event.Command,
+    ) Allocator.Error!void {
         assert(d.ready());
         const steers_ = d.turn.len > 0;
         try out.print(gpa, "{{\"id\":{d},\"method\":\"turn/{s}\",\"params\":{{\"threadId\":", .{
@@ -100,7 +113,15 @@ pub const Driver = struct {
             }
             if (d.effort > 0) try out.print(gpa, ",\"effort\":\"{s}\"", .{EFFORTS[d.effort]});
         }
-        try out.appendSlice(gpa, ",\"input\":[{\"type\":\"text\",\"text\":");
+        try out.appendSlice(gpa, ",\"input\":[");
+        if (skill) |k| {
+            try out.appendSlice(gpa, "{\"type\":\"skill\",\"name\":");
+            try json.writeStr(k.name, gpa, out);
+            try out.appendSlice(gpa, ",\"path\":");
+            try json.writeStr(k.path, gpa, out);
+            try out.appendSlice(gpa, "},");
+        }
+        try out.appendSlice(gpa, "{\"type\":\"text\",\"text\":");
         try json.writeStr(text, gpa, out);
         try out.appendSlice(gpa, "}]}}\n");
     }
@@ -131,7 +152,7 @@ pub const Driver = struct {
         const id = event.member(t, root, "id");
         if (method.len == 0) {
             const n = t.asNum(id orelse return) orelse return;
-            if (n < 1 or n > @backingInt(Id.other)) return;
+            if (n < 1 or n > @backingInt(Id.skills)) return;
             return d.answered(a, t, root, @fromBackingInt(@as(u8, @intFromFloat(n))), out);
         }
         const p = event.member(t, root, "params") orelse root;
@@ -180,6 +201,20 @@ pub const Driver = struct {
             .turn => if (failed) |e| {
                 try out.append(a, .{ .end = .{ .how = .failed, .why = str(t, e, "message") } });
             },
+            .limits => try out.append(a, .{ .usage = try limits(a, t, r) }),
+            .skills => {
+                var all: std.ArrayList(event.Command) = .empty;
+                for (event.list(t, r, "data")) |place| for (event.list(t, place, "skills")) |s| {
+                    const on = event.member(t, s, "enabled") orelse continue;
+                    if (!(t.asBool(on) orelse false)) continue;
+                    try all.append(a, .{
+                        .name = str(t, s, "name"),
+                        .note = str(t, s, "description"),
+                        .path = str(t, s, "path"),
+                    });
+                };
+                try out.append(a, .{ .commands = all.items });
+            },
             .other => {},
         }
     }
@@ -216,6 +251,9 @@ pub const Driver = struct {
             }
             const args = try std.fmt.allocPrint(a, "{{\"items\":[{s}]}}", .{steps.items});
             try out.append(a, .{ .plan = args });
+        } else if (eql(u8, method, "account/rateLimits/updated")) {
+            // It says what changed alone: the whole is asked for.
+            try out.append(a, .{ .reply = LIMITS });
         } else if (eql(u8, method, "mcpServer/startupStatus/updated")) {
             if (!eql(u8, str(t, p, "name"), "schemify")) return;
             if (!eql(u8, str(t, p, "status"), "failed")) return;
@@ -290,6 +328,33 @@ pub const Driver = struct {
         try out.append(a, .{ .result = .{ .id = id, .ok = ok, .text = text } });
     }
 };
+
+/// The plan's limits as the answer `r` has them; none for an API key, which is answered with an
+/// error.
+fn limits(a: Allocator, t: *const Tree, r: Node) Allocator.Error![]const event.Limit {
+    var out: std.ArrayList(event.Limit) = .empty;
+    const all = event.member(t, r, "rateLimits") orelse return out.items;
+    for ([_][]const u8{ "primary", "secondary" }) |key| {
+        const x = event.member(t, all, key) orelse continue;
+        const until = if (event.member(t, x, "resetsAt")) |n| t.asNum(n) orelse 0 else 0;
+        const span = if (event.member(t, x, "windowDurationMins")) |n| t.asNum(n) orelse 0 else 0;
+        const known = until > 0 and until < 1e12;
+        try out.append(a, .{
+            .name = try spanName(a, if (span > 0 and span < 1e6) @intFromFloat(span) else 0),
+            .used = event.percent(t, x, "usedPercent") orelse continue,
+            .until = if (known) @intFromFloat(until) else 0,
+        });
+    }
+    return out.items;
+}
+
+/// What a limit over `min` minutes is called.
+fn spanName(a: Allocator, min: u32) Allocator.Error![]const u8 {
+    if (min == 0) return "Plan";
+    if (min == 7 * 1440) return "Week";
+    if (min % 1440 == 0) return std.fmt.allocPrint(a, "{d} days", .{min / 1440});
+    return std.fmt.allocPrint(a, "{d} hours", .{@max(min / 60, 1)});
+}
 
 /// `{"<key>":"<value>"}`.
 fn only(a: Allocator, comptime key: []const u8, value: []const u8) Allocator.Error![]const u8 {
@@ -400,7 +465,7 @@ test "it opens after the handshake, takes words once it has a thread, and steers
     const got = try one(a, &d, "{\"id\":4,\"result\":{\"thread\":{\"id\":\"01a2\"}}}");
     try testing.expectEqualStrings("01a2", got[0].session);
     out.clearRetainingCapacity();
-    try d.say(a, &out, "size it");
+    try d.say(a, &out, "size it", null);
     try testing.expectEqualStrings(
         \\{"id":5,"method":"turn/start","params":{"threadId":"01a2","model":"luna",
     ++
@@ -410,7 +475,7 @@ test "it opens after the handshake, takes words once it has a thread, and steers
         \\{"method":"turn/started","params":{"threadId":"01a2","turn":{"id":"t9"}}}
     )).len);
     out.clearRetainingCapacity();
-    try d.say(a, &out, "now");
+    try d.say(a, &out, "now", null);
     try testing.expect(std.mem.indexOf(u8, out.items, "\"expectedTurnId\":\"t9\"") != null);
     const end = try one(a, &d,
         \\{"method":"turn/completed","params":{"turn":{"id":"t9","status":"interrupted"}}}

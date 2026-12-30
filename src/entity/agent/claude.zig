@@ -85,17 +85,30 @@ pub const Driver = struct {
         return out.items;
     }
 
-    /// Appends the first message: what it offers comes back.
-    pub fn hello(_: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
+    /// Appends the first message: what it offers comes back, and what is used of the plan.
+    pub fn hello(d: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
         try out.appendSlice(gpa, "{\"type\":\"control_request\",\"request_id\":\"hello\"," ++
             "\"request\":{\"subtype\":\"initialize\"}}\n");
+        try d.usage(gpa, out);
+    }
+
+    /// Appends the question how much of the plan is used. No model hears it.
+    pub fn usage(_: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
+        try out.appendSlice(gpa, "{\"type\":\"control_request\",\"request_id\":\"usage\"," ++
+            "\"request\":{\"subtype\":\"get_usage\"}}\n");
     }
 
     /// It is started with its conversation: nothing opens it.
     pub fn open(_: *Driver, _: Allocator, _: *Out, _: Start) Allocator.Error!void {}
 
     /// Appends the person's words.
-    pub fn say(_: *Driver, gpa: Allocator, out: *Out, text: []const u8) Allocator.Error!void {
+    pub fn say(
+        _: *Driver,
+        gpa: Allocator,
+        out: *Out,
+        text: []const u8,
+        _: ?event.Command,
+    ) Allocator.Error!void {
         assert(text.len > 0);
         try out.appendSlice(gpa, "{\"type\":\"user\",\"message\":{\"role\":\"user\"," ++
             "\"content\":[{\"type\":\"text\",\"text\":");
@@ -341,11 +354,26 @@ fn grants(a: Allocator, t: *Tree, list: Node, ask: *event.Ask) Allocator.Error!v
     ask.grants = said.items;
 }
 
-/// The answer to `hello`: the models.
+/// The answers to `hello`, its commands and its models, and to `usage`.
 fn offers(a: Allocator, t: *Tree, root: Node, out: *std.ArrayList(Event)) !void {
     const r = t.get(root, "response") orelse return;
-    if (!std.mem.eql(u8, str(t, r, "request_id"), "hello")) return;
-    const models = t.get(t.get(r, "response") orelse return, "models") orelse return;
+    const said = event.member(t, r, "response") orelse return;
+    const id = str(t, r, "request_id");
+    if (std.mem.eql(u8, id, "usage")) {
+        return out.append(a, .{ .usage = try limits(a, t, said) });
+    }
+    if (!std.mem.eql(u8, id, "hello")) return;
+    var commands: std.ArrayList(event.Command) = .empty;
+    for (event.list(t, said, "commands")) |c| {
+        const name = str(t, c, "name");
+        const note = str(t, c, "description");
+        // Its own plumbing, and names it kept to say where a thing went.
+        const gone = std.mem.startsWith(u8, name, "__") or
+            std.mem.startsWith(u8, note, "(removed)") or std.mem.startsWith(u8, note, "Renamed");
+        if (name.len > 0 and !gone) try commands.append(a, .{ .name = name, .note = note });
+    }
+    try out.append(a, .{ .commands = commands.items });
+    const models = t.get(said, "models") orelse return;
     if (t.tagOf(models) != .arr) return;
     for (t.items(models), 0..) |m, i| try out.append(a, .{ .model = .{ .first = i == 0, .it = .{
         .id = str(t, m, "value"),
@@ -353,6 +381,35 @@ fn offers(a: Allocator, t: *Tree, root: Node, out: *std.ArrayList(Event)) !void 
         .note = str(t, m, "description"),
         .thinks = if (t.get(m, "supportsEffort")) |x| t.asBool(x) orelse false else false,
     } } });
+}
+
+/// The plan's limits as the answer `said` has them; none with an API key.
+fn limits(a: Allocator, t: *Tree, said: Node) Allocator.Error![]const event.Limit {
+    var out: std.ArrayList(event.Limit) = .empty;
+    const all = event.member(t, said, "rate_limits") orelse return out.items;
+    for (event.list(t, all, "limits")) |x| {
+        const week = std.mem.eql(u8, str(t, x, "group"), "weekly");
+        const scope = event.member(t, x, "scope");
+        const model = if (scope) |s| event.member(t, s, "model") else null;
+        const of = if (model) |m| str(t, m, "display_name") else "";
+        const span = if (week) "Week" else "5 hours";
+        try out.append(a, .{
+            .name = if (of.len > 0) try std.fmt.allocPrint(a, "{s}, {s}", .{ span, of }) else span,
+            .used = event.percent(t, x, "percent") orelse continue,
+            .until = event.unixOf(str(t, x, "resets_at")),
+        });
+    }
+    if (out.items.len > 0) return out.items;
+    // A version that does not list them.
+    for ([_][2][]const u8{ .{ "five_hour", "5 hours" }, .{ "seven_day", "Week" } }) |w| {
+        const x = event.member(t, all, w[0]) orelse continue;
+        try out.append(a, .{
+            .name = w[1],
+            .used = event.percent(t, x, "utilization") orelse continue,
+            .until = event.unixOf(str(t, x, "resets_at")),
+        });
+    }
+    return out.items;
 }
 
 const testing = std.testing;
@@ -500,7 +557,8 @@ test "signed out, a limit and the models are told apart" {
         \\ "response":{"models":[{"value":"default","displayName":"Default","supportsEffort":true},
         \\ {"value":"haiku","displayName":"Haiku"}]}}}
     );
-    try testing.expectEqual(2, models.len);
-    try testing.expect(models[0].model.first and models[0].model.it.thinks);
-    try testing.expectEqualStrings("haiku", models[1].model.it.id);
+    try testing.expectEqual(0, models[0].commands.len);
+    try testing.expectEqual(3, models.len);
+    try testing.expect(models[1].model.first and models[1].model.it.thinks);
+    try testing.expectEqualStrings("haiku", models[2].model.it.id);
 }

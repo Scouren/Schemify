@@ -115,7 +115,7 @@ fn defaultUi(b: *Build) *Module {
 /// and tools, and the programs of a plugin's page (src/sheet_main.zig, on the computer that
 /// builds). `as` is another name than the file's.
 fn records(b: *Build, kind: []const u8, path: []const u8, as: ?[]const u8) Import {
-    // On Linux with Zig's own libc: in Nix's sandbox there is no program to learn the system's from.
+    // On Linux with Zig's own libc: in Nix's sandbox nothing says which the system has.
     const here = b.graph.host.result;
     const host = if (here.os.tag != .linux) b.graph.host else b.resolveTargetQuery(.{
         .cpu_arch = here.cpu.arch,

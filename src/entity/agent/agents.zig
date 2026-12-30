@@ -17,6 +17,8 @@ const claude = @import("claude.zig");
 const codex = @import("codex.zig");
 pub const Event = event.Event;
 pub const Model = event.Model;
+pub const Command = event.Command;
+pub const Limit = event.Limit;
 pub const How = event.How;
 pub const Ask = event.Ask;
 pub const Say = event.Say;
@@ -245,11 +247,24 @@ pub const Driver = union(Which) {
         }
     }
 
-    /// Appends the person's words.
-    pub fn say(d: *Driver, gpa: Allocator, out: *Out, text: []const u8) Allocator.Error!void {
+    /// Appends the person's words; `command`: the one of its own they begin with.
+    pub fn say(
+        d: *Driver,
+        gpa: Allocator,
+        out: *Out,
+        text: []const u8,
+        command: ?Command,
+    ) Allocator.Error!void {
         assert(text.len > 0);
         return switch (d.*) {
-            inline else => |*x| x.say(gpa, out, text),
+            inline else => |*x| x.say(gpa, out, text, command),
+        };
+    }
+
+    /// Appends the question how much of the person's plan is used, where the program can say it.
+    pub fn usage(d: *Driver, gpa: Allocator, out: *Out) Allocator.Error!void {
+        return switch (d.*) {
+            inline else => |*x| x.usage(gpa, out),
         };
     }
 

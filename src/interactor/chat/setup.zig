@@ -203,8 +203,8 @@ pub fn loadConfig(
 }
 
 /// Beside the plugin files: the plugins that ship which this config was given, one name a line.
-/// Each is given once, so one the person takes out stays out, and one that ships later still comes. It
-/// goes with the config to another computer.
+/// Each is given once, so one the person takes out stays out, and one that ships later still comes.
+/// It goes with the config to another computer.
 const GIVEN = config.store.DIR ++ ".shipped";
 /// What a config from before that list was given.
 const GIVEN_BEFORE = "gmid\nsecular\n";

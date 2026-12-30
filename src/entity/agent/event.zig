@@ -19,6 +19,18 @@ pub const Model = struct {
     thinks: bool = false,
 };
 
+/// Something the program itself does when a message is `/name`: a skill it has, an action.
+pub const Command = struct {
+    name: []const u8,
+    note: []const u8 = "",
+    /// Where the skill is, for a program that is told ("" the name is enough).
+    path: []const u8 = "",
+};
+
+/// A limit of the person's plan: what it is over ("5 hours", "Week"), how much of it is used
+/// (percent, 0 to 100), and when it starts anew (Unix s, 0: not said).
+pub const Limit = struct { name: []const u8, used: u8, until: i64 = 0 };
+
 /// It asks whether one of its own tools may run. `yes`, `no` and `always` are the answers as
 /// lines to write to it; `always`, for calls like this one until the conversation ends, is "" when
 /// it can be no such answer, and `grants` is what it allows, for the person to read.
@@ -44,6 +56,10 @@ pub const Event = union(enum) {
     session: []const u8,
     /// One of the models it offers (the first one empties the list).
     model: struct { first: bool, it: Model },
+    /// All the commands it has.
+    commands: []const Command,
+    /// All the limits of the person's plan; none for an API key, which has none.
+    usage: []const Limit,
     /// The next piece of its answer.
     text: []const u8,
     /// The piece of answer that streamed is whole; what comes next is another.
@@ -104,6 +120,45 @@ pub fn member(t: *const json.Tree, n: json.Node, key: []const u8) ?json.Node {
 pub fn list(t: *const json.Tree, n: json.Node, key: []const u8) []const json.Node {
     const x = member(t, n, key) orelse return &.{};
     return if (t.tagOf(x) == .arr) t.items(x) else &.{};
+}
+
+/// A share of 100 a program says as a number, as a whole percent.
+pub fn percent(t: *const json.Tree, n: json.Node, key: []const u8) ?u8 {
+    const x = t.asNum(member(t, n, key) orelse return null) orelse return null;
+    return if (x >= 0) @intFromFloat(@min(x, 100)) else null;
+}
+
+/// The Unix seconds of an ISO 8601 time with its zone (`2026-12-31T02:00:00+00:00`, or `Z`); 0 for
+/// any other text.
+pub fn unixOf(text: []const u8) i64 {
+    const at = [_][2]u8{ .{ 0, 4 }, .{ 5, 7 }, .{ 8, 10 }, .{ 11, 13 }, .{ 14, 16 }, .{ 17, 19 } };
+    if (text.len < 20 or text[10] != 'T') return 0;
+    var n: [at.len]i64 = undefined;
+    for (&n, at) |*x, r| x.* = std.fmt.parseInt(u16, text[r[0]..r[1]], 10) catch return 0;
+    if (n[0] < 1970 or n[1] < 1 or n[1] > 12) return 0;
+    // Days since 1970 of a year that begins in March, so that a leap day is its last.
+    const early: i64 = @intFromBool(n[1] <= 2);
+    const y = n[0] - early;
+    const m = n[1] + 12 * early - 3;
+    const days = 365 * y + @divFloor(y, 4) - @divFloor(y, 100) + @divFloor(y, 400) +
+        @divFloor(153 * m + 2, 5) + n[2] - 1 - 719468;
+    const utc = 86400 * days + 3600 * n[3] + 60 * n[4] + n[5];
+    const zone = text[std.mem.indexOfAnyPos(u8, text, 19, "+-Z") orelse return 0 ..];
+    if (zone[0] == 'Z') return utc;
+    if (zone.len < 6) return 0;
+    const h = std.fmt.parseInt(i64, zone[1..3], 10) catch return 0;
+    const min = std.fmt.parseInt(i64, zone[4..6], 10) catch return 0;
+    const ahead = 3600 * h + 60 * min;
+    return if (zone[0] == '+') utc - ahead else utc + ahead;
+}
+
+test "a time with its zone, as Unix seconds" {
+    const t = std.testing;
+    try t.expectEqual(1798682400, unixOf("2026-12-31T02:00:00+00:00"));
+    try t.expectEqual(1798682400, unixOf("2026-12-30T21:00:00.265-05:00"));
+    try t.expectEqual(951782400, unixOf("2000-02-29T00:00:00Z"));
+    try t.expectEqual(0, unixOf("tomorrow"));
+    try t.expectEqual(0, unixOf("2026-12-31T02:00:00"));
 }
 
 /// `n` as JSON text, in `a`.

@@ -59,7 +59,7 @@ pub const Said = union(enum) {
 /// The `/help` note, Markdown.
 pub const HELP = "Type what you want done. Besides words, the box takes\n\n" ++
     "- `@` and a name: a file or folder of the project\n" ++
-    "- `/` and a name: a plugin or a skill to use\n" ++
+    "- `/` and a name: a plugin or a skill to use, or one of your agent's own commands\n" ++
     "- `/model` and a part of a name: another model\n" ++
     "- `/skills`: your skills, on, off or new\n" ++
     "- `/compact`: sums the chat up to make room\n" ++
@@ -67,7 +67,8 @@ pub const HELP = "Type what you want done. Besides words, the box takes\n\n" ++
     "Enter sends, Shift+Enter begins a new line. While the agent works Enter puts the message " ++
     "in a queue, Alt+Enter sends it at once, and Escape stops the agent.\n\n" ++
     "A skill is a file you write, `skills/<name>/SKILL.md` in your config folder or in the " ++
-    "project. The agent opens the project's own only once you trust it.";
+    "project. The agent opens the project's own only once you trust it. Those in " ++
+    "`~/.claude/skills` are there too, when you call them.";
 
 /// What a sent `/skills` says: the list is the composer's menu.
 pub const SKILLS = "/skills and a blank list them over the box; /skills on <name>, off <name> " ++

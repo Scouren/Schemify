@@ -1,5 +1,6 @@
-//! The models each agent program offers, before the person says a word to it: when the pane is
-//! open, each program here is started, says what it offers and is ended. Nothing of the project
+//! What each agent program offers, before the person says a word to it: its models, its own
+//! commands, and how much of the person's plan is used. When the pane is open, each program here is
+//! started, says it and is ended. Nothing of the project
 //! and no words go to it. One that speaks ACP offers its models with a conversation only, so it is
 //! not asked: they show once the person uses it. Allocation failure is the only error.
 
@@ -10,10 +11,12 @@ const agents = @import("../../entity/agent/agents.zig");
 const json = @import("../../entity/json/json.zig");
 const Cli = @import("../agent/cli.zig").Cli;
 const sign_in = @import("../agent/sign_in.zig");
+const events = @import("../agent/events.zig");
 const Chat = @import("chat.zig").Chat;
 
-/// How long a program may take to say it (ms).
+/// How long a program may take to say it, and its use of the plan after its models (ms).
 const WAIT_MS = 20_000;
+const USAGE_MS = 5_000;
 
 /// What one program offers.
 pub const Offer = struct {
@@ -21,7 +24,13 @@ pub const Offer = struct {
     cli: ?*Cli = null,
     driver: agents.Driver = undefined,
     since_ms: u64 = 0,
+    /// When it said its models (0: it did not).
+    models_ms: u64 = 0,
     models: []const agents.Model = &.{},
+    commands: []const agents.Command = &.{},
+    /// Null: it did not say.
+    usage: ?[]const agents.Limit = null,
+    /// Holds what it said since it was asked last.
     arena: ?std.heap.ArenaAllocator = null,
 
     pub fn deinit(o: *Offer) void {
@@ -35,6 +44,17 @@ pub const Offer = struct {
 pub fn of(c: *const Chat, w: agents.Which) []const agents.Model {
     if (w == c.conv.cfg.which and c.conv.models.len > 0) return c.conv.models;
     return c.programs.offers[@backingInt(w)].models;
+}
+
+/// The commands program `w` has, and how much of the plan is used with it, as `of`.
+pub fn commandsOf(c: *const Chat, w: agents.Which) []const agents.Command {
+    if (w == c.conv.cfg.which and c.conv.commands.len > 0) return c.conv.commands;
+    return c.programs.offers[@backingInt(w)].commands;
+}
+
+pub fn usageOf(c: *const Chat, w: agents.Which) []const agents.Limit {
+    if (w == c.conv.cfg.which) if (c.conv.usage) |x| return x;
+    return c.programs.offers[@backingInt(w)].usage orelse &.{};
 }
 
 /// Whether program `w` has yet to say what it offers.
@@ -62,6 +82,11 @@ pub fn frame(c: *Chat, open: bool) Allocator.Error!bool {
 
 fn ask(c: *Chat, o: *Offer, w: agents.Which) Allocator.Error!void {
     o.asked = true;
+    o.models_ms = 0;
+    if (o.arena) |*x| _ = x.reset(.retain_capacity); // what it said the time before
+    o.models = &.{};
+    o.commands = &.{};
+    o.usage = null;
     var arena: std.heap.ArenaAllocator = .init(c.gpa);
     defer arena.deinit();
     const a = arena.allocator();
@@ -98,7 +123,7 @@ fn hear(c: *Chat, o: *Offer) Allocator.Error!void {
         lines.deinit(c.gpa);
     }
     const alive = try cli.take(&lines);
-    var all: std.ArrayList(agents.Model) = .empty;
+    var all: std.ArrayList(agents.Model) = .empty; // it says them in one line
     for (lines.items) |l| {
         var t: json.Tree = .empty;
         var got: std.ArrayList(agents.Event) = .empty;
@@ -106,29 +131,37 @@ fn hear(c: *Chat, o: *Offer) Allocator.Error!void {
         for (got.items) |e| switch (e) {
             .opens => try send(o, a, .list),
             .model => |m| try all.append(a, m.it),
+            .commands => |x| o.commands = try events.ownCommands(try own(c, o), x),
+            .usage => |x| o.usage = try events.ownLimits(try own(c, o), x),
             else => {},
         };
     }
-    const done = all.items.len > 0; // it says them in one line
-    if (done) try keep(c, o, all.items);
-    if (alive and !done and c.wallMs() -| o.since_ms < WAIT_MS) return;
+    const now = c.wallMs();
+    if (all.items.len > 0) {
+        o.models = try copied(try own(c, o), all.items);
+        o.models_ms = now;
+        c.key +%= 1;
+    }
+    const said = o.models_ms > 0 and (o.usage != null or now -| o.models_ms >= USAGE_MS);
+    if (alive and !said and now -| o.since_ms < WAIT_MS) return;
     cli.stop();
     o.cli = null;
     c.key +%= 1;
 }
 
-fn keep(c: *Chat, o: *Offer, all: []const agents.Model) Allocator.Error!void {
-    assert(all.len > 0);
-    if (o.arena) |*x| x.deinit();
-    o.models = &.{};
-    o.arena = .init(c.gpa);
-    const a = o.arena.?.allocator();
-    const own = try a.alloc(agents.Model, all.len);
-    for (own, all) |*m, x| m.* = .{
+/// Where what `o` says is kept until it is asked again.
+fn own(c: *Chat, o: *Offer) Allocator.Error!Allocator {
+    if (o.arena == null) o.arena = .init(c.gpa);
+    return o.arena.?.allocator();
+}
+
+fn copied(a: Allocator, all: []const agents.Model) Allocator.Error![]const agents.Model {
+    const out = try a.alloc(agents.Model, all.len);
+    for (out, all) |*m, x| m.* = .{
         .id = try a.dupe(u8, x.id),
         .name = try a.dupe(u8, x.name),
         .note = try a.dupe(u8, x.note),
         .thinks = x.thinks,
     };
-    o.models = own;
+    return out;
 }

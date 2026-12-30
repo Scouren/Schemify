@@ -232,6 +232,7 @@ pub const Chat = struct {
         try picker.poll(c, e);
         try programs.poll(c);
         const listing = try offers.frame(c, e.docks.isOpen("agent"));
+        c.conv.lent = c.programs.offers[@backingInt(c.conv.cfg.which)].commands;
         const v = &c.conv;
         if (c.setup.dev_prompt.len > 0 and programs.gate(c) == .open) {
             try c.send(e, c.setup.dev_prompt);
@@ -659,6 +660,8 @@ pub const Chat = struct {
     fn modelClick(c: *Chat, e: *Editor, arg: []const u8) !void {
         if (std.mem.eql(u8, arg, "login")) return programs.signIn(c, e, .plan);
         if (std.mem.eql(u8, arg, "key")) return programs.signIn(c, e, .key);
+        if (std.mem.eql(u8, arg, "account")) return programs.account(c, e, true);
+        if (std.mem.eql(u8, arg, "back")) return programs.account(c, e, false);
         if (std.mem.startsWith(u8, arg, "p")) {
             const i, const k = std.mem.cutScalar(u8, arg[1..], 'm') orelse return;
             return programs.pick(c, e, num(i) orelse return, num(k) orelse return);
@@ -840,6 +843,9 @@ pub const Chat = struct {
         key = key *% 31 +% v.rows.epoch *% 2 +% @intFromBool(v.busy) +%
             (@as(u64, v.queue.epoch) << 32) +% c.h.grants.list().len;
         key = key *% 31 +% v.models.len *% 8 +% @backingInt(v.lack);
+        const usage = offers.usageOf(c, v.cfg.which);
+        for (usage) |x| key = key *% 31 +% x.used;
+        if (usage.len > 0) key = key *% 31 +% c.wallMs() / USAGE_SAID_MS;
         key = key *% 31 +% @backingInt(std.meta.activeTag(e.dialogs.open));
         key = key *% 31 +% @intFromBool(wide(e)) +% v.grants.items.len;
         key = key *% 31 +% @intFromBool(low(e));
@@ -885,9 +891,11 @@ pub const Chat = struct {
             .rows = &v.rows,
             .busy = v.busy,
             .models = models,
+            .usage = offers.usageOf(c, v.cfg.which),
             .thinks = c.thinks(),
             .efforts = agents.of(v.cfg.which).efforts,
             .programs = programs.rows(c, &rows),
+            .login_back = c.programs.asked,
             .login_said = if (c.programs.said.len > 0) c.programs.said else v.lack_why.items,
             .activity_drawer = activity.shown(c, e),
             .picking = picking,
@@ -920,6 +928,9 @@ pub const Chat = struct {
         if (try e.chat.setPane(c.gpa, c.out.written())) e.flags.ui_stale = true;
     }
 };
+
+/// How often the words of when a limit of the plan starts anew are written again, ms.
+const USAGE_SAID_MS = 600_000;
 
 /// Whether the pane lies under the canvas, where it is wide and low.
 fn wide(e: *const Editor) bool {

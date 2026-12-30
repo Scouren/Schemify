@@ -109,6 +109,10 @@ pub const Inputs = struct {
     /// The person's agent programs, and what the last sign-in to one said ("" nothing).
     programs: []const Program = &.{},
     login_said: []const u8 = "",
+    /// The person asked for the sign-in themselves: it has a way back.
+    login_back: bool = false,
+    /// What is used of their plan (none: an API key, or the program does not say).
+    usage: []const agents.Limit = &.{},
     /// The models the program offers (none until it started), and the words for how hard one can
     /// be told to think, its own choice first.
     models: []const agents.Model = &.{},

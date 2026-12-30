@@ -31,8 +31,8 @@ pub fn module(
     optimize: std.builtin.OptimizeMode,
 ) *std.Build.Module {
     const src = b.dependency("lua", .{}).path("src");
-    // Zig cannot translate a header against musl ("invalid ABI version '2.31'"); Lua's needs nothing
-    // of a libc that differs between the two.
+    // Zig cannot translate a header against musl ("invalid ABI version '2.31'"); Lua's needs
+    // nothing of a libc that differs between the two.
     const musl = target.result.abi.isMusl();
     const header = b.addTranslateC(.{
         .root_source_file = b.path(dir ++ "/lua_api.h"),

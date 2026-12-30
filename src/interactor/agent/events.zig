@@ -31,6 +31,14 @@ pub fn apply(c: *Thread, a: Allocator, e: agents.Event) Allocator.Error!void {
             try c.id.appendSlice(c.gpa, id);
         },
         .model => |m| try offer(c, m.first, m.it),
+        .commands => |all| {
+            _ = c.commands_arena.reset(.retain_capacity);
+            c.commands = try ownCommands(c.commands_arena.allocator(), all);
+        },
+        .usage => |all| {
+            _ = c.usage_arena.reset(.retain_capacity);
+            c.usage = try ownLimits(c.usage_arena.allocator(), all);
+        },
         .text => |piece| {
             c.busy = true; // words that came too late for a turn begin the next
             c.lack = .none;
@@ -65,6 +73,31 @@ pub fn apply(c: *Thread, a: Allocator, e: agents.Event) Allocator.Error!void {
         .reply => |text| if (c.cli) |x| try x.send(text),
         .end => |x| try c.ended(x.how, x.why),
     }
+}
+
+/// `all` with its texts, in `a`.
+pub fn ownCommands(
+    a: Allocator,
+    all: []const agents.Command,
+) Allocator.Error![]const agents.Command {
+    const out = try a.alloc(agents.Command, all.len);
+    for (out, all) |*o, x| o.* = .{
+        .name = try a.dupe(u8, x.name),
+        .note = try a.dupe(u8, x.note),
+        .path = try a.dupe(u8, x.path),
+    };
+    return out;
+}
+
+/// `all` with its texts, in `a`.
+pub fn ownLimits(a: Allocator, all: []const agents.Limit) Allocator.Error![]const agents.Limit {
+    const out = try a.alloc(agents.Limit, all.len);
+    for (out, all) |*o, x| o.* = .{
+        .name = try a.dupe(u8, x.name),
+        .used = x.used,
+        .until = x.until,
+    };
+    return out;
 }
 
 fn offer(c: *Thread, first: bool, m: agents.Model) Allocator.Error!void {

@@ -25,6 +25,7 @@ const Session = @import("session.zig").Session;
 const Queue = @import("queue.zig").Queue;
 const job_rows = @import("job_rows.zig");
 const events = @import("events.zig");
+const message = @import("message.zig");
 const sign_in = @import("sign_in.zig");
 const recap = @import("recap.zig").of;
 const Transcript = entity.transcript.Transcript;
@@ -98,6 +99,15 @@ pub const Thread = struct {
     stopped_ms: i64 = 0,
     models: []const agents.Model = &.{},
     models_arena: std.heap.ArenaAllocator,
+    /// The program's own commands, and what is used of the person's plan (null: not said yet).
+    commands: []const agents.Command = &.{},
+    commands_arena: std.heap.ArenaAllocator,
+    usage: ?[]const agents.Limit = null,
+    usage_arena: std.heap.ArenaAllocator,
+    /// The commands it said before there was a conversation (`chat/offers.zig`, lent each frame).
+    lent: []const agents.Command = &.{},
+    /// The message being sent begins with a command of the program's.
+    commands_it: bool = false,
     /// What the next message begins with (a recap, what became of staged changes).
     prelude: std.ArrayList(u8) = .empty,
 
@@ -110,6 +120,8 @@ pub const Thread = struct {
             .cfg = cfg,
             .driver = .init(cfg.which),
             .models_arena = .init(ctx.gpa),
+            .commands_arena = .init(ctx.gpa),
+            .usage_arena = .init(ctx.gpa),
         };
     }
 
@@ -128,6 +140,8 @@ pub const Thread = struct {
         c.lack_why.deinit(c.gpa);
         c.job_rows.deinit(c.gpa);
         c.models_arena.deinit();
+        c.commands_arena.deinit();
+        c.usage_arena.deinit();
         c.prelude.deinit(c.gpa);
         c.* = undefined;
     }
@@ -170,9 +184,17 @@ pub const Thread = struct {
         c.h.skills.forget();
         c.id.clearRetainingCapacity();
         c.models = &.{};
+        c.commands = &.{};
+        c.usage = null;
         c.lack = .none;
         c.prelude.clearRetainingCapacity();
         if (c.rows.len() > 0) try recap(&c.rows, c.gpa, &c.prelude);
+    }
+
+    /// The person signed in anew: the program that runs has the account of before.
+    pub fn signedIn(c: *Thread) void {
+        if (!c.busy) c.quit();
+        c.usage = null;
     }
 
     /// Starts the program if it does not run: the person writes, and it takes a second or two.
@@ -425,6 +447,12 @@ pub const Thread = struct {
         const row = try c.rows.push(c.gpa, .user, .ok, text, "");
         if (row) |i| c.rows.rows.items(.start_ms)[i] = job_rows.wallMs(c);
         c.sent.clearRetainingCapacity();
+        c.commands_it = try message.isTheirs(c, text);
+        // The program takes its own command only as the message's first word: what else there is to
+        // say goes with the next one.
+        if (c.commands_it and c.h.policy.private) return c.note(.failed, "This project is " ++
+            "private: the agent's own commands stay off here, since some of them send files away.");
+        if (c.commands_it) return c.begin(text);
         // What the person did with its changes since, before their words.
         try c.sent.appendSlice(c.gpa, c.prelude.items);
         c.prelude.clearRetainingCapacity();
@@ -432,8 +460,13 @@ pub const Thread = struct {
             try c.sent.print(c.gpa, "[Since your last turn]\n{s}\n", .{c.h.told.items});
             c.h.told.clearRetainingCapacity();
         }
+        try c.begin(text);
+    }
+
+    /// Sends `sent` with the person's words behind it, to a program that is there.
+    fn begin(c: *Thread, text: []const u8) Allocator.Error!void {
         try c.sent.appendSlice(c.gpa, text);
-        try c.framing(text);
+        if (!c.commands_it) try message.framing(c, text);
         c.stopped_ms = 0;
         c.plan = null;
         var arena: std.heap.ArenaAllocator = .init(c.gpa);
@@ -449,50 +482,13 @@ pub const Thread = struct {
         if (!c.waits) try c.write(c.sent.items);
     }
 
-    /// What a message says besides the person's words: the skills they name, and the pane's mode.
-    fn framing(c: *Thread, text: []const u8) Allocator.Error!void {
-        var arena: std.heap.ArenaAllocator = .init(c.gpa);
-        defer arena.deinit();
-        const a = arena.allocator();
-        const plugins = if (c.h.ports.plugins) |p| try p.list(p.ctx, a) else &.{};
-        var at: usize = 0;
-        while (at < text.len) {
-            const word = harness.compose.token(text, at) orelse {
-                at += 1;
-                continue;
-            };
-            at = word.end;
-            if (word.sort != .slash) continue;
-            const name = std.mem.trimEnd(u8, word.word, ".,;:!?)");
-            if (try harness.skills.find(c.h, a, name)) |s| if (s.called()) {
-                var said: std.ArrayList(u8) = .empty;
-                try harness.skills.block(a, &said, s, harness.skills.argsOf(text, s.name));
-                try c.sent.print(c.gpa, "\n\n{s}", .{said.items});
-                continue;
-            };
-            for (plugins) |p| if (p.skill.len > 0 and std.mem.eql(u8, p.name, name)) {
-                const words = try harness.skills.scrubbed(c.h, a, p.skill);
-                var said: std.ArrayList(u8) = .empty;
-                try harness.skills.block(a, &said, .{
-                    .name = name,
-                    .source = .plugin,
-                    .text = words,
-                }, "");
-                try c.sent.print(c.gpa, "\n\n{s}", .{said.items});
-            };
-        }
-        var more: std.ArrayList(u8) = .empty;
-        try harness.plan.framing(c.h, a, &more);
-        if (more.items.len > 0) try c.sent.print(c.gpa, "\n\n[{s}]", .{more.items});
-        if (c.h.ports.ask_mode) try c.sent.appendSlice(c.gpa, "\n\n[Mode: Ask. Answer from " ++
-            "reads only: the app refuses any tool that is not a read.]");
-    }
-
     fn write(c: *Thread, text: []const u8) Allocator.Error!void {
         const x = c.cli orelse return;
         var out: std.ArrayList(u8) = .empty;
         defer out.deinit(c.gpa);
-        try c.driver.say(c.gpa, &out, text);
+        const command = if (c.commands_it) message.commandOf(c, text) else null;
+        c.commands_it = false;
+        try c.driver.say(c.gpa, &out, text, command);
         try x.send(out.items);
     }
 
@@ -512,6 +508,7 @@ pub const Thread = struct {
 
     pub fn ended(c: *Thread, how: agents.How, why: []const u8) Allocator.Error!void {
         const stops = c.stopped_ms != 0;
+        try message.askUsage(c);
         c.busy = false;
         c.waits = false;
         c.stopped_ms = 0;

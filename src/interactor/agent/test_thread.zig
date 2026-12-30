@@ -8,6 +8,7 @@ const t = std.testing;
 const platform = @import("../platform/platform.zig");
 const harness = @import("../harness/harness.zig");
 const Thread = @import("thread.zig").Thread;
+const message = @import("message.zig");
 
 const World = struct {
     arena: std.heap.ArenaAllocator,
@@ -81,6 +82,30 @@ test "words wait for the opening; the first carries the instructions; the picked
     try w.c.send("more");
     try w.run(.end);
     try t.expect(std.mem.endsWith(u8, try w.seen(), "====\nmore\n====\n"));
+}
+
+test "the program's own command goes to it as it is typed, and what else there was to say after" {
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    w.c.lent = &.{ .{ .name = "pdf" }, .{ .name = "help" } };
+    try w.c.prelude.appendSlice(t.allocator, "[Accepted: m1]\n");
+    w.h.ports.ask_mode = true;
+    try w.c.send("/pdf the bias page");
+    try w.run(.end);
+    try t.expectEqualStrings("/pdf the bias page\n====\n", try w.seen());
+    try w.c.send("and /pdf again");
+    try w.run(.end);
+    const all = try w.seen();
+    try t.expect(std.mem.indexOf(u8, all, "[Accepted: m1]\nand /pdf again") != null);
+    // Some send files away: none in a private project.
+    w.c.driver = .init(.claude);
+    w.c.cfg.which = .claude;
+    w.h.policy.private = true;
+    w.c.commands = &.{.{ .name = "ultrareview" }};
+    try t.expect(try message.isTheirs(&w.c, "/ultrareview"));
+    try t.expect(!try message.isTheirs(&w.c, "/help"));
+    try t.expect(!try message.isTheirs(&w.c, "say /ultrareview"));
 }
 
 test "a conversation the program lost is begun again with a recap, once" {

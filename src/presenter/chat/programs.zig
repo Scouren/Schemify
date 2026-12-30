@@ -70,6 +70,9 @@ pub fn screen(w: *Writer, in: view.Inputs, need: Need) Writer.Error!void {
     const go = if (words.len > 0) "I have signed in" else "Sign in";
     if (need == .login) try choice(w, "in", go, "agent.model.login", "core.chat-login");
     if (need == .login) if (now) |p| try keyed(w, p);
+    if (need == .login and in.login_back) {
+        try choice(w, "back", "Back", "agent.model.back", "chat-suggest");
+    }
     for (in.programs, 0..) |p, k| {
         if (need == .login and p.used) continue;
         var id_buf: [24]u8 = undefined;
@@ -134,9 +137,14 @@ pub fn items(w: *Writer, in: view.Inputs) Writer.Error!void {
         try rec.attr(w, "tooltip", p.site);
         try rec.attr(w, "command", view.print(&buf, "agent.model.a{d}", .{k}));
     }
-    if (in.programs.len > 0) {
-        try view.node(w, "agent.program.sep", "separator", "agent.model", "chat-sep");
+    if (in.programs.len == 0) return;
+    if (used(in) != null) {
+        try view.node(w, "agent.program.account", "item", "agent.model", "chat-item");
+        try rec.attr(w, "label", "Another account, or an API key…");
+        try rec.attr(w, "command", "agent.model.account");
+        try rec.attr(w, "checked", "0"); // its words stand under the programs' names
     }
+    try view.node(w, "agent.program.sep", "separator", "agent.model", "chat-sep");
 }
 
 /// Models a program's list shows; the others are found by name (`/model`).

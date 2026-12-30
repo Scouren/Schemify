@@ -1,8 +1,9 @@
 //! The composer's `@` and `/` menu: what the word at the caret could name, as the person types. `@`
-//! lists the project's files and folders, `/` the chat's commands and the loaded plugins and
-//! skills. Picking one writes it into the draft; what a name means when it is sent is the harness's
-//! (`compose.zig`, `attach.zig`). A draft that begins with `/skills ` lists the skills themselves
-//! (`skills_menu.zig`).
+//! lists the project's files and folders, `/` the chat's commands, the loaded plugins and skills,
+//! and what the agent program itself has (its skills and actions). Picking one writes it into the
+//! draft; what a name means when it is sent is the harness's (`compose.zig`, `attach.zig`) and the
+//! conversation's (`agent/thread.zig`). A draft that begins with `/skills ` lists the skills
+//! themselves (`skills_menu.zig`).
 //!
 //! The view sends the draft's text, not its caret: the caret is where the draft just changed
 //! (`caretOf`). Allocation failure is the only error; a directory that does not open is empty.
@@ -62,6 +63,8 @@ pub const Menu = struct {
     of: enum { words, skills, models } = .words,
     /// The models the agent program offers, lent.
     models: []const agents.Model = &.{},
+    /// The program's own commands, lent.
+    commands: []const agents.Command = &.{},
 
     /// A shut menu.
     pub fn init(gpa: Allocator) Menu {
@@ -106,7 +109,7 @@ pub const Menu = struct {
             m.all = &.{};
             m.all = switch (t.sort) {
                 .file => try files(h, m.arena.allocator()),
-                .slash => try words(h, m.arena.allocator(), t.start == 0),
+                .slash => try words(h, m.arena.allocator(), t.start == 0, m.commands),
             };
         }
         m.sort = t.sort;
@@ -155,6 +158,7 @@ pub fn draft(c: *Chat, text: []const u8) !void {
     const was = nothing(c.pane.draft.items);
     try c.pane.setDraft(c.gpa, text);
     c.menu.models = offers.of(c, c.conv.cfg.which);
+    c.menu.commands = offers.commandsOf(c, c.conv.cfg.which);
     const other = try c.menu.typed(&c.h, c.pane.draft.items, caret);
     if (other or was != nothing(text)) c.key +%= 1;
     if (nothing(text)) c.conv.queue.place = 0; // a message taken out to be edited is given up
@@ -171,6 +175,7 @@ pub fn write(c: *Chat, e: *Editor, text: []const u8) !void {
     c.pane.sent +%= 1; // a new field, its caret at the end
     c.menu.close();
     c.menu.models = offers.of(c, c.conv.cfg.which);
+    c.menu.commands = offers.commandsOf(c, c.conv.cfg.which);
     _ = try c.menu.typed(&c.h, text, text.len);
     try c.focusInput(e);
 }
@@ -237,8 +242,14 @@ pub fn caretOf(old: []const u8, new: []const u8) usize {
 }
 
 /// The chat's commands (`first`: the message's first word), the skills the person may call and
-/// those that are none, with why, and the loaded plugins.
-fn words(h: *const harness.Harness, a: Allocator, first: bool) Allocator.Error![]const Choice {
+/// those that are none, with why, the loaded plugins, and (`first`) those of `theirs`, the
+/// program's own, whose name none of these has.
+fn words(
+    h: *const harness.Harness,
+    a: Allocator,
+    first: bool,
+    theirs: []const agents.Command,
+) Allocator.Error![]const Choice {
     var out: std.ArrayList(Choice) = .empty;
     if (first) try out.appendSlice(a, &COMMANDS);
     const plugins = if (h.ports.plugins) |p| try p.list(p.ctx, a) else &.{};
@@ -262,6 +273,18 @@ fn words(h: *const harness.Harness, a: Allocator, first: bool) Allocator.Error![
         const line = std.mem.sliceTo(x.skill, '\n');
         // tidy: allow(allocation-in-loop) the names outlive the host's next load
         const said = try noteOf(a, if (line.len == 0) "Plugin" else line);
+        try out.append(a, .{ .label = try a.dupe(u8, x.name), .note = said });
+    }
+    if (!first) return out.items;
+    const ours = out.items.len;
+    for (theirs) |x| {
+        const had = for (out.items[0..ours]) |o| {
+            if (std.mem.eql(u8, o.label, x.name)) break true;
+        } else false;
+        if (had or x.name.len == 0) continue;
+        // tidy: allow(allocation-in-loop) a few dozen names, when the menu opens
+        const said = try noteOf(a, std.mem.sliceTo(x.note, '\n'));
+        // tidy: allow(allocation-in-loop) as above
         try out.append(a, .{ .label = try a.dupe(u8, x.name), .note = said });
     }
     return out.items;

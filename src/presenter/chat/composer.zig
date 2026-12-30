@@ -7,6 +7,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Writer = std.Io.Writer;
 const programs = @import("programs.zig");
+const agents = @import("../../entity/agent/agents.zig");
 const chat = @import("../../entity/chat/port.zig");
 const rec = @import("../editor/contribution.zig").records;
 const view = @import("chat.zig");
@@ -98,10 +99,51 @@ fn bar(w: *Writer, in: view.Inputs) Writer.Error!void {
         try rec.attr(w, "command", x[2]);
     }
     try models(w, in);
+    try usage(w, in);
     try view.node(w, "agent.bar.spacer", "panel", "agent.bar", "spacer");
     try mode(w, in);
     try buttons(w, in);
     assert(w.end > start);
+}
+
+/// Percent used from which what is left is said as a warning, and as nearly nothing.
+const WARN = 75;
+const BAD = 90;
+
+/// How much is left of the plan: of its limit that is nearest, and in its list every one. Nothing
+/// for an API key.
+fn usage(w: *Writer, in: view.Inputs) Writer.Error!void {
+    if (in.usage.len == 0) return;
+    var most = in.usage[0];
+    for (in.usage[1..]) |x| if (x.used > most.used) {
+        most = x;
+    };
+    assert(most.used <= 100);
+    const style = if (most.used >= BAD) "chat-pill-bad" else if (most.used >= WARN)
+        "chat-pill-warn"
+    else
+        "chat-pill";
+    var buf: [32]u8 = undefined;
+    try view.node(w, "agent.usage", "dropdown", "agent.bar", style);
+    try rec.attr(w, "label", view.print(&buf, "{d}% left", .{100 - most.used}));
+    try rec.attr(w, "tooltip", "What is left of your plan");
+    for (in.usage, 0..) |x, k| {
+        var said: [64]u8 = undefined;
+        const id = view.print(&buf, "agent.usage.l{d}", .{k});
+        try view.node(w, id, "item", "agent.usage", "chat-item"); // words: it has no command
+        try rec.attr(w, "label", x.name);
+        try rec.attr(w, "accel", limit(&said, x, @divFloor(in.now_ms, 1000)));
+    }
+}
+
+/// One limit: `89% used, new in 6 h`.
+fn limit(buf: []u8, x: agents.Limit, now_s: i64) []const u8 {
+    const min = @divFloor(x.until - now_s, 60);
+    if (x.until == 0 or min <= 0 or now_s <= 0) return view.print(buf, "{d}% used", .{x.used});
+    const n, const unit = if (min >= 48 * 60)
+        .{ @divFloor(min, 1440), "days" }
+    else if (min >= 60) .{ @divFloor(min, 60), "h" } else .{ min, "min" };
+    return view.print(buf, "{d}% used, new in {d} {s}", .{ x.used, n, unit });
 }
 
 /// Send, or while a turn runs Stop, and once there are words Queue.

@@ -16,8 +16,10 @@ test {
     _ = @import("entity/agent/agents.zig");
     _ = @import("entity/agent/claude.zig");
     _ = @import("entity/agent/codex.zig");
+    _ = @import("entity/agent/event.zig");
     _ = @import("entity/agent/families.zig");
     _ = @import("entity/agent/mcp.zig");
+    _ = @import("entity/agent/test_usage.zig");
     _ = @import("entity/annotate/test_annotate.zig");
     _ = @import("entity/camera/camera.zig");
     _ = @import("entity/camera/camera_test.zig");

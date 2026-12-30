@@ -88,13 +88,22 @@ pub const Driver = struct {
         try out.appendSlice(gpa, "}]}]}}\n");
     }
 
-    pub fn say(d: *Driver, gpa: Allocator, out: *Out, text: []const u8) Allocator.Error!void {
+    /// The protocol does not say how much of a plan is used.
+    pub fn usage(_: *Driver, _: Allocator, _: *Out) Allocator.Error!void {}
+
+    pub fn say(
+        d: *Driver,
+        gpa: Allocator,
+        out: *Out,
+        text: []const u8,
+        command: ?event.Command,
+    ) Allocator.Error!void {
         assert(d.ready());
         try out.appendSlice(gpa, "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"session/prompt\"," ++
             "\"params\":{\"sessionId\":");
         try json.writeStr(d.session.get(), gpa, out);
         try out.appendSlice(gpa, ",\"prompt\":[");
-        if (d.new) {
+        if (d.new and command == null) { // a command is one only as the message's first word
             try out.appendSlice(gpa, "{\"type\":\"text\",\"text\":");
             try json.writeStr(mcp.INSTRUCTIONS, gpa, out);
             try out.appendSlice(gpa, "},");
@@ -264,6 +273,7 @@ fn update(
         tool_call,
         tool_call_update,
         plan,
+        available_commands_update,
     };
     const id = str(t, u, "toolCallId");
     switch (std.meta.stringToEnum(Kind, kind) orelse return) {
@@ -272,6 +282,15 @@ fn update(
             if (piece.len > 0) try out.append(a, .{ .text = piece });
         },
         .agent_thought_chunk => try out.append(a, .thinks),
+        .available_commands_update => {
+            const said = event.list(t, u, "availableCommands");
+            const all = try a.alloc(event.Command, said.len);
+            for (all, said) |*c, x| c.* = .{
+                .name = str(t, x, "name"),
+                .note = str(t, x, "description"),
+            };
+            try out.append(a, .{ .commands = all });
+        },
         .tool_call => try out.append(a, .{ .call = .{
             .id = id,
             .name = try nameOf(a, t, u),
@@ -427,10 +446,10 @@ test "it opens, sets the picked model, then takes a prompt that begins with the 
     _ = try one(a, &d, "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"configOptions\":[]}}");
     try testing.expect(d.ready());
     out.clearRetainingCapacity();
-    try d.say(a, &out, "size it");
+    try d.say(a, &out, "size it", null);
     try testing.expect(std.mem.indexOf(u8, out.items, "Schemify is the person's") != null);
     out.clearRetainingCapacity();
-    try d.say(a, &out, "again");
+    try d.say(a, &out, "again", null);
     try testing.expect(std.mem.indexOf(u8, out.items, "Schemify is the person's") == null);
     const end = try one(a, &d,
         \\{"jsonrpc":"2.0","id":5,"result":{"stopReason":"cancelled"}}

@@ -24,6 +24,8 @@ pub const State = struct {
     here: [N]bool = @splat(false),
     /// The sign-in that runs, and what the pane says of the last one ("" nothing).
     login: ?platform.process.Spawned = null,
+    /// The person asked for the sign-in while they are signed in: it can be left.
+    asked: bool = false,
     said: []const u8 = "",
     said_buf: [160]u8 = undefined,
     offers: [N]offers.Offer = @splat(.{}),
@@ -109,6 +111,17 @@ pub fn pick(c: *Chat, e: *Editor, i: u32, k: u32) !void {
     try c.picked(e.frame.allocator());
 }
 
+/// Shows the sign-in to a person who is signed in (`open`): to another account, or with an API key
+/// in place of their plan; or goes back from it.
+pub fn account(c: *Chat, e: *Editor, open: bool) Allocator.Error!void {
+    if (open and c.conv.busy) return e.say("The agent is still working. Stop it first.");
+    if (!open and !c.programs.asked) return;
+    c.programs.asked = open;
+    c.programs.said = "";
+    c.conv.lack_why.clearRetainingCapacity();
+    c.conv.lack = if (open) .login else .none;
+}
+
 /// Runs the program's own sign-in, which opens the person's browser: with the account of their
 /// plan, or (`key`) the one their API key is of.
 pub fn signIn(c: *Chat, e: *Editor, how: enum { plan, key }) !void {
@@ -143,6 +156,8 @@ pub fn poll(c: *Chat) !void {
     c.key +%= 1;
     if (out.status == 0) {
         s.said = "";
+        s.asked = false;
+        c.conv.signedIn();
         c.conv.lack = .none;
         offers.again(c);
         return;

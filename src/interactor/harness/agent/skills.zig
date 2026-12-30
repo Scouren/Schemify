@@ -1,11 +1,11 @@
 //! Skills: procedures kept as files, `<name>/SKILL.md` or (but for `.agents` and plugins)
-//! `<name>.md`, in these folders, the first that has a name being the one that counts: the person's
-//! `<config>/skills` and `~/.agents/skills`; the project's `skills` and `.agents/skills`; a plugin
-//! package's `skills`, named `<plugin>:<name>`. What the person types is their act: their `/name`
-//! opens any of them. What the model gets unasked is less (`open`): no skill of a project the
-//! person does not trust, and none that is the person's alone to call. The conversation's context
-//! message names them (`index`), the model opens one with `skill.read`, and `/name` in a message
-//! gives it the text (`block`).
+//! `<name>.md`, in these folders, the first that has a name being the one that counts: the
+//! person's `<config>/skills`, `~/.agents/skills` and `~/.claude/skills`; the project's `skills`
+//! and `.agents/skills`; a plugin package's `skills`, named `<plugin>:<name>`. What the person
+//! types is their act: their `/name` opens any of them. What the model gets unasked is less
+//! (`open`): no skill of a project the person does not trust, and none that is the person's alone
+//! to call. The conversation's context message names them (`index`), the model opens one with
+//! `skill.read`, and `/name` in a message gives it the text (`block`).
 //!
 //! A list reads metadata only (`HEAD_MAX` bytes a file); `look` opens by name. The text is data
 //! from a file: a project's goes through `reads.resolve` (never a link out of the project, never a
@@ -30,8 +30,11 @@ const file = entity.skill_file;
 pub const DIR = "skills";
 /// The shared folder other agents read too, in the project and the home directory.
 const AGENTS = ".agents/skills";
+/// Claude Code's own folder in the home directory. Its skills are written for that program's work
+/// and may be many, so no conversation's context names them: the person calls them.
+const CLAUDE = ".claude/skills";
 /// Skills one folder lists, and entries of it looked at.
-pub const COUNT_MAX = 64;
+pub const COUNT_MAX = 256;
 const ENTRIES_MAX = 1024;
 /// A description shorter than this says nothing: the name stands alone.
 const ABOUT_MIN = 24;
@@ -54,6 +57,7 @@ pub const UNTRUSTED = "project, not trusted: only when you type it";
 pub const Source = enum {
     own,
     agents,
+    claude,
     project,
     plugin,
 
@@ -62,6 +66,7 @@ pub const Source = enum {
         return switch (s) {
             .own => "yours",
             .agents => "~/.agents",
+            .claude => "~/.claude",
             .project => "project",
             .plugin => "plugin",
         };
@@ -137,11 +142,13 @@ fn places(h: *const call_mod.Harness, a: Allocator) Allocator.Error![]const Plac
         try out.append(a, .{ .source = .own, .dir = try join(a, p.skills_root, DIR) });
         const env = p.ctx.?.environ;
         const home = env.get("HOME") orelse env.get("USERPROFILE") orelse "";
-        if (home.len > 0) try out.append(a, .{
-            .source = .agents,
-            .dir = try join(a, home, AGENTS),
-            .singles = false,
-        });
+        for ([_]Source{ .agents, .claude }, [_][]const u8{ AGENTS, CLAUDE }) |source, rel| {
+            if (home.len > 0) try out.append(a, .{
+                .source = source,
+                .dir = try join(a, home, rel),
+                .singles = false,
+            });
+        }
     }
     for ([_][]const u8{ DIR, AGENTS }) |rel| try out.append(a, .{
         .source = .project,
@@ -191,7 +198,7 @@ pub fn list(h: *const call_mod.Harness, a: Allocator) Allocator.Error![]Skill {
             const had = try seen.getOrPut(a, s.name);
             if (!had.found_existing) had.value_ptr.* = s.source else if (s.bad.len == 0) {
                 s.bad = switch (had.value_ptr.*) {
-                    .own, .agents => "hidden: yours of this name is used",
+                    .own, .agents, .claude => "hidden: yours of this name is used",
                     .project, .plugin => "hidden: another has this name",
                 };
             }
@@ -302,7 +309,7 @@ fn one(
     s.about = try std.mem.concat(a, u8, &.{ head.about, gap, head.when });
     const names = if (head.hint.len > 0) head.hint else head.arguments;
     s.hint = try a.dupe(u8, names);
-    s.model = head.model;
+    s.model = head.model and p.source != .claude;
     s.user = head.user;
     s.trusted = p.source != .project or trusted(h);
     if (p.rel.len > 0) s.path = try join(a, p.rel, under);
@@ -425,7 +432,7 @@ pub fn index(
     try out.appendSlice(a, HEAD);
     for (all) |*s| if (s.told()) {
         const of: []const u8 = switch (s.source) {
-            .own, .agents => "the person's",
+            .own, .agents, .claude => "the person's",
             .project => s.path,
             .plugin => "plugin",
         };
