@@ -171,7 +171,8 @@ pub fn lockFile(
     dir: []const u8,
 ) Allocator.Error![]const u8 {
     assert(dir.len > 0);
-    const shipped = module.len > 0 and (!isShim(module) or isFile(ctx, module));
+    const many = module.len > 0 and platform.fs.isDir(ctx.io, module); // a folder of themes
+    const shipped = module.len > 0 and !many and (!isShim(module) or isFile(ctx, module));
     return if (shipped) module else pk.sheets.manifestPath(ctx, a, dir);
 }
 
@@ -211,7 +212,8 @@ pub fn locate(
         .ok => |m| m,
         .err => |e| return .{ .err = e },
     };
-    const missing = m.wasm.len > 0 and !isFile(ctx, m.wasm) and !isShim(m.wasm);
+    const missing = m.wasm.len > 0 and m.theme == null and !isFile(ctx, m.wasm) and
+        !isShim(m.wasm); // a theme's was found just now, and may be a folder of them
     if (missing) return .{ .err = try std.fmt.allocPrint(
         a,
         "not installed (no {s}); run `schemify pack sync`",
@@ -351,6 +353,7 @@ pub const Manifest = struct {
     /// Whether the package ships a module file: it names one, and it is not the shared shim
     /// (`SHIM`) a folder package leaves to the app.
     pub fn shipsModule(m: *const Manifest, ctx: *const pk.Context) bool {
+        if (m.theme != null) return isFile(ctx, m.module); // or a folder of them
         return m.module.len > 0 and !(m.folder and isShim(m.module) and !isFile(ctx, m.module));
     }
 };

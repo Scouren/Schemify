@@ -1,9 +1,9 @@
 == base @default
-edits 4461 rejects 0
+edits 4460 rejects 0
 == plugin modern @modern
-edits 1036 rejects 0
+edits 1003 rejects 0
 == compose light=false
-strings 1726 live 0
+strings 1709 live 0
 owners "" "modern"
 nodes 474
 n 0 "window" window - 371 0 -
@@ -130,7 +130,7 @@ n 120 "view.set_grid_spacing" item 96 121 0 - label="Grid step…" command="view
 n 121 "menu.view.sep19" separator 96 122 0 -
 n 122 "view.toggle_colorscheme" item 96 123 0 - label="Light or dark canvas" command="view.toggle_colorscheme"
 n 123 "view.settings.appearance" item 96 124 0 - label="Light or dark window…" command="view.settings.appearance"
-n 124 "view.theme.xschem" item 96 125 0 - label="Classic theme" command="view.theme.xschem" checked="0"
+n 124 "view.theme" item 96 125 0 - label="Theme…" command="view.theme"
 n 125 "view.store.theme" item 96 126 0 - label="More themes…" command="view.store.theme"
 n 126 "view.ui_zoom_in" item 96 127 0 - label="Larger interface" command="view.ui_zoom_in"
 n 127 "view.ui_zoom_out" item 96 128 0 - label="Smaller interface" command="view.ui_zoom_out"
@@ -676,7 +676,7 @@ s 176 "chat-plus" 00110402 fg=1824558079 font=12 height=18 face=3
 s 177 "chat-minus" 00110402 fg=3849612543 font=12 height=18 face=3
 s 178 "chat-diff" 00110c06 fg=3655131647 hover-bg=522398207 font=12 pad=10 height=18 face=3
 s 179 "chat-diff-add" 00110c03 bg=489891071 fg=3655131647 font=12 pad=10 height=18 face=3
-s 180 "chat-diff-del" 00110c03 bg=975184895 fg=3655131647 font=12 pad=10 height=18 face=3
+s 180 "chat-diff-del" 00110c03 bg=975316735 fg=3655131647 font=12 pad=10 height=18 face=3
 s 181 "chat-foot" 00043800 pad=16 pad-y=0 gap=0 dir=0
 s 182 "chat-task" 00000402 fg=3015229951 font=11
 s 183 "chat-working" 00012c02 fg=2274203903 font=14 pad=8 gap=0 height=32

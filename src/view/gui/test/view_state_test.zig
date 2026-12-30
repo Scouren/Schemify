@@ -90,7 +90,7 @@ test "a package's theme restyles the window, never the permission dialog, and is
     const sc = app.ed.?;
     const list = sc.tables.nodes.find(sc.strings.find("core.grants.list").?).?;
     try t.expectEqual(list + 1, sc.tables.nodes.next(list)); // nothing asked: it is empty
-    sc.themes = &.{.{ .id = "modern", .text = evil }};
+    sc.themes.rows = &.{.{ .id = "modern", .text = evil }};
     sc.ed.theme.stale = true;
     _ = try replay.run(&app, settle);
     const n = &sc.tables.nodes;

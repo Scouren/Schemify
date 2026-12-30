@@ -10,7 +10,7 @@ const presenter_editor = @import("../presenter/editor/contribution.zig");
 const platform = @import("../interactor/platform/platform.zig");
 const config = @import("../entity/config/config.zig");
 const plugin_host = @import("../interactor/plugin/bridge/bridge.zig");
-const theme_rows = @import("../theme_rows.zig");
+const packages = @import("../interactor/packages/packages.zig");
 const config_watch = @import("config_watch.zig");
 const doors = @import("doors.zig");
 const crash = @import("../interactor/crash/crash.zig");
@@ -88,7 +88,7 @@ pub fn startHost(
     ctx: *const platform.Context,
     a: Allocator,
     cfg: ?*const config.Config,
-    paths: ?@import("../interactor/packages/packages.zig").Paths,
+    paths: ?packages.Paths,
     pydirs: []const []const u8,
     store_root: []const u8,
 ) !void {
@@ -211,12 +211,27 @@ pub fn attachConfig(
     ctx: *const platform.Context,
     a: Allocator,
     set: *const interactor.chat.setup.Setup,
-    paths: ?@import("../interactor/packages/packages.zig").Paths,
+    paths: ?packages.Paths,
 ) !void {
     if (set.config) |c| editor.settings_cmd.attach(&s.ed, c);
     try config_watch.begin(s, set.start, set.build);
     try plugin_host.user.asked(&s.ed, set.asked);
     try attachView(s, ctx, a, set.config, paths);
+}
+
+/// Lists the themes the running config installs, under `at` or where the plugin host finds its
+/// packages; the picked one is read again.
+pub fn loadThemes(s: *Screen, a: Allocator, at: ?*const packages.Paths) !void {
+    const t = &s.ed.theme;
+    t.reload = false;
+    const ctx = s.ctx orelse return;
+    const paths = at orelse if (s.host) |h| (if (h.hot) |*x| &x.paths else return) else return;
+    const specs = if (s.ed.cfg) |c| c.table.packs.items else &.{};
+    var notes: std.ArrayList([]const u8) = .empty;
+    try s.themes.load(ctx, a, specs, paths, &notes);
+    for (notes.items) |note| std.log.warn("{s}", .{note});
+    t.installed = s.themes.ids;
+    t.stale = true;
 }
 
 /// The themes the picker lists, the view state (`<state>/view`: theme, zoom, light) and
@@ -226,15 +241,9 @@ fn attachView(
     ctx: *const platform.Context,
     a: Allocator,
     cfg: ?*const config.Config,
-    paths: ?@import("../interactor/packages/packages.zig").Paths,
+    paths: ?packages.Paths,
 ) !void {
-    var notes: std.ArrayList([]const u8) = .empty;
-    const specs = if (cfg) |c| c.table.packs.items else &.{};
-    const rows = try theme_rows.load(ctx, a, specs, paths, &notes);
-    for (notes.items) |note| std.log.warn("theme: {s}", .{note});
-    s.themes = rows;
-    const ids = try a.alloc([]const u8, rows.len - theme_rows.BUNDLED.len);
-    for (ids, rows[theme_rows.BUNDLED.len..]) |*d, r| d.* = r.id;
+    try loadThemes(s, a, if (paths) |*p| p else null);
     const dir = try platform.env.stateDir(ctx, a);
     var text: ?[]const u8 = null;
     if (dir) |d| switch (try platform.fs.read(ctx.io, a, try std.fs.path.join(a, &.{
@@ -243,7 +252,7 @@ fn attachView(
         .ok => |bytes| text = bytes,
         .err => {}, // no view state yet
     };
-    try editor.theme_cmd.attach(&s.ed, dir, ids, text);
+    try editor.theme_cmd.attach(&s.ed, dir, s.themes.ids, text);
     editor.sim_choice.follow(&s.ed);
     try editor.layout_cmd.syncPalette(&s.ed);
     s.update = try .create(s.gpa, ctx, .{ .state = dir orelse "" });

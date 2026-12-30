@@ -280,7 +280,7 @@ pub const Screen = struct {
     /// The frames the two hooks above counted, up to `dev.DEV_FRAME + 21`.
     dev_frames: u8 = 0,
     /// The themes the picker lists (`theme_rows.zig`) and what the tables were composed with.
-    themes: []const theme_rows.Row = &theme_rows.BUNDLED,
+    themes: theme_rows.Themes = .{},
     composed_look: compose.Look = .{},
     /// The size of the interface the docks' splits are kept for (1: normal).
     docks_size: f32 = 1,
@@ -377,6 +377,7 @@ pub const Screen = struct {
         if (s.store) |st| st.destroy();
         if (s.update) |u| u.destroy();
         if (s.config_watch) |*w| w.deinit();
+        s.themes.deinit();
         if (s.host) |h| h.destroy();
         s.appearance.deinit();
         if (s.writing == 1) s.writer.deinit(); // waits for the saves on the queue
@@ -418,6 +419,7 @@ pub const Screen = struct {
         s.settled = @intFromBool(same);
         s.chrome.fresh = s.chrome.resized or !same; // or composed, below
         s.chrome.resized = false;
+        if (s.ed.theme.reload) try boot.loadThemes(s, s.arena.allocator(), null);
         const keys = if (s.ed.cfg) |c| c.table.keymaps_epoch else null;
         if (s.ed.theme.stale or compose.lookOf(s) != s.composed_look or keys != s.keymaps_epoch) {
             s.ed.theme.stale = false; // a theme pick, light or dark, the size, a key

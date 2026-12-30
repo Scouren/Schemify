@@ -209,12 +209,13 @@ fn firstSteps(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void
     try records.node(w, "canvas.start", "panel", "canvas");
     try records.attr(w, "style", "canvas-start");
     try records.attr(w, "value", "middle");
+    const lit = editor.theme_cmd.shownSheet(e);
     for (steps, 0..) |x, i| {
         try records.node(w, try fmt(a, "canvas.start.{d}", .{i}), "item", "canvas.start");
         try records.attr(w, "label", x[0]);
         try records.attr(w, "command", x[1]);
         // The sheet they stand on is light or dark on its own.
-        try records.attr(w, "style", if (e.opts.light) "canvas-start-lit" else "canvas-start-step");
+        try records.attr(w, "style", if (lit) "canvas-start-lit" else "canvas-start-step");
     }
 }
 

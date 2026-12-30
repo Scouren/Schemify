@@ -39,6 +39,7 @@ pub fn run(e: *Editor, purpose: router.ChooseFor, pick: router.Pick) Allocator.E
         .waves => try opening.openWaves(e, pick.file),
         .compare => return visual_compare.compareWith(e, pick.cell),
         .deck => try settings_tools.deckPicked(e, pick.file),
+        .theme => unreachable, // its list stays open (`dialogs.choosePick`)
     }
     return true;
 }

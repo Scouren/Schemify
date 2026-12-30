@@ -29,6 +29,7 @@ const layout_cmd = @import("layout_cmd.zig");
 const saving = @import("saving.zig");
 const rename = @import("rename.zig");
 const choose_pick = @import("choose_pick.zig");
+const theme_cmd = @import("theme_cmd.zig");
 const search_cmd = @import("search_cmd.zig");
 const transfer_cmd = @import("transfer_cmd.zig");
 const export_cmd = @import("export_cmd.zig");
@@ -231,7 +232,7 @@ pub const Row = struct {
 };
 
 /// How a row matches what was typed, the best first.
-const Match = enum(u8) {
+pub const Match = enum(u8) {
     /// It is the row's name, whole.
     exact,
     /// The name starts with it.
@@ -242,7 +243,7 @@ const Match = enum(u8) {
     about,
 
     /// How `filter` matches the row `label` of the cell `stem`; null: it does not.
-    fn of(filter: []const u8, label: []const u8, stem: []const u8, about: []const u8) ?Match {
+    pub fn of(filter: []const u8, label: []const u8, stem: []const u8, about: []const u8) ?Match {
         const eql = std.ascii.eqlIgnoreCase;
         const bare = std.fs.path.stem(label);
         const typed = std.mem.trim(u8, filter, " ");
@@ -276,6 +277,8 @@ pub fn refill(e: *Editor, filter: []const u8) Allocator.Error!void {
         try browse.rows(e, purpose, filter, s, &all);
     } else if (purpose == .waves or purpose == .deck) {
         try rawRows(e, filter, &all);
+    } else if (purpose == .theme) {
+        try theme_cmd.rows(e, filter, &all);
     } else try cells.list(&all);
     std.mem.sort(Row, all.items, {}, Row.less); // stable: near cells stay before far ones
     const rows = all.items[0..@min(all.items.len, router.CHOOSER_ROWS)];
@@ -339,7 +342,7 @@ const Cells = struct {
             .delete => c.e.session.libDir(cell.lib) == null, // the bundled library
             .open => false,
             .waves, .deck => unreachable, // they list no cell
-            .project, .import, .package, .virtuoso => unreachable, // nor do these
+            .project, .import, .package, .virtuoso, .theme => unreachable, // nor do these
         };
         // A name of the kit's map stands for a cell of the kit, which is listed itself: only Insert
         // tells them apart.
@@ -419,6 +422,13 @@ fn choosePick(e: *Editor, i: ?usize) Allocator.Error!bool {
         .cell => |row| assert(row < e.project.cells.rows.len),
         .folder => |f| {
             try browse.enter(e, try e.frame.allocator().dupe(u8, f));
+            return true;
+        },
+        // The next one is tried from the same list.
+        .theme => |n| {
+            const typed = try e.frame.allocator().dupe(u8, c.filter);
+            if (try theme_cmd.pick(e, e.theme.nth(n).?)) try theme_cmd.saveView(e);
+            try refill(e, typed);
             return true;
         },
         // The chooser's strings go with the close.

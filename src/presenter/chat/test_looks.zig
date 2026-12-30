@@ -22,17 +22,18 @@ fn luminance(rgba: u32) f64 {
 }
 
 /// The value of token `name` in `text`'s `color` records.
-fn token(text: []const u8, name: []const u8) !u32 {
+fn token(text: []const u8, name: []const u8) error{ NoSpaceLeft, NoSuchToken, NotAColour }!u32 {
     var buf: [64]u8 = undefined;
     const key = try std.fmt.bufPrint(&buf, "\ncolor {s} ", .{name});
     const at = std.mem.lastIndexOf(u8, text, key) orelse return error.NoSuchToken;
-    const hex = std.mem.sliceTo(text[at + key.len ..], '\n');
+    const hex = std.mem.trim(u8, std.mem.sliceTo(text[at + key.len ..], '\n'), "\"");
+    if (hex[0] == '@') return token(text, hex[1..]); // it stands for another
     return ui.StyleProp.fg.parseValue(hex) orelse error.NotAColour;
 }
 
 test "the chat's text reads on its grounds in both themes, and its classes are the UI's" {
     const t = std.testing;
-    for ([_][]const u8{ default_ui.ui, default_ui.modern }) |theme| {
+    for ([_][]const u8{ "\n" ++ default_ui.ui, "\n" ++ default_ui.modern }) |theme| {
         for ([_][]const u8{ "fg", "fg2", "muted", "code", "link", "ok", "bad", "warn" }) |name| {
             for ([_][]const u8{ "chat-bg", "chat-card" }) |ground| {
                 var buf: [32]u8 = undefined;

@@ -31,7 +31,8 @@
 --   config/programs.lua  the programs it offers                 schemify.Program[]
 --   config/tools.lua     the tools its child answers            schemify.Tool[]
 --   config/tab.lua       its page in the marketplace            schemify.TabRow[]
---   config/theme.lua     the look of a theme                    schemify.UiRow[]
+--   config/theme.lua     the look of a theme                    schemify.Theme
+--   config/themes/*.lua  or many, each named as its file is     schemify.Theme
 --   config/skill.md      what the agent is told of it (1 KiB)
 --   src/  tools/  tests/  README.md  CHANGELOG.md  icon.png
 -- Each Lua file is `return { ... }`. It runs without files, programs or network.
@@ -46,7 +47,7 @@
 ---@field python? string A folder of Python packages for the project's scripts.
 ---@field grants? schemify.Grant[] What it asks for; the person sees each before it is installed.
 ---@field fuel? integer What one event or call of its module may cost, in instructions; 100000000 without it.
----@field theme? "dark"|"light" It is a theme, made for this canvas: config/theme.lua, and nothing else.
+---@field theme? "dark"|"light" It is a theme, made for this canvas: config/theme.lua or config/themes/, and nothing else.
 
 ---@alias schemify.Grant
 ---| "read_project" # Read the open project's files
@@ -139,6 +140,23 @@
 ---@field [2] string Its name, of this page only.
 ---@field [integer] string
 ---@field [string] string|integer|string[]
+
+-- A theme: colours of Schemify's palette by name (the top of builtin/default-ui/modern.lua has them
+-- all), over the Modern look, and rows that restyle more.
+---@class schemify.Theme
+---@field chrome? string What the window stands on, six hex digits. It makes the window light or dark.
+---@field chrome2? string What floats over it: a menu, a dialog.
+---@field canvas? string The sheet; the drawing's own colours are the next six.
+---@field wire? string
+---@field sym? string
+---@field pin? string
+---@field note? string The words of a part.
+---@field grid? string
+---@field mark? string What is selected.
+---@field text? string
+---@field acc? string The accent.
+---@field [string] string
+---@field [integer] schemify.UiRow
 
 -- One row of the window or of a theme, as a page's, and also `{ "color", <name>, "4f8fc9" }`, which a
 -- style names as `"@<name>"`, and `{ "key", "Ctrl+S", <command> }`. A theme restyles: `{ "style",

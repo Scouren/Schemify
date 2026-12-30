@@ -6,6 +6,7 @@
 //!     config/tools.lua     the tools its child answers
 //!     config/tab.lua       its marketplace page
 //!     config/theme.lua     the look of a theme, which holds nothing else
+//!     config/themes/*.lua  or many of them, each named as its file is
 //!     config/skill.md      what the agent is told of it
 //!
 //! `config/plugin.lua` names none of the others: being there is enough. A package of before has
@@ -23,6 +24,8 @@ const Res = platform.Res;
 const FOLDER = "config";
 /// The manifest in Lua, and the one of before.
 pub const PLUGIN = FOLDER ++ "/plugin.lua";
+/// The folder in `config/` of a package that has more than one theme.
+pub const THEMES = "themes";
 pub const PROJECT = "schemify.project";
 
 /// The record text of the package file `path`, a `kind`; why not, naming the file.
@@ -44,6 +47,7 @@ pub fn read(
     if (kind == .plugin) inline for (.{ "tools", "programs", "tab", "theme" }) |f| {
         @field(beside, f) = platform.fs.exists(ctx.io, try at(a, dir, f ++ ".lua"));
     };
+    if (kind == .plugin) beside.themes = platform.fs.isDir(ctx.io, try at(a, dir, THEMES));
     if (kind == .plugin) beside.skill = platform.fs.exists(ctx.io, try at(a, dir, "skill.md"));
     return switch (try sheet.records(a, kind, std.fs.path.basename(path), text, beside)) {
         .ok => |t| .{ .ok = t },

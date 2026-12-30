@@ -70,6 +70,7 @@ config/skill.md       what the agent is told of it (section 13)
 config/programs.lua   programs it offers for installation
 config/tab.lua        a page of its own in the Marketplace
 config/theme.lua      the look of a theme, which holds nothing else
+config/themes/*.lua   or many of them, each named as its file is
 src/  tools/  tests/
 ```
 
@@ -117,7 +118,7 @@ copy in the package. A key the app does not know refuses the file and is named.
 | `python` | one directory | Python modules ([section 13](#13-skill-and-python-directory)) |
 | `version` | `"x.y.z"` | The version shown to the agent. The first `## x.y.z` heading of `CHANGELOG.md` wins over it |
 | `tab` | a title | Of the page in `config/tab.lua` |
-| `theme` | `"dark"` or `"light"` | The package is a theme: `config/theme.lua` |
+| `theme` | `"dark"` or `"light"` | The package is a theme: `config/theme.lua`, or the many in `config/themes/` |
 
 Rules:
 

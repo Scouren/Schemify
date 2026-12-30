@@ -334,9 +334,11 @@ fn record(p: *Parser, t: []const []const u8) (Error || Bad)!Context {
     }
     if (eql(u8, w, "color") or eql(u8, w, "size")) {
         if (t.len != 3) return error.Arity;
-        // A colour token parses as a colour, a size token as a length.
-        const probe: StyleProp = if (eql(u8, w, "color")) .fg else .width;
-        _ = probe.parseValue(t[2]) orelse return error.BadValue;
+        // A colour token parses as a colour or names another token, a size token as a length.
+        const colour = eql(u8, w, "color");
+        const probe: StyleProp = if (colour) .fg else .width;
+        const alias = colour and t[2].len > 1 and t[2][0] == '@';
+        if (!alias and probe.parseValue(t[2]) == null) return error.BadValue;
         const name = try p.intern(t[1]);
         try p.push(.{ .token = .{ .name = name, .value = try p.intern(t[2]) } });
         return .none;

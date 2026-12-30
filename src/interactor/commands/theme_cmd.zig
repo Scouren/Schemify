@@ -18,6 +18,7 @@ const config = @import("../../entity/config/config.zig");
 const commands = @import("../../entity/commands/cmd.zig");
 const ed = @import("editor.zig");
 const saving = @import("saving.zig");
+const dialogs = @import("dialogs.zig");
 const settings_cmd = @import("settings_cmd.zig");
 const Editor = ed.Editor;
 const Cmd = commands.Cmd;
@@ -39,6 +40,7 @@ pub const ZOOM_STEP: i32 = 10;
 const LEGACY_DEFAULT = "default";
 
 /// The theme and zoom state of one editor.
+// tidy: allow-fn(bool-heavy-struct) one per editor, never a table row
 pub const State = struct {
     /// The active theme's id (`id()`).
     buf: [options.THEME_LEN_MAX]u8 = initial(),
@@ -49,6 +51,12 @@ pub const State = struct {
     stale: bool = false,
     /// The system asks for light windows (the app's, `app/appearance.zig`).
     system_light: bool = false,
+    /// Whether the active theme's own colours make a light window and a light canvas (the app's, as
+    /// it reads the theme); null: it has none, and both go by the options.
+    lit: ?bool = null,
+    lit_sheet: ?bool = null,
+    /// The installed themes may be others now: the app reads their list again (it clears this).
+    reload: bool = false,
     /// The state directory holding the view file (`gpa`-owned); null: nowhere to keep it.
     dir: ?[]u8 = null,
 
@@ -107,6 +115,16 @@ pub fn isLight(e: *const Editor) bool {
     };
 }
 
+/// Whether the window is light on the screen: a theme with colours of its own says so itself.
+pub fn shown(e: *const Editor) bool {
+    return e.theme.lit orelse isLight(e);
+}
+
+/// Whether the canvas is light on the screen, as `shown`.
+pub fn shownSheet(e: *const Editor) bool {
+    return e.theme.lit_sheet orelse e.opts.light;
+}
+
 /// The system asks for light windows, or for dark ones: with `theme_mode` following it the window
 /// and its canvas do.
 pub fn systemIs(e: *Editor, light: bool) Allocator.Error!void {
@@ -141,13 +159,18 @@ pub fn attach(
     if (view_text) |bytes| applyView(e, bytes);
 }
 
-/// `view.theme.<id>`, `view.ui_zoom_in|out|reset` (the family `theme`). Returns whether
+/// `view.theme.<id>` (without an id the list of them), `view.ui_zoom_in|out|reset` (the family
+/// `theme`). Returns whether
 /// anything visible changed.
 pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(arg.len < 1 << 16);
     switch (cmd) {
         .theme => {
             const want = std.mem.trim(u8, arg, " \t\r\n");
+            if (want.len == 0) {
+                try dialogs.openChooser(e, .theme);
+                return true;
+            }
             // Picking the active theme again goes back to the default one.
             const id = if (std.mem.eql(u8, want, e.theme.id())) BUNDLED[0] else want;
             if (!try pick(e, id)) return true;
@@ -170,19 +193,29 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     return true;
 }
 
+/// The chooser's rows: the themes that have each word of `filter`, the window's marked.
+pub fn rows(e: *Editor, filter: []const u8, out: *std.ArrayList(dialogs.Row)) Allocator.Error!void {
+    for (0..e.theme.count()) |i| {
+        const id = e.theme.nth(i).?;
+        const label = title(id);
+        const about = if (std.mem.eql(u8, id, e.theme.id())) "In use" else "";
+        const m = dialogs.Match.of(filter, label, id, "") orelse continue;
+        try out.append(e.dialogs.strings(), .{
+            .label = label,
+            .about = about,
+            .match = m,
+            .pick = .{ .theme = @intCast(i) },
+        });
+    }
+}
+
 /// Makes theme `id` the active one (the app composes the UI with it next frame). A theme no
-/// row has is the status line, naming the ones that exist; returns whether it was taken.
+/// row has is the status line; returns whether it was taken.
 pub fn pick(e: *Editor, id: []const u8) Allocator.Error!bool {
     const t = &e.theme;
     const want = if (std.mem.eql(u8, id, LEGACY_DEFAULT)) BUNDLED[0] else id;
     if (want.len == 0 or want.len > options.THEME_LEN_MAX or !t.has(want)) {
-        var known: std.ArrayList(u8) = .empty;
-        defer known.deinit(e.gpa);
-        for (0..t.count()) |i| {
-            if (i > 0) try known.appendSlice(e.gpa, ", ");
-            try known.appendSlice(e.gpa, t.nth(i).?);
-        }
-        try e.sayf("theme `{s}`: not installed ({s})", .{ want, known.items });
+        try e.sayf("theme `{s}`: not installed (View, Theme… lists {d})", .{ want, t.count() });
         return false;
     }
     if (!std.mem.eql(u8, want, t.id())) t.set(want);
@@ -191,12 +224,12 @@ pub fn pick(e: *Editor, id: []const u8) Allocator.Error!bool {
 }
 
 /// `store.preview`: applies the picked installed theme `id` and keeps it in the user's settings
-/// file, as the settings overlay's Done does. A theme installed since the start is read at the
-/// next one.
+/// file, as the settings overlay's Done does.
 pub fn keep(e: *Editor, id: ?[]const u8) Allocator.Error!void {
     const want = id orelse return e.say("install the theme to preview it on your design");
     if (!e.theme.has(want)) {
-        return e.sayf("theme `{s}` is installed: restart Schemify to use it", .{want});
+        e.theme.reload = true; // installed just now
+        return e.sayf("theme `{s}` is being read: try it again", .{want});
     }
     if (!try pick(e, want)) return;
     var lit: std.ArrayList(u8) = .empty;

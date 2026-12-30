@@ -154,6 +154,10 @@ fn dialog(w: *Writer, a: Allocator, e: *const Editor, r: *const Rows) Error!void
             if (about.len > 0) try line(w, "  accel ", about);
             try w.writeAll("  command choose.pick\n  style palette-row\n");
         }
+        // What was picked is on already: there is nothing to cancel.
+        if (std.mem.eql(u8, d.purpose, "theme")) {
+            try line(w, "set dialog.choose.cancel label ", "Done");
+        }
         if (labels.len == 0) {
             try w.writeAll("node dialog.choose.none label\n  parent dialog.choose.list\n");
             const why = std.mem.eql(u8, d.purpose, "insert") and d.note.len > 0;
@@ -225,6 +229,7 @@ fn chooseTitle(d: state_rows.DialogRow) []const u8 {
     if (eq(u8, p, "waves"))
         return "Open a waveform file: pick one, or type the path of a .raw file";
     if (eq(u8, p, "deck")) return "Choose the check's deck: a rule file of the project or its kit";
+    if (eq(u8, p, "theme")) return "Theme: type a name; Enter or a click tries it on";
     if (eq(u8, p, "merge")) return "Merge: insert a cell's schematic at the pointer";
     if (eq(u8, p, "delete")) return "Delete a cell file";
     if (eq(u8, p, "compare")) return "Compare the active schematic with";

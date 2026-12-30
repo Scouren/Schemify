@@ -92,10 +92,11 @@ pub const ChooseFor = enum(u8) {
     import,
     package,
     virtuoso,
+    theme,
 };
 
-/// A chooser row's target: an index row, a path, or a folder to go into.
-pub const Pick = union(enum(u8)) { cell: u32, file: []const u8, folder: []const u8 };
+/// A chooser row's target: an index row, a path, a folder to go into, or the n-th theme.
+pub const Pick = union(enum(u8)) { cell: u32, file: []const u8, folder: []const u8, theme: u16 };
 
 /// Chooser rows listed at most: the UI's record tables hold 65,534 nodes in all.
 pub const CHOOSER_ROWS = 50_000;

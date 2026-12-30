@@ -28,6 +28,8 @@ pub const Beside = struct {
     tab: bool = false,
     skill: bool = false,
     theme: bool = false,
+    /// `themes/`, a folder of them.
+    themes: bool = false,
 };
 
 pub const Text = union(enum) { ok: []const u8, err: []const u8 };
@@ -92,9 +94,11 @@ pub fn records(
     defer vm.deinit();
     var host: Host = .{ .a = a, .file = name, .src = src };
     const head = "local KIND, FILE, HAVE = \"{t}\", \"{s}\", " ++
-        "{{ tools = {}, programs = {}, tab = {}, skill = {}, theme = {} }} ";
+        "{{ tools = {}, programs = {}, tab = {}, skill = {}, theme = {}, " ++
+        "themes = {} }} ";
+    const b = beside;
     const text = try std.fmt.allocPrint(a, head ++ "{s}", .{
-        kind, name, beside.tools, beside.programs, beside.tab, beside.skill, beside.theme, SCRIPT,
+        kind, name, b.tools, b.programs, b.tab, b.skill, b.theme, b.themes, SCRIPT,
     });
     if (vm.run(&host, "sheet", text)) |e| {
         const own = "sheet: ";

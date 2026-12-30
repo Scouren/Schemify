@@ -89,7 +89,7 @@ entries 241
 87	view.set_grid_spacing	View: Grid step…	
 88	view.toggle_colorscheme	View: Light or dark canvas	Shift+O
 89	view.settings.appearance	View: Light or dark window…	
-90	view.theme.xschem	View: Classic theme	
+90	view.theme	View: Theme…	
 91	view.store.theme	View: More themes…	
 92	view.ui_zoom_in	View: Larger interface	
 93	view.ui_zoom_out	View: Smaller interface	
@@ -435,7 +435,6 @@ entries 241
 73
 85
 237
-90
 96
 95
 84
@@ -462,6 +461,7 @@ entries 241
 76
 93
 86
+90
 233
 234
 80
@@ -677,7 +677,6 @@ entries 241
 73
 85
 237
-90
 96
 95
 84
@@ -704,6 +703,7 @@ entries 241
 76
 93
 86
+90
 233
 234
 80
@@ -853,6 +853,7 @@ entries 241
 77
 232
 229
+90
 81
 230
 1
@@ -866,7 +867,6 @@ entries 241
 86
 0
 85
-90
 99
 233
 234
@@ -944,7 +944,6 @@ entries 241
 == x	
 22
 12
-90
 102
 136
 77

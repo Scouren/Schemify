@@ -162,7 +162,7 @@ test "a theme pick and the zoom keep the view state; the config's own values win
     try run(&e, "view.theme.gruvbox", "", .user);
     try t.expectEqualStrings("modern", e.theme.id());
     try run(&e, "view.theme.nope", "", .user);
-    try t.expectEqualStrings("theme `nope`: not installed (modern, xschem, gruvbox)", e.status());
+    try t.expectEqualStrings("theme `nope`: not installed (View, Theme… lists 3)", e.status());
     try t.expectEqualStrings("modern", e.theme.id());
     // Zoom steps by 10 inside 50..300, and reset goes back to 100.
     for (0..3) |_| try run(&e, "view.ui_zoom_in", "", .user);

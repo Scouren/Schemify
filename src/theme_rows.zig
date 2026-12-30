@@ -1,8 +1,8 @@
-//! The themes the editor's picker lists: the bundled ones (`modern`, `xschem`) and one per
-//! installed theme package, each with the UI records it composes after the default UI (`xschem`
-//! composes none: the default UI is its look). The app reads the installed packages' records files
-//! once at start; a package whose file cannot be read, or whose id is taken, is a note and no row.
-//! Allocation failure is the only error.
+//! The themes the editor's picker lists: the bundled ones (`modern`, `xschem`), then those of the
+//! installed theme packages, one each or a folder of them (`Themes.load`). Modern's records are
+//! under a package's, which are read when it is picked (`Themes.read`); the default UI is all there
+//! is to `xschem`. A theme whose id is taken is a note and no row. Allocation failure is the only
+//! error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -19,10 +19,16 @@ const dock = @import("presenter/waves/waves.zig").dock;
 const theme_cmd = editor.theme_cmd;
 
 /// Most themes the picker keeps, bundled and installed.
-pub const MAX = 256;
+pub const MAX = 4096;
 
-/// A theme: its id, the records it composes, and whether the app ships it or a package does.
-pub const Row = struct { id: []const u8, text: []const u8, from: ui.From = .package };
+/// A theme: its id, the records it composes, and whether the app ships it or a package does, whose
+/// `file` has the records.
+pub const Row = struct {
+    id: []const u8,
+    text: []const u8 = "",
+    from: ui.From = .package,
+    file: []const u8 = "",
+};
 
 /// The bundled themes' rows.
 pub const BUNDLED = [_]Row{
@@ -35,77 +41,170 @@ comptime {
     for (BUNDLED, theme_cmd.BUNDLED) |r, id| assert(std.mem.eql(u8, r.id, id));
 }
 
-/// The bundled rows, then the theme packages `specs` install under `paths` (user specs only;
-/// the project's wait for its trust). Texts and the list in `a`; one note per package left out.
-pub fn load(
-    ctx: *const platform.Context,
-    a: Allocator,
-    specs: []const packages.PackSpec,
-    paths: ?packages.Paths,
-    notes: *std.ArrayList([]const u8),
-) Allocator.Error![]const Row {
-    var rows: std.ArrayList(Row) = .empty;
-    try rows.appendSlice(a, &BUNDLED);
-    const p = paths orelse return rows.items;
-    var mine: std.ArrayList(packages.PackSpec) = .empty;
-    for (specs) |s| if (!s.project) try mine.append(a, s);
-    var found: std.ArrayList(packages.Installed) = .empty;
-    try packages.installed(ctx, a, mine.items, &p, &found, notes);
-    // A build the store index revoked does not load, a theme's neither.
-    if (try platform.env.stateDir(ctx, a)) |state| {
-        const gone = try store_ops.revoked(ctx, a, state);
-        try notes.appendSlice(a, try store_ops.disableRevoked(ctx, a, &found, gone));
+/// The list, and the one package's theme that is read.
+pub const Themes = struct {
+    rows: []const Row = &BUNDLED,
+    /// The installed rows' ids, for the editor.
+    ids: []const []const u8 = &.{},
+    /// Owns the rows and the ids.
+    arena: ?std.heap.ArenaAllocator = null,
+    /// The theme read last: its id and its records, in `text_arena`.
+    picked: Row = .{ .id = "" },
+    text_arena: ?std.heap.ArenaAllocator = null,
+
+    /// Frees the list and the text.
+    pub fn deinit(t: *Themes) void {
+        if (t.arena) |*x| x.deinit();
+        if (t.text_arena) |*x| x.deinit();
+        t.* = .{};
     }
-    for (found.items) |i| {
-        const id = i.theme orelse continue;
-        if (rows.items.len >= MAX or has(rows.items, id)) {
-            const f = "theme {s} ({s}): already installed";
-            try notes.append(a, try std.fmt.allocPrint(a, f, .{ id, i.name }));
-            continue;
+
+    /// Lists the bundled themes, then those the theme packages `specs` install under `paths` (user
+    /// specs only; the project's wait for its trust), in the place of what it had. One note, in
+    /// `a`, per theme left out.
+    pub fn load(
+        t: *Themes,
+        ctx: *const platform.Context,
+        a: Allocator,
+        specs: []const packages.PackSpec,
+        paths: *const packages.Paths,
+        notes: *std.ArrayList([]const u8),
+    ) Allocator.Error!void {
+        var mine: std.ArrayList(packages.PackSpec) = .empty;
+        for (specs) |s| if (!s.project) try mine.append(a, s);
+        var found: std.ArrayList(packages.Installed) = .empty;
+        try packages.installed(ctx, a, mine.items, paths, &found, notes);
+        // A build the store index revoked does not load, a theme's neither.
+        if (try platform.env.stateDir(ctx, a)) |state| {
+            const gone = try store_ops.revoked(ctx, a, state);
+            try notes.appendSlice(a, try store_ops.disableRevoked(ctx, a, &found, gone));
         }
-        switch (try packages.sheets.read(ctx, a, .ui, i.module.file)) {
-            .ok => |text| try rows.append(a, .{ .id = try a.dupe(u8, id), .text = text }),
-            .err => |why| {
-                try notes.append(a, try std.fmt.allocPrint(a, "theme {s}: {s}", .{ id, why }));
-            },
+        var arena: std.heap.ArenaAllocator = .init(ctx.gpa);
+        errdefer arena.deinit();
+        const keep = arena.allocator();
+        var rows: std.ArrayList(Row) = .empty;
+        try rows.appendSlice(keep, &BUNDLED);
+        var known: std.StringHashMapUnmanaged(void) = .empty;
+        for (BUNDLED) |r| try known.put(a, r.id, {});
+        for (found.items) |i| {
+            const id = i.theme orelse continue;
+            const file = i.module.file;
+            const files: []const []const u8 = if (std.mem.eql(u8, std.fs.path.extension(file), ""))
+                try platform.fs.children(ctx.io, a, file)
+            else
+                &.{""};
+            for (files) |f| {
+                if (f.len > 0 and !std.mem.endsWith(u8, f, ".lua")) continue;
+                const its = if (f.len > 0) std.fs.path.stem(f) else id;
+                const path = if (f.len > 0) try std.fs.path.join(a, &.{ file, f }) else file;
+                const old = try known.getOrPut(a, its);
+                if (old.found_existing or rows.items.len >= MAX) {
+                    const why = if (old.found_existing) "already installed" else "one too many";
+                    const text = "theme {s} ({s}): {s}";
+                    try notes.append(a, try std.fmt.allocPrint(a, text, .{ its, i.name, why }));
+                } else try rows.append(keep, .{
+                    .id = try keep.dupe(u8, its),
+                    .file = try keep.dupe(u8, path),
+                });
+            }
         }
+        const ids = try keep.alloc([]const u8, rows.items.len - BUNDLED.len);
+        for (ids, rows.items[BUNDLED.len..]) |*d, r| d.* = r.id;
+        t.deinit();
+        t.* = .{ .rows = rows.items, .ids = ids, .arena = arena };
+        assert(t.rows.len <= MAX);
     }
-    assert(rows.items.len <= MAX);
-    return rows.items;
+
+    /// Theme `id`, with the records it was read with; none for an unknown one.
+    pub fn find(t: *const Themes, id: []const u8) Row {
+        if (std.mem.eql(u8, t.picked.id, id)) return t.picked;
+        for (t.rows) |r| if (std.mem.eql(u8, r.id, id)) return r;
+        return .{ .id = id };
+    }
+
+    /// Reads the records of theme `id` unless it has them; why it cannot, in the frame's memory.
+    pub fn read(
+        t: *Themes,
+        ctx: *const platform.Context,
+        gpa: Allocator,
+        id: []const u8,
+    ) Allocator.Error!?[]const u8 {
+        var row = t.find(id);
+        if (row.file.len == 0 or row.text.len > 0) return null;
+        var arena: std.heap.ArenaAllocator = .init(gpa);
+        errdefer arena.deinit();
+        const a = arena.allocator();
+        const got = try packages.sheets.read(ctx, a, .ui, row.file);
+        row = .{ .id = try a.dupe(u8, id), .text = if (got == .ok) got.ok else "\n" };
+        if (t.text_arena) |*old| old.deinit();
+        t.text_arena = arena;
+        t.picked = row;
+        return if (got == .err) got.err else null;
+    }
+};
+
+/// The canvas styles over the tokens of a theme that names the canvas's colour, whatever the canvas
+/// would be without it; what it styles itself comes after them.
+const SHEET =
+    \\style canvas.bg
+    \\  fg @canvas
+    \\style canvas.wire
+    \\  fg @wire
+    \\style canvas.symbol
+    \\  fg @sym
+    \\style canvas.pin
+    \\  fg @pin
+    \\style canvas.text
+    \\  fg @note
+    \\style canvas.grid
+    \\  fg @grid
+    \\style canvas.select
+    \\  fg @mark
+    \\style canvas-start-step
+    \\  fg @note
+    \\  accel-fg @note
+    \\  hover-bg @grid
+    \\style canvas-start-lit
+    \\  fg @note
+    \\  accel-fg @note
+    \\  hover-bg @grid
+    \\
+;
+
+/// The records that go before theme text `text` (`SHEET`); none for one that leaves the canvas.
+pub fn sheetOf(text: []const u8) []const u8 {
+    return if (colourOf(text, "canvas") == null) "" else SHEET;
 }
 
-/// Theme `id`; with no records for an unknown id (`xschem` has none either).
-pub fn find(rows: []const Row, id: []const u8) Row {
-    for (rows) |r| if (std.mem.eql(u8, r.id, id)) return r;
-    return .{ .id = id, .text = "" };
+/// Whether `token` is a light colour in theme text `text`: black reads better on it than
+/// white. Null: the text does not give it one.
+pub fn lit(text: []const u8, comptime token: []const u8) ?bool {
+    const c = colourOf(text, token) orelse return null;
+    const r, const g, const b = .{ c >> 24, (c >> 16) & 0xff, (c >> 8) & 0xff };
+    // The relative luminance, its curve a square, against the 0.18 where the two are even.
+    return 2126 * r * r + 7152 * g * g + 722 * b * b >= 2100 * 255 * 255;
 }
 
-/// Whether the chat is light under theme text `text` in a `light` or dark window: the last
-/// `chat-card` it names for one is, and the default UI's own (it names none) is. The canvas is
-/// light or dark on its own.
-// ponytail: a plugin that sets `chat-card` is not read; its colour only picks between two sets of
-// buttons that each bring their own background.
-pub fn lightChat(text: []const u8, light: bool) bool {
-    const key = "\ncolor chat-card ";
-    const lit = "\ncolor chat-card.light ";
-    const own = if (std.mem.lastIndexOf(u8, text, key)) |at| at + key.len else 0;
-    const its = if (std.mem.lastIndexOf(u8, text, lit)) |at| at + lit.len else 0;
-    const at = if (light) @max(own, its) else own;
-    if (at == 0) return true;
-    const hex = std.mem.sliceTo(text[at..], '\n');
-    const rgba = ui.StyleProp.bg.parseValue(std.mem.trim(u8, hex, " \t\r\"")) orelse return true;
-    const sum = ((rgba >> 24) & 0xff) + ((rgba >> 16) & 0xff) + ((rgba >> 8) & 0xff);
-    return sum >= 3 * 128;
+/// The last colour `text` gives `token`, RGBA8.
+fn colourOf(text: []const u8, comptime token: []const u8) ?u32 {
+    const key = "color " ++ token ++ " ";
+    var end = text.len;
+    while (std.mem.lastIndexOf(u8, text[0..end], key)) |at| : (end = at) {
+        if (at > 0 and text[at - 1] != '\n') continue;
+        const word = std.mem.sliceTo(text[at + key.len ..], '\n');
+        return ui.StyleProp.bg.parseValue(std.mem.trim(u8, word, " \t\r\""));
+    }
+    return null;
 }
 
-test "the chat is as light as the theme's card, the default UI's is light" {
+test "a theme is as light as the colours it gives" {
     const t = std.testing;
-    try t.expect(lightChat("", false));
-    try t.expect(!lightChat(default_ui.modern, false));
-    try t.expect(lightChat(default_ui.modern, true));
-    const own = "\ncolor chat-card 111111\ncolor chat-card \"#fafafa\"\n";
-    try t.expect(lightChat(own, false));
-    try t.expect(lightChat("\ncolor chat-card @x\n", false));
+    try t.expectEqual(null, lit("", "chrome"));
+    try t.expectEqual(null, lit("color chrome2 ffffff\n", "chrome"));
+    try t.expectEqual(true, lit("color chrome eff1f5\n", "chrome"));
+    try t.expectEqual(false, lit("color chrome eff1f5\ncolor chrome \"#1e1e2e\"\n", "chrome"));
+    try t.expectEqualStrings("", sheetOf("color wire ffffff\n"));
+    try t.expectEqualStrings(SHEET, sheetOf("color canvas ffffff\n"));
 }
 
 /// The canvas palette the composed tables' `canvas.<dark|light>.<layer>`, `.grid`, `.sel`, the
@@ -168,14 +267,10 @@ fn fg(t: *const ui.UiTables, strings: *const ui.Strings, selector: []const u8) ?
     return t.styles.lookup(t.styles.row(sym), .fg);
 }
 
-fn has(rows: []const Row, id: []const u8) bool {
-    for (rows) |r| if (std.mem.eql(u8, r.id, id)) return true;
-    return false;
-}
-
 test "a bundled theme composes its records, an unknown one none" {
-    try std.testing.expect(find(&BUNDLED, "modern").text.len > 0);
-    try std.testing.expectEqual(ui.From.app, find(&BUNDLED, "modern").from);
-    try std.testing.expectEqualStrings("", find(&BUNDLED, "xschem").text);
-    try std.testing.expectEqualStrings("", find(&BUNDLED, "nope").text);
+    const all: Themes = .{};
+    try std.testing.expect(all.find("modern").text.len > 0);
+    try std.testing.expectEqual(ui.From.app, all.find("modern").from);
+    try std.testing.expectEqualStrings("", all.find("xschem").text);
+    try std.testing.expectEqual(ui.From.package, all.find("nope").from);
 }

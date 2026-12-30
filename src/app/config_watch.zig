@@ -216,6 +216,7 @@ fn swap(s: *Screen, w: *Watch, fresh: config.Config) !void {
     try editor.settings_cmd.follow(e, if (was.project_ran) &was.table.opts else &opts);
     editor.sim_choice.follow(e);
     if (s.host) |h| try plugin_host.hot.rebase(h, cfg.table.packs.items);
+    e.theme.reload = true;
     if (s.store) |st| {
         try st.readFile();
         try listing.rebuild(st, e);

@@ -221,6 +221,10 @@ test "tokens and references" {
     const x = s.find("x").?;
     const ref: Edit = .{ .style_ref = .{ .selector = x, .prop = .bg, .token = accent } };
     try t.expectEqualDeep(ref, p.c.edits.items[2]);
+    var q = try parse(&s, "color a @accent\ncolor b @\nsize c @pad\n");
+    defer q.deinit();
+    try t.expectEqualSlices(u32, &.{ 2, 3 }, q.lines(&buf));
+    try t.expectEqualStrings("@accent", s.get(q.c.edits.items[0].token.value));
 }
 
 test "unicode escapes" {

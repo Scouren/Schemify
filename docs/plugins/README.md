@@ -21,6 +21,7 @@ config/programs.lua                 the programs it offers
 config/tools.lua                    the tools its child answers
 config/tab.lua                      its page in the Marketplace
 config/theme.lua                    the look of a theme, which holds nothing else
+config/themes/<name>.lua            or many looks, each a theme by its file's name
 config/skill.md                     what the agent is told of it (1 KiB)
 config/lock/                        the lock files its programs are installed from
 src/                                its code

@@ -35,6 +35,10 @@ pub fn run(e: *Editor, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
         .draw_grid => o.show_grid = !o.show_grid,
         .orthogonal => o.orthogonal = !o.orthogonal,
         .toggle_theme => {
+            if (e.theme.lit_sheet != null) {
+                try e.sayf("The canvas has the colours of theme {s}", .{e.theme.id()});
+                return true;
+            }
             o.light = !o.light; // the app composes the UI and the canvas palette again
             try theme_cmd.saveView(e);
         },

@@ -113,9 +113,8 @@ fn menuChecks(w: *Writer, e: *const Editor) Writer.Error!void {
         .{ "symbol.show_symbols.show_symbol_details", o.show_symbols == 0 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_subcirc", o.show_symbols == 1 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_all_sym", o.show_symbols == 2 },
-        .{ "view.theme.xschem", std.mem.eql(u8, e.theme.id(), "xschem") },
     };
-    comptime assert(flags.len == 24);
+    comptime assert(flags.len == 23);
     for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
     assert(e.dialect < editor.DIALECTS.len);
     // A simulator that is no netlist format of ours (VACASK, a wrapper) writes its own.

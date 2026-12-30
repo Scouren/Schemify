@@ -307,7 +307,9 @@ fn theme(ctx: *const Context, a: Allocator, dir: []const u8, out: *List) Allocat
             } else if (std.mem.endsWith(u8, name, ".wasm")) {
                 try out.append(a, try std.fmt.allocPrint(a, "{s}: a theme holds no code", .{p}));
             } else {
-                const lua = std.mem.eql(u8, name, "theme.lua");
+                const many = std.mem.eql(u8, std.fs.path.basename(d), sheets.THEMES) and
+                    std.mem.endsWith(u8, name, ".lua");
+                const lua = many or std.mem.eql(u8, name, "theme.lua");
                 if (lua or std.mem.endsWith(u8, name, ".records")) try records(ctx, a, p, out);
             }
         }

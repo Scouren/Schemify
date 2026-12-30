@@ -28,6 +28,21 @@ pub fn nameOf(strings: *const Strings, name: Sym, light: bool) ?Sym {
     return if (light) strings.find(text[0 .. text.len - LIGHT.len]) else null;
 }
 
+/// Tokens followed from one to the next at most: a circle of them is no colour.
+const ALIASES = 4;
+
+/// The spelling of token `name`'s value. A token may stand for another (`color surface @chrome`).
+/// Null: nothing defines it, or it stands for one nothing does.
+pub fn valueOf(strings: *const Strings, tokens: *const Tokens, name: Sym) ?[]const u8 {
+    var at = name;
+    for (0..ALIASES) |_| {
+        const value = strings.get(tokens.get(at) orelse return null);
+        if (value.len < 2 or value[0] != '@') return value;
+        at = strings.find(value[1..]) orelse return null;
+    }
+    return null;
+}
+
 /// One contribution's edits, and whether the app made them.
 pub const Source = struct { edits: []const Edit, app: bool };
 

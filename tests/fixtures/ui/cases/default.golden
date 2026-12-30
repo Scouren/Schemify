@@ -1,5 +1,5 @@
 == base @default
-edits 4461 rejects 0
+edits 4460 rejects 0
 == compose light=false
 strings 1576 live 0
 owners ""
@@ -128,7 +128,7 @@ n 120 "view.set_grid_spacing" item 96 121 0 - label="Grid step…" command="view
 n 121 "menu.view.sep19" separator 96 122 0 -
 n 122 "view.toggle_colorscheme" item 96 123 0 - label="Light or dark canvas" command="view.toggle_colorscheme"
 n 123 "view.settings.appearance" item 96 124 0 - label="Light or dark window…" command="view.settings.appearance"
-n 124 "view.theme.xschem" item 96 125 0 - label="Classic theme" command="view.theme.xschem" checked="0"
+n 124 "view.theme" item 96 125 0 - label="Theme…" command="view.theme"
 n 125 "view.store.theme" item 96 126 0 - label="More themes…" command="view.store.theme"
 n 126 "view.ui_zoom_in" item 96 127 0 - label="Larger interface" command="view.ui_zoom_in"
 n 127 "view.ui_zoom_out" item 96 128 0 - label="Smaller interface" command="view.ui_zoom_out"

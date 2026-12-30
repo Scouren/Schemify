@@ -54,13 +54,12 @@ const ZIG_DEPENDENCY =
     "        .schemify = .{ .path = \"sdk\" },\n";
 /// `actions/checkout` v4.2.2, pinned by commit (an Action is pinned by SHA, never a tag).
 const CHECKOUT = "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2";
-/// A starting theme: two tokens and the canvas roles over them.
+/// A starting theme: the window, its words and the drawing.
 const THEME_PLUGIN = "---@type schemify.Plugin\nreturn {\n  name = \"NAME\",\n" ++
     "  theme = \"dark\", -- or \"light\": what it is made for; its look is in theme.lua\n}\n";
-const THEME = "---@type schemify.UiRow[]\nreturn {\n  { \"color\", \"canvas\", \"101418\" },\n" ++
-    "  { \"color\", \"wire\", \"4f8fc9\" },\n" ++
-    "  { \"style\", \"canvas.bg\", fg = \"@canvas\" },\n" ++
-    "  { \"style\", \"canvas.wire\", fg = \"@wire\" },\n}\n";
+const THEME = "---@type schemify.Theme\nreturn {\n  chrome = \"14181d\", canvas = \"101418\", " ++
+    "text = \"d6dbe2\",\n  wire = \"4f8fc9\", sym = \"d6dbe2\", pin = \"4f8fc9\", " ++
+    "note = \"8f98a5\", grid = \"1e242b\",\n}\n";
 /// For an editor's Lua language server: the tables of config/, declared.
 const TYPES = [2][]const u8{ ".lua/types.lua", @embedFile("types.lua") };
 const LUARC = [2][]const u8{

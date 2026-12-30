@@ -81,8 +81,11 @@ function kinds.plugin(t)
   put("schemify 1 project")
   if t.theme then
     if t.theme ~= "dark" and t.theme ~= "light" then fail(w, "`theme` is \"dark\" or \"light\"") end
-    if not HAVE.theme then fail(w, "`theme` is the kind of config/theme.lua, which is not there") end
-    put("theme " .. name(t.name, "name", w) .. " " .. t.theme .. " path config/theme.lua")
+    if not HAVE.theme and not HAVE.themes then
+      fail(w, "`theme` is the kind of config/theme.lua, or of those in config/themes/: neither is there")
+    end
+    put("theme " .. name(t.name, "name", w) .. " " .. t.theme .. " path " ..
+      (HAVE.theme and "config/theme.lua" or "config/themes"))
     return
   end
   put("plugin " .. name(t.name, "name", w) .. (t.module and " path " .. word(t.module, w) or ""))
@@ -226,6 +229,15 @@ end
 
 -- Rows of the window: `{ "node", "title", "label", label = "Layout" }`, a kind and its words, then what
 -- it says of itself. A `-` in a key is written `_`: `pad_y`.
+-- A colour's own name as a key is its token: `wire = "7aa7ff"` is { "color", "wire", "7aa7ff" }.
+local function colours(t)
+  for _, k in ipairs(keys(t, "row")) do
+    local v = type(t[k]) == "string" and t[k]:gsub("^#", "") or ""
+    if not v:find("^%x+$") or (#v ~= 6 and #v ~= 8) then fail(k, "a colour is six hex digits, as \"7aa7ff\"") end
+    put("color " .. name(k, "colour", "row") .. " " .. v:lower())
+  end
+end
+
 local function uiRows(t, what)
   for i, n in ipairs(t) do
     local w = what .. "[" .. i .. "] " .. tostring(n[2] or "")
@@ -240,11 +252,11 @@ function kinds.tab(t)
   uiRows(t, "tab")
 end
 
-function kinds.ui(t) uiRows(t, "row") end
+function kinds.ui(t) colours(t) uiRows(t, "row") end
 
 local ok, t = pcall(require, FILE)
 if not ok then error((tostring(t):gsub("^sheet:%d+: ", "")), 0) end
 if type(t) ~= "table" then error(FILE .. ": it does not `return { ... }`", 0) end
-if KIND ~= "plugin" and KIND ~= "project" then list({ row = t }, "row", nil, true) end
+if KIND ~= "plugin" and KIND ~= "project" and KIND ~= "ui" then list({ row = t }, "row", nil, true) end
 kinds[KIND](t)
 schemify.notify(table.concat(out, "\n") .. "\n")

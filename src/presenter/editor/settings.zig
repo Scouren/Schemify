@@ -90,6 +90,10 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     assert(w.end > start); // the frame writes its tabs, search and footer
 }
 
+/// Most themes the dropdown lists: of more it has the app's own and the one in use, and the rest
+/// are in the list that is typed in (`view.theme`).
+const LISTED = 20;
+
 /// The theme dropdown of the `theme` row, and the way to the ones the marketplace has: picking one
 /// previews it (`settings.theme.<n>`); the footer then keeps it or goes back (`pending`).
 fn themePicker(
@@ -106,9 +110,11 @@ fn themePicker(
     try rec.node(w, line, "panel", parent);
     try rec.attr(w, "style", "settings-checkline");
     try dropdown(w, id, line, editor.theme_cmd.title(now), locked);
+    const many = e.theme.count() > LISTED;
     for (0..e.theme.count()) |j| {
         const name = e.theme.nth(j).?;
         const on = std.mem.eql(u8, name, now);
+        if (many and !on and j >= editor.theme_cmd.BUNDLED.len) continue;
         try w.print("node dialog.settings.theme.{d} item\n", .{j});
         try rec.attr(w, "parent", id);
         try rec.attr(w, "label", try a.dupe(u8, editor.theme_cmd.title(name)));
@@ -116,6 +122,11 @@ fn themePicker(
         try rec.attr(w, "style", if (on) "settings-theme-on" else "settings-theme");
     }
     if (locked) return;
+    if (many) {
+        try rec.node(w, "dialog.settings.all_themes", "button", line);
+        try w.print("  label \"All {d} themes…\"\n", .{e.theme.count()});
+        try w.writeAll("  command view.theme\n  style settings-choice\n");
+    }
     try rec.node(w, "dialog.settings.more_themes", "button", line);
     try w.writeAll("  label \"Get more themes\"\n  command view.store.theme\n" ++
         "  style settings-choice\n");

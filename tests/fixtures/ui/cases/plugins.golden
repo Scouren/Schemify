@@ -1,5 +1,5 @@
 == base @default
-edits 4461 rejects 0
+edits 4460 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -110,7 +110,7 @@ n 82 "view.set_grid_spacing" item 58 83 0 - label="Grid step…" command="view.s
 n 83 "menu.view.sep19" separator 58 84 0 -
 n 84 "view.toggle_colorscheme" item 58 85 0 - label="Light or dark canvas" command="view.toggle_colorscheme"
 n 85 "view.settings.appearance" item 58 86 0 - label="Light or dark window…" command="view.settings.appearance"
-n 86 "view.theme.xschem" item 58 87 0 - label="Classic theme" command="view.theme.xschem" checked="0"
+n 86 "view.theme" item 58 87 0 - label="Theme…" command="view.theme"
 n 87 "view.store.theme" item 58 88 0 - label="More themes…" command="view.store.theme"
 n 88 "view.ui_zoom_in" item 58 89 0 - label="Larger interface" command="view.ui_zoom_in"
 n 89 "view.ui_zoom_out" item 58 90 0 - label="Smaller interface" command="view.ui_zoom_out"

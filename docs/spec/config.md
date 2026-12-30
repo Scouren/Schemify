@@ -342,7 +342,7 @@ The plugins that ship inside the app are in [`builtin/`](../../builtin), one fol
 
 ### Themes
 
-A **theme package** is rows only: nothing in it runs, so it is as inert as a design file. Its manifest says what it is made for, and its look is in `config/theme.lua`:
+A **theme package** is rows only: nothing in it runs, so it is as inert as a design file. Its look is in `config/theme.lua`, or `config/themes/` has many, each named as its file is (Schemtify's `sleek-nord.lua` is the theme `sleek-nord`):
 
 ```lua
 return { name = "dusk", theme = "dark" }   -- config/plugin.lua; or "light"
@@ -350,16 +350,20 @@ return { name = "dusk", theme = "dark" }   -- config/plugin.lua; or "light"
 
 ```lua
 return {                                    -- config/theme.lua
-  { "color", "canvas", "16181c" },
-  { "style", "canvas.bg", fg = "@canvas" },
+  chrome = "2e3440", canvas = "2e3440", text = "d8dee9", ["text-2"] = "b9c1cf",
+  wire = "81a1c1", sym = "d8dee9", pin = "bf616a", note = "9aa5b8", grid = "3b4252", mark = "ffffff",
 }
 ```
 
-`name` is one word of `A–Z a–z 0–9 . _ -`. The rows are ordinary UI records (plugin-abi §7: `node`, `set`, `remove`, `style`, and the tokens `color <name> <hex>` and `size <name> <px>`) with a `-` in a key written `_`, so a theme may restyle and rearrange the whole UI. The editor composes a bundled theme before every plugin, so that what a plugin restyles shows, and a package's theme after them; the user's keymaps come last (D8 last wins); any edit of it that touches `core.*` is dropped and counted, as a plugin's is (plugin-abi §1). A theme grants nothing and requests nothing.
+A colour's name with its value is all most themes need. The names are the palette at the top of `builtin/default-ui/modern.lua`, about thirty; one left out stays Modern's. Beside them a theme may have rows, as `{ "style", "menubar", height = 40 }`.
+
+`name` is one word of `A–Z a–z 0–9 . _ -`. It lies over Modern. The rows are ordinary UI records (plugin-abi §7: `node`, `set`, `remove`, `style`, and the tokens `color <name> <hex>` and `size <name> <px>`) with a `-` in a key written `_`, so a theme may restyle and rearrange the whole UI. The editor composes a bundled theme before every plugin, so that what a plugin restyles shows, and a package's theme after them; the user's keymaps come last (D8 last wins); any edit of it that touches `core.*` is dropped and counted, as a plugin's is (plugin-abi §1). A theme grants nothing and requests nothing.
 
 - **Bundled:** `modern` ("Modern", the default, dark and light, `builtin/default-ui/modern.lua`) and `xschem` ("xschem Classic": the default UI alone, light-grey chrome over xschem's black canvas). The former id `default` reads as `modern`.
-- **Choice:** `schemify.opt.theme = "<id>"` (§3), the settings overlay's theme picker, or View → Classic theme (`view.theme.xschem`, `view.theme.<id>` in general; picking the active theme again goes back to `modern`). An id no theme has leaves `modern` and says so on the status line.
+- **Choice:** `schemify.opt.theme = "<id>"` (§3), the settings overlay's theme picker, or View → Theme… (`view.theme`), the list of them all: type a part of a name, and Enter or a click tries one on. `view.theme.<id>` picks one outright (the active one again: back to `modern`). An id no theme has leaves `modern` and says so on the status line. A theme's file is read when it is picked, so hundreds of them cost the start nothing.
 - **Tokens:** a style value `@<name>` takes the value of the last `color`/`size` token of that name in any contribution, parsed for the prop that references it, once when the UI is composed; an unknown token, or a colour token on a length, leaves the prop as it was and is a health row. A package that restyles `*` gives the app's tokens their colours by the classes it restyles, unless it sets them itself, so a look written class by class covers the classes it does not know.
+- **Aliases:** a colour token may stand for another, `{ "color", "surface", "@chrome" }`, four deep at most.
+- **Light or dark:** a theme that gives `chrome` makes the window light or dark by that colour, and one that gives `canvas` the canvas, whatever `theme_mode` and `light` say; `canvas` also brings the drawing's own (`wire sym pin note grid mark`) onto the canvas roles below.
 - **Light:** in a light window (`theme_mode`) the token `X.light` gives `X` its value, and every selector `X.light` lays its props over `X`. The canvas reads `canvas.light.*` or `canvas.dark.*` by `light` alone.
 - **Canvas roles:** `canvas.bg`, `canvas.wire`, `canvas.text`, `canvas.symbol`, `canvas.pin`, `canvas.grid` and `canvas.select` (`fg`, with `.light` variants) colour layers 0, 1, 3, 4 and 5, the grid and the selection over the numbered `canvas.<dark|light>.<layer>` selectors.
 

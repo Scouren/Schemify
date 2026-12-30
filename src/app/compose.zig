@@ -51,8 +51,8 @@ pub const Look = bitpack struct(u18) { light: bool = false, sheet: bool = false,
 /// The look the options ask for now.
 pub fn lookOf(s: *const Screen) Look {
     const e = &s.ed;
-    const light = editor.theme_cmd.isLight(e);
-    return .{ .light = light, .sheet = e.opts.light, .zoom = e.opts.ui_zoom };
+    const cmd = editor.theme_cmd;
+    return .{ .light = cmd.shown(e), .sheet = cmd.shownSheet(e), .zoom = e.opts.ui_zoom };
 }
 
 /// Presents the editor's state contribution: its values patched in place while its tree
@@ -153,16 +153,30 @@ fn pluginSets(s: *Screen, ta: std.mem.Allocator) !u64 {
     return h.final();
 }
 
+/// Reads the picked theme's file, once a pick; one that cannot be read is the status line, and
+/// Modern shows.
+fn readTheme(s: *Screen) !void {
+    const t = &s.ed.theme;
+    if (s.ctx) |ctx| if (try s.themes.read(ctx, s.gpa, t.id())) |why| {
+        try s.ed.sayf("theme {s}: {s}", .{ t.id(), why });
+    };
+    const theme = s.themes.find(t.id());
+    const own = theme.from == .package;
+    t.lit = if (own) theme_rows.lit(theme.text, "chrome") else null;
+    t.lit_sheet = if (own) theme_rows.lit(theme.text, "canvas") else null;
+}
+
 /// The sets over the base in `ta`: the app's own theme, each loaded plugin's ui and keymap, then
 /// their state projections, then a theme package's records and the core layer. So a plugin's look
 /// stands over the app's, and a theme the person picked over both. What the app ships says so here
 /// (`From`), by where it was loaded; all else is a package's.
 fn setsOf(s: *Screen, ta: std.mem.Allocator) ![]const ui.Set {
     var sets: std.ArrayList(ui.Set) = .empty;
-    const theme = theme_rows.find(s.themes, s.ed.theme.id());
-    if (theme.from == .app) try sets.append(ta, .{
+    const theme = s.themes.find(s.ed.theme.id());
+    // A package's lies over Modern: it gives other colours, or restyles what it will.
+    try sets.append(ta, .{
         .name = "theme",
-        .body = theme.text,
+        .body = if (theme.from == .app) theme.text else default_ui.modern,
         .from = .app,
     });
     if (s.host) |h| {
@@ -177,7 +191,7 @@ fn setsOf(s: *Screen, ta: std.mem.Allocator) ![]const ui.Set {
     });
     if (theme.from == .package) try sets.append(ta, .{
         .name = try std.fmt.allocPrint(ta, "theme {s}", .{theme.id}),
-        .body = theme.text,
+        .body = try std.mem.concat(ta, u8, &.{ theme_rows.sheetOf(theme.text), theme.text }),
         .from = .package,
     });
     if (s.ed.cfg) |cfg| { // the person's own keys, after everyone's
@@ -186,7 +200,8 @@ fn setsOf(s: *Screen, ta: std.mem.Allocator) ![]const ui.Set {
         try sets.append(ta, .{ .name = "init.lua", .body = keys.items });
         s.keymaps_epoch = cfg.table.keymaps_epoch;
     }
-    const lit = theme_rows.lightChat(theme.text, editor.theme_cmd.isLight(&s.ed));
+    // The default UI alone, xschem's look, has a light chat in any window.
+    const lit = std.mem.eql(u8, theme.id, "xschem") or editor.theme_cmd.shown(&s.ed);
     const core = if (lit) CORE_LIGHT else CORE_LAYER;
     try sets.append(ta, .{ .name = "core.layer", .body = core, .from = .app });
     assert(sets.items.len >= 2);
@@ -200,6 +215,7 @@ pub fn compose(s: *Screen) !void {
     var tmp: std.heap.ArenaAllocator = .init(gpa);
     defer tmp.deinit();
     const ta = tmp.allocator();
+    try readTheme(s);
     const sets = try setsOf(s, ta);
     const rej = try ta.alloc(std.ArrayList(ui.Reject), sets.len + 1);
     @memset(rej, .empty);

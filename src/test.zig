@@ -589,6 +589,7 @@ test {
     _ = @import("interactor/store/test_sims.zig");
     _ = @import("interactor/store/test_store.zig");
     _ = @import("interactor/store/test_strip.zig");
+    _ = @import("interactor/store/test_themes.zig");
     _ = @import("interactor/store/whose.zig");
     _ = @import("interactor/update/startup.zig");
     _ = @import("interactor/update/test_check.zig");

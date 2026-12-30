@@ -433,8 +433,7 @@ fn isCore(strings: *const Strings, name: Sym) bool {
 
 fn tokenValue(c: *const Composer, tokens: *const Tokens, name: Sym, prop: StyleProp) ?u32 {
     if (tokens == &c.tokens and prop.isColour()) if (c.implied.get(name)) |v| return v;
-    const value = tokens.get(name) orelse return null;
-    return prop.parseValue(c.strings.get(value));
+    return prop.parseValue(tokens_mod.valueOf(c.strings, tokens, name) orelse return null);
 }
 
 /// Where the selectors that name a kind, `*` or a light variant of one keep the app's look.
