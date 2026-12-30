@@ -31,9 +31,16 @@ pub fn module(
     optimize: std.builtin.OptimizeMode,
 ) *std.Build.Module {
     const src = b.dependency("lua", .{}).path("src");
+    // Zig cannot translate a header against musl ("invalid ABI version '2.31'"); Lua's needs nothing
+    // of a libc that differs between the two.
+    const musl = target.result.abi.isMusl();
     const header = b.addTranslateC(.{
         .root_source_file = b.path(dir ++ "/lua_api.h"),
-        .target = target,
+        .target = if (!musl) target else b.resolveTargetQuery(.{
+            .cpu_arch = target.result.cpu.arch,
+            .os_tag = target.result.os.tag,
+            .abi = .gnu,
+        }),
         .optimize = optimize,
     });
     header.addIncludePath(src);

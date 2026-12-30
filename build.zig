@@ -115,7 +115,13 @@ fn defaultUi(b: *Build) *Module {
 /// and tools, and the programs of a plugin's page (src/sheet_main.zig, on the computer that
 /// builds). `as` is another name than the file's.
 fn records(b: *Build, kind: []const u8, path: []const u8, as: ?[]const u8) Import {
-    const host = b.graph.host;
+    // On Linux with Zig's own libc: in Nix's sandbox there is no program to learn the system's from.
+    const here = b.graph.host.result;
+    const host = if (here.os.tag != .linux) b.graph.host else b.resolveTargetQuery(.{
+        .cpu_arch = here.cpu.arch,
+        .os_tag = .linux,
+        .abi = .musl,
+    });
     const lua = @import("src/entity/config/build.zig");
     const exe = b.addExecutable(.{ .name = "sheet", .root_module = b.createModule(.{
         .root_source_file = b.path("src/sheet_main.zig"),

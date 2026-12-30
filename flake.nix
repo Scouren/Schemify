@@ -72,7 +72,7 @@
           dontFixup = true;
           outputHashMode = "recursive";
           outputHashAlgo = "sha256";
-          outputHash = "sha256-xWSfcJ/zlNs3O+RDUbumcQVRL8RxptJzZ7kVMfv+vBQ=";
+          outputHash = "sha256-0DJdHZT/eY0vQlTQS39OVuXiRBhPMaq5bywnYgjLMn8=";
         };
 
         # The wasmi shim's crates (src/interactor/plugin/build.zig runs cargo on it).
