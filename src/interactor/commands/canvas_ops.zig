@@ -37,10 +37,13 @@ pub fn refresh(e: *Editor) Allocator.Error!void {
     if (try visual_cmd.sceneFor(e, src, view)) return; // a diff under review draws its own
     const b = e.scene.built;
     const op = op_marks.wanted(e);
-    // The operating point's texts are nobody's: with them the scene is only built whole.
-    const marked = e.op.drawn.done or op.done;
+    // The operating point's texts and the colours of what changed since the last commit are no
+    // object's: with them the scene is only built whole.
+    const over = e.visual.wanted();
+    const marked = e.op.drawn.done or op.done or e.visual.over != null or over != null;
     const same = b != null and b.?.h.eql(h) and b.?.view == view and
-        std.meta.eql(op, e.op.drawn) and std.meta.eql(b.?.look, src.look);
+        std.meta.eql(op, e.op.drawn) and std.meta.eql(over, e.visual.over) and
+        std.meta.eql(b.?.look, src.look);
     if (same and b.?.epoch == e.generation) return; // idle: zero work
     // Before an update too: a placed or pasted instance of a cell not drawn yet needs its
     // symbol, else it draws as the missing-cell placeholder. Cached cells cost a compare.
@@ -49,6 +52,7 @@ pub fn refresh(e: *Editor) Allocator.Error!void {
     try scene.build(&e.scene, e.gpa, src, view);
     e.op.drawn = op;
     if (op.done) try op_marks.draw(e);
+    try visual_cmd.overlay(e, src, view);
     assert(e.scene.built == null or e.scene.built.?.h.eql(h));
 }
 

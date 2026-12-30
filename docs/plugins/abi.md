@@ -535,7 +535,7 @@ you handle a `rejected` event. At most 64 wait.
 | `log <level> <text>` | Log. Level is `error`, `warn`, `info` or `debug`. At most 4 KiB kept |
 | `state` + body | Replace your view of the session state, and subscribe to `state_changed` |
 | `command <name>` or `command <name> <arg>` | Run a command. Needs the grant `commands` |
-| `compare <doc> <label>` + body | Show the difference between the body (a whole older file) and the document. An empty body clears it |
+| `compare <doc> <label>` + body | Draw the difference between the body (a whole older file) and the document on it, while it is edited. `label` ends "Changes …". An empty body clears it |
 | `text <title>` + body | Open or replace your read-only text tab of that title |
 
 An `edit`, `state`, `compare`, `text` or `contribute` record takes only verbatim lines. `timer`,

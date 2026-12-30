@@ -339,6 +339,7 @@ tools.select_all_connected_wires_labels_pins	SelectConnected	0	0	0	-	View	0	Sele
 tools.select_conn_wires_stop_at_junctions	SelectConnectedStop	0	0	0	-	View	0	As `SelectConnected`, stopping at junctions of three or more wires.
 view.cell	CellToggle	0	0	0	-	View	0	Show / hide the active tab's cell settings panel.
 view.change_current_layer_color	LayerColor	0	0	0	-	Settings	0	Color of the current drawing layer: dialog, or `rrggbb` as argument.
+view.changes	Changes	0	1	0	-	View	0	Draw what changed since the last commit, or not; `view.changes.bar` shows or hides the bar with Before and After, `view.changes.show` shows both.
 view.checks	ChecksToggle	0	0	0	-	View	0	Show / hide the checks panel.
 view.diff	DiffView	0	1	0	-	View	0	Visual diff: what the canvas shows, `view.diff.before` (the old version), `.after` (the new one) or `.diff` (the new one with the overlay).
 view.dim_colors	DimColors	0	0	0	-	Settings	0	Dim every layer toward the background: dialog, or the factor 0..1 as argument.

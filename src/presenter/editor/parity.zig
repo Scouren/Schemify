@@ -101,6 +101,7 @@ fn menuChecks(w: *Writer, e: *const Editor) Writer.Error!void {
         .{ "view.show_hide.draw_grid_axes", o.grid_axes },
         .{ "view.show_hide.show_toolbar", o.toolbar },
         .{ "view.show_hide.symbol_text", o.symbol_text },
+        .{ "view.changes", o.show_changes },
         .{ "view.show_hide.show_erc_info_window", e.docks.isOpen("checks") },
         .{ "view.toggle_variable_line_width", o.variable_width },
         .{ "highlight.auto_highlight_net_pins", o.auto_highlight },
@@ -114,7 +115,7 @@ fn menuChecks(w: *Writer, e: *const Editor) Writer.Error!void {
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_subcirc", o.show_symbols == 1 },
         .{ "symbol.show_symbols.show_instance_bounding_boxes_for_all_sym", o.show_symbols == 2 },
     };
-    comptime assert(flags.len == 23);
+    comptime assert(flags.len == 24);
     for (flags) |f| try w.print("set {s} checked {d}\n", .{ f[0], @intFromBool(f[1]) });
     assert(e.dialect < editor.DIALECTS.len);
     // A simulator that is no netlist format of ours (VACASK, a wrapper) writes its own.

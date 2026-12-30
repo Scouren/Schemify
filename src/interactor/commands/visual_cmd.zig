@@ -11,6 +11,10 @@
 //! and, in the Diff view, the overlay of `visual_draw.zig`; ending the diff puts the active
 //! document back. The bar under the canvas is the presenter's (`presenter/editor/visual_diff`).
 //!
+//! What changed since the last commit is a plugin's comparison too, but the person goes on drawing
+//! in it: until they ask for its bar it is `quiet`, the document is drawn as ever, and `overlay`
+//! puts the colours over that. `view.changes` turns them off and on.
+//!
 //! Memory: the diff and the two documents are `gpa`-owned and replaced whole. A stage no
 //! longer applying, or an old text that does not read, is the bar's label, not an error.
 //! Allocation failure is the only error.
@@ -28,6 +32,8 @@ const canvas_ops = @import("canvas_ops.zig");
 const opening = @import("opening.zig");
 const stage_port = @import("stage_port.zig");
 const draw = @import("visual_draw.zig");
+const theme_cmd = @import("theme_cmd.zig");
+const OWN = @import("visual_compare.zig").OWN;
 /// The diff rows as words (the bar and the tooltips read them).
 pub const text = @import("visual_text.zig");
 
@@ -39,137 +45,17 @@ const DocHandle = doc.open.DocHandle;
 
 /// Rows the changes list shows (the rest is counted).
 pub const LIST_MAX = 100;
+/// Objects past which a drawing is compared anew only once the person has paused: an edit would
+/// wait for it (4096 parts: 40 ms), and one of a drawing with this many takes 7.
+const BIG = 1500;
 /// Plugin comparisons kept at once (the oldest goes first).
 const COMPARES_MAX = 64;
 
-/// What the canvas shows of the diff.
-pub const View = enum(u8) {
-    before,
-    after,
-    diff,
-
-    /// A command suffix (`before`, `after`, `diff`).
-    pub fn parse(word: []const u8) ?View {
-        return std.meta.stringToEnum(View, word);
-    }
-};
-
-/// What a diff was built from: equal keys, equal diff.
-pub const Key = union(enum) {
-    /// Stage `id` of `doc` at edit epoch `epoch`.
-    stage: struct { doc: DocHandle, id: u16, epoch: u32 },
-    /// Comparison `seq` of `doc` at edit epoch `epoch`.
-    compare: struct { doc: DocHandle, seq: u32, epoch: u32 },
-
-    /// The active working document against its disk revision.
-    saved: struct { doc: DocHandle, epoch: u32, disk_epoch: u32 },
-
-    fn same(a: ?Key, b: ?Key) bool {
-        const x = a orelse return b == null;
-        const y = b orelse return false;
-        return switch (x) {
-            .stage => |s| y == .stage and s.doc.eql(y.stage.doc) and s.id == y.stage.id and
-                s.epoch == y.stage.epoch,
-            .compare => |c| y == .compare and c.doc.eql(y.compare.doc) and
-                c.seq == y.compare.seq and c.epoch == y.compare.epoch,
-            .saved => |s| y == .saved and s.doc.eql(y.saved.doc) and
-                s.epoch == y.saved.epoch and s.disk_epoch == y.saved.disk_epoch,
-        };
-    }
-
-    /// The same stage or comparison, whatever the edit epoch (the view stays).
-    fn sameTarget(a: ?Key, b: ?Key) bool {
-        const x = a orelse return b == null;
-        const y = b orelse return false;
-        return switch (x) {
-            .stage => |s| y == .stage and s.doc.eql(y.stage.doc) and s.id == y.stage.id,
-            .compare => |c| y == .compare and c.doc.eql(y.compare.doc) and c.seq == y.compare.seq,
-            .saved => |s| y == .saved and s.doc.eql(y.saved.doc),
-        };
-    }
-};
-
-/// One plugin's older version of an open document (`label`, `old` `gpa`-owned).
-pub const Compare = struct { plugin: u32, doc: DocHandle, label: []u8, old: []u8, seq: u32 };
-
-/// The visual diff under review and what it was built from.
-pub const State = struct {
-    /// What the diff was built from (null: nothing shown).
-    key: ?Key = null,
-    /// The banner text: the stage's label (`(k/N) label` with several), or the comparison's.
-    label: std.ArrayList(u8) = .empty,
-    /// The differences, old -> new.
-    diff: DocDiff = .{},
-    /// The old version the scene draws in `.before` (null: the open document).
-    old: ?Document = null,
-    /// The new version the scene draws otherwise (null: the open document).
-    new: ?Document = null,
-    /// What the canvas shows.
-    view: View = .diff,
-    /// Advances whenever the diff or the view changes (the scene follows it).
-    generation: u32 = 0,
-    /// The changes list is shown (`diff.list` toggles it).
-    list_open: bool = false,
-    /// Page of changed source lines shown in the changes list.
-    source_page: usize = 0,
-    /// Cell whose working version the person asked to review.
-    review_saved: ?DocHandle = null,
-    /// The staged edit under review: an index into the active document's stages.
-    stage_pick: usize = 0,
-    /// Scene object of each diff row, and the (scene, diff) generations it is for.
-    objs: std.ArrayList(?u32) = .empty,
-    objs_for: ?[2]u64 = null,
-    /// What the scene shows now (`sceneKey`); null: the active document itself.
-    drawn: ?u64 = null,
-    compares: std.ArrayList(Compare) = .empty,
-    compare_seq: u32 = 0,
-    /// The changed objects' primitives recoloured (`visual_draw.tint`) and the colours it
-    /// used, `(added, changed)` (the app sets them from the palette's diff layers).
-    tint: canvas.Marks = .{},
-    tint_colors: [2]u32 = .{ 0x5fbf6aff, 0xe5a33aff },
-    /// The person's own comparison: (the active document, the cell compared with).
-    peer: ?[2]DocHandle = null,
-
-    /// Frees everything the state owns.
-    pub fn deinit(s: *State, gpa: Allocator) void {
-        s.diff.deinit(gpa);
-        s.tint.deinit(gpa);
-        if (s.old) |*d| d.deinit(gpa);
-        if (s.new) |*d| d.deinit(gpa);
-        s.label.deinit(gpa);
-        s.objs.deinit(gpa);
-        for (s.compares.items) |c| freeCompare(gpa, c);
-        s.compares.deinit(gpa);
-        s.* = undefined;
-    }
-
-    /// Takes the tint away (a fresh, unstamped table).
-    fn clearTint(s: *State, gpa: Allocator) void {
-        s.tint.deinit(gpa);
-        s.tint = .{};
-    }
-
-    /// Whether the diff under review is a staged edit.
-    pub fn isStage(s: *const State) bool {
-        return if (s.key) |k| k == .stage else false;
-    }
-
-    /// A `drawn` that is no scene's key (`sceneKey`): it is drawn again.
-    pub const STALE = 3;
-    comptime {
-        assert(std.enums.values(View).len <= STALE);
-    }
-
-    /// The scene's key: the diff generation and the view.
-    fn sceneKey(s: *const State) u64 {
-        return (@as(u64, s.generation) << 2) | @backingInt(s.view);
-    }
-};
-
-fn freeCompare(gpa: Allocator, c: Compare) void {
-    gpa.free(c.label);
-    gpa.free(c.old);
-}
+const state = @import("visual_state.zig");
+pub const View = state.View;
+pub const Key = state.Key;
+pub const State = state.State;
+const Compare = state.Compare;
 
 // ---- following the active document ----
 
@@ -196,12 +82,22 @@ pub fn track(e: *Editor) Allocator.Error!void {
         var i = v.compares.items.len;
         while (i > 0) : (i -= 1) {
             const c = v.compares.items[i - 1];
-            if (!c.doc.eql(h)) continue;
+            if (!c.doc.eql(h) or (c.plugin != OWN and !e.opts.show_changes)) continue;
             want = .{ .compare = .{ .doc = h, .seq = c.seq, .epoch = epoch } };
             break;
         }
     }
-    if (!Key.same(want, v.key)) try setKey(e, want);
+    if (Key.same(want, v.key)) return;
+    if (v.quiet() and Key.sameTarget(want, v.key) and big(e, h)) {
+        if (v.late == null or v.late.?[0] != epoch) v.late = .{ epoch, e.now_ms };
+        if (v.left(e.now_ms).? > 0) return;
+    }
+    try setKey(e, want);
+}
+
+fn big(e: *const Editor, h: DocHandle) bool {
+    const d = e.project.doc(h) orelse return false;
+    return d.instances.len + d.wires.len + d.labels.len > BIG;
 }
 
 /// Queues an older version of open document `h` to show as a visual diff (a plugin's
@@ -218,7 +114,7 @@ pub fn takeCompare(
     while (i < v.compares.items.len) {
         const c = v.compares.items[i];
         if (c.plugin == plugin and c.doc.eql(h)) {
-            freeCompare(e.gpa, v.compares.orderedRemove(i));
+            state.freeCompare(e.gpa, v.compares.orderedRemove(i));
         } else i += 1;
     }
     e.flags.ui_stale = true;
@@ -231,7 +127,7 @@ pub fn takeCompare(
     const seq = v.compare_seq;
     const row: Compare = .{ .plugin = plugin, .doc = h, .label = l, .old = o, .seq = seq };
     try v.compares.append(e.gpa, row);
-    if (v.compares.items.len > COMPARES_MAX) freeCompare(e.gpa, v.compares.orderedRemove(0));
+    if (v.compares.items.len > COMPARES_MAX) state.freeCompare(e.gpa, v.compares.orderedRemove(0));
     assert(v.compares.items.len <= COMPARES_MAX);
 }
 
@@ -241,8 +137,12 @@ fn setKey(e: *Editor, key: ?Key) Allocator.Error!void {
     const gpa = e.gpa;
     const new_target = !Key.sameTarget(v.key, key);
     if (new_target) v.view = .diff;
+    // An edit changes the new side only: the old one is read once.
+    const old = if (!new_target and key != null and key.? == .compare) v.old else null;
+    if (old != null) v.old = null;
     v.source_page = 0;
     v.key = key;
+    v.late = null;
     v.generation +%= 1;
     v.objs_for = null;
     v.diff.deinit(gpa);
@@ -251,10 +151,16 @@ fn setKey(e: *Editor, key: ?Key) Allocator.Error!void {
     if (v.new) |*d| d.deinit(gpa);
     v.old = null;
     v.new = null;
-    v.label.clearRetainingCapacity();
     e.flags.ui_stale = true;
     assert(v.diff.len() == 0);
     assert(v.new == null);
+    if (old) |d| {
+        v.old = d;
+        const now = e.project.doc(key.?.compare.doc) orelse return;
+        v.diff = try DocDiff.of(gpa, &v.old.?, now);
+        return;
+    }
+    v.label.clearRetainingCapacity();
     const k = key orelse return;
     switch (k) {
         .stage => |s| try buildStage(e, s.doc, s.id),
@@ -344,12 +250,12 @@ fn compareBytes(e: *Editor, now: *const Document, baseline: []const u8) Allocato
 
 /// Draws the diff's scene into `e.scene` for the active document (`canvas_ops.refresh`):
 /// the document of the picked view, and in the Diff view the overlay. Returns true when it
-/// did (the caller draws nothing); false with no diff, after putting the active document
-/// back when the diff just ended.
+/// did (the caller draws nothing); false with no diff or a quiet one, after putting the active
+/// document back when a diff just ended.
 pub fn sceneFor(e: *Editor, src: scene.Src, view: scene.View) Allocator.Error!bool {
     const v = &e.visual;
     assert(src.project == &e.project);
-    if (v.key == null) {
+    if (v.key == null or v.quiet()) {
         if (v.drawn == null) return false;
         v.drawn = null;
         v.clearTint(e.gpa);
@@ -364,27 +270,51 @@ pub fn sceneFor(e: *Editor, src: scene.Src, view: scene.View) Allocator.Error!bo
         try e.syms.refreshOf(e.gpa, e.frame.allocator(), &e.project, src.h, d);
     };
     v.clearTint(e.gpa);
+    v.over = null;
     var of = src;
     if (shown != open) of.values = null; // the elab state is the open version's
     try scene.buildOf(&e.scene, e.gpa, of, shown, view);
-    if (v.view == .diff and v.diff.len() > 0) {
-        const objs = try objects(e);
-        try draw.decorate(.{
-            .gpa = e.gpa,
-            .sc = &e.scene,
-            .diff = &v.diff,
-            .objs = objs,
-            .new = shown,
-            .old = if (v.old) |*o| o else open,
-            .src = src,
-            .view = view,
-            .tint = &v.tint,
-            .colors = v.tint_colors,
-        });
-    }
+    if (v.view == .diff and v.diff.len() > 0) try decorate(e, src, view, shown, open);
     v.drawn = want;
     assert(e.scene.built != null);
     return true;
+}
+
+/// Draws the colours of a quiet diff over the active document's scene, just built whole for `src`
+/// (`canvas_ops.refresh`), or takes those of the last one away.
+pub fn overlay(e: *Editor, src: scene.Src, view: scene.View) Allocator.Error!void {
+    const v = &e.visual;
+    assert(v.drawn == null);
+    const want = v.wanted();
+    if (want == null and v.over == null) return;
+    v.over = want;
+    v.clearTint(e.gpa);
+    if (want == null) return;
+    const open = e.project.doc(src.h) orelse return;
+    try decorate(e, src, view, open, open);
+}
+
+fn decorate(
+    e: *Editor,
+    src: scene.Src,
+    view: scene.View,
+    new: *const Document,
+    open: *const Document,
+) Allocator.Error!void {
+    const v = &e.visual;
+    assert(v.diff.len() > 0);
+    try draw.decorate(.{
+        .gpa = e.gpa,
+        .sc = &e.scene,
+        .diff = &v.diff,
+        .objs = try objects(e),
+        .new = new,
+        .old = if (v.old) |*o| o else open,
+        .src = src,
+        .view = view,
+        .tint = &v.tint,
+        .colors = v.tint_colors,
+    });
 }
 
 /// The document the scene draws in the picked view: the old version in `.before`, the new one
@@ -420,8 +350,8 @@ pub fn objects(e: *Editor) Allocator.Error![]const ?u32 {
 
 // ---- commands ----
 
-/// The visual commands (family `visual`): `view.diff.<view>`, `diff.list`, `diff.jump.<i>`,
-/// `edit.accept_change[.<i>]`, `edit.reject_change[.<i>]`.
+/// The visual commands (family `visual`): `view.diff.<view>`, `view.changes[.bar|.show]`,
+/// `diff.list`, `diff.jump.<i>`, `edit.accept_change[.<i>]`, `edit.reject_change[.<i>]`.
 pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd, arg: []const u8) Allocator.Error!bool {
     assert(reqs.items.len < ed.REQUESTS_MAX);
     const v = &e.visual;
@@ -432,10 +362,21 @@ pub fn run(e: *Editor, reqs: *apply.Reqs, cmd: Cmd, arg: []const u8) Allocator.E
                 try e.sayf("view.diff: no view \"{s}\"", .{word});
                 return true;
             };
-            if (v.view != want) {
+            if (v.view != want or v.quiet()) {
+                v.bar = v.bar or v.quiet();
                 v.view = want;
                 v.generation +%= 1;
             }
+        },
+        .changes => {
+            const on = &e.opts.show_changes;
+            const was = on.*;
+            const bar = std.mem.eql(u8, word, "bar");
+            v.bar = std.mem.eql(u8, word, "show") or (bar and !(was and v.bar));
+            on.* = v.bar or bar or !was;
+            v.view = .diff;
+            v.generation +%= 1;
+            if (on.* != was) try theme_cmd.saveView(e);
         },
         .accept_change, .reject_change => try splitStage(e, reqs, cmd, word),
         .diff_list => {

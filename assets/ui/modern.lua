@@ -86,6 +86,7 @@ return {
   { "style", "status-refused", fg = "@warn" },
   { "style", "status-agent", fg = "@diff.mod", hover_bg = "@active" },
   { "style", "status-staged", fg = "@ok", font = 12 },
+  { "style", "status-changes", fg = "@dim", hover_bg = "@active", hover_fg = "@text" },
   { "style", "text_input", bg = "@input", border_color = "@line2", radius = 6, active_fg = "@acc" },
   { "style", "text_area", bg = "@input", border_color = "@line2", radius = 6, active_fg = "@acc" },
   { "style", "dialog", bg = "@chrome2", border_color = "@line2", radius = 12 },
@@ -207,6 +208,7 @@ return {
 
   -- --- ui-shell: icon bar, docks, Explorer / Search / Source control / Account panes -------------
   { "style", "activity", bg = "@chrome", width = 44, pad = 6, pad_y = 4, gap = 4 },
+  { "style", "activity-count", fg = "@acc", width = 32 },
   { "style", "activity-button", fg = "@faint", hover_bg = "@row-on", hover_fg = "@text",
     active_bg = "@row-on", active_fg = "@bright", mark = 0, width = 32, height = 32, radius = 8,
     pad = 8 },
@@ -227,6 +229,7 @@ return {
   { "style", "dock-note", fg = "@dim" },
   { "style", "tree-row", fg = "@text", hover_bg = "@row-on", active_bg = "@row-on",
     active_fg = "@bright", height = 24, radius = 6 },
+  { "style", "tree-line-on", bg = "@row-on", radius = 6 },
   { "style", "tree-fill", fg = "@text", hover_bg = "@row-on", active_bg = "@row-on",
     active_fg = "@bright", height = 24, radius = 6 },
   { "style", "search-input", bg = "@input", border_color = "@line2", radius = 6 },
@@ -236,6 +239,12 @@ return {
   { "style", "tree-rule", fg = "@line" },
   { "style", "tree-mark", fg = "@dim", font = 11, height = 24, face = "mono" },
   { "style", "tree-bad", fg = "@chat-warn", font = 11 },
+  { "style", "tree-mark-add", fg = "@ok", height = 24, face = "mono" },
+  { "style", "tree-mark-del", fg = "@bad", height = 24, face = "mono" },
+  { "style", "tree-mark-mod", fg = "@warn", height = 24, face = "mono" },
+  { "style", "tree-add", fg = "@ok", height = 24, face = "mono" },
+  { "style", "tree-del", fg = "@bad", height = 24, face = "mono" },
+  { "style", "tree-mod", fg = "@warn", height = 24, face = "mono" },
 
   -- --- end ui-shell docks ---
   -- --- ui-chat: the agent chat's colours (the classes are the default UI's, "ui-chat") ------------

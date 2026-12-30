@@ -130,6 +130,14 @@ pub const OPTIONS = [_]OptSpec{
         .doc = "Texts inside symbol instances are drawn.",
     },
     .{
+        .key = "show_changes",
+        .user_only = false,
+        .group = "Canvas",
+        .kind = .bool,
+        .doc = "What changed since the last commit is drawn in green and red (a version-control " ++
+            "plugin says it).",
+    },
+    .{
         .key = "show_symbols",
         .user_only = false,
         .group = "Canvas",

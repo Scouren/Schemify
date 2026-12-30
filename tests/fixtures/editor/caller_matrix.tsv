@@ -1019,6 +1019,9 @@ view.cell	shbench	run	run	run	run	run
 view.change_current_layer_color	shcomp	run	run	run	run	run
 view.change_current_layer_color	shprim	run	run	run	run	run
 view.change_current_layer_color	shbench	run	run	run	run	run
+view.changes	shcomp	run	run	run	run	run
+view.changes	shprim	run	run	run	run	run
+view.changes	shbench	run	run	run	run	run
 view.checks	shcomp	run	run	run	run	run
 view.checks	shprim	run	run	run	run	run
 view.checks	shbench	run	run	run	run	run

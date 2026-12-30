@@ -36,6 +36,7 @@ test "a staged edit's card says what changes; a click on a line reviews it and s
     const card = w.chat().pane.cards.items[0];
     try t.expect(std.mem.indexOf(u8, card.lines, "~ M1  w 1u -> 2u") != null);
     try has(&w, "~ M1  w 1u -> 2u\"");
+    try t.expectEqualStrings("~1", w.ed().explorer.agent.mark("amp.shcomp").?);
     const line = std.mem.sliceTo(card.lines, '\n');
     const row = std.mem.sliceTo(line, ' ');
     const e = w.ed();

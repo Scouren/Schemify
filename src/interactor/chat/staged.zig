@@ -27,8 +27,29 @@ pub fn follow(c: *Chat, e: *Editor) !void {
     const v = &c.conv;
     var changed = try stacks.follow(c, e, v.rows.len());
     changed += try followFiles(c, e, v.rows.len());
+    try tally(c, e);
     c.key +%= changed;
     assert(c.pane.cards.items.len <= chat.pane.CARDS_MAX);
+}
+
+/// The Explorer's rows say how much the open cards change of their files.
+fn tally(c: *const Chat, e: *Editor) !void {
+    const a = e.frame.allocator();
+    var rows: std.ArrayList([2][]const u8) = .empty;
+    var same = true;
+    for (c.pane.cards.items) |*card| {
+        if (card.state != .open) continue;
+        const n: [3]u32 = if (card.file) |f| .{ f.added, f.removed, 0 } else card.tally;
+        const text = try editor.visual_cmd.text.counted(a, n);
+        // One whose text is as it was, or that applies no more, still waits.
+        try rows.append(a, .{ card.path, if (text.len > 0) text else "~" });
+        const had = e.explorer.agent.mark(card.path) orelse "";
+        same = same and std.mem.eql(u8, had, rows.getLast()[1]);
+    }
+    if (same and rows.items.len == e.explorer.agent.paths.items.len) return;
+    const max = @import("../../entity/panes/panes.zig").explorer.AGENT_CHARS_MAX;
+    try e.explorer.agent.set(e.gpa, rows.items, max);
+    e.flags.ui_stale = true;
 }
 
 /// The staged files' cards: one for each, and none for a file that was staged again or taken.

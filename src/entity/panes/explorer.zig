@@ -17,8 +17,9 @@ const FileKind = @import("../format/format.zig").FileKind;
 
 /// Marks kept at most (a plugin marking more paths is cut, in path order).
 const BADGES_MAX = 1 << 16;
-/// Characters of a mark shown at most.
-const BADGE_CHARS_MAX = 4;
+/// Characters of a plugin's mark shown at most, and of what the agent changes.
+pub const BADGE_CHARS_MAX = 4;
+pub const AGENT_CHARS_MAX = 24;
 /// The annotation scope whose marks are keyed by project path.
 pub const SCOPE = "explorer";
 /// Library rows the index holds at most.
@@ -63,6 +64,8 @@ pub const Explorer = struct {
     open: std.StaticBitSet(GROUPS_MAX) = initial(),
     tree: Tree = .{},
     badges: Badges = .{},
+    /// The files the agent changed that wait for the person, each with how much (`+1 -2 ~3`).
+    agent: Badges = .{},
     /// Folders of the project holding a technology map (`tech.map`), relative to the cell
     /// root: kit material inside the project, at most `KITS_MAX` (`setKits`).
     kits: std.ArrayList([]u8) = .empty,
@@ -73,6 +76,7 @@ pub const Explorer = struct {
         e.kits.deinit(gpa);
         assert(e.badges.paths.items.len == e.badges.marks.items.len);
         e.badges.deinit(gpa);
+        e.agent.deinit(gpa);
         e.* = undefined;
     }
 
@@ -198,8 +202,13 @@ const Badges = struct {
 
     /// Replaces the rows with `rows` (`path`, `mark`), in composition order: sorted by
     /// path, the first of equal paths kept, cut at `BADGES_MAX`; a mark is cut at
-    /// `BADGE_CHARS_MAX` characters and an empty path or blank mark is skipped.
-    pub fn set(b: *Badges, gpa: Allocator, rows: []const [2][]const u8) Allocator.Error!void {
+    /// `max` characters and an empty path or blank mark is skipped.
+    pub fn set(
+        b: *Badges,
+        gpa: Allocator,
+        rows: []const [2][]const u8,
+        max: usize,
+    ) Allocator.Error!void {
         b.clear(gpa);
         const order = try gpa.alloc(u32, rows.len);
         defer gpa.free(order);
@@ -207,7 +216,7 @@ const Badges = struct {
         std.mem.sort(u32, order, rows, pathLess);
         for (order) |i| {
             const path, const text = rows[i];
-            const cut = text[0..charsEnd(text, BADGE_CHARS_MAX)];
+            const cut = text[0..charsEnd(text, max)];
             if (path.len == 0 or std.mem.trim(u8, cut, " \t\r\n").len == 0) continue;
             const n = b.paths.items.len;
             if (n > 0 and std.mem.eql(u8, b.paths.items[n - 1], path)) continue;
@@ -397,7 +406,7 @@ test "explorer marks: sorted, one per path, cut, looked up as a scan does" {
         .{ "a b.shcomp", "U" },
         .{ "long.txt", "ABCDEFG" },
         .{ "blank.txt", "  " },
-    });
+    }, BADGE_CHARS_MAX);
     const want = [_][2][]const u8{
         .{ "a b.shcomp", "U" }, .{ "long.txt", "ABCD" }, .{ "z.lua", "M" },
     };

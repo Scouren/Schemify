@@ -27,7 +27,7 @@ const options = config.options;
 /// The view-state file inside the state directory.
 pub const VIEW_FILE = "view";
 /// The options the view state keeps.
-pub const KEPT = [_][]const u8{ "theme", "theme_mode", "light", "ui_zoom" };
+pub const KEPT = [_][]const u8{ "theme", "theme_mode", "light", "ui_zoom", "show_changes" };
 /// The bundled themes: the default first (`modern`, "Modern"), then `xschem` (the default
 /// UI alone, "xschem Classic").
 pub const BUNDLED = [_][]const u8{ "modern", "xschem" };
@@ -247,7 +247,7 @@ fn zoomRange() struct { i32, i32 } {
     return .{ @intCast(n.min), @intCast(n.max) };
 }
 
-/// Queues the view state (`theme`, `theme_mode`, `light`, `ui_zoom`) for the writer; nothing
+/// Queues the view state (`KEPT`) for the writer; nothing
 /// without a state directory.
 pub fn saveView(e: *Editor) Allocator.Error!void {
     const dir = e.theme.dir orelse return;
@@ -307,6 +307,8 @@ fn applyOne(e: *Editor, key: []const u8, value: []const u8) void {
         e.opts.light = isLight(e);
     } else if (std.mem.eql(u8, key, "light")) {
         e.opts.light = v.bool;
+    } else if (std.mem.eql(u8, key, "show_changes")) {
+        e.opts.show_changes = v.bool;
     } else e.opts.ui_zoom = @intCast(v.int);
 }
 

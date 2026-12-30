@@ -33,7 +33,8 @@ const PAST = 12 * UNIT;
 pub fn wanted(e: *const Editor) Key {
     const none: Key = .{};
     const level = e.active() orelse return none;
-    if (!e.flags.op_on or level[1] != .schematic or e.visual.key != null) return none;
+    const reviewed = e.visual.key != null and !e.visual.quiet();
+    if (!e.flags.op_on or level[1] != .schematic or reviewed) return none;
     const key = props_op.keyOf(e);
     return if (key.done) key else none;
 }

@@ -24,6 +24,7 @@ schemify = {}
 ---@field hidden integer Hidden canvas layers, bit `l` for layer `l`.
 ---@field fill boolean Filled layers are drawn filled.
 ---@field symbol_text boolean Texts inside symbol instances are drawn.
+---@field show_changes boolean What changed since the last commit is drawn in green and red (a version-control plugin says it).
 ---@field show_symbols "graphics"|"cell_boxes"|"boxes" Instances as their symbol graphics, boxes for schematic cells, or boxes for all.
 ---@field crosshair boolean Crosshair at the snapped pointer.
 ---@field crosshair_px integer Crosshair half-size in pixels; 0 spans the canvas.

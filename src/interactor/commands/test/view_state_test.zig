@@ -186,17 +186,19 @@ test "the view file fills what the config left alone, and skips what it cannot r
     defer e.deinit();
     settings_cmd.attach(&e, &cfg);
     try t.expectEqual(@as(u16, 120), e.opts.ui_zoom);
-    const view = "theme gruvbox\nui_zoom 2\ntheme_mode light\nbogus 1\nlight maybe\nno-space\n";
+    const view = "theme gruvbox\nui_zoom 2\ntheme_mode light\nbogus 1\nlight maybe\nno-space\n" ++
+        "show_changes false\n";
     try theme_cmd.attach(&e, null, &.{"gruvbox"}, view);
     try t.expectEqualStrings("gruvbox", e.theme.id()); // init.lua left `theme` alone
     try t.expectEqual(@as(u16, 120), e.opts.ui_zoom); // init.lua set it: the file does not win
     try t.expectEqual(@as(u2, 1), e.opts.theme_mode);
     try t.expect(e.opts.light); // the light mode lights the canvas too
+    try t.expect(!e.opts.show_changes);
     // The text a save writes reads back the same.
     var text: std.ArrayList(u8) = .empty;
     defer text.deinit(gpa);
     try theme_cmd.viewText(&e, &text);
-    const kept = "theme gruvbox\ntheme_mode light\nlight true\nui_zoom 1.2\n";
+    const kept = "theme gruvbox\ntheme_mode light\nlight true\nui_zoom 1.2\nshow_changes false\n";
     try t.expectEqualStrings(kept, text.items);
 }
 

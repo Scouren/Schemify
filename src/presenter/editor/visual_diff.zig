@@ -24,17 +24,18 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     const v = &e.visual;
     assert(v.label.items.len < 1 << 16);
     const key = v.key orelse return;
+    if (v.quiet()) return; // the status line says it
     try rec.node(w, "core.diff.bar", "toolbar", "canvas");
     const listed = v.list_open and v.diff.len() > 0;
     try rec.attr(w, "style", if (listed) "core.diff-bar-open" else "core.diff-bar");
     try rec.panel(w, "core.diff.head", "core.diff.bar", "core.diff-head");
     try rec.node(w, "core.diff.label", "label", "core.diff.head");
     const nothing = key == .saved and v.diff.len() == 0;
-    const title = if (nothing) "No changes since the last save" else try std.fmt.allocPrint(
-        a,
-        "{s}: {s}",
-        .{ if (v.isStage()) "Staged" else "Compare", v.label.items },
-    );
+    const what = if (v.isStage()) "Staged:" else if (v.theirs()) "Changes" else "Compare:";
+    const title = if (nothing)
+        "No changes since the last save"
+    else
+        try std.fmt.allocPrint(a, "{s} {s}", .{ what, v.label.items });
     try rec.attr(w, "label", title);
     try rec.attr(w, "style", "core.label");
     if (nothing) return close(w);
@@ -64,6 +65,15 @@ pub fn contribute(w: *Writer, a: Allocator, e: *const Editor) Error!void {
     try w.print("  command diff.list\n  checked {d}\n", .{@intFromBool(v.list_open)});
     try rec.attr(w, "style", "core.button");
     if (key == .saved) try close(w);
+    if (key == .compare and v.theirs()) for ([_][3][]const u8{
+        .{ "core.diff.hide", "Hide the colours", "view.changes" },
+        .{ "core.diff.close", "Close", "view.changes.bar" },
+    }) |b| {
+        try rec.node(w, b[0], "button", "core.diff.head");
+        try rec.attr(w, "label", b[1]);
+        try rec.attr(w, "command", b[2]);
+        try rec.attr(w, "style", "core.button");
+    };
     if (listed) try list(w, a, e, whole(e, key));
 }
 

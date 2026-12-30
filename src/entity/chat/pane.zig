@@ -101,6 +101,8 @@ pub const Card = struct {
     /// `<row of the diff> <+|-|~|> <words>` (owned), and how many objects more there are.
     lines: []u8 = &.{},
     more: u32 = 0,
+    /// The objects it adds, removes and changes.
+    tally: [3]u32 = @splat(0),
     /// While `wide`: each stage as `S<id> <label>`, then its own changes as in `lines` (owned).
     steps: []u8 = &.{},
     /// The project-relative path and the newest stage's label, owned.

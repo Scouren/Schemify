@@ -94,6 +94,7 @@ fn draw(c: *Chat, e: *Editor, h: DocHandle, path: []const u8, ids: []u16, wide: 
         .cut = what.cut,
         .lines = what.text,
         .more = what.more,
+        .tally = what.tally,
         .steps = if (wide and ids.len > 1) try changes.steps(e, h, ids) else &.{},
         .path = @constCast(try staged.visible(a, staged.under(c.setup.root, path))),
         .label = @constCast(try staged.visible(a, label)),

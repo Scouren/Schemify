@@ -238,6 +238,122 @@ test "a plugin's older version is compared and dropped by an empty one" {
     try t.expectEqual(now, e.scene.objs.len());
 }
 
+test "what changed since the last commit lies over the drawing, which goes on being drawn" {
+    var e = try open();
+    defer e.deinit();
+    const h, _ = e.active().?;
+    const old = try e.project.doc(h).?.canonical(gpa);
+    defer gpa.free(old);
+    const put = struct {
+        fn put(x: *Editor, at: doc.open.DocHandle, text: []const u8) !void {
+            var reqs: apply.Reqs = .empty;
+            defer reqs.deinit(gpa);
+            const ops = (try doc.optext.opsFromText(x.frame.allocator(), text, .shcomp)).ok;
+            const tx: doc.Transaction = .{ .label = "edit", .mode = .commit, .ops = ops };
+            try apply.pushReq(x, &reqs, at, .{ .tx = tx });
+            _ = try apply.applyReqs(x, &reqs);
+            _ = try frame.step(x, .{}, x.now_ms + 1);
+        }
+    }.put;
+    const v = &e.visual;
+    const plain = decor(&e);
+    try visual_cmd.takeCompare(&e, 7, h, "since the last commit", old);
+    _ = try frame.step(&e, .{}, 2);
+    // The file is as it was committed: nothing lies over it.
+    try t.expect(v.quiet() and v.over == null);
+    try t.expectEqual(plain, decor(&e));
+    try put(&e, h, TWO);
+    try t.expect(v.quiet() and v.over != null and v.drawn == null);
+    try t.expect(decor(&e) > plain and v.tint.rows.len >= 2);
+    try t.expectEqual(@as(usize, 2), v.diff.len());
+    const with_two = e.scene.objs.len();
+    // The next edit is on the canvas and in the colours, against the same old version.
+    try put(&e, h, "insert wire n5cccc 0 20 10 20\n");
+    try t.expectEqual(with_two + 1, e.scene.objs.len());
+    try t.expectEqual(@as(usize, 3), v.diff.len());
+    // Its bar shows the old version and goes away with it.
+    try cmd(&e, "view.changes.bar", "");
+    try t.expect(!v.quiet() and v.over == null and v.drawn != null);
+    try cmd(&e, "view.diff.before", "");
+    try t.expectEqual(with_two - 2, e.scene.objs.len());
+    try cmd(&e, "view.changes.bar", "");
+    try t.expect(v.quiet() and v.over != null);
+    try t.expectEqual(with_two + 1, e.scene.objs.len());
+    // Off: the drawing alone, whatever is edited. On again, all of it.
+    try cmd(&e, "view.changes", "");
+    try t.expect(!e.opts.show_changes and v.key == null and v.over == null);
+    try t.expectEqual(plain, decor(&e));
+    try t.expectEqual(@as(usize, 0), v.tint.rows.len);
+    try put(&e, h, "insert wire n5dddd 0 30 10 30\n");
+    try cmd(&e, "view.changes", "");
+    try t.expect(e.opts.show_changes and v.quiet());
+    try t.expectEqual(@as(usize, 4), v.diff.len());
+    // Undone to what was committed, the last colour goes.
+    for (0..3) |_| try cmd(&e, "edit.undo", "");
+    try t.expectEqual(@as(usize, 0), v.diff.len());
+    try t.expect(v.over == null);
+    try t.expectEqual(plain, decor(&e));
+}
+
+test "a big drawing is edited without its colours, which come back once the person pauses" {
+    var e = try open();
+    defer e.deinit();
+    const h, _ = e.active().?;
+    const old = try e.project.doc(h).?.canonical(gpa);
+    defer gpa.free(old);
+    var many: std.ArrayList(u8) = .empty;
+    defer many.deinit(gpa);
+    for (0..1600) |i| try many.print(gpa, "insert wire n5{x:0>4} {d} 900 {d} 910\n", .{
+        i, i * 10, i * 10,
+    });
+    var reqs: apply.Reqs = .empty;
+    defer reqs.deinit(gpa);
+    for ([_][]const u8{ many.items, "insert wire n6aaaa 0 0 10 0\n" }, 0..) |text, k| {
+        const ops = (try doc.optext.opsFromText(e.frame.allocator(), text, .shcomp)).ok;
+        const tx: doc.Transaction = .{ .label = "edit", .mode = .commit, .ops = ops };
+        try apply.pushReq(&e, &reqs, h, .{ .tx = tx });
+        _ = try apply.applyReqs(&e, &reqs);
+        if (k == 0) try visual_cmd.takeCompare(&e, 7, h, "since the last commit", old);
+        _ = try frame.step(&e, .{}, 100 * (k + 1));
+        try t.expectEqual(@as(usize, 1600), e.visual.diff.len());
+        try t.expectEqual(k == 0, e.visual.over != null);
+    }
+    const n = e.scene.objs.len();
+    try t.expect(frame.wakeMs(&e, .{}).? <= 400);
+    _ = try frame.step(&e, .{}, 599);
+    try t.expect(e.visual.over == null);
+    _ = try frame.step(&e, .{}, 600);
+    try t.expect(e.visual.over != null and e.visual.late == null);
+    try t.expectEqual(@as(usize, 1601), e.visual.diff.len());
+    try t.expectEqual(n, e.scene.objs.len());
+}
+
+test "a tally counts the circuit: a net's name drawn in another place is no change" {
+    var e = try open();
+    defer e.deinit();
+    try stage(&e, "insert label n5aaaa 0 0 R0 A\ninsert label n5bbbb 50 0 R0 B\n", "names");
+    const words = visual_cmd.text;
+    try t.expectEqual([3]u32{ 2, 0, 0 }, words.tally(&e.visual.diff));
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    try t.expectEqualStrings("+2", try words.counted(a, .{ 2, 0, 0 }));
+    try t.expectEqualStrings("+1 -20 ~3", try words.counted(a, .{ 1, 20, 3 }));
+    try t.expectEqualStrings("", try words.counted(a, .{ 0, 0, 0 }));
+    const with = "schemify 1 shcomp\n\nimpl sch schematic\n\nlabel 00000a 0 0 R0 A\n";
+    const moved = "schemify 1 shcomp\n\nimpl sch schematic\n\n" ++
+        "label 00000b 90 0 R0 A\nlabel 00000c 0 90 R0 C\n";
+    var why: std.ArrayList(u8) = .empty;
+    defer why.deinit(gpa);
+    var one = try doc.Document.fromText(gpa, with, 1, &why);
+    defer one.deinit(gpa);
+    var two = try doc.Document.fromText(gpa, moved, 2, &why);
+    defer two.deinit(gpa);
+    var d = try doc.docdiff.DocDiff.of(gpa, &one, &two);
+    defer d.deinit(gpa);
+    try t.expectEqual([3]u32{ 1, 0, 0 }, words.tally(&d)); // C is new; A only moved
+}
+
 test "the person's own comparison is toggled off by compare_toggle's drop" {
     var e = try open();
     defer e.deinit();

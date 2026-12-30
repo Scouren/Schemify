@@ -96,7 +96,7 @@ pub fn setBadges(e: *Editor, records: []const [2][]const u8) Allocator.Error!voi
         if (!std.mem.eql(u8, r[0], panes_mod.explorer.SCOPE)) continue;
         if (try markOf(a, r[1])) |row| try rows.append(a, row);
     }
-    try e.explorer.badges.set(e.gpa, rows.items);
+    try e.explorer.badges.set(e.gpa, rows.items, panes_mod.explorer.BADGE_CHARS_MAX);
     assert(e.explorer.badges.paths.items.len <= rows.items.len);
 }
 

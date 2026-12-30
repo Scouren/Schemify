@@ -101,6 +101,12 @@ pub const WORDS = [OPTIONS.len]Words{
         .text = "Draws the texts inside symbols.",
     },
     .{
+        .key = "show_changes",
+        .title = "Changes since the last commit",
+        .text = "Draws them on the schematic: added green, removed red. It needs a " ++
+            "version-control plugin.",
+    },
+    .{
         .key = "show_symbols",
         .title = "Symbols",
         .text = "What a part on the canvas is drawn as.",

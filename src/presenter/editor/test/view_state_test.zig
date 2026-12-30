@@ -125,3 +125,42 @@ test "the diff bar shows a staged edit under review and goes with it" {
     _ = try editor.frame.step(&e, .{ .routed = &.{reject} }, e.now_ms + 1);
     try t.expect(!pt.has(try pt.present(&shell, &e, &m), "core.diff.bar"));
 }
+
+test "changes since the last commit: the status line says how much, its button has the bar" {
+    var shell: pt.Shell = .{};
+    try shell.init();
+    defer shell.deinit();
+    var e = try pt.open(&shell, "ota5t.shcomp");
+    defer e.deinit();
+    var m: root.Model = .init(gpa);
+    defer m.deinit();
+    const h, _ = e.active().?;
+    try step(&e);
+    try t.expect(pt.has(try pt.present(&shell, &e, &m), "remove status.changes\n"));
+    const now = try e.project.doc(h).?.canonical(gpa);
+    defer gpa.free(now);
+    // The last commit had no M1, and the comment after it stands with M2 without it.
+    const from = std.mem.indexOf(u8, now, "\ninst ").?;
+    const to = std.mem.indexOfPos(u8, now, from + 1, "\ninst ").?;
+    const old = try std.mem.concat(gpa, u8, &.{ now[0..from], now[to..] });
+    defer gpa.free(old);
+    try editor.visual_cmd.takeCompare(&e, 7, h, "since the last commit (Git)", old);
+    try step(&e);
+    const a = try gpa.dupe(u8, try pt.present(&shell, &e, &m));
+    defer gpa.free(a);
+    try t.expect(pt.has(a, "set status.changes label \"Changes: +1 ~1\"\n"));
+    try t.expect(pt.has(a, "set view.changes checked 1\n"));
+    try t.expect(!pt.has(a, "core.diff.bar"));
+    try pt.run(&e, "view.changes.bar", "");
+    try step(&e);
+    const b = try gpa.dupe(u8, try pt.present(&shell, &e, &m));
+    defer gpa.free(b);
+    try t.expect(pt.has(b, "  label \"Changes since the last commit (Git)\"\n"));
+    try t.expect(pt.has(b, "  label \"Close\"\n  command \"view.changes.bar\"\n"));
+    try t.expect(!pt.has(b, "core.diff.accept"));
+    try pt.run(&e, "view.changes", "");
+    try step(&e);
+    const c = try pt.present(&shell, &e, &m);
+    try t.expect(pt.has(c, "set status.changes label \"Changes hidden\"\n"));
+    try t.expect(pt.has(c, "set view.changes checked 0\n") and !pt.has(c, "core.diff.bar"));
+}

@@ -366,6 +366,7 @@ pub const Cmd = enum(u16) {
     select_connected_stop,
     cell_toggle,
     layer_color,
+    changes,
     checks_toggle,
     diff_view,
     dim_colors,

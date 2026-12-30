@@ -339,6 +339,7 @@ tools.select_all_connected_wires_labels_pins	run_edit
 tools.select_conn_wires_stop_at_junctions	run_edit
 view.cell	run_view
 view.change_current_layer_color	run_view
+view.changes	visual_command
 view.checks	layout
 view.diff	visual_command
 view.dim_colors	run_view

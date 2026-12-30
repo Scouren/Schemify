@@ -238,6 +238,7 @@ fn status(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void {
     assert(hs.items.len <= doc.open.DOCS_MAX);
     var staged: usize = 0;
     for (hs.items) |h| staged += e.project.stages(h).len;
+    const files = e.explorer.agent.paths.items.len;
     const agent: []const u8 = switch (e.chat.unseen) {
         .nothing => "",
         .works => "The agent works…",
@@ -246,8 +247,10 @@ fn status(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void {
     };
     const segments = [_]struct { []const u8, []const u8 }{
         .{ "status.agent", agent },
+        .{ "status.changes", try changes(a, e) },
         .{ "status.staged", if (staged > 0) try fmt(a, "staged: {d}", .{staged}) else "" },
         .{ "status.pdk", in.pdk },
+        .{ "activity.agent.count", if (files > 0) try fmt(a, "{d}", .{files}) else "" },
         .{ "status.host", if (in.ssh_host.len > 0) try fmt(a, "ssh {s}", .{in.ssh_host}) else "" },
     };
     for (segments) |s| {
@@ -260,6 +263,19 @@ fn status(w: *Writer, a: Allocator, e: *const Editor, in: Inputs) Error!void {
         try w.writeByte('\n');
     }
     assert(w.end > start); // a line per segment
+}
+
+/// What the drawing shows of the changes since the last commit; empty when there are none.
+fn changes(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
+    const v = &e.visual;
+    if (v.key != null) {
+        if (!v.theirs() or v.diff.len() == 0) return "";
+        const n = editor.visual_cmd.text.tally(&v.diff);
+        return fmt(a, "Changes: {s}", .{try editor.visual_cmd.text.counted(a, n)});
+    }
+    const h, _ = e.active() orelse return "";
+    for (v.compares.items) |c| if (c.doc.eql(h)) return "Changes hidden";
+    return "";
 }
 
 /// 5. The text tab and the two check marks.

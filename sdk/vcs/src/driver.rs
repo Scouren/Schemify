@@ -5,9 +5,11 @@
 //! - The status is read on `Load`, on `Saved` (an open only reads, so it runs nothing) and on
 //!   `<name>.show`/`<name>.refresh`: [`Backend::root`], then [`Backend::status`]. One read at
 //!   a time; a request meanwhile reads once more after it.
-//! - `<name>.diff <k>`: row `k`'s diff in a text tab: a design file's semantic diff
-//!   ([`Backend::base`] against the working file, `schemify_format::diff_text`), another
-//!   file's [`Backend::diff`]. One diff at a time; a newer click replaces it.
+//! - An open design file that changed is compared with its text at the base revision
+//!   ([`Backend::base`]): the editor draws what differs over it ([`compare_open`]).
+//! - `<name>.diff <k>`: row `k`'s diff: a design file is opened, its changes drawn on it;
+//!   another file's [`Backend::diff`] is a text tab. One diff at a time; a newer click
+//!   replaces it.
 //! - `vcs.show <rev> <path>`: the file at a revision in a text tab ([`Backend::show`]).
 //! - `vcs.annotate <path>`: [`Backend::annotate`], [`Backend::log`] and the working file, then
 //!   the annotate file ([`crate::annotate`]), written whole (`fs_write` is atomic). One at a time.
@@ -17,15 +19,16 @@
 //!
 //! Contents: `pub fn on_event`, `pub fn commands`
 
+use std::borrow::Cow;
 use std::cell::RefCell;
 
 use schemify_abi::guest::Host;
-use schemify_abi::{Event, Kind, Level, Out, text};
+use schemify_abi::{Event, Kind, Level, Out, Table, col, text};
 use schemify_format as format;
 
 use crate::{Backend, annotate, fill, pane};
 
-/// File extensions whose diff is the semantic one (format spec §8).
+/// File extensions of the files the editor draws.
 const DESIGN: [&str; 3] = [".shcomp", ".shprim", ".shbench"];
 
 /// The status as last read, and what is in flight.
@@ -45,7 +48,21 @@ struct State {
     tab: Option<Tab>,
     /// The annotate in flight.
     blame: Option<Blame>,
+    /// The open design files that changed.
+    open: Vec<Compared>,
 }
+
+/// An open design file and its text at the base revision.
+struct Compared {
+    doc: u32,
+    /// The read in flight.
+    base: Option<u32>,
+    /// The hash of the text the editor was told last.
+    told: Option<u64>,
+}
+
+/// Bytes of a file compared at most: an event's output holds 1 MiB.
+const BASE_MAX: usize = 900 << 10;
 
 /// The status read's step.
 #[derive(Default, Clone, Copy, PartialEq, Eq)]
@@ -56,15 +73,13 @@ enum Read {
     Status(u32),
 }
 
-/// A tab in flight: `head` is the base, the diff or the revision's text; `work` the working
-/// file (a design file's semantic diff only).
+/// A tab in flight.
 struct Tab {
     rel: String,
     title: String,
     /// What the body is made of.
     kind: Body,
     head: Part,
-    work: Part,
 }
 
 /// A tab's body.
@@ -72,8 +87,6 @@ struct Tab {
 enum Body {
     /// `head` as it is (a text diff, a revision).
     Text,
-    /// The semantic diff of `head` (the base) against `work`.
-    Semantic,
     /// An added or untracked file: its working text (`head`) after a note.
     Added,
 }
@@ -131,6 +144,9 @@ pub fn on_event(b: &Backend, extra: &str, ev: Event<'_>, host: &Host, out: &mut 
                 start_read(b, s, host);
             }
             Event::Saved { .. } => start_read(b, s, host),
+            Event::DocOpened { .. } | Event::DocClosed { .. } => {
+                compare_open(b, s, host, out, false);
+            }
             Event::Command { name, args } => {
                 match name.strip_prefix(n).and_then(|c| c.strip_prefix('.')) {
                     Some("show") => {
@@ -218,8 +234,18 @@ fn io_done(
         }
         Read::Idle | Read::Root(_) | Read::Status(_) => {}
     }
+    if let Some(c) = s.open.iter_mut().find(|c| c.base == Some(h)) {
+        c.base = None;
+        let told = format::fnv1a64(format::FNV_OFFSET, bytes);
+        if status == 0 && bytes.len() <= BASE_MAX && c.told != Some(told) {
+            let label = format!("since the last commit ({})", b.title);
+            out.compare(c.doc, &label, &lossy(bytes));
+            c.told = Some(told);
+        }
+        return true;
+    }
     let mut taken = false;
-    for part in (s.tab.iter_mut().flat_map(|t| [&mut t.head, &mut t.work])).chain(
+    for part in (s.tab.iter_mut().map(|t| &mut t.head)).chain(
         s.blame
             .iter_mut()
             .flat_map(|a| [&mut a.revs, &mut a.log, &mut a.work]),
@@ -229,7 +255,7 @@ fn io_done(
             taken = true;
         }
     }
-    finish_tab(b, s, host, out);
+    finish_tab(b, s, out);
     finish_blame(b, s, host, out);
     taken
 }
@@ -249,13 +275,59 @@ fn set_rows(
         s.note = note.to_owned();
         show(b, s, out);
     }
+    compare_open(b, s, host, out, true);
     if std::mem::take(&mut s.again) {
         start_read(b, s, host);
     }
 }
 
-/// Starts row `arg`'s diff: a deleted file's at once; an added or untracked file's working
-/// text; a design file's base and working text; another file's text diff.
+/// `bytes` as text. A sound one costs a check: the lossy walk takes some 200 instructions a byte,
+/// and an event has 100 million (a 400 KB file ran out).
+fn lossy(bytes: &[u8]) -> Cow<'_, str> {
+    std::str::from_utf8(bytes).map_or_else(|_| String::from_utf8_lossy(bytes), Cow::Borrowed)
+}
+
+/// Whether the editor draws the file at `rel`.
+fn is_design(rel: &str) -> bool {
+    DESIGN.iter().any(|e| rel.ends_with(e))
+}
+
+/// Has the editor compare every open design file that changed with its base text, and no other.
+/// `again`: the base of those it compares already may be another now (a commit), so it is read
+/// once more.
+fn compare_open(b: &Backend, s: &mut State, host: &Host, out: &mut Out, again: bool) {
+    let docs = host.len(Table::Docs).and_then(|n| {
+        let ids = host.column::<u32>(Table::Docs, col::docs::HANDLE, 0..n)?;
+        Ok(ids
+            .into_iter()
+            .zip(host.strings(Table::Docs, col::docs::PATH, 0..n)?))
+    });
+    let Ok(docs) = docs else { return };
+    let mut had = std::mem::take(&mut s.open);
+    for (doc, rel) in docs {
+        let was = had.iter().position(|c| c.doc == doc);
+        let was = was.map(|i| had.swap_remove(i));
+        if !is_design(&rel) || !s.rows.iter().any(|(m, r)| *m == 'M' && *r == rel) {
+            if was.is_some_and(|c| c.told.is_some()) {
+                out.compare(doc, "", "");
+            }
+            continue;
+        }
+        let read = again || was.is_none();
+        let mut c = was.unwrap_or(Compared {
+            doc,
+            base: None,
+            told: None,
+        });
+        if read && let Part::Wait(h) = run(host, &fill(b.base, &rel, &s.prefix, "")) {
+            c.base = Some(h);
+        }
+        s.open.push(c);
+    }
+}
+
+/// Starts row `arg`'s diff: a deleted file's at once; a design file on its own drawing; an added
+/// or untracked file's working text; another file's text diff.
 fn start_diff(b: &Backend, s: &mut State, host: &Host, out: &mut Out, arg: &str) {
     let Some((mark, rel)) = arg
         .parse::<usize>()
@@ -269,34 +341,32 @@ fn start_diff(b: &Backend, s: &mut State, host: &Host, out: &mut Out, arg: &str)
         );
         return;
     };
+    if mark != 'D' && is_design(&rel) {
+        out.command("file.open", &rel);
+        if mark == 'M' {
+            out.command("view.changes", "show");
+        }
+        return;
+    }
     let title = format!("{rel} (diff)");
-    let design = DESIGN.iter().any(|e| rel.ends_with(e));
-    let read = |host: &Host| host.fs_read(&rel).map_or(Part::None, Part::Wait);
-    let (kind, head, work) = match mark {
+    let (kind, head) = match mark {
         'D' => {
             out.text_tab(&title, "deleted from the working copy\n");
             return;
         }
-        'U' | 'A' => (Body::Added, read(host), Part::None),
-        _ if design => (
-            Body::Semantic,
-            run(host, &fill(b.base, &rel, &s.prefix, "")),
-            read(host),
+        'U' | 'A' => (
+            Body::Added,
+            host.fs_read(&rel).map_or(Part::None, Part::Wait),
         ),
-        _ => (
-            Body::Text,
-            run(host, &fill(b.diff, &rel, &s.prefix, "")),
-            Part::None,
-        ),
+        _ => (Body::Text, run(host, &fill(b.diff, &rel, &s.prefix, ""))),
     };
     s.tab = Some(Tab {
         rel,
         title,
         kind,
         head,
-        work,
     });
-    finish_tab(b, s, host, out);
+    finish_tab(b, s, out);
 }
 
 /// `vcs.show <rev> <path>`: the file at revision `rev` in a text tab.
@@ -313,51 +383,28 @@ fn start_show(b: &Backend, s: &mut State, host: &Host, out: &mut Out, args: &str
         title,
         kind: Body::Text,
         head,
-        work: Part::None,
     });
-    finish_tab(b, s, host, out);
+    finish_tab(b, s, out);
 }
 
-/// Opens the tab in flight once its parts landed; a design file whose sides do not both
-/// parse falls back to the text diff.
-fn finish_tab(b: &Backend, s: &mut State, host: &Host, out: &mut Out) {
+/// Opens the tab in flight once its text landed.
+fn finish_tab(b: &Backend, s: &mut State, out: &mut Out) {
     let Some(t) = &s.tab else { return };
-    if matches!(t.head, Part::Wait(_)) || matches!(t.work, Part::Wait(_)) {
+    if matches!(t.head, Part::Wait(_)) {
         return;
     }
     let Some(t) = s.tab.take() else { return };
-    let body = match (&t.head, &t.work) {
-        (Part::Got(0, text), _) if t.kind == Body::Added => {
-            format!(
-                "new file, not in the last revision\n\n{}",
-                String::from_utf8_lossy(text)
-            )
+    let body = match &t.head {
+        Part::Got(0, text) if t.kind == Body::Added => {
+            format!("new file, not in the last revision\n\n{}", lossy(text))
         }
-        (_, _) if t.kind == Body::Added => format!("new file\n\n{}: not readable\n", t.rel),
-        (Part::Got(_, head), Part::Got(_, work)) if t.kind == Body::Semantic => {
-            match (format::parse(head), format::parse(work)) {
-                (Ok(a), Ok(c)) => match format::diff_text(&a, &c) {
-                    d if d.is_empty() => "no semantic change (formatting only)\n".to_owned(),
-                    d => d,
-                },
-                _ => {
-                    let head = run(host, &fill(b.diff, &t.rel, &s.prefix, ""));
-                    s.tab = Some(Tab {
-                        kind: Body::Text,
-                        head,
-                        work: Part::None,
-                        ..t
-                    });
-                    return finish_tab(b, s, host, out);
-                }
-            }
+        _ if t.kind == Body::Added => format!("new file\n\n{}: not readable\n", t.rel),
+        Part::Got(0, text) if text.is_empty() => "no change\n".to_owned(),
+        Part::Got(0, text) => lossy(text).into_owned(),
+        Part::Got(_, err) => {
+            format!("{} failed: {}\n", b.program, lossy(err))
         }
-        (Part::Got(0, text), _) if text.is_empty() => "no change\n".to_owned(),
-        (Part::Got(0, text), _) => String::from_utf8_lossy(text).into_owned(),
-        (Part::Got(_, err), _) => {
-            format!("{} failed: {}\n", b.program, String::from_utf8_lossy(err))
-        }
-        (Part::None | Part::Wait(_), _) => format!("{} is not available\n", b.program),
+        Part::None | Part::Wait(_) => format!("{} is not available\n", b.program),
     };
     assert!(!body.is_empty(), "a tab has a body");
     out.text_tab(&t.title, &body.replace('\0', ""));

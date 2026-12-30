@@ -61,6 +61,15 @@ pub fn pane(b: &Backend, rows: &[(char, String)], note: &str) -> String {
         &format!("Source control: the project's changed files ({title})"),
     );
     let _ = writeln!(t, "\n  icon \"{ICON}\"\n  style activity-button");
+    if !rows.is_empty() {
+        let _ = writeln!(
+            t,
+            "node activity.scm.count label\n  parent activity\n  order {}\n  label {}\n  \
+             tooltip \"Files changed since the last commit\"\n  style activity-count",
+            ICON_ORDER + 1,
+            rows.len()
+        );
+    }
     t.push_str("node scm.pane panel\n  style dock-pane\n");
     t.push_str("node scm.head panel\n  parent scm.pane\n  style tree-line\n");
     t.push_str("node scm.count label\n  parent scm.head\n  label ");
@@ -97,10 +106,20 @@ pub fn pane(b: &Backend, rows: &[(char, String)], note: &str) -> String {
             t,
             "node scm.mark.{k} label\n  parent scm.line.{k}\n  label {mark}"
         );
-        t.push_str("  style scm-mark\n");
+        let _ = writeln!(t, "  style {}", mark_style(*mark));
     }
     assert!(t.ends_with('\n'));
     t
+}
+
+/// The style of marker `mark`: added green, deleted red, changed amber.
+fn mark_style(mark: char) -> &'static str {
+    match mark {
+        'A' | 'U' => "tree-mark-add",
+        'D' => "tree-mark-del",
+        'M' | 'R' => "tree-mark-mod",
+        _ => "scm-mark",
+    }
 }
 
 /// The `explorer` annotation set: one `mark <path> info <marker>` per row (plugin-abi §7), so

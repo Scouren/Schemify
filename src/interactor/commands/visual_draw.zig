@@ -7,9 +7,8 @@
 //! The decor rows carry no scene object (owner `NONE`, as the junction dots), so a pick never
 //! hits them and the next scene build drops them. A ghost is the old object's own primitives,
 //! copied out of a scene of the old version onto the ghost layer. Texts are ASCII.
-//! Changed objects are recoloured by marks (`tint`); one with no markable primitive (a label)
-//! is boxed. ponytail: no hover tooltip (the changes list rows carry it). Allocation failure
-//! is the only error.
+//! Changed objects are recoloured (`tint`); one that draws nothing is boxed. ponytail: no hover
+//! tooltip (the changes list rows carry it). Allocation failure is the only error.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -139,8 +138,7 @@ pub fn decorate(in: Input) !void {
 }
 
 /// Marks added or relocated shapes with the addition color, property changes with the edit
-/// color (marks over the scene's rows; labels cannot be marked). Returns
-/// which scene objects got a mark; the rest (texts only) are boxed instead.
+/// color. Returns which scene objects took it; the rest are boxed instead.
 fn tint(a: Allocator, in: Input) ![]const bool {
     assert(in.objs.len == in.diff.len());
     const n = in.sc.objs.len();
@@ -161,6 +159,13 @@ fn tint(a: Allocator, in: Input) ![]const bool {
         try in.tint.push(in.gpa, @fromBackingInt(k), @intCast(row), color[own]);
         marked[own] = true;
     };
+    // A text is no mark's: its row goes to the layer of that colour.
+    const on = in.sc.prims.texts.labels.items(.layer);
+    for (in.sc.owner[5].items, on) |own, *l| {
+        if (own >= n or color[own] == 0) continue;
+        l.* = if (color[own] == in.colors[0]) layer.DIFF_ADD else layer.DIFF_MOD;
+        marked[own] = true;
+    }
     return marked;
 }
 

@@ -117,6 +117,7 @@ pub const Options = struct {
     hidden: u22 = 0,
     fill: bool = true,
     symbol_text: bool = true,
+    show_changes: bool = true,
     show_symbols: u2 = 0,
     crosshair: bool = false,
     crosshair_px: u16 = 0,

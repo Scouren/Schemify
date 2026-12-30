@@ -16,6 +16,7 @@
 | `hidden` | number in [0, 4194303] | `0` | Hidden canvas layers, bit `l` for layer `l`. |
 | `fill` | boolean | `true` | Filled layers are drawn filled. |
 | `symbol_text` | boolean | `true` | Texts inside symbol instances are drawn. |
+| `show_changes` | boolean | `true` | What changed since the last commit is drawn in green and red (a version-control plugin says it). |
 | `show_symbols` | `"graphics"`, `"cell_boxes"`, `"boxes"` | `"graphics"` | Instances as their symbol graphics, boxes for schematic cells, or boxes for all. |
 | `crosshair` | boolean | `false` | Crosshair at the snapped pointer. |
 | `crosshair_px` | number in [0, 10000] | `0` | Crosshair half-size in pixels; 0 spans the canvas. |

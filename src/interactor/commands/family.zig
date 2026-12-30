@@ -477,6 +477,7 @@ pub fn family(c: Cmd) Family {
         .accept_change,
         .reject_change,
         .diff_view,
+        .changes,
         => .visual,
         .check_updates,
         => .check_updates,

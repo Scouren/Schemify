@@ -3,11 +3,10 @@
 //! folders and files), PDK (kit libraries, the technology map, kit folders inside the project),
 //! LIBRARIES (the rest), then the active cell's OUTLINE and NETS. Search: the query and hits.
 //!
-//! A cell row `explorer.row.<r>` runs `file.open` (the active document's row checked, a
-//! staged document not shown marked `●`, else a plugin's mark); a file row
-//! `explorer.file.<k>` runs `explorer.file`; outline, net and hit rows run
-//! `explorer.pick`. Pure: tables in, records out; `scratch` (the frame's arena) holds the
-//! row order and the labels.
+//! A cell row `explorer.row.<r>` runs `file.open` (the active document's row checked; at its edge
+//! what the agent changes of it, else `●` for another's staged edit, and a plugin's mark); a file
+//! row `explorer.file.<k>` runs `explorer.file`; outline, net and hit rows run `explorer.pick`.
+//! Pure: tables in, records out; `scratch` (the frame's arena) holds the row order and the labels.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -17,6 +16,7 @@ const doc = @import("../../entity/doc/doc.zig");
 const panes = @import("../../entity/panes/panes.zig");
 const editor = @import("../../interactor/commands/editor.zig");
 const rec = @import("records.zig");
+const marks = @import("explorer_marks.zig");
 const fmt = rec.fmt;
 const Editor = editor.Editor;
 const shell = editor.shell;
@@ -332,7 +332,7 @@ fn chevronRow(w: *Writer, a: Allocator, c: Chevron) Error!void {
     for (0..c.depth) |d| {
         try rec.panel(w, try fmt(a, "{s}.indent.{d}", .{ id, d }), line, "tree-indent");
     }
-    if (c.mark.len > 0) try markLabel(w, a, id, line, c.mark);
+    if (c.mark.len > 0) try marks.label(w, a, id, line, c.mark);
     const arrow = try fmt(a, "{s}.arrow", .{id});
     if (c.bare) try rec.panel(w, arrow, line, "tree-arrow") else {
         try rec.node(w, arrow, "button", line);
@@ -345,21 +345,6 @@ fn chevronRow(w: *Writer, a: Allocator, c: Chevron) Error!void {
     try rec.attr(w, "label", c.name);
     if (c.cmd.len > 0) try rec.attr(w, "command", c.cmd);
     try rec.attr(w, "style", c.style);
-}
-
-/// Row `id`'s dim text `mark`, at the right edge of its `line`.
-fn markLabel(
-    w: *Writer,
-    a: Allocator,
-    id: []const u8,
-    line: []const u8,
-    mark: []const u8,
-) Error!void {
-    assert(mark.len > 0);
-    try rec.node(w, try fmt(a, "{s}.mark", .{id}), "label", line);
-    try rec.attr(w, "label", mark);
-    try rec.attr(w, "style", "tree-mark");
-    try rec.attr(w, "order", "1");
 }
 
 /// What the cell rows of one group need besides the rows.
@@ -387,16 +372,16 @@ const Ctx = struct {
         } else false;
         for (rows[0..@min(rows.len, X.ROWS_MAX)]) |row| {
             const rel = try cellRel(a, p, row.r);
-            // Staged edits waiting in a document not on screen: a dot, before a badge.
-            const staged = c.active != row.r and
+            const at = try fmt(a, "{s}{s}", .{ x.tree.cells_in, rel });
+            const mine = p.cells.rows.items(.lib)[row.r] == 0;
+            const agent = if (mine) x.agent.mark(at) else null;
+            // Staged edits that are not the agent's: a dot, before a badge.
+            const staged = agent == null and
                 if (p.openHandle(row.r)) |h| p.stages(h).len > 0 else false;
             // The row is the cell's bare name: its group says the kind, and a folder that tells
             // two cells apart goes dim on the right (into the tooltip where a mark has its place).
             const dir = p.strings.get(dirs[row.r]);
-            const badge = if (p.cells.rows.items(.lib)[row.r] == 0)
-                x.badges.mark(try fmt(a, "{s}{s}", .{ x.tree.cells_in, rel }))
-            else
-                null;
+            const badge = if (mine) x.badges.mark(at) else null;
             const folder: ?[]const u8 = if ((g < 2 or mixed) and dir.len > 0) dir else null;
             const wrong = c.e.session.problem(p.cells.rows.items(.lib)[row.r], rel);
             const mark: ?[]const u8 = if (staged)
@@ -413,11 +398,18 @@ const Ctx = struct {
                 .name = stem,
                 .cmd = "file.open",
                 .mark = mark,
+                .agent = agent,
+                .on = c.active == row.r,
             });
             try rec.attr(w, "input", MENU);
             const own = g < 2 or g >= X.KIT0;
             const file = if (own) rel else try fmt(a, "{s}:{s}", .{ name, rel });
-            const tip = if (wrong) |why| try fmt(a, "{s}: {s}", .{ file, why }) else file;
+            const tip = if (wrong) |why|
+                try fmt(a, "{s}: {s}", .{ file, why })
+            else if (agent) |n|
+                try fmt(a, "{s}\nThe agent's changes wait for you: {s}", .{ file, n })
+            else
+                file;
             try rec.attr(w, "tooltip", tip);
             if (c.active == row.r) try rec.attr(w, "checked", "1");
             if (wrong != null and !staged) try w.print("set {s}.mark style tree-bad\n", .{id});
@@ -464,6 +456,10 @@ const Leaf = struct {
     name: []const u8,
     cmd: []const u8,
     mark: ?[]const u8 = null,
+    /// How much the agent changes of it.
+    agent: ?[]const u8 = null,
+    /// The one on the canvas.
+    on: bool = false,
 };
 
 /// Writes leaf row `l`. The button is written last, so a caller's attribute lines land on it.
@@ -471,15 +467,17 @@ fn markedRow(w: *Writer, a: Allocator, l: Leaf) Error!void {
     assert(l.id.len > 0);
     assert(l.cmd.len > 0);
     var parent = l.parent;
-    if (l.mark) |m| {
+    const marked = l.mark != null or l.agent != null;
+    if (marked) {
         parent = try fmt(a, "{s}.line", .{l.id});
-        try rec.panel(w, parent, l.parent, "tree-line");
-        try markLabel(w, a, l.id, parent, m);
+        try rec.panel(w, parent, l.parent, if (l.on) "tree-line-on" else "tree-line");
+        if (l.agent) |x| try marks.agent(w, a, l.id, parent, x);
+        if (l.mark) |m| try marks.label(w, a, l.id, parent, m);
     }
     try rec.node(w, l.id, "button", parent);
     try rec.attr(w, "label", try fmt(a, "{s}{s}", .{ PADS[l.depth], l.name }));
     try rec.attr(w, "command", l.cmd);
-    try rec.attr(w, "style", if (l.mark == null) "tree-row" else "tree-fill");
+    try rec.attr(w, "style", if (marked) "tree-fill" else "tree-row");
 }
 
 /// Project file `k` (`Tree.file`), not a cell, at `depth`: `rel` from the root, shown as
@@ -495,6 +493,7 @@ fn fileRow(w: *Writer, a: Allocator, e: *const Editor, f: File) Error!void {
         .name = f.name,
         .cmd = "explorer.file",
         .mark = e.explorer.badges.mark(f.rel),
+        .agent = e.explorer.agent.mark(f.rel),
     });
 }
 

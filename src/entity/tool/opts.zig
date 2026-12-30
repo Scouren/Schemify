@@ -81,6 +81,7 @@ pub const EditOpts = struct {
     variable_width: bool = false,
     dim: u8 = 0,
     symbol_text: bool = true,
+    show_changes: bool = true,
     show_symbols: u2 = 0,
     export_color: bool = true,
     export_transparent: bool = false,

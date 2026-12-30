@@ -235,6 +235,7 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
         if (e.sim.rv.watched.items.len > 0) 100 else null,
         if (e.status().len > 0 and !working(e)) statusLeft(e) else null,
         e.notice.left(e.now_ms),
+        e.visual.left(e.now_ms),
     };
     var out: ?u32 = null;
     for (all) |w| if (w) |v| {

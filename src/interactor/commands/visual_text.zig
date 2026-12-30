@@ -66,6 +66,50 @@ pub fn label(a: Allocator, d: *const DocDiff, i: usize) Allocator.Error![]u8 {
     return out.items;
 }
 
+/// Whether a change of a `k` changes the circuit, and not only its drawing.
+pub fn electrical(k: @FieldType(doc.Target, "kind")) bool {
+    return switch (k) {
+        .wire, .line, .rect, .arc, .circle, .poly, .stext, .text, .shape, .header => false,
+        else => true,
+    };
+}
+
+/// How many objects of the circuit `d` adds, removes and changes; of a redraw alone, how many it
+/// changes. A net's name that goes in one place and comes in another is drawn anew, no more.
+pub fn tally(d: *const DocDiff) [3]u32 {
+    var n: [3]u32 = @splat(0);
+    for (d.change, d.kind, 0..) |c, k, i| {
+        if (!electrical(k) or c == .moved or redrawn(d, i)) continue;
+        n[@min(@backingInt(c), 2)] += 1;
+    }
+    if (std.mem.eql(u32, &n, &.{ 0, 0, 0 })) n[2] = @intCast(d.len());
+    return n;
+}
+
+// ponytail: each name row against every other; a set of the names when a diff has thousands.
+fn redrawn(d: *const DocDiff, i: usize) bool {
+    if (d.kind[i] != .label and d.kind[i] != .port) return false;
+    const other: ObjChange = switch (d.change[i]) {
+        .added => .removed,
+        .removed => .added,
+        else => return false,
+    };
+    for (d.change, d.kind, 0..) |c, k, j| {
+        if (c != other or (k != .label and k != .port)) continue;
+        if (std.mem.eql(u8, name(d, i), name(d, j))) return true;
+    }
+    return false;
+}
+
+/// `+1 -2 ~3`, without what there is none of; "" for no change.
+pub fn counted(a: Allocator, n: [3]u32) Allocator.Error![]const u8 {
+    var out: std.ArrayList(u8) = .empty;
+    for (n, "+-~") |x, c| {
+        if (x > 0) try out.print(a, "{s}{c}{d}", .{ if (out.items.len > 0) " " else "", c, x });
+    }
+    return out.items;
+}
+
 /// What a person calls row `i`: an instance's `name`, a label's or a port's net, else its key.
 pub fn name(d: *const DocDiff, i: usize) []const u8 {
     const rec = d.new[i] orelse d.old[i] orelse return d.key[i];

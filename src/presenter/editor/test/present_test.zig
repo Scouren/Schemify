@@ -370,7 +370,24 @@ test "the Explorer keeps the project, the kit and the other libraries apart" {
     var m: root.Model = .init(gpa);
     defer m.deinit();
     _ = try e.docks.open(gpa, e.panes, "explorer");
+    const B = panes.explorer;
+    try e.explorer.badges.set(gpa, &.{.{ "mos.shprim", "M" }}, B.BADGE_CHARS_MAX);
+    try e.explorer.agent.set(gpa, &.{.{ "mos.shprim", "+12 -3" }}, B.AGENT_CHARS_MAX);
     const a = try present(&shell, &e, &m);
+    // What the agent changes of a file and its version-control letter, each in its colour, on the
+    // project's own row and no other library's cell of that name.
+    for ([_][3][]const u8{
+        .{ "agent.0", "+12", "tree-add" },
+        .{ "agent.1", "-3", "tree-del" },
+        .{ "mark", "M", "tree-mark-mod" },
+    }) |x| {
+        const want = try std.fmt.allocPrint(gpa, ".{s} label\n  parent explorer.row.0.line\n" ++
+            "  label \"{s}\"\n  style \"{s}\"\n", .{ x[0], x[1], x[2] });
+        defer gpa.free(want);
+        try t.expect(has(a, want));
+        try t.expectEqual(@as(usize, 1), std.mem.count(u8, a, x[2]));
+    }
+    try t.expect(has(a, "set activity.agent.count label \"1\"\n"));
     // Section headings and group headings, top to bottom.
     var at: usize = 0;
     var buf: [64]u8 = undefined;

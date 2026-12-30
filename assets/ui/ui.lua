@@ -74,6 +74,8 @@ return {
   -- under a header (dock-bar, dock-title, dock-button) and removes a hidden dock.
   { "style", "body", dir = "row", grow = 1, stretch = 1 },
   { "style", "activity", bg = "d9d9d9", dir = "column", width = 44, pad = 0, pad_y = 4, gap = 0 },
+  { "style", "activity-count", width = 44, height = 13, font = 10, align = "center",
+    fg = "005fb8" },
   { "style", "activity-button", pad = 12, height = 40, width = 44, hover_bg = "ececec",
     active_bg = "c3c3c3", radius = 0, mark = 2 },
   { "style", "dock-hsplit", bg = "a0a0a0", hover_bg = "3874d8", dir = "row", grow = 1, stretch = 1 },
@@ -96,6 +98,7 @@ return {
     active_bg = "f4f4f4" },
   { "style", "tree-row", pad = 6, height = 23, hover_bg = "ececec", active_bg = "c3c3c3" },
   { "style", "tree-line", dir = "row", gap = 0 },
+  { "style", "tree-line-on", dir = "row", gap = 0, bg = "c3c3c3" },
   { "style", "tree-fill", pad = 6, height = 23, grow = 1, hover_bg = "ececec",
     active_bg = "c3c3c3" },
   { "style", "search-top", dir = "column", pad = 12, pad_y = 4, gap = 6 },
@@ -111,6 +114,13 @@ return {
   { "style", "tree-arrow", pad = 0, width = 16, height = 23 },
   { "style", "tree-mark", fg = "555555", font = 11, pad = 16, height = 23, max_share = 60 },
   { "style", "tree-bad", fg = "a04000", font = 11, pad = 16, height = 23 },
+  -- What a version-control system says of a file, and how much the agent changes of it.
+  { "style", "tree-mark-add", fg = "107010", font = 11, pad = 16, height = 23 },
+  { "style", "tree-mark-del", fg = "b00020", font = 11, pad = 16, height = 23 },
+  { "style", "tree-mark-mod", fg = "9a5b00", font = 11, pad = 16, height = 23 },
+  { "style", "tree-add", fg = "107010", font = 11, pad = 3, height = 23 },
+  { "style", "tree-del", fg = "b00020", font = 11, pad = 3, height = 23 },
+  { "style", "tree-mod", fg = "9a5b00", font = 11, pad = 3, height = 23 },
 
   -- --- end ui-shell dock rows ---
   -- ===== ui-chat: the agent chat (the `agent` pane) =======
@@ -458,6 +468,7 @@ return {
   { "style", "status-say", max_share = 100 },
   { "style", "status-refused", fg = "905000", max_share = 100 },
   { "style", "status-staged", fg = "107010" },
+  { "style", "status-changes", hover_bg = "c9c9c9", border = 0, pad = 6, height = 20, font = 12 },
   { "style", "status-agent", fg = "9a5b00", hover_bg = "c9c9c9", border = 0, pad = 6, height = 20,
     font = 12 },
   { "style", "status-right", fg = "404040", pad = 4 },
@@ -754,6 +765,8 @@ return {
     label = "Layers…", command = "view.show_hide.visible_layers" },
   { "node", "view.show_hide.symbol_text", "item", parent = "menu.view.show_hide",
     label = "Text in symbols", command = "view.show_hide.symbol_text", checked = 0 },
+  { "node", "view.changes", "item", parent = "menu.view.show_hide",
+    label = "Changes since the last commit", command = "view.changes", checked = 0 },
   { "node", "view.show_hide.draw_grid_axes", "item", parent = "menu.view.show_hide",
     label = "Axes", command = "view.show_hide.draw_grid_axes", checked = 0 },
   { "node", "view.show_hide.show_toolbar", "item", parent = "menu.view.show_hide",
@@ -1147,6 +1160,8 @@ return {
     command = "view.pane.agent", tooltip = "Agent (Ctrl+Shift+L)",
     icon = "M8 2 L9.33 5.33 L12.66 6.67 L9.33 8 L8 11.34 L6.67 8 L3.34 6.67 L6.67 5.33 Z",
     style = "activity-button" },
+  { "node", "activity.agent.count", "label", parent = "activity", order = 71,
+    tooltip = "Files the agent changed that wait for you", style = "activity-count" },
   { "node", "activity.spacer", "panel", parent = "activity", order = 90, style = "spacer" },
 
   -- The account button is the core's (`core.account.bar`, order 100: its menu and status badge).
@@ -1236,6 +1251,9 @@ return {
 
   -- ui-shell (area A): the mockup's status segments. The core sets their text (staged edits,
   -- the active PDK and version, the remote simulator host) or removes them.
+  { "node", "status.changes", "button", parent = "status", command = "view.changes.bar",
+    tooltip = "What changed in this file since the last commit: green is new, red is gone. Click for Before and After.",
+    style = "status-changes" },
   { "node", "status.staged", "label", parent = "status", style = "status-staged" },
   { "node", "status.spacer", "panel", parent = "status", style = "spacer" },
   { "node", "status.agent", "button", parent = "status", command = "view.pane.agent",

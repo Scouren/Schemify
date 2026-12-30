@@ -12,6 +12,7 @@ const harness = @import("../harness/harness.zig");
 const doc = @import("../../entity/doc/doc.zig");
 const Chat = @import("chat.zig").Chat;
 const staged = @import("staged.zig");
+const words = editor.visual_cmd.text;
 
 const Editor = editor.Editor;
 const DocDiff = doc.docdiff.DocDiff;
@@ -29,7 +30,13 @@ pub const NAME_MAX = 64;
 
 /// A card's lines (`chat.pane.Card.lines`), how many objects they leave out, and whether one of
 /// those is part of the circuit.
-pub const Lines = struct { text: []u8 = &.{}, more: u32 = 0, cut: bool = false };
+pub const Lines = struct {
+    text: []u8 = &.{},
+    more: u32 = 0,
+    cut: bool = false,
+    /// `visual_text.tally`.
+    tally: [3]u32 = @splat(0),
+};
 
 /// What document `h` becomes with stage `id` (and those it stands on), in words, in the frame's
 /// arena; none when it applies no more.
@@ -41,7 +48,9 @@ pub fn lines(e: *Editor, h: DocHandle, id: u16) Allocator.Error!Lines {
     };
     defer got.doc.deinit(e.gpa);
     defer got.diff.deinit(e.gpa);
-    return said(a, &got.diff);
+    var out = try said(a, &got.diff);
+    out.tally = words.tally(&got.diff);
+    return out;
 }
 
 fn said(a: Allocator, d: *const DocDiff) Allocator.Error!Lines {
@@ -50,7 +59,7 @@ fn said(a: Allocator, d: *const DocDiff) Allocator.Error!Lines {
     var more: u32 = 0;
     var whole = true;
     for (0..d.len()) |i| {
-        if (!electrical(d.kind[i])) continue;
+        if (!words.electrical(d.kind[i])) continue;
         if (n == LINES_MAX) {
             more += 1;
             continue;
@@ -106,14 +115,6 @@ pub fn steps(e: *Editor, h: DocHandle, ids: []const u16) Allocator.Error![]u8 {
 pub fn trimMark(label: []const u8) []const u8 {
     const mark = harness.checkpoint.AGENT_MARK;
     return if (std.mem.endsWith(u8, label, mark)) label[0 .. label.len - mark.len] else label;
-}
-
-/// Whether a record of kind `k` is part of the circuit, not of its drawing.
-fn electrical(k: @FieldType(doc.Target, "kind")) bool {
-    return switch (k) {
-        .wire, .line, .rect, .arc, .circle, .poly, .stext, .text, .shape, .header => false,
-        else => true,
-    };
 }
 
 /// Row `i` of `d` as a line; whether all that changes of it is in the line.

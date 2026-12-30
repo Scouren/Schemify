@@ -19,13 +19,25 @@ They ship inside the app as pinned built-ins, the same way as gmid and interop. 
 | What the person sees | The hook | The git plugin's use |
 |---|---|---|
 | The Source control pane and its icon | A `ui` contribution: `pane scm "Source control" dock left size 240`, the content node `scm.pane`, and `node activity.scm button` with `parent activity` and `order 30` (the icon bar leaves that slot free). | Rows `scm.row.<k>` that run `git.diff.<k>`. |
-| A letter after a changed file in the Explorer | `contribute annotations explorer` with `mark <project path> <severity> <text>`. | `mark ota.shcomp info M` |
-| A diff, a log or a file at a revision | The `text <title>` record (`Out::text_tab`): a read-only tab that this plugin owns. | `ota.shcomp (diff)` |
+| How many files changed, under the icon | `node activity.scm.count label` with `parent activity`, `order 31` and `style activity-count`. | The number of rows; no node when there are none. |
+| A letter after a changed file in the Explorer | `contribute annotations explorer` with `mark <project path> <severity> <text>`. The editor draws `A` and `U` green, `D` red, `M` and `R` amber. | `mark ota.shcomp info M` |
+| What changed in an open design file, drawn on it: new is green, gone is red | The `compare <doc> <label>` record (`Out::compare`) with the file's text at the last commit; an empty text takes it away. | Sent when a changed file opens and after each status read. |
+| A diff of any other file, a log or a file at a revision | The `text <title>` record (`Out::text_tab`): a read-only tab that this plugin owns. | `ota.shcomp (diff)` |
 | Running the VCS program | The `spawn:<program>` grant and `Host::spawn`. The result arrives as `Event::IoDone`. | `git status --porcelain=v1 -z`, `git show`, `git blame --porcelain` |
-| A design file's changes, object by object | `schemify_format::diff_text(old, new)`, linked into the guest. | The `HEAD` text compared with the working file. |
 | An action the person starts | A `commands` contribution. Running `<name>.<word>` passes `<word>` as the argument. | `git.refresh`, `git.diff`, `git.setup` |
 
 Only one plugin should declare the pane `scm` and the icon `activity.scm`. If a second one declares them, it overrides the first (D8: the plugin loaded last wins).
+
+### Changes on the drawing
+
+A plugin's `compare` lies over the drawing while the person goes on editing it, and each edit is compared
+again. The status bar says how much changed; a click there opens the bar with **Before**, **After** and the
+list of changes. View > Show > **Changes since the last commit** turns the colours off and on for every file
+(the option `show_changes`), so a plugin sends the text whether they show or not. To open a file with its
+bar, run `file.open` with its path and then `view.changes` with `show`.
+
+Keep the text small to handle: an event may use 100 million instructions, and its output holds 1 MiB.
+`schemify_vcs` compares files up to 900 KB.
 
 ## The `vcs.*` convention
 
