@@ -73,9 +73,6 @@ pub const Sources = struct {
     specs: []const packages.PackSpec,
     paths: ?*const packages.Paths = null,
     pydirs: []const []const u8 = &.{},
-    /// Shipped plugin directories (under a Python directory) that need no spec: the ones the core
-    /// reaches by capability (the `draw` tool).
-    always: []const []const u8 = &.{},
     /// The netlist engine too (`run/engine.zig`): the app's own child, which is no package.
     engine: bool = false,
     /// More paths every child's sandbox reads (the simulator grammars the user configured).
@@ -102,7 +99,7 @@ pub fn processes(
         if (s.project) continue;
         const shipped = if (packages.builtinOf(s)) |b| b.shipped else "";
         const got = if (shipped.len > 0)
-            try shippedProcess(ctx, a, s.name, shipped, src)
+            try shippedProcess(ctx, a, s, shipped, src)
         else if (src.paths) |p|
             try installedProcess(ctx, a, s, p, src)
         else
@@ -119,21 +116,6 @@ pub fn processes(
                 try src.notes.append(a, note);
             },
         };
-    }
-    for (src.always) |dir| { // the ones that need no spec, named by their shipped dir
-        const suffix = "_plugin";
-        const name = if (std.mem.endsWith(u8, dir, suffix)) dir[0 .. dir.len - suffix.len] else dir;
-        const taken = for (out.items) |p| {
-            if (std.mem.eql(u8, p.name, name)) break true; // a spec already named it
-        } else false;
-        if (taken) continue;
-        const got = try shippedProcess(ctx, a, name, dir, src) orelse continue;
-        switch (got) {
-            .ok => |p| try out.append(a, p),
-            .err => |why| {
-                try src.notes.append(a, try std.fmt.allocPrint(a, "{s}: {s}", .{ name, why }));
-            },
-        }
     }
     if (src.engine) {
         const ro = try std.mem.concat(a, []const u8, &.{ src.ro, src.kit });
@@ -172,11 +154,12 @@ const Found = union(enum) { ok: Pkg, err: []const u8 };
 fn shippedProcess(
     ctx: *const platform.Context,
     a: Allocator,
-    name: []const u8,
+    spec: *const packages.PackSpec,
     shipped: []const u8,
     src: Sources,
 ) Allocator.Error!?Found {
     assert(shipped.len > 0);
+    const name = spec.name;
     for (src.pydirs) |py| {
         const dir = try std.fs.path.join(a, &.{ py, shipped });
         const manifest = try packages.sheets.manifestPath(ctx, a, dir);
@@ -188,18 +171,28 @@ fn shippedProcess(
         if (m.child == null and !m.extras.any()) {
             return .{ .err = "the shipped package has no child, skill or Python" };
         }
+        // All it asks for, or what the person's `grant` leaves of it.
+        var grants: std.ArrayList([]const u8) = .empty;
+        for (m.requested orelse &.{}) |g| {
+            if (spec.grant.len == 0 or holds(spec.grant, g)) try grants.append(a, g);
+        }
         return .{ .ok = try rowOf(ctx, a, name, src, .{
             .dir = dir,
             .pydir = py,
             .module = m.wasm,
             .child = m.child,
             .extras = m.extras,
-            .grants = m.requested orelse &.{},
+            .grants = grants.items,
             .trusted = true,
             .floored = false,
         }) };
     }
     return .{ .err = "the built-in is not installed (`zig build python`, share/schemify/python)" };
+}
+
+fn holds(list: []const []const u8, word: []const u8) bool {
+    for (list) |x| if (std.mem.eql(u8, x, word)) return true;
+    return false;
 }
 
 /// An installed package with a child, a skill or Python; null for any other.

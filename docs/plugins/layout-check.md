@@ -3,8 +3,8 @@
 The core's layout rows keep what only the core knows (blocks, gates, the cell's netlist, the
 person's program rows, evidence, recomputes). The programs and the layout code run in
 packages that declare they **provide a capability**. Core names no plugin. The built-in
-provider is the [Checks](https://github.com/Scouren/Checks) plugin (prefix `checks`, started with the app
-like cktImg; Python standard library only). A store package can
+provider is the [Checks](https://github.com/Scouren/Checks) plugin (prefix `checks`; Python standard
+library only). A store package can
 provide a capability instead. With no provider, every row below answers `no package provides
 <capability>: install one from the store`.
 

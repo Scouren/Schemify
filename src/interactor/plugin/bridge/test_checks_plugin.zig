@@ -1,5 +1,5 @@
 //! The built-in layout checks plugin (`checks_plugin`) through the bridge, started as the
-//! app starts it (`always`): it provides `layout.check` and `layout.view`, and a DRC request runs
+//! app starts it: it provides `layout.check` and `layout.view`, and a DRC request runs
 //! `klayout -b -r <script>` on a GDS and answers the evidence object. The run needs KLayout
 //! (`KLAYOUT` names it, else `klayout` on `PATH`); without it the answer says it is not installed.
 //! Skips without the Python bundle (`SCHEMIFY_SPRACK`).
@@ -38,9 +38,8 @@ test "the checks plugin provides layout.check and runs a KLayout DRC script on a
     defer b.destroy();
     var notes: std.ArrayList([]const u8) = .empty;
     const n = try b.enableProcesses(&ctx, a, root, .{
-        .specs = &.{},
+        .specs = &.{.{ .name = "checks", .source = .{ .builtin = "checks" } }},
         .pydirs = &.{py},
-        .always = &.{"checks_plugin"},
         .notes = &notes,
     });
     if (n == 0) {
@@ -101,9 +100,8 @@ test "with the kit readable, the plugin runs the kit's own sky130A DRC runset" {
     // As the app does: the directory holding the project's kit is readable in the sandbox.
     const kit_root = std.fs.path.dirname(kit).?;
     _ = try b.enableProcesses(&ctx, a, root, .{
-        .specs = &.{},
+        .specs = &.{.{ .name = "checks", .source = .{ .builtin = "checks" } }},
         .pydirs = &.{py},
-        .always = &.{"checks_plugin"},
         .kit = &.{kit_root},
         .notes = &notes,
     });

@@ -31,10 +31,10 @@ test "~/.ssh goes to the shipped checks alone, the kit to the children granted i
     const ctx: platform.Context = .{ .io = t.io, .gpa = gpa, .environ = &env };
     for ([_][2][]const u8{
         .{ "checks", "  grant read:PDK_ROOT\n" },
-        .{ "kit", "  grant read:PDK_ROOT\n" },
-        .{ "bare", "" },
+        .{ "gmid", "  grant read:PDK_ROOT\n" },
+        .{ "cktimg", "" },
     }) |p| {
-        const dir = try std.fmt.allocPrint(a, "{s}_plugin", .{p[0]});
+        const dir = packages.builtin.byName(p[0]).?.shipped;
         try tmp.dir.createDirPath(t.io, dir);
         const fmt = "schemify 1 project\n\nplugin {s} path pyshim.wasm\n  prefix {s}\n" ++
             "  child python3 plugin.py\n  grant spawn:python3\n{s}";
@@ -45,15 +45,19 @@ test "~/.ssh goes to the shipped checks alone, the kit to the children granted i
     var notes: std.ArrayList([]const u8) = .empty;
     var got: std.ArrayList(bridge.load.Pkg) = .empty;
     try bridge.load.processes(&ctx, a, .{
-        .specs = &.{},
+        .specs = &.{
+            .{ .name = "checks", .source = .{ .builtin = "checks" } },
+            .{ .name = "gmid", .source = .{ .builtin = "gmid" } },
+            .{ .name = "cktimg", .source = .{ .builtin = "cktimg" } },
+        },
         .pydirs = &.{try tmp.dir.realPathFileAlloc(t.io, ".", a)},
-        .always = &.{ "checks_plugin", "kit_plugin", "bare_plugin" },
         .ro = &.{"/g"},
         .kit = &.{"/kit"},
         .checks = &.{"/ssh"},
         .notes = &notes,
     }, &got);
     try t.expectEqual(@as(usize, 3), got.items.len);
+    try t.expectEqual(2, got.items[0].grants.len); // no `grant`: all it asks for
     const want = [_][]const []const u8{ &.{ "/g", "/kit", "/ssh" }, &.{ "/g", "/kit" }, &.{"/g"} };
     for (want, got.items) |x, p| {
         try t.expectEqual(x.len, p.child.?.ro.len);

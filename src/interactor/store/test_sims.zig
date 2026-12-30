@@ -58,10 +58,12 @@ const Fix = struct {
         f.b.io.ctx = &f.w.ctx;
         var notes: std.ArrayList([]const u8) = .empty;
         _ = try f.b.enableProcesses(&f.w.ctx, a, f.w.root, .{
-            .specs = &.{},
+            .specs = &.{
+                .{ .name = "simulators", .source = .{ .builtin = "simulators" } },
+                .{ .name = "checks", .source = .{ .builtin = "checks" } },
+            },
             .pydirs = &.{py},
             .engine = true,
-            .always = &.{ "simulators_plugin", "checks_plugin" },
             .notes = &notes,
         });
         if (notes.items.len > 0) {

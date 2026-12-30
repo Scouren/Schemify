@@ -626,9 +626,8 @@ test "the staged GDS review runs the local provider before an explicit Accept" {
     defer host.destroy();
     var notes: std.ArrayList([]const u8) = .empty;
     const installed = try host.enableProcesses(&ctx, a, w.root, .{
-        .specs = &.{},
+        .specs = &.{.{ .name = "checks", .source = .{ .builtin = "checks" } }},
         .pydirs = &.{py},
-        .always = &.{"checks_plugin"},
         .notes = &notes,
     });
     try t.expect(installed > 0);

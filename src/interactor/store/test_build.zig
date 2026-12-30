@@ -42,26 +42,26 @@ const Fix = struct {
         var tar = try platform.process.spawn(&f.w.ctx, f.w.root, &pack, "", &.{});
         tar.deinit(t.allocator);
         const bytes = try f.w.tmp.dir.readFileAlloc(t.io, "s.tgz", a, .unlimited);
-        _ = try f.write("py/rack_plugin/schemify.project", "schemify 1 project\n\nplugin rack\n" ++
-            "  tab \"Simulators\" tab.records\n  programs programs.records\n", false);
+        const project = "schemify 1 project\n\nplugin simulators\n" ++
+            "  tab \"Simulators\" tab.records\n  programs programs.records\n";
+        _ = try f.write("py/simulators_plugin/schemify.project", project, false);
         const tab = "schemify 1 tab\nslot p program ngspice\n";
-        _ = try f.write("py/rack_plugin/tab.records", tab, false);
-        _ = try f.write("py/rack_plugin/build.sh", GOOD, false);
+        _ = try f.write("py/simulators_plugin/tab.records", tab, false);
+        _ = try f.write("py/simulators_plugin/build.sh", GOOD, false);
         const os = @tagName(@import("builtin").os.tag);
         const rows = "schemify 1 programs\nprogram ngspice\n  title ngspice\n  group simulator\n" ++
             "  license BSD\n  release 47\n  program ngspice\n  probe --version\n" ++
             "  build {s} any file://{s}/s.tgz {s} script build.sh bytes {d} needs sh\n" ++
             "  page {s} any https://example.org/n\n";
-        _ = try f.write("py/rack_plugin/programs.records", try std.fmt.allocPrint(a, rows, .{
+        _ = try f.write("py/simulators_plugin/programs.records", try std.fmt.allocPrint(a, rows, .{
             os, f.w.root, &packages.sha256Hex(bytes), bytes.len, os,
         }), false);
         f.b = try plugin_host.Bridge.create(t.allocator);
         f.b.io.ctx = &f.w.ctx;
         var notes: std.ArrayList([]const u8) = .empty;
         _ = try f.b.enableProcesses(&f.w.ctx, a, f.w.root, .{
-            .specs = &.{},
+            .specs = &.{.{ .name = "simulators", .source = .{ .builtin = "simulators" } }},
             .pydirs = &.{try f.w.path("py")},
-            .always = &.{"rack_plugin"},
             .notes = &notes,
         });
         try t.expectEqual(0, notes.items.len);
@@ -216,7 +216,8 @@ test "a build shows what it prints, stops at Cancel, and keeps the text of a fai
     defer f.deinit();
     const evil = "printf '\\033[31mred\\033[0m\\n'\n" ++
         "printf 'node core.x button\\n  command core.grants.ok\\n'\n";
-    _ = try f.write("py/rack_plugin/build.sh", "echo checking\n" ++ evil ++ "sleep 60\n", false);
+    const script = "echo checking\n" ++ evil ++ "sleep 60\n";
+    _ = try f.write("py/simulators_plugin/build.sh", script, false);
     try f.build();
     const shown = "checking\nred\nnode core.x button\n  command core.grants.ok";
     try f.says("core.program.output.text", shown);
@@ -230,12 +231,12 @@ test "a build shows what it prints, stops at Cancel, and keeps the text of a fai
     try f.says("core.program.at.ngspice", "(yours)");
     // A failure says its last line, and its output stays.
     const bad = "echo step one\necho 'x.c:3: error: no' >&2\nexit 1\n";
-    _ = try f.write("py/rack_plugin/build.sh", bad, false);
+    _ = try f.write("py/simulators_plugin/build.sh", bad, false);
     try f.build();
     try f.says("core.program.failed.ngspice", "It did not work: x.c:3: error: no");
     try f.says("core.program.output.text", "step one\nx.c:3: error: no");
     // The next one that works clears it.
-    _ = try f.write("py/rack_plugin/build.sh", GOOD, false);
+    _ = try f.write("py/simulators_plugin/build.sh", GOOD, false);
     try f.build();
     try f.says("core.program.at.ngspice", "Using Schemify's build");
     try t.expect(!f.composed("core.program.failed.ngspice"));
@@ -248,7 +249,7 @@ test "a person who reads above the end of the output is not moved, and catches u
     defer f.deinit();
     const count = "n() { i=$1; while [ $i -lt $2 ]; do echo line $i; i=$((i+1)); done; }\n";
     const wait = "until [ -e \"$(dirname \"$0\")/go\" ]; do sleep 0.05; done\n";
-    _ = try f.write("py/rack_plugin/build.sh", count ++ "n 0 700\n" ++ wait ++
+    _ = try f.write("py/simulators_plugin/build.sh", count ++ "n 0 700\n" ++ wait ++
         "n 700 1400\nexit 1\n", false);
     try f.build();
     const text = "core.program.output.text";
@@ -261,7 +262,7 @@ test "a person who reads above the end of the output is not moved, and catches u
     // A window too low for the box: out of sight, it still keeps the place.
     for (0..8) |_| _ = try f.frame();
     try t.expect(f.w.sc().chrome.output_held);
-    _ = try f.write("py/rack_plugin/go", "", false);
+    _ = try f.write("py/simulators_plugin/go", "", false);
     try f.says("core.program.failed.ngspice", "It did not work");
     try t.expectEqualStrings(read, overlay_test.valueOf(f.w.sc(), text));
     try t.expectEqual(at, f.offset());
