@@ -138,7 +138,10 @@ fn push_text(out: &mut String, s: &str) {
     if s.is_empty() {
         out.push_str("\"\"");
     }
-    out.extend(s.chars().map(|c| if c.is_ascii_control() { ' ' } else { c }));
+    out.extend(
+        s.chars()
+            .map(|c| if c.is_ascii_control() { ' ' } else { c }),
+    );
 }
 
 #[cfg(test)]
