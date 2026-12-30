@@ -128,8 +128,9 @@ pub const Pack = struct {
         assert(p.marked.items.len <= p.shapes.len * 4);
     }
 
-    /// Appends the instance runs of `marks`' rows to `out` (the selection drawn again at a
-    /// move's offset). Cost O(marks).
+    /// The instance runs of `marks`' rows, in the scene's order and joined where they touch, in
+    /// `out`, which was empty (the selection drawn again at a move's offset). A run is a draw
+    /// call: everything selected is a few, not one a line and a letter. Cost O(marks log marks).
     pub fn runsOf(p: *const Pack, gpa: Allocator, marks: *const canvas.Marks, out: *std.ArrayList(lcgf.canvas.Range)) !void {
         assert(p.ready);
         const m = marks.rows.slice();
@@ -139,6 +140,25 @@ pub const Pack = struct {
             if (row >= runs.len or runs[row].n == 0) continue;
             out.appendAssumeCapacity(.{ .first = runs[row].first, .count = runs[row].n });
         }
+        const Range = lcgf.canvas.Range;
+        std.sort.pdq(Range, out.items, {}, struct {
+            fn before(_: void, a: Range, b: Range) bool {
+                return a.first < b.first;
+            }
+        }.before);
+        var n: usize = 0;
+        for (out.items) |r| {
+            const last = if (n > 0) &out.items[n - 1] else null;
+            // Marked twice, or right after the last one.
+            if (last != null and r.first <= last.?.first + last.?.count) {
+                last.?.count = @max(last.?.count, r.first + r.count - last.?.first);
+                continue;
+            }
+            out.items[n] = r;
+            n += 1;
+        }
+        out.shrinkRetainingCapacity(n);
+        assert(n <= m.len);
     }
 
     /// Packs every live row of `t` into a buffer sized for them plus slack.

@@ -95,9 +95,10 @@ pub fn present(m: *Model, gpa: Allocator, in: Input) !void {
     m.background = @byteSwap(in.palette.background);
     m.camera = cameraOf(in.cam, in.view);
     m.ranges = .{.{ .first = 0, .count = m.scene.shapes.len }};
-    m.ghost.clearRetainingCapacity();
+    // The runs hold while a move goes on: only its offset changes.
+    if (in.move == null or in.sel == null or moved or repacked) m.ghost.clearRetainingCapacity();
     if (in.move) |d| if (in.sel) |sel| {
-        try m.scene.runsOf(gpa, sel, &m.ghost);
+        if (m.ghost.items.len == 0) try m.scene.runsOf(gpa, sel, &m.ghost);
         var c = in.cam;
         c.cx -= d[0];
         c.cy -= d[1];

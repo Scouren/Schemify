@@ -236,3 +236,41 @@ test "marks of a bigger pack do not outlive a whole pack of a smaller table" {
     try p.mark(gpa, &.{&none});
     try testing.expectEqual(@as(usize, 0), p.marked.items.len);
 }
+
+test "a moved selection is drawn in as few runs as it has gaps, in the scene's order" {
+    var epochs: u64 = 0;
+    var prims: canvas.CanvasPrims = .{};
+    defer prims.deinit(gpa);
+    var r: Rng = .{ .s = 0x5eed };
+    for (0..200) |k| {
+        try appendOne(&prims, &r);
+        try prims.line(gpa, .{ .x0 = @intCast(k), .y0 = 0, .x1 = 0, .y1 = 10, .layer = 1 });
+    }
+    prims.stamp(&epochs);
+    var p: pack.Pack = .{};
+    defer p.deinit(gpa);
+    try p.pack(gpa, &prims, 0);
+    var out: std.ArrayList(lcgf.canvas.Range) = .empty;
+    defer out.deinit(gpa);
+    // Every line, marked last to first and one of them twice.
+    var all: canvas.Marks = .{};
+    defer all.deinit(gpa);
+    const lines: u32 = @intCast(p.runs[@backingInt(canvas.PrimKind.line)].items.len);
+    for (0..lines) |k| try all.push(gpa, .line, @intCast(lines - 1 - k), 0xff0000ff);
+    try all.push(gpa, .line, 7, 0xff0000ff);
+    try p.runsOf(gpa, &all, &out);
+    try testing.expectEqual(1, out.items.len);
+    var rows: u32 = 0;
+    for (p.runs[@backingInt(canvas.PrimKind.line)].items) |x| rows += x.n;
+    try testing.expectEqual(rows, out.items[0].count);
+    // Every second one: as many runs, none touching the next.
+    var some: canvas.Marks = .{};
+    defer some.deinit(gpa);
+    for (0..lines / 2) |k| try some.push(gpa, .line, @intCast(2 * k), 0xff0000ff);
+    out.clearRetainingCapacity();
+    try p.runsOf(gpa, &some, &out);
+    try testing.expectEqual(lines / 2, out.items.len);
+    for (out.items[0 .. out.items.len - 1], out.items[1..]) |a, b| {
+        try testing.expect(a.first + a.count < b.first);
+    }
+}
