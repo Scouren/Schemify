@@ -253,7 +253,8 @@ pub const Checked = struct {
     name: []const u8 = "",
     host: []const u8 = "",
     text: []const u8 = "",
-    result: enum { runs, works, fails } = .runs,
+    /// `missing`: there is no such file, which Save refuses too.
+    result: enum { runs, works, fails, missing } = .runs,
 };
 
 /// What a build of a package's script may touch here: its own two folders and no network, its own

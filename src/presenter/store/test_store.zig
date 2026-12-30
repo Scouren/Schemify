@@ -361,5 +361,5 @@ test "a page's simulator slots: the choice, the menu, the person's own and their
     text = try records(a, &e);
     try t.expect(has(text, "node core.program.f.grammar text_input\n"));
     try t.expect(!has(text, "core.program.f.kind")); // its name stays
-    try t.expect(has(text, "label \"It works\"\n  style \"core.slot-ok\"\n"));
+    try t.expect(has(text, "value \"It works\"\n  style \"core.slot-ok\"\n"));
 }

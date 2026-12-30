@@ -9,19 +9,19 @@ const lcgf = @import("lcgf");
 const ui = @import("../entity/ui/ui.zig");
 const editor = @import("../interactor/commands/editor.zig");
 const view = @import("../view/gui/gui.zig").ui;
+pub const tops = @import("tops.zig");
 const Screen = @import("../app.zig").Screen;
 
-/// The prefix of the properties form's nodes, its close button, which Escape presses, and the pane
-/// of its rows.
+/// The prefix of the properties form's nodes, and its close button, which Escape presses.
 const FORM = "props.form.";
 const FORM_CLOSE = FORM ++ "x";
-const FORM_BODY = FORM ++ "body";
 
 /// After the UI is presented: a command asked for the keyboard in a field
 /// (`dialogs.focus_next`, once its node is in the composed tables): the view's focus goes to it,
 /// editing the node's value.
 pub fn take(s: *Screen) void {
     assert(view.windowOf(&s.tables) != null);
+    tops.take(s);
     if (s.chrome.focus != .none and !reachable(s, s.chrome.focus)) {
         s.chrome.focus = .none;
         s.toolkit_focus = .none;
@@ -32,10 +32,6 @@ pub fn take(s: *Screen) void {
             const value = s.strings.get(s.tables.nodes.prop(.value)[i]);
             if (!std.mem.eql(u8, s.chrome.edit.text(), value)) s.chrome.setEdit(value);
         }
-    }
-    if (s.form_visit != s.ed.form.visit) {
-        s.form_visit = s.ed.form.visit;
-        if (s.strings.find(FORM_BODY)) |body| s.chrome.keep(body, 0); // another object's rows
     }
     const id = s.ed.dialogs.focus_next orelse return;
     const sym = s.strings.find(id) orelse return;

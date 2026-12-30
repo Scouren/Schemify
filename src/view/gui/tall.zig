@@ -9,8 +9,8 @@
 //! bottom stays at the bottom as rows are measured or added, and a pane opens at the bottom
 //! (a chat shows its newest message), and so do other rows in it (another `label`). A pane whose
 //! `value` names a node inside it goes to that node's row, once for each value, or to the match of
-//! find's words in that row (`Place.look`), unless that is in sight. One pane at a time keeps heights
-//! (`Heights.pane`); switching panes measures again.
+//! find's words in that row (`Place.look`), unless that is in sight. One pane at a time keeps
+//! heights (`Heights.pane`); switching panes measures again.
 // ponytail: rows past `ROWS_MAX` all count as the mean, and a row whose height changes while
 // off screen (a card that collapsed) is remeasured only when it shows again: the scroll bar's
 // length is off by that much until then.
@@ -37,8 +37,8 @@ pub const Heights = struct {
     /// Last frame's largest offset: an offset there follows the bottom (a pane opens there,
     /// on the newest row).
     max: f32 = 0,
-    /// The node the pane was last sent to (its `value`) and find's match there, what its rows are of
-    /// (its `label`), and how many messages there were when it was last at its end (`scroll.zig`
+    /// The node the pane was last sent to (its `value`) and find's match there, what its rows are
+    /// of (its `label`), and how many messages there were when it was last at its end (`scroll.zig`
     /// `jump`).
     sent: ui.Sym = .none,
     look: u64 = 0,

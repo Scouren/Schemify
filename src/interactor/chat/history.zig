@@ -220,8 +220,8 @@ pub fn list(io: std.Io, a: Allocator, root: []const u8) Allocator.Error![]const 
     return out.items;
 }
 
-/// When something was last said in the conversation in file `name` of `d`: the times of its last row
-/// that has them, in the file's last bytes; null when they show none. (The file's own time is a
+/// When something was last said in the conversation in file `name` of `d`: the times of its last
+/// row that has them, in the file's last bytes; null when they show none. (The file's own time is a
 /// rename's or a draft's too.) No text of a row looks like that: its quotes are escaped.
 fn lastUse(io: std.Io, d: std.Io.Dir, name: []const u8) ?u64 {
     const f = d.openFile(io, name, .{}) catch return null;

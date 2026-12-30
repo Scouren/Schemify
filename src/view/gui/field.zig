@@ -54,7 +54,7 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     const id = t.nodes.items(.id)[i];
     assert(id != .none);
     const lid = idOf(t, i);
-    const face = faceOf(w, lid, p, area);
+    const face = faceOf(w, i, p, area);
     if (w.flag(i, .disabled)) {
         _ = w.f.open(lid, face);
         _ = w.f.text(w.str(i, .value), look.text(p, look.dimmed(p.color(.fg))));
@@ -66,7 +66,7 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     // An unfocused field shows its value from a buffer of its own: the focused field's text lives
     // in the chrome's, which a field drawn later in the frame must not overwrite.
     const ed = if (focused) &w.ch.edit else &w.ch.idle;
-    if (focused) keepWhole(ed, value, long) else show(ed, value);
+    if (focused) keepWhole(ed, value, long) else show(ed, value, area);
     ed.editor().mode.read_only = long;
     if (focused and ed.ed.history.c.at.len == 0) ed.ed.history = w.ch.undo.history();
     const th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
@@ -107,7 +107,8 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     if (!area and focused) onRun(w.f, lid, ed.editor(), p.fontPx());
     if (long) note(w, id, p, value.len);
     // By Tab the keyboard comes to the whole text: what is typed replaces it.
-    if (!focused and r.focused and !r.pressed and !area) ed.editor().anchor = 0;
+    const tabbed = !focused and r.focused and !r.pressed;
+    if (tabbed and !area) ed.editor().caret = @intCast(ed.text().len);
     if (!focused and (r.pressed or r.focused)) w.ch.edit = ed.*;
     if (r.pressed or r.focused) w.ch.focus = id;
     // A press elsewhere (the canvas, another row) took the toolkit's keyboard from the field:
@@ -125,10 +126,13 @@ pub fn textArea(w: *Walk, i: NodeIx, p: Props) void {
     if (w.ch.focus != w.m.t.nodes.items(.id)[i]) k.caret_node, k.caret_key, k.caret_at = caret;
 }
 
-/// The box of field `lid` of class `p`.
-fn faceOf(w: *const Walk, lid: lcgf.types.Id, p: Props, area: bool) lcgf.types.Style {
+/// The box of field `i` of class `p`.
+fn faceOf(w: *const Walk, i: NodeIx, p: Props, area: bool) lcgf.types.Style {
     var face = look.sized(look.frame(p), p, .{ .row = w.parent().?.row, .stretch = true });
     if (p.get(.width) == 0 and face.size[0].kind == .fit) face.size[0] = .px(120);
+    // One whose class grows and has a width is as wide as that, or as the room its row leaves it.
+    const own = w.m.t.styles.lookup(w.m.t.nodes.items(.class)[i], .width) orelse 0;
+    if (p.get(.grow) != 0 and own != 0) face.max[0] = @floatFromInt(own);
     face.min[1] = p.fontPx() + 8;
     // LCGF's own field style clips its scrolled text; a face of ours must say so too.
     face.clip = true;
@@ -137,7 +141,8 @@ fn faceOf(w: *const Walk, lid: lcgf.types.Id, p: Props, area: bool) lcgf.types.S
         return face;
     }
     // A line that its bar stretches stands in the middle, with its caret.
-    const high = w.f.lastRect(lid).y1 - w.f.lastRect(lid).y0;
+    const was = w.f.lastRect(idOf(w.m.t, i));
+    const high = was.y1 - was.y0;
     const over = (high - p.fontPx() * (lcgf.protocol.Mono{}).line) / 2 - face.border;
     if (over > face.pad[1]) face.pad[1] = @round(over);
     return face;
@@ -262,10 +267,12 @@ pub const Undo = struct {
 };
 const History = lcgf.text_history.History;
 
-/// Shows `value` (its beginning, when it is too long) in `ed`, as a field without the keyboard.
-fn show(ed: *Edit, value: []const u8) void {
+/// Shows `value` (its beginning, when it is too long) in `ed`, as a field without the keyboard: of
+/// one line, from its start.
+fn show(ed: *Edit, value: []const u8, area: bool) void {
     ed.ed = .{ .b = .{ .buf = &ed.bytes } };
     ed.set(value);
+    if (!area) ed.editor().place(0);
     ed.scroll = 0;
     ed.held = false;
     ed.result = .{};

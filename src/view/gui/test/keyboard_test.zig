@@ -146,6 +146,31 @@ test "the properties form opens with its field's text selected; Escape in it clo
     try t.expectEqual(@as(f32, 0), sc.chrome.kept(body, 0));
 }
 
+test "another section of Settings and another cell's page start at their top" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    try run(&sc.ed, "view.settings", "");
+    _ = try replay.run(&app, START);
+    const list = sc.strings.find("dialog.settings.list").?;
+    const page = sc.strings.find("cell.page").?;
+    for ([_][]const u8{ "settings.group.1", "settings.group.all" }) |x| {
+        sc.chrome.keep(list, 40);
+        _ = try replay.run(&app, "frame\n");
+        try t.expect(sc.chrome.kept(list, 0) > 0); // nothing else is shown: it stays
+        try run(&sc.ed, x, "");
+        _ = try replay.run(&app, "frame\n");
+        try t.expectEqual(0, sc.chrome.kept(list, 0));
+    }
+    try run(&sc.ed, "settings.cancel", "");
+    sc.chrome.keep(page, 40);
+    try run(&sc.ed, "tab.new", "");
+    _ = try replay.run(&app, START);
+    try t.expectEqual(0, sc.chrome.kept(page, 0));
+}
+
 test "an open menu stays on its title when the tables are composed again" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();

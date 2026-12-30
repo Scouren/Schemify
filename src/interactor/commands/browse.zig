@@ -1,7 +1,8 @@
 //! The folders of the disk in the chooser: Open project and Import xschem browse them, and Open
 //! does once a path is typed. The chooser's filter is the path, its rows what lies there: a folder
 //! is gone into, a file opened, and the folder itself opened (or imported) by a row of its own, on
-//! top when there is something to open in it. A folder that is not there yet is made.
+//! top when there is something to open in it. A folder that is not there yet is made. The
+//! Marketplace's Install from file looks for a package file the same way.
 //!
 //! ponytail: every folder shown is listed once more, to say what it holds, at each key typed; keep
 //! the listing between keys if a slow disk shows it. Allocation failure is the only error.
@@ -17,6 +18,8 @@ const chores = @import("chores.zig");
 const dialogs = @import("dialogs.zig");
 const import_cmd = @import("import_cmd.zig");
 const opening = @import("opening.zig");
+const packages = @import("../packages/packages.zig");
+const store_cmd = @import("store_cmd.zig");
 const Editor = ed.Editor;
 const Row = dialogs.Row;
 const fs = platform.fs;
@@ -24,19 +27,19 @@ const fs = platform.fs;
 /// Whether the chooser for `purpose` with `typed` in its filter lists folders, not cells.
 pub fn browses(purpose: router.ChooseFor, typed: []const u8) bool {
     return switch (purpose) {
-        .project, .import => true,
+        .project, .import, .package => true,
         .open => typed.len > 0 and (typed[0] == '/' or typed[0] == '~'),
         else => false,
     };
 }
 
-/// Opens the chooser on the folder around the project.
+/// Opens the chooser on the folder around the project, for a package's file on the person's own.
 pub fn open(e: *Editor, purpose: router.ChooseFor) Allocator.Error!void {
     assert(browses(purpose, ""));
     const a = e.frame.allocator();
     const above = std.fs.path.dirname(e.session.root) orelse "/";
     try dialogs.openChooser(e, purpose);
-    const path = try shown(e, a, above);
+    const path = if (purpose == .package) "~" else try shown(e, a, above);
     try dialogs.refill(e, try slashed(a, path));
 }
 
@@ -73,6 +76,15 @@ const Holds = struct {
     }
 };
 
+/// Whether a file called `name` is one to pick.
+fn opens(purpose: router.ChooseFor, name: []const u8) bool {
+    return switch (purpose) {
+        .import => false,
+        .package => std.mem.endsWith(u8, name, "." ++ packages.file.EXT),
+        else => spines.load.isCellFile(name),
+    };
+}
+
 /// The rows of the folder `typed` names, those that start with its last word.
 pub fn rows(
     e: *const Editor,
@@ -96,10 +108,11 @@ pub fn rows(
         const full = try std.fs.path.join(a, &.{ dir, name });
         if (fs.isDir(io, full)) {
             exact = exact or std.mem.eql(u8, name, word);
-            const about = try (try Holds.of(io, a, full)).about(a);
+            const held = if (purpose == .package) Holds{ .all = 1 } else try Holds.of(io, a, full);
+            const about = try held.about(a);
             const label = try slashed(a, name);
             try out.append(a, .{ .label = label, .about = about, .pick = .{ .folder = full } });
-        } else if (purpose != .import and spines.load.isCellFile(name)) {
+        } else if (opens(purpose, name)) {
             exact = exact or std.mem.eql(u8, name, word);
             try out.append(a, .{ .label = name, .pick = .{ .file = full } });
         }
@@ -111,6 +124,7 @@ pub fn rows(
         const pick: router.Pick = .{ .folder = above };
         try out.append(a, .{ .label = "../", .about = "the folder above", .pick = pick });
     }
+    if (purpose == .package) return; // a file, never a folder
     const useful = if (purpose == .import)
         here.drawings > 0
     else
@@ -135,11 +149,13 @@ fn make(
     try out.append(s, .{ .label = label, .about = "a new project", .pick = .{ .file = path } });
 }
 
-/// The person took `path` (absolute): a folder or a file to open, or a folder to import.
+/// The person took `path` (absolute): a folder or a file to open, a folder to import, or a
+/// package's file.
 pub fn picked(e: *Editor, purpose: router.ChooseFor, path: []const u8) Allocator.Error!void {
     assert(path[0] == '/');
     const io = (e.sim.ctx orelse return).io;
     if (purpose == .import) return import_cmd.ask(e, path);
+    if (purpose == .package) return store_cmd.fromFile(e, path);
     if (!fs.exists(io, path)) std.Io.Dir.cwd().createDirPath(io, path) catch |err| {
         return e.sayf("{s} cannot be made: {s}", .{ path, platform.osText(err) });
     };

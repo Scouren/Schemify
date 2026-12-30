@@ -224,7 +224,11 @@ fn plan(
             .lost => |file| return try std.fmt.allocPrint(
                 a,
                 "{s} places {s} and would lose it: first name {s} a library in schemify.lua",
-                .{ path_of.basename(path), path_of.stem(file), folder(e, file) },
+                .{
+                    path_of.basename(path),
+                    path_of.stem(if (std.mem.eql(u8, file, w.to)) w.from else file),
+                    folder(e, file),
+                },
             ),
         };
         if (n == 0) continue;

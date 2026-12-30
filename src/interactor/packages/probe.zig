@@ -150,7 +150,10 @@ pub fn probeFile(
     };
     const pkg = switch (try file.open(a, bytes)) {
         .ok => |p| p,
-        .err => |e| return .{ .err = try std.fmt.allocPrint(a, "{s}: {s}", .{ path, e }) },
+        .err => |e| {
+            const name = std.fs.path.basename(path);
+            return .{ .err = try std.fmt.allocPrint(a, "{s}: {s}", .{ name, e }) };
+        },
     };
     const sha = try a.dupe(u8, &pk.sha256Hex(bytes));
     const abs = try platform.paths.absolute(a, cwd_abs, path);

@@ -216,6 +216,8 @@ pub const Pointing = struct {
     mods: u8 = 0,
     /// The buttons that went down this frame.
     pressed: [3]bool = @splat(false),
+    /// Frames left in which it moved: this one, and the next, which says what it is over now.
+    moved: u8 = 0,
     /// Last frame had new input, and a canvas move is owed this one. A move with nothing new would
     /// keep a held gesture "changed", and the window drawing, for as long as the button is down.
     /// The frame after the input gets one too: it sees the camera and the tool that input left.
@@ -226,7 +228,9 @@ pub const Pointing = struct {
     pub fn take(p: *Pointing, in: *const lcgf.input.Input) void {
         const now: [3]bool = .{ in.buttons.left, in.buttons.middle, in.buttons.right };
         const mods: u8 = @bitCast(in.mods);
-        const moved = !std.meta.eql(in.pointer, p.at) or !std.meta.eql(now, p.buttons);
+        const still = std.meta.eql(in.pointer, p.at);
+        const moved = !still or !std.meta.eql(now, p.buttons);
+        const moves = if (still) p.moved -| 1 else 2;
         const wheel = in.wheel[0] != 0 or in.wheel[1] != 0;
         const live = moved or wheel or mods != p.mods or in.events.len > 0;
         for (&p.pressed, now, p.buttons) |*x, is, was| x.* = is and !was;
@@ -235,6 +239,7 @@ pub const Pointing = struct {
             .at = in.pointer,
             .mods = mods,
             .pressed = p.pressed,
+            .moved = moves,
             .live = live,
             .owed = live or p.live,
         };

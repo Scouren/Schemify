@@ -179,7 +179,8 @@ test "the delete chooser asks, refuses an open file and removes the file" {
     try index(&f, &.{ "a.shcomp", "gone.shcomp" }, &.{ SEED, SEED });
     try runNode(&f, "file.delete_files", "", "");
     try pickRow(&f, "a.shcomp"); // open in the editor
-    try t.expect(std.mem.indexOf(u8, f.e.status(), "open in the editor, close it first") != null);
+    const why = "a.shcomp is open: close its tab first";
+    try t.expect(std.mem.indexOf(u8, f.e.status(), why) != null);
     try runNode(&f, "file.delete_files", "", "");
     try pickRow(&f, "gone.shcomp");
     try t.expectEqualStrings("Delete gone.shcomp?", f.e.dialogs.open.ask.title);

@@ -441,6 +441,7 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
     const p = if (cascade) Props.ofClass(t, t.nodes.items(.class)[c], .item) else Props.of(t, c);
     const open = cascade and w.ch.menus_len > k + 1 and w.ch.menus[k + 1] == c;
     const checked = t.nodes.items(.checked)[c] != .none;
+    pointed(w, c);
     const r = row_mod.row(w.f, .{
         .id = view.idOf(t, c),
         .props = p,
@@ -451,6 +452,7 @@ fn item(w: *view.Walk, k: u8, c: NodeIx) void {
         .swatch = view.swatchOf(w, c),
         .disabled = t.nodes.isTrue(w.m.s, c, .disabled),
         .active = open or w.ch.hl == c,
+        .unmarked = w.ch.hl != ui.NO_NODE,
         .clickable = true,
         .rests = t.nodes.isTrue(w.m.s, c, .disabled),
         .arrow = if (cascade) .right else .none,
@@ -484,6 +486,13 @@ fn picked(w: *const view.Walk, m: NodeIx) NodeIx {
         if (t.nodes.isTrue(w.m.s, c, .checked)) return c;
     }
     return ui.NO_NODE;
+}
+
+/// Row `c` of a menu, about to be drawn: the pointer that moved onto it takes the mark from the row
+/// the keyboard left it on, so one row is lit, the one Enter runs.
+pub fn pointed(w: *view.Walk, c: NodeIx) void {
+    if (w.ch.ptr.moved == 0 or w.flag(c, .disabled)) return;
+    if (w.f.ctx.inter.response(view.idOf(w.m.t, c)).hovered) w.ch.hl = c;
 }
 
 /// The popups' keys (module doc); true when they closed every popup.

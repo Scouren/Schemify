@@ -41,7 +41,7 @@ src/interactor/packages	column	12
 src/interactor/packages	fn-length	1
 src/interactor/packages	size	1
 src/interactor/pdk	column	2
-src/interactor/pdk	history	4
+src/interactor/pdk	history	3
 src/interactor/platform	column	2
 src/interactor/platform	tidy	2
 src/interactor/plugin	column	28
@@ -56,7 +56,7 @@ src/presenter/chat	column	2
 src/presenter/editor	column	1
 src/presenter/editor	layer	31
 src/presenter/raster	column	1
-src/presenter/store	column	39
+src/presenter/store	column	38
 src/presenter/store	layer	1
 src/presenter/store	tidy	5
 src/presenter/waves	fn-length	1

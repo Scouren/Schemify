@@ -566,6 +566,7 @@ test {
     _ = @import("interactor/store/media.zig");
     _ = @import("interactor/store/overlay.zig");
     _ = @import("interactor/store/pack_tabs.zig");
+    _ = @import("interactor/store/sim_check.zig");
     _ = @import("interactor/store/sim_probe.zig");
     _ = @import("interactor/store/store_ops.zig");
     _ = @import("interactor/store/test_build.zig");

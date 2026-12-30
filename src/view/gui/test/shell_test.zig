@@ -66,6 +66,12 @@ const Window = struct {
         try w.play(try std.fmt.bufPrint(&buf, f, .{ a[0], a[1], button, b[0], b[1], b[0], b[1] }));
     }
 
+    /// The row Enter runs.
+    fn marked(w: *Window) []const u8 {
+        const s = w.sc();
+        return s.strings.get(s.tables.nodes.items(.id)[s.chrome.hl]);
+    }
+
     fn label(w: *Window, i: ui.NodeIx) []const u8 {
         const s = w.sc();
         return s.strings.get(s.tables.nodes.items(.label)[i]);
@@ -100,6 +106,13 @@ test "a context menu takes the arrows and Enter; its Escape leaves the canvas al
     try w.play(DOWN);
     try t.expectEqualStrings("Select all", w.label(w.sc().chrome.hl)); // Paste is off
     try t.expectEqual(cam, e.camera()); // the arrow is not the canvas's
+    // The pointer that comes onto a row takes the mark, and the arrows go on from there.
+    const on = replay.center(try w.at("dialog.ctx.row.4"));
+    var buf: [64]u8 = undefined;
+    try w.play(try std.fmt.bufPrint(&buf, "pointer {d} {d}\nframe\nframe\n", .{ on[0], on[1] }));
+    try t.expectEqualStrings("dialog.ctx.row.4", w.marked());
+    try w.play(DOWN);
+    try t.expectEqualStrings("dialog.ctx.row.5", w.marked());
     e.g.tool = .unselect_armed;
     try w.play(ESCAPE);
     try t.expect(e.dialogs.open == .none);

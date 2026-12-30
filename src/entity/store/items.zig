@@ -63,12 +63,6 @@ pub const Tab = enum(u8) {
         return std.meta.stringToEnum(Tab, w);
     }
 
-    /// Whether the tab lists `kind`. Themes have no tab of their own on the strip: they are among
-    /// the plugins.
-    pub fn lists(t: Tab, kind: store.Kind) bool {
-        return ofKind(kind) == t or (kind == .theme and t == .plugin);
-    }
-
     /// The tab that lists index entries of `kind`.
     pub fn ofKind(kind: store.Kind) Tab {
         return switch (kind) {
@@ -121,9 +115,23 @@ pub const Item = struct {
         return it.have != .no;
     }
 
-    /// Whether category `c` of the lists holds it.
+    /// Whether category `c` of the lists holds it. A plugin listed as dark, light or high-contrast
+    /// brings themes.
     pub fn in(it: *const Item, c: []const u8) bool {
-        return if (eql(c, THEMES)) it.kind == .theme else listed(it.categories, c);
+        if (!eql(c, THEMES)) return listed(it.categories, c);
+        if (it.kind == .theme) return true;
+        return for (store.shown.VARIANTS) |look| {
+            if (listed(it.categories, look)) break true;
+        } else false;
+    }
+
+    /// Whether tab `t` lists it.
+    pub fn on(it: *const Item, t: Tab) bool {
+        return Tab.ofKind(it.kind) == t or switch (t) {
+            .plugin => it.kind == .theme, // among the plugins: themes have no tab on the strip
+            .theme => it.in(THEMES),
+            else => false,
+        };
     }
 
     /// What it asks for, as the index or the app's own table says it.
@@ -283,7 +291,7 @@ pub fn rank(
     const q = try std.ascii.allocLowerString(a, query);
     var scored: std.ArrayList(struct { score: u32, i: u32 }) = .empty;
     for (list, 0..) |it, i| {
-        if (!tab.lists(it.kind)) continue;
+        if (!it.on(tab)) continue;
         if (category) |c| if (!it.in(c)) continue;
         const name = try std.ascii.allocLowerString(a, it.name);
         const shown = if (it.theme) |id| bundledTitle(id) orelse "" else "";

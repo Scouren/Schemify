@@ -147,6 +147,7 @@ pub fn family(c: Cmd) Family {
         .program_log,
         .store_provide,
         .store_file,
+        .store_get,
         .store_git,
         .store_install,
         .store_rollback,

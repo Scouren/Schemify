@@ -146,7 +146,8 @@ const Fix = struct {
         }.done);
         try f.until(always);
         const text = f.w.sc().ed.store.checked.text;
-        try t.expectEqualStrings(text, f.label("core.program.checked"));
+        const said = overlay_test.valueOf(f.w.sc(), "core.program.checked");
+        try t.expectEqualStrings(text, said);
         return f.w.arena.allocator().dupe(u8, text);
     }
 
@@ -276,7 +277,9 @@ test "a simulator added on the Simulators tab works here and on a host, and is c
     // A simulator that fails says its own last line, and does not "work".
     try f.form("f.env", "LABSIM_OFF=1");
     try t.expect(has(u8, try f.check(), "no licence") != null);
+    try t.expectEqualStrings("Save anyway", f.label("core.program.save"));
     try f.form("f.env", "");
+    try t.expectEqualStrings("Save", f.label("core.program.save"));
     // The same on a host, over ssh; and one that cannot be reached.
     try f.form("f.host", "nowhere");
     try t.expect(has(u8, try f.check(), "ssh to `nowhere` failed") != null);

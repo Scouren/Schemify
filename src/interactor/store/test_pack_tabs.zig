@@ -104,11 +104,13 @@ const Fix = struct {
         return f.step(300);
     }
 
+    /// Each run begins with nothing laid out: the page has its lines and its bar by the third frame
+    /// of it.
     fn play(f: *Fix, ms: u64, what: []const u8) !replay.Run {
         f.now += ms;
         var rec: [256]u8 = undefined;
         return replay.run(&f.w.app, try std.fmt.bufPrint(&rec, "frame\ntime {d}.{d:0>3}\n" ++
-            "viewport 1000 600\nframe\n{s}frame\n", .{ f.now / 1000, f.now % 1000, what }));
+            "viewport 1000 600\nframe\nframe\n{s}frame\n", .{ f.now / 1000, f.now % 1000, what }));
     }
 
     fn label(f: *Fix, name: []const u8) ![]const u8 {

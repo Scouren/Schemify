@@ -229,7 +229,8 @@ pub fn paneFrame(w: *Walk, i: NodeIx, p: Props, top: *const Open, s: *Style) Win
 pub fn lookOf(w: *const Walk) struct { u64, u32 } {
     const said = struct {
         fn of(x: *const Walk, id: []const u8) ?[]const u8 {
-            return x.str(x.m.t.nodes.find(x.m.s.find(id) orelse return null) orelse return null, .value);
+            const sym = x.m.s.find(id) orelse return null;
+            return x.str(x.m.t.nodes.find(sym) orelse return null, .value);
         }
     }.of;
     const nth = said(w, "agent.find") orelse return .{ 0, 0 };
@@ -410,15 +411,17 @@ pub const BAR = 3;
 /// at offset `off` in `view`. Returns the offset it is dragged to, null when not dragged.
 fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?f32 {
     assert(off <= limit);
+    const id = idOf(w.m.t, i).with(BAR);
+    const was = w.f.lastRect(id);
+    // It came or went: the rows take the room it leaves them next (`paneFrame`), and after that
+    // their words are cut for it.
+    if ((limit >= 1) != (was.y1 > was.y0)) w.ch.owed = 2;
     if (limit < 1) return null;
     const room = view.y1 - view.y0;
     const p = Props.of(w.m.t, i);
-    const id = idOf(w.m.t, i).with(BAR);
     const s = thumb(p, off, limit, view, w.parent().?.scroll);
     const h = s.size[1].v;
     const n = w.f.leaf(id, s);
-    const was = w.f.lastRect(id);
-    if (was.y1 <= was.y0) w.f.ctx.waker.post(); // new: the rows make room for it next (`paneFrame`)
     const r = w.f.interact(n, .any);
     const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
     w.f.setFill(n, .hex(BAR_COLORS[state]));

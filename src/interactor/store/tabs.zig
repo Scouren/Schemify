@@ -366,7 +366,9 @@ pub const Tabs = struct {
             const s = t.said.allocator();
             e.store.checked = .{ .name = try s.dupe(u8, req.kind) };
             const no = "Not saved: there is no program {s} on this computer";
-            return t.checked(e, false, try std.fmt.allocPrint(a, no, .{req.path}));
+            try t.checked(e, false, try std.fmt.allocPrint(a, no, .{req.path}));
+            e.store.checked.result = .missing;
+            return;
         }
         const why = switch (row) {
             .err => |m| m,

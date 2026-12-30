@@ -268,7 +268,8 @@ pub const Screen = struct {
     /// `Form.serial` of the rows the window shows: with other ones, the field that has the
     /// keyboard edits its own row's text, never what was typed in another's.
     form_serial: u32 = 0,
-    form_visit: u32 = 0,
+    /// What the panes that start at their top showed last (`app/tops.zig`).
+    tops: focus.tops.Shown = @splat(0),
     /// Dev builds: `SCHEMIFY_DEV_IMAGES=<cell>` runs `ui.screenshot` and `doc.image` on that
     /// cell through the agent's door on frame `dev.DEV_FRAME`, once, and logs the replies.
     dev_images: []const u8 = "",

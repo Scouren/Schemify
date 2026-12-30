@@ -48,6 +48,9 @@ pub const Row = struct {
     active: bool = false,
     /// Takes clicks (it has a command, opens a menu, or is an item).
     clickable: bool = false,
+    /// The keyboard marks another row of its list: the pointer resting on this one does not light
+    /// it.
+    unmarked: bool = false,
     /// The keyboard goes past it.
     mouse_only: bool = false,
     /// It only says whether the pointer rests on it (a label with a tooltip).
@@ -76,7 +79,7 @@ pub fn row(f: *Frame, r: Row) Response {
     const resp: Response = if (live)
         f.interact(node, if (r.mouse_only) .{ .hover = true, .click = true } else .button)
     else if (r.rests) f.interact(node, .{ .hover = true }) else .{};
-    const c = colors(r, resp.hovered and live);
+    const c = colors(r, resp.hovered and live and !r.unmarked);
     const fg = c[1];
     f.setFill(node, c[0]);
     const px = p.fontPx();
@@ -92,7 +95,9 @@ pub fn row(f: *Frame, r: Row) Response {
     const accel = cut.cut(r.accel, accelRoom(r), typeOf(p), &accel_buf);
     if (r.label.len > 0 and (r.icon == null or r.lead)) {
         var buf: [cut.MAX]u8 = undefined;
-        _ = f.text(cut.cut(r.label, labelRoom(r, s, accel), typeOf(p), &buf), look.text(p, fg));
+        const words = cut.cut(r.label, labelRoom(r, s, accel), typeOf(p), &buf);
+        // One as wide as its words, with room for none of them, says nothing.
+        if (r.cap == 0 or !cut.isBare(words)) _ = f.text(words, look.text(p, fg));
     }
     if (accel.len > 0) {
         const least: f32 = if (s.gap == 0) 2 * p.px(.gap) else 0;

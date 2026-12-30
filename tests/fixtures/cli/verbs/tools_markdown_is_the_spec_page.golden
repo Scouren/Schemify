@@ -8,7 +8,7 @@ do not edit by hand. A test keeps this page equal to that
 output. **Agent** is the default verdict with no rules file; `runs` is the executor
 (and the command it drives).
 
-109 tools (60 essential, 49 deferred), 399 commands, 15 CLI verbs.
+109 tools (60 essential, 49 deferred), 400 commands, 15 CLI verbs.
 
 ## Discovery (5)
 
@@ -199,7 +199,7 @@ output. **Agent** is the default verdict with no rules file; `runs` is the execu
 | `artifact.read` | read | allow | harness | deferred | core | A bounded piece of a stored result: a reply cut at 16 KiB, a log, a file a Python job wrote. |
 | `skill.read` | read | allow | harness | deferred | core | The skills the person keeps, or one's text, then the files beside it; `more` names the next offset. |
 
-## Commands (399)
+## Commands (400)
 
 Computed from the command table (`commands.tsv`), never declared twice. The agent
 reaches one through `commands.run` (or finds it with `commands.search`).
@@ -212,7 +212,7 @@ reaches one through `commands.run` (or finds it with `commands.search`).
 | leaves | 11 | ask |
 | settings | 71 | deny |
 | commit | 85 | deny |
-| consent | 71 | deny |
+| consent | 72 | deny |
 
 ### view (138)
 
@@ -238,9 +238,9 @@ reaches one through `commands.run` (or finds it with `commands.search`).
 
 `cell.add_bench`, `cell.add_impl`, `cell.add_param`, `cell.delete`, `cell.pin_down`, `cell.pin_up`, `cell.set`, `cell.symbol_from_ports`, `cell.sync_apply`, `cell.sync_cancel`, `cell.sync_ports`, `docs.add_prose`, `docs.add_var`, `docs.delete_block`, `docs.edit`, `docs.move_down`, `docs.move_up`, `docs.prose_ok`, `docs.var_ok`, `edit.constrained_horizontal_move`, `edit.constrained_vertical_move`, `edit.cut`, `edit.delete`, `edit.duplicate_objects`, `edit.horizontal_flip_in_place_selected_object`, `edit.horizontal_flip_selected_objects`, `edit.move_objects`, `edit.move_objects_adding_wires_to_connected_p`, `edit.move_objects_stretching_attached_wires`, `edit.paste`, `edit.redo`, `edit.rotate_in_place_selected_objects`, `edit.rotate_selected_objects`, `edit.unconstrained_move`, `edit.undo`, `edit.vertical_flip_in_place_selected_objects`, `edit.vertical_flip_selected_objects`, `file.clear_schematic`, `file.clear_symbol`, `file.close_schematic`, `file.merge`, `file.reload`, `file.save`, `file.save_as`, `file.save_as_symbol`, `highlight.rename_duplicate_instance_names`, `layout.annotate`, `properties.edit_file_danger`, `properties.edit_header_license_text`, `properties.toggle_ignore_attribute_on_selected_inst`, `simulation.edit_netlist`, `simulation.graphs.add_waveform_graph`, `simulation.graphs.annotate_operating_point_into_schematic`, `symbol.attach_net_labels_to_component_instance`, `symbol.create_symbol_pins_from_selected_schemat`, `symbol.list_of_nets.create_labels_from_highlight_nets`, `symbol.list_of_nets.create_labels_from_highlight_nets_with_i`, `symbol.list_of_nets.create_pins_from_highlight_nets`, `symbol.make_schematic_and_symbol_from_selected`, `symbol.make_schematic_from_symbol`, `symbol.make_symbol_from_schematic`, `symbol.place_net_pin_label`, `symbol.place_net_wire_label`, `symbol.place_schematic_input_port`, `symbol.place_schematic_output_port`, `symbol.place_symbol_pin`, `symbol.set_symbol_width`, `tab.close`, `tab.close_others`, `tools.align_to_grid`, `tools.break_wires_at_mouse_position`, `tools.break_wires_at_mouse_position_align_cut`, `tools.break_wires_at_selected_instance_pins`, `tools.close_polygon`, `tools.insert_arc`, `tools.insert_circle`, `tools.insert_line`, `tools.insert_polygon`, `tools.insert_rect`, `tools.insert_snap_wire`, `tools.insert_symbol`, `tools.insert_text`, `tools.insert_wire`, `tools.join_trim_wires`, `tools.remove_wires_running_through_selected_in`
 
-### consent (71)
+### consent (72)
 
-`agent.cancel`, `agent.context`, `agent.copy`, `agent.draft`, `agent.drop`, `agent.edit`, `agent.history`, `agent.image`, `agent.mode`, `agent.model`, `agent.new`, `agent.pick`, `agent.prompt`, `agent.send`, `agent.toggle`, `core.agent.accept_all`, `core.agent.allow`, `core.agent.approve`, `core.agent.deny`, `core.agent.reject_all`, `core.agent.restore`, `core.grants.cancel`, `core.grants.ok`, `core.program.cancel`, `core.program.install`, `core.program.log`, `core.program.page`, `core.program.remove`, `core.program.use`, `core.store.bundle`, `core.store.bundle_update`, `core.store.disable`, `core.store.enable`, `core.store.file`, `core.store.git`, `core.store.install`, `core.store.provide`, `core.store.rollback`, `core.store.uninstall`, `core.store.update`, `core.tab.disable`, `core.tab.restart`, `core.trust.ok`, `core.trust.skip`, `dialog.ask.no`, `dialog.ask.yes`, `dialog.recover.discard`, `dialog.recover.ok`, `edit.accept_change`, `edit.accept_staged`, `edit.reject_change`, `edit.reject_staged`, `explorer.menu`, `file.delete_files`, `file.import_xschem`, `file.open_project`, `file.quit`, `file.rename`, `gate.add_block`, `palette.run`, `pdk.local.add`, `pdk.remote.sync`, `pdk.remote.trust`, `pkg.lua`, `props.apply`, `props.step`, `sim.forget`, `sim.install`, `sim.probe`, `sim.save`, `sim.use`
+`agent.cancel`, `agent.context`, `agent.copy`, `agent.draft`, `agent.drop`, `agent.edit`, `agent.history`, `agent.image`, `agent.mode`, `agent.model`, `agent.new`, `agent.pick`, `agent.prompt`, `agent.send`, `agent.toggle`, `core.agent.accept_all`, `core.agent.allow`, `core.agent.approve`, `core.agent.deny`, `core.agent.reject_all`, `core.agent.restore`, `core.grants.cancel`, `core.grants.ok`, `core.program.cancel`, `core.program.install`, `core.program.log`, `core.program.page`, `core.program.remove`, `core.program.use`, `core.store.bundle`, `core.store.bundle_update`, `core.store.disable`, `core.store.enable`, `core.store.file`, `core.store.get`, `core.store.git`, `core.store.install`, `core.store.provide`, `core.store.rollback`, `core.store.uninstall`, `core.store.update`, `core.tab.disable`, `core.tab.restart`, `core.trust.ok`, `core.trust.skip`, `dialog.ask.no`, `dialog.ask.yes`, `dialog.recover.discard`, `dialog.recover.ok`, `edit.accept_change`, `edit.accept_staged`, `edit.reject_change`, `edit.reject_staged`, `explorer.menu`, `file.delete_files`, `file.import_xschem`, `file.open_project`, `file.quit`, `file.rename`, `gate.add_block`, `palette.run`, `pdk.local.add`, `pdk.remote.sync`, `pdk.remote.trust`, `pkg.lua`, `props.apply`, `props.step`, `sim.forget`, `sim.install`, `sim.probe`, `sim.save`, `sim.use`
 
 ## CLI verbs (15)
 
