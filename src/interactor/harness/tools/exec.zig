@@ -78,24 +78,31 @@ pub fn providerRefusal(t: *const Tool) ?[]const u8 {
     return coreOf(t.provides);
 }
 
-/// What the model calls for capability `cap`: its core tool, which checks the arguments and
-/// keeps the evidence its provider does not.
+/// A capability, and the core tool the model calls for it: that one checks the arguments and keeps
+/// the evidence its provider does not.
+const CORE = [_][2][]const u8{
+    .{ "layout.check", "layout.drc, layout.lvs, layout.erc or layout.pex" },
+    .{ "layout.view", "layout.open" },
+    .{ "layout.compare", "Review geometry in the chat or the Layout view" },
+    .{ "netlist.emit", "sim.run" },
+    .{ "netlist.translate", "netlist.translate" },
+    .{ "netlist.to_script", "netlist.to_script" },
+    .{ "netlist.read", "netlist.import" },
+    .{ "sim.catalogue", "sim.list" },
+    .{ "sim.run", "sim.run" },
+    .{ "draw", "netlist.draw" },
+};
+
 fn coreOf(cap: []const u8) []const u8 {
-    const rows = [_][2][]const u8{
-        .{ "layout.check", "layout.drc, layout.lvs, layout.erc or layout.pex" },
-        .{ "layout.view", "layout.open" },
-        .{ "layout.compare", "Review geometry in the chat or the Layout view" },
-        .{ "netlist.emit", "sim.run" },
-        .{ "netlist.translate", "netlist.translate" },
-        .{ "netlist.to_script", "netlist.to_script" },
-        .{ "netlist.read", "netlist.import" },
-        .{ "sim.catalogue", "sim.list" },
-        .{ "sim.run", "sim.run" },
-        .{ "draw", "netlist.draw" },
-    };
-    for (rows) |r| if (std.mem.eql(u8, r[0], cap)) return r[1];
+    for (CORE) |r| if (std.mem.eql(u8, r[0], cap)) return r[1];
     assert(std.mem.startsWith(u8, cap, "pdk."));
     return "a pdk tool (pdk.list, or the Store's PDKs tab with the person)";
+}
+
+/// The capability core tool `name` asks a plugin for first; null when it asks for none.
+pub fn capabilityOf(name: []const u8) ?[]const u8 {
+    for (CORE) |r| if (std.mem.eql(u8, r[1], name)) return r[0];
+    return null;
 }
 
 /// See `provider.learn` (a long job learns when its answer comes, `jobs_plugin.zig`).

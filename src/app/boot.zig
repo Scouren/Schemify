@@ -182,6 +182,8 @@ pub fn wirePorts(
             .call = doors.pluginCall,
             .start = doors.pluginStart,
             .poll = doors.pluginPoll,
+            .ready = doors.pluginReady,
+            .early = doors.pluginEarly,
             .stop = doors.pluginStop,
             .reads = doors.pluginReads,
         };

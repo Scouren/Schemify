@@ -421,6 +421,7 @@ pub const Harness = struct {
         const copy = try h.gpa.dupe(u8, args);
         errdefer h.gpa.free(copy);
         try h.asks.append(h.gpa, .{ .id = id, .name = name, .args = copy });
+        @import("provider.zig").warm(h, t);
         const why = try consent.asked(h, a, t, checked);
         return h.finish(a, t.name, .{ .ask = .{ .id = id, .why = why } });
     }

@@ -1,7 +1,8 @@
 //! The person's agent at this window's tools: each call that came over `server.zig` goes through
 //! the one tool door (`Harness.call`), on the window's frame, as the editor's own thread. A call
 //! that must be asked about is put to the person at their agent (`mcp.elicit`); one that started a
-//! long job is held a while, so a short simulation is one answer and not two.
+//! long job is held a while, so a short simulation is one answer and not two; one whose plugin is
+//! still starting is made again once that is up, so the window does not wait for it.
 //!
 //! Spine: `frame` = messages → calls → settle what waits. Every reply passes the door, which
 //! scrubs kit text and caps it. Pinned while the server runs. Allocation failure is the only error.
@@ -33,13 +34,19 @@ const Held = struct {
     since_ms: i64,
     told_ms: i64,
     told: u32 = 0,
+    /// The person said yes while a plugin was starting: it runs once none is.
+    yes: bool = false,
 };
+
+/// A call to make again: the message, its peer and its request's id. Texts owned.
+const Again = struct { peer: u32, id: []u8, text: []u8 };
 
 pub const Session = struct {
     gpa: Allocator,
     ctx: *const platform.Context,
     server: *server_mod.Server,
     held: std.ArrayList(Held) = .empty,
+    again: std.ArrayList(Again) = .empty,
     inbox: std.ArrayList(server_mod.Message) = .empty,
     /// A client is connected.
     open: bool = false,
@@ -75,6 +82,8 @@ pub const Session = struct {
     pub fn destroy(s: *Session) void {
         for (s.held.items) |c| s.free(c);
         s.held.deinit(s.gpa);
+        for (s.again.items) |x| s.forget(x);
+        s.again.deinit(s.gpa);
         for (s.asked.items) |q| s.gpa.free(q.why);
         s.asked.deinit(s.gpa);
         for (s.inbox.items) |m| s.gpa.free(m.text);
@@ -88,6 +97,15 @@ pub const Session = struct {
         if (epochOf(h) != s.listed) {
             s.listed = epochOf(h);
             try s.server.setTools(try listOf(s.gpa, h));
+        }
+        if (s.again.items.len > 0 and !early(h).starting) {
+            var calls = s.again;
+            s.again = .empty;
+            defer calls.deinit(s.gpa);
+            for (calls.items) |x| {
+                defer s.forget(x);
+                try s.message(h, x.peer, x.text);
+            }
         }
         s.open = try s.server.take(&s.inbox);
         for (s.inbox.items) |m| {
@@ -116,6 +134,17 @@ pub const Session = struct {
         errdefer out.deinit(gpa);
         try mcp.tools(gpa, &out, h.ports.dyn);
         return out.toOwnedSlice(gpa);
+    }
+
+    /// What came too early for a plugin that is starting.
+    fn early(h: *const Harness) harness.ports.Early {
+        const door = h.ports.plugin orelse return .{};
+        return if (door.early) |f| f(door.ctx) else .{};
+    }
+
+    fn forget(s: *Session, x: Again) void {
+        s.gpa.free(x.id);
+        s.gpa.free(x.text);
     }
 
     fn free(s: *Session, c: Held) void {
@@ -163,7 +192,17 @@ pub const Session = struct {
             try json.write(&t, n, a, &token);
         h.policy.private = try harness.design.privacy(h, a) == .private;
         const next = h.tasks.next;
+        const before = early(h).calls;
         const r = try h.call(a, row.name, args);
+        // It changed nothing, and its answer is another once the plugin is up. An ask is no answer.
+        const same = r == .err or (r == .done and row.effect == .read);
+        if (same and early(h).calls != before) {
+            try s.again.ensureUnusedCapacity(s.gpa, 1);
+            const own = try s.gpa.dupe(u8, id);
+            errdefer s.gpa.free(own);
+            const copy = try s.gpa.dupe(u8, text);
+            return s.again.appendAssumeCapacity(.{ .peer = peer, .id = own, .text = copy });
+        }
         const waits: u32 = if (r != .done) 0 else if (std.mem.eql(u8, row.name, "task.status"))
             try runningOf(h, a, args)
         else if (h.tasks.next > next) h.tasks.next - 1 else 0;
@@ -252,6 +291,10 @@ pub const Session = struct {
         const i = for (s.held.items, 0..) |c, i| {
             if (c.on == .ask and c.on.ask == ask and c.peer == peer) break i;
         } else return;
+        if (yes and early(h).starting) { // perhaps the one it needs: `settle` runs it
+            s.held.items[i].yes = true;
+            return;
+        }
         const c = s.held.orderedRemove(i);
         defer s.free(c);
         const next = h.tasks.next;
@@ -265,12 +308,19 @@ pub const Session = struct {
             s.drop(h, i);
             return;
         };
+        for (s.again.items, 0..) |x, i| if (x.peer == peer and std.mem.eql(u8, x.id, id)) {
+            return s.forget(s.again.orderedRemove(i));
+        };
     }
 
     fn gone(s: *Session, h: *Harness, peer: u32) void {
         var i: usize = 0;
         while (i < s.held.items.len) {
             if (s.held.items[i].peer == peer) s.drop(h, i) else i += 1;
+        }
+        i = 0;
+        while (i < s.again.items.len) {
+            if (s.again.items[i].peer == peer) s.forget(s.again.orderedRemove(i)) else i += 1;
         }
     }
 
@@ -293,13 +343,20 @@ pub const Session = struct {
         var i: usize = 0;
         while (i < s.held.items.len) {
             const c = &s.held.items[i];
-            const task = if (c.on == .task) c.on.task else {
+            if (c.on == .ask and (!c.yes or early(h).starting)) {
                 i += 1;
                 continue;
-            };
+            }
             var arena: std.heap.ArenaAllocator = .init(s.gpa);
             defer arena.deinit();
             const a = arena.allocator();
+            const task = switch (c.on) {
+                .task => |id| id,
+                .ask => |id| { // held again or answered: gone from here either way
+                    try s.answered(h, a, c.peer, id, true);
+                    continue;
+                },
+            };
             const running = if (h.tasks.find(task)) |t| t.state == .running else false;
             if (running and now - c.since_ms < HOLD_MS) {
                 if (c.token.len > 0 and now - c.told_ms >= PROGRESS_MS) {

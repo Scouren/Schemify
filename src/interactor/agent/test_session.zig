@@ -8,6 +8,7 @@ const platform = @import("../platform/platform.zig");
 const harness = @import("../harness/harness.zig");
 const server = @import("server.zig");
 const Session = @import("session.zig").Session;
+const toolcenter = @import("../../entity/toolcenter/toolcenter.zig");
 
 const World = struct {
     arena: std.heap.ArenaAllocator,
@@ -167,4 +168,83 @@ test "a client that leaves takes its asks along, and a second window does not se
     try w.client.shutdown(t.io, .both);
     while (w.s.held.items.len > 0 or w.s.open) try w.s.frame(&w.h);
     try t.expectEqual(0, w.h.asks.items.len);
+}
+
+/// A plugin host whose package takes a while to start.
+const Late = struct {
+    up: bool = false,
+    early: u32 = 0,
+    calls: u32 = 0,
+
+    fn call(
+        ctx: *anyopaque,
+        _: std.mem.Allocator,
+        _: u32,
+        _: u32,
+        _: []const u8,
+        _: []const u8,
+    ) std.mem.Allocator.Error!platform.Res([]const u8) {
+        const l: *Late = @ptrCast(@alignCast(ctx));
+        std.debug.assert(l.up); // the window would have waited for it
+        l.calls += 1;
+        return .{ .ok = "{\"n\":7}" };
+    }
+
+    fn ready(ctx: *anyopaque, _: u32) platform.Res(bool) {
+        const l: *Late = @ptrCast(@alignCast(ctx));
+        if (!l.up) l.early += 1;
+        return .{ .ok = l.up };
+    }
+
+    fn asked(ctx: *anyopaque) harness.ports.Early {
+        const l: *Late = @ptrCast(@alignCast(ctx));
+        return .{ .calls = l.early, .starting = !l.up };
+    }
+};
+
+test "a call whose plugin is starting is answered once it is up, and one asked about too" {
+    var dyn: toolcenter.Dynamic = .empty;
+    defer dyn.deinit(t.allocator);
+    const rows = "schemify 1 tools\ntool late.look\n  effect read\n  runs plugin\n" ++
+        "  doc\n    | Look.\n  example\n    | {}\n";
+    try t.expect(try dyn.addOf(t.allocator, 3, .{ .name = "late" }, rows, .read) == .ok);
+    const call = "{\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"late_look\"," ++
+        "\"arguments\":{}}}";
+    for ([_][]const u8{ "", "ask late.look\n" }) |rules| {
+        var late: Late = .{};
+        var w: World = undefined;
+        try w.init(rules);
+        defer w.deinit();
+        w.h.ports.dyn = &dyn;
+        w.s.listed = dyn.epoch; // no word to the client that its tools changed
+        w.h.ports.plugin = .{
+            .ctx = &late,
+            .call = Late.call,
+            .ready = Late.ready,
+            .early = Late.asked,
+        };
+        try w.open("{\"elicitation\":{}}");
+        try w.send(call);
+        if (rules.len > 0) {
+            const ask = try w.line();
+            try t.expect(late.early > 0); // it starts while the person reads
+            const at = std.mem.indexOf(u8, ask, "\"ask-").? + 1;
+            const id = ask[at .. at + std.mem.indexOfScalar(u8, ask[at..], '"').?];
+            try w.send(try std.fmt.allocPrint(w.arena.allocator(), "{{\"id\":\"{s}\",\"result\":" ++
+                "{{\"action\":\"accept\",\"content\":{{\"allow\":true}}}}}}", .{id}));
+        } else while (w.s.again.items.len == 0) try w.s.frame(&w.h);
+        try t.expect(!try w.readable());
+        try t.expectEqual(0, late.calls);
+        late.up = true;
+        try w.expect("\\\"n\\\":7");
+        try t.expectEqual(1, late.calls);
+        // A client that goes takes such a call along.
+        late.up = false;
+        if (rules.len > 0) continue;
+        try w.send(call);
+        while (w.s.again.items.len == 0) try w.s.frame(&w.h);
+        try w.send("{\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":5}}");
+        while (w.s.again.items.len > 0) try w.s.frame(&w.h);
+        try t.expectEqual(1, late.calls);
+    }
 }

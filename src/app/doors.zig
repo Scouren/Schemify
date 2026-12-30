@@ -53,6 +53,19 @@ pub fn pluginPoll(
     return host.toolPoll(a, package, ticket);
 }
 
+/// `Ports.plugin`: whether a call of `package` waits for nothing but its answer.
+pub fn pluginReady(ctx: *anyopaque, package: u32) platform.Res(bool) {
+    const host: *plugin_host.Bridge = @ptrCast(@alignCast(ctx));
+    return if (host.procs) |p| p.ready(package) else .{ .ok = true };
+}
+
+/// `Ports.plugin`: the calls that came while a child was starting.
+pub fn pluginEarly(ctx: *anyopaque) @import("../interactor/harness/harness.zig").ports.Early {
+    const host: *plugin_host.Bridge = @ptrCast(@alignCast(ctx));
+    const p = host.procs orelse return .{};
+    return .{ .calls = p.early, .starting = p.starting() };
+}
+
 /// `Ports.plugin`: a cancelled long tool stopped.
 pub fn pluginStop(ctx: *anyopaque, package: u32, ticket: u32) void {
     const host: *plugin_host.Bridge = @ptrCast(@alignCast(ctx));

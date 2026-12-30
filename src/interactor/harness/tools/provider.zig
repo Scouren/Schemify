@@ -27,8 +27,26 @@ pub fn find(h: *const Harness, cap: []const u8) ?Found {
     return .{ .tool = tool, .package = package };
 }
 
+/// Starts the plugin row `t` needs, so that it runs by the time the person has answered.
+pub fn warm(h: *const Harness, t: *const Tool) void {
+    const door = h.ports.plugin orelse return;
+    const ready = door.ready orelse return;
+    const package = switch (t.source) {
+        .package => |p| if (t.runs == .plugin) p else return,
+        else => of: {
+            const cap = @import("exec.zig").capabilityOf(t.name) orelse return;
+            break :of (find(h, cap) orelse return).package;
+        },
+    };
+    _ = ready(door.ctx, package);
+}
+
+/// What a call is told whose plugin is still starting. The session keeps such a call and makes it
+/// again (`agent/session.zig`), so an agent rarely reads it.
+const STARTS = "its plugin is starting: make the call again in a moment";
+
 /// One call of package `package`'s tool `name` with JSON `body`, under the next call id; what it
-/// read of a kit is learned.
+/// read of a kit is learned. The frame waits for the answer, but not for the plugin's start.
 pub fn call(
     h: *Harness,
     a: Allocator,
@@ -37,6 +55,10 @@ pub fn call(
     name: []const u8,
     body: []const u8,
 ) Allocator.Error!platform.Res([]const u8) {
+    if (door.ready) |ready| switch (ready(door.ctx, package)) {
+        .ok => |now| if (!now) return .{ .err = STARTS },
+        .err => |why| return .{ .err = try a.dupe(u8, why) },
+    };
     const id = h.next_id;
     h.next_id += 1;
     const got = try door.call(door.ctx, a, package, id, name, body);

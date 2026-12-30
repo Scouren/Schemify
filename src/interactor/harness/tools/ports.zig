@@ -335,6 +335,13 @@ pub const Plugin = struct {
         package: u32,
         ticket: u32,
     ) Allocator.Error!?platform.Res([]const u8) = null,
+    /// Whether a call of `package` waits for nothing but its answer: its child is up; or why that
+    /// could not start. One that does not run is started, and `early` counts the call. Null: `call`
+    /// waits for it.
+    ready: ?*const fn (ctx: *anyopaque, package: u32) platform.Res(bool) = null,
+    /// How many calls came too early (their child, or the one an expression needs, was starting),
+    /// and whether a child is starting now: once none is, such a call is worth making again.
+    early: ?*const fn (ctx: *anyopaque) Early = null,
     /// Stops the job `ticket` (its person or model cancelled it) once it is the one the package
     /// works on; `poll` then answers its failure. Null: a job runs to its answer.
     stop: ?*const fn (ctx: *anyopaque, package: u32, ticket: u32) void = null,
@@ -348,6 +355,9 @@ pub const Plugin = struct {
         package: u32,
     ) Allocator.Error![]const []const u8 = null,
 };
+
+/// What `Plugin.early` answers.
+pub const Early = struct { calls: u32 = 0, starting: bool = false };
 
 /// A package's directory by id (the plugin host or the store knows it).
 pub const PackageDir = struct {
