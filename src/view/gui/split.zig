@@ -184,7 +184,8 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
         w.ch.resized = true;
         return w.ch.keep(t.nodes.items(.id)[split], 0);
     }
-    if (!r.held) return;
+    // The frame of the release has the pointer's last steps, which no frame before it saw.
+    if (!r.held and !r.released) return;
     w.ch.resized = true;
     const box = w.f.lastRect(idOf(t, split));
     const kept = keptPane(t, split);

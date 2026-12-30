@@ -367,6 +367,24 @@ test "dragging the line under the Explorer's tree resizes the outline, within th
     try t.expectApproxEqAbs(@as(f32, 200), shown(&s, sc, "explorer.list"), 1);
 }
 
+test "a divider let go in the frame of its last step is where the pointer is" {
+    var env: std.process.Environ.Map = .init(t.allocator);
+    defer env.deinit();
+    var app = try editorApp(&env);
+    defer app.deinit();
+    const sc = app.ed.?;
+    var s = try openBy(&app, "activity.explorer");
+    const box = "explorer.cell.box";
+    const high = shown(&s, sc, box);
+    const r = try rectOf(&s, sc, box);
+    const at = [2]f32{ (r.x0 + r.x1) / 2, r.y0 - 2 };
+    var rec: [512]u8 = undefined;
+    const drag = DRAG ++ "pointer {d} {d}\nbuttons\nframe\npointer 500 300\nframe\nframe\n";
+    const up = .{ at[0], at[1], at[0], at[1] - 30 };
+    s = try replay.run(&app, try std.fmt.bufPrint(&rec, drag, up));
+    try t.expectApproxEqAbs(high + 30, shown(&s, sc, box), 1);
+}
+
 test "a divider under the hand builds the rows in sight, and every row once it is let go" {
     var env: std.process.Environ.Map = .init(t.allocator);
     defer env.deinit();
