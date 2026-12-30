@@ -28,13 +28,14 @@ comptime {
     assert(NODES.len == LABELS.len);
 }
 
-/// Px a strip takes with its usual padding: every label, the x, and its margins.
-// ponytail: 6.5 px a letter at size 12, as the bundled font has on average; measure it if the
-// font can be chosen.
+/// Px a strip takes with its usual padding: every label, the x, the gaps between them and its own
+/// frame.
+// ponytail: 6.9 px a letter at size 12, a little more than the bundled font has on average;
+// measure it if the font can be chosen.
 const STRIP_WIDTH: f64 = width: {
     var letters: f64 = 1; // the x
     for (LABELS) |l| letters += l.len;
-    break :width 6.5 * letters + 24 * (LABELS.len + 1) + 8;
+    break :width 6.9 * letters + (24 + 2) * (LABELS.len + 1) + 8;
 };
 
 /// What a strip that does not fit gets. Six views and the x then fit the narrowest half there is

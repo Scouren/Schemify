@@ -69,7 +69,8 @@ pub fn field(w: *Walk, i: NodeIx, p: Props, area: bool) void {
     if (focused) keepWhole(ed, value, long) else show(ed, value, area);
     ed.editor().mode.read_only = long;
     if (focused and ed.ed.history.c.at.len == 0) ed.ed.history = w.ch.undo.history();
-    const th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
+    var th: lcgf.widgets_base.Theme = .{ .text = p.color(.fg), .text_px = p.fontPx() };
+    th.accent = look.orBase(p.color(.@"active-fg"), th.accent); // its ring, caret and selection
     // The docs page's text is written like a document: Enter breaks a line, Ctrl+Enter is done.
     const text = area and std.mem.startsWith(u8, w.m.s.get(id), "docs.");
     const rows: lcgf.widgets_textarea.Options = .{

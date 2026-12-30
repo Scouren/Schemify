@@ -39,7 +39,7 @@ const Run = lcgf.protocol.Span;
 // which no KaTeX face has; µ in bold). The faces are picked to cover the math table; the
 // fix is LCGF's (fallback inside rich rows), reported.
 pub const FONTS = [_]lcgf_app.text.File{
-    .{ .bytes = ui_fonts.noto },
+    .{ .bytes = ui_fonts.ui },
     .{ .bytes = ui_fonts.mono },
     .{ .bytes = ui_fonts.bold },
     .{ .bytes = ui_fonts.italic },

@@ -404,6 +404,7 @@ fn container(w: *Walk, i: NodeIx, kind: Kind, p: Props) bool {
     const wraps = along and p.get(.wrap) != 0;
     if (!along or wraps) s.dir = .y;
     if (kind == .split) s.gap = 0;
+    if (kind == .split and p.get(.mark) > 0) s.fill = .transparent; // `bg` is its divider's line
     if (kind == .status) s.clip = true; // a long message ends at the window's edge
     if (top.kind == .split) s = split_view.splitCell(w, top.node, i, s);
     if (top.kind == .canvas) s = canvas_view.floating(w, i, top.node, kind, s, p.px(.height));

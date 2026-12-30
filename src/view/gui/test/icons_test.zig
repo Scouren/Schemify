@@ -49,8 +49,8 @@ test "the default UI's toolbar and activity icons are placed in the atlas" {
     defer tb.deinit();
     atlas.init();
     atlas.fill(&tb.t, &tb.strings);
-    const save = tb.t.nodes.find(tb.strings.find("tb.save").?).?;
-    const ic = atlas.get(tb.strings.get(tb.t.nodes.items(.icon)[save])).?;
+    const wire = tb.t.nodes.find(tb.strings.find("tb.wire").?).?;
+    const ic = atlas.get(tb.strings.get(tb.t.nodes.items(.icon)[wire])).?;
     try t.expectEqual(icons.TEXTURE, ic.texture);
     try t.expect(atlas.len > 20);
 }

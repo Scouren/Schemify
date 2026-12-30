@@ -470,9 +470,9 @@ test "the status line alone is the one the whole projection writes" {
     e.g.pointer = .{ 40, 80 };
     const busy = try expectStatusLine(a, &shell, &e, &m);
     try t.expect(!std.mem.eql(u8, idle, busy));
-    try t.expect(has(busy, "DRAW WIRE! "));
-    try t.expect(has(busy, "selected: 1"));
-    try t.expect(has(busy, "path: .x1."));
+    try t.expect(has(busy, "Wire  x "));
+    try t.expect(has(busy, "  1 selected"));
+    try t.expect(has(busy, "  in .x1."));
     // What was said stands beside it, and a refusal in a label of its own.
     try t.expect(has(try present(&shell, &e, &m), " selected\"\nset status.say tooltip "));
     try e.refuse("no");

@@ -238,15 +238,15 @@ pub fn sizeOf(text: ?[]const u8, default: f64) i32 {
     return size;
 }
 
-/// The advances of the canvas's face (`assets/fonts/NotoSans-UI.ttf`), in thousandths of an em,
+/// The advances of the canvas's face (`assets/fonts/Schemify-UI.ttf`), in thousandths of an em,
 /// from the space to `~`; a character past them counts as `WIDE`.
 // zig fmt: off
 const ADVANCE = [_]u16{
-    260, 269, 408, 646, 572, 831, 732, 225, 300, 300, 551, 572, 268, 322, 268, 372, 572, 572, 572,
-    572, 572, 572, 572, 572, 572, 572, 268, 268, 572, 572, 572, 434, 899, 639, 650, 632, 730, 556,
-    519, 728, 741, 339, 273, 619, 524, 907, 760, 781, 605, 781, 622, 549, 556, 731, 600, 930, 586,
-    566, 572, 329, 372, 329, 572, 444, 281, 561, 615, 480, 615, 564, 344, 615, 618, 258, 258, 534,
-    258, 935, 618, 605, 615, 615, 413, 479, 361, 618, 508, 786, 529, 510, 470, 380, 551, 380, 572,
+    278, 291, 472, 634, 643, 984, 646, 302, 366, 366, 505, 663, 291, 460, 291, 362, 648, 648, 648,
+    648, 648, 648, 648, 648, 648, 648, 291, 305, 663, 663, 663, 515, 969, 694, 655, 731, 722, 602,
+    590, 747, 744, 270, 572, 675, 565, 905, 754, 765, 639, 766, 645, 643, 647, 743, 694, 989, 686,
+    682, 631, 366, 362, 366, 472, 458, 326, 563, 613, 572, 613, 584, 372, 615, 593, 244, 244, 551,
+    244, 878, 593, 601, 613, 613, 378, 530, 330, 593, 564, 820, 548, 564, 554, 429, 335, 429, 663,
 };
 // zig fmt: on
 const WIDE = 600;
@@ -505,13 +505,13 @@ fn numAttr(d: *const Document, span: Span, key: []const u8, absent: u8) u8 {
 }
 
 test "text metrics: boxes turn, upside-down text starts from the far corner" {
-    try std.testing.expectEqual([2]i32{ 1656, 1000 }, textSize(1000, "abc"));
+    try std.testing.expectEqual([2]i32{ 1748, 1000 }, textSize(1000, "abc"));
     try std.testing.expectEqual([2]i32{ 1200, 1000 }, textSize(1000, "\u{b5}\u{3a9}"));
     try std.testing.expectEqual([2]i32{ 600, 1000 }, textSize(1000, ""));
     try std.testing.expectEqual([2]i32{ -1000, 1800 }, rotatedExtent(.{ 1800, 1000 }, 1));
     try std.testing.expectEqual(@as(?struct { Pt, u8 }, null), textStart(.{ 0, 0 }, 1000, "", 0));
     const s = textStart(.{ 10, 20 }, 1000, "abc", 2).?;
-    try std.testing.expectEqual(Pt{ 10 - 1656, 20 - 1000 }, s[0]);
+    try std.testing.expectEqual(Pt{ 10 - 1748, 20 - 1000 }, s[0]);
     try std.testing.expectEqual(@as(u8, 0), s[1]);
     try std.testing.expectEqual(@as(i32, 15_000), sizeOf("0.3", 0.4));
     try std.testing.expectEqual(@as(i32, 20_000), sizeOf("big", 0.4));

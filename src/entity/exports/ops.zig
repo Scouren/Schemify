@@ -18,7 +18,7 @@ const CanvasPrims = canvas.CanvasPrims;
 
 /// PostScript names of the embedded faces (Type 42 resources, PDF `BaseFont`s); a PDF page
 /// names face `f` `/F<f + 1>`.
-pub const FONT_NAMES = [face.COUNT][]const u8{ "SchemifyUI-NotoSans", "SchemifyUI-KaTeXMain" };
+pub const FONT_NAMES = [face.COUNT][]const u8{ "SchemifyUI-Regular", "SchemifyUI-KaTeXMain" };
 
 /// Which page-description language a page is written in. Same geometry, two spellings.
 pub const Lang = enum { pdf, ps };

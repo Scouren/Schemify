@@ -149,8 +149,9 @@ fn keptPane(t: *const ui.UiTables, split: NodeIx) NodeIx {
     return if (gb and !ga) a else b;
 }
 
-/// The divider between a split's panes: `max(gap, 4)` px, painted in `hover-bg` while hovered
-/// or dragged; a drag keeps the kept pane's px (from the pointer, not the frame delta).
+/// The divider between a split's panes: `max(gap, 4)` px of `bg`, or with a `mark` a line that wide
+/// in its middle; painted in `hover-bg` while hovered or dragged. A drag keeps the kept pane's px
+/// (from the pointer, not the frame delta).
 pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const t = w.m.t;
     assert(t.nodes.items(.kind)[split] == .split);
@@ -161,8 +162,20 @@ pub fn splitDivider(w: *Walk, split: NodeIx) void {
     const id = idOf(t, split).with(DIVIDER);
     var s: Style = .{ .fill = p.color(.bg), .cursor = if (row) .col_resize else .row_resize };
     s.size = if (row) .{ .px(gap), .fill } else .{ .fill, .px(gap) };
-    const n = w.f.leaf(id, s);
+    const mark = p.px(.mark);
+    if (mark > 0) {
+        s.fill = .transparent;
+        s.dir = if (row) .x else .y;
+        s.main = .center;
+    }
+    const n = w.f.open(id, s);
     const r = w.f.interact(n, .any);
+    if (mark > 0) {
+        var line: Style = .{ .fill = p.color(.bg), .size = .{ .fill, .fill } };
+        line.size[if (row) 0 else 1] = .px(mark);
+        _ = w.f.leaf(.none, line);
+    }
+    w.f.close();
     if (r.hovered or r.held) w.f.setFill(n, look.orBase(p.color(.@"hover-bg"), p.color(.bg)));
     // A double click gives the kept pane its own size back.
     const twice = w.f.ctx.inter.double_clicked == @backingInt(id);

@@ -417,7 +417,7 @@ test "the Settings overlay draws a section's rows and Cancel closes it" {
     const s = try replay.run(&app, "frame\nviewport 800 600\nframe\npointer 400 300\nframe\n");
     try t.expect(sc.ed.dialogs.open == .settings);
     try t.expect(shown(&s, sc, "dialog.settings.row.0") > 0);
-    try t.expect(std.mem.indexOf(u8, labelOf(sc, "status.msg"), "selected: 0") != null);
+    try t.expect(std.mem.indexOf(u8, labelOf(sc, "status.msg"), "x ") != null);
     try t.expectEqualStrings("10", sc.strings.get(valueOf(sc, "status.snap")));
     // The dialog is wider than the smoke host's 800 px: Cancel runs as the button's command.
     _ = try editor.dispatch.dispatch(&sc.ed, &reqs2, "settings.cancel", "", "", .user);

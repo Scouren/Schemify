@@ -3,7 +3,7 @@
 //! buffer in xschem dark and in the Modern theme's dark and light canvas with its first instance
 //! selected (the selection colour over the scene), a primitive's symbol, and the core symbol sheet.
 //! Palettes are the Modern theme's canvas tokens
-//! (`builtin/default-ui/themes/modern/modern.records`). Pixels differ from the lavapipe goldens by
+//! (`builtin/default-ui/modern.lua`). Pixels differ from the lavapipe goldens by
 //! decision (LCGF's canvas shader). A missing golden is written (blessed) and the test is skipped;
 //! delete it to re-bless, then look at it.
 // tidy: allow-file(missing-assertion) golden comparison: expect* are the checks
@@ -44,9 +44,9 @@ fn modern(light: bool) canvas.Palette {
     var st: canvas.Styles = .{};
     const sel: u32 = if (light) 0x000000ff else 0xffffffff;
     const c = if (light)
-        [6]u32{ 0xf4f1eaff, 0x1f5fa8ff, 0x1e2126ff, 0x2e7d32ff, 0xc62828ff, 0xd6d2c8ff }
+        [6]u32{ 0xffffffff, 0x2559c7ff, 0x656d79ff, 0x23272eff, 0x2559c7ff, 0xdfe2e7ff }
     else
-        [6]u32{ 0x16181cff, 0x4f8fc9ff, 0xd0d3d8ff, 0x8fb84aff, 0xe5534bff, 0x2e3138ff };
+        [6]u32{ 0x131518ff, 0x7aa7ffff, 0x878d98ff, 0xd9dce1ff, 0x7aa7ffff, 0x22262cff };
     for ([_]usize{ 0, 1, 3, 4, 5 }, c[0..5]) |l, v| st.layer[l] = v;
     st.grid = c[5];
     st.sel = sel;

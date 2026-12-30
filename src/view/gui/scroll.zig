@@ -35,11 +35,12 @@ const CULL_PX = 64;
 /// Rows a windowed pane inside another scroll pane keeps visible however much follows it.
 const NESTED_ROWS = 8;
 
-/// A scroll bar's width, its shortest thumb, and its colours at rest, hovered and dragged (VS
-/// Code's, which read over both dark and light panes).
+/// The strip a scroll bar is taken by, the thumb drawn in it and its shortest length, and the
+/// thumb's colours at rest, hovered and dragged, which read over both dark and light panes.
 pub const BAR_PX = 10;
+const THUMB_PX = 5;
 const BAR_MIN = 24;
-const BAR_COLORS = [3]u32{ 0x79797966, 0x646464b3, 0xbfbfbf66 };
+const BAR_COLORS = [3]u32{ 0x8a8a8a50, 0x8a8a8ab0, 0x8a8a8ad8 };
 
 /// The rows of a windowed scroll pane that are built: its children `first..end` of `count`,
 /// the pane showing them `rest` px below the first one's top.
@@ -421,14 +422,29 @@ fn scrollBar(w: *Walk, i: NodeIx, off: f32, limit: f32, view: lcgf.types.Rect) ?
     const p = Props.of(w.m.t, i);
     const s = thumb(p, off, limit, view, w.parent().?.scroll);
     const h = s.size[1].v;
-    const n = w.f.leaf(id, s);
-    const r = w.f.interact(n, .any);
-    const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
-    w.f.setFill(n, .hex(BAR_COLORS[state]));
+    const r = grip(w, id, s, 1);
     if (r.pressed) w.ch.grab = w.f.in.pointer[1] - w.f.lastRect(id).y0;
     if (!r.held or room <= h) return null;
     const at = (w.f.in.pointer[1] - view.y0 - w.ch.grab) / (room - h);
     return std.math.clamp(at, 0, 1) * limit;
+}
+
+/// The bar `id` in its strip `s`, along axis `axis`: the thumb in the strip's middle, coloured by
+/// what the pointer does to the strip.
+fn grip(w: *Walk, id: Id, s: Style, axis: usize) lcgf.types.Response {
+    assert(axis < 2);
+    var strip = s;
+    strip.dir = if (axis == 1) .x else .y;
+    strip.main = .center;
+    const n = w.f.open(id, strip);
+    const r = w.f.interact(n, .any);
+    const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
+    var line: Style = .{ .fill = .hex(BAR_COLORS[state]), .radius = THUMB_PX / 2 };
+    line.size[axis] = .fill;
+    line.size[1 - axis] = .px(THUMB_PX);
+    _ = w.f.leaf(.none, line);
+    w.f.close();
+    return r;
 }
 
 /// The box whose rows may be wider than it is: a table with a column per output. The wheel turned
@@ -483,17 +499,14 @@ pub fn sideEnd(w: *Walk, i: NodeIx) void {
         const id = idOf(t, i).with(5);
         const was = w.f.lastRect(id);
         if (was.y1 <= was.y0) w.f.ctx.waker.post(); // new: the rows make room for it next
-        const n = w.f.leaf(id, .{
+        const r = grip(w, id, .{
             .float = true,
             .offset = .{
                 at.off / limit * (room - long) + at.off,
                 view.y1 - view.y0 - BAR_PX - @min(p.px(.@"pad-y"), 127) + w.parent().?.scroll,
             },
             .size = .{ .px(long), .px(BAR_PX) },
-        });
-        const r = w.f.interact(n, .any);
-        const state: usize = if (r.held) 2 else if (r.hovered) 1 else 0;
-        w.f.setFill(n, .hex(BAR_COLORS[state]));
+        }, 0);
         if (r.pressed) w.ch.grab = x - was.x0;
         if (r.held and room > long) off = (x - view.x0 - pad - w.ch.grab) / (room - long) * limit;
     }
@@ -503,7 +516,7 @@ pub fn sideEnd(w: *Walk, i: NodeIx) void {
 }
 
 /// The thumb of a box of class `p` at `view` whose rows overflow it by `limit` px and are turned by
-/// `off`, laid out among rows scrolled by `scrolled`; filled as at rest.
+/// `off`, laid out among rows scrolled by `scrolled`: the strip it is taken by.
 pub fn thumb(p: Props, off: f32, limit: f32, view: lcgf.types.Rect, scrolled: f32) Style {
     assert(limit > 0);
     const room = view.y1 - view.y0;
@@ -515,7 +528,6 @@ pub fn thumb(p: Props, off: f32, limit: f32, view: lcgf.types.Rect, scrolled: f3
             off / limit * (room - h) - @min(p.px(.@"pad-y"), 127) - p.px(.border) + scrolled,
         },
         .size = .{ .px(BAR_PX), .px(h) },
-        .fill = .hex(BAR_COLORS[0]),
     };
 }
 

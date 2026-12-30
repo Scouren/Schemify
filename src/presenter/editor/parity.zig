@@ -77,6 +77,7 @@ pub fn contribute(w: *Writer, e: *const Editor) Writer.Error!void {
     try w.writeAll("\nset menubar.project tooltip ");
     try rec.quote(w, root);
     try w.writeByte('\n');
+    try toolRow(w, e);
     try recentRows(w, e);
     try layoutMenu(w, e);
     try chromeRemovals(w, e);
@@ -188,6 +189,18 @@ test "a recent file's folder tells it from its namesakes" {
     try t.expectEqualStrings("sub", recentFolder("/w/amp", "/w/amp/sub/a.shcomp"));
     try t.expectEqualStrings("w/amp2", recentFolder("/w/amp", "/w/amp2/a.shcomp"));
     try t.expectEqualStrings("/w", recentFolder("/w/amp", "/w/a.shcomp"));
+}
+
+/// The button of the tool that draws now is lit.
+fn toolRow(w: *Writer, e: *const Editor) Writer.Error!void {
+    const now, _ = e.g.tool.stateName();
+    const buttons = [_][2][]const u8{
+        .{ "place", "symbol" }, .{ "wire", "wire" }, .{ "line", "line" },     .{ "rect", "rect" },
+        .{ "poly", "poly" },    .{ "arc", "arc" },   .{ "circle", "circle" },
+    };
+    for (buttons) |b| if (std.mem.eql(u8, b[0], now)) {
+        try w.print("set tb.{s} checked 1\n", .{b[1]});
+    };
 }
 
 /// Canvas-only view removes the chrome; a hidden toolbar removes the toolbar.

@@ -53,7 +53,7 @@ pub fn isBare(label: []const u8) bool {
 fn advance(c: u21, bold: bool) f32 {
     if (!real_text) return MONO;
     const known = &faces[@intFromBool(bold)];
-    if (known.* == null) known.* = read(if (bold) ui_fonts.bold else ui_fonts.noto);
+    if (known.* == null) known.* = read(if (bold) ui_fonts.bold else ui_fonts.ui);
     const k = &known.*.?;
     return if (c < k.ascii.len) k.ascii[c] else ofFace(&k.face, c);
 }
@@ -233,9 +233,10 @@ test "the monospace face ends before a character it lacks" {
     const t = std.testing;
     real_text = true;
     defer real_text = false;
-    try t.expectEqual(3, monoEnd("4.2\u{b5}A", 0, 6));
-    try t.expectEqual(6, monoEnd("4.2\u{b5}A", 5, 6));
-    try t.expect(monoDrop() > 0);
+    try t.expectEqual(6, monoEnd("4.2\u{b5}A", 0, 6)); // it has the micro sign
+    try t.expectEqual(3, monoEnd("4.2\u{2211}A", 0, 7));
+    try t.expectEqual(7, monoEnd("4.2\u{2211}A", 6, 7));
+    try t.expect(monoDrop() != 0);
 }
 
 test "in the window's own face a label is cut by what its letters take" {

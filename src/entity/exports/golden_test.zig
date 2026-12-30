@@ -1,6 +1,7 @@
 //! Goldens (tests/fixtures/export/PROVENANCE): every `prims/*.prims` drawing through the SVG, EPS
 //! and PDF writers against the bytes. A golden over 64 KiB (the embedded faces) is a
-//! `<len> <sha256>` line instead of the file.
+//! `<len> <sha256>` line instead of the file. `SCHEMIFY_BLESS=1` writes them again (a new face);
+//! then open what `.zig-cache/export-mismatch/` keeps of them.
 // tidy: allow-file(missing-assertion) tests: expect* are the checks
 
 const std = @import("std");
@@ -164,12 +165,20 @@ fn dump(name: []const u8, ext: []const u8, got: []const u8) void {
     cwd.writeFile(testing.io, .{ .sub_path = path, .data = got }) catch return;
 }
 
+fn write(name: []const u8, bytes: []const u8) !void {
+    var buf: [128]u8 = undefined;
+    const path = try std.fmt.bufPrint(&buf, "{s}/{s}", .{ DIR, name });
+    try std.Io.Dir.cwd().writeFile(testing.io, .{ .sub_path = path, .data = bytes });
+}
+
 /// `got` against `<name>.<ext>`'s golden: the bytes, or its `.sum` line.
 fn check(name: []const u8, ext: []const u8, got: []const u8) !void {
     var buf: [64]u8 = undefined;
     const file = try std.fmt.bufPrint(&buf, "golden/{s}.{s}", .{ name, ext });
+    const bless = testing.environ.containsUnemptyConstant("SCHEMIFY_BLESS");
     if (read(file, "")) |want| {
         defer gpa.free(want);
+        if (bless) return write(file, got);
         return testing.expectEqualStrings(want, got);
     } else |_| {}
     const sum = try std.fmt.bufPrint(&buf, "golden/{s}.{s}.sum", .{ name, ext });
@@ -180,6 +189,7 @@ fn check(name: []const u8, ext: []const u8, got: []const u8) !void {
     var mine: [128]u8 = undefined;
     const text = try std.fmt.bufPrint(&mine, "{d} {x}\n", .{ got.len, &h });
     if (!std.mem.eql(u8, line, text)) dump(name, ext, got);
+    if (bless) return write(sum, text);
     try testing.expectEqualStrings(line, text);
 }
 

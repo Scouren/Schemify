@@ -118,12 +118,16 @@ pub fn statusLine(a: Allocator, e: *const Editor) Allocator.Error![]const u8 {
 }
 
 fn message(a: Allocator, r: *const Rows) Allocator.Error![]const u8 {
-    return std.fmt.allocPrint(a, "{s}mouse = {s} {s}  selected: {d}  path: {s}", .{
+    const n = r.selected;
+    const some = if (n == 0) "" else try std.fmt.allocPrint(a, "  {d} selected", .{n});
+    const deep = !std.mem.eql(u8, r.path, "."); // below the cell of the tab
+    return std.fmt.allocPrint(a, "{s}x {s}  y {s}{s}{s}{s}", .{
         banner(r.tool),
         try coord(a, r.pointer[0]),
         try coord(a, r.pointer[1]),
-        r.selected,
-        r.path,
+        some,
+        if (deep) "  in " else "",
+        if (deep) r.path else "",
     });
 }
 
@@ -230,12 +234,12 @@ fn chooseTitle(d: state_rows.DialogRow) []const u8 {
 /// The status line's tool banner (xschem's words).
 fn banner(tool: []const u8) []const u8 {
     const words = [_][2][]const u8{
-        .{ "wire", "DRAW WIRE! " },         .{ "rect", "DRAW RECTANGLE! " },
-        .{ "line", "DRAW LINE! " },         .{ "poly", "DRAW POLYGON! " },
-        .{ "arc", "DRAW ARC! " },           .{ "circle", "DRAW CIRCLE! " },
-        .{ "unselect", "UNSELECT AREA! " }, .{ "copy", "COPY! " },
-        .{ "move", "MOVE! " },              .{ "place", "PLACE! " },
-        .{ "zoom", "ZOOM BOX! " },
+        .{ "wire", "Wire  " },          .{ "rect", "Rectangle  " },
+        .{ "line", "Line  " },          .{ "poly", "Polygon  " },
+        .{ "arc", "Arc  " },            .{ "circle", "Circle  " },
+        .{ "unselect", "Unselect  " },  .{ "copy", "Copy  " },
+        .{ "move", "Move  " },          .{ "place", "Place  " },
+        .{ "zoom", "Zoom to a box  " },
     };
     for (words) |p| if (std.mem.eql(u8, p[0], tool)) return p[1];
     return "";

@@ -170,8 +170,8 @@ test "a small window takes from the side panes, not from the drawing" {
     try w.press("activity.explorer", "activity.explorer", "left");
     try w.press("activity.agent", "activity.agent", "left");
     try w.play("frame\nframe\n");
-    const cv = try w.at("canvas");
-    try t.expect(cv.x1 - cv.x0 >= 320);
+    const drawing = try w.at("stage"); // with its rail of tools
+    try t.expect(drawing.x1 - drawing.x0 >= 320);
     for ([_][]const u8{ "dock.left", "dock.right" }) |name| {
         const r = try w.at(name);
         try t.expect(r.x1 - r.x0 >= 150 and r.x1 <= 800);

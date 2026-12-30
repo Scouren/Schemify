@@ -34,7 +34,7 @@ pub const Glyph = struct { face: u8, id: u16, advance: u16, ch: u32 };
 
 /// The face files, in fallback order; each starts with the TrueType tag `0 1 0 0`.
 pub fn bytes() [COUNT][]const u8 {
-    const faces = [COUNT][]const u8{ fonts.noto, fonts.katex };
+    const faces = [COUNT][]const u8{ fonts.ui, fonts.katex };
     assert(std.mem.startsWith(u8, faces[0], &.{ 0, 1, 0, 0 }));
     assert(std.mem.startsWith(u8, faces[1], &.{ 0, 1, 0, 0 }));
     return faces;

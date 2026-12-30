@@ -21,7 +21,7 @@ e set "file.save" label "Save!!"
 edits 1 rejects 0
 e remove "menu.file"
 == compose light=false
-strings 1583 live 0
+strings 1586 live 0
 owners "" "plugin0" "plugin1" "plugin2"
 nodes 437
 n 0 "window" window - 334 0 -
@@ -550,161 +550,161 @@ s 69 "tree-rule" 00010002 fg=3503345919 height=13
 s 70 "tree-arrow" 00014800 pad=0 width=16 height=23
 s 71 "tree-mark" 01010c02 fg=1431655935 font=11 pad=16 height=23 max-share=60
 s 72 "tree-bad" 00010c02 fg=2688549119 font=11 pad=16 height=23
-s 73 "chat-pane" 00060001 bg=4177066239 grow=1 dir=0
+s 73 "chat-pane" 00060001 bg=4227595519 grow=1 dir=0
 s 74 "chat-head" 00050800 pad=8 height=48 dir=1
 s 75 "chat-head-right" 00042000 gap=4 dir=1
-s 76 "chat-title" 00100c02 fg=993737727 font=14 pad=8 face=1
-s 77 "chat-thread-title" 00020c02 fg=1785359103 font=14 pad=10 grow=1
-s 78 "chat-icon" 0001423e fg=1785359103 hover-bg=3991793151 hover-fg=993737727 active-bg=3991793151 active-fg=993737727 radius=8 width=28 height=28
-s 79 "chat-icon-sm" 0001423e fg=1785359103 hover-bg=3991793151 hover-fg=993737727 active-bg=3991793151 active-fg=993737727 radius=6 width=24 height=24
-s 80 "chat-popup" 00001b83 bg=4210752255 fg=993737727 border-color=3772834047 border=1 radius=8 pad=4 pad-y=4
-s 81 "chat-sep" 00010002 fg=3772834047 height=9
-s 82 "chat-item" 00018a56 fg=993737727 hover-bg=3991793151 active-bg=3991793151 accel-fg=1852731135 radius=6 pad=8 min-width=260 height=28
-s 83 "chat-focus" 00000080 border-color=6273279
-s 84 "chat-history-drawer" 00047b91 bg=4092851199 active-bg=87 border-color=3857049087 border=1 radius=0 pad=8 pad-y=1 gap=4 width=300 dir=0
-s 85 "chat-activity-drawer" 00047b91 bg=4177066239 active-bg=87 border-color=3857049087 border=1 radius=0 pad=16 pad-y=12 gap=4 width=16384 dir=0
+s 76 "chat-title" 00100c02 fg=589770495 font=14 pad=8 face=1
+s 77 "chat-thread-title" 00020c02 fg=1145788159 font=14 pad=10 grow=1
+s 78 "chat-icon" 0001423e fg=1145788159 hover-bg=4008768511 hover-fg=589770495 active-bg=4008768511 active-fg=589770495 radius=8 width=28 height=28
+s 79 "chat-icon-sm" 0001423e fg=1145788159 hover-bg=4008768511 hover-fg=589770495 active-bg=4008768511 active-fg=589770495 radius=6 width=24 height=24
+s 80 "chat-popup" 00001b83 bg=4294967295 fg=589770495 border-color=3806718719 border=1 radius=8 pad=4 pad-y=4
+s 81 "chat-sep" 00010002 fg=3806718719 height=9
+s 82 "chat-item" 00018a56 fg=589770495 hover-bg=4008768511 active-bg=4008768511 accel-fg=1701673471 radius=6 pad=8 min-width=260 height=28
+s 83 "chat-focus" 00000080 border-color=795004927
+s 84 "chat-history-drawer" 00047b91 bg=4227595519 active-bg=87 border-color=3890867455 border=1 radius=0 pad=8 pad-y=1 gap=4 width=300 dir=0
+s 85 "chat-activity-drawer" 00047b91 bg=4227595519 active-bg=87 border-color=3890867455 border=1 radius=0 pad=16 pad-y=12 gap=4 width=16384 dir=0
 s 86 "chat-history-head" 00050000 height=30 dir=1
 s 87 "chat-drawer-gap" 00010000 height=9
 s 88 "chat-drawer-end" 00010000 height=1
 s 89 "chat-activity-head" 00052000 gap=8 height=32 dir=1
-s 90 "chat-history-action" 00012f87 bg=4210752255 fg=993737727 hover-bg=3991793151 border-color=3974950143 border=1 radius=8 font=14 pad=8 gap=6 height=32
-s 91 "chat-nav" 00052a04 hover-bg=3991793151 radius=8 pad=8 gap=8 height=36 dir=1
-s 92 "chat-nav-text" 00002402 fg=1785359103 font=14 gap=7
+s 90 "chat-history-action" 00012f87 bg=4294967295 fg=589770495 hover-bg=4008768511 border-color=3890867455 border=1 radius=8 font=14 pad=8 gap=6 height=32
+s 91 "chat-nav" 00052a04 hover-bg=4008768511 radius=8 pad=8 gap=8 height=36 dir=1
+s 92 "chat-nav-text" 00002402 fg=1145788159 font=14 gap=7
 s 93 "chat-nav-top" 00051800 pad=8 pad-y=20 height=39 dir=0
-s 94 "chat-nav-note" 00010402 fg=1852731135 font=12 height=16
+s 94 "chat-nav-note" 00010402 fg=1701673471 font=12 height=16
 s 95 "chat-work-top" 00052800 pad=12 gap=6 height=40 dir=1
-s 96 "chat-work-row" 00052a04 hover-bg=3991793151 radius=8 pad=12 gap=5 height=33 dir=1
-s 97 "chat-work-on" 00052a01 bg=3772834047 radius=8 pad=12 gap=5 height=33 dir=1
-s 98 "chat-work-note" 00010c02 fg=1852731135 font=12 pad=33 height=20
-s 99 "chat-work-all" 00010c0e fg=1852731135 hover-bg=0 hover-fg=993737727 font=12 pad=12 height=27
-s 100 "chat-search" 00052b81 bg=4177066239 border-color=3857049087 border=1 radius=8 pad=10 gap=8 height=32 dir=1
-s 101 "chat-search-wide" 00072b81 bg=4177066239 border-color=3857049087 border=1 radius=8 pad=10 gap=8 height=32 grow=1 dir=1
-s 102 "chat-search-text" 00035d43 bg=0 fg=993737727 accel-fg=1852731135 border=0 font=14 pad=0 pad-y=2 width=0 height=22 grow=1
+s 96 "chat-work-row" 00052a04 hover-bg=4008768511 radius=8 pad=12 gap=5 height=33 dir=1
+s 97 "chat-work-on" 00052a01 bg=3806718719 radius=8 pad=12 gap=5 height=33 dir=1
+s 98 "chat-work-note" 00010c02 fg=1701673471 font=12 pad=33 height=20
+s 99 "chat-work-all" 00010c0e fg=1701673471 hover-bg=0 hover-fg=589770495 font=12 pad=12 height=27
+s 100 "chat-search" 00052b81 bg=4227595519 border-color=3890867455 border=1 radius=8 pad=10 gap=8 height=32 dir=1
+s 101 "chat-search-wide" 00072b81 bg=4227595519 border-color=3890867455 border=1 radius=8 pad=10 gap=8 height=32 grow=1 dir=1
+s 102 "chat-search-text" 00035d43 bg=0 fg=589770495 accel-fg=1701673471 border=0 font=14 pad=0 pad-y=2 width=0 height=22 grow=1
 s 103 "chat-history-list" 00060000 grow=1 dir=0
 s 104 "chat-history-rows" 00042000 gap=0 dir=0
-s 105 "chat-past-row" 00053a04 hover-bg=3991793151 radius=8 pad=8 pad-y=6 gap=4 height=48 dir=1
-s 106 "chat-past-on" 00053a01 bg=3772834047 radius=8 pad=8 pad-y=6 gap=4 height=48 dir=1
+s 105 "chat-past-row" 00053a04 hover-bg=4008768511 radius=8 pad=8 pad-y=6 gap=4 height=48 dir=1
+s 106 "chat-past-on" 00053a01 bg=3806718719 radius=8 pad=8 pad-y=6 gap=4 height=48 dir=1
 s 107 "chat-past-words" 00062000 gap=2 grow=1 dir=0
 s 108 "chat-past-acts" 02042000 gap=0 dir=1 reveal=1
-s 109 "chat-past-name" 00035fc3 bg=4177066239 fg=993737727 accel-fg=1852731135 border-color=6273279 border=1 radius=6 font=14 pad=8 pad-y=6 width=0 height=30 grow=1
+s 109 "chat-past-name" 00035fc3 bg=4227595519 fg=589770495 accel-fg=1701673471 border-color=795004927 border=1 radius=6 font=14 pad=8 pad-y=6 width=0 height=30 grow=1
 s 110 "chat-past-line" 00042000 gap=8 dir=1
-s 111 "chat-past-title" 00020402 fg=1785359103 font=14 grow=1
-s 112 "chat-past-title-on" 00020402 fg=993737727 font=14 grow=1
-s 113 "chat-past-sub" 00002402 fg=1852731135 font=12 gap=4
-s 114 "chat-past-sub-on" 00002402 fg=1785359103 font=12 gap=4
-s 115 "chat-past-when" 00000402 fg=1852731135 font=12
-s 116 "chat-menu-row" 00012e4e fg=1785359103 hover-bg=3991793151 hover-fg=993737727 accel-fg=1852731135 radius=8 font=14 pad=8 gap=8 height=32
-s 117 "chat-menu-on" 00012e4f bg=3772834047 fg=993737727 hover-bg=3772834047 hover-fg=993737727 accel-fg=1852731135 radius=8 font=14 pad=8 gap=8 height=32
-s 118 "chat-badge" 00010e03 bg=3991793151 fg=1785359103 radius=8 font=10 pad=6 height=16
+s 111 "chat-past-title" 00020402 fg=1145788159 font=14 grow=1
+s 112 "chat-past-title-on" 00020402 fg=589770495 font=14 grow=1
+s 113 "chat-past-sub" 00002402 fg=1701673471 font=12 gap=4
+s 114 "chat-past-sub-on" 00002402 fg=1145788159 font=12 gap=4
+s 115 "chat-past-when" 00000402 fg=1701673471 font=12
+s 116 "chat-menu-row" 00012e4e fg=1145788159 hover-bg=4008768511 hover-fg=589770495 accel-fg=1701673471 radius=8 font=14 pad=8 gap=8 height=32
+s 117 "chat-menu-on" 00012e4f bg=3806718719 fg=589770495 hover-bg=3806718719 hover-fg=589770495 accel-fg=1701673471 radius=8 font=14 pad=8 gap=8 height=32
+s 118 "chat-badge" 00010e03 bg=4008768511 fg=1145788159 radius=8 font=10 pad=6 height=16
 s 119 "chat-log" 00063800 pad=16 pad-y=8 gap=4 grow=1 dir=0
-s 120 "chat-off" 00000402 fg=993737727 font=14
+s 120 "chat-off" 00000402 fg=589770495 font=14
 s 121 "chat-said" 00043800 pad=0 pad-y=0 gap=2 dir=0
 s 122 "chat-said-top" 00010000 height=18
 s 123 "chat-said-row" 00040000 dir=1
-s 124 "chat-said-more" 00010c0e fg=1852731135 hover-bg=0 hover-fg=993737727 font=12 pad=0 height=20
-s 125 "chat-user" 01041b81 bg=4210752255 border-color=3974950143 border=1 radius=12 pad=8 pad-y=8 dir=0 max-share=80
-s 126 "chat-user-text" 00000402 fg=993737727 font=14
+s 124 "chat-said-more" 00010c0e fg=1701673471 hover-bg=0 hover-fg=589770495 font=12 pad=0 height=20
+s 125 "chat-user" 01041b81 bg=4294967295 border-color=3890867455 border=1 radius=12 pad=8 pad-y=8 dir=0 max-share=80
+s 126 "chat-user-text" 00000402 fg=589770495 font=14
 s 127 "chat-acts" 02052000 gap=2 height=24 dir=1 reveal=1
-s 128 "chat-time" 00010c02 fg=1852731135 font=12 pad=4 height=24
-s 129 "chat-turn" 00052a04 hover-bg=4025479167 radius=8 pad=8 gap=3 height=36 dir=1
-s 130 "chat-turn-text" 00000402 fg=1852731135 font=14
-s 131 "chat-turn-on" 00000402 fg=1785359103 font=14
-s 132 "chat-chev" 00014002 fg=1852731135 width=16 height=16
-s 133 "chat-ring" 00014002 fg=1785359103 width=16 height=16
-s 134 "chat-chip-steps" 00052a04 hover-bg=3991793151 radius=8 pad=2 gap=4 height=28 dir=1
-s 135 "chat-plan" 00043b81 bg=4177066239 border-color=3857049087 border=1 radius=12 pad=12 pad-y=8 gap=8 dir=0
+s 128 "chat-time" 00010c02 fg=1701673471 font=12 pad=4 height=24
+s 129 "chat-turn" 00052a04 hover-bg=4008768511 radius=8 pad=8 gap=3 height=36 dir=1
+s 130 "chat-turn-text" 00000402 fg=1701673471 font=14
+s 131 "chat-turn-on" 00000402 fg=1145788159 font=14
+s 132 "chat-chev" 00014002 fg=1701673471 width=16 height=16
+s 133 "chat-ring" 00014002 fg=1145788159 width=16 height=16
+s 134 "chat-chip-steps" 00052a04 hover-bg=4008768511 radius=8 pad=2 gap=4 height=28 dir=1
+s 135 "chat-plan" 00043b81 bg=4227595519 border-color=3890867455 border=1 radius=12 pad=12 pad-y=8 gap=8 dir=0
 s 136 "chat-plan-row" 00052000 gap=12 height=20 dir=1
-s 137 "chat-plan-on" 00020402 fg=993737727 font=14 grow=1
-s 138 "chat-plan-done" 00020402 fg=1852731135 font=14 grow=1
-s 139 "chat-text" 00001c02 fg=993737727 font=14 pad=8 pad-y=4
+s 137 "chat-plan-on" 00020402 fg=589770495 font=14 grow=1
+s 138 "chat-plan-done" 00020402 fg=1701673471 font=14 grow=1
+s 139 "chat-text" 00001c02 fg=589770495 font=14 pad=8 pad-y=4
 s 140 "chat-code" 00000002 fg=2736068095
-s 141 "chat-link" 00000002 fg=6273279
+s 141 "chat-link" 00000002 fg=626640895
 s 142 "chat-answer-bar" 00052800 pad=4 gap=2 height=28 dir=1
-s 143 "chat-thought-line" 00012c02 fg=1852731135 font=14 pad=8 gap=6 height=32
+s 143 "chat-thought-line" 00012c02 fg=1701673471 font=14 pad=8 gap=6 height=32
 s 144 "chat-steps" 00043b01 bg=0 border=0 radius=0 pad=0 pad-y=0 gap=2 dir=0
-s 145 "chat-step" 00052a04 hover-bg=4025479167 radius=8 pad=8 gap=4 height=32 dir=1
-s 146 "chat-step-open" 00052a04 hover-bg=4025479167 radius=8 pad=8 gap=4 height=32 dir=1
-s 147 "chat-step-verb" 00000c02 fg=1852731135 font=14 pad=0
-s 148 "chat-step-name" 01000c02 fg=1852731135 font=14 pad=0 max-share=100
-s 149 "chat-step-metric" 00000c02 fg=1852731135 font=12 pad=0
-s 150 "chat-step-ok" 00000c02 fg=1064970495 font=12 pad=0
-s 151 "chat-step-bad" 00000c02 fg=3324520703 font=12 pad=0
-s 152 "chat-step-why" 00010c02 fg=3324520703 font=12 pad=8 height=20
-s 153 "chat-step-act" 00010f8f bg=4177066239 fg=1785359103 hover-bg=3991793151 hover-fg=993737727 border-color=3974950143 border=1 radius=6 font=12 pad=6 height=22
-s 154 "chat-detail" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=8 pad=10 pad-y=8 gap=4 dir=0
+s 145 "chat-step" 00052a04 hover-bg=4008768511 radius=8 pad=8 gap=4 height=32 dir=1
+s 146 "chat-step-open" 00052a04 hover-bg=4008768511 radius=8 pad=8 gap=4 height=32 dir=1
+s 147 "chat-step-verb" 00000c02 fg=1701673471 font=14 pad=0
+s 148 "chat-step-name" 01000c02 fg=1701673471 font=14 pad=0 max-share=100
+s 149 "chat-step-metric" 00000c02 fg=1701673471 font=12 pad=0
+s 150 "chat-step-ok" 00000c02 fg=594690047 font=12 pad=0
+s 151 "chat-step-bad" 00000c02 fg=3006409471 font=12 pad=0
+s 152 "chat-step-why" 00010c02 fg=3006409471 font=12 pad=8 height=20
+s 153 "chat-step-act" 00010f8f bg=4227595519 fg=1145788159 hover-bg=4008768511 hover-fg=589770495 border-color=3890867455 border=1 radius=6 font=12 pad=6 height=22
+s 154 "chat-detail" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=8 pad=10 pad-y=8 gap=4 dir=0
 s 155 "chat-detail-top" 00042000 gap=8 dir=1
-s 156 "chat-detail-tool" 00100c02 fg=993737727 font=12 pad=0 face=3
-s 157 "chat-detail-head" 00000c02 fg=1852731135 font=11 pad=0
-s 158 "chat-detail-code" 00000402 fg=993737727 font=11
-s 159 "chat-note" 00000c02 fg=1852731135 font=14 pad=8
-s 160 "chat-note-bad" 00000c02 fg=3324520703 font=14 pad=8
-s 161 "chat-confirm" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=12 pad=12 pad-y=12 gap=8 dir=0
-s 162 "chat-confirm-title" 00000402 fg=993737727 font=14
-s 163 "chat-confirm-text" 00000402 fg=1785359103 font=12
-s 164 "chat-confirm-choice" 00000402 fg=993737727 font=12
+s 156 "chat-detail-tool" 00100c02 fg=589770495 font=12 pad=0 face=3
+s 157 "chat-detail-head" 00000c02 fg=1701673471 font=11 pad=0
+s 158 "chat-detail-code" 00000402 fg=589770495 font=11
+s 159 "chat-note" 00000c02 fg=1701673471 font=14 pad=8
+s 160 "chat-note-bad" 00000c02 fg=3006409471 font=14 pad=8
+s 161 "chat-confirm" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=12 pad=12 pad-y=12 gap=8 dir=0
+s 162 "chat-confirm-title" 00000402 fg=589770495 font=14
+s 163 "chat-confirm-text" 00000402 fg=1145788159 font=12
+s 164 "chat-confirm-choice" 00000402 fg=589770495 font=12
 s 165 "chat-confirm-row" 00052000 gap=8 height=24 dir=1
-s 166 "chat-check" 00014387 bg=0 fg=993737727 hover-bg=3991793151 border-color=1852731135 border=1 radius=4 width=16 height=16
-s 167 "chat-check-on" 00014387 bg=6273279 fg=4294967295 hover-bg=6273279 border-color=6273279 border=1 radius=4 width=16 height=16
-s 168 "chat-card" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=12 pad=1 pad-y=1 gap=0 dir=0
+s 166 "chat-check" 00014387 bg=0 fg=589770495 hover-bg=4008768511 border-color=1701673471 border=1 radius=4 width=16 height=16
+s 167 "chat-check-on" 00014387 bg=795004927 fg=4294967295 hover-bg=795004927 border-color=795004927 border=1 radius=4 width=16 height=16
+s 168 "chat-card" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=12 pad=1 pad-y=1 gap=0 dir=0
 s 169 "chat-card-head" 00053800 pad=10 pad-y=6 gap=8 height=36 dir=1
 s 170 "chat-card-buttons" 00053800 pad=10 pad-y=6 gap=4 height=36 dir=1
-s 171 "chat-card-title" 01002402 fg=993737727 font=12 gap=6 max-share=100
-s 172 "chat-card-body" 00001c02 fg=993737727 font=12 pad=10 pad-y=6
-s 173 "chat-card-state" 00000402 fg=1852731135 font=11
-s 174 "chat-card-label" 00030c02 fg=1852731135 font=11 pad=0 height=18 grow=1
+s 171 "chat-card-title" 01002402 fg=589770495 font=12 gap=6 max-share=100
+s 172 "chat-card-body" 00001c02 fg=589770495 font=12 pad=10 pad-y=6
+s 173 "chat-card-state" 00000402 fg=1701673471 font=11
+s 174 "chat-card-label" 00030c02 fg=1701673471 font=11 pad=0 height=18 grow=1
 s 175 "chat-change" 00041800 pad=6 pad-y=4 dir=0
-s 176 "chat-plus" 00110402 fg=1064970495 font=12 height=18 face=3
-s 177 "chat-minus" 00110402 fg=3324520703 font=12 height=18 face=3
-s 178 "chat-diff" 00110c06 fg=993737727 hover-bg=3991793151 font=12 pad=10 height=18 face=3
-s 179 "chat-diff-add" 00110c03 bg=3824477695 fg=993737727 font=12 pad=10 height=18 face=3
-s 180 "chat-diff-del" 00110c03 bg=4226082047 fg=993737727 font=12 pad=10 height=18 face=3
+s 176 "chat-plus" 00110402 fg=594690047 font=12 height=18 face=3
+s 177 "chat-minus" 00110402 fg=3006409471 font=12 height=18 face=3
+s 178 "chat-diff" 00110c06 fg=589770495 hover-bg=4008768511 font=12 pad=10 height=18 face=3
+s 179 "chat-diff-add" 00110c03 bg=3824477695 fg=589770495 font=12 pad=10 height=18 face=3
+s 180 "chat-diff-del" 00110c03 bg=4226082047 fg=589770495 font=12 pad=10 height=18 face=3
 s 181 "chat-foot" 00043800 pad=16 pad-y=0 gap=0 dir=0
-s 182 "chat-task" 00000402 fg=1785359103 font=11
-s 183 "chat-working" 00012c02 fg=1852731135 font=14 pad=8 gap=0 height=32
-s 184 "chat-running" 00010c0e fg=1852731135 hover-bg=0 hover-fg=993737727 font=14 pad=8 height=32
-s 185 "chat-stop" 00010f0e fg=1785359103 hover-bg=3991793151 hover-fg=993737727 border=0 radius=6 font=12 pad=8 height=24
+s 182 "chat-task" 00000402 fg=1145788159 font=11
+s 183 "chat-working" 00012c02 fg=1701673471 font=14 pad=8 gap=0 height=32
+s 184 "chat-running" 00010c0e fg=1701673471 hover-bg=0 hover-fg=589770495 font=14 pad=8 height=32
+s 185 "chat-stop" 00010f0e fg=1145788159 hover-bg=4008768511 hover-fg=589770495 border=0 radius=6 font=12 pad=8 height=24
 s 186 "chat-dock-wrap" 01043800 pad=16 pad-y=8 gap=8 dir=0 max-share=100
 s 187 "chat-dock" 00062301 bg=0 border=0 radius=0 gap=8 grow=1 dir=0
 s 188 "chat-over" 00042000 gap=8 dir=0
-s 189 "chat-notice" 00001c02 fg=1785359103 font=12 pad=8 pad-y=2
-s 190 "chat-menu" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=16 pad=12 pad-y=10 gap=2 dir=0
-s 191 "chat-menu-long" 00073b81 bg=4210752255 border-color=3974950143 border=1 radius=16 pad=12 pad-y=10 gap=2 height=360 grow=1 dir=0
-s 192 "chat-danger" 00052b81 bg=4210752255 border-color=3974950143 border=1 radius=8 pad=8 gap=8 height=38 dir=1
-s 193 "chat-queue" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=16 pad=12 pad-y=10 gap=2 dir=0
+s 189 "chat-notice" 00001c02 fg=1145788159 font=12 pad=8 pad-y=2
+s 190 "chat-menu" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=16 pad=12 pad-y=10 gap=2 dir=0
+s 191 "chat-menu-long" 00073b81 bg=4294967295 border-color=3890867455 border=1 radius=16 pad=12 pad-y=10 gap=2 height=360 grow=1 dir=0
+s 192 "chat-danger" 00052b81 bg=4294967295 border-color=3890867455 border=1 radius=8 pad=8 gap=8 height=38 dir=1
+s 193 "chat-queue" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=16 pad=12 pad-y=10 gap=2 dir=0
 s 194 "chat-queue-head" 00052000 gap=6 height=20 dir=1
-s 195 "chat-queue-title" 00000402 fg=993737727 font=12
-s 196 "chat-queue-says" 00030c02 fg=1852731135 font=12 pad=2 height=18 grow=1
+s 195 "chat-queue-title" 00000402 fg=589770495 font=12
+s 196 "chat-queue-says" 00030c02 fg=1701673471 font=12 pad=2 height=18 grow=1
 s 197 "chat-queue-row" 00052000 gap=6 height=28 dir=1
-s 198 "chat-queue-text" 00030c02 fg=993737727 font=14 pad=0 height=20 grow=1
-s 199 "chat-changes" 00041b81 bg=4210752255 border-color=3974950143 border=1 radius=8 pad=8 pad-y=4 dir=0
+s 198 "chat-queue-text" 00030c02 fg=589770495 font=14 pad=0 height=20 grow=1
+s 199 "chat-changes" 00041b81 bg=4294967295 border-color=3890867455 border=1 radius=8 pad=8 pad-y=4 dir=0
 s 200 "chat-changes-head" 00052000 gap=6 height=28 dir=1
-s 201 "chat-changes-fold" 00072a04 hover-bg=3991793151 radius=6 pad=4 gap=4 height=24 grow=1 dir=1
-s 202 "chat-changes-text" 01002402 fg=993737727 font=12 gap=6 max-share=100
-s 203 "chat-changes-row" 00052a04 hover-bg=4025479167 radius=6 pad=4 gap=8 height=24 dir=1
-s 204 "chat-changes-name" 01000402 fg=993737727 font=12 max-share=100
-s 205 "chat-changes-dir" 00030c02 fg=1852731135 font=12 pad=4 height=18 grow=1
-s 206 "chat-box" 00043b81 bg=4210752255 border-color=3974950143 border=1 radius=16 pad=6 pad-y=6 gap=4 dir=0
-s 207 "chat-input" 00011d43 bg=4210752255 fg=993737727 accel-fg=1852731135 border=0 font=14 pad=6 pad-y=8 height=40
+s 201 "chat-changes-fold" 00072a04 hover-bg=4008768511 radius=6 pad=4 gap=4 height=24 grow=1 dir=1
+s 202 "chat-changes-text" 01002402 fg=589770495 font=12 gap=6 max-share=100
+s 203 "chat-changes-row" 00052a04 hover-bg=4008768511 radius=6 pad=4 gap=8 height=24 dir=1
+s 204 "chat-changes-name" 01000402 fg=589770495 font=12 max-share=100
+s 205 "chat-changes-dir" 00030c02 fg=1701673471 font=12 pad=4 height=18 grow=1
+s 206 "chat-box" 00043b81 bg=4294967295 border-color=3890867455 border=1 radius=16 pad=6 pad-y=6 gap=4 dir=0
+s 207 "chat-input" 00011d43 bg=4294967295 fg=589770495 accel-fg=1701673471 border=0 font=14 pad=6 pad-y=8 height=40
 s 208 "chat-bar" 00052000 gap=2 height=28 dir=1
-s 209 "chat-pill" 00012e5f bg=0 fg=1785359103 hover-bg=3991793151 hover-fg=993737727 active-bg=3991793151 accel-fg=1852731135 radius=14 font=12 pad=8 gap=4 height=28
-s 210 "chat-pill-model" 01012e5f bg=0 fg=1785359103 hover-bg=3991793151 hover-fg=993737727 active-bg=3991793151 accel-fg=1852731135 radius=14 font=12 pad=8 gap=4 height=28 max-share=100
-s 211 "chat-pill-bad" 00012e5f bg=0 fg=3324520703 hover-bg=3991793151 hover-fg=3324520703 active-bg=3991793151 accel-fg=1852731135 radius=14 font=12 pad=8 gap=4 height=28
-s 212 "chat-send" 0001420f bg=6273279 fg=4294967295 hover-bg=6273279 hover-fg=4294967295 radius=14 width=28 height=28
-s 213 "chat-send-off" 0001420f bg=3991793151 fg=1852731135 hover-bg=3991793151 hover-fg=1852731135 radius=14 width=28 height=28
-s 214 "chat-stopping" 0001420f bg=3991793151 fg=3324520703 hover-bg=3772834047 hover-fg=3324520703 radius=14 width=28 height=28
-s 215 "chat-jump" 00014387 bg=4210752255 fg=993737727 hover-bg=3991793151 border-color=3974950143 border=1 radius=16 width=32 height=32
-s 216 "chat-jump-n" 00010e03 bg=6273279 fg=4294967295 radius=8 font=10 pad=4 height=16
+s 209 "chat-pill" 00012e5f bg=0 fg=1145788159 hover-bg=4008768511 hover-fg=589770495 active-bg=4008768511 accel-fg=1701673471 radius=14 font=12 pad=8 gap=4 height=28
+s 210 "chat-pill-model" 01012e5f bg=0 fg=1145788159 hover-bg=4008768511 hover-fg=589770495 active-bg=4008768511 accel-fg=1701673471 radius=14 font=12 pad=8 gap=4 height=28 max-share=100
+s 211 "chat-pill-bad" 00012e5f bg=0 fg=3006409471 hover-bg=4008768511 hover-fg=3006409471 active-bg=4008768511 accel-fg=1701673471 radius=14 font=12 pad=8 gap=4 height=28
+s 212 "chat-send" 0001420f bg=795004927 fg=4294967295 hover-bg=795004927 hover-fg=4294967295 radius=14 width=28 height=28
+s 213 "chat-send-off" 0001420f bg=4008768511 fg=1701673471 hover-bg=4008768511 hover-fg=1701673471 radius=14 width=28 height=28
+s 214 "chat-stopping" 0001420f bg=4008768511 fg=3006409471 hover-bg=3806718719 hover-fg=3006409471 radius=14 width=28 height=28
+s 215 "chat-jump" 00014387 bg=4294967295 fg=589770495 hover-bg=4008768511 border-color=3890867455 border=1 radius=16 width=32 height=32
+s 216 "chat-jump-n" 00010e03 bg=795004927 fg=4294967295 radius=8 font=10 pad=4 height=16
 s 217 "chat-found" 00000011 bg=3852679752 active-bg=3852679856
-s 218 "chat-find" 00031fc3 bg=4210752255 fg=993737727 accel-fg=1852731135 border-color=3974950143 border=1 radius=8 font=12 pad=8 pad-y=5 height=28 grow=1
+s 218 "chat-find" 00031fc3 bg=4294967295 fg=589770495 accel-fg=1701673471 border-color=3890867455 border=1 radius=8 font=12 pad=8 pad-y=5 height=28 grow=1
 s 219 "chat-find-bar" 00052800 pad=16 gap=4 height=40 dir=1
 s 220 "chat-empty" 00063800 pad=16 pad-y=16 gap=8 grow=1 dir=0
-s 221 "chat-empty-mark" 00810002 fg=6273279 height=24 align=1
-s 222 "chat-empty-title" 00810402 fg=993737727 font=18 height=28 align=1
-s 223 "chat-empty-sub" 00810402 fg=1852731135 font=12 height=20 align=1
-s 224 "chat-suggest" 00010f8f bg=4210752255 fg=1785359103 hover-bg=3991793151 hover-fg=993737727 border-color=3974950143 border=1 radius=12 font=12 pad=12 height=34
+s 221 "chat-empty-mark" 00810002 fg=626640895 height=24 align=1
+s 222 "chat-empty-title" 00810402 fg=589770495 font=18 height=28 align=1
+s 223 "chat-empty-sub" 00810402 fg=1701673471 font=12 height=20 align=1
+s 224 "chat-suggest" 00010f8f bg=4294967295 fg=1145788159 hover-bg=4008768511 hover-fg=589770495 border-color=3890867455 border=1 radius=12 font=12 pad=12 height=34
 s 225 "chat-suggest-row" 00042000 gap=8 dir=1
-s 226 "chat-suggest-half" 00030f8f bg=4210752255 fg=1785359103 hover-bg=3991793151 hover-fg=993737727 border-color=3974950143 border=1 radius=12 font=12 pad=12 height=34 grow=1
-s 227 "chat-login-note" 00000402 fg=1852731135 font=12
+s 226 "chat-suggest-half" 00030f8f bg=4294967295 fg=1145788159 hover-bg=4008768511 hover-fg=589770495 border-color=3890867455 border=1 radius=12 font=12 pad=12 height=34 grow=1
+s 227 "chat-login-note" 00000402 fg=1701673471 font=12
 s 228 "bottom-bar" 00052801 bg=3772834047 pad=3 gap=4 height=26 dir=1
 s 229 "bottom-title" 00020800 pad=4 grow=1
 s 230 "bottom-list" 00063800 pad=6 pad-y=4 gap=1 grow=1 dir=0
@@ -761,9 +761,9 @@ s 280 "results-pick-sel" 00014801 bg=2431553791 pad=2 width=50 height=16
 s 281 "text-pane" 00060001 bg=4294967295 grow=1 dir=0
 s 282 "text-view" 00061801 bg=4294967295 pad=12 pad-y=8 grow=1 dir=0
 s 283 "text-view-body" 00000452 fg=538976511 active-bg=3033923327 accel-fg=2155905279 font=13
-s 284 "text-view-plus" 00000402 fg=1064970495 font=13
-s 285 "text-view-minus" 00000402 fg=3324520703 font=13
-s 286 "text-view-at" 00000402 fg=6273279 font=13
+s 284 "text-view-plus" 00000402 fg=594690047 font=13
+s 285 "text-view-minus" 00000402 fg=3006409471 font=13
+s 286 "text-view-at" 00000402 fg=795004927 font=13
 s 287 "text_area" 00001d01 bg=4294967295 border=1 font=13 pad=6 pad-y=6
 s 288 "status" 00052801 bg=3654932991 pad=4 gap=6 height=26 dir=1
 s 289 "status-field" 00005901 bg=2566625535 border=1 pad=4 pad-y=1 width=52

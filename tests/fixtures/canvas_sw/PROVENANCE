@@ -13,7 +13,7 @@ atlas (reported to the LCGF session); re-bless once it does.
 
 look_test.zig goldens (guiparity agent, 2026-11-29), 800 x 600 RGBA, written by the test when
 missing, compared at 0 channels off by more than 2. Palettes: xschem dark, and the Modern
-theme's canvas tokens (`builtin/default-ui/themes/modern/modern.records`). Each is the state of
+theme's canvas tokens (`builtin/default-ui/modern.lua`). Each is the state of
 one of main's goldens (crates/view/app/tests/golden), see docs/verification/gui-parity-v0.3.0.md.
 inv_top_xschem_dark_sel.png   inverter buffer (tests/fixtures/scene/inv), x1 selected (editor_dark)
 inv_top_modern_dark.png       the same in Modern dark (editor_modern_dark)
@@ -22,3 +22,6 @@ rc_res_symbol_modern.png      res.shprim symbol view (primitive_modern)
 symbols_sheet_modern.png      the core symbol sheet (core_symbols_dark)
 
 symbols_sheet_modern.png re-blessed 2026-11-30 after the LCGF v0.3.0 merge (45 px of label text changed; shapes identical; checked by eye).
+
+All re-blessed 2026-12-30: the face is Schemify UI (Inter), and Modern has a new palette (checked by
+eye; the shapes are where they were).

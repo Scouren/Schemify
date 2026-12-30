@@ -148,7 +148,7 @@ test "the head stands on the strip's line where it fits, under it where not, and
         try t.expect(head.x0 >= pane.x0 and tools.x1 <= pane.x1);
         const line = head.y0 < strip.y1 and tools.y0 < strip.y1;
         try t.expectEqual(x[1] == 1, line);
-        const said = try w.at(if (x[0] < 400) "layout.net" else "layout.file");
+        const said = try w.at(if (pane.x1 - pane.x0 < 350) "layout.net" else "layout.file");
         try t.expect((try w.at("layout.more")).x1 <= tools.x1 and said.x1 - said.x0 > 60);
     }
 }
