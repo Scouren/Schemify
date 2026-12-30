@@ -21,8 +21,8 @@
             .hash = "N-V-__8AAAH6PwD_KZ_n9OHnFBadcHp7JpT4nQGHl0F3xbii",
         },
         .cktimg = .{
-            .url = "git+https://github.com/Scouren/cktImg#3531f1a6779f6ff37c7b3cbc207a55c84453b301",
-            .hash = "N-V-__8AABojEQAvSTuLw-C0o5fSQAba495sQnebgE5NMv0Z",
+            .url = "git+https://github.com/Scouren/cktImg#1ad015f676b4c5f2ab2697d6261339446eebea30",
+            .hash = "N-V-__8AAJ8jEQBVcN6OIUN42c0fOfUa9nADV1qFFjZFnD5U",
         },
         .secular = .{
             .url = "git+https://github.com/Scouren/Secular#579bb328c24c9df513cce93bc26be021d2281ab2",
@@ -33,8 +33,8 @@
             .hash = "N-V-__8AAFsAZABjVrPshGnw-FkPf3kU3PA0vXfsJ28flL-j",
         },
         .lcgf = .{
-            .url = "git+https://github.com/OmarSiwy/LCGF#46124455d3317071b455b9a8278429839fceb4bf",
-            .hash = "lcgf-0.5.0-ffQ2exiKlADP0sm9v7IyMnA_boTGG03joDAdv2B0hsrV",
+            .url = "git+https://github.com/OmarSiwy/LCGF#566b58866488ae082bc7b68f55ffb0b74d6cf6fe",
+            .hash = "lcgf-0.5.0-ffQ2exqKlADm6TMeH0kmTxEtGMTcRuz3ywaheCk8ENcX",
         },
         // PUC-Rio Lua for the config sandbox (src/entity/config/build.zig); the tarball's
         // sha256 is 9fbf5e28…1e30, nixpkgs lua5_4.src.
