@@ -133,6 +133,26 @@ test "a new config has a file for each plugin that ships; one taken out stays ou
     const old = try setup.load(&ctx, a, base, .dev, .user);
     defer old.config.?.deinit();
     try expectPacks(old.config.?, &.{ "checks", "cktimg", "interop", "simulators" });
+    // What its Marketplace granted gm/Id held it to nothing, so it goes; from now on one does.
+    try tmp.dir.deleteTree(t.io, "xdg");
+    try tmp.dir.createDirPath(t.io, "xdg/schemify/lua");
+    const grant = "{ builtin = \"gmid\", grant = { \"read_project\" } }";
+    try tmp.dir.writeFile(t.io, .{
+        .sub_path = "xdg/schemify/lua/store.lua",
+        .data = "schemify.pack.add{ " ++ grant ++ " }\n",
+    });
+    for ([_]usize{ 0, 1 }) |want| {
+        const up = try setup.load(&ctx, a, base, .dev, .user);
+        defer up.config.?.deinit();
+        for (up.config.?.table.packs.items) |p| {
+            if (std.mem.eql(u8, p.name, "gmid")) try t.expectEqual(want, p.grant.len);
+        }
+        try expectPacks(up.config.?, &.{ "checks", "cktimg", "gmid", "interop", "simulators" });
+        try tmp.dir.writeFile(t.io, .{
+            .sub_path = plugins ++ "gmid.lua",
+            .data = "return " ++ grant ++ "\n",
+        });
+    }
 }
 
 fn expectPacks(cfg: *const config.Config, want: []const []const u8) !void {

@@ -218,7 +218,8 @@ fn giveShipped(ctx: *const platform.Context, a: Allocator, dir: []const u8) ![]c
     const folder = try std.fs.path.join(a, &.{ dir, config.store.DIR });
     const before = try std.fs.path.join(a, &.{ dir, config.store.FILE });
     const old = platform.fs.isDir(ctx.io, folder) or platform.fs.exists(ctx.io, before);
-    const given = switch (try platform.fs.read(ctx.io, a, list)) {
+    const known = try platform.fs.read(ctx.io, a, list);
+    const given = switch (known) {
         .ok => |text| text,
         .err => if (old) GIVEN_BEFORE else "",
     };
@@ -227,6 +228,11 @@ fn giveShipped(ctx: *const platform.Context, a: Allocator, dir: []const u8) ![]c
     if (due.items.len == 0) return &.{};
     var file = try plugin_files.read(ctx, a, dir);
     if (file.broken) return &.{}; // the person is told, and mends it first
+    // A `grant` the Marketplace wrote before that list held a shipped plugin to nothing. It would
+    // now, and it lacks what the plugin has come to ask for since.
+    if (known == .err) for (file.specs.items) |*s| {
+        if (packages.builtinOf(s) != null) s.grant = &.{};
+    };
     for (due.items) |name| if (!file.names(name)) {
         try file.specs.append(a, .{ .name = name, .source = .{ .builtin = name } });
     };
