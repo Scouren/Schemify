@@ -11,6 +11,7 @@ const platform = @import("../interactor/platform/platform.zig");
 const config = @import("../entity/config/config.zig");
 const plugin_host = @import("../interactor/plugin/bridge/bridge.zig");
 const theme_rows = @import("../theme_rows.zig");
+const config_watch = @import("config_watch.zig");
 const doors = @import("doors.zig");
 const crash = @import("../interactor/crash/crash.zig");
 
@@ -139,8 +140,7 @@ pub fn startHost(
     assert(n <= host.plugins.ids().len);
     // The store installs and removes packages while the app runs: load and unload them.
     if (store_root.len == 0) return;
-    const store_file = try std.fs.path.join(a, &.{ store_root, config.store.FILE });
-    try plugin_host.hot.watch(host, ctx, store_file, c.table.packs.items, p, pydirs);
+    try plugin_host.hot.watch(host, ctx, store_root, c.table.packs.items, p, pydirs);
     host.hot.?.policy = c.table.policy;
 }
 
@@ -214,6 +214,7 @@ pub fn attachConfig(
     paths: ?@import("../interactor/packages/packages.zig").Paths,
 ) !void {
     if (set.config) |c| editor.settings_cmd.attach(&s.ed, c);
+    try config_watch.begin(s, set.start, set.build);
     try plugin_host.user.asked(&s.ed, set.asked);
     try attachView(s, ctx, a, set.config, paths);
 }

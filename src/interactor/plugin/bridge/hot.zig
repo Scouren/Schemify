@@ -1,8 +1,9 @@
 //! Hot load: a package the store installs or enables loads without a restart, and one it removes or
-//! disables unloads. The store writes `lua/store.lua` (its specs and `off` lines) and then installs
-//! the files, so the host watches that file once a second: when it changed, or a spec that did not
-//! load yet may now (its files arrived), the wanted specs (the start's own, minus the file's, plus
-//! the file's now) are compared with the plugins this loaded. A wasm plugin loads and unloads; a
+//! disables unloads, and so does one a person adds or takes out by hand. The Marketplace writes the
+//! plugin files (`lua/plugins/*.lua`) and then installs what they name, so the host looks at them
+//! once a second: when one changed, or a spec that did not load yet may now (its files arrived),
+//! the wanted specs (the start's own, minus the files', plus the files' now) are compared with the
+//! plugins this loaded. A wasm plugin loads and unloads; a
 //! spec that cannot load yet is retried for `TRIES_MAX` ticks. The packages the bridge starts
 //! itself (a child, records) start and stop the same way (`Bridge.enableProcesses`, `stopProcess`);
 //! the ones the app starts with no spec stay. ponytail: an unloaded plugin's last log lines are
@@ -19,19 +20,20 @@ const Bridge = @import("bridge.zig").Bridge;
 const lazy = @import("lazy.zig");
 const load = @import("load.zig");
 const packs = @import("packs.zig");
+const plugin_files = @import("../../store/plugin_files.zig");
 
 const Editor = editor.Editor;
 
 /// Ticks a spec that did not load is retried (a download takes a while).
 const TRIES_MAX = 120;
-/// Milliseconds between two looks at the store file.
+/// Milliseconds between two looks at the plugin files.
 const TICK_MS = 1000;
 
 /// What the host watches and what it loaded.
 pub const Hot = struct {
-    /// The store file's path.
-    file: []const u8,
-    /// The start's specs that did not come from the store file, copied into `keep`: the
+    /// The config root.
+    root: []const u8,
+    /// The start's specs that did not come from the plugin files, copied into `keep`: the
     /// caller's config may be reloaded and freed while the watch lives.
     base: []const packages.PackSpec,
     /// Copied into `keep`, as `base`.
@@ -42,7 +44,8 @@ pub const Hot = struct {
     policy: config.policy.Policy = .{},
     /// Owns `base`, `paths` and `pydirs` for the watch's life.
     keep: std.heap.ArenaAllocator,
-    mtime: u64 = 0,
+    /// `plugin_files.stamp` when they were read last.
+    stamp: u64 = 0,
     next_ms: u64 = 0,
     /// Specs wanted but not loaded yet, and ticks tried.
     pending: u32 = 0,
@@ -57,7 +60,7 @@ pub const Hot = struct {
     /// Frees the names and the wanted specs.
     pub fn deinit(h: *Hot, gpa: Allocator) void {
         h.keep.deinit();
-        gpa.free(h.file);
+        gpa.free(h.root);
         for (h.loaded.items) |n| gpa.free(n);
         h.loaded.deinit(gpa);
         for (h.procs.items) |n| gpa.free(n);
@@ -66,19 +69,19 @@ pub const Hot = struct {
     }
 };
 
-/// A watch of `file` for a host started with `specs` (the config's, the store file's among
-/// them) and `names` already loaded from them.
+/// A watch of the plugin files under `root` for a host started with `specs` (the config's, theirs
+/// among them) and `names` already loaded from them.
 pub fn watch(
     b: *Bridge,
     ctx: *const platform.Context,
-    file: []const u8,
+    root: []const u8,
     specs_at_start: []const packages.PackSpec,
     paths: packages.Paths,
     pydirs: []const []const u8,
 ) Allocator.Error!void {
     assert(b.hot == null);
     var h: Hot = .{
-        .file = try b.gpa.dupe(u8, file),
+        .root = try b.gpa.dupe(u8, root),
         .base = &.{},
         .paths = paths,
         .arena = .init(b.gpa),
@@ -93,12 +96,12 @@ pub fn watch(
     };
     h.pydirs = try dupeAll(k, pydirs);
     const a = h.arena.allocator();
-    const stored = (try read(ctx, a, file)).specs.items; // the ones turned off among them
+    const stored = (try plugin_files.read(ctx, a, root)).specs.items; // the ones off among them
     var base: std.ArrayList(packages.PackSpec) = .empty;
     for (specs_at_start) |s| if (!has(stored, s.name)) try base.append(k, try s.dupe(k));
     h.base = base.items;
     _ = h.arena.reset(.retain_capacity);
-    // A process package of the store file that the start already runs is this watch's to stop.
+    // A process package of theirs that the start already runs is this watch's to stop.
     for (specs_at_start) |s| if (!has(h.base, s.name) and packs.listed(b, s.name)) {
         try h.procs.append(b.gpa, try b.gpa.dupe(u8, s.name));
     };
@@ -107,8 +110,23 @@ pub fn watch(
         if (!has(specs_at_start, name)) continue; // a part of the app: no spec keeps it loaded
         try h.loaded.append(b.gpa, try b.gpa.dupe(u8, name));
     }
-    h.mtime = platform.fs.mtimeUnixS(ctx.io, file) orelse 0;
+    h.stamp = try plugin_files.stamp(ctx, a, root);
     b.hot = h;
+}
+
+/// The config was loaded anew and has `now`: those of them no plugin file names are the start's.
+pub fn rebase(b: *Bridge, now: []const packages.PackSpec) Allocator.Error!void {
+    const h = &(b.hot orelse return);
+    const ctx = b.io.ctx orelse return;
+    var arena: std.heap.ArenaAllocator = .init(b.gpa);
+    defer arena.deinit();
+    const stored = (try plugin_files.read(ctx, arena.allocator(), h.root)).specs.items;
+    const k = h.keep.allocator(); // ponytail: the list of before stays until the host goes
+    var base: std.ArrayList(packages.PackSpec) = .empty;
+    for (now) |s| if (!has(stored, s.name)) try base.append(k, try s.dupe(k));
+    h.base = base.items;
+    h.stamp = 0; // the next tick compares
+    h.next_ms = 0;
 }
 
 fn dupeAll(k: Allocator, list: []const []const u8) Allocator.Error![]const []const u8 {
@@ -117,20 +135,22 @@ fn dupeAll(k: Allocator, list: []const []const u8) Allocator.Error![]const []con
     return out;
 }
 
-/// Looks at the store file when a tick is due and loads and unloads what changed. Returns
+/// Looks at the plugin files when a tick is due and loads and unloads what changed. Returns
 /// whether the plugin table changed.
 pub fn tick(b: *Bridge, e: *Editor) Allocator.Error!bool {
     const h = &(b.hot orelse return false);
-    assert(h.file.len > 0);
+    assert(h.root.len > 0);
     if (e.now_ms < h.next_ms) return false;
     h.next_ms = e.now_ms + TICK_MS;
     const ctx = b.io.ctx orelse return false;
-    const m = platform.fs.mtimeUnixS(ctx.io, h.file) orelse 0;
-    if (m == h.mtime and h.pending == 0) return false;
-    h.mtime = m;
     _ = h.arena.reset(.retain_capacity);
     const a = h.arena.allocator();
-    const wanted = try specs(ctx, a, h);
+    const now = try plugin_files.stamp(ctx, a, h.root);
+    if (now == h.stamp and h.pending == 0) return false;
+    h.stamp = now;
+    const file = try plugin_files.read(ctx, a, h.root);
+    if (file.broken) return false; // a file being written: what runs stays (`config_watch.zig`)
+    const wanted = try specs(a, h, &file);
     var changed = false;
     // Unload what is no longer wanted.
     var i: usize = 0;
@@ -182,15 +202,15 @@ pub fn tick(b: *Bridge, e: *Editor) Allocator.Error!bool {
     return changed or n > 0 or began or gone;
 }
 
-/// Stops the listed packages no spec names any more: the store file's, and the start's own that an
-/// `off` line turned off. What the app starts with no spec stays. Whether any stopped.
+/// Stops the listed packages no spec names any more: the plugin files', and the start's own that one
+/// of them turned off. What the app starts with no spec stays. Whether any stopped.
 fn stopUnwanted(
     b: *Bridge,
     e: *Editor,
     h: *Hot,
     wanted: []const packages.PackSpec,
 ) Allocator.Error!bool {
-    assert(h.file.len > 0);
+    assert(h.root.len > 0);
     var gone = false;
     var k: usize = b.packageList().len;
     while (k > 0) {
@@ -206,13 +226,12 @@ fn stopUnwanted(
     return gone;
 }
 
-/// The specs wanted now: the start's own, then the store file's that are not `off`.
+/// The specs wanted now: the start's own, then the plugin files' that are not off.
 fn specs(
-    ctx: *const platform.Context,
     a: Allocator,
     h: *const Hot,
+    file: *const config.store.StoreFile,
 ) Allocator.Error![]const packages.PackSpec {
-    const file = try read(ctx, a, h.file);
     const all = try std.mem.concat(a, packages.PackSpec, &.{ h.base, file.specs.items });
     var out: std.ArrayList(packages.PackSpec) = .fromOwnedSlice(try on(a, all, file.off.items));
     var warnings: std.ArrayList([]const u8) = .empty;
@@ -220,14 +239,6 @@ fn specs(
     for (file.bundles.items) |x| try bundles.append(a, .{ .name = x.name, .location = x.from });
     try h.policy.filterPacks(a, &out, bundles.items, &warnings);
     return out.items;
-}
-
-fn read(ctx: *const platform.Context, a: Allocator, path: []const u8) !config.store.StoreFile {
-    var warnings: std.ArrayList([]const u8) = .empty;
-    return config.store.parse(a, switch (try platform.fs.read(ctx.io, a, path)) {
-        .ok => |t| t,
-        .err => "",
-    }, &warnings);
 }
 
 /// The specs of `all` no `off` line names, allocated in `a`.

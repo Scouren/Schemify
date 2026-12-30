@@ -208,7 +208,7 @@ test "a package the store installs loads at once and unloads when it is removed"
         .lock = try std.fs.path.join(a, &.{ base, "lock" }),
         .git = "git",
     };
-    try hot.watch(w.b, &ctx, file, &.{}, paths, &.{});
+    try hot.watch(w.b, &ctx, std.fs.path.dirname(std.fs.path.dirname(file).?).?, &.{}, paths, &.{});
     try w.frame(2000);
     try t.expectEqual(@as(usize, 0), w.b.plugins.ids().len); // nothing written yet
     const with = try storeText(a, dir, true);
@@ -220,7 +220,6 @@ test "a package the store installs loads at once and unloads when it is removed"
     try t.expect(w.e.commands.plugin.find("gmid.hello") != null);
     const without = try storeText(a, dir, false);
     try tmp.dir.writeFile(t.io, .{ .sub_path = "cfg/lua/store.lua", .data = without });
-    w.b.hot.?.mtime = 1; // the file's second did not move in this test
     try w.frame(8000);
     try t.expectEqual(@as(usize, 0), w.b.plugins.ids().len);
 }
@@ -242,8 +241,7 @@ test "a package that comes or goes leaves the parts of the app loaded, which no 
     defer w.deinit();
     w.b.io.ctx = &ctx;
     const paths: packages.Paths = .{ .pack = base, .lock = file, .git = "git" };
-    try hot.watch(w.b, &ctx, file, &.{}, paths, &.{});
-    w.b.hot.?.mtime = 1; // the store file changed
+    try hot.watch(w.b, &ctx, std.fs.path.dirname(std.fs.path.dirname(file).?).?, &.{}, paths, &.{});
     try w.frame(2000);
     try t.expectEqual(@as(usize, 1), w.b.plugins.ids().len);
 }
@@ -337,7 +335,7 @@ test "a package with a child the store installs starts at once, its module besid
         .lock = try std.fs.path.join(a, &.{ base, "lock" }),
         .git = "git",
     };
-    try hot.watch(w.b, &ctx, file, &.{}, paths, &.{});
+    try hot.watch(w.b, &ctx, std.fs.path.dirname(std.fs.path.dirname(file).?).?, &.{}, paths, &.{});
     const spec: config.table.PackSpec = .{
         .name = "hotp",
         .source = .{ .path = dir },
@@ -429,7 +427,7 @@ test "a package with a child the store drops stops, and the same name starts aga
         .lock = try std.fs.path.join(a, &.{ base, "lock" }),
         .git = "git",
     };
-    try hot.watch(w.b, &ctx, file, &.{}, paths, &.{});
+    try hot.watch(w.b, &ctx, std.fs.path.dirname(std.fs.path.dirname(file).?).?, &.{}, paths, &.{});
     const spec: config.table.PackSpec = .{
         .name = "hotp",
         .source = .{ .path = dir },
@@ -442,7 +440,6 @@ test "a package with a child the store drops stops, and the same name starts aga
     const slot = w.b.processIndex("hotp").?;
     const off = try storeSpec(a, spec, false);
     try tmp.dir.writeFile(t.io, .{ .sub_path = "cfg/lua/store.lua", .data = off });
-    w.b.hot.?.mtime = 1;
     try w.frame(4000);
     try t.expect(!w.b.runsProcess("hotp"));
     try t.expect(hot.idOf(w.b, "hotp") == null); // its module unloaded with it
@@ -451,7 +448,6 @@ test "a package with a child the store drops stops, and the same name starts aga
     try t.expectEqual(1, (try hot.on(a, &.{spec}, &.{"other"})).len);
     try t.expectEqual(0, (try hot.on(a, &.{spec}, &.{ "other", "hotp" })).len);
     try tmp.dir.writeFile(t.io, .{ .sub_path = "cfg/lua/store.lua", .data = on });
-    w.b.hot.?.mtime = 2;
     try w.frame(6000);
     try t.expect(w.b.runsProcess("hotp"));
     try t.expectEqual(@as(?u32, slot), w.b.processIndex("hotp"));
@@ -523,7 +519,7 @@ test "a package is revoked by its commit: no module of its own, and a skill alon
             .source = .{ .path = try std.fs.path.join(a, &.{ base, "pkg" }) },
             .grant = &.{"spawn:sh"},
         };
-        try hot.watch(w.b, &ctx, try std.fs.path.join(a, &.{ base, "cfg", config.store.FILE }), &.{}, .{
+        try hot.watch(w.b, &ctx, try std.fs.path.join(a, &.{ base, "cfg" }), &.{}, .{
             .pack = try std.fs.path.join(a, &.{ base, "pack" }),
             .lock = try std.fs.path.join(a, &.{ base, "lock" }),
             .git = "git",

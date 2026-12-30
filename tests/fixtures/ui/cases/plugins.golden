@@ -1,5 +1,5 @@
 == base @default
-edits 4447 rejects 0
+edits 4461 rejects 0
 == plugin plugin0
 edits 12 rejects 0
 e set "file.save" label "Save!"
@@ -21,7 +21,7 @@ e set "file.save" label "Save!!"
 edits 1 rejects 0
 e remove "menu.file"
 == compose light=false
-strings 1586 live 0
+strings 1588 live 0
 owners "" "plugin0" "plugin1" "plugin2"
 nodes 437
 n 0 "window" window - 334 0 -
@@ -315,12 +315,12 @@ n 287 "tab.0" tab 286 288 0 - label="poweramp.sch" command="tab.select" checked=
 n 288 "tab.new" button 286 289 0 17 label="+" command="tab.new" style="tab-new"
 n 289 "work" split 285 315 0 19 style="work"
 n 290 "canvas" canvas 289 297 0 -
-n 291 "view.switch" panel 290 297 0 316 style="view-switch"
-n 292 "switch.schematic" button 291 293 0 317 label="Schematic" command="view.schematic" style="viewsw" tooltip="Show the cell's schematic"
-n 293 "switch.symbol" button 291 294 0 317 label="Symbol" command="view.symbol" style="viewsw" tooltip="Show the cell's symbol"
-n 294 "switch.layout" button 291 295 0 317 label="Layout" command="view.open.layout" style="viewsw" tooltip="Show the cell's layout and its checks"
-n 295 "switch.docs" button 291 296 0 317 label="Docs" command="view.docs" style="viewsw" tooltip="Docs page (Alt+D)"
-n 296 "switch.cell" button 291 297 0 317 label="Settings" command="view.cell" style="viewsw" tooltip="Cell settings: header, pins, parameters, implementations"
+n 291 "view.switch" panel 290 297 0 318 style="view-switch"
+n 292 "switch.schematic" button 291 293 0 319 label="Schematic" command="view.schematic" style="viewsw" tooltip="Show the cell's schematic"
+n 293 "switch.symbol" button 291 294 0 319 label="Symbol" command="view.symbol" style="viewsw" tooltip="Show the cell's symbol"
+n 294 "switch.layout" button 291 295 0 319 label="Layout" command="view.open.layout" style="viewsw" tooltip="Show the cell's layout and its checks"
+n 295 "switch.docs" button 291 296 0 319 label="Docs" command="view.docs" style="viewsw" tooltip="Docs page (Alt+D)"
+n 296 "switch.cell" button 291 297 0 319 label="Settings" command="view.cell" style="viewsw" tooltip="Cell settings: header, pins, parameters, implementations"
 n 297 "docs.pane" panel 289 309 0 21 style="docs-pane"
 n 298 "docs.bar" toolbar 297 308 0 22 style="docs-bar"
 n 299 "docs.title" label 298 300 0 23 label="Docs" style="docs-title"
@@ -331,14 +331,14 @@ n 303 "docs.add_var" button 298 304 0 - label="+ Var" command="docs.add_var" too
 n 304 "docs.up" button 298 305 0 - label="Up" command="docs.move_up"
 n 305 "docs.down" button 298 306 0 - label="Down" command="docs.move_down"
 n 306 "docs.delete" button 298 307 0 - label="Del" command="docs.delete_block"
-n 307 "docs.close" button 298 308 0 341 label="Close" command="view.docs" style="settings-x" tooltip="Hide the docs page" icon="M4 4 L12 12 M12 4 L4 12"
+n 307 "docs.close" button 298 308 0 343 label="Close" command="view.docs" style="settings-x" tooltip="Hide the docs page" icon="M4 4 L12 12 M12 4 L4 12"
 n 308 "docs.page" scroll 297 309 0 24 style="docs-page"
-n 309 "cell.pane" panel 289 315 0 305 style="cell-pane"
+n 309 "cell.pane" panel 289 315 0 307 style="cell-pane"
 n 310 "cell.bar" toolbar 309 314 0 22 style="docs-bar"
 n 311 "cell.title" label 310 312 0 23 label="Cell settings" style="docs-title"
 n 312 "cell.bar.spacer" panel 310 313 0 13 style="spacer"
-n 313 "cell.close" button 310 314 0 341 label="Close" command="view.cell" style="settings-x" tooltip="Hide the cell settings" icon="M4 4 L12 12 M12 4 L4 12"
-n 314 "cell.page" scroll 309 315 0 306 style="cell-page"
+n 313 "cell.close" button 310 314 0 343 label="Close" command="view.cell" style="settings-x" tooltip="Hide the cell settings" icon="M4 4 L12 12 M12 4 L4 12"
+n 314 "cell.page" scroll 309 315 0 308 style="cell-page"
 n 315 "dock.bottom" panel 284 316 0 48 style="dock"
 n 316 "dock.right" panel 283 317 0 48 style="dock"
 n 317 "status" status 0 334 0 -
@@ -351,117 +351,117 @@ n 323 "status.mode" label 317 324 0 - label="spice"
 n 324 "status.stretch_label" label 317 325 0 - label="Stretch:"
 n 325 "status.stretch" label 317 326 0 - label="1"
 n 326 "status.msg" label 317 327 0 290 label="selected: 0" style="status-msg"
-n 327 "status.say" label 317 328 0 291 style="status-say"
-n 328 "status.refused" label 317 329 0 292 style="status-refused"
-n 329 "status.staged" label 317 330 0 293 style="status-staged"
+n 327 "status.say" label 317 328 0 293 style="status-say"
+n 328 "status.refused" label 317 329 0 294 style="status-refused"
+n 329 "status.staged" label 317 330 0 295 style="status-staged"
 n 330 "status.spacer" panel 317 331 0 13 style="spacer"
-n 331 "status.agent" button 317 332 0 294 command="view.pane.agent" style="status-agent" tooltip="Open the agent pane"
-n 332 "status.pdk" label 317 333 0 295 style="status-right"
-n 333 "status.host" label 317 334 0 295 style="status-right"
+n 331 "status.agent" button 317 332 0 296 command="view.pane.agent" style="status-agent" tooltip="Open the agent pane"
+n 332 "status.pdk" label 317 333 0 297 style="status-right"
+n 333 "status.host" label 317 334 0 297 style="status-right"
 n 334 "dialog.enter_text" dialog - 341 0 - label="Enter text"
 n 335 "dialog.enter_text.title" label 334 336 0 - label="Enter text"
-n 336 "dialog.enter_text.note" label 334 337 0 301 style="dialog-note"
-n 337 "dialog.enter_text.input" text_input 334 338 0 300 command="dialog.enter_text.ok" style="dialog-line"
-n 338 "dialog.enter_text.buttons" panel 334 341 0 304 style="dialog-buttons"
-n 339 "dialog.enter_text.ok" button 338 340 0 302 label="OK" command="dialog.enter_text.ok" style="dialog-button"
-n 340 "dialog.enter_text.cancel" button 338 341 0 302 label="Cancel" command="dialog.close" style="dialog-button"
-n 341 "dialog.choose" dialog - 347 0 325 label="Choose" style="palette"
+n 336 "dialog.enter_text.note" label 334 337 0 303 style="dialog-note"
+n 337 "dialog.enter_text.input" text_input 334 338 0 302 command="dialog.enter_text.ok" style="dialog-line"
+n 338 "dialog.enter_text.buttons" panel 334 341 0 306 style="dialog-buttons"
+n 339 "dialog.enter_text.ok" button 338 340 0 304 label="OK" command="dialog.enter_text.ok" style="dialog-button"
+n 340 "dialog.enter_text.cancel" button 338 341 0 304 label="Cancel" command="dialog.close" style="dialog-button"
+n 341 "dialog.choose" dialog - 347 0 327 label="Choose" style="palette"
 n 342 "dialog.choose.title" label 341 343 0 - label="Choose"
-n 343 "dialog.choose.filter" text_input 341 344 0 326 command="choose.filter" style="palette-search"
-n 344 "dialog.choose.list" scroll 341 345 0 327 style="palette-list"
-n 345 "dialog.choose.buttons" panel 341 347 0 304 style="dialog-buttons"
-n 346 "dialog.choose.cancel" button 345 347 0 302 label="Cancel" command="dialog.close" style="dialog-button"
+n 343 "dialog.choose.filter" text_input 341 344 0 328 command="choose.filter" style="palette-search"
+n 344 "dialog.choose.list" scroll 341 345 0 329 style="palette-list"
+n 345 "dialog.choose.buttons" panel 341 347 0 306 style="dialog-buttons"
+n 346 "dialog.choose.cancel" button 345 347 0 304 label="Cancel" command="dialog.close" style="dialog-button"
 n 347 "dialog.props" dialog - 353 0 - label="Edit Properties"
 n 348 "dialog.props.title" label 347 349 0 - label="Edit Properties"
-n 349 "dialog.props.fields" panel 347 350 0 334 style="dialog-fields"
-n 350 "dialog.props.buttons" panel 347 353 0 304 style="dialog-buttons"
-n 351 "dialog.props.ok" button 350 352 0 303 label="OK" command="props.ok" style="dialog-default"
-n 352 "dialog.props.cancel" button 350 353 0 302 label="Cancel" command="dialog.close" style="dialog-button"
-n 353 "dialog.ctx" dialog - 355 0 323 label="Context menu" style="ctx-menu"
-n 354 "dialog.ctx.title" label 353 355 0 322 label="Options" style="ctx-title"
+n 349 "dialog.props.fields" panel 347 350 0 336 style="dialog-fields"
+n 350 "dialog.props.buttons" panel 347 353 0 306 style="dialog-buttons"
+n 351 "dialog.props.ok" button 350 352 0 305 label="OK" command="props.ok" style="dialog-default"
+n 352 "dialog.props.cancel" button 350 353 0 304 label="Cancel" command="dialog.close" style="dialog-button"
+n 353 "dialog.ctx" dialog - 355 0 325 label="Context menu" style="ctx-menu"
+n 354 "dialog.ctx.title" label 353 355 0 324 label="Options" style="ctx-title"
 n 355 "dialog.layers" dialog - 361 0 - label="Visible layers"
 n 356 "dialog.layers.title" label 355 357 0 - label="Visible layers (click to show / hide)"
-n 357 "dialog.layers.list" panel 355 358 0 331 style="dialog-list"
-n 358 "dialog.layers.buttons" panel 355 361 0 304 style="dialog-buttons"
-n 359 "dialog.layers.all" button 358 360 0 302 label="All" command="layers.draw_all_layers" style="dialog-button"
-n 360 "dialog.layers.close" button 358 361 0 302 label="Close" command="dialog.close" style="dialog-button"
+n 357 "dialog.layers.list" panel 355 358 0 333 style="dialog-list"
+n 358 "dialog.layers.buttons" panel 355 361 0 306 style="dialog-buttons"
+n 359 "dialog.layers.all" button 358 360 0 304 label="All" command="layers.draw_all_layers" style="dialog-button"
+n 360 "dialog.layers.close" button 358 361 0 304 label="Close" command="dialog.close" style="dialog-button"
 n 361 "dialog.edit_file" dialog - 367 0 - label="Edit file"
 n 362 "dialog.edit_file.title" label 361 363 0 - label="Edit the file (Ctrl+Enter or OK applies it as one undoable edit)"
-n 363 "dialog.edit_file.text" text_area 361 364 0 324 command="dialog.edit_file.ok" style="edit-file-text"
-n 364 "dialog.edit_file.buttons" panel 361 367 0 304 style="dialog-buttons"
-n 365 "dialog.edit_file.ok" button 364 366 0 302 label="OK" command="dialog.edit_file.ok" style="dialog-button"
-n 366 "dialog.edit_file.cancel" button 364 367 0 302 label="Cancel" command="dialog.close" style="dialog-button"
+n 363 "dialog.edit_file.text" text_area 361 364 0 326 command="dialog.edit_file.ok" style="edit-file-text"
+n 364 "dialog.edit_file.buttons" panel 361 367 0 306 style="dialog-buttons"
+n 365 "dialog.edit_file.ok" button 364 366 0 304 label="OK" command="dialog.edit_file.ok" style="dialog-button"
+n 366 "dialog.edit_file.cancel" button 364 367 0 304 label="Cancel" command="dialog.close" style="dialog-button"
 n 367 "dialog.ask" dialog - 374 0 - label="Unsaved changes"
 n 368 "dialog.ask.title" label 367 369 0 - label="Save the changes?"
-n 369 "dialog.ask.why" label 367 370 0 301 style="dialog-note"
-n 370 "dialog.ask.buttons" panel 367 374 0 304 style="dialog-buttons"
-n 371 "dialog.ask.yes" button 370 372 0 303 label="Save" command="dialog.ask.yes" style="dialog-default"
-n 372 "dialog.ask.no" button 370 373 0 302 label="Don't save" command="dialog.ask.no" style="dialog-button"
-n 373 "dialog.ask.cancel" button 370 374 0 302 label="Cancel" command="dialog.close" style="dialog-button"
+n 369 "dialog.ask.why" label 367 370 0 303 style="dialog-note"
+n 370 "dialog.ask.buttons" panel 367 374 0 306 style="dialog-buttons"
+n 371 "dialog.ask.yes" button 370 372 0 305 label="Save" command="dialog.ask.yes" style="dialog-default"
+n 372 "dialog.ask.no" button 370 373 0 304 label="Don't save" command="dialog.ask.no" style="dialog-button"
+n 373 "dialog.ask.cancel" button 370 374 0 304 label="Cancel" command="dialog.close" style="dialog-button"
 n 374 "dialog.recover" dialog - 380 0 - label="Recover unsaved edits"
 n 375 "dialog.recover.title" label 374 376 0 - label="Unsaved edits can be recovered"
-n 376 "dialog.recover.why" label 374 377 0 301 style="dialog-note"
-n 377 "dialog.recover.buttons" panel 374 380 0 304 style="dialog-buttons"
-n 378 "dialog.recover.ok" button 377 379 0 303 label="Recover" command="dialog.recover.ok" style="dialog-default"
-n 379 "dialog.recover.discard" button 377 380 0 302 label="Discard" command="dialog.recover.discard" style="dialog-button"
+n 376 "dialog.recover.why" label 374 377 0 303 style="dialog-note"
+n 377 "dialog.recover.buttons" panel 374 380 0 306 style="dialog-buttons"
+n 378 "dialog.recover.ok" button 377 379 0 305 label="Recover" command="dialog.recover.ok" style="dialog-default"
+n 379 "dialog.recover.discard" button 377 380 0 304 label="Discard" command="dialog.recover.discard" style="dialog-button"
 n 380 "dialog.updates" dialog - 387 0 - label="Check for updates"
 n 381 "dialog.updates.title" label 380 382 0 - label="Check for updates"
 n 382 "dialog.updates.version" label 380 383 0 - label="This build"
 n 383 "dialog.updates.status" label 380 384 0 - label="Checking for updates..."
 n 384 "dialog.updates.detail" label 380 385 0 -
-n 385 "dialog.updates.buttons" panel 380 387 0 304 style="dialog-buttons"
-n 386 "dialog.updates.close" button 385 387 0 302 label="Close" command="dialog.close" style="dialog-button"
-n 387 "dialog.settings" dialog - 408 0 337 label="Settings" style="settings"
-n 388 "dialog.settings.head" panel 387 392 0 338 style="settings-head"
-n 389 "dialog.settings.tab" panel 388 392 0 339 style="settings-tab"
-n 390 "dialog.settings.title" label 389 391 0 340 label="Settings" style="settings-title" icon="M8 6 C9.1 6 10 6.9 10 8 C10 9.1 9.1 10 8 10 C6.9 10 6 9.1 6 8 C6 6.9 6.9 6 8 6 M8 1.33 L8 3.34 M8 12.66 L8 14.67 M1.33 8 L3.34 8 M12.66 8 L14.67 8 M3.34 3.34 L4.66 4.66 M11.34 11.34 L12.66 12.66 M3.34 12.66 L4.66 11.34 M11.34 4.66 L12.66 3.34"
-n 391 "dialog.settings.x" button 389 392 0 341 label="Close" command="settings.cancel" style="settings-x" tooltip="Close (Escape)" icon="M4 4 L12 12 M12 4 L4 12"
-n 392 "dialog.settings.top" panel 387 400 0 342 style="settings-top"
-n 393 "dialog.settings.search" text_input 392 394 0 343 label="Search settings" style="settings-search" tooltip="Search settings by name, description or section" input="settings.search"
-n 394 "dialog.settings.bar" panel 392 400 0 344 style="settings-scopebar"
-n 395 "dialog.settings.scope" tabs 394 398 0 345 style="settings-scopes"
-n 396 "dialog.settings.scope.user" tab 395 397 0 346 label="User" command="settings.scope.user" style="settings-scope" tooltip="Your settings: lua/settings.lua in the config directory"
-n 397 "dialog.settings.scope.project" tab 395 398 0 346 label="Project" command="settings.scope.project" style="settings-scope" tooltip="This project's settings: lua/settings.lua in the project"
+n 385 "dialog.updates.buttons" panel 380 387 0 306 style="dialog-buttons"
+n 386 "dialog.updates.close" button 385 387 0 304 label="Close" command="dialog.close" style="dialog-button"
+n 387 "dialog.settings" dialog - 408 0 339 label="Settings" style="settings"
+n 388 "dialog.settings.head" panel 387 392 0 340 style="settings-head"
+n 389 "dialog.settings.tab" panel 388 392 0 341 style="settings-tab"
+n 390 "dialog.settings.title" label 389 391 0 342 label="Settings" style="settings-title" icon="M8 6 C9.1 6 10 6.9 10 8 C10 9.1 9.1 10 8 10 C6.9 10 6 9.1 6 8 C6 6.9 6.9 6 8 6 M8 1.33 L8 3.34 M8 12.66 L8 14.67 M1.33 8 L3.34 8 M12.66 8 L14.67 8 M3.34 3.34 L4.66 4.66 M11.34 11.34 L12.66 12.66 M3.34 12.66 L4.66 11.34 M11.34 4.66 L12.66 3.34"
+n 391 "dialog.settings.x" button 389 392 0 343 label="Close" command="settings.cancel" style="settings-x" tooltip="Close (Escape)" icon="M4 4 L12 12 M12 4 L4 12"
+n 392 "dialog.settings.top" panel 387 400 0 344 style="settings-top"
+n 393 "dialog.settings.search" text_input 392 394 0 345 label="Search settings" style="settings-search" tooltip="Search settings by name, description or section" input="settings.search"
+n 394 "dialog.settings.bar" panel 392 400 0 346 style="settings-scopebar"
+n 395 "dialog.settings.scope" tabs 394 398 0 347 style="settings-scopes"
+n 396 "dialog.settings.scope.user" tab 395 397 0 348 label="User" command="settings.scope.user" style="settings-scope" tooltip="Your settings: lua/settings.lua in the config directory"
+n 397 "dialog.settings.scope.project" tab 395 398 0 348 label="Project" command="settings.scope.project" style="settings-scope" tooltip="This project's settings: lua/settings.lua in the project"
 n 398 "dialog.settings.head.spacer" panel 394 399 0 13 style="spacer"
-n 399 "dialog.settings.count" label 394 400 0 369 style="settings-hint"
-n 400 "dialog.settings.rule" panel 387 401 0 347 style="settings-rule"
-n 401 "dialog.settings.body" panel 387 405 0 348 style="settings-body"
-n 402 "dialog.settings.nav" panel 401 403 0 349 style="settings-nav"
-n 403 "dialog.settings.box" panel 401 405 0 352 style="settings-box"
-n 404 "dialog.settings.list" scroll 403 405 0 353 style="settings-list"
-n 405 "dialog.settings.foot" panel 387 408 0 384 style="settings-foot"
-n 406 "dialog.settings.path" label 405 407 0 369 style="settings-hint"
+n 399 "dialog.settings.count" label 394 400 0 371 style="settings-hint"
+n 400 "dialog.settings.rule" panel 387 401 0 349 style="settings-rule"
+n 401 "dialog.settings.body" panel 387 405 0 350 style="settings-body"
+n 402 "dialog.settings.nav" panel 401 403 0 351 style="settings-nav"
+n 403 "dialog.settings.box" panel 401 405 0 354 style="settings-box"
+n 404 "dialog.settings.list" scroll 403 405 0 355 style="settings-list"
+n 405 "dialog.settings.foot" panel 387 408 0 386 style="settings-foot"
+n 406 "dialog.settings.path" label 405 407 0 371 style="settings-hint"
 n 407 "dialog.settings.foot.spacer" panel 405 408 0 13 style="spacer"
-n 408 "dialog.store" dialog - 433 0 426 label="Marketplace" style="store"
-n 409 "dialog.store.side" panel 408 426 0 427 style="store-side"
-n 410 "dialog.store.head" panel 409 416 0 456 style="store-head"
-n 411 "dialog.store.title" label 410 412 0 457 label="MARKETPLACE" style="store-title"
+n 408 "dialog.store" dialog - 433 0 428 label="Marketplace" style="store"
+n 409 "dialog.store.side" panel 408 426 0 429 style="store-side"
+n 410 "dialog.store.head" panel 409 416 0 458 style="store-head"
+n 411 "dialog.store.title" label 410 412 0 459 label="MARKETPLACE" style="store-title"
 n 412 "dialog.store.head.spacer" panel 410 413 0 13 style="spacer"
-n 413 "dialog.store.n.installed" label 410 414 0 458 style="store-counts"
-n 414 "dialog.store.n.updates" label 410 415 0 458 style="store-counts"
-n 415 "dialog.store.check" button 410 416 0 459 label="Check for updates" command="pkg.check" style="store-check" tooltip="Check for updates: fetch the store index and ask installed packages' sources for newer versions" icon="M13 8 C13 10.76 10.76 13 8 13 C5.24 13 3 10.76 3 8 C3 5.24 5.24 3 8 3 C9.6 3 11 3.7 12 4.8 M12.5 2 L12.5 5.2 L9.3 5.2"
-n 416 "dialog.store.top" panel 409 424 0 460 style="store-top"
-n 417 "dialog.store.search" text_input 416 418 0 461 label="Search the Marketplace" style="store-search" tooltip="Search by name, description, publisher or category" input="store.search"
-n 418 "dialog.store.filter" panel 416 424 0 462 style="store-filter"
-n 419 "dialog.store.cats" panel 418 420 0 463 style="store-cats"
+n 413 "dialog.store.n.installed" label 410 414 0 460 style="store-counts"
+n 414 "dialog.store.n.updates" label 410 415 0 460 style="store-counts"
+n 415 "dialog.store.check" button 410 416 0 461 label="Check for updates" command="pkg.check" style="store-check" tooltip="Check for updates: fetch the store index and ask installed packages' sources for newer versions" icon="M13 8 C13 10.76 10.76 13 8 13 C5.24 13 3 10.76 3 8 C3 5.24 5.24 3 8 3 C9.6 3 11 3.7 12 4.8 M12.5 2 L12.5 5.2 L9.3 5.2"
+n 416 "dialog.store.top" panel 409 424 0 462 style="store-top"
+n 417 "dialog.store.search" text_input 416 418 0 463 label="Search the Marketplace" style="store-search" tooltip="Search by name, description, publisher or category" input="store.search"
+n 418 "dialog.store.filter" panel 416 424 0 464 style="store-filter"
+n 419 "dialog.store.cats" panel 418 420 0 465 style="store-cats"
 n 420 "dialog.store.filter.spacer" panel 418 421 0 13 style="spacer"
-n 421 "dialog.store.sort" dropdown 418 424 0 464 label="Sort: installs" style="store-sort" tooltip="Order the list"
+n 421 "dialog.store.sort" dropdown 418 424 0 466 label="Sort: installs" style="store-sort" tooltip="Order the list"
 n 422 "dialog.store.sort.installs" item 421 423 0 - label="installs" command="store.sort.installs"
 n 423 "dialog.store.sort.name" item 421 424 0 - label="name" command="store.sort.name"
-n 424 "dialog.store.list" scroll 409 425 0 466 style="store-list"
-n 425 "dialog.store.note" prose 409 426 0 484 style="store-note"
-n 426 "dialog.store.edge" panel 408 427 0 454 style="store-edge"
-n 427 "dialog.store.main" panel 408 433 0 455 style="store-main"
-n 428 "dialog.store.strip" panel 427 432 0 338 style="settings-head"
-n 429 "dialog.store.doc" panel 428 432 0 339 style="settings-tab"
-n 430 "dialog.store.doc.title" label 429 431 0 340 label="Marketplace" style="settings-title"
-n 431 "dialog.store.x" button 429 432 0 341 label="Close" command="store.close" style="settings-x" tooltip="Close (Escape)" icon="M4 4 L12 12 M12 4 L4 12"
-n 432 "dialog.store.detail" scroll 427 433 0 488 style="store-detail"
-n 433 "dialog.palette" dialog - 437 0 325 label="Command palette" style="palette"
-n 434 "dialog.palette.search" text_input 433 435 0 326 label="Type what it does; Enter runs the marked one" command="palette.run" style="palette-search" input="palette.search"
-n 435 "dialog.palette.list" scroll 433 436 0 327 style="palette-list"
-n 436 "dialog.palette.count" label 433 437 0 330 style="palette-count"
-styles 608 default 0
+n 424 "dialog.store.list" scroll 409 425 0 468 style="store-list"
+n 425 "dialog.store.note" prose 409 426 0 486 style="store-note"
+n 426 "dialog.store.edge" panel 408 427 0 456 style="store-edge"
+n 427 "dialog.store.main" panel 408 433 0 457 style="store-main"
+n 428 "dialog.store.strip" panel 427 432 0 340 style="settings-head"
+n 429 "dialog.store.doc" panel 428 432 0 341 style="settings-tab"
+n 430 "dialog.store.doc.title" label 429 431 0 342 label="Marketplace" style="settings-title"
+n 431 "dialog.store.x" button 429 432 0 343 label="Close" command="store.close" style="settings-x" tooltip="Close (Escape)" icon="M4 4 L12 12 M12 4 L4 12"
+n 432 "dialog.store.detail" scroll 427 433 0 490 style="store-detail"
+n 433 "dialog.palette" dialog - 437 0 327 label="Command palette" style="palette"
+n 434 "dialog.palette.search" text_input 433 435 0 328 label="Type what it does; Enter runs the marked one" command="palette.run" style="palette-search" input="palette.search"
+n 435 "dialog.palette.list" scroll 433 436 0 329 style="palette-list"
+n 436 "dialog.palette.count" label 433 437 0 332 style="palette-count"
+styles 610 default 0
 kind window 1
 kind menubar 2
 kind menu 7
@@ -471,11 +471,11 @@ kind toolbar 11
 kind button 12
 kind tabs 14
 kind tab 15
-kind text_input 296
+kind text_input 298
 kind canvas 18
 kind prose 27
 kind text_area 287
-kind dialog 297
+kind dialog 299
 kind status 288
 s 0 "*" 000004d6 fg=255 hover-bg=3974950143 active-bg=3284386815 accel-fg=255 border-color=2155905279 font=13
 s 1 "window" 00040001 bg=255 dir=0
@@ -768,323 +768,325 @@ s 287 "text_area" 00001d01 bg=4294967295 border=1 font=13 pad=6 pad-y=6
 s 288 "status" 00052801 bg=3654932991 pad=4 gap=6 height=26 dir=1
 s 289 "status-field" 00005901 bg=2566625535 border=1 pad=4 pad-y=1 width=52
 s 290 "status-msg" 00020000 grow=0
-s 291 "status-say" 01000000 max-share=100
-s 292 "status-refused" 01000002 fg=2421162239 max-share=100
-s 293 "status-staged" 00000002 fg=275779839
-s 294 "status-agent" 00010d06 fg=2589655295 hover-bg=3385444863 border=0 font=12 pad=6 height=20
-s 295 "status-right" 00000802 fg=1077952767 pad=4
-s 296 "text_input" 00005901 bg=4294967295 border=1 pad=4 pad-y=2 width=120
-s 297 "dialog" 00043981 bg=3654932991 border-color=1077952767 border=1 pad=12 pad-y=12 gap=10 dir=0
-s 298 "dialog-input" 00004000 width=320
-s 299 "dialog-select" 00014b95 bg=4294967295 hover-bg=4042322175 active-bg=4042322175 border-color=3099113727 border=1 radius=3 pad=6 width=320 height=24
-s 300 "dialog-line" 0000c000 width=0 min-width=320
-s 301 "dialog-note" 00000002 fg=1347440895
-s 302 "dialog-button" 00000b01 bg=3840206079 border=1 radius=2 pad=14
-s 303 "dialog-default" 00000b8f bg=6799615 fg=4294967295 hover-bg=5611263 hover-fg=4294967295 border-color=6799615 border=1 radius=2 pad=14
-s 304 "dialog-buttons" 00042000 gap=8 dir=1
-s 305 "cell-pane" 00044181 bg=4294967295 border-color=2694881535 border=1 width=380 dir=0
-s 306 "cell-page" 00063800 pad=10 pad-y=8 gap=4 grow=1 dir=0
-s 307 "cell-section" 00001402 fg=440044287 font=14 pad-y=6
-s 308 "cell-block" 00043801 bg=4109694207 pad=6 pad-y=4 gap=2 dir=0
-s 309 "cell-row" 00052000 gap=6 height=24 dir=1
-s 310 "cell-key" 00004402 fg=1077952767 font=12 width=110
-s 311 "cell-input" 00030981 bg=4294967295 border-color=3503345919 border=1 pad=4 height=24 grow=1
-s 312 "cell-title" 00001400 font=13 pad-y=2
-s 313 "cell-bar" 00042000 gap=4 dir=1
-s 314 "cell-button" 00010f80 border-color=3233857791 border=1 radius=3 font=12 pad=5 height=24
-s 315 "cell-body" 00010581 bg=4294967295 border-color=3503345919 border=1 font=12 height=120
-s 316 "view-switch" 00043b81 bg=3654932991 border-color=2155905279 border=1 radius=4 pad=2 pad-y=2 gap=2 dir=1
-s 317 "viewsw" 00010e05 bg=3654932991 hover-bg=4109694207 radius=3 font=12 pad=10 height=22
-s 318 "viewsw-on" 00010e05 bg=4294967295 hover-bg=4294967295 radius=3 font=12 pad=10 height=22
-s 319 "viewsw-rest" 00010e05 bg=3284386815 hover-bg=4109694207 radius=3 font=12 pad=10 height=22
-s 320 "view-head" 00041801 bg=3907578111 pad=4 pad-y=8 dir=1
-s 321 "viewsw-off" 00010e06 fg=2593823487 hover-bg=3654932991 radius=3 font=12 pad=10 height=22
-s 322 "ctx-title" 00110e03 bg=3284386815 fg=255 radius=4 font=13 pad=6 height=24 face=1
-s 323 "ctx-menu" 0004bb81 bg=3654932991 border-color=1077952767 border=1 radius=6 pad=4 pad-y=4 gap=0 min-width=240 dir=0
-s 324 "edit-file-text" 00014400 font=12 width=640 height=420
-s 325 "palette" 00057981 bg=3974950143 border-color=1077952767 border=1 pad=8 pad-y=8 gap=6 width=720 height=520 dir=0
-s 326 "palette-search" 00005900 border=1 pad=8 pad-y=5 width=0
-s 327 "palette-list" 00060000 grow=1 dir=0
-s 328 "palette-row" 00010c54 hover-bg=3503345919 active-bg=3285446911 accel-fg=1347440895 font=12 pad=8 height=22
-s 329 "palette-empty" 00000c02 fg=1616929023 font=12 pad=8
-s 330 "palette-count" 00000402 fg=1347440895 font=11
-s 331 "dialog-list" 0004a000 gap=0 min-width=320 dir=0
-s 332 "dialog-list-scroll" 00062000 gap=0 grow=1 dir=0
-s 333 "list-row" 00010814 hover-bg=3974950143 active-bg=3284386815 pad=6 height=20
-s 334 "dialog-fields" 00042000 gap=4 dir=0
-s 335 "dialog-row" 00042000 gap=8 dir=1
-s 336 "dialog-key" 00004000 width=160
-s 337 "settings" 00063b01 bg=4294967295 border=0 radius=0 pad=0 pad-y=0 gap=0 grow=1 dir=0
-s 338 "settings-head" 00052001 bg=4092851199 gap=0 height=35 dir=1
-s 339 "settings-tab" 00052801 bg=4294967295 pad=10 gap=6 height=35 dir=1
-s 340 "settings-title" 00002402 fg=858993663 font=13 gap=6
-s 341 "settings-x" 00014a04 hover-bg=3772834047 radius=4 pad=0 width=20 height=20
-s 342 "settings-top" 00043800 pad=24 pad-y=12 gap=6 dir=0
-s 343 "settings-search" 00015b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=8 pad-y=5 width=0 height=28
-s 344 "settings-scopebar" 00052000 gap=8 height=32 dir=1
-s 345 "settings-scopes" 00052801 bg=0 pad=0 gap=4 height=32 dir=1
-s 346 "settings-scope" 00410dbf bg=0 fg=1633772031 hover-bg=0 hover-fg=858993663 active-bg=0 active-fg=858993663 border-color=1111638783 border=0 font=13 pad=8 height=30 underline=1
-s 347 "settings-rule" 00010001 bg=3857049087 height=1
-s 348 "settings-body" 000e2000 gap=0 grow=1 dir=1 stretch=1
-s 349 "settings-nav" 00047800 pad=16 pad-y=12 gap=0 width=190 dir=0
-s 350 "settings-nav-item" 00010e0f bg=0 fg=1633772031 hover-bg=4042322175 hover-fg=858993663 radius=3 font=13 pad=8 height=22
-s 351 "settings-nav-on" 00010e33 bg=3907578111 fg=255 active-bg=3907578111 active-fg=255 radius=3 font=13 pad=8 height=22
-s 352 "settings-box" 00060000 grow=1 dir=0
-s 353 "settings-list" 00063800 pad=12 pad-y=8 gap=2 grow=1 dir=0
-s 354 "settings-section" 00111c02 fg=522133503 font=22 pad=14 pad-y=8 height=48 face=1
-s 355 "settings-row" 000c2004 hover-bg=4126537215 gap=12 dir=1 stretch=1
-s 356 "settings-row-modified" 000c2000 gap=12 dir=1 stretch=1
-s 357 "settings-mod" 00004001 bg=0 width=2
-s 358 "settings-mod-on" 00004001 bg=1722802431 width=2
-s 359 "settings-col" 00063800 pad=0 pad-y=9 gap=6 grow=1 dir=0
-s 360 "settings-row-head" 00042000 gap=6 dir=1
-s 361 "settings-cat" 00000402 fg=1633772031 font=13
-s 362 "settings-key" 00100402 fg=255 font=13 face=1
-s 363 "settings-mark" 00000402 fg=6273279 font=12
-s 364 "settings-lock" 00000402 fg=2052194559 font=12
-s 365 "settings-reset" 00010f07 bg=0 fg=6273279 hover-bg=3907578111 border=0 radius=3 font=12 pad=4 height=18
-s 366 "settings-doc" 00000402 fg=1347440895 font=13
-s 367 "settings-note" 00005c02 fg=1347440895 font=13 pad=14 pad-y=4 width=728
-s 368 "settings-toolrow" 000c3800 pad=14 pad-y=3 gap=8 dir=1 stretch=1
-s 369 "settings-hint" 00000402 fg=1886417151 font=12
-s 370 "settings-free" 00004402 fg=6273279 font=13 width=68
-s 371 "settings-asks" 00004402 fg=2052194559 font=13 width=68
-s 372 "settings-tool" 00104402 fg=255 font=13 width=130 face=1
-s 373 "settings-says" 00020402 fg=1347440895 font=13 grow=1
-s 374 "settings-line" 00042000 gap=8 dir=1
-s 375 "settings-checkline" 000c2000 gap=9 dir=1 stretch=1
-s 376 "settings-layer" 00004400 font=13 width=200
-s 377 "settings-input" 00004b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=6 width=200
-s 378 "settings-text" 00004b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=6 width=420
-s 379 "settings-check" 00014387 bg=4294967295 fg=6273279 hover-bg=4042322175 border-color=2442236415 border=1 radius=3 width=18 height=18
-s 380 "settings-select" 00014f85 bg=4294967295 hover-bg=4126537215 border-color=3469659903 border=1 radius=2 font=13 pad=8 width=320 height=26
-s 381 "settings-choice" 00010f85 bg=4092851199 hover-bg=3907578111 border-color=3469659903 border=1 radius=2 font=13 pad=10 height=24
-s 382 "settings-theme" 00000400 font=13
-s 383 "settings-theme-on" 00000400 font=13
-s 384 "settings-foot" 00052801 bg=4092851199 pad=12 gap=8 height=28 dir=1
-s 385 "settings-foot-button" 00010e07 bg=6273279 fg=4294967295 hover-bg=175099135 radius=2 font=12 pad=10 height=20
-s 386 "settings-foot-ghost" 00010f85 bg=0 hover-bg=3907578111 border-color=3469659903 border=1 radius=2 font=12 pad=10 height=20
-s 387 "props-form" 00047b81 bg=4210752255 border-color=2358021375 border=1 radius=5 pad=1 pad-y=1 gap=0 width=440 dir=0
-s 388 "props-head" 00052801 bg=3974950143 pad=12 gap=8 height=36 dir=1
-s 389 "props-title" 00100402 fg=522133503 font=14 face=1
-s 390 "props-sub" 00020402 fg=1633772031 font=12 grow=1
-s 391 "props-link" 00010e07 bg=0 fg=6273279 hover-bg=3705462015 radius=3 font=12 pad=8 height=22
-s 392 "props-notice" 00050801 bg=4294235903 pad=12 height=28 dir=1
-s 393 "props-notice-text" 00020402 fg=1800012031 font=12 grow=1
-s 394 "props-scope" 00052800 pad=12 gap=8 height=38 dir=1
-s 395 "props-body" 00043800 pad=12 pad-y=8 gap=4 dir=0
-s 396 "props-section" 00110402 fg=6273279 font=11 height=26 face=1
-s 397 "props-row" 00052000 gap=8 height=26 dir=1
-s 398 "props-key" 00004402 fg=522133503 font=13 width=112
-s 399 "props-key-on" 00104402 fg=255 font=13 width=112 face=1
-s 400 "props-input" 00030b81 bg=4294967295 border-color=3099113727 border=1 radius=3 pad=6 height=24 grow=1
-s 401 "props-select" 00030f95 bg=4294967295 hover-bg=4042322175 active-bg=4042322175 border-color=3099113727 border=1 radius=3 font=13 pad=6 height=24 grow=1
-s 402 "props-flag" 00062000 gap=8 grow=1 dir=1
-s 403 "props-check" 00014387 bg=4294967295 fg=6273279 hover-bg=4042322175 border-color=2442236415 border=1 radius=3 width=18 height=18
-s 404 "props-fixed" 00020c02 fg=1077952767 font=13 pad=6 grow=1
-s 405 "props-dim" 00000402 fg=1633772031 font=12
-s 406 "props-unit" 00004402 fg=1633772031 font=12 width=36
-s 407 "props-worth" 00004402 fg=1633772031 font=12 width=72
-s 408 "props-problem" 000c2000 gap=8 dir=1 stretch=1
-s 409 "props-lines" 00060000 grow=1 dir=0
-s 410 "props-bad" 00010402 fg=3005619967 font=12 height=16
-s 411 "props-warn" 00010402 fg=2321154303 font=12 height=16
-s 412 "props-foot" 00052801 bg=3974950143 pad=12 gap=8 height=42 dir=1
-s 413 "props-ok" 00010e0f bg=6273279 fg=4294967295 hover-bg=175099135 hover-fg=4294967295 radius=3 font=13 pad=18 height=24
-s 414 "props-btn" 00010f85 bg=4294967295 hover-bg=3840206079 border-color=3099113727 border=1 radius=3 font=13 pad=12 height=24
-s 415 "props-step" 00014b85 bg=4294967295 hover-bg=3840206079 border-color=3099113727 border=1 radius=3 pad=0 width=24 height=24
-s 416 "props-fold" 00052204 hover-bg=3974950143 radius=3 gap=4 height=26 dir=1
-s 417 "props-arrow" 00014802 fg=6273279 pad=0 width=16 height=16
-s 418 "props-fold-label" 00120402 fg=6273279 font=11 grow=1 face=1
-s 419 "props-info" 00052000 gap=8 height=20 dir=1
-s 420 "props-said-warn" 00020c02 fg=2321154303 font=13 pad=6 grow=1
-s 421 "props-said" 00020c02 fg=522133503 font=13 pad=6 grow=1
-s 422 "props-op-name" 00004402 fg=1633772031 font=12 width=44
-s 423 "props-op-region" 00020402 fg=522133503 font=13 grow=1
-s 424 "props-op-value" 00004402 fg=522133503 font=13 width=76
-s 425 "props-op-warn" 00104402 fg=2321154303 font=13 width=76 face=1
-s 426 "store" 000e3b01 bg=4294967295 border=0 radius=0 pad=0 pad-y=0 gap=0 grow=1 dir=1 stretch=1
-s 427 "store-side" 0104e801 bg=4092851199 pad=0 gap=0 width=360 min-width=320 dir=0 max-share=42
-s 428 "store-side-page" 00062801 bg=4294967295 pad=0 gap=0 grow=1 dir=0
-s 429 "tab-page" 00043800 pad=28 pad-y=18 gap=14 dir=0
-s 430 "tab-split" 000c2000 gap=28 dir=1 stretch=1
-s 431 "tab-side" 01046000 gap=0 width=330 dir=0 max-share=34
-s 432 "tab-col" 00062000 gap=10 grow=1 dir=0
-s 433 "tab-row" 00042000 gap=8 dir=1
-s 434 "tab-group" 00101c02 fg=1886417151 font=11 pad=12 pad-y=7 face=1
-s 435 "tab-item" 00041a05 bg=0 hover-bg=3991793151 radius=5 pad=12 pad-y=6 dir=1
-s 436 "tab-item-on" 00041a05 bg=3840340479 hover-bg=3840340479 radius=5 pad=12 pad-y=6 dir=1
-s 437 "tab-item-name" 00000402 fg=522133503 font=13
-s 438 "tab-key" 00004402 fg=1886417151 font=13 width=84
-s 439 "tab-tile" 00043a05 bg=0 hover-bg=3991793151 radius=5 pad=12 pad-y=9 gap=10 dir=1
-s 440 "tab-tile-on" 00043a05 bg=3840340479 hover-bg=3840340479 radius=5 pad=12 pad-y=9 gap=10 dir=1
-s 441 "tab-tile-text" 00062000 gap=2 grow=1 dir=0
-s 442 "tab-card" 00043b81 bg=4210752255 border-color=3772834047 border=1 radius=6 pad=16 pad-y=14 gap=10 dir=0
-s 443 "tab-h1" 00100402 fg=522133503 font=24 face=1
-s 444 "tab-h2" 00100402 fg=1633772031 font=12 face=1
-s 445 "tab-name" 00100402 fg=522133503 font=14 face=1
-s 446 "tab-text" 00000402 fg=808464639 font=13
-s 447 "tab-muted" 00000402 fg=1886417151 font=12
-s 448 "tab-prose" 00000402 fg=808464639 font=13
-s 449 "tab-chip" 00010e03 bg=3907578111 fg=1347440895 radius=9 font=11 pad=7 height=18
-s 450 "tab-button" 00010f87 bg=4092851199 fg=522133503 hover-bg=3857049087 border-color=3368601855 border=1 radius=4 font=13 pad=12 height=26
-s 451 "tab-primary" 00010f0f bg=6273279 fg=4294967295 hover-bg=5414655 hover-fg=4294967295 border=0 radius=4 font=13 pad=12 height=26
-s 452 "tab-field" 00015f83 bg=4294967295 fg=522133503 border-color=3368601855 border=1 radius=4 font=13 pad=8 pad-y=4 width=260 height=26
-s 453 "tab-rule" 00010001 bg=3857049087 height=1
-s 454 "store-edge" 00004001 bg=3857049087 width=1
-s 455 "store-main" 00060001 bg=4294967295 grow=1 dir=0
-s 456 "store-head" 00052800 pad=14 gap=6 height=35 dir=1
-s 457 "store-title" 00000402 fg=1633772031 font=11
-s 458 "store-counts" 00000402 fg=1886417151 font=11
-s 459 "store-check" 00014a07 bg=0 fg=1111638783 hover-bg=3772834047 radius=4 pad=0 width=22 height=22
-s 460 "store-top" 00043800 pad=12 pad-y=2 gap=4 dir=0
-s 461 "store-search" 00015f81 bg=4294967295 border-color=3469659903 border=1 radius=2 font=13 pad=8 pad-y=5 width=0 height=28
-s 462 "store-filter" 00052000 gap=6 height=26 dir=1
-s 463 "store-cats" 00042000 gap=4 dir=1
-s 464 "store-sort" 00010f07 bg=0 fg=1633772031 hover-bg=3907578111 border=0 radius=3 font=12 pad=4 height=22
-s 465 "store-banner" 00011c03 bg=4294235903 fg=2052718847 font=12 pad=14 pad-y=5 height=26
-s 466 "store-list" 00062000 gap=0 grow=1 dir=0
-s 467 "store-twist" 00014802 fg=1111638783 pad=0 width=16 height=16
-s 468 "store-secpad" 00004000 width=8
-s 469 "store-section-row" 00043800 pad=6 pad-y=6 gap=6 dir=1
-s 470 "store-section" 00100402 fg=993737727 font=11 face=1
-s 471 "store-badge" 00810e03 bg=3301229823 fg=858993663 radius=8 font=11 pad=6 height=16 align=1
-s 472 "store-tile" 00043805 bg=0 hover-bg=3907578111 pad=14 pad-y=8 gap=12 dir=1
-s 473 "store-tile-on" 00043805 bg=3840340479 hover-bg=3840340479 pad=14 pad-y=8 gap=12 dir=1
-s 474 "store-tile-col" 00062000 gap=2 grow=1 dir=0
-s 475 "store-line" 00042000 gap=5 dir=1
-s 476 "store-name" 00100402 fg=522133503 font=14 face=1
-s 477 "store-tag" 00000402 fg=1886417151 font=11
-s 478 "store-desc" 00000402 fg=1347440895 font=12
-s 479 "store-meta" 00000402 fg=1886417151 font=12
-s 480 "store-dl" 00000402 fg=1886417151 font=12
-s 481 "store-act" 00010e03 bg=6273279 fg=4294967295 radius=2 font=11 pad=8 height=18
-s 482 "store-act-ghost" 00010f03 bg=3772834047 fg=1347440895 border=0 radius=2 font=11 pad=8 height=18
-s 483 "store-rule" 00010001 bg=0 height=1
-s 484 "store-note" 00001c02 fg=2155905279 font=11 pad=14 pad-y=5
-s 485 "store-hint" 00001c02 fg=1886417151 font=13 pad=26 pad-y=20
-s 486 "store-card" 00043800 pad=14 pad-y=8 gap=4 dir=0
-s 487 "store-form-field" 00034f81 bg=4294967295 border-color=3469659903 border=1 radius=2 font=12 pad=6 width=0 height=26 grow=1
-s 488 "store-detail" 00062001 bg=4294967295 gap=0 grow=1 dir=0
-s 489 "store-d-head" 00043800 pad=28 pad-y=20 gap=20 dir=1
-s 490 "store-d-titles" 00062000 gap=6 grow=1 dir=0
-s 491 "store-d-name" 00100402 fg=522133503 font=26 face=1
-s 492 "store-d-ver" 00010e03 bg=3907578111 fg=1633772031 radius=2 font=12 pad=6 height=18
-s 493 "store-d-metarow" 00042000 gap=10 dir=1
-s 494 "store-d-meta" 00000402 fg=1347440895 font=13
-s 495 "store-d-lic" 01000402 fg=1347440895 font=13 max-share=100
-s 496 "store-d-sep" 00014001 bg=3469659903 width=1 height=14
-s 497 "store-d-verified" 00000402 fg=6273279 font=13
-s 498 "store-d-vicon" 00014807 bg=0 fg=6273279 hover-bg=0 pad=0 width=16 height=16
-s 499 "store-d-summary" 00000402 fg=993737727 font=13
-s 500 "store-ptabs" 00052801 bg=0 pad=28 gap=8 height=34 dir=1
-s 501 "store-ptab" 00410dbf bg=0 fg=1633772031 hover-bg=0 hover-fg=522133503 active-bg=0 active-fg=522133503 border-color=6273279 border=0 font=13 pad=8 height=34 underline=2
-s 502 "store-ptabrule" 00010001 bg=3857049087 height=1
-s 503 "store-d-body" 040c3800 pad=28 pad-y=16 gap=28 dir=1 stretch=1 stack=600
-s 504 "store-d-main" 00062000 gap=8 grow=1 dir=0
-s 505 "store-d-side" 00046000 gap=6 width=260 dir=0
-s 506 "store-d-readme" 00000400 font=13
-s 507 "store-d-end" 00010000 height=12
-s 508 "store-f-title" 00110402 fg=522133503 font=14 height=28 face=1
-s 509 "store-f-rule" 00010001 bg=3857049087 height=1
-s 510 "store-chiprow" 00042000 gap=5 dir=1
-s 511 "store-chip-s" 00010f82 fg=993737727 border-color=3469659903 border=1 radius=2 font=12 pad=8 height=22
-s 512 "store-grant" 00010e03 bg=4091987199 fg=1783763199 radius=2 font=12 pad=7 height=22
-s 513 "store-kv" 00042000 gap=10 dir=1
-s 514 "store-k" 00004402 fg=1886417151 font=12 width=90
-s 515 "store-v" 00000400 font=12
-s 516 "store-k-mono" 00004402 fg=1886417151 font=12 width=130
-s 517 "store-v-mono" 00000400 font=12
-s 518 "store-preview" 00040b80 border-color=3469659903 border=1 radius=3 pad=0 dir=0
-s 519 "canvas.dark.0" 00000002 fg=255
-s 520 "canvas.dark.1" 00000002 fg=13434879
-s 521 "canvas.dark.2" 00000002 fg=1347440895
-s 522 "canvas.dark.3" 00000002 fg=3503345919
-s 523 "canvas.dark.4" 00000002 fg=2296185087
-s 524 "canvas.dark.5" 00000002 fg=3139567871
-s 525 "canvas.dark.6" 00000002 fg=10551295
-s 526 "canvas.dark.7" 00000002 fg=4285595647
-s 527 "canvas.dark.8" 00000002 fg=4294902015
-s 528 "canvas.dark.9" 00000002 fg=16744703
-s 529 "canvas.dark.10" 00000002 fg=4286578943
-s 530 "canvas.dark.11" 00000002 fg=2155937791
-s 531 "canvas.dark.12" 00000002 fg=4282401023
-s 532 "canvas.dark.13" 00000002 fg=1090519039
-s 533 "canvas.dark.14" 00000002 fg=3233808639
-s 534 "canvas.dark.15" 00000002 fg=2688614399
-s 535 "canvas.dark.16" 00000002 fg=1084244223
-s 536 "canvas.dark.17" 00000002 fg=4288717055
-s 537 "canvas.dark.18" 00000002 fg=2694905855
-s 538 "canvas.dark.19" 00000002 fg=3772834047
-s 539 "canvas.dark.20" 00000002 fg=2160132095
-s 540 "canvas.dark.21" 00000002 fg=4290789631
-s 541 "canvas.dark.grid" 00000002 fg=1886417151
-s 542 "canvas.dark.sel" 00000002 fg=3772834047
-s 543 "canvas.dark.hilite" 00000002 fg=4292038143
-s 544 "canvas.light.0" 00000002 fg=4294967295
-s 545 "canvas.light.1" 00000002 fg=5631743
-s 546 "canvas.light.2" 00000002 fg=2863311615
-s 547 "canvas.light.3" 00000002 fg=572662527
-s 548 "canvas.light.4" 00000002 fg=580452607
-s 549 "canvas.light.5" 00000002 fg=3139567871
-s 550 "canvas.light.6" 00000002 fg=7389439
-s 551 "canvas.light.7" 00000002 fg=3221274879
-s 552 "canvas.light.8" 00000002 fg=2424307967
-s 553 "canvas.light.9" 00000002 fg=8405247
-s 554 "canvas.light.10" 00000002 fg=3227517183
-s 555 "canvas.light.11" 00000002 fg=1077985535
-s 556 "canvas.light.12" 00000002 fg=3491766527
-s 557 "canvas.light.13" 00000002 fg=8421631
-s 558 "canvas.light.14" 00000002 fg=1886388479
-s 559 "canvas.light.15" 00000002 fg=1881194751
-s 560 "canvas.light.16" 00000002 fg=544219391
-s 561 "canvas.light.17" 00000002 fg=3226489087
-s 562 "canvas.light.18" 00000002 fg=1347461375
-s 563 "canvas.light.19" 00000002 fg=1077952767
-s 564 "canvas.light.20" 00000002 fg=812691711
-s 565 "canvas.light.21" 00000002 fg=2960130303
-s 566 "canvas.light.grid" 00000002 fg=2425393407
-s 567 "canvas.light.sel" 00000002 fg=538976511
-s 568 "canvas.light.hilite" 00000002 fg=3093037311
-s 569 "pkg-page" 00061000 pad-y=2 grow=1 dir=0
-s 570 "pkg-row" 00012c40 accel-fg=1886417151 font=13 pad=14 gap=12 height=23
-s 571 "pkg-dim" 00000402 fg=1886417151 font=12
-s 572 "pkg-ok" 00000402 fg=779956991 font=13
-s 573 "pkg-bad" 00000402 fg=3324520703 font=13
-s 574 "lay-ok" 00010c02 fg=779956991 font=13 pad=14 height=23
-s 575 "lay-bad" 00010c02 fg=3324520703 font=13 pad=14 height=23
-s 576 "lay-dim" 00010c02 fg=1886417151 font=13 pad=14 height=23
-s 577 "lay-rule-on" 00010c03 bg=3369528575 fg=3324520703 font=13 pad=14 height=23
-s 578 "lay-area" 00060001 bg=4109694207 grow=1 dir=0
-s 579 "lay-review" 00040000 dir=0
-s 580 "lay-split" 000e0005 bg=2694881535 hover-bg=947181823 grow=1 dir=0 stretch=1
-s 581 "lay-box" 00050001 bg=4109694207 height=200 dir=0
-s 582 "lay-line" 00053801 bg=3772834047 pad=6 pad-y=3 gap=4 height=28 dir=1
-s 583 "lay-check" 00010e14 hover-bg=4109694207 active-bg=4294967295 radius=3 font=12 pad=8 height=22
-s 584 "lay-fold" 00014204 hover-bg=4109694207 radius=3 width=22 height=22
-s 585 "canvas-start" 00046000 gap=2 width=260 dir=0
-s 586 "canvas-start-step" 00010e46 fg=2593823487 hover-bg=606348543 accel-fg=2593823487 radius=4 font=13 pad=10 height=28
-s 587 "canvas-start-lit" 00010e46 fg=1515870975 hover-bg=3840206079 accel-fg=1515870975 radius=4 font=13 pad=10 height=28
-s 588 "lay-none" 00046000 gap=4 width=260 dir=0
-s 589 "lay-none-why" 00000402 fg=3503544575 font=14
-s 590 "lay-none-from" 00000402 fg=2324732671 font=12
-s 591 "lay-top" 00042000 gap=8 dir=1
-s 592 "lay-chip" 00053a01 bg=3772834047 radius=4 pad=6 pad-y=1 gap=8 height=26 dir=1
-s 593 "lay-head" 00053801 bg=3772834047 pad=10 pad-y=4 gap=10 height=32 dir=1
-s 594 "lay-file" 00020400 font=13 grow=1
-s 595 "lay-title" 00000400 font=13
-s 596 "lay-mono" 00000402 fg=1886417151 font=12
-s 597 "lay-net" 00020402 fg=2322399487 font=12 grow=1
-s 598 "lay-tr" 00050800 pad=10 height=22 dir=1
-s 599 "lay-tr-sel" 00050801 bg=3369528575 pad=10 height=22 dir=1
-s 600 "lay-th-item" 00004402 fg=1886417151 font=12 width=150
-s 601 "lay-th" 00004402 fg=1886417151 font=12 width=130
-s 602 "lay-td-item" 00004400 font=12 width=150
-s 603 "lay-td" 00004400 font=12 width=130
-s 604 "lay-td-bad" 00004402 fg=3324520703 font=12 width=130
-s 605 "lay-why" 00000c02 fg=1886417151 font=12 pad=10
-s 606 "lay-actions" 00043800 pad=10 pad-y=8 gap=6 dir=1
-s 607 "lay-button" 00010b80 border-color=2694881535 border=1 radius=4 pad=8 height=24
+s 291 "notice" 00050b81 bg=4294959359 border-color=2358021375 border=1 radius=4 pad=12 height=30 dir=1
+s 292 "notice-bad" 00050b81 bg=4293452031 border-color=3005619967 border=1 radius=4 pad=12 height=30 dir=1
+s 293 "status-say" 01000000 max-share=100
+s 294 "status-refused" 01000002 fg=2421162239 max-share=100
+s 295 "status-staged" 00000002 fg=275779839
+s 296 "status-agent" 00010d06 fg=2589655295 hover-bg=3385444863 border=0 font=12 pad=6 height=20
+s 297 "status-right" 00000802 fg=1077952767 pad=4
+s 298 "text_input" 00005901 bg=4294967295 border=1 pad=4 pad-y=2 width=120
+s 299 "dialog" 00043981 bg=3654932991 border-color=1077952767 border=1 pad=12 pad-y=12 gap=10 dir=0
+s 300 "dialog-input" 00004000 width=320
+s 301 "dialog-select" 00014b95 bg=4294967295 hover-bg=4042322175 active-bg=4042322175 border-color=3099113727 border=1 radius=3 pad=6 width=320 height=24
+s 302 "dialog-line" 0000c000 width=0 min-width=320
+s 303 "dialog-note" 00000002 fg=1347440895
+s 304 "dialog-button" 00000b01 bg=3840206079 border=1 radius=2 pad=14
+s 305 "dialog-default" 00000b8f bg=6799615 fg=4294967295 hover-bg=5611263 hover-fg=4294967295 border-color=6799615 border=1 radius=2 pad=14
+s 306 "dialog-buttons" 00042000 gap=8 dir=1
+s 307 "cell-pane" 00044181 bg=4294967295 border-color=2694881535 border=1 width=380 dir=0
+s 308 "cell-page" 00063800 pad=10 pad-y=8 gap=4 grow=1 dir=0
+s 309 "cell-section" 00001402 fg=440044287 font=14 pad-y=6
+s 310 "cell-block" 00043801 bg=4109694207 pad=6 pad-y=4 gap=2 dir=0
+s 311 "cell-row" 00052000 gap=6 height=24 dir=1
+s 312 "cell-key" 00004402 fg=1077952767 font=12 width=110
+s 313 "cell-input" 00030981 bg=4294967295 border-color=3503345919 border=1 pad=4 height=24 grow=1
+s 314 "cell-title" 00001400 font=13 pad-y=2
+s 315 "cell-bar" 00042000 gap=4 dir=1
+s 316 "cell-button" 00010f80 border-color=3233857791 border=1 radius=3 font=12 pad=5 height=24
+s 317 "cell-body" 00010581 bg=4294967295 border-color=3503345919 border=1 font=12 height=120
+s 318 "view-switch" 00043b81 bg=3654932991 border-color=2155905279 border=1 radius=4 pad=2 pad-y=2 gap=2 dir=1
+s 319 "viewsw" 00010e05 bg=3654932991 hover-bg=4109694207 radius=3 font=12 pad=10 height=22
+s 320 "viewsw-on" 00010e05 bg=4294967295 hover-bg=4294967295 radius=3 font=12 pad=10 height=22
+s 321 "viewsw-rest" 00010e05 bg=3284386815 hover-bg=4109694207 radius=3 font=12 pad=10 height=22
+s 322 "view-head" 00041801 bg=3907578111 pad=4 pad-y=8 dir=1
+s 323 "viewsw-off" 00010e06 fg=2593823487 hover-bg=3654932991 radius=3 font=12 pad=10 height=22
+s 324 "ctx-title" 00110e03 bg=3284386815 fg=255 radius=4 font=13 pad=6 height=24 face=1
+s 325 "ctx-menu" 0004bb81 bg=3654932991 border-color=1077952767 border=1 radius=6 pad=4 pad-y=4 gap=0 min-width=240 dir=0
+s 326 "edit-file-text" 00014400 font=12 width=640 height=420
+s 327 "palette" 00057981 bg=3974950143 border-color=1077952767 border=1 pad=8 pad-y=8 gap=6 width=720 height=520 dir=0
+s 328 "palette-search" 00005900 border=1 pad=8 pad-y=5 width=0
+s 329 "palette-list" 00060000 grow=1 dir=0
+s 330 "palette-row" 00010c54 hover-bg=3503345919 active-bg=3285446911 accel-fg=1347440895 font=12 pad=8 height=22
+s 331 "palette-empty" 00000c02 fg=1616929023 font=12 pad=8
+s 332 "palette-count" 00000402 fg=1347440895 font=11
+s 333 "dialog-list" 0004a000 gap=0 min-width=320 dir=0
+s 334 "dialog-list-scroll" 00062000 gap=0 grow=1 dir=0
+s 335 "list-row" 00010814 hover-bg=3974950143 active-bg=3284386815 pad=6 height=20
+s 336 "dialog-fields" 00042000 gap=4 dir=0
+s 337 "dialog-row" 00042000 gap=8 dir=1
+s 338 "dialog-key" 00004000 width=160
+s 339 "settings" 00063b01 bg=4294967295 border=0 radius=0 pad=0 pad-y=0 gap=0 grow=1 dir=0
+s 340 "settings-head" 00052001 bg=4092851199 gap=0 height=35 dir=1
+s 341 "settings-tab" 00052801 bg=4294967295 pad=10 gap=6 height=35 dir=1
+s 342 "settings-title" 00002402 fg=858993663 font=13 gap=6
+s 343 "settings-x" 00014a04 hover-bg=3772834047 radius=4 pad=0 width=20 height=20
+s 344 "settings-top" 00043800 pad=24 pad-y=12 gap=6 dir=0
+s 345 "settings-search" 00015b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=8 pad-y=5 width=0 height=28
+s 346 "settings-scopebar" 00052000 gap=8 height=32 dir=1
+s 347 "settings-scopes" 00052801 bg=0 pad=0 gap=4 height=32 dir=1
+s 348 "settings-scope" 00410dbf bg=0 fg=1633772031 hover-bg=0 hover-fg=858993663 active-bg=0 active-fg=858993663 border-color=1111638783 border=0 font=13 pad=8 height=30 underline=1
+s 349 "settings-rule" 00010001 bg=3857049087 height=1
+s 350 "settings-body" 000e2000 gap=0 grow=1 dir=1 stretch=1
+s 351 "settings-nav" 00047800 pad=16 pad-y=12 gap=0 width=190 dir=0
+s 352 "settings-nav-item" 00010e0f bg=0 fg=1633772031 hover-bg=4042322175 hover-fg=858993663 radius=3 font=13 pad=8 height=22
+s 353 "settings-nav-on" 00010e33 bg=3907578111 fg=255 active-bg=3907578111 active-fg=255 radius=3 font=13 pad=8 height=22
+s 354 "settings-box" 00060000 grow=1 dir=0
+s 355 "settings-list" 00063800 pad=12 pad-y=8 gap=2 grow=1 dir=0
+s 356 "settings-section" 00111c02 fg=522133503 font=22 pad=14 pad-y=8 height=48 face=1
+s 357 "settings-row" 000c2004 hover-bg=4126537215 gap=12 dir=1 stretch=1
+s 358 "settings-row-modified" 000c2000 gap=12 dir=1 stretch=1
+s 359 "settings-mod" 00004001 bg=0 width=2
+s 360 "settings-mod-on" 00004001 bg=1722802431 width=2
+s 361 "settings-col" 00063800 pad=0 pad-y=9 gap=6 grow=1 dir=0
+s 362 "settings-row-head" 00042000 gap=6 dir=1
+s 363 "settings-cat" 00000402 fg=1633772031 font=13
+s 364 "settings-key" 00100402 fg=255 font=13 face=1
+s 365 "settings-mark" 00000402 fg=6273279 font=12
+s 366 "settings-lock" 00000402 fg=2052194559 font=12
+s 367 "settings-reset" 00010f07 bg=0 fg=6273279 hover-bg=3907578111 border=0 radius=3 font=12 pad=4 height=18
+s 368 "settings-doc" 00000402 fg=1347440895 font=13
+s 369 "settings-note" 00005c02 fg=1347440895 font=13 pad=14 pad-y=4 width=728
+s 370 "settings-toolrow" 000c3800 pad=14 pad-y=3 gap=8 dir=1 stretch=1
+s 371 "settings-hint" 00000402 fg=1886417151 font=12
+s 372 "settings-free" 00004402 fg=6273279 font=13 width=68
+s 373 "settings-asks" 00004402 fg=2052194559 font=13 width=68
+s 374 "settings-tool" 00104402 fg=255 font=13 width=130 face=1
+s 375 "settings-says" 00020402 fg=1347440895 font=13 grow=1
+s 376 "settings-line" 00042000 gap=8 dir=1
+s 377 "settings-checkline" 000c2000 gap=9 dir=1 stretch=1
+s 378 "settings-layer" 00004400 font=13 width=200
+s 379 "settings-input" 00004b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=6 width=200
+s 380 "settings-text" 00004b81 bg=4294967295 border-color=3469659903 border=1 radius=2 pad=6 width=420
+s 381 "settings-check" 00014387 bg=4294967295 fg=6273279 hover-bg=4042322175 border-color=2442236415 border=1 radius=3 width=18 height=18
+s 382 "settings-select" 00014f85 bg=4294967295 hover-bg=4126537215 border-color=3469659903 border=1 radius=2 font=13 pad=8 width=320 height=26
+s 383 "settings-choice" 00010f85 bg=4092851199 hover-bg=3907578111 border-color=3469659903 border=1 radius=2 font=13 pad=10 height=24
+s 384 "settings-theme" 00000400 font=13
+s 385 "settings-theme-on" 00000400 font=13
+s 386 "settings-foot" 00052801 bg=4092851199 pad=12 gap=8 height=28 dir=1
+s 387 "settings-foot-button" 00010e07 bg=6273279 fg=4294967295 hover-bg=175099135 radius=2 font=12 pad=10 height=20
+s 388 "settings-foot-ghost" 00010f85 bg=0 hover-bg=3907578111 border-color=3469659903 border=1 radius=2 font=12 pad=10 height=20
+s 389 "props-form" 00047b81 bg=4210752255 border-color=2358021375 border=1 radius=5 pad=1 pad-y=1 gap=0 width=440 dir=0
+s 390 "props-head" 00052801 bg=3974950143 pad=12 gap=8 height=36 dir=1
+s 391 "props-title" 00100402 fg=522133503 font=14 face=1
+s 392 "props-sub" 00020402 fg=1633772031 font=12 grow=1
+s 393 "props-link" 00010e07 bg=0 fg=6273279 hover-bg=3705462015 radius=3 font=12 pad=8 height=22
+s 394 "props-notice" 00050801 bg=4294235903 pad=12 height=28 dir=1
+s 395 "props-notice-text" 00020402 fg=1800012031 font=12 grow=1
+s 396 "props-scope" 00052800 pad=12 gap=8 height=38 dir=1
+s 397 "props-body" 00043800 pad=12 pad-y=8 gap=4 dir=0
+s 398 "props-section" 00110402 fg=6273279 font=11 height=26 face=1
+s 399 "props-row" 00052000 gap=8 height=26 dir=1
+s 400 "props-key" 00004402 fg=522133503 font=13 width=112
+s 401 "props-key-on" 00104402 fg=255 font=13 width=112 face=1
+s 402 "props-input" 00030b81 bg=4294967295 border-color=3099113727 border=1 radius=3 pad=6 height=24 grow=1
+s 403 "props-select" 00030f95 bg=4294967295 hover-bg=4042322175 active-bg=4042322175 border-color=3099113727 border=1 radius=3 font=13 pad=6 height=24 grow=1
+s 404 "props-flag" 00062000 gap=8 grow=1 dir=1
+s 405 "props-check" 00014387 bg=4294967295 fg=6273279 hover-bg=4042322175 border-color=2442236415 border=1 radius=3 width=18 height=18
+s 406 "props-fixed" 00020c02 fg=1077952767 font=13 pad=6 grow=1
+s 407 "props-dim" 00000402 fg=1633772031 font=12
+s 408 "props-unit" 00004402 fg=1633772031 font=12 width=36
+s 409 "props-worth" 00004402 fg=1633772031 font=12 width=72
+s 410 "props-problem" 000c2000 gap=8 dir=1 stretch=1
+s 411 "props-lines" 00060000 grow=1 dir=0
+s 412 "props-bad" 00010402 fg=3005619967 font=12 height=16
+s 413 "props-warn" 00010402 fg=2321154303 font=12 height=16
+s 414 "props-foot" 00052801 bg=3974950143 pad=12 gap=8 height=42 dir=1
+s 415 "props-ok" 00010e0f bg=6273279 fg=4294967295 hover-bg=175099135 hover-fg=4294967295 radius=3 font=13 pad=18 height=24
+s 416 "props-btn" 00010f85 bg=4294967295 hover-bg=3840206079 border-color=3099113727 border=1 radius=3 font=13 pad=12 height=24
+s 417 "props-step" 00014b85 bg=4294967295 hover-bg=3840206079 border-color=3099113727 border=1 radius=3 pad=0 width=24 height=24
+s 418 "props-fold" 00052204 hover-bg=3974950143 radius=3 gap=4 height=26 dir=1
+s 419 "props-arrow" 00014802 fg=6273279 pad=0 width=16 height=16
+s 420 "props-fold-label" 00120402 fg=6273279 font=11 grow=1 face=1
+s 421 "props-info" 00052000 gap=8 height=20 dir=1
+s 422 "props-said-warn" 00020c02 fg=2321154303 font=13 pad=6 grow=1
+s 423 "props-said" 00020c02 fg=522133503 font=13 pad=6 grow=1
+s 424 "props-op-name" 00004402 fg=1633772031 font=12 width=44
+s 425 "props-op-region" 00020402 fg=522133503 font=13 grow=1
+s 426 "props-op-value" 00004402 fg=522133503 font=13 width=76
+s 427 "props-op-warn" 00104402 fg=2321154303 font=13 width=76 face=1
+s 428 "store" 000e3b01 bg=4294967295 border=0 radius=0 pad=0 pad-y=0 gap=0 grow=1 dir=1 stretch=1
+s 429 "store-side" 0104e801 bg=4092851199 pad=0 gap=0 width=360 min-width=320 dir=0 max-share=42
+s 430 "store-side-page" 00062801 bg=4294967295 pad=0 gap=0 grow=1 dir=0
+s 431 "tab-page" 00043800 pad=28 pad-y=18 gap=14 dir=0
+s 432 "tab-split" 000c2000 gap=28 dir=1 stretch=1
+s 433 "tab-side" 01046000 gap=0 width=330 dir=0 max-share=34
+s 434 "tab-col" 00062000 gap=10 grow=1 dir=0
+s 435 "tab-row" 00042000 gap=8 dir=1
+s 436 "tab-group" 00101c02 fg=1886417151 font=11 pad=12 pad-y=7 face=1
+s 437 "tab-item" 00041a05 bg=0 hover-bg=3991793151 radius=5 pad=12 pad-y=6 dir=1
+s 438 "tab-item-on" 00041a05 bg=3840340479 hover-bg=3840340479 radius=5 pad=12 pad-y=6 dir=1
+s 439 "tab-item-name" 00000402 fg=522133503 font=13
+s 440 "tab-key" 00004402 fg=1886417151 font=13 width=84
+s 441 "tab-tile" 00043a05 bg=0 hover-bg=3991793151 radius=5 pad=12 pad-y=9 gap=10 dir=1
+s 442 "tab-tile-on" 00043a05 bg=3840340479 hover-bg=3840340479 radius=5 pad=12 pad-y=9 gap=10 dir=1
+s 443 "tab-tile-text" 00062000 gap=2 grow=1 dir=0
+s 444 "tab-card" 00043b81 bg=4210752255 border-color=3772834047 border=1 radius=6 pad=16 pad-y=14 gap=10 dir=0
+s 445 "tab-h1" 00100402 fg=522133503 font=24 face=1
+s 446 "tab-h2" 00100402 fg=1633772031 font=12 face=1
+s 447 "tab-name" 00100402 fg=522133503 font=14 face=1
+s 448 "tab-text" 00000402 fg=808464639 font=13
+s 449 "tab-muted" 00000402 fg=1886417151 font=12
+s 450 "tab-prose" 00000402 fg=808464639 font=13
+s 451 "tab-chip" 00010e03 bg=3907578111 fg=1347440895 radius=9 font=11 pad=7 height=18
+s 452 "tab-button" 00010f87 bg=4092851199 fg=522133503 hover-bg=3857049087 border-color=3368601855 border=1 radius=4 font=13 pad=12 height=26
+s 453 "tab-primary" 00010f0f bg=6273279 fg=4294967295 hover-bg=5414655 hover-fg=4294967295 border=0 radius=4 font=13 pad=12 height=26
+s 454 "tab-field" 00015f83 bg=4294967295 fg=522133503 border-color=3368601855 border=1 radius=4 font=13 pad=8 pad-y=4 width=260 height=26
+s 455 "tab-rule" 00010001 bg=3857049087 height=1
+s 456 "store-edge" 00004001 bg=3857049087 width=1
+s 457 "store-main" 00060001 bg=4294967295 grow=1 dir=0
+s 458 "store-head" 00052800 pad=14 gap=6 height=35 dir=1
+s 459 "store-title" 00000402 fg=1633772031 font=11
+s 460 "store-counts" 00000402 fg=1886417151 font=11
+s 461 "store-check" 00014a07 bg=0 fg=1111638783 hover-bg=3772834047 radius=4 pad=0 width=22 height=22
+s 462 "store-top" 00043800 pad=12 pad-y=2 gap=4 dir=0
+s 463 "store-search" 00015f81 bg=4294967295 border-color=3469659903 border=1 radius=2 font=13 pad=8 pad-y=5 width=0 height=28
+s 464 "store-filter" 00052000 gap=6 height=26 dir=1
+s 465 "store-cats" 00042000 gap=4 dir=1
+s 466 "store-sort" 00010f07 bg=0 fg=1633772031 hover-bg=3907578111 border=0 radius=3 font=12 pad=4 height=22
+s 467 "store-banner" 00011c03 bg=4294235903 fg=2052718847 font=12 pad=14 pad-y=5 height=26
+s 468 "store-list" 00062000 gap=0 grow=1 dir=0
+s 469 "store-twist" 00014802 fg=1111638783 pad=0 width=16 height=16
+s 470 "store-secpad" 00004000 width=8
+s 471 "store-section-row" 00043800 pad=6 pad-y=6 gap=6 dir=1
+s 472 "store-section" 00100402 fg=993737727 font=11 face=1
+s 473 "store-badge" 00810e03 bg=3301229823 fg=858993663 radius=8 font=11 pad=6 height=16 align=1
+s 474 "store-tile" 00043805 bg=0 hover-bg=3907578111 pad=14 pad-y=8 gap=12 dir=1
+s 475 "store-tile-on" 00043805 bg=3840340479 hover-bg=3840340479 pad=14 pad-y=8 gap=12 dir=1
+s 476 "store-tile-col" 00062000 gap=2 grow=1 dir=0
+s 477 "store-line" 00042000 gap=5 dir=1
+s 478 "store-name" 00100402 fg=522133503 font=14 face=1
+s 479 "store-tag" 00000402 fg=1886417151 font=11
+s 480 "store-desc" 00000402 fg=1347440895 font=12
+s 481 "store-meta" 00000402 fg=1886417151 font=12
+s 482 "store-dl" 00000402 fg=1886417151 font=12
+s 483 "store-act" 00010e03 bg=6273279 fg=4294967295 radius=2 font=11 pad=8 height=18
+s 484 "store-act-ghost" 00010f03 bg=3772834047 fg=1347440895 border=0 radius=2 font=11 pad=8 height=18
+s 485 "store-rule" 00010001 bg=0 height=1
+s 486 "store-note" 00001c02 fg=2155905279 font=11 pad=14 pad-y=5
+s 487 "store-hint" 00001c02 fg=1886417151 font=13 pad=26 pad-y=20
+s 488 "store-card" 00043800 pad=14 pad-y=8 gap=4 dir=0
+s 489 "store-form-field" 00034f81 bg=4294967295 border-color=3469659903 border=1 radius=2 font=12 pad=6 width=0 height=26 grow=1
+s 490 "store-detail" 00062001 bg=4294967295 gap=0 grow=1 dir=0
+s 491 "store-d-head" 00043800 pad=28 pad-y=20 gap=20 dir=1
+s 492 "store-d-titles" 00062000 gap=6 grow=1 dir=0
+s 493 "store-d-name" 00100402 fg=522133503 font=26 face=1
+s 494 "store-d-ver" 00010e03 bg=3907578111 fg=1633772031 radius=2 font=12 pad=6 height=18
+s 495 "store-d-metarow" 00042000 gap=10 dir=1
+s 496 "store-d-meta" 00000402 fg=1347440895 font=13
+s 497 "store-d-lic" 01000402 fg=1347440895 font=13 max-share=100
+s 498 "store-d-sep" 00014001 bg=3469659903 width=1 height=14
+s 499 "store-d-verified" 00000402 fg=6273279 font=13
+s 500 "store-d-vicon" 00014807 bg=0 fg=6273279 hover-bg=0 pad=0 width=16 height=16
+s 501 "store-d-summary" 00000402 fg=993737727 font=13
+s 502 "store-ptabs" 00052801 bg=0 pad=28 gap=8 height=34 dir=1
+s 503 "store-ptab" 00410dbf bg=0 fg=1633772031 hover-bg=0 hover-fg=522133503 active-bg=0 active-fg=522133503 border-color=6273279 border=0 font=13 pad=8 height=34 underline=2
+s 504 "store-ptabrule" 00010001 bg=3857049087 height=1
+s 505 "store-d-body" 040c3800 pad=28 pad-y=16 gap=28 dir=1 stretch=1 stack=600
+s 506 "store-d-main" 00062000 gap=8 grow=1 dir=0
+s 507 "store-d-side" 00046000 gap=6 width=260 dir=0
+s 508 "store-d-readme" 00000400 font=13
+s 509 "store-d-end" 00010000 height=12
+s 510 "store-f-title" 00110402 fg=522133503 font=14 height=28 face=1
+s 511 "store-f-rule" 00010001 bg=3857049087 height=1
+s 512 "store-chiprow" 00042000 gap=5 dir=1
+s 513 "store-chip-s" 00010f82 fg=993737727 border-color=3469659903 border=1 radius=2 font=12 pad=8 height=22
+s 514 "store-grant" 00010e03 bg=4091987199 fg=1783763199 radius=2 font=12 pad=7 height=22
+s 515 "store-kv" 00042000 gap=10 dir=1
+s 516 "store-k" 00004402 fg=1886417151 font=12 width=90
+s 517 "store-v" 00000400 font=12
+s 518 "store-k-mono" 00004402 fg=1886417151 font=12 width=130
+s 519 "store-v-mono" 00000400 font=12
+s 520 "store-preview" 00040b80 border-color=3469659903 border=1 radius=3 pad=0 dir=0
+s 521 "canvas.dark.0" 00000002 fg=255
+s 522 "canvas.dark.1" 00000002 fg=13434879
+s 523 "canvas.dark.2" 00000002 fg=1347440895
+s 524 "canvas.dark.3" 00000002 fg=3503345919
+s 525 "canvas.dark.4" 00000002 fg=2296185087
+s 526 "canvas.dark.5" 00000002 fg=3139567871
+s 527 "canvas.dark.6" 00000002 fg=10551295
+s 528 "canvas.dark.7" 00000002 fg=4285595647
+s 529 "canvas.dark.8" 00000002 fg=4294902015
+s 530 "canvas.dark.9" 00000002 fg=16744703
+s 531 "canvas.dark.10" 00000002 fg=4286578943
+s 532 "canvas.dark.11" 00000002 fg=2155937791
+s 533 "canvas.dark.12" 00000002 fg=4282401023
+s 534 "canvas.dark.13" 00000002 fg=1090519039
+s 535 "canvas.dark.14" 00000002 fg=3233808639
+s 536 "canvas.dark.15" 00000002 fg=2688614399
+s 537 "canvas.dark.16" 00000002 fg=1084244223
+s 538 "canvas.dark.17" 00000002 fg=4288717055
+s 539 "canvas.dark.18" 00000002 fg=2694905855
+s 540 "canvas.dark.19" 00000002 fg=3772834047
+s 541 "canvas.dark.20" 00000002 fg=2160132095
+s 542 "canvas.dark.21" 00000002 fg=4290789631
+s 543 "canvas.dark.grid" 00000002 fg=1886417151
+s 544 "canvas.dark.sel" 00000002 fg=3772834047
+s 545 "canvas.dark.hilite" 00000002 fg=4292038143
+s 546 "canvas.light.0" 00000002 fg=4294967295
+s 547 "canvas.light.1" 00000002 fg=5631743
+s 548 "canvas.light.2" 00000002 fg=2863311615
+s 549 "canvas.light.3" 00000002 fg=572662527
+s 550 "canvas.light.4" 00000002 fg=580452607
+s 551 "canvas.light.5" 00000002 fg=3139567871
+s 552 "canvas.light.6" 00000002 fg=7389439
+s 553 "canvas.light.7" 00000002 fg=3221274879
+s 554 "canvas.light.8" 00000002 fg=2424307967
+s 555 "canvas.light.9" 00000002 fg=8405247
+s 556 "canvas.light.10" 00000002 fg=3227517183
+s 557 "canvas.light.11" 00000002 fg=1077985535
+s 558 "canvas.light.12" 00000002 fg=3491766527
+s 559 "canvas.light.13" 00000002 fg=8421631
+s 560 "canvas.light.14" 00000002 fg=1886388479
+s 561 "canvas.light.15" 00000002 fg=1881194751
+s 562 "canvas.light.16" 00000002 fg=544219391
+s 563 "canvas.light.17" 00000002 fg=3226489087
+s 564 "canvas.light.18" 00000002 fg=1347461375
+s 565 "canvas.light.19" 00000002 fg=1077952767
+s 566 "canvas.light.20" 00000002 fg=812691711
+s 567 "canvas.light.21" 00000002 fg=2960130303
+s 568 "canvas.light.grid" 00000002 fg=2425393407
+s 569 "canvas.light.sel" 00000002 fg=538976511
+s 570 "canvas.light.hilite" 00000002 fg=3093037311
+s 571 "pkg-page" 00061000 pad-y=2 grow=1 dir=0
+s 572 "pkg-row" 00012c40 accel-fg=1886417151 font=13 pad=14 gap=12 height=23
+s 573 "pkg-dim" 00000402 fg=1886417151 font=12
+s 574 "pkg-ok" 00000402 fg=779956991 font=13
+s 575 "pkg-bad" 00000402 fg=3324520703 font=13
+s 576 "lay-ok" 00010c02 fg=779956991 font=13 pad=14 height=23
+s 577 "lay-bad" 00010c02 fg=3324520703 font=13 pad=14 height=23
+s 578 "lay-dim" 00010c02 fg=1886417151 font=13 pad=14 height=23
+s 579 "lay-rule-on" 00010c03 bg=3369528575 fg=3324520703 font=13 pad=14 height=23
+s 580 "lay-area" 00060001 bg=4109694207 grow=1 dir=0
+s 581 "lay-review" 00040000 dir=0
+s 582 "lay-split" 000e0005 bg=2694881535 hover-bg=947181823 grow=1 dir=0 stretch=1
+s 583 "lay-box" 00050001 bg=4109694207 height=200 dir=0
+s 584 "lay-line" 00053801 bg=3772834047 pad=6 pad-y=3 gap=4 height=28 dir=1
+s 585 "lay-check" 00010e14 hover-bg=4109694207 active-bg=4294967295 radius=3 font=12 pad=8 height=22
+s 586 "lay-fold" 00014204 hover-bg=4109694207 radius=3 width=22 height=22
+s 587 "canvas-start" 00046000 gap=2 width=260 dir=0
+s 588 "canvas-start-step" 00010e46 fg=2593823487 hover-bg=606348543 accel-fg=2593823487 radius=4 font=13 pad=10 height=28
+s 589 "canvas-start-lit" 00010e46 fg=1515870975 hover-bg=3840206079 accel-fg=1515870975 radius=4 font=13 pad=10 height=28
+s 590 "lay-none" 00046000 gap=4 width=260 dir=0
+s 591 "lay-none-why" 00000402 fg=3503544575 font=14
+s 592 "lay-none-from" 00000402 fg=2324732671 font=12
+s 593 "lay-top" 00042000 gap=8 dir=1
+s 594 "lay-chip" 00053a01 bg=3772834047 radius=4 pad=6 pad-y=1 gap=8 height=26 dir=1
+s 595 "lay-head" 00053801 bg=3772834047 pad=10 pad-y=4 gap=10 height=32 dir=1
+s 596 "lay-file" 00020400 font=13 grow=1
+s 597 "lay-title" 00000400 font=13
+s 598 "lay-mono" 00000402 fg=1886417151 font=12
+s 599 "lay-net" 00020402 fg=2322399487 font=12 grow=1
+s 600 "lay-tr" 00050800 pad=10 height=22 dir=1
+s 601 "lay-tr-sel" 00050801 bg=3369528575 pad=10 height=22 dir=1
+s 602 "lay-th-item" 00004402 fg=1886417151 font=12 width=150
+s 603 "lay-th" 00004402 fg=1886417151 font=12 width=130
+s 604 "lay-td-item" 00004400 font=12 width=150
+s 605 "lay-td" 00004400 font=12 width=130
+s 606 "lay-td-bad" 00004402 fg=3324520703 font=12 width=130
+s 607 "lay-why" 00000c02 fg=1886417151 font=12 pad=10
+s 608 "lay-actions" 00043800 pad=10 pad-y=8 gap=6 dir=1
+s 609 "lay-button" 00010b80 border-color=2694881535 border=1 radius=4 pad=8 height=24
 keys 178
 k 00000020 Space 0 "tools.cycle_manhattan"
 k 00000021 ! 0 "tools.break_wires_at_selected_instance_pins"

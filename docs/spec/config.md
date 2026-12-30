@@ -16,11 +16,20 @@ schemify.sim("ngspice", { path = "/opt/ngspice/bin/ngspice", args = { "-b", "-r"
 schemify.sim("espice", { path = "/opt/espice/bin/espice", env = { ZIG = "/opt/zig-0.17/bin/zig" } })
 schemify.opt.simulator = "espice"              -- Simulate uses ESPice
 schemify.on("saved", function(ev) schemify.notify("saved document " .. ev.doc) end)
-schemify.pack.add {
-  { src = "https://github.com/someone/gmid-lut.git", version = "v1.2.0", grant = { "read_project", "spawn:ngspice" } },
-  { url = "https://example.org/eye.wasm", sha256 = "9f2c…", lazy = { cmd = "eye.open" } },
+```
+
+```lua
+-- ~/.config/schemify/lua/plugins/gmid.lua: one file a plugin, by hand or by the Marketplace
+return {
+  src = "https://github.com/someone/gmid-lut.git",
+  version = "v1.2.0",
+  grant = { "read_project", "spawn:ngspice" },
+  keys = { { "Ctrl+Alt+M", "gmid.characterize", desc = "make the tables" } },
+  opts = { points = 40 },
 }
 ```
+
+Save a file while the app is open and it takes effect within a second (§2.1).
 
 `schemify pack sync` installs the two packages and writes `~/.config/schemify/schemify-pack.lock`; commit both files to your dotfiles, and `schemify pack restore` reproduces the exact install elsewhere.
 
@@ -48,6 +57,7 @@ Files:
 | `<config>/lua/` | Root of `require` (§2). |
 | `<config>/lua/settings.lua` | The user's settings file, written by the settings editor (§3.4). |
 | `<config>/lua/tools.lua` | The user's tools file: program rows and kit paths, written by the store overlay's Simulators and PDKs pages (§3.5). |
+| `<config>/lua/plugins/*.lua` | The user's plugins, one file each (§5.1): written by hand or by the Marketplace. |
 | `<config>/schemify-pack.lock` | The package lockfile (§5), next to `init.lua`. |
 | `<data>/pack/<name>/` | An installed `git` or `url` package (§5). |
 
@@ -60,6 +70,17 @@ Both binaries (`schemify`, the core, and `schemify-gui`, the editor) read the us
 3. Report every error as `<file>:<line>: <message>` (stderr for the core, the status line for the editor) and continue with what the script set before the error, like Neovim. A config can never stop the tool from starting.
 
 `--clean` skips the init file **and** every user package; the project's init file and its packages (below) still load, because they belong to the design, not to the user.
+
+The plugin files (§5.1) run after the settings file and before the init file, whose options, keys and specs therefore win.
+
+### 2.1 While the window is open
+
+The editor looks at the init file and every file under `<root>/lua/` once a second. When one changed, whoever changed it, the whole config is loaded anew beside the running one:
+
+- **It loads:** it takes the other's place. Options, keymaps, commands and hooks change at once, plugins load and unload, and a trusted project's own config is laid over it again. A notice over the drawing and the status line say what changed (`lua/plugins/gmid.lua changed: applied`).
+- **It has an error:** the running config stays whole, and the notice names the first error with its file and line until the file is put right.
+
+What a config asks for as it is read (`schemify.cmd`, `schemify.notify`) belongs to the start and is not done again; neither are its `load` hooks. What the app writes itself (the settings editor, the Marketplace) is applied without a notice. A newly installed theme package is listed at the next start.
 
 ### The project's init file
 
@@ -273,19 +294,29 @@ A package is a prebuilt wasm plugin ([plugin-abi.md](plugin-abi.md)). Packages n
 | `url` + `sha256` | One `.wasm` file fetched with `curl`; `sha256` (64 lowercase hex digits) is required and checked before anything is installed. |
 | `path` | A local package directory used in place (development); never copied. Relative to the config root, or the home directory with `~/`. |
 | `builtin` | A first-party package that ships with the app (below): `"gmid"` or `"secular"`. An unknown name is a load note naming the built-ins. |
-| `index` + `version` | A release of a store index entry (store.md §3): `index` names the entry (and the package), `version` is `x.y.z`, and the spec carries the pin the index listed, `url` + `sha256` or `src` + a 40-hex commit `rev`, so it installs exactly as that source without the index. The store overlay writes these into `lua/store.lua` (§5.1). |
+| `index` + `version` | A release of a store index entry (store.md §3): `index` names the entry (and the package), `version` is `x.y.z`, and the spec carries the pin the index listed, `url` + `sha256` or `src` + a 40-hex commit `rev`, so it installs exactly as that source without the index. The Marketplace writes these into plugin files (§5.1). |
 | `name` | Package name; default: the last segment of the source without `.git`/`.wasm`, or the `builtin` word (an `index` spec: its entry). One word of `A–Z a–z 0–9 . _ -`. |
 | `rev` / `version` | Git only: the branch, tag or commit to check out (`version` is a tag; give one of the two). Default: the remote's default branch. |
 | `grant` | List of capabilities the user grants (plugin-abi §5). |
 | `fuel` | Per-event instruction budget, whole number in [10^6, 10^11] (plugin-abi §2); default 10^8. |
-| `lazy` | `{ cmd = "x.run" or {…}, event = "doc_opened" or {…} }`: load the plugin on the first matching command or event (§3 event words) instead of at startup. Its commands are in the menus' and keys' reach from the start. A package with a `child` starts with the app. Default: eager. |
-| `enabled` | `true` (the default) or `false`. `{ builtin = "<name>", enabled = false }`, with no other field, turns that built-in off: it never loads, whatever spec names it, a project's included; `<name>` may also be a bundled theme id (`modern`, `xschem`), which then leaves the theme list. Only the user's own config may write it (a project file's is an error), and it adds no package. |
+| `cmd`, `event` | When the plugin loads: the first of these commands (a word or a list) or events (§3 event words). Its commands are in the menus' and keys' reach from the start. `lazy = { cmd = …, event = … }` says the same. |
+| `keys` | `{ { "Ctrl+Alt+M", "gmid.characterize", desc = "…", when = "…" }, … }`: binds each chord as `schemify.keymap.set` does; the command loads the plugin too. |
+| `opts` | `{ points = 40 }`: the plugin's options, here `schemify.opt["gmid.points"]`; an assignment in the init file wins. |
+| `lazy` | `false`: load it right after the window is up instead of at its first use. A package with a `child` starts with the app. Default: eager. |
+| `enabled` | `true` (the default) or `false`. In a plugin file `enabled = false` turns any plugin off and leaves it installed. In the init file `{ builtin = "<name>", enabled = false }`, with no other field, turns that built-in off: it never loads, whatever spec names it, a project's included; `<name>` may also be a bundled theme id (`modern`, `xschem`), which then leaves the theme list. Only the user's own config may write it (a project file's is an error), and it adds no package. |
 
 Exactly one of `src`, `url`, `path`, `builtin` (an `index` spec pins `src` or `url`). A spec error (missing source, bad name, unknown field, bad `sha256`) is reported with its `file:line` and that spec is dropped. At most 128 user packages.
 
-### 5.1 The store file
+### 5.1 The plugin files
 
-`<config>/lua/store.lua` holds the `index` specs the store overlay installed, one `schemify.pack.add{ { index = …, version = …, … } }` line each, the `builtin` specs its Enable wrote (`{ builtin = "gmid", grant = { … } }`) and the built-ins its Disable turned off (`{ builtin = "gmid", enabled = false }`), in name order, rewritten whole on every install, update, rollback, uninstall, enable or disable (store.md §3–§4). Like the settings file (§3.4) it is tool-owned and read, not run: a strict parser reads it after the user's `init.lua` and adds each spec whose name the init file did not add (a hand-written spec wins), and each built-in it turns off to those the init file turned off; a bad line is one warning and is skipped alone, and Lua running it gives the same specs. The editor never writes `init.lua`. A project has no store file: store packages are the user's.
+Every `<config>/lua/plugins/<file>.lua` returns one spec, or a list of them, as `schemify.pack.add` takes. The file is Lua like the init file: comments, locals and functions are yours to use, and its name does not matter. Two hands write there:
+
+- **Yours.** Add, change or delete a file; the open window follows (§2.1), and `schemify pack sync` installs what they name.
+- **The Marketplace's.** Installing adds `<name>.lua`; updating or rolling back changes the fields that pin the version; *Disable* adds `enabled = false`, *Enable* takes it out; uninstalling deletes the file. It changes those lines in place, in whatever file names the plugin, and leaves the rest as you wrote it. Before it writes, it reads the result back: where the file is written in a way it cannot change (several plugins in one file, a spec put together by code), it writes nothing and names the file for you to edit. It never writes the init file.
+
+A spec of the same name in the init file wins over a plugin file's; a plugin turned off in a plugin file is off whichever file declares it. A project has no plugin files: they are the user's. An empty folder is no first run: the two built-ins a new config directory starts with (`gmid`, `secular`) do not come back.
+
+`<config>/lua/store.lua`, where the store kept its specs before, is still read, under the plugin files; the Marketplace's next change moves its specs into files of their own. Bundles (`-- bundle <name> <version> <location>`) stay there.
 
 ### Layout
 

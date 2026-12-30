@@ -225,6 +225,9 @@ return {
     hover_bg = "@row-on" },
   { "style", "bar-run", width = 30, height = 28, radius = 6, fg = "@acc", hover_bg = "@row-on" },
   { "style", "status-dim", fg = "@dim", font = 12 },
+  { "style", "notice", bg = "@raised", border_color = "@line2", radius = 10, height = 34, pad = 14 },
+  { "style", "notice-bad", bg = "@raised", border_color = "@bad", radius = 10, height = 34,
+    pad = 14 },
   { "style", "status-msg", fg = "@dim", font = 12 },
   { "style", "status-say", fg = "@text-2", font = 12 },
   -- --- end ui-shell chrome ---

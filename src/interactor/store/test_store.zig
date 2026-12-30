@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const testing = std.testing;
 const signed = @import("../../entity/signed/signed.zig");
 const ops = @import("store_ops.zig");
+const plugin_files = @import("plugin_files.zig");
 const store = ops.store;
 const pk = ops.packages;
 const Ed25519 = std.crypto.sign.Ed25519;
@@ -227,7 +228,7 @@ test "the revoked list reads back sorted and once" {
     try testing.expectEqual(@as(usize, 0), (try ops.revoked(&w.ctx, a, w.path("none"))).len);
 }
 
-test "a spec goes into the store file and back, and an empty file is deleted" {
+test "a spec goes into its plugin file and back, and the file of one taken out is deleted" {
     var w: World = undefined;
     try w.init();
     defer w.deinit();
@@ -241,14 +242,13 @@ test "a spec goes into the store file and back, and an empty file is deleted" {
     const spec = try ops.spec(a, &index.entries[0], &index.entries[0].releases[0], &.{});
     var file: ops.config.store.StoreFile = .{};
     try file.specs.append(a, spec);
-    try testing.expect(try ops.saveSpecs(&w.ctx, a, w.root, &file) == null);
-    const line = try w.read(ops.config.store.FILE);
-    var warn: std.ArrayList([]const u8) = .empty;
-    const back = try ops.config.store.parse(a, line, &warn);
+    try testing.expect(try plugin_files.save(&w.ctx, a, w.root, &file) == null);
+    const back = try plugin_files.read(&w.ctx, a, w.root);
     try testing.expectEqualDeep(file.specs.items, back.specs.items);
-    const empty: ops.config.store.StoreFile = .{};
-    try testing.expect(try ops.saveSpecs(&w.ctx, a, w.root, &empty) == null);
-    try testing.expect(!ops.platform.fs.exists(testing.io, w.path(ops.config.store.FILE)));
+    const path = w.path(try ops.config.store.fileFor(a, spec.name));
+    try testing.expect(ops.platform.fs.exists(testing.io, path));
+    try testing.expect(try plugin_files.save(&w.ctx, a, w.root, &.{}) == null);
+    try testing.expect(!ops.platform.fs.exists(testing.io, path));
     const shown_file: ops.PackSpec = .{ .name = "x", .source = .{ .file = .{
         .path = "/p/x-1.2.3.schemify-plugin",
         .sha256 = "",

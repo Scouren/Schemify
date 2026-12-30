@@ -145,6 +145,8 @@ pub const Config = struct {
             const side = [_][]const u8{ settings.FILE, tools.FILE, store.FILE, layout.FILE };
             const any = for (side) |f| {
                 if (api.fileOf(src.files, f) != null) break true;
+            } else for (src.files) |f| {
+                if (store.isPluginFile(f.path)) break true;
             } else false;
             if (any) try c.run(
                 "",
@@ -176,8 +178,8 @@ pub const Config = struct {
         return load(gpa, .user, &src, .{}, scratch, out);
     }
 
-    /// The `Config::run`: settings and tools under the init file, the init file, then the store
-    /// file and the layouts file.
+    /// The `Config::run`: settings and tools under the init file, the plugins' files, the init
+    /// file, then what they and the store file of before add to it, and the layouts file.
     // tidy: allow-fn(allocation-in-loop) rows own their texts in the arena
     fn run(
         c: *Config,
@@ -228,14 +230,16 @@ pub const Config = struct {
                 );
             },
         };
+        c.store = .{};
+        if (c.root != null) try c.runPlugins(src, scratch, out);
         const chunk: Chunk = .{ .source = source, .name = src.name, .user_init = true };
         try c.runChunk(chunk, src, scratch, out);
         try warnAll(scratch, out, notes.items);
         notes.clearRetainingCapacity();
         const store_text = if (c.root != null) api.fileOf(src.files, store.FILE) orelse "" else "";
-        c.store = try store.parse(a, store_text, &notes);
+        try store.addOld(a, &c.store, store_text, &notes);
         try warnAll(scratch, out, notes.items);
-        try c.addStore();
+        try c.store.lay(a, &c.table);
         notes.clearRetainingCapacity();
         const layouts_text = if (c.root != null) api.fileOf(
             src.files,
@@ -246,29 +250,26 @@ pub const Config = struct {
         c.user_opts = c.table.opts;
     }
 
-    /// The store's specs, offs and bundles after the init file (a spec in init.lua wins).
-    fn addStore(c: *Config) !void {
-        const a = c.arena();
-        const t = &c.table;
-        for (c.store.specs.items) |spec| {
-            var known = false;
-            for (t.packs.items) |p| known = known or std.mem.eql(u8, p.name, spec.name);
-            if (!known and t.packs.items.len < table.PACKS_MAX) try t.packs.append(a, spec);
+    /// Runs every file of `lua/plugins/`, by name; what each returns goes to `c.store`. One that
+    /// fails is an error of its own, and the others run. They run before the init file, whose
+    /// options, keys and specs therefore win.
+    // tidy: allow-fn(allocation-in-loop) one chunk a file, in the scratch
+    fn runPlugins(c: *Config, src: *const Sources, scratch: Allocator, out: *Requests) !void {
+        const paths = try scratch.alloc([]const u8, c.files.len);
+        for (paths, c.files) |*p, f| p.* = f.path;
+        for (try store.pluginFiles(scratch, paths)) |path| {
+            const chunk: Chunk = .{
+                .source = try store.asks(scratch, path),
+                .name = path,
+                .user_init = true,
+                .plugin = path,
+            };
+            const from = out.items.len;
+            try c.runChunk(chunk, src, scratch, out);
+            for (out.items[from..]) |*r| if (r.* == .notify) {
+                r.notify.text = store.unasked(path, r.notify.text);
+            };
         }
-        for (c.store.off.items) |name| {
-            var known = false;
-            for (t.builtins_off.items) |o| known = known or std.mem.eql(u8, o, name);
-            if (!known and t.builtins_off.items.len < table.PACKS_MAX) {
-                try t.builtins_off.append(a, name);
-            }
-        }
-        t.bundles = .empty;
-        for (c.store.bundles.items) |b| try t.bundles.append(
-            a,
-            .{ .name = b.name, .location = b.from },
-        );
-        assert(t.packs.items.len <= table.PACKS_MAX);
-        assert(t.builtins_off.items.len <= table.PACKS_MAX);
     }
 
     /// The saved layouts after the init file: a layout of the same name in init.lua wins.
@@ -296,6 +297,8 @@ pub const Config = struct {
         name: []const u8,
         user_init: bool = false,
         project: bool = false,
+        /// The file of `lua/plugins/` this runs; "": none.
+        plugin: []const u8 = "",
     };
 
     /// One Lua run: `source` as chunk `@name` with `src`'s root and files.
@@ -309,6 +312,8 @@ pub const Config = struct {
         var h = c.host(scratch, out, null);
         h.user_init = chunk.user_init;
         h.project = chunk.project;
+        h.file = chunk.plugin;
+        if (chunk.plugin.len > 0) h.store = &c.store;
         h.root = if (src.root) |r| if (r.len == 0) null else r else null;
         h.files = src.files;
         const failed = c.vm.?.run(&h, chunk.name, chunk.source);

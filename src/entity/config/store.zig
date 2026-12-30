@@ -1,6 +1,8 @@
-//! The store file `lua/store.lua`: the specs the store installed, the built-ins turned off and the
-//! bundles, one strict line each, read without running Lua and written back whole. Strings live in
-//! the caller's arena; a bad line is one warning (`lua/store.lua:N: …`) and is skipped alone.
+//! The person's plugins as the Marketplace sees them: what the files of `lua/plugins/` return, one
+//! spec or a list of them each (`Config` runs them; `interactor/store/plugin_files.zig` changes
+//! them), and the store file of before, `lua/store.lua`: specs, built-ins turned off and bundles,
+//! one strict line each, read without running Lua. Bundles still live there. Strings live in the
+//! caller's arena; a bad line is one warning (`lua/store.lua:N: …`) and is skipped alone.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -16,23 +18,166 @@ const Source = table.Source;
 const PACKS_MAX = table.PACKS_MAX;
 const Res = table.Res;
 
-/// The store file, relative to the config directory.
+/// The plugins' files, relative to the config directory: `<name>.lua` where the Marketplace adds
+/// one, any name where a person does.
+pub const DIR = "lua/plugins/";
+/// The store file of before, relative to the config directory.
 pub const FILE = "lua/store.lua";
+
+/// The file the Marketplace gives plugin `name`.
+pub fn fileFor(a: Allocator, name: []const u8) Allocator.Error![]const u8 {
+    assert(pack.isWord(name, pack.NAME_MAX));
+    return std.mem.concat(a, u8, &.{ DIR, name, ".lua" });
+}
+
+/// Those of config files `paths` that are plugin files with a module's name, sorted.
+pub fn pluginFiles(a: Allocator, paths: []const []const u8) Allocator.Error![]const []const u8 {
+    var out: std.ArrayList([]const u8) = .empty;
+    for (paths) |p| {
+        if (!isPluginFile(p)) continue;
+        const module = p[DIR.len .. p.len - ".lua".len];
+        if (std.mem.indexOfAny(u8, module, "\"\\\n.") == null) try out.append(a, p);
+    }
+    std.mem.sort([]const u8, out.items, {}, struct {
+        fn less(_: void, x: []const u8, y: []const u8) bool {
+            return std.mem.order(u8, x, y) == .lt;
+        }
+    }.less);
+    return out.items;
+}
+
+/// The Lua that adds what plugin file `path` returns.
+pub fn asks(a: Allocator, path: []const u8) Allocator.Error![]const u8 {
+    assert(isPluginFile(path));
+    const module = path[DIR.len .. path.len - ".lua".len];
+    return std.fmt.allocPrint(a, "schemify.pack.add(require(\"plugins.{s}\"))", .{module});
+}
+
+/// Message `said` without that line's place in front, where the file's own follows: an error in
+/// the file says where it is.
+pub fn unasked(path: []const u8, said: []const u8) []const u8 {
+    const file = std.mem.cutPrefix(u8, said, path) orelse return said;
+    const rest = std.mem.cutPrefix(u8, file, ":1: ") orelse return said;
+    return if (std.mem.startsWith(u8, rest, path)) rest else said;
+}
+
+/// Whether config file `path` is one of `DIR`'s own.
+pub fn isPluginFile(path: []const u8) bool {
+    if (!std.mem.startsWith(u8, path, DIR) or !std.mem.endsWith(u8, path, ".lua")) return false;
+    return std.mem.indexOfScalarPos(u8, path, DIR.len, '/') == null;
+}
 
 /// One installed bundle: `-- bundle <name> <version> <location>`.
 pub const Bundled = struct { name: []const u8, version: []const u8, from: []const u8 };
 
-/// What the store file holds: names unique, at most `PACKS_MAX` of each; no `off` name is
-/// also in `specs`.
+/// Which file says plugin `name`.
+const Home = struct { name: []const u8, file: []const u8 };
+
+/// The plugins those files name: names unique, at most `PACKS_MAX` of each. One of `off` that is
+/// also in `specs` is installed and turned off.
 pub const StoreFile = struct {
     specs: std.ArrayList(PackSpec) = .empty,
     off: std.ArrayList([]const u8) = .empty,
     bundles: std.ArrayList(Bundled) = .empty,
+    homes: std.ArrayList(Home) = .empty,
+    /// One of the files, or the config around them, has an error: some plugins may be missing.
+    broken: bool = false,
+
+    /// The file that says plugin `name`, relative to the config directory; null: none does.
+    pub fn fileOf(f: *const StoreFile, name: []const u8) ?[]const u8 {
+        for (f.homes.items) |h| if (std.mem.eql(u8, h.name, name)) return h.file;
+        return null;
+    }
+
+    /// Whether plugin `name` is named, turned off or not.
+    pub fn names(f: *const StoreFile, name: []const u8) bool {
+        for (f.specs.items) |*s| if (std.mem.eql(u8, s.name, name)) return true;
+        return f.isOff(name);
+    }
+
+    pub fn isOff(f: *const StoreFile, name: []const u8) bool {
+        for (f.off.items) |o| if (std.mem.eql(u8, o, name)) return true;
+        return false;
+    }
+
+    /// File `file` says plugin `name`, both in `a` or longer lived.
+    pub fn at(f: *StoreFile, a: Allocator, name: []const u8, file: []const u8) !void {
+        for (f.homes.items) |*h| if (std.mem.eql(u8, h.name, name)) {
+            h.file = file;
+            return;
+        };
+        try f.homes.append(a, .{ .name = name, .file = file });
+    }
+
+    /// `at`, and that it is turned off.
+    pub fn turnOff(f: *StoreFile, a: Allocator, name: []const u8, file: []const u8) !void {
+        if (!f.isOff(name) and f.off.items.len < PACKS_MAX) try f.off.append(a, name);
+        try f.at(a, name, file);
+    }
+
+    /// Adds what `old` names and this does not (the store file of before, under the files).
+    fn under(f: *StoreFile, a: Allocator, old: *const StoreFile) !void {
+        for (old.specs.items) |s| if (!f.names(s.name)) {
+            if (f.specs.items.len < PACKS_MAX) try f.specs.append(a, s);
+            try f.at(a, s.name, FILE);
+        };
+        for (old.off.items) |o| if (!f.names(o)) try f.turnOff(a, o, FILE);
+        f.bundles = old.bundles;
+    }
+
+    /// Adds the specs, those turned off and the bundles to `t`, the init file's, whose specs win.
+    pub fn lay(f: *const StoreFile, a: Allocator, t: *table.Table) !void {
+        for (f.specs.items) |spec| {
+            var known = false;
+            for (t.packs.items) |p| known = known or std.mem.eql(u8, p.name, spec.name);
+            if (!known and t.packs.items.len < PACKS_MAX) try t.packs.append(a, spec);
+        }
+        for (f.off.items) |name| {
+            var known = false;
+            for (t.builtins_off.items) |o| known = known or std.mem.eql(u8, o, name);
+            if (!known and t.builtins_off.items.len < PACKS_MAX) try t.builtins_off.append(a, name);
+        }
+        t.bundles = .empty;
+        for (f.bundles.items) |b| {
+            try t.bundles.append(a, .{ .name = b.name, .location = b.from });
+        }
+        assert(t.packs.items.len <= PACKS_MAX);
+        assert(t.builtins_off.items.len <= PACKS_MAX);
+    }
+
+    /// A copy whose every text is in `a`.
+    pub fn dupe(f: *const StoreFile, a: Allocator) Allocator.Error!StoreFile {
+        var out: StoreFile = .{ .broken = f.broken };
+        for (f.specs.items) |s| try out.specs.append(a, try s.dupe(a));
+        for (f.off.items) |o| try out.off.append(a, try a.dupe(u8, o));
+        for (f.bundles.items) |b| try out.bundles.append(a, .{
+            .name = try a.dupe(u8, b.name),
+            .version = try a.dupe(u8, b.version),
+            .from = try a.dupe(u8, b.from),
+        });
+        for (f.homes.items) |h| try out.homes.append(a, .{
+            .name = try a.dupe(u8, h.name),
+            .file = try a.dupe(u8, h.file),
+        });
+        return out;
+    }
 };
 
+/// Reads the store file of before, `src`, under what the files of `DIR` say (`f`).
+pub fn addOld(
+    a: Allocator,
+    f: *StoreFile,
+    src: []const u8,
+    warnings: *std.ArrayList([]const u8),
+) !void {
+    const old = try parse(a, src, warnings);
+    try f.under(a, &old);
+    assert(f.specs.items.len <= PACKS_MAX);
+}
+
 /// The writer's two header lines.
-const HEADER = "-- Written by Schemify's store (Options -> Store). A spec of the same name in " ++
-    "init.lua\n-- wins; this file is rewritten whole on every install.\n";
+const HEADER = "-- The Marketplace's bundles; it writes this file whole. Your plugins are the " ++
+    "files in\n-- plugins/.\n";
 const OPEN = "schemify.pack.add{ { ";
 const CLOSE = " } }";
 const BUNDLE = "-- bundle ";

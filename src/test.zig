@@ -572,12 +572,14 @@ test {
     _ = @import("interactor/store/sim_probe.zig");
     _ = @import("interactor/store/store_ops.zig");
     _ = @import("interactor/store/test_build.zig");
+    _ = @import("interactor/store/test_config_watch.zig");
     _ = @import("interactor/store/test_listing_vc.zig");
     _ = @import("interactor/store/test_mirror.zig");
     _ = @import("interactor/store/test_offers.zig");
     _ = @import("interactor/store/test_overlay.zig");
     _ = @import("interactor/store/test_pack_tabs.zig");
     _ = @import("interactor/store/test_plugin.zig");
+    _ = @import("interactor/store/test_plugin_files.zig");
     _ = @import("interactor/store/test_private.zig");
     _ = @import("interactor/store/test_program.zig");
     _ = @import("interactor/store/test_program_rows.zig");

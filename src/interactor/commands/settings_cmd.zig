@@ -235,7 +235,7 @@ pub fn saveFile(
     const path = try std.fs.path.join(a, &.{ dir, rel });
     const ctx = e.sim.ctx orelse return saving.write(e, path, bytes);
     if (try platform.fs.writeAtomic(ctx.io, a, path, bytes)) |why| return e.say(why);
-    if (scope == .project) try trust_cmd.retrust(e);
+    if (scope == .project) try trust_cmd.retrust(e) else e.config_written_ms = @max(e.now_ms, 1);
 }
 
 /// Every option whose value the config's own Lua changed from `was` reaches the editor.

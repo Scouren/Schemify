@@ -148,6 +148,7 @@ pub fn present(e: *const Editor, in: Inputs, m: *Model, scratch: Allocator) Erro
     if (e.docks.isOpen("checks")) try checks.contribute(w, &m.checks, m.gpa, e);
     try settings.contribute(w, scratch, e);
     try updates.contribute(w, e);
+    try notice(w, e);
     try visual_diff.contribute(w, scratch, e);
     try props_form.contribute(w, scratch, &e.form);
     if (has(in, "tabs")) try guest.write(w, scratch, e, in.user);
@@ -334,6 +335,16 @@ fn shares(a: Allocator, e: *const Editor, in: Inputs, dock: Dock) Error!bool {
         bare = bare or !has(in, try fmt(a, "activity.{s}", .{p.id}));
     }
     return n > 1 and bare;
+}
+
+/// The word over the drawing, at its foot; a window that shows no drawing has the status line's.
+fn notice(w: *Writer, e: *const Editor) Error!void {
+    const said = e.notice.text.items;
+    if (said.len == 0 or !editor.work_cmd.onScreen(e, .canvas)) return;
+    const bad = e.notice.bad;
+    try records.node(w, "notice", "toolbar", "canvas");
+    try w.print("  style {s}\n", .{if (bad) "notice-bad" else "notice"});
+    try records.label(w, "notice.text", "notice", said, "notice-text");
 }
 
 /// The head of `dock` over the pane it shows: its title or the tabs, and the pane's menu.

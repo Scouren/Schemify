@@ -50,6 +50,7 @@ const sim_rig = @import("sim_rig.zig");
 const appearance = @import("app/appearance.zig");
 const boot = @import("app/boot.zig");
 const canvas_area = @import("app/canvas_area.zig");
+const config_watch = @import("app/config_watch.zig");
 const compose = @import("app/compose.zig");
 const dev = @import("app/dev.zig");
 const doors = @import("app/doors.zig");
@@ -303,6 +304,8 @@ pub const Screen = struct {
     store: ?*interactor.store.Session = null,
     /// The update check's session (`interactor/update/session.zig`), once attached.
     update: ?*interactor.update.Session = null,
+    /// The watch of the person's config files, once it is loaded.
+    config_watch: ?config_watch.Watch = null,
     /// The plugin host (`interactor/plugin/bridge`), once the app started it.
     host: ?*plugin_host.Bridge = null,
     /// The platform writer the editor's saves go through (`editor.saving.pump`), and 1 once
@@ -373,6 +376,7 @@ pub const Screen = struct {
         if (s.chat) |c| c.destroy();
         if (s.store) |st| st.destroy();
         if (s.update) |u| u.destroy();
+        if (s.config_watch) |*w| w.deinit();
         if (s.host) |h| h.destroy();
         s.appearance.deinit();
         if (s.writing == 1) s.writer.deinit(); // waits for the saves on the queue
@@ -424,7 +428,7 @@ pub const Screen = struct {
         s.ed.flags.status_stale = false;
         if (s.ed.flags.ui_stale) try compose.presentUi(s);
         focus.take(s);
-        s.dockSizes();
+        window_state.dockSizes(s);
         s.shown_size = in.viewport;
         s.shown_scale = in.scale;
     }
@@ -488,38 +492,6 @@ pub const Screen = struct {
     fn owedFrame(s: *const Screen, f: *Frame) void {
         if (s.ed.flags.ui_stale or s.ed.flags.status_stale) f.ctx.waker.post();
         assert(!s.ed.flags.ui_stale or f.ctx.waker.flag.load(.monotonic));
-    }
-
-    /// Each shown dock's split starts at its pane's `size` until the person drags it, so a pane's
-    /// content never sizes the dock. A layout's sizes (`ed.dock_size.want`) go into the splits, and
-    /// the splits' sizes back to the editor (`ed.dock_size.px`) for "Save layout as...". A saved
-    /// size is one of the interface at its normal size: the docks grow and shrink with it.
-    fn dockSizes(s: *Screen) void {
-        const splits = [_][]const u8{ "dock.left.split", "dock.right.split", "dock.bottom.split" };
-        comptime assert(splits.len == panes.docks.Dock.COUNT);
-        const size = @as(f32, @floatFromInt(s.ed.opts.ui_zoom)) / 100;
-        const grown = size / s.docks_size;
-        s.docks_size = size;
-        for (std.enums.values(panes.docks.Dock)) |dock| {
-            const i = @backingInt(dock);
-            const split = s.strings.find(splits[i]) orelse continue;
-            const was = s.chrome.kept(split, -1);
-            if (was > 0 and grown != 1) s.chrome.keep(split, @round(was * grown));
-            if (s.ed.dock_size.want[i]) |px| {
-                s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
-                s.ed.dock_size.want[i] = null;
-            }
-            const id = s.ed.docks.shown(dock) orelse continue;
-            const pane = s.strings.find(id) orelse continue;
-            const row = s.tables.panes.find(pane) orelse continue;
-            if (s.chrome.kept(split, 0) <= 0) { // never dragged, or a double click took it back
-                const px = s.tables.panes.rows.items(.size)[row];
-                assert(px > 0);
-                s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
-            }
-            const kept = s.chrome.kept(split, 0) / size;
-            s.ed.dock_size.px[i] = @intFromFloat(std.math.clamp(@round(kept), 1, 4096));
-        }
     }
 
     fn model(s: *const Screen) view.ui.Model {

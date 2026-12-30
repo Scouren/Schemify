@@ -5,7 +5,7 @@
 //!
 //! The listing is the verified index (`store_ops.fetch` against `Setup.keys`), over
 //! what this computer has. Installing writes the spec into
-//! `lua/store.lua` (never init.lua) and runs `packages.update` on it; a failed
+//! `lua/plugins/` (never init.lua) and runs `packages.update` on it; a failed
 //! install puts the store file back. Uninstall drops the spec and runs `packages.clean`.
 //!
 //! Memory: each job owns an arena; a finished refresh's arena becomes the index's, a page's
@@ -19,6 +19,7 @@ const Allocator = std.mem.Allocator;
 const store = @import("../../entity/store/store.zig");
 const store_ops = @import("store_ops.zig");
 const packages = @import("../packages/packages.zig");
+const plugin_files = @import("plugin_files.zig");
 const pdk = @import("../pdk/pdk.zig");
 const platform = @import("../platform/platform.zig");
 const config = @import("../../entity/config/config.zig");
@@ -46,7 +47,7 @@ const StoreFile = config.store.StoreFile;
 /// What the session starts from: the user's config directory, `store_index`, the trusted
 /// keys, the state directory, the package paths and init.lua's own specs. Texts borrowed.
 pub const Setup = struct {
-    /// The user config root (`lua/store.lua` lives under it); empty: none (`--clean`).
+    /// The user config root (`lua/plugins/` lives under it); empty: none (`--clean`).
     root: []const u8 = "",
     /// `store_index`; empty: none configured.
     url: []const u8 = "",
@@ -516,19 +517,12 @@ pub const Session = struct {
         return &j.out.ok;
     }
 
-    /// Reads `lua/store.lua` again (a bad line is skipped, as the config reads it).
+    /// Reads the person's plugin files again.
     pub fn readFile(s: *Session) Allocator.Error!void {
         _ = s.file_arena.reset(.retain_capacity);
         s.file = .{};
         if (s.setup.root.len == 0) return;
-        const a = s.file_arena.allocator();
-        const path = try std.fs.path.join(a, &.{ s.setup.root, config.store.FILE });
-        const text = switch (try platform.fs.read(s.ctx.io, a, path)) {
-            .ok => |b| b,
-            .err => return,
-        };
-        var warnings: std.ArrayList([]const u8) = .empty;
-        s.file = try config.store.parse(a, text, &warnings);
+        s.file = try plugin_files.read(&s.ctx, s.file_arena.allocator(), s.setup.root);
     }
 
     // ---- jobs ----
@@ -550,11 +544,12 @@ pub const Session = struct {
     /// when the write failed.
     pub fn save(s: *Session, e: *Editor, j: *Job(Ran), next: *const StoreFile) Allocator.Error!bool {
         j.revert = try installs.without(j.arena.allocator(), &s.file, "");
-        if (try store_ops.saveSpecs(&s.ctx, j.arena.allocator(), s.setup.root, next)) |why| {
-            try e.sayf("{s}: {s}", .{ config.store.FILE, why });
+        if (try plugin_files.save(&s.ctx, j.arena.allocator(), s.setup.root, next)) |why| {
+            try e.sayf("{s}: {s}", .{ config.store.DIR, why });
             s.drop(j);
             return false;
         }
+        e.config_written_ms = @max(e.now_ms, 1);
         s.job = j;
         return true;
     }

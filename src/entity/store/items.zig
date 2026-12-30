@@ -24,7 +24,7 @@ pub const THEMES = "theme";
 pub const Have = union(enum) {
     /// Not installed.
     no,
-    /// By the store: the version its `lua/store.lua` spec pins.
+    /// By the store: the version its plugin file pins.
     store: []const u8,
     /// By a hand-written `schemify.pack.add` spec in init.lua: its source word. It wins
     /// over the store's, so the store leaves it alone.

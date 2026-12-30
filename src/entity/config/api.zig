@@ -18,6 +18,7 @@ const tools = @import("tools.zig");
 const custom = @import("custom.zig");
 const layout = @import("layout.zig");
 const pack = @import("pack.zig");
+const store = @import("store.zig");
 const view = @import("view.zig");
 const api_autocmd = @import("api_autocmd.zig");
 const api_pack = @import("api_pack.zig");
@@ -72,6 +73,9 @@ pub const Host = struct {
     project: bool = false,
     /// The user's own init file's top level is running.
     user_init: bool = false,
+    /// A file of `lua/plugins/` is running: its specs go here, with its name.
+    store: ?*store.StoreFile = null,
+    file: []const u8 = "",
     autocmds: *u32,
     keymap_rows: *KeymapIndex,
     view: ?*const view.View = null,
@@ -324,50 +328,77 @@ fn layerColors(x: Cx, v: H) !?options.Colors {
 
 /// `schemify.keymap.set(chord, target, opts)`.
 fn keymapSet(h: *Host, x: Cx) !i32 {
+    return switch (try bind(h, x, .{ 0, 1, 2 })) {
+        .ok => ret1(x, null),
+        .err => |e| ret1(x, e),
+    };
+}
+
+/// Binds the chord at handle `at[0]` to the command or function at `at[1]`, with the options at
+/// `at[2]` (a table, or anything else for none); what it is bound to, or why it is not.
+pub fn bind(h: *Host, x: Cx, at: [3]H) !table.Res(table.Target) {
     assert(h.t.keymaps.len <= table.KEYMAPS_MAX);
     const s = h.scratch;
-    const chord = switch (try chordArg(h, x, "set")) {
+    const chord = switch (try chordArg(h, x, at[0], "set")) {
         .ok => |c| c,
-        .err => |e| return ret1(x, e),
+        .err => |e| return .{ .err = e },
     };
     assert(chord.len > 0);
-    const t: H = 1;
+    const t = at[1];
     const target: table.Target = switch (x.kind(t)) {
         .string => blk: {
             const str = switch (x.utf8(t)) {
                 .ok => |str| str,
-                else => {
-                    x.raise("string is not valid UTF-8");
-                    return -1;
-                },
+                else => return .{ .err = "string is not valid UTF-8" },
             };
-            if (!pack.isWord(str, 128)) return ret1(
-                x,
-                try std.fmt.allocPrint(s, "bad command name `{s}`", .{str}),
-            );
+            if (!pack.isWord(str, 128)) return .{
+                .err = try std.fmt.allocPrint(s, "bad command name `{s}`", .{str}),
+            };
             break :blk .{ .command = try h.arena.dupe(u8, str) };
         },
         .function => .{
-            .function = x.keep(t) orelse return ret1(x, "more than 8192 functions kept"),
+            .function = x.keep(t) orelse return .{ .err = "more than 8192 functions kept" },
         },
-        else => return ret1(
-            x,
-            try std.fmt.allocPrint(
-                s,
-                "keymap target must be a command name or a function, not {s}",
-                .{x.typeName(t)},
-            ),
-        ),
+        else => return .{ .err = try std.fmt.allocPrint(
+            s,
+            "keymap target must be a command name or a function, not {s}",
+            .{x.typeName(t)},
+        ) },
     };
-    const when = whenOpt(x, 2) orelse return ret1(x, whenError());
+    const when = whenOpt(x, at[2]) orelse return .{ .err = whenError() };
     var desc: []const u8 = "";
-    if (x.kind(2) == .table) desc = x.string(x.field(2, "desc")) orelse "";
-    return ret1(x, try putKeymap(h, chord, when, target, try h.arena.dupe(u8, desc)));
+    if (x.kind(at[2]) == .table) desc = x.string(x.field(at[2], "desc")) orelse "";
+    const why = try putKeymap(h, chord, when, target, try h.arena.dupe(u8, desc));
+    return if (why) |e| .{ .err = e } else .{ .ok = target };
+}
+
+/// Sets `<plugin>.<key>` of the table at `v`, `opts` of plugin `name`; why not, or null.
+// tidy: allow-fn(allocation-in-loop) the keys and values are the table's
+pub fn setOpts(h: *Host, x: Cx, name: []const u8, v: H) !?[]const u8 {
+    assert(name.len > 0);
+    const shape = "`opts` is a table of names, each a boolean, a number or a string";
+    if (x.kind(v) != .table) return shape;
+    const it = x.pairs(v) orelse return shape;
+    // bounded: one pass per pair of a Lua table (memory-capped); ends at `.end` or `.err`
+    while (true) {
+        const p = switch (x.next(it)) {
+            .pair => |p| p,
+            .end => return null,
+            .err => return shape,
+        };
+        if (x.kind(p[0]) != .string) return shape;
+        const key = try std.fmt.allocPrint(h.arena, "{s}.{s}", .{ name, x.string(p[0]) orelse "" });
+        if (!settings.isPluginKey(key)) {
+            return try std.fmt.allocPrint(h.scratch, "`opts`: bad name `{s}`", .{key});
+        }
+        const lit = try pluginLiteral(h, x, p[1]) orelse return shape;
+        try settings.setPlugin(h.arena, h.t, key, .user, lit);
+    }
 }
 
 /// `schemify.keymap.del(chord, opts)`: an unbind row.
 fn keymapDel(h: *Host, x: Cx) !i32 {
-    const chord = switch (try chordArg(h, x, "del")) {
+    const chord = switch (try chordArg(h, x, 0, "del")) {
         .ok => |c| c,
         .err => |e| return ret1(x, e),
     };
@@ -376,9 +407,9 @@ fn keymapDel(h: *Host, x: Cx) !i32 {
     return ret1(x, try putKeymap(h, chord, when, .unbind, ""));
 }
 
-fn chordArg(h: *Host, x: Cx, f: []const u8) !table.Res([]const u8) {
-    const c = x.string(0) orelse return .{
-        .err = try badArg(h.scratch, 1, f, "string", x.typeName(0)),
+fn chordArg(h: *Host, x: Cx, at: H, f: []const u8) !table.Res([]const u8) {
+    const c = x.string(at) orelse return .{
+        .err = try badArg(h.scratch, 1, f, "string", x.typeName(at)),
     };
     if (!pack.isWord(c, 64)) return .{
         .err = try std.fmt.allocPrint(h.scratch, "bad chord `{s}`", .{c}),

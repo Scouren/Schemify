@@ -8,6 +8,7 @@ const Allocator = std.mem.Allocator;
 const store = @import("../../entity/store/store.zig");
 const store_ops = @import("store_ops.zig");
 const packages = @import("../packages/packages.zig");
+const plugin_files = @import("plugin_files.zig");
 const platform = @import("../platform/platform.zig");
 const config = @import("../../entity/config/config.zig");
 const editor = @import("../commands/editor.zig");
@@ -99,7 +100,7 @@ pub fn finishJob(s: *Session, e: *Editor, j: *Job(Ran)) Allocator.Error!void {
     const r = &j.out;
     if (r.failed > 0) {
         if (s.setup.root.len > 0 and !j.program) {
-            _ = try store_ops.saveSpecs(&s.ctx, j.arena.allocator(), s.setup.root, &j.revert);
+            _ = try plugin_files.save(&s.ctx, j.arena.allocator(), s.setup.root, &j.revert);
         }
         var msg: std.ArrayList(u8) = .empty;
         defer msg.deinit(s.gpa);

@@ -39,6 +39,38 @@ pub fn load(s: *Screen, ctx: *const platform.Context, a: Allocator) !void {
     s.kept.panes = panesHash(&e.docks);
 }
 
+/// Each shown dock's split starts at its pane's `size` until the person drags it, so a pane's
+/// content never sizes the dock. A layout's sizes (`ed.dock_size.want`) go into the splits, and
+/// the splits' sizes back to the editor (`ed.dock_size.px`) for "Save layout as...". A saved
+/// size is one of the interface at its normal size: the docks grow and shrink with it.
+pub fn dockSizes(s: *Screen) void {
+    const splits = [_][]const u8{ "dock.left.split", "dock.right.split", "dock.bottom.split" };
+    comptime assert(splits.len == panes.docks.Dock.COUNT);
+    const size = @as(f32, @floatFromInt(s.ed.opts.ui_zoom)) / 100;
+    const grown = size / s.docks_size;
+    s.docks_size = size;
+    for (std.enums.values(panes.docks.Dock)) |dock| {
+        const i = @backingInt(dock);
+        const split = s.strings.find(splits[i]) orelse continue;
+        const was = s.chrome.kept(split, -1);
+        if (was > 0 and grown != 1) s.chrome.keep(split, @round(was * grown));
+        if (s.ed.dock_size.want[i]) |px| {
+            s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
+            s.ed.dock_size.want[i] = null;
+        }
+        const id = s.ed.docks.shown(dock) orelse continue;
+        const pane = s.strings.find(id) orelse continue;
+        const row = s.tables.panes.find(pane) orelse continue;
+        if (s.chrome.kept(split, 0) <= 0) { // never dragged, or a double click took it back
+            const px = s.tables.panes.rows.items(.size)[row];
+            assert(px > 0);
+            s.chrome.keep(split, @as(f32, @floatFromInt(px)) * size);
+        }
+        const kept = s.chrome.kept(split, 0) / size;
+        s.ed.dock_size.px[i] = @intFromFloat(std.math.clamp(@round(kept), 1, 4096));
+    }
+}
+
 fn bytesOf(io: std.Io, a: Allocator, path: []const u8) !?[]const u8 {
     return switch (try platform.fs.read(io, a, path)) {
         .ok => |b| b,

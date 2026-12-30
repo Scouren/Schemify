@@ -66,7 +66,7 @@ fn way(e: *Editor, at: []const u8) Allocator.Error!bool {
 }
 
 /// Edit Lua: the file the page's Lua shows (the project file or `pdks.remote` of the
-/// project on a PDK page, `lua/store.lua` on a plugin or theme page, else `lua/tools.lua`),
+/// project on a PDK page, the plugin's own on a plugin or theme page, else `lua/tools.lua`),
 /// handed to the system's opener. A missing tools file is written first.
 fn editLua(e: *Editor) Allocator.Error!bool {
     if (e.dialogs.open != .store) return false;
@@ -84,7 +84,11 @@ fn editLua(e: *Editor) Allocator.Error!bool {
             .remote => try std.fs.path.join(a, &.{ e.session.root, "pdks.remote" }),
             .existing => null,
         },
-        .plugin, .theme, .pack => try inRoot(a, root, config.store.FILE),
+        .plugin, .theme, .pack => blk: {
+            const it = e.store.picked() orelse break :blk try inRoot(a, root, config.store.DIR);
+            const said = if (e.cfg) |c| c.store.fileOf(it.name) else null;
+            break :blk try inRoot(a, root, said orelse config.store.DIR);
+        },
         .sim, .layout => try inRoot(a, root, config.tools.FILE),
     };
     const path = file orelse return say(e, "Edit Lua: no config directory");

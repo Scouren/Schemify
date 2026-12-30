@@ -805,10 +805,9 @@ E init.lua:1: pack spec: `grant` must be a list of strings
 E init.lua:1: pack spec: bad grant `a b`
 E init.lua:1: pack spec: `fuel` must be a whole number in [10^6, 10^11]
 E init.lua:1: pack spec: `fuel` must be a whole number in [10^6, 10^11]
-E init.lua:1: pack spec: `lazy` must be a table
-E init.lua:1: pack spec: `lazy` needs `cmd` or `event`
+E init.lua:1: pack spec: `lazy` is true, false or a table of `cmd` and `event`
 E init.lua:1: pack spec: unknown event `nope`
-E init.lua:1: pack spec: `lazy.cmd` must be a word or a list of words
+E init.lua:1: pack spec: `cmd` must be a word or a list of words
 E init.lua:1: pack spec: bad package name `..` (give `name`)
 E init.lua:1: pack spec: `bundle` is a bundle name
 == require_bad_name

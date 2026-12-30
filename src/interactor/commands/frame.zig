@@ -26,6 +26,7 @@ const sim_cmd = @import("sim_cmd.zig");
 const sim_keep = @import("sim_keep.zig");
 const door_job = @import("door_job.zig");
 const net_cmd = @import("net_cmd.zig");
+const ed_notice = @import("notice.zig");
 const script_cmd = @import("script_cmd.zig");
 const sim_state = @import("sim_state.zig");
 const host_port = @import("host_port.zig");
@@ -137,6 +138,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     try highlight_cmd.refreshMarks(e);
     if (e.host) |h| changed = try h.sync(h.ctx, e) or changed;
     changed = ageStatus(e, changed and acted(in)) or changed;
+    changed = ed_notice.age(e) or changed;
     // 23. an input-free frame steps idle journal work.
     const quiet = in.routed.len == 0 and in.canvas.len == 0;
     if (quiet and e.q.queued.items.len == 0) try idle(e); // the config's Lua may have queued
@@ -231,6 +233,7 @@ pub fn wakeMs(e: *const Editor, o: Owners) ?u32 {
         if (e.sim.rv.goesOn()) sim_keep.LOOK_MS else null,
         if (e.sim.rv.watched.items.len > 0) 100 else null,
         if (e.status().len > 0 and !working(e)) statusLeft(e) else null,
+        e.notice.left(e.now_ms),
     };
     var out: ?u32 = null;
     for (all) |w| if (w) |v| {

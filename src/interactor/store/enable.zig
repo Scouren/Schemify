@@ -1,5 +1,5 @@
 //! The built-ins' on and off, the store session's two jobs beside install and uninstall. Disable
-//! drops the built-in's spec from `lua/store.lua` and writes an `off` line in its place: the file
+//! turns the plugin off in its file (`enabled = false`), which stays the person's: the file
 //! is all it changes, so it needs no worker. Enable writes a `builtin` spec holding the grants the
 //! person allowed in the permission dialog (`store_cmd.enableBuiltin` asked) and installs it like
 //! any package. Neither loads or unloads the package in the running app: the status line says to
@@ -9,6 +9,7 @@ const std = @import("std");
 const assert = std.debug.assert;
 const Allocator = std.mem.Allocator;
 const packages = @import("../packages/packages.zig");
+const plugin_files = @import("plugin_files.zig");
 const store = @import("../../entity/store/store.zig");
 const store_ops = @import("store_ops.zig");
 const config = @import("../../entity/config/config.zig");
@@ -34,9 +35,10 @@ pub fn disable(s: *Session, e: *Editor, name: []const u8) Allocator.Error!void {
     const keep = if (it) |x| x.canDisable() else false;
     var next = try installs.without(a, &s.file, if (keep) "" else name);
     try next.off.append(a, name);
-    if (try store_ops.saveSpecs(&s.ctx, a, s.setup.root, &next)) |why| {
-        return e.sayf("{s}: {s}", .{ config.store.FILE, why });
+    if (try plugin_files.save(&s.ctx, a, s.setup.root, &next)) |why| {
+        return e.sayf("{s}: {s}", .{ config.store.DIR, why });
     }
+    e.config_written_ms = @max(e.now_ms, 1);
     try s.readFile();
     try listing.rebuild(s, e);
     if (keep) return e.sayf("Disabled {s}; its store page turns it on again", .{name});
@@ -58,9 +60,10 @@ pub fn on(s: *Session, e: *Editor, name: []const u8) Allocator.Error!void {
         n += 1;
     };
     next.off.shrinkRetainingCapacity(n);
-    if (try store_ops.saveSpecs(&s.ctx, a, s.setup.root, &next)) |why| {
-        return e.sayf("{s}: {s}", .{ config.store.FILE, why });
+    if (try plugin_files.save(&s.ctx, a, s.setup.root, &next)) |why| {
+        return e.sayf("{s}: {s}", .{ config.store.DIR, why });
     }
+    e.config_written_ms = @max(e.now_ms, 1);
     try s.readFile();
     try listing.rebuild(s, e);
     try e.sayf("Enabled {s}", .{name});

@@ -2,7 +2,7 @@
 //! several. The three core buttons and a private item's Update push a `private` request; it is
 //! probed on a lent task, its answer passes the organisation's policy and opens the same permission
 //! dialog as a store install (once for a whole bundle), and Allow (`private_allow`) writes the
-//! pinned specs into `lua/store.lua` and installs them. Also: which git pins have a newer tag
+//! pinned specs into plugin files and installs them. Also: which git pins have a newer tag
 //! (`outdated`).
 //!
 //! Memory: a probe's job owns its specs until Allow or the next probe. Allocation failure is

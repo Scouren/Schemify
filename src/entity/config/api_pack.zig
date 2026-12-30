@@ -29,7 +29,8 @@ pub fn packAdd(h: *Host, x: Cx) !?[]const u8 {
     );
     const listed = x.len(specs) orelse 0;
     // One spec without the list around it is that spec, not an empty list.
-    const one = listed == 0 and for ([_][]const u8{ "src", "url", "path", "file", "builtin" }) |k| {
+    const sources = [_][]const u8{ "src", "url", "path", "file", "builtin", "index" };
+    const one = listed == 0 and for (sources) |k| {
         if (x.kind(x.field(specs, k)) != .nil) break true;
     } else false;
     const n = if (one) 1 else listed;
@@ -44,6 +45,10 @@ pub fn packAdd(h: *Host, x: Cx) !?[]const u8 {
         };
         switch (off) {
             .ok => |name| if (name) |b| {
+                if (h.store) |f| {
+                    try f.turnOff(h.arena, try h.arena.dupe(u8, b), h.file);
+                    continue;
+                }
                 const list = &h.t.builtins_off;
                 var known = false;
                 for (list.items) |o| known = known or std.mem.eql(u8, o, b);
@@ -68,6 +73,12 @@ pub fn packAdd(h: *Host, x: Cx) !?[]const u8 {
         };
         spec.project = h.project;
         if (try putSpec(h, spec)) |full| return full;
+        if (h.store) |f| { // turned off, it stays installed
+            const on = x.field(v, "enabled");
+            if (x.kind(on) == .boolean and !x.boolean(on)) {
+                try f.turnOff(h.arena, spec.name, h.file);
+            } else try f.at(h.arena, spec.name, h.file);
+        }
     }
     const packs = h.t.packs.items;
     assert(packs.len <= table.PACKS_MAX);
@@ -84,7 +95,7 @@ fn bad(h: *Host, here: []const u8, e: []const u8) !?[]const u8 {
 }
 
 fn putSpec(h: *Host, spec: PackSpec) !?[]const u8 {
-    const packs = &h.t.packs;
+    const packs = if (h.store) |f| &f.specs else &h.t.packs;
     for (packs.items) |*p| if (std.mem.eql(u8, p.name, spec.name)) {
         p.* = spec;
         return null;
@@ -105,7 +116,11 @@ fn offOf(h: *Host, x: Cx, v: H) !Res(?[]const u8) {
         else => return .{ .err = "`enabled` must be true or false" },
     }
     const b = x.field(v, "builtin");
-    if (x.kind(b) != .string) return .{ .err = "`enabled = false` turns off a `builtin` only" };
+    if (x.kind(b) != .string) {
+        // The host's own file keeps the spec: it stays installed (`packAdd`).
+        if (h.store != null) return .{ .ok = null };
+        return .{ .err = "`enabled = false` turns off a `builtin` only" };
+    }
     const name = switch (x.utf8(b)) {
         .ok => |s| s,
         else => return .{ .err = "string is not valid UTF-8" },
@@ -118,7 +133,9 @@ fn offOf(h: *Host, x: Cx, v: H) !Res(?[]const u8) {
         .end => break,
         .err => return .{ .err = try h.scratch.dupe(u8, x.lastError(true)) },
     };
-    if (count != 2) return .{ .err = "`enabled = false` takes `builtin` and nothing else" };
+    if (count != 2 and h.store == null) {
+        return .{ .err = "`enabled = false` takes `builtin` and nothing else" };
+    }
     if (!pack.isWord(name, pack.NAME_MAX)) return .{
         .err = try std.fmt.allocPrint(h.scratch, "bad built-in name `{s}`", .{name}),
     };
@@ -318,11 +335,50 @@ fn finish(h: *Host, x: Cx, v: H, src: table.Source, index_name: ?[]const u8) !Re
         },
         else => return .{ .err = "`fuel` must be a whole number in [10^6, 10^11]" },
     };
-    const lazy = switch (try lazyOf(h, x, v)) {
+    var lazy = switch (try lazyOf(h, x, v)) {
         .ok => |l| l,
         .err => |e| return .{ .err = e },
     };
-    return pack.named(h.arena, src, name, grant, fuel, lazy);
+    const keys = x.field(v, "keys");
+    if (x.kind(keys) != .nil) lazy.cmd = switch (try keysOf(h, x, keys, lazy.cmd)) {
+        .ok => |c| c,
+        .err => |e| return .{ .err = e },
+    };
+    const spec = try pack.named(h.arena, src, name, grant, fuel, lazy);
+    const opts = x.field(v, "opts");
+    if (spec == .ok and x.kind(opts) != .nil) {
+        if (try api.setOpts(h, x, spec.ok.name, opts)) |e| return .{ .err = e };
+    }
+    return spec;
+}
+
+/// `keys = { { "Ctrl+G", "gmid.open", desc = "…" }, … }`: binds each, as `schemify.keymap.set`
+/// does; its command loads the plugin, after those of `cmd`.
+fn keysOf(h: *Host, x: Cx, keys: H, cmd: []const []const u8) !Res([]const []const u8) {
+    const shape = "`keys` is a list of `{ chord, command }`";
+    if (x.kind(keys) != .table) return .{ .err = shape };
+    const listed = x.len(keys) orelse return .{ .err = shape };
+    const one = listed > 0 and x.kind(x.index(keys, 1)) == .string;
+    const n = if (one) 1 else listed;
+    if (n == 0 or n > table.PACKS_MAX) return .{ .err = shape };
+    const out = try h.arena.alloc([]const u8, cmd.len + @as(usize, @intCast(n)));
+    @memcpy(out[0..cmd.len], cmd);
+    var len = cmd.len;
+    var i: u64 = 1;
+    while (i <= n) : (i += 1) {
+        const m = x.mark();
+        defer x.reset(m);
+        const row = if (one) keys else x.index(keys, @intCast(i));
+        if (x.kind(row) != .table) return .{ .err = shape };
+        switch (try api.bind(h, x, .{ x.index(row, 1), x.index(row, 2), row })) {
+            .ok => |to| if (to == .command) {
+                out[len] = to.command;
+                len += 1;
+            },
+            .err => |e| return .{ .err = e },
+        }
+    }
+    return .{ .ok = out[0..len] };
 }
 
 fn grantOf(h: *Host, x: Cx, v: H) !Res([]const []const u8) {
@@ -338,18 +394,20 @@ fn grantOf(h: *Host, x: Cx, v: H) !Res([]const []const u8) {
     return .{ .ok = list };
 }
 
+/// `cmd` and `event`, of the spec or of its `lazy` table; `lazy = false` waits for neither.
 fn lazyOf(h: *Host, x: Cx, v: H) !Res(pack.Lazy) {
     const l = x.field(v, "lazy");
-    switch (x.kind(l)) {
-        .nil => return .{ .ok = .{} },
-        .table => {},
-        else => return .{ .err = "`lazy` must be a table" },
-    }
-    const cmd = switch (try words(h, x, l, "cmd")) {
+    const from = switch (x.kind(l)) {
+        .nil => v,
+        .table => l,
+        .boolean => if (x.boolean(l)) v else return .{ .ok = .{ .eager = true } },
+        else => return .{ .err = "`lazy` is true, false or a table of `cmd` and `event`" },
+    };
+    const cmd = switch (try words(h, x, from, "cmd")) {
         .ok => |w| w,
         .err => |e| return .{ .err = e },
     };
-    const ev = switch (try words(h, x, l, "event")) {
+    const ev = switch (try words(h, x, from, "event")) {
         .ok => |w| w,
         .err => |e| return .{ .err = e },
     };

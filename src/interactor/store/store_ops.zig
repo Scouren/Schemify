@@ -272,28 +272,11 @@ pub fn shownVersion(s: *const PackSpec) ?[]const u8 {
     return v;
 }
 
-/// Writes `file` as the store file of the config root `root` (`lua/store.lua`); an empty
-/// one deletes it. Null, or the error text.
-pub fn saveSpecs(
-    ctx: *const Context,
-    a: Allocator,
-    root: []const u8,
-    file: *const config.store.StoreFile,
-) !?[]const u8 {
-    assert(root.len > 0);
-    const path = try std.fs.path.join(a, &.{ root, config.store.FILE });
-    if (file.specs.items.len == 0 and file.off.items.len == 0 and file.bundles.items.len == 0) {
-        return if (fs.exists(ctx.io, path)) try fs.remove(ctx.io, a, path) else null;
-    }
-    var text: std.ArrayList(u8) = .empty;
-    try config.store.write(a, file, &text);
-    assert(text.items.len > 0);
-    return fs.writeAtomic(ctx.io, a, path, text.items);
-}
-
 test {
     // Importing `config` links its C Lua, whose callbacks live in `Config.load`'s files.
     _ = &config.Config.load;
+    _ = @import("test_plugin_files.zig");
+    _ = @import("test_config_watch.zig");
     _ = @import("test_store.zig");
     _ = @import("test_mirror.zig");
     _ = @import("test_plugin.zig");

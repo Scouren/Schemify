@@ -74,6 +74,7 @@ pub const settings_rows = @import("settings_rows.zig");
 pub const settings_cmd = @import("settings_cmd.zig");
 pub const settings_tools = @import("settings_tools.zig");
 pub const layout_cmd = @import("layout_cmd.zig");
+pub const notice = @import("notice.zig");
 pub const layout_bridge_cmd = @import("layout_bridge_cmd.zig");
 pub const theme_cmd = @import("theme_cmd.zig");
 pub const update_cmd = @import("update_cmd.zig");
@@ -310,6 +311,11 @@ pub const Editor = struct {
     /// The status line's age: `Tabs.said` when a frame last found something new in it, and that
     /// frame's time (`frame.zig`).
     heard: struct { said: u32 = 0, ms: u64 = 0 } = .{},
+    /// The word over the drawing (`notice.zig`).
+    notice: notice.Notice = .{},
+    /// When the app itself wrote a file of the person's config last; 0: it did not, or that was
+    /// seen (`app/config_watch.zig`).
+    config_written_ms: u64 = 0,
     flags: Flags = .{},
 
     /// An editor over `project` (moved in) with session tables `s` (moved in).
@@ -347,6 +353,7 @@ pub const Editor = struct {
         e.frame.deinit();
         e.chat.deinit(gpa);
         e.told.deinit(gpa);
+        e.notice.deinit(gpa);
         e.explorer.deinit(gpa);
         e.find_arena.promote(gpa).deinit();
         e.palette.deinit(gpa);

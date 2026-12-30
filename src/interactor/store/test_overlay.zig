@@ -2,7 +2,7 @@
 //! signed index served from a local `file://` (never the internet). The person opens the Store from
 //! the activity bar, searches, opens a package's page (its README loads off the frame), clicks
 //! Install, sees every grant with its reason, cancels (nothing is written), installs (the spec
-//! lands in `lua/store.lua`, the package under the data directory), sees it installed and
+//! lands in a file of `lua/plugins/`, the package under the data directory), sees it installed and
 //! uninstalls it.
 // tidy: allow-file(missing-assertion) replay tests: expect* are the checks
 
@@ -233,11 +233,8 @@ pub const World = struct {
     }
 
     pub fn storeFile(w: *World) ![]const u8 {
-        const p = try w.path("user/lua/store.lua");
-        return switch (try platform.fs.read(t.io, w.arena.allocator(), p)) {
-            .ok => |b| b,
-            .err => "",
-        };
+        const files = @import("test_plugin_files.zig");
+        return files.allText(&w.ctx, w.arena.allocator(), try w.path("user"));
     }
 };
 
@@ -312,7 +309,7 @@ test "open, search, a page, install with consent (deny, then allow), installed, 
     try t.expectEqualStrings("nothing installed", w.sc().ed.status());
     try t.expectEqualStrings("", try w.storeFile());
     try t.expectEqualStrings("dialog.store", w.sc().ed.dialogs.shown.?);
-    // Allow: the spec lands in lua/store.lua and the package under the data directory.
+    // Allow: the spec lands in its plugin file and the package under the data directory.
     s = try w.frame();
     s = try w.click(&s, "core.store.install");
     s = try w.frame();

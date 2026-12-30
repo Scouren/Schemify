@@ -113,8 +113,11 @@ test "a first run has gm/Id and Secular on; one turned off stays off" {
     try t.expectEqualStrings("secular", packs[1].name);
     try t.expectEqual(@as(u2, 1), s.config.?.table.opts.agent_python); // ask, never unsandboxed
     s.config.?.deinit();
-    // The person's file, whatever it holds, is theirs.
-    try tmp.dir.writeFile(t.io, .{ .sub_path = "xdg/schemify/lua/store.lua", .data = "" });
+    // The folder, whatever is left in it, is the person's.
+    for ([_][]const u8{ "gmid", "secular" }) |name| {
+        const file = try std.fmt.allocPrint(a, "xdg/schemify/lua/plugins/{s}.lua", .{name});
+        try tmp.dir.deleteFile(t.io, file);
+    }
     const again = try setup.load(&ctx, a, base, .dev, .user);
     defer again.config.?.deinit();
     try t.expectEqual(0, again.config.?.table.packs.items.len);

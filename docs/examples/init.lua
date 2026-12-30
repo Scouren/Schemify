@@ -27,7 +27,8 @@ schemify.on("saved", function(ev)
   schemify.notify("saved document " .. ev.doc)
 end)
 
--- Packages: `schemify pack sync` installs them and writes schemify-pack.lock next to this file.
+-- Plugins: a file each in ~/.config/schemify/lua/plugins/ (docs/spec/config.md §5.1), or here.
+-- `schemify pack sync` installs them and writes schemify-pack.lock next to this file.
 schemify.pack.add {
   {
     src = "https://github.com/someone/schemify-gmid-lut.git",
@@ -37,7 +38,7 @@ schemify.pack.add {
   {
     url = "https://example.org/eye-diagram.wasm",
     sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
-    lazy = { cmd = "eye.open" },
+    cmd = "eye.open",  -- loads it
   },
 }
 

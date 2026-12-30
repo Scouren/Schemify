@@ -243,7 +243,9 @@ test "a bundle installs, updates and uninstalls as one; a repeat is up to date" 
     try status(&w, "Updated bundle acme 1.1.0");
     const file = try w.storeFile();
     try t.expect(std.mem.indexOf(u8, file, "name = \"one\"") == null);
-    try t.expect(std.mem.indexOf(u8, file, "-- bundle acme 1.1.0 ") != null);
+    try t.expect(std.mem.indexOf(u8, file, "bundle = \"acme\"") != null);
+    const bundles = try w.tmp.dir.readFileAlloc(t.io, "user/lua/store.lua", a, .limited(1 << 12));
+    try t.expect(std.mem.indexOf(u8, bundles, "-- bundle acme 1.1.0 ") != null);
     try w.cmd("store.pick", "acme", "store.pick");
     _ = try w.frame();
     try press(&w, "core.store.uninstall");

@@ -25,17 +25,20 @@ pub const WORD_MAX = 128;
 /// The fields a spec table may have.
 const SPEC_FIELDS = [_][]const u8{
     "src",   "url",  "sha256", "path",  "builtin", "name", "rev",    "version",
-    "grant", "fuel", "lazy",   "index", "enabled", "file", "bundle",
+    "grant", "fuel", "lazy",   "index", "enabled", "file", "bundle", "cmd",
+    "event", "keys", "opts",
 };
 /// Smallest per-event fuel override.
 pub const FUEL_MIN: i64 = 1_000_000;
 /// Largest per-event fuel override.
 pub const FUEL_MAX: i64 = 100_000_000_000;
 
-/// A spec's `lazy` table: what loads the plugin on first use.
+/// When a spec's plugin loads: at one of these, or at its first use when it names none.
 pub const Lazy = struct {
     cmd: []const []const u8 = &.{},
     event: []const Event = &.{},
+    /// `lazy = false`: right after the window is up.
+    eager: bool = false,
 };
 
 /// The string fields of an `index` spec. `sha256` counts only with `url`.
@@ -108,12 +111,12 @@ pub fn fuelOf(n: i64) ?u64 {
 
 pub fn badWords(arena: Allocator, key: []const u8) ![]const u8 {
     assert(std.mem.eql(u8, key, "cmd") or std.mem.eql(u8, key, "event"));
-    return std.fmt.allocPrint(arena, "`lazy.{s}` must be a word or a list of words", .{key});
+    return std.fmt.allocPrint(arena, "`{s}` must be a word or a list of words", .{key});
 }
 
-/// A `lazy` table from its `cmd` and `event` strings (already read as strings by the Lua
-/// layer): every one a word, events known, at least one of them. The event `load` is the start
-/// itself: with it the package does not wait.
+/// When a plugin loads, from its `cmd` and `event` strings (already read as strings by the Lua
+/// layer): every one a word, events known. The event `load` is the start itself: with it the
+/// package does not wait.
 // tidy: allow-fn(allocation-in-loop) error path: one message, then return
 pub fn lazyFrom(arena: Allocator, cmd: []const []const u8, events: []const []const u8) !Res(Lazy) {
     for (cmd) |w| if (!isWord(w, WORD_MAX)) return .{ .err = try badWords(arena, "cmd") };
@@ -123,9 +126,7 @@ pub fn lazyFrom(arena: Allocator, cmd: []const []const u8, events: []const []con
         e.* = Event.parse(w) orelse
             return .{ .err = try std.fmt.allocPrint(arena, "unknown event `{s}`", .{w}) };
     }
-    if (cmd.len == 0 and event.len == 0) return .{ .err = "`lazy` needs `cmd` or `event`" };
-    assert(cmd.len + event.len > 0);
-    if (std.mem.indexOfScalar(Event, event, .load) != null) return .{ .ok = .{} };
+    if (std.mem.indexOfScalar(Event, event, .load) != null) return .{ .ok = .{ .eager = true } };
     return .{ .ok = .{ .cmd = cmd, .event = event } };
 }
 
@@ -225,6 +226,7 @@ pub fn named(
         .fuel = fuel,
         .lazy_command = lazy.cmd,
         .lazy_event = lazy.event,
+        .eager = lazy.eager,
     };
     if (spec.fuel) |f| {
         assert(f >= FUEL_MIN);

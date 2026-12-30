@@ -137,11 +137,8 @@ const World = struct {
     }
 
     fn storeFile(w: *World) ![]const u8 {
-        const p = try w.path("user/lua/store.lua");
-        return switch (try platform.fs.read(t.io, w.arena.allocator(), p)) {
-            .ok => |b| b,
-            .err => "",
-        };
+        const files = @import("../store/test_plugin_files.zig");
+        return files.allText(&w.ctx, w.arena.allocator(), try w.path("user"));
     }
 
     /// One frame (the screen's: the chat's door advances, then the store's session).
@@ -383,7 +380,7 @@ test "packages.enable turns a built-in off in the store file, and asks for its g
     _ = try w.asked("packages.enable", off, true);
     try w.until(stage);
     try t.expect(has(try w.status("t1"), "Disabled gmid"));
-    try t.expect(has(try w.storeFile(), "builtin = \"gmid\", enabled = false"));
+    try t.expect(has(try w.storeFile(), "enabled = false"));
     // Off already: the second ask has nothing to do.
     _ = try w.asked("packages.enable", off, true);
     try w.until(struct {
@@ -475,7 +472,7 @@ fn enableGmid(fault: IndexFault) !void {
     b.io.ctx = &w.ctx;
     const paths = session.setup.paths.?;
     const pydirs: []const []const u8 = if (py) |p| &.{p} else &.{};
-    try plugin_host.hot.watch(b, &w.ctx, try w.path("user/lua/store.lua"), &.{}, paths, pydirs);
+    try plugin_host.hot.watch(b, &w.ctx, try w.path("user"), &.{}, paths, pydirs);
 
     _ = try w.call("store.list", "{}");
     try w.until(struct {

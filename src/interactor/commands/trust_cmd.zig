@@ -570,6 +570,15 @@ fn applyProject(e: *Editor, src: *const config.Sources) Allocator.Error!void {
     e.flags.ui_stale = true;
 }
 
+/// The config was loaded anew: a trusted project's own is laid over it again.
+pub fn again(e: *Editor) Err!void {
+    const s = &e.trust;
+    if (!s.granted) return;
+    if (s.asked) |r| e.gpa.free(r);
+    s.asked = null;
+    _ = try prompt(e); // the answer to this very content is known: nothing is asked
+}
+
 /// Takes the settings of the project that was open back out of the config and the editor's options.
 fn dropProject(e: *Editor, cfg: *config.Config) Allocator.Error!void {
     const was = cfg.table.opts;

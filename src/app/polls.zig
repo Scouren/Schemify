@@ -7,6 +7,7 @@ const assert = std.debug.assert;
 const lcgf = @import("lcgf");
 const editor = @import("../interactor/commands/editor.zig");
 const canvas_area = @import("canvas_area.zig");
+const config_watch = @import("config_watch.zig");
 const focus = @import("focus.zig");
 const title = @import("title.zig");
 const Screen = @import("../app.zig").Screen;
@@ -31,6 +32,7 @@ pub fn jobs(s: *Screen, f: *Frame) !void {
             _ = lcgf.scheduler.timer(f, .from("sfy.agent"), secs, .repeat);
         }
     }
+    try config_watch.look(s);
     if (s.store) |st| {
         // A fetch or an install runs on a lent task: poll it every 50 ms until it lands.
         if (try st.frame(&s.ed)) _ = lcgf.scheduler.timer(f, .from("sfy.store"), 0.05, .repeat);

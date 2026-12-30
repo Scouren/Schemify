@@ -1,4 +1,5 @@
-//! Changes the rows of a project's `schemify.lua` in its text: `libs = { { name = "x", ... } }`
+//! Changes a config file in its text: the fields of the table it returns (`setFields`), and the
+//! rows of a project's `schemify.lua`: `libs = { { name = "x", ... } }`
 //! and `set = { NAME = "value", ... }` of the table it returns. A small lexer (strings, long
 //! brackets, comments, brackets) finds the rows; only those that differ are replaced, taken out or
 //! added, one to a line. It understands plain tables: whoever calls it reads the result back
@@ -123,6 +124,37 @@ pub fn apply(a: Allocator, text: []const u8, from: Rows, to: Rows) Allocator.Err
         out = try applyTo(a, out, key, @field(from, key), @field(to, key));
     }
     return out;
+}
+
+/// A field of the table a file returns, and the Lua it is set to; null: taken out.
+pub const Field = struct { name: []const u8, lua: ?[]const u8 };
+
+/// `text` with `fields` set in the table it returns: one that is there keeps its place, a new one
+/// goes on a line of its own at the end. The rest of the text is left alone; so is all of one that
+/// returns no table written there.
+pub fn setFields(a: Allocator, text: []const u8, fields: []const Field) Allocator.Error![]const u8 {
+    var out = text;
+    var added: std.ArrayList(u8) = .empty;
+    for (fields) |f| {
+        const t = try table(a, out, null) orelse return text;
+        const row = for (t.rows) |r| {
+            if (std.mem.eql(u8, r.name, f.name)) break r;
+        } else {
+            if (f.lua) |v| try added.print(a, "  {s} = {s},\n", .{ try keyOf(a, f.name), v });
+            continue;
+        };
+        const v = f.lua orelse {
+            const cut = lineOf(out, row);
+            out = try std.mem.concat(a, u8, &.{ out[0..cut[0]], out[cut[1]..] });
+            continue;
+        };
+        const new = try std.fmt.allocPrint(a, "{s} = {s}", .{ try keyOf(a, f.name), v });
+        if (std.mem.eql(u8, out[row.from..row.to], new)) continue;
+        out = try std.mem.concat(a, u8, &.{ out[0..row.from], new, out[row.to..] });
+    }
+    if (added.items.len == 0) return out;
+    const t = try table(a, out, null) orelse return text;
+    return insert(a, out, t.close, added.items);
 }
 
 fn applyTo(

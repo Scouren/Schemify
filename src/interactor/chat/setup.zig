@@ -13,6 +13,7 @@ const platform = @import("../platform/platform.zig");
 const harness = @import("../harness/harness.zig");
 const run = @import("../run/run.zig");
 const packages = @import("../packages/packages.zig");
+const plugin_files = @import("../store/plugin_files.zig");
 const store_ops = @import("../store/store_ops.zig");
 
 /// What the chat starts from.
@@ -26,6 +27,9 @@ pub const Setup = struct {
     org_allows: bool = true,
     /// The loaded user config, if any (`Ports.config`).
     config: ?*config.Config = null,
+    /// What it was loaded as, to load it again (`app/config_watch.zig`).
+    start: config.Startup = .clean,
+    build: config.options.Build = .release,
     /// What it asked for as it was read: words for the person, commands.
     asked: []const config.Request = &.{},
     config_dirs: [2][]const u8 = .{ "", "" },
@@ -93,7 +97,7 @@ pub fn load(
 ) !Setup {
     assert(std.fs.path.isAbsolute(root));
     const dev = build == .dev;
-    var s: Setup = .{ .root = root };
+    var s: Setup = .{ .root = root, .start = start, .build = build };
     if (dev) {
         s.dev_prompt = ctx.environ.get("SCHEMIFY_DEV_PROMPT") orelse "";
         s.dev_log = ctx.environ.get("SCHEMIFY_DEV_LOG") orelse "";
@@ -125,7 +129,7 @@ fn loadPolicy(ctx: *const platform.Context, a: Allocator, s: *Setup, state: []co
 }
 
 /// The organisation's policy file of this system.
-const POLICY_PATH = switch (builtin.os.tag) {
+pub const POLICY_PATH = switch (builtin.os.tag) {
     .macos => config.policy.PATH_MACOS,
     .windows => config.policy.PATH_WINDOWS,
     else => config.policy.PATH_UNIX,
@@ -165,11 +169,11 @@ pub fn imposePolicy(
 
 /// The config `start` names, run: nothing for `--clean`; the `-u` file with its directory as the
 /// root; else the user's `init.lua`. Its `lua/` modules are not read yet, but the root's
-/// `lua/settings.lua`, `lua/tools.lua`, `lua/store.lua` and `lua/layouts.lua` are (as the CLI's
+/// `lua/settings.lua`, `lua/tools.lua`, plugin files and `lua/layouts.lua` are (as the CLI's
 /// boot reads them).
 // ponytail: the init file only; the CLI's boot reads `<root>/lua/` too (move it to the
 // config interactor when the GUI needs `require`).
-fn loadConfig(
+pub fn loadConfig(
     ctx: *const platform.Context,
     a: Allocator,
     build: config.options.Build,
@@ -200,15 +204,16 @@ fn loadConfig(
 /// Built-ins a config directory starts with.
 const FIRST_RUN = [_][]const u8{ "gmid", "secular" };
 
-/// Writes the store file of a directory that has none, with the `FIRST_RUN` built-ins and the
-/// grants their manifests ask for. In the file, not in the loader: the Store page, hot reload and
-/// the CLI read it too, and a built-in the person turns off stays off (its `off` line is a file).
+/// Writes the plugin files of a config directory that has none, for the `FIRST_RUN` built-ins and
+/// the grants their manifests ask for. In files, not in the loader: the Marketplace, hot reload and
+/// the CLI read them too, and a built-in the person turns off, or takes out, stays so.
 /// An organisation's policy still drops what it does not allow. A directory that cannot be
 /// written starts without them.
 fn firstRun(ctx: *const platform.Context, a: Allocator, dir: []const u8) !void {
     assert(dir.len > 0);
-    const path = try std.fs.path.join(a, &.{ dir, config.store.FILE });
-    if (platform.fs.exists(ctx.io, path)) return;
+    const path = try std.fs.path.join(a, &.{ dir, config.store.DIR });
+    const before = try std.fs.path.join(a, &.{ dir, config.store.FILE });
+    if (platform.fs.isDir(ctx.io, path) or platform.fs.exists(ctx.io, before)) return;
     var file: config.store.StoreFile = .{};
     for (FIRST_RUN) |name| {
         const b = packages.builtin.byName(name).?;
@@ -219,7 +224,7 @@ fn firstRun(ctx: *const platform.Context, a: Allocator, dir: []const u8) !void {
             .fuel = b.fuel,
         });
     }
-    if (try store_ops.saveSpecs(ctx, a, dir, &file)) |why| {
+    if (try plugin_files.save(ctx, a, dir, &file)) |why| {
         std.log.warn("{s}: {s}", .{ path, why });
     }
 }

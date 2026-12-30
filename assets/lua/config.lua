@@ -115,8 +115,12 @@ function schemify.step(check, spec) end
 
 schemify.pack = {}
 
--- A package: one of `builtin`, `src` (a git address, with `version` or `rev`), `url` (with
--- `sha256`) or `path` (a folder of yours).
+-- A plugin: one of `builtin`, `src` (a git address, with `version` or `rev`), `url` (with
+-- `sha256`) or `path` (a folder of yours). A file of `lua/plugins/` returns one, or a list of them:
+--
+--     return { builtin = "gmid", grant = { "read_project" }, opts = { points = 40 } }
+--
+-- It loads at its first use, or when `cmd`, `event` or `keys` say.
 ---@class (exact) schemify.Pack
 ---@field name? string
 ---@field builtin? string
@@ -127,12 +131,25 @@ schemify.pack = {}
 ---@field sha256? string
 ---@field path? string
 ---@field index? string A package of the store.
----@field enabled? boolean `false` turns a built-in off.
+---@field enabled? boolean `false` turns it off; it stays installed.
 ---@field grant? string[] What it may do, of what it asks for.
 ---@field fuel? integer
----@field lazy? { cmd?: string|string[], event?: string|string[] } Load it at its first use.
+---@field cmd? string|string[] The commands that load it.
+---@field event? schemify.PackEvent|schemify.PackEvent[] The events that load it.
+---@field keys? schemify.PackKey[] Keys for its commands; they load it too.
+---@field opts? table<string, boolean|number|string> Its options: `opts = { points = 40 }` of `gmid` is `schemify.opt["gmid.points"] = 40`.
+---@field lazy? boolean|{ cmd?: string|string[], event?: string|string[] } `false` loads it right after the window is up.
+---@field bundle? string The bundle it came with.
 
----@param specs schemify.Pack[]
+---@alias schemify.PackEvent "doc_opened"|"doc_closed"|"doc_changed"|"selection_changed"|"saved"|"run_done"|"load"
+
+---@class schemify.PackKey
+---@field [1] string The chord: `"Ctrl+Alt+M"`.
+---@field [2] string|fun() The command, or a function.
+---@field desc? string
+---@field when? string Where it holds, as for `schemify.keymap.set`.
+
+---@param specs schemify.Pack|schemify.Pack[]
 function schemify.pack.add(specs) end
 
 -- The editor, readable in a hook, a keymap function or a user command.

@@ -341,6 +341,8 @@ pub const PackSpec = struct {
     fuel: ?u64 = null,
     lazy_command: []const []const u8 = &.{},
     lazy_event: []const Event = &.{},
+    /// `lazy = false`: it loads right after the window is up, not at its first use.
+    eager: bool = false,
     /// Added by the project's init file.
     project: bool = false,
     bundle: ?[]const u8 = null,
