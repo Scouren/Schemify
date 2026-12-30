@@ -20,7 +20,7 @@ src/entity/store	column	7
 src/entity/store	tidy	1
 src/entity/toolcenter	column	7
 src/entity/wave	print	1
-src/interactor/chat	column	15
+src/interactor/chat	column	14
 src/interactor/chat	size	1
 src/interactor/chat	tidy	1
 src/interactor/commands	column	17
