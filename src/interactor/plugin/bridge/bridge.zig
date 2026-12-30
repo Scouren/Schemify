@@ -39,8 +39,6 @@ const sets = @import("sets.zig");
 const plugin_marks = @import("marks.zig");
 const proc_events = @import("proc_events.zig");
 pub const hot = @import("hot.zig");
-/// The app's pyshim.wasm (`../pyshim.zig`), for a Python package that ships none.
-pub const SHIM: []const u8 = @embedFile("pyshim.wasm");
 const trusted = @import("trusted.zig");
 pub const lazy = @import("lazy.zig");
 pub const user = @import("user.zig");
@@ -52,6 +50,9 @@ pub const test_guest = @import("test_guest.zig");
 
 const Editor = editor.Editor;
 const Port = editor.host_port.Port;
+
+/// Ms between two looks at what works beside the window: a child, a run a plugin asked for.
+const POLL_MS = 10;
 
 /// Delivery rounds per frame.
 pub const ROUNDS_MAX = 2;
@@ -99,7 +100,11 @@ pub const Bridge = struct {
     /// The warm package children (`enableProcesses`), the tool rows they declare, and the epoch
     /// of their answers the editor's elaboration last saw.
     procs: ?*process.Host = null,
-    /// The packages `enableProcesses` started (children, skills, Python), for the agent's
+    /// A frame was delivered: the window shows, and children may start by themselves.
+    shown: bool = false,
+    /// When the person last did something, as `packs.startDue` saw it.
+    touched_ms: u64 = 0,
+    /// The packages `enableProcesses` added (children, skills, Python), for the agent's
     /// prompt (`packageList`); texts in `packs_arena`.
     packs: std.ArrayList(Package) = .empty,
     packs_arena: std.heap.ArenaAllocator,
@@ -258,8 +263,13 @@ pub const Bridge = struct {
     /// Whether anything waits for a delivery: events, host events (a fresh `load`), or a
     /// worker's event to take in.
     fn work(b: *const Bridge) bool {
-        return b.events.len() > 0 or b.plugins.hasPending() or b.plugins.running() > 0 or
-            b.io.children.items.len > 0 or b.io.asks.items.len > 0 or b.runs.busy();
+        return b.events.len() > 0 or b.plugins.hasPending() or b.plugins.running() > 0;
+    }
+
+    /// Whether something works beside the window, to be looked at every `POLL_MS`.
+    fn polls(b: *const Bridge) bool {
+        const starts = if (b.procs) |p| p.starting() else false;
+        return starts or b.io.children.items.len > 0 or b.io.asks.items.len > 0 or b.runs.busy();
     }
 
     /// Steps 10-11 (see the file header). Returns whether anything changed.
@@ -271,6 +281,9 @@ pub const Bridge = struct {
     ) Allocator.Error!bool {
         _ = b.lines_arena.reset(.retain_capacity);
         b.lines.clearRetainingCapacity();
+        packs.startDue(b, e);
+        if (b.procs) |p| p.tick();
+        try packs.sayFaults(b, e);
         if (b.procs) |p| if (p.epoch != b.procs_epoch) {
             b.procs_epoch = p.epoch;
             e.elab.key = null; // a plugin said its answers changed: every cached value is stale
@@ -321,9 +334,10 @@ pub const Bridge = struct {
         return moved;
     }
 
-    /// The next frame's wait: the earliest timer, queued work.
+    /// The next frame's wait: the earliest timer, queued work, a look at what goes on beside.
     pub fn wake(b: *const Bridge, now_ms: u64) editor.host_port.Wake {
-        var w: editor.host_port.Wake = .{ .work = b.work() };
+        var w: editor.host_port.Wake = .{ .work = b.work(), .timer_ms = packs.dueIn(b, now_ms) };
+        if (b.polls()) w.timer_ms = @min(w.timer_ms orelse POLL_MS, POLL_MS);
         for (b.timers.items) |t| {
             const left: u32 = @intCast(@min(t.due -| now_ms, std.math.maxInt(u32)));
             w.timer_ms = if (w.timer_ms) |x| @min(x, left) else left;
@@ -460,7 +474,9 @@ fn callFn(ctx: ?*anyopaque, name: []const u8, args: []const expr.Value) ?elab.va
     const b: *Bridge = @ptrCast(@alignCast(ctx.?));
     if (b.procs) |p| if (p.funcs().call(name, args)) |res| return res;
     // tidy: allow(swallowed-error) out of memory is "no such function": the cached value stands
-    return funcs.call(&b.plugins, &b.scratch, name, args) catch null;
+    if (funcs.call(&b.plugins, &b.scratch, name, args) catch null) |res| return res;
+    if (b.procs) |p| p.want(name); // its child may have it: asked again once that is up
+    return null;
 }
 
 fn deliverStep(

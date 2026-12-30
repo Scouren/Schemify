@@ -44,6 +44,7 @@
 ---@field version? string Where CHANGELOG.md does not say it.
 ---@field tab? string The title of its marketplace page (config/tab.lua).
 ---@field child? string[] A program that answers over stdin and stdout, and its arguments: `{ "python3", "src/plugin.py" }`.
+---@field events? ("doc_opened"|"doc_closed"|"doc_changed"|"selection_changed"|"saved")[] What starts the child besides a call of it: name here the events its handshake asks for.
 ---@field python? string A folder of Python packages for the project's scripts.
 ---@field grants? schemify.Grant[] What it asks for; the person sees each before it is installed.
 ---@field fuel? integer What one event or call of its module may cost, in instructions; 100000000 without it.

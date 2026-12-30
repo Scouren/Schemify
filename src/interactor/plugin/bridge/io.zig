@@ -30,7 +30,8 @@ pub const CHILDREN_MAX = 256;
 /// A spawned child and who waits for it.
 pub const Child = struct { plugin: u32, handle: u32, proc: platform.process.Spawned };
 
-/// A module's call of its own warm child: the child's slot, the job's ticket, the line's bytes.
+/// A module's call of its own warm child: the child's slot, the job's ticket (0, which no job has:
+/// it attaches, and is told the hello), the line's bytes.
 const Ask = struct { plugin: u32, handle: u32, slot: u32, ticket: u32, bytes: usize };
 
 /// Calls one module may have waiting.
@@ -195,7 +196,10 @@ pub const Host = struct {
             const x = h.asks.items[i];
             var arena: std.heap.ArenaAllocator = .init(gpa);
             defer arena.deinit();
-            const got = (try h.procs.?.pollTool(arena.allocator(), x.slot, x.ticket)) orelse {
+            const got = (if (x.ticket == 0)
+                try h.procs.?.helloOf(arena.allocator(), x.slot)
+            else
+                try h.procs.?.pollTool(arena.allocator(), x.slot, x.ticket)) orelse {
                 i += 1;
                 continue;
             };
@@ -214,29 +218,31 @@ pub const Host = struct {
         return any;
     }
 
-    /// Answers a keep-alive `spawn` of the module of package `name` (its container asking for
-    /// its warm child): the child's hello line, or `E_GONE` when the package has no running
-    /// child. The child was started once, with the package, from its manifest's `child` line
-    /// and under its grants (`Bridge.enableProcesses`); this never starts another.
+    /// Answers a keep-alive `spawn`: the module asks for its warm child, in `slot` (null: its
+    /// package has none). That is a use of it: the child is started when it does not run, and its
+    /// hello line is the answer (`pollAsks`), or `E_GONE` and why it does not run.
     pub fn attach(
         h: *Host,
         gpa: Allocator,
-        a: Allocator,
         events: *plugin.PluginEvents,
         r: plugin.requests.IoRequest,
-        name: []const u8,
+        slot: ?u32,
     ) Allocator.Error!void {
         assert(r.op == .spawn);
         assert(r.child == .attach);
-        const procs = h.procs orelse {
-            _ = try reply(gpa, events, r, gone("no warm child: the package declares no `child`"));
+        const none = "no warm child: the package declares no `child`";
+        const why = if (slot) |i| if (h.procs) |p| p.start(i) else none else none;
+        if (why) |text| {
+            _ = try reply(gpa, events, r, gone(text));
             return;
-        };
-        const hello = (try procs.helloOf(a, name)) orelse {
-            _ = try reply(gpa, events, r, gone("no warm child of this package is running"));
-            return;
-        };
-        _ = try reply(gpa, events, r, .{ .status = 0, .bytes = hello });
+        }
+        try h.asks.append(gpa, .{
+            .plugin = r.plugin,
+            .handle = r.handle,
+            .slot = slot.?,
+            .ticket = 0,
+            .bytes = 0,
+        });
     }
 
     /// Answers the children that exited (`IoDone`: status, stdout then stderr). Whether any.

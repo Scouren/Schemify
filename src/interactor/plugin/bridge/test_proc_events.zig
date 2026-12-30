@@ -1,5 +1,6 @@
-//! The editor's events reach a process plugin that asked for them: a `sh` plugin lists
-//! `saved` and `doc_opened` in its hello and appends every line it is sent to a file.
+//! The editor's events reach a process plugin that asked for them, also those of the time it was
+//! starting: a `sh` plugin lists `saved` and `doc_opened` in its hello and appends every line it is
+//! sent to a file.
 //! Skips without `/bin/sh`.
 // tidy: allow-file(missing-assertion) tests: the expect* calls are the checks
 
@@ -36,6 +37,7 @@ test "a process plugin hears the events its hello listed, with the document's pa
         .argv = &.{ "/bin/sh", "plugin.sh" },
         .dir = root,
         .consented = true,
+        .lazy = true,
     });
     if (refused) |why| {
         std.debug.print("{s}\n", .{why});
@@ -53,10 +55,14 @@ test "a process plugin hears the events its hello listed, with the document's pa
     try events.push(gpa, null, &.{ .saved = .{ .doc = 9 } });
     try events.push(gpa, null, &.{ .doc_closed = .{ .doc = 4 } }); // not asked for
     try events.push(gpa, null, &.{ .doc_opened = .{ .doc = 4 } });
+    try proc_events.notify(host, a, &snap, &events); // it does not run: it misses them
+    try t.expect(!host.starting());
+    try t.expectEqual(null, host.start(0));
     try proc_events.notify(host, a, &snap, &events);
     var seen: []u8 = &.{};
     var tries: usize = 0;
-    while (tries < 400) : (tries += 1) { // the child writes after it read: a few ms
+    while (tries < 2000) : (tries += 1) { // the child writes after it read: a few ms
+        host.tick();
         t.io.sleep(.fromMilliseconds(5), .awake) catch {};
         const path = try std.fs.path.join(a, &.{ root, ".schemify/plugins/ev/seen.log" });
         seen = std.Io.Dir.cwd().readFileAlloc(t.io, path, a, .limited(1 << 16)) catch continue;

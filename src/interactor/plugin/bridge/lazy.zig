@@ -4,7 +4,9 @@
 //! or event, is the first thing the plugin hears after `load`. A package whose file is not there
 //! yet stays held, so the next use tries again.
 //!
-//! A package with a child or an event `load` does not wait: it starts with the app. The stand-in
+//! A package with a child is not held: its module, tools and tab come from its files at the start,
+//! and its child starts by itself at its first use (`process/host.zig`) or at an event it waits for
+//! (`byEvent`). Nor is one with an event `load`, which is there with the window. The stand-in
 //! owners count down from the broadcast id, which plugin ids, counting up, never reach.
 //! Allocation failure is the only error.
 
@@ -62,7 +64,7 @@ fn ownerOf(i: usize) u32 {
     return plugin.broadcast - 1 - @as(u32, @intCast(i));
 }
 
-/// Holds the lazy specs of `specs` that are not loaded, not held and have no child running.
+/// Holds the lazy specs of `specs` that are not loaded, not held and have no child.
 pub fn hold(
     b: *Bridge,
     specs: []const packages.PackSpec,
@@ -144,8 +146,12 @@ pub fn byCommand(b: *Bridge, e: *Editor) Allocator.Error!bool {
     return any;
 }
 
-/// Loads the packages that wait for an event of `b.events`, before they are delivered.
+/// Loads the packages that wait for an event of `b.events`, before they are delivered, and starts
+/// the children that do: one hears the event once it is up.
 pub fn byEvent(b: *Bridge, e: *Editor) Allocator.Error!bool {
+    if (b.procs) |h| for (b.packs.items) |*p| if (p.tools) |i| {
+        if (happened(&b.events, p.pkg.events)) _ = h.start(i);
+    };
     var any = false;
     for (b.lazy.rows.items) |*r| {
         if (!r.waits or !happened(&b.events, r.spec.lazy_event)) continue;

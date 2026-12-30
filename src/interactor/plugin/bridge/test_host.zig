@@ -53,6 +53,16 @@ const SEED =
     \\
 ;
 
+/// Starts the children of `b` and waits until each is up, or could not start.
+pub fn upAll(b: *bridge.Bridge) void {
+    const h = b.procs orelse return;
+    for (0..h.count()) |i| _ = h.start(i);
+    while (h.starting()) {
+        h.tick();
+        t.io.sleep(.fromMilliseconds(2), .awake) catch {};
+    }
+}
+
 /// An editor over `SEED` as `a.shcomp`, a bridge on it, and the test guest loaded.
 pub const World = struct {
     e: Editor,

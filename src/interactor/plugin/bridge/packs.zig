@@ -1,8 +1,10 @@
-//! The packages the bridge starts itself (`Bridge.enableProcesses`), as the agent sees them:
+//! The packages the bridge keeps itself (`Bridge.enableProcesses`), as the agent sees them:
 //! the list (`Bridge.packageList`: name, version, skill, tool rows' id), the wasm module
-//! beside a package's child, and starting and stopping the packages' children
-//! (`enableProcesses`, `stopProcess`). Allocation failure is the only error; a module that
-//! does not load is a note.
+//! beside a package's child, and adding and stopping the packages' children (`enableProcesses`,
+//! `stopProcess`). What a package offers is in its files, so its tools, tab and programs are there
+//! at once and its child is not: that starts at its first use (`process/host.zig`), at an event the
+//! package waits for (`lazy.byEvent`), or when `Pkg.start` says (`startDue`). Allocation failure is
+//! the only error; a module that does not load is a note.
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -11,13 +13,15 @@ const abi = @import("../../../abi/abi.zig");
 const platform = @import("../../platform/platform.zig");
 const process = @import("../process/process.zig");
 const packages = @import("../../packages/packages.zig");
+const config = @import("../../../entity/config/config.zig");
+const editor = @import("../../commands/editor.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const bridge = @import("bridge.zig");
 const load = @import("load.zig");
 const hot = @import("hot.zig");
 const Bridge = bridge.Bridge;
 
-/// One started package as the agent's prompt lists it.
+/// One package as the agent's prompt lists it.
 pub const Package = struct {
     name: []const u8,
     /// `x.y.z`: CHANGELOG.md's first `## ` heading, else the manifest `version` line; "" none.
@@ -32,12 +36,14 @@ pub const Package = struct {
     tools: ?u32,
     /// The wasm module loaded beside it; null none. Only this module reaches its child.
     module: ?u32 = null,
-    /// Why its child does not run ("" it runs, or it has none). Its module and its records do.
+    /// Why its child may not run ("" it may, or it has none). Its module and its records do.
     fault: []const u8 = "",
     /// The app ships it: known by where it was found, never by its name.
     shipped: bool = false,
-    /// What it was started from (its tab, its programs, its module's file), to start it again.
+    /// What it was made from (its tab, its programs, its module's file), to start it again.
     pkg: load.Pkg,
+    /// Its child still has to start by itself, at `pkg.start`.
+    due: bool = false,
 };
 
 /// Whether a package named `name` is in the list.
@@ -61,6 +67,7 @@ pub fn list(b: *Bridge, p: load.Pkg, tools: ?u32) Allocator.Error!void {
         .tools = tools,
         .shipped = p.shipped,
         .pkg = try dupe(a, p),
+        .due = p.start != .use and tools != null,
     });
     b.packs_epoch +%= 1;
 }
@@ -74,6 +81,7 @@ fn dupe(a: Allocator, p: load.Pkg) Allocator.Error!load.Pkg {
     out.programs = try a.dupe(u8, p.programs);
     out.tab_title = try a.dupe(u8, p.tab_title);
     out.tab = try a.dupe(u8, p.tab);
+    out.events = try a.dupe(config.Event, p.events);
     out.info = .{
         .version = try a.dupe(u8, p.info.version),
         .skill = try a.dupe(u8, p.info.skill),
@@ -91,6 +99,7 @@ fn dupe(a: Allocator, p: load.Pkg) Allocator.Error!load.Pkg {
         .tools = try a.dupe(u8, c.tools),
         .ro = try dupeAll(a, c.ro),
         .consented = c.consented,
+        .lazy = c.lazy,
     };
     return out;
 }
@@ -101,10 +110,9 @@ fn dupeAll(a: Allocator, list_: []const []const u8) Allocator.Error![]const []co
     return out;
 }
 
-/// Loads the wasm module of a package whose child runs (its container: `pyshim.wasm`
-/// attaches to the child through the keep-alive `spawn`). A package that names
-/// `pyshim.wasm` and ships none gets the app's own (versioned with the ABI); another
-/// module that is not there is skipped; one that does not load is a note.
+/// Loads the wasm module of a package beside its child. `pyshim.wasm` is not loaded: all it does is
+/// attach to the child, which the host talks to itself. A module that is not there is skipped; one
+/// that does not load is a note.
 pub fn container(
     b: *Bridge,
     ctx: *const platform.Context,
@@ -113,10 +121,10 @@ pub fn container(
     notes: *std.ArrayList([]const u8),
 ) Allocator.Error!void {
     assert(p.name.len > 0);
-    if (p.module.len == 0 or hot.idOf(b, p.name) != null) return;
+    if (!ownModule(&p) or hot.idOf(b, p.name) != null) return;
     const wasm = switch (try platform.fs.read(ctx.io, a, p.module)) {
         .ok => |bytes| bytes,
-        .err => if (packages.locate_mod.isShim(p.module)) bridge.SHIM else return,
+        .err => return,
     };
     const id = b.plugins.load(p.name, wasm, p.grants, abi.fuel_default) catch |e| switch (e) {
         error.OutOfMemory => return error.OutOfMemory,
@@ -125,6 +133,11 @@ pub fn container(
     for (b.packs.items) |*x| if (std.mem.eql(u8, x.name, p.name)) {
         x.module = id;
     };
+}
+
+/// Whether `p` has a module of its own, not the shim.
+fn ownModule(p: *const load.Pkg) bool {
+    return p.module.len > 0 and !packages.locate_mod.isShim(p.module);
 }
 
 /// The package module `id` was loaded beside; null for a module with no child of its own.
@@ -138,9 +151,8 @@ fn find(b: *Bridge, name: []const u8) ?*Package {
     return null;
 }
 
-/// Lists a package whose child cannot run (no Python, no consent), for `why`: a module of its own
-/// runs all the same, and so do its tab and the programs it offers. The shim has nothing to do
-/// alone.
+/// Lists a package whose child may not run (no consent, a prefix taken), for `why`: a module of its
+/// own runs all the same, and so do its tab and the programs it offers.
 fn alone(
     b: *Bridge,
     ctx: *const platform.Context,
@@ -150,7 +162,7 @@ fn alone(
     why: []const u8,
 ) Allocator.Error!void {
     assert(why.len > 0);
-    const own = p.module.len > 0 and !packages.locate_mod.isShim(p.module);
+    const own = ownModule(&p);
     if (!own and p.programs.len + p.tab.len == 0) return;
     if (find(b, p.name) == null) try list(b, p, null);
     const x = find(b, p.name).?;
@@ -161,18 +173,17 @@ fn alone(
     if (own and x.module == null) try container(b, ctx, a, p, notes);
 }
 
-/// The packages started and not stopped, in start order. Texts owned by the bridge, valid
+/// The packages added and not stopped, in that order. Texts owned by the bridge, valid
 /// until the next `enableProcesses` or `stopProcess`.
 pub fn packageList(b: *const Bridge) []const Package {
     assert(b.packs.items.len <= packages.PACKS_MAX + process.host.PLUGINS_MAX);
     return b.packs.items;
 }
 
-/// Starts the packages of the user's specs that the bridge runs itself (built-in and
-/// installed): a package with a `child` gets it started (functions answer `<prefix>.f` in
-/// expressions, tools join the catalogue) and its module (`pyshim.wasm`) loaded beside it;
-/// a package with only a skill and/or Python joins `packageList`. A package left out is a
-/// note. How many children run.
+/// Adds the packages of the user's specs that the bridge keeps itself (built-in and installed):
+/// the tools of one with a `child` join the catalogue, its functions answer `<prefix>.f` in
+/// expressions, and its module is loaded; one with only a skill and/or Python joins `packageList`.
+/// A package left out is a note. How many have a child, none of which runs yet.
 pub fn enableProcesses(
     b: *Bridge,
     ctx: *const platform.Context,
@@ -183,7 +194,7 @@ pub fn enableProcesses(
     assert(root.len > 0);
     var adds: std.ArrayList(load.Pkg) = .empty;
     try load.processes(ctx, a, src, &adds);
-    // Called again by the hot load: a package already running is left alone.
+    // Called again by the hot load: a package already there is left alone.
     var fresh: std.ArrayList(load.Pkg) = .empty;
     for (adds.items) |p| {
         const there = if (find(b, p.name)) |x| x.fault.len == 0 else runsProcess(b, p.name);
@@ -191,7 +202,7 @@ pub fn enableProcesses(
     }
     const made = b.procs == null;
     const host = b.procs orelse try process.Host.create(b.gpa, ctx.io, root, ctx.environ);
-    for (fresh.items) |p| try startOne(b, ctx, a, host, p, src.notes);
+    for (fresh.items) |p| try addOne(b, ctx, a, host, p, src.notes);
     if (made and host.count() == 0) {
         host.destroy();
         return 0;
@@ -201,8 +212,8 @@ pub fn enableProcesses(
     return @intCast(host.count());
 }
 
-/// Starts `p`: its child and tools, its module beside it; or lists it alone.
-fn startOne(
+/// Adds `p`: its child (not started) and tools, its module beside it; or lists it alone.
+fn addOne(
     b: *Bridge,
     ctx: *const platform.Context,
     a: Allocator,
@@ -222,7 +233,7 @@ fn startOne(
             return alone(b, ctx, a, p, notes, why);
         },
     };
-    if (find(b, p.name)) |x| { // its child did not start before: now it has one
+    if (find(b, p.name)) |x| { // its child was refused before: now it has one
         x.tools = id;
         x.fault = "";
         b.packs_epoch +%= 1;
@@ -256,17 +267,63 @@ pub fn moduleOf(b: *const Bridge, p: *const Package) ?u32 {
     return hot.idOf(b, p.name);
 }
 
-/// Why package `p` does not run as it should ("" it does): its child never started or is gone for
-/// good, or its module was unloaded after its faults.
+/// Why package `p` does not run as it should ("" it does, or will when it is used): its child may
+/// not run, did not start or is gone for good, or its module was unloaded after its faults.
 pub fn faultOf(b: *const Bridge, p: *const Package) []const u8 {
     if (p.fault.len > 0) return p.fault;
-    const own = p.pkg.module.len > 0 and !packages.locate_mod.isShim(p.pkg.module);
+    const own = ownModule(&p.pkg);
     if (own and moduleOf(b, p) == null) return "its module stopped after repeated faults";
-    if (p.tools) |i| if (b.procs) |h| if (h.isDown(i)) return "its process stopped";
+    if (p.tools) |i| if (b.procs) |h| return h.faultOf(i);
     return "";
 }
 
-/// Starts package `name` again from what it was started from: its child with fresh restarts, its
+/// How long the window is left alone before the children of `Start.idle` start.
+const IDLE_MS = 1000;
+
+/// Starts the children whose moment came: `shown` after the first frame, `idle` once nothing was
+/// done in the window for `IDLE_MS`. One that cannot is only logged: nobody asked for it yet.
+pub fn startDue(b: *Bridge, e: *editor.Editor) void {
+    const h = b.procs orelse return;
+    if (!b.shown) e.touched_ms = e.now_ms; // this is the first frame
+    const shown = b.shown;
+    b.shown = true;
+    b.touched_ms = e.touched_ms;
+    if (!shown) return;
+    for (b.packs.items) |*p| if (p.due and waits(b, p, e.now_ms) == 0) {
+        p.due = false;
+        if (h.start(p.tools.?) == null) continue;
+        std.log.warn("plugin: {s}: {s}", .{ p.name, h.takeFault(p.tools.?) orelse continue });
+    };
+}
+
+/// The ms until due package `p`'s moment.
+fn waits(b: *const Bridge, p: *const Package, now_ms: u64) u32 {
+    assert(p.due);
+    if (p.pkg.start == .shown) return 0;
+    return @intCast(IDLE_MS -| (now_ms -| b.touched_ms));
+}
+
+/// The ms until `startDue` has something to start; null: nothing waits for its moment.
+pub fn dueIn(b: *const Bridge, now_ms: u64) ?u32 {
+    var in: ?u32 = null;
+    for (b.packs.items) |*p| if (p.due) {
+        const ms = waits(b, p, now_ms);
+        in = @min(in orelse ms, ms);
+    };
+    return in;
+}
+
+/// Says the children that did not start, each once. The status line, since what asked for one may
+/// have no other place for it (an expression, an event); a call is answered with it besides.
+pub fn sayFaults(b: *Bridge, e: *editor.Editor) Allocator.Error!void {
+    const h = b.procs orelse return;
+    for (b.packs.items) |*p| if (p.tools) |i| if (h.takeFault(i)) |why| {
+        std.log.warn("plugin: {s}: {s}", .{ p.name, why });
+        try e.sayf("{s}: {s}", .{ p.name, why });
+    };
+}
+
+/// Starts package `name` again from what it was made from: its child with fresh restarts, its
 /// module with fresh memory. Whether it is listed; what went wrong is in `notes`.
 pub fn restart(
     b: *Bridge,
@@ -281,7 +338,10 @@ pub fn restart(
     _ = try stopProcess(b, name);
     if (alone_id) |id| try hot.unloadId(b, id);
     if (p.child != null) {
-        try startOne(b, ctx, a, b.procs.?, p, notes);
+        try addOne(b, ctx, a, b.procs.?, p, notes);
+        if (find(b, name)) |now| if (now.tools) |i| {
+            _ = b.procs.?.start(i); // asked for: whether it runs shows now, not at its next use
+        };
     } else {
         try list(b, p, null);
         try container(b, ctx, a, p, notes);
@@ -290,7 +350,7 @@ pub fn restart(
 }
 
 /// Has the child that answers for `cap` read the file `path` too: its sandbox is fixed when it
-/// starts, so it starts again. What went wrong is in `notes`.
+/// starts, so one that runs is stopped, and its next use starts it. What went wrong is in `notes`.
 pub fn alsoRead(
     b: *Bridge,
     a: Allocator,
@@ -319,20 +379,21 @@ pub fn alsoRead(
         },
         .err => |why| {
             x.tools = null;
+            x.due = false;
             x.fault = try keep.dupe(u8, why);
             b.packs_epoch +%= 1;
         },
     }
 }
 
-/// Whether a process plugin named `name` is running.
+/// Whether there is a process plugin named `name`, its child running or not started yet.
 pub fn runsProcess(b: *const Bridge, name: []const u8) bool {
     const h = b.procs orelse return false;
     const i = processIndex(b, name) orelse return false;
     return h.isLive(i);
 }
 
-/// The package id (slot) of the process plugin added as `name`, running or stopped.
+/// The package id (slot) of the process plugin added as `name`, stopped or not.
 pub fn processIndex(b: *const Bridge, name: []const u8) ?u32 {
     const h = b.procs orelse return null;
     for (0..h.count()) |i| if (std.mem.eql(u8, h.nameOf(i), name)) return @intCast(i);

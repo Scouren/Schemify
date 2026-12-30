@@ -8,13 +8,13 @@
 //!       child python3 plugin.py
 //!       grant spawn:python3
 //!
-//! At `load` it asks for its warm child through the keep-alive `spawn` (empty argv, payload
-//! `keep-alive`). The host started that child once, from the `child` line, under the package's
-//! grants and sandbox, and keeps it; the answer is the child's hello line. Tool and function
-//! calls travel host to child over the child's pipe in the child protocol (hello, fn, tool,
-//! progress, result, err, reads, reload, events; plugin/process/protocol.zig), so this module
-//! has nothing else to do on the desktop. A child that is missing or refused is logged as an
-//! error, which the host shows as the plugin's fault.
+//! On the desktop its name is all that counts: the app does not load it (`bridge/packs.zig`), since
+//! tool and function calls travel host to child over the child's pipe in the child protocol (hello,
+//! fn, tool, progress, result, err, reads, reload, events; plugin/process/protocol.zig).
+//!
+//! Loaded as a module it asks at `load` for its warm child through the keep-alive `spawn` (empty
+//! argv, payload `keep-alive`); the answer is the child's hello line. A child that is missing or
+//! refused is logged as an error, which the host shows as the plugin's fault.
 //!
 //! Build: wasm32-freestanding, `entry = .disabled`, `rdynamic = true` (build.zig, `pyshim`).
 const std = @import("std");

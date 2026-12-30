@@ -1,8 +1,9 @@
 //! The expression-function half of the process host: `<prefix>.f(...)` of a plugin as an
 //! `elab.Funcs`. A call answers from the plugin's result cache, keyed by (function, arguments),
 //! else with one synchronous call under `CALL_MS`; errors are cached too, until a `reload`. A
-//! function that gave no answer in time is not asked again for `SLOW_MS`. The host's lock is held
-//! for the whole call (`callFn`).
+//! function that gave no answer in time is not asked again for `SLOW_MS`. A child that does not run
+//! is not started here (`Host.want`): what is not cached is not loaded. The host's lock is held for
+//! the whole call (`callFn`).
 
 const std = @import("std");
 const assert = std.debug.assert;
@@ -32,10 +33,15 @@ pub fn callFn(ctx: ?*anyopaque, name: []const u8, args: []const expr.Value) ?Fun
     return null;
 }
 
+/// Whether `name` is `<prefix>.` of `p` and a word.
+pub fn prefixed(p: *const Plugin, name: []const u8) bool {
+    if (name.len <= p.prefix.len + 1 or name[p.prefix.len] != '.') return false;
+    return std.mem.startsWith(u8, name, p.prefix);
+}
+
 /// `name` without `<prefix>.` when it is a function of `p`; null otherwise.
-fn baseOf(p: *const Plugin, name: []const u8) ?proto.Decl {
-    if (name.len <= p.prefix.len + 1 or name[p.prefix.len] != '.') return null;
-    if (!std.mem.startsWith(u8, name, p.prefix)) return null;
+pub fn baseOf(p: *const Plugin, name: []const u8) ?proto.Decl {
+    if (!prefixed(p, name)) return null;
     const base = name[p.prefix.len + 1 ..];
     for (p.decls) |d| if (std.mem.eql(u8, d.name, base)) return d;
     return null;
@@ -53,7 +59,7 @@ fn fault(
     return .{ .err = .{ .code = code, .msg = p.text.items } };
 }
 
-/// One function call (see the file header); null: no answer in time or the plugin is gone.
+/// One function call (see the file header); null: no answer in time or the child does not run.
 fn callFuncImpl(
     h: *Host,
     p: *Plugin,
@@ -84,7 +90,7 @@ fn callFuncImpl(
         if (ago < host_mod.SLOW_MS) return null;
         _ = p.slow.remove(fn_key);
     }
-    if (!h.ensure(p)) return null;
+    if (!p.up()) return null;
     const id = p.nextId();
     const line = try proto.call(sa, id, name[p.prefix.len + 1 ..], list);
     if (line.len > worker_mod.LINE_MAX) {
@@ -92,7 +98,7 @@ fn callFuncImpl(
     }
     if (!p.worker.send(h.io, line)) return null;
     const m = (try answerImpl(h, p, id)) orelse {
-        // Alive and silent: a child that died is started again by the next call.
+        // Alive and silent: one that died is `want`'s to start again.
         if (p.worker.alive()) try p.slow.put(h.gpa, fn_key, std.Io.Timestamp.now(h.io, .awake));
         return null;
     };

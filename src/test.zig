@@ -520,6 +520,7 @@ test {
     _ = @import("interactor/plugin/bridge/test_providers.zig");
     _ = @import("interactor/plugin/bridge/test_requests.zig");
     _ = @import("interactor/plugin/bridge/test_shim.zig");
+    _ = @import("interactor/plugin/bridge/test_start.zig");
     _ = @import("interactor/plugin/bridge/test_user.zig");
     _ = @import("interactor/plugin/compose.zig");
     _ = @import("interactor/plugin/contributions.zig");

@@ -1,7 +1,7 @@
 //! Warm package children: the keep-alive mode of a wasm package's `spawn`. A package whose manifest
 //! has a `child` line (a Python plugin's `child python3 plugin.py` beside the shared `pyshim.wasm`)
-//! gets that child started once and kept, spoken to over stdio (`worker.zig`, `protocol.zig`). The
-//! host starts each child, does the handshake (its prefix and the functions it declares), and then
+//! gets one child, kept once it runs and spoken to over stdio (`worker.zig`, `protocol.zig`). The
+//! host starts it, does the handshake (its prefix and the functions it declares), and then
 //!
 //!   - answers `<prefix>.f(...)` expression calls as an `elab.Funcs`: a result cache keyed
 //!     by (function, arguments) first, else one synchronous call with a deadline. The cache holds
@@ -9,6 +9,12 @@
 //!     call of a new value, at most `CALL_MS`; upgrade = prefetch the cell's calls in a batch.
 //!   - runs tools: a tool call is a line with the verbatim JSON arguments, answered by progress
 //!     lines and one result (`startTool`, `pollTool`), so a long job costs the frame nothing.
+//!
+//! A `lazy` child starts at its first use, and nothing waits for its handshake: the calls made
+//! meanwhile wait in its `queue`, which goes out once `greet` has read its hello (each poll and
+//! each `tick` looks). Its prefix is known before, so an expression that uses one of its functions
+//! starts it too (`want`): that one is not loaded yet, and `epoch` moves when the child is up. Only
+//! `addSlot` of a child that is not lazy and `callTool` wait, at most `HELLO_MS` (`starts.zig`).
 //!
 //! Names: a function is `<prefix>.<name>`; two plugins may not share a prefix (refused at `add`).
 //! The child runs in the plugin's operation directory `<root>/.schemify/plugins/<name>` with
@@ -33,6 +39,7 @@ const proto = @import("protocol.zig");
 const worker_mod = @import("worker.zig");
 const calls = @import("calls.zig");
 const jobs = @import("jobs.zig");
+const starts = @import("starts.zig");
 const child = @import("child.zig");
 
 const Worker = worker_mod.Worker;
@@ -41,14 +48,16 @@ const Worker = worker_mod.Worker;
 const CALL_MS = 5000;
 /// How long a function that gave no answer is left alone.
 pub const SLOW_MS = 30_000;
-const HELLO_MS = 20000;
+pub const HELLO_MS = 20000;
 /// A synchronous tool call waits this long for each line of its answer; past it the child is killed
 /// (`callTool`).
 const TOOL_MS = 60000;
 /// A job the plugin works on longer than this is stopped with its child (`pollTool`), unless
 /// its arguments' `timeout_s` asks for more.
 const JOB_MS = 1800_000;
-const RESTARTS_MAX = 3;
+pub const RESTARTS_MAX = 3;
+/// Events kept for a child that is starting; later ones it misses.
+const EVENTS_MAX = 256;
 pub const PLUGINS_MAX = 16;
 pub const CACHE_MAX = 4096;
 
@@ -73,7 +82,13 @@ pub const Add = struct {
     ro: []const []const u8 = &.{},
     /// A shipped built-in (trusted): it runs without a `spawn:<program>` grant naming its child.
     consented: bool = false,
+    /// Its child starts at its first use, not with `add` (see the file header).
+    lazy: bool = false,
 };
+
+/// A line for a child that is starting: a call, or the editor event `kind`, which goes out if its
+/// hello asks for it.
+const Queued = struct { kind: []const u8 = "", line: []u8 };
 
 pub const Cached = union(enum) {
     num: f64,
@@ -112,7 +127,18 @@ pub const Plugin = struct {
     events: []const []const u8 = &.{},
     env: std.process.Environ.Map,
     worker: Worker = .{},
+    /// The running child has answered the handshake.
+    greeted: bool = false,
+    /// When it was started last; zero never: any later start is a restart.
+    opened: std.Io.Timestamp = .zero,
+    /// What is sent once it has (owned).
+    queue: std.ArrayList(Queued) = .empty,
     restarts: u8 = 0,
+    /// Why its child did not start last (in `arena`; "" it did); the same until `takeFault`, and
+    /// until a caller that came too early was told (`starts.ready`).
+    why: []const u8 = "",
+    news: []const u8 = "",
+    owed: []const u8 = "",
     next_id: u32 = 1,
     cache: std.AutoHashMapUnmanaged(u64, Cached) = .empty,
     /// Functions (by their name's hash) that gave no answer in time, and when: asked again only
@@ -128,6 +154,21 @@ pub const Plugin = struct {
     reads: std.ArrayList([]u8) = .empty,
     /// Stopped by `stop`: its slot (the package id) stays, it answers nothing.
     dead: bool = false,
+
+    /// Whether its child runs and has not answered the handshake yet.
+    pub fn starting(p: *const Plugin) bool {
+        return p.worker.alive() and !p.greeted;
+    }
+
+    /// Whether its child answers.
+    pub fn up(p: *const Plugin) bool {
+        return p.worker.alive() and p.greeted;
+    }
+
+    /// Why a call of it is refused when its child cannot run.
+    pub fn refusal(p: *const Plugin) []const u8 {
+        return if (p.why.len > 0 and !p.dead) p.why else "the plugin process is not running";
+    }
 
     /// The next call id for its child; 0 is never issued (the child's own lines carry it).
     pub fn nextId(p: *Plugin) u32 {
@@ -149,6 +190,8 @@ pub const Host = struct {
     plugins: std.ArrayList(*Plugin) = .empty,
     /// Moves when a plugin says its answers are stale (and on `reload`).
     epoch: u32 = 0,
+    /// How many calls came while their child was starting: asked again they may be answered.
+    early: u32 = 0,
     /// How long `callTool` waits for each line of an answer.
     tool_ms: u32 = TOOL_MS,
     /// How long a job may run (`startTool`).
@@ -205,6 +248,8 @@ pub const Host = struct {
             h.gpa.free(j.progress);
         }
         p.jobs.deinit(h.gpa);
+        for (p.queue.items) |q| h.gpa.free(q.line);
+        p.queue.deinit(h.gpa);
         for (p.reads.items) |r| h.gpa.free(r);
         p.reads.deinit(h.gpa);
         p.env.deinit();
@@ -214,18 +259,26 @@ pub const Host = struct {
     }
 
     /// Tells every plugin whose hello listed `kind` in `"events"` the editor event `line`
-    /// (`protocol.event`); a plugin that is gone misses it. Nothing is answered.
-    pub fn notify(h: *Host, kind: []const u8, line: []const u8) void {
+    /// (`protocol.event`), one that is starting once it has said hello; a plugin that does not run
+    /// misses it. Nothing is answered.
+    pub fn notify(h: *Host, kind: []const u8, line: []const u8) Allocator.Error!void {
         assert(line.len > 0);
+        if (line.len > worker_mod.LINE_MAX) return;
+        h.lock.lockUncancelable(h.io);
+        defer h.lock.unlock(h.io);
         for (h.plugins.items) |p| {
-            const wants = for (p.events) |e| {
-                if (std.mem.eql(u8, e, kind)) break true;
-            } else false;
-            if (!wants or !p.worker.alive() or line.len > worker_mod.LINE_MAX) continue;
-            h.lock.lockUncancelable(h.io);
-            defer h.lock.unlock(h.io);
-            _ = p.worker.send(h.io, line);
+            if (p.starting()) {
+                if (p.queue.items.len >= EVENTS_MAX) continue;
+                try p.queue.ensureUnusedCapacity(h.gpa, 1);
+                const copy = try h.gpa.dupe(u8, line);
+                p.queue.appendAssumeCapacity(.{ .kind = kind, .line = copy });
+            } else if (wants(p, kind)) _ = p.worker.send(h.io, line);
         }
+    }
+
+    pub fn wants(p: *const Plugin, kind: []const u8) bool {
+        for (p.events) |e| if (std.mem.eql(u8, e, kind)) return true;
+        return false;
     }
 
     /// The `elab.Funcs`: `<prefix>.f` of a plugin answers, every other name null.
@@ -253,9 +306,9 @@ pub const Host = struct {
         return if (got == .err) got.err else null;
     }
 
-    /// Starts the plugin and takes its handshake: its slot (the package id its tool rows carry,
-    /// stable for the host's life), or why it is refused (text in `msg`, valid until the next
-    /// `add`).
+    /// Adds the plugin, its child started and greeted unless it is `lazy`: its slot (the package id
+    /// its tool rows carry, stable for the host's life), or why it is refused (text in `msg`, valid
+    /// until the next `add`).
     pub fn addSlot(h: *Host, in: Add) Allocator.Error!platform.Res(u32) {
         assert(in.argv.len > 0);
         // A stopped plugin of this name gives its slot back: it does not count.
@@ -275,7 +328,7 @@ pub const Host = struct {
         };
         const p = try h.gpa.create(Plugin);
         p.* = try h.build(in);
-        const why = h.launch(p) catch |e| {
+        const why = if (in.lazy) null else starts.launch(h, p) catch |e| {
             h.free(p);
             return e;
         };
@@ -306,17 +359,6 @@ pub const Host = struct {
         return .{ .ok = @intCast(h.plugins.items.len - 1) };
     }
 
-    /// The hello line of the running child added as `name` (the keep-alive `spawn` of its wasm
-    /// module attaches to it), copied into `a`; null when none runs.
-    pub fn helloOf(h: *Host, a: Allocator, name: []const u8) Allocator.Error!?[]const u8 {
-        h.lock.lockUncancelable(h.io);
-        defer h.lock.unlock(h.io);
-        for (h.plugins.items) |p| if (!p.dead and std.mem.eql(u8, p.name, name)) {
-            return if (h.ensure(p)) try a.dupe(u8, p.hello_got) else null;
-        };
-        return null;
-    }
-
     /// Stops the plugin added as `name` (its `Add.name`): the child is killed, its cache and
     /// answers dropped and its running jobs fail. The slot stays in `plugins`, so every index
     /// (package id) stays valid; a stopped plugin answers functions "not loaded" and tools with an
@@ -337,15 +379,10 @@ pub const Host = struct {
         return true;
     }
 
-    /// Whether plugin `i` was added and not stopped (its child may still be between restarts).
+    /// Whether plugin `i` was added and not stopped (its child may not have started yet, or be
+    /// between restarts).
     pub fn isLive(h: *const Host, i: usize) bool {
         return !h.plugins.items[i].dead;
-    }
-
-    /// Whether plugin `i`'s child is gone and will not be started again.
-    pub fn isDown(h: *const Host, i: usize) bool {
-        const p = h.plugins.items[i];
-        return !p.dead and !p.worker.alive() and p.restarts >= RESTARTS_MAX;
     }
 
     /// Re-reads nothing: drops every cached answer (a characterization landed). Called with the
@@ -354,6 +391,18 @@ pub const Host = struct {
         for (h.plugins.items) |p| h.clearCache(p);
         h.epoch += 1;
     }
+
+    // ---- a child's start (`starts.zig`) ----
+
+    pub const start = starts.start;
+    pub const ready = starts.ready;
+    pub const isUp = starts.isUp;
+    pub const want = starts.want;
+    pub const starting = starts.starting;
+    pub const tick = starts.tick;
+    pub const helloOf = starts.helloOf;
+    pub const takeFault = starts.takeFault;
+    pub const faultOf = starts.faultOf;
 
     // ---- tools (`jobs.zig`) ----
 
@@ -396,7 +445,7 @@ pub const Host = struct {
 
     // ---- internals ----
 
-    fn refuse(h: *Host, comptime fmt: []const u8, args: anytype) []const u8 {
+    pub fn refuse(h: *Host, comptime fmt: []const u8, args: anytype) []const u8 {
         return std.fmt.bufPrint(&h.msg, fmt, args) catch h.msg[0..0];
     }
 
@@ -461,55 +510,6 @@ pub const Host = struct {
         if (!program) return try a.dupe(u8, w);
         var buf: [std.Io.Dir.max_path_bytes]u8 = undefined;
         return try a.dupe(u8, platform.process.onPath(h.io, &buf, w, search));
-    }
-
-    /// Starts the child and takes its hello; why not, or null.
-    fn launch(h: *Host, p: *Plugin) Allocator.Error!?[]const u8 {
-        assert(p.argv.len > 0);
-        // The launcher would start and then fail its `exec`: say what is missing instead.
-        std.Io.Dir.cwd().access(h.io, p.program, .{}) catch |e|
-            return h.refuse("cannot start `{s}`: {t}", .{ p.program, e });
-        // Confined, the sandbox launcher starts it: that is python3, whatever the child is.
-        std.Io.Dir.cwd().access(h.io, p.argv[0], .{}) catch |e|
-            return h.refuse("cannot start `{s}`: the sandbox launcher `{s}`: {t}", .{
-                p.program, p.argv[0], e,
-            });
-        if (try p.worker.open(h.gpa, h.io, p.argv, p.cwd, &p.env)) |e| {
-            return h.refuse("cannot start `{s}`: {s}", .{ p.program, e });
-        }
-        if (!p.worker.send(h.io, p.hello)) return h.refuse("it exited at once", .{});
-        const line = switch (p.worker.next(h.io, HELLO_MS)) {
-            .line => |l| l,
-            .timeout => return h.refuse("no handshake in 20 s", .{}),
-            else => return h.refuse("it exited before its handshake", .{}),
-        };
-        const a = p.arena.allocator();
-        if (p.hello_got.len == 0) p.hello_got = try a.dupe(u8, line);
-        const got = switch (try proto.parseHello(a, line)) {
-            .ok => |x| x,
-            .err => |e| return h.refuse("{s}", .{e}),
-        };
-        if (!std.mem.eql(u8, got.prefix, p.prefix)) {
-            const fmt = "it declares prefix `{s}`, the manifest `{s}`";
-            return h.refuse(fmt, .{ got.prefix, p.prefix });
-        }
-        if (p.decls.len == 0) p.decls = got.funcs;
-        p.events = got.events;
-        return null;
-    }
-
-    /// Whether the child runs, starting it again (a bounded number of times) when it died.
-    pub fn ensure(h: *Host, p: *Plugin) bool {
-        if (p.dead) return false;
-        if (p.worker.alive()) return true;
-        if (p.restarts >= RESTARTS_MAX) return false;
-        p.restarts += 1;
-        const why = h.launch(p) catch return false;
-        if (why != null) {
-            p.worker.stop(h.io);
-            return false;
-        }
-        return true;
     }
 
     pub fn clearCache(h: *Host, p: *Plugin) void {

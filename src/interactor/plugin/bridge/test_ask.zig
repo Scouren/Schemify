@@ -140,7 +140,7 @@ test "a child that dies, hangs or floods answers an error, and the next call wor
     f.w.b.procs.?.tool_ms = 60_000;
     try f.press("secret");
     try f.until("0 \"the secret\"");
-    try t.expect(f.w.b.plugins.ids().len == 2); // neither module was unloaded
+    try t.expect(f.w.b.plugins.ids().len == 1); // its module was not unloaded
     // Stopped while a call waits: nothing is left of it.
     try f.press("hang");
     f.now += 1;

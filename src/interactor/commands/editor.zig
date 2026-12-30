@@ -308,6 +308,8 @@ pub const Editor = struct {
     /// Bumped on every applied edit of any document.
     generation: u32 = 0,
     now_ms: u64 = 0,
+    /// When the person last did something in the window (`frame.zig`).
+    touched_ms: u64 = 0,
     /// The status line's age: `Tabs.said` when a frame last found something new in it, and that
     /// frame's time (`frame.zig`).
     heard: struct { said: u32 = 0, ms: u64 = 0 } = .{},

@@ -12,7 +12,7 @@ one. Source: `src/interactor/plugin/process/`.
 ---@type schemify.Plugin
 return {
   name = "mysize",
-  module = "pyshim.wasm",                 -- the app's own module, which starts the child; not in the package
+  module = "pyshim.wasm",                 -- the app's own word for "only a child"; not in the package
   prefix = "mysize",                      -- the namespace of its functions and tools
   child = { "python3", "src/plugin.py" }, -- the command: a program, then its arguments
   grants = {
@@ -44,6 +44,10 @@ plugin is refused at load, naming both.
 
 ## Protocol
 
+The child starts at its first use, not with the app ([abi.md 11.1](abi.md#111-start)): a call, an
+event, or `lazy = false` in the person's spec. Nothing waits for its handshake but the call that
+needs it.
+
 Lines are at most 64 KiB; a longer one kills the child. The host starts it, then:
 
 ```
@@ -67,7 +71,8 @@ gave before is stale.
 A hello may list `"events":["saved","doc_opened"]`. The host then writes one line per such event,
 with no id and no reply expected: `{"event":"saved","doc":3,"path":"a.shcomp","cell":"a"}`. The
 kinds are `doc_opened`, `doc_closed`, `saved`, `doc_changed` (adds `"epoch"`) and
-`selection_changed` (no document). `doc` is the wire id of the document (the `Docs` snapshot's
+`selection_changed` (no document). A child that is not running misses them: `events` of
+`config/plugin.lua` names the ones that start it. `doc` is the wire id of the document (the `Docs` snapshot's
 `handle`), `path` its project-relative path and `cell` its stem; a closed document has its id only.
 A plugin that lists nothing gets nothing. Source: `plugin/bridge/proc_events.zig`.
 
@@ -75,8 +80,9 @@ A plugin that lists nothing gets nothing. Source: `plugin/bridge/proc_events.zig
 
 `mysize.scale(2, 3)` in a cell's `var` calls the child. Answers are cached for the session by
 (function, arguments), errors too; `reload` empties the cache and the editor re-evaluates. On a
-miss the frame waits for the answer up to 5 s (a timeout or a dead child answers "not loaded":
-the cell's cached value stands). A child that died is started again, at most 3 times a session.
+miss the frame waits for the answer up to 5 s (a timeout answers "not loaded": the cell's cached
+value stands). So does a child that does not run: it is started, again at most 3 times a session
+when it died, and the editor evaluates once more when it is up.
 ponytail: the frame blocks on the first call of a new value; the upgrade is a batch prefetch of a
 cell's calls.
 

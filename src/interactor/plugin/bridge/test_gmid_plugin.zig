@@ -58,6 +58,7 @@ const World = struct {
             for (w.notes.items) |note| std.debug.print("{s}\n", .{note});
             return error.PluginNotStarted;
         }
+        @import("test_host.zig").upAll(w.b);
     }
 
     fn deinit(w: *World) void {
@@ -304,12 +305,15 @@ test "an installed package whose child's program is not granted does not start" 
     const refused = try b.enableProcesses(&w.ctx, a, w.root, off);
     try t.expectEqual(@as(u32, 0), refused);
     try t.expect(std.mem.indexOf(u8, notes.items[0], "spawn:python3") != null);
-    // Granted, the same package starts and its function answers.
+    // Granted, its function answers: the first one asked for starts it.
     s.grant = &.{"spawn:python3"};
     notes = .empty;
     const granted: Bridge.Sources = .{ .specs = &.{s}, .paths = &paths, .notes = &notes };
     const on = try b.enableProcesses(&w.ctx, a, w.root, granted);
-    if (on == 0) return error.SkipZigTest; // no python3 on this machine
+    try t.expectEqual(@as(u32, 1), on);
+    try t.expect(b.registry().call("mysize.scale", &.{ num(2), num(3) }) == null);
+    try t.expect(b.procs.?.starting());
+    @import("test_host.zig").upAll(b);
     const r = b.registry().call("mysize.scale", &.{ num(2), num(3) }).?;
     try t.expectEqual(@as(f64, 6), r.value.num);
     try t.expect(b.dyn().find("mysize.echo") != null);

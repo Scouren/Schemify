@@ -295,7 +295,7 @@ test "a request the editor queued before the host's step is applied there (Undo 
     try t.expectEqual(@as(usize, 0), w.e.out.doc_changed.items.len); // delivered in the same call
 }
 
-test "a package with a child the store installs starts at once, its module beside it" {
+test "a package with a child the store installs is there at once, its child not started" {
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
     var arena: std.heap.ArenaAllocator = .init(gpa);
@@ -345,10 +345,9 @@ test "a package with a child the store installs starts at once, its module besid
     try tmp.dir.writeFile(t.io, .{ .sub_path = "cfg/lua/store.lua", .data = text });
     try w.frame(2000);
     try t.expect(w.b.runsProcess("hotp"));
-    // Its module (pyshim.wasm) loaded and attached to the child through the keep-alive spawn:
-    // no fault, and the package is listed for the agent.
+    // No fault, and the package is listed for the agent.
     try w.frame(2100);
-    try t.expect(hot.idOf(w.b, "hotp") != null);
+    try t.expect(!w.b.procs.?.isUp(0) and !w.b.procs.?.starting());
     try t.expectEqual(@as(u64, 0), w.b.plugins.health().recorded());
     try t.expectEqualStrings("hotp", w.b.packageList()[0].name);
 }

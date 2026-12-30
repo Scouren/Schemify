@@ -77,7 +77,7 @@ local kinds = {}
 
 function kinds.plugin(t)
   local w = "plugin"
-  only(t, set "name module prefix version tab child grants python theme fuel", w)
+  only(t, set "name module prefix version tab child events grants python theme fuel", w)
   put("schemify 1 project")
   if t.theme then
     if t.theme ~= "dark" and t.theme ~= "light" then fail(w, "`theme` is \"dark\" or \"light\"") end
@@ -97,6 +97,7 @@ function kinds.plugin(t)
   if HAVE.programs then put "  programs config/programs.lua" end
   if t.tab and not HAVE.tab then fail(w, "`tab` is the title of config/tab.lua, which is not there") end
   if t.tab then put('  tab "' .. t.tab .. '" config/tab.lua') end
+  for _, e in ipairs(list(t, "events", w)) do put("  event " .. word(e, w .. ".events")) end
   for _, g in ipairs(list(t, "grants", w)) do put("  grant " .. word(g, w .. ".grants")) end
 end
 

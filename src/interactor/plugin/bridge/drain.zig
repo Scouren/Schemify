@@ -70,7 +70,7 @@ pub fn run(
             const a = e.frame.allocator();
             const own = packs.ofModule(b, r.plugin);
             if (r.child == .attach) {
-                try b.io.attach(b.gpa, a, &b.events, r, if (own) |p| p.name else "");
+                try b.io.attach(b.gpa, &b.events, r, if (own) |p| p.tools else null);
             } else {
                 try b.io.ask(b.gpa, a, &b.events, r, if (own) |p| p.tools else null, &b.dynamic);
             }

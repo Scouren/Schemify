@@ -60,6 +60,7 @@ pub fn step(e: *Editor, in: Input, now: u64) Allocator.Error!Result {
     assert(in.routed.len < 1 << 16);
     _ = e.frame.reset(.retain_capacity);
     e.now_ms = now;
+    if (in.routed.len + in.canvas.len > 0) e.touched_ms = now;
     // 1. the plugin snapshot's due flag is the host's own (taken inside its delivery, step
     // 11); the store reopens (store spec).
     // 2. the UI closed its dialog: ours goes too (settings cancel: settings spec).

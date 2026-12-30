@@ -68,6 +68,8 @@ test "the netlist engine provides its capabilities and runs decks warm" {
         return error.PluginNotStarted;
     }
     for (CAPS) |cap| try t.expect(b.dyn().provider(cap) != null);
+    try t.expect(!b.procs.?.isUp(0) and !b.procs.?.starting()); // its first job starts it
+    try t.expect(b.packageList()[0].due);
 
     // netlist.emit: the deck of a job directory writes netlist.cir and deck.log.
     try tmp.dir.createDirPath(t.io, ".schemify/runs/x/0");

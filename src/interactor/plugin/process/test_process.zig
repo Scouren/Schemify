@@ -62,15 +62,27 @@ const World = struct {
 
     /// The start of the child's hello line, as the keep-alive `spawn` hands it to the module.
     fn helloHead(w: *World) ![]const u8 {
-        const line = (try w.host.helloOf(t.allocator, "mysize")).?;
+        const line = (try w.host.helloOf(t.allocator, 0)).?.ok;
         defer t.allocator.free(line);
         const head = "{\"abi\": 1, \"prefix\": \"mysize\"";
         try t.expect(std.mem.startsWith(u8, line, head));
         return head;
     }
 
+    /// The answer of function `name`, asked again once its child is up, as the frames do.
     fn call(w: *World, name: []const u8, args: []const expr.Value) ?elab.values.FuncResult {
+        if (w.host.funcs().call(name, args)) |got| return got;
+        w.host.want(name);
+        w.settle();
         return w.host.funcs().call(name, args);
+    }
+
+    /// Frames until no child is starting any more.
+    fn settle(w: *World) void {
+        while (w.host.starting()) {
+            w.host.tick();
+            t.io.sleep(.fromMilliseconds(2), .awake) catch {};
+        }
     }
 };
 
@@ -431,7 +443,7 @@ test "a built-in's child reads /proc (pmap) and writes nothing there" {
         .consented = true,
     });
     try t.expectEqual(@as(?[]const u8, null), refused);
-    const hello = (try w.host.helloOf(gpa, "pm")).?;
+    const hello = (try w.host.helloOf(gpa, 0)).?.ok;
     defer gpa.free(hello);
     try t.expect(std.mem.indexOf(u8, hello, "pm.p1") != null); // pmap read /proc
     try t.expect(std.mem.indexOf(u8, hello, "pm.w0") != null); // /proc stays read-only
@@ -439,9 +451,14 @@ test "a built-in's child reads /proc (pmap) and writes nothing there" {
 
 /// A shell child that says hello, then runs `body`.
 fn shell(w: *World, body: []const u8) !void {
-    const hello = "read h\necho '{\"abi\":1,\"prefix\":\"s\",\"functions\":[{\"name\":\"f\"," ++
+    return shellAs(w, "", body, false);
+}
+
+/// `shell` that runs `before` ahead of its hello.
+fn shellAs(w: *World, before: []const u8, body: []const u8, lazy: bool) !void {
+    const hello = "echo '{\"abi\":1,\"prefix\":\"s\",\"functions\":[{\"name\":\"f\"," ++
         "\"arity\":[0,1]}],\"tools\":[\"s.t\"]}'\n";
-    const text = try std.mem.concat(gpa, u8, &.{ hello, body });
+    const text = try std.mem.concat(gpa, u8, &.{ "read h\n", before, hello, body });
     defer gpa.free(text);
     try w.tmp.dir.writeFile(t.io, .{ .sub_path = "p.sh", .data = text });
     try t.expectEqual(null, try w.host.add(.{
@@ -450,6 +467,7 @@ fn shell(w: *World, body: []const u8) !void {
         .argv = &.{ "/bin/sh", "p.sh" },
         .dir = w.root,
         .consented = true,
+        .lazy = lazy,
     }));
 }
 
@@ -604,4 +622,81 @@ test "the sandbox: a symlink where the plugin's directory belongs grants nothing
     const path = try std.fs.path.join(gpa, &.{ real, "escaped" });
     defer gpa.free(path);
     try t.expectError(error.FileNotFound, cwd.access(t.io, path, .{}));
+}
+
+test "a lazy child starts at its first call, whose caller does not wait for the hello" {
+    if (@import("builtin").os.tag != .linux) return error.SkipZigTest;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    const answers = "read r\necho '{\"id\":1,\"result\":{\"n\":1}}'\n" ++
+        "read r\necho '{\"id\":2,\"ok\":7}'\ncat >/dev/null\n";
+    try shellAs(&w, "sleep 1\n", answers, true);
+    const p = w.host.plugins.items[0];
+    try t.expect(!p.worker.alive() and !w.host.starting());
+    try t.expectEqualStrings("", w.host.faultOf(0));
+    const t0 = std.Io.Timestamp.now(t.io, .awake);
+    const ticket = (try w.host.startTool(0, "s.t", "{}")).ok;
+    try t.expectEqual(null, try w.host.pollTool(a, 0, ticket));
+    try t.expectEqual(null, try w.host.helloOf(a, 0));
+    try t.expect(msSince(t0) < 900); // the hello takes a second
+    try t.expect(w.host.starting());
+    // A function it is asked for meanwhile is not loaded, and the epoch says when it is.
+    const e0 = w.host.epoch;
+    try t.expect(w.host.funcs().call("s.f", &.{num(1)}) == null);
+    w.host.want("s.f");
+    try t.expectEqual(e0, w.host.epoch);
+    w.settle();
+    try t.expect(w.host.epoch != e0);
+    const done = for (0..2000) |_| {
+        if (try w.host.pollTool(a, 0, ticket)) |r| break r;
+        t.io.sleep(.fromMilliseconds(2), .awake) catch {};
+    } else return error.NoAnswer;
+    try t.expectEqualStrings("{\"n\":1}", done.ok);
+    try t.expectEqual(@as(f64, 7), w.host.funcs().call("s.f", &.{num(1)}).?.value.num);
+    try t.expectEqual(@as(u8, 0), p.restarts); // a first start is no restart
+}
+
+test "a lazy child that cannot start says why to its caller, and leaves the others alone" {
+    if (@import("builtin").os.tag != .linux) return error.SkipZigTest;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    var w: World = undefined;
+    try w.init();
+    defer w.deinit();
+    try shellAs(&w, "", "read r\necho '{\"id\":1,\"result\":{}}'\ncat >/dev/null\n", true);
+    for ([_][2][]const u8{ .{ "gone", "/nonexistent/program" }, .{ "liar", "/bin/sh" } }) |x| {
+        try t.expectEqual(null, try w.host.add(.{
+            .name = x[0],
+            .prefix = x[0],
+            .argv = &.{ x[1], "p.sh" }, // the liar says it is `s`
+            .dir = w.root,
+            .consented = true,
+            .lazy = true,
+        }));
+    }
+    const missing = (try w.host.startTool(1, "gone.t", "{}")).err;
+    try t.expect(std.mem.indexOf(u8, missing, "cannot start `/nonexistent/program`") != null);
+    const ticket = (try w.host.startTool(2, "liar.t", "{}")).ok;
+    w.settle();
+    const lie = (try w.host.pollTool(a, 2, ticket)).?.err;
+    try t.expect(std.mem.indexOf(u8, lie, "it declares prefix `s`") != null);
+    try t.expectEqualStrings(lie, w.host.faultOf(2));
+    try t.expectEqualStrings(lie, w.host.takeFault(2).?);
+    try t.expectEqual(null, w.host.takeFault(2)); // said once
+    try t.expect((try w.host.callTool(a, 0, "s.t", "{}")) == .ok);
+    // A caller that came too early hears it once, with no second start; the next one tries again.
+    try t.expectEqualStrings(lie, w.host.ready(2).err);
+    try t.expectEqual(@as(u8, 0), w.host.plugins.items[2].restarts);
+    try t.expectEqual(false, w.host.ready(2).ok);
+    try t.expectEqual(@as(u8, 1), w.host.plugins.items[2].restarts);
+    w.settle();
+    try t.expectEqual(true, w.host.ready(0).ok);
+    // Asked again it is tried again, a bounded number of times.
+    for (0..5) |_| _ = try w.host.startTool(1, "gone.t", "{}");
+    try t.expectEqual(@as(u8, 3), w.host.plugins.items[1].restarts);
 }

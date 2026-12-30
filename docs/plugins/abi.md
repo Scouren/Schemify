@@ -114,6 +114,7 @@ copy in the package. A key the app does not know refuses the file and is named.
 | `grants` | a list of texts | The capabilities the package asks for |
 | `fuel` | a whole number | Fuel for each event and call. Must be at least 1. Default 100000000. Used only by a package with no `child` |
 | `child` | a list: a program, then its arguments | The command of a process plugin |
+| `events` | a list of event kinds ([11.7](#117-events)) | What starts the child besides a call of it |
 | `prefix` | one word | The namespace of the child's functions and tools. A `child` needs it |
 | `python` | one directory | Python modules ([section 13](#13-skill-and-python-directory)) |
 | `version` | `"x.y.z"` | The version shown to the agent. The first `## x.y.z` heading of `CHANGELOG.md` wins over it |
@@ -144,8 +145,8 @@ schemify.pack.add {
 `name` is the package's name. A spec may also set `fuel`, from 1000000 to 100000000000. It
 replaces the manifest's.
 
-**The container module.** A module named `pyshim.wasm` may be left out of the directory: the app
-supplies its own when it loads the plugin.
+**The container module.** A module named `pyshim.wasm` may be left out of the directory: it says that
+the package is only a child, and the app talks to that itself.
 
 **Package files.** In this release `schemify plugin pack`, a `url` spec and a store release of a
 single file carry the wasm module, not the child's files. Install a process plugin from a git
@@ -420,8 +421,8 @@ on `PATH`, after the person's own program settings. It runs in the project direc
   the person's own git obeys later.
 
 `stdin` is written to it and closed. An empty `argv` with the data `keep-alive` is different: it
-attaches to the package's running child and answers with the child's hello line, or `-E_GONE`. It
-needs any `spawn` grant. That is all `pyshim.wasm` does. You do not need it.
+attaches to the package's child, which it starts if need be, and answers with the child's hello line,
+or `-E_GONE` and why it does not run. It needs any `spawn` grant. You do not need it.
 
 Sizes of the answers are bounded only by the 64 MiB event limit and by what `schemify_alloc`
 accepts. If it returns 0 the event is lost (`E_SPACE`) and counts as an abort.
@@ -632,7 +633,16 @@ one argument.
 
 ### 11.1 Start
 
-Schemify starts the child when the project opens or the package is installed, once, and keeps it.
+What your plugin offers is in its files, so nothing runs until it is needed. Schemify starts the child
+once, at the first of these, and keeps it:
+
+- a call of one of its tools, or of a function: `<prefix>.<any name>` in an expression;
+- your own module asks for it (`spawn` with an empty `argv`);
+- an event named in `events` of `config/plugin.lua`, or in `event` of the person's spec;
+- right after the window is up, when the person's spec has `lazy = false`.
+
+The window never waits for the start. What asked first is sent as soon as you have answered the
+handshake. An expression shows its last value until then and is evaluated again after it.
 
 - **Program**: the first word of `child`. If the package has a file of that name, it is that file.
   Otherwise it is looked up on `PATH`. A word with a `/` is not looked up. Later words that name a
@@ -692,7 +702,7 @@ child   {"abi":1,"prefix":"demo","functions":[{"name":"scale","arity":[2,2]}],"t
 | `tools` | no | Names of the tools you serve, for your own records. `config/tools.lua` decides what the agent sees |
 | `events` | no | Event kinds you want ([11.7](#117-events)) |
 
-Otherwise the plugin is refused and the reason is shown. Two plugins cannot have one prefix: the
+Otherwise the child is stopped, and what asked for it is told the reason. Two plugins cannot have one prefix: the
 second is refused. One session of the app holds at most 16 children. The app's own count, and so do
 stopped ones.
 
@@ -766,7 +776,9 @@ The host sends a line with no `id` for each event kind listed in your hello. Do 
 ```
 
 Kinds: `doc_opened`, `doc_closed`, `saved`, `doc_changed` (with `epoch`), `selection_changed` (no
-document). `path` and `cell` are left out when not known. A child that is not running misses events.
+document). `path` and `cell` are left out when not known. A child that is not running misses events:
+if yours is there to hear them, name the same kinds in `events` of `config/plugin.lua`, which start
+it. The event that did is the first line after the handshake.
 
 ### 11.8 Failure, restart, shutdown
 

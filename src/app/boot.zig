@@ -77,7 +77,8 @@ fn sshDir(ctx: *const platform.Context, a: Allocator) Allocator.Error![]const []
 }
 
 /// Starts the plugin host on `sc`: the user's installed code packages load, and the editor's
-/// frame steps reach it (`Editor.host`). A package that cannot load is a warning, not a stop.
+/// frame steps reach it (`Editor.host`). No child of theirs starts here (`bridge/packs.zig`). A
+/// package that cannot load is a warning, not a stop.
 pub fn startHost(
     sc: *Screen,
     ctx: *const platform.Context,

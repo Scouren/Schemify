@@ -43,6 +43,8 @@ pub const Extras = struct {
     /// Its marketplace tab: the title and the page's file (`store.tab`).
     tab_title: []const u8 = "",
     tab: []const u8 = "",
+    /// The editor's events that start its child, besides a call of it.
+    events: []const config.Event = &.{},
 
     /// Whether the package is worth starting without a module and a child.
     pub fn any(x: Extras) bool {
@@ -453,6 +455,7 @@ pub fn pluginRecord(a: Allocator, bytes: []const u8) Allocator.Error!Res(Record)
         return .{ .err = "the plugin record must be `plugin <name> [path <file>.wasm]`" };
     }
     var requested: std.ArrayList([]const u8) = .empty;
+    var events: std.ArrayList(config.Event) = .empty;
     var fuel: ?u64 = null;
     var fuel_seen = false;
     var child: Child = .{ .argv = &.{}, .prefix = "", .tools = "" };
@@ -461,6 +464,9 @@ pub fn pluginRecord(a: Allocator, bytes: []const u8) Allocator.Error!Res(Record)
         const v = if (at.values.len > 0) at.values[0] else "";
         if (std.mem.eql(u8, at.key, "grant") and v.len > 0) {
             try requested.append(a, v);
+        } else if (std.mem.eql(u8, at.key, "event")) {
+            try events.append(a, config.Event.parse(v) orelse
+                return .{ .err = try std.fmt.allocPrint(a, "unknown event `{s}`", .{v}) });
         } else if (std.mem.eql(u8, at.key, "fuel") and !fuel_seen) {
             fuel_seen = true;
             // A value outside the config's range is ignored, as an unreadable one is.
@@ -474,6 +480,7 @@ pub fn pluginRecord(a: Allocator, bytes: []const u8) Allocator.Error!Res(Record)
             child.tools = v;
         } else if (extra(&extras, at.key, at.values)) |why| return .{ .err = why };
     }
+    extras.events = events.items;
     const files = [_][]const u8{ child.tools, extras.skill, extras.python, extras.programs };
     for (files ++ [_][]const u8{extras.tab}) |p| {
         if (!relative(p)) {
@@ -610,8 +617,7 @@ fn themeRow(
     return .{ .ok = .{ .wasm = file, .theme = id, .requested = &.{} } };
 }
 
-/// The module every Python plugin names. A package need not ship it: the app has its own, versioned
-/// with the ABI (`Bridge`'s `pyshim_wasm`).
+/// The module of a package that is only a child. It need not ship it: the app does not load it.
 pub const SHIM = "pyshim.wasm";
 
 /// Whether `module` names the shared shim, which the app supplies when the package has none.

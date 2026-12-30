@@ -16,6 +16,7 @@ const packages = @import("../../packages/packages.zig");
 const store_ops = @import("../../store/store_ops.zig");
 const process = @import("../process/process.zig");
 const engine = @import("../../run/engine.zig");
+const config = @import("../../../entity/config/config.zig");
 const toolcenter = @import("../../../entity/toolcenter/toolcenter.zig");
 const Bridge = @import("bridge.zig").Bridge;
 
@@ -49,6 +50,20 @@ pub const Pkg = struct {
     /// Its marketplace tab: the title, and the page's file, absolute; "" none.
     tab_title: []const u8 = "",
     tab: []const u8 = "",
+    /// When its child starts, if no use of it comes first.
+    start: Start = .use,
+    /// The editor's events that start its child too: its spec's and its manifest's.
+    events: []const config.Event = &.{},
+};
+
+/// When a package's child starts by itself.
+pub const Start = enum {
+    /// It does not: a call of it does.
+    use,
+    /// Once the window has shown its first frame.
+    shown,
+    /// Once the person has left the window alone for a moment.
+    idle,
 };
 
 /// What `enableProcesses` reads: the user's specs, where installed packages live, the
@@ -58,8 +73,8 @@ pub const Sources = struct {
     specs: []const packages.PackSpec,
     paths: ?*const packages.Paths = null,
     pydirs: []const []const u8 = &.{},
-    /// Shipped plugin directories (under a Python directory) started with no spec: the ones
-    /// the core reaches by capability (the `draw` tool).
+    /// Shipped plugin directories (under a Python directory) that need no spec: the ones the core
+    /// reaches by capability (the `draw` tool).
     always: []const []const u8 = &.{},
     /// The netlist engine too (`run/engine.zig`): the app's own child, which is no package.
     engine: bool = false,
@@ -72,7 +87,7 @@ pub const Sources = struct {
     notes: *std.ArrayList([]const u8),
 };
 
-/// The packages of the user's specs that the bridge starts itself (a warm child, or a skill
+/// The packages of the user's specs that the bridge keeps itself (a warm child, or a skill
 /// and/or Python): a shipped built-in (a directory under a Python directory, trusted) or an
 /// installed package (its child consented by the `spawn:<program>` grant it was given).
 /// Project specs wait for the trust dialog. A package that cannot be found is a note.
@@ -93,14 +108,19 @@ pub fn processes(
         else
             null;
         if (got) |res| switch (res) {
-            .ok => |p| try out.append(a, p),
+            .ok => |p| {
+                try out.append(a, p);
+                const own = &out.items[out.items.len - 1];
+                if (s.eager) own.start = .shown;
+                own.events = try std.mem.concat(a, config.Event, &.{ p.events, s.lazy_event });
+            },
             .err => |why| {
                 const note = try std.fmt.allocPrint(a, "{s}: {s}", .{ s.name, why });
                 try src.notes.append(a, note);
             },
         };
     }
-    for (src.always) |dir| { // plugins the app starts with no spec, named by their shipped dir
+    for (src.always) |dir| { // the ones that need no spec, named by their shipped dir
         const suffix = "_plugin";
         const name = if (std.mem.endsWith(u8, dir, suffix)) dir[0 .. dir.len - suffix.len] else dir;
         const taken = for (out.items) |p| {
@@ -117,15 +137,20 @@ pub fn processes(
     }
     if (src.engine) {
         const ro = try std.mem.concat(a, []const u8, &.{ src.ro, src.kit });
-        if (try engine.child(ctx, a, src.pydirs, ro)) |c| try out.append(a, .{
-            .name = engine.NAME,
-            .child = c,
-            .grants = c.grants,
-            .info = .{ .skill = engine.SKILL, .dir = c.dir },
-            .shipped = true,
-        }) else try src.notes.append(a, "the netlist engine is not installed (`zig build python`)");
+        if (try engine.child(ctx, a, src.pydirs, ro)) |x| {
+            var c = x;
+            c.lazy = true;
+            try out.append(a, .{
+                .name = engine.NAME,
+                .child = c,
+                .grants = c.grants,
+                .info = .{ .skill = engine.SKILL, .dir = c.dir },
+                .shipped = true,
+                .start = .idle, // the first netlist or simulation needs it, and it takes a moment
+            });
+        } else try src.notes.append(a, "the netlist engine is not installed (`zig build python`)");
     }
-    // What the app ships starts first: no installed package takes its prefix or its tools' names,
+    // What the app ships comes first: no installed package takes its prefix or its tools' names,
     // and an installed module's records lie over it.
     std.mem.sort(Pkg, out.items, {}, struct {
         fn lt(_: void, x: Pkg, y: Pkg) bool {
@@ -223,7 +248,7 @@ const Where = struct {
     floored: bool = true,
 };
 
-/// The row to start for `name`: its child's command and environment, the floor its tool rows
+/// The row for `name`: its child's command and environment, the floor its tool rows
 /// get from what it is granted (none for a shipped built-in), and its `Info`.
 fn rowOf(
     ctx: *const platform.Context,
@@ -257,6 +282,7 @@ fn rowOf(
         .programs = w.extras.programs,
         .tab_title = w.extras.tab_title,
         .tab = w.extras.tab,
+        .events = w.extras.events,
     };
     const c = w.child orelse return out;
     var ro: std.ArrayList([]const u8) = .empty;
@@ -286,6 +312,7 @@ fn rowOf(
         .tools = tools,
         .ro = ro.items,
         .consented = w.trusted,
+        .lazy = true,
     };
     return out;
 }

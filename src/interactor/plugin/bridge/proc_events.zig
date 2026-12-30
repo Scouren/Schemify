@@ -30,7 +30,7 @@ pub fn notify(
             .doc_closed => |d| try tell(host, a, kind, d.doc, null, null),
             .doc_changed => |d| try tell(host, a, kind, d.doc, snap, d.epoch),
             .selection_changed => {
-                host.notify(kind, try process.protocol.event(a, kind, null, "", "", null));
+                try host.notify(kind, try process.protocol.event(a, kind, null, "", "", null));
             },
             else => {},
         }
@@ -54,5 +54,5 @@ fn tell(
         cell = s.text(.docs, abi.col.docs.cell, @intCast(row)) orelse "";
         break;
     };
-    host.notify(kind, try process.protocol.event(a, kind, doc, path, cell, epoch));
+    try host.notify(kind, try process.protocol.event(a, kind, doc, path, cell, epoch));
 }

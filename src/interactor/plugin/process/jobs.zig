@@ -12,6 +12,7 @@ const platform = @import("../../platform/platform.zig");
 const proto = @import("protocol.zig");
 const worker_mod = @import("worker.zig");
 const host_mod = @import("host.zig");
+const starts = @import("starts.zig");
 
 const Host = host_mod.Host;
 const Plugin = host_mod.Plugin;
@@ -27,7 +28,8 @@ fn runs(p: *const Plugin, ticket: u32) bool {
     return false;
 }
 
-/// Sends tool `name` of plugin `i` with the verbatim JSON `args`; the job's ticket, or why not.
+/// Sends tool `name` of plugin `i` with the verbatim JSON `args`; the job's ticket, or why not. A
+/// child that does not run is started, and the call is sent once it is up: nothing waits here.
 pub fn startTool(
     h: *Host,
     i: usize,
@@ -60,14 +62,20 @@ fn begin(
 ) Allocator.Error!platform.Res(u32) {
     const p = h.plugins.items[i];
     if (p.jobs.items.len >= JOBS_MAX) return .{ .err = "too many jobs of this plugin" };
-    if (!h.ensure(p)) return .{ .err = "the plugin process is not running" };
+    if (!starts.wake(h, p)) return .{ .err = p.refusal() };
     const id = p.nextId();
     _ = h.scratch.reset(.retain_capacity);
     const line = try proto.tool(h.scratch.allocator(), id, name, args);
     if (line.len > worker_mod.LINE_MAX) return .{ .err = "the arguments are over 64 KiB" };
-    if (!p.worker.send(h.io, line)) return .{ .err = "the plugin process is gone" };
     const limit = @max(ms, try proto.timeoutMs(h.scratch.allocator(), args));
-    try p.jobs.append(h.gpa, .{ .id = id, .limit_ms = limit });
+    try p.jobs.ensureUnusedCapacity(h.gpa, 1);
+    if (p.greeted) {
+        if (!p.worker.send(h.io, line)) return .{ .err = "the plugin process is gone" };
+    } else {
+        try p.queue.ensureUnusedCapacity(h.gpa, 1);
+        p.queue.appendAssumeCapacity(.{ .line = try h.gpa.dupe(u8, line) });
+    }
+    p.jobs.appendAssumeCapacity(.{ .id = id, .limit_ms = limit });
     return .{ .ok = id };
 }
 
@@ -119,6 +127,7 @@ fn kill(h: *Host, p: *Plugin) void {
 
 /// Stops the child when the job it works on is past its limit. Lock held.
 fn expire(h: *Host, p: *Plugin) Allocator.Error!void {
+    if (p.starting()) return; // `greet` has a limit of its own
     const j = for (p.jobs.items) |*j| {
         if (j.running) break j;
     } else return;
@@ -135,8 +144,9 @@ fn expire(h: *Host, p: *Plugin) Allocator.Error!void {
     kill(h, p);
 }
 
-/// `startTool` and a wait of at most `TOOL_MS` a line (a short tool). A child that does not
-/// answer in time is killed and fails the call; its next call starts it again. A child that
+/// `startTool` and a wait of at most `TOOL_MS` a line (a short tool), after its child's handshake
+/// if that is still to come. A child that does not answer in time is killed and fails the call; its
+/// next call starts it again. A child that
 /// works on another job is left to it and the call refused: the caller is the frame.
 pub fn callTool(
     h: *Host,
@@ -185,8 +195,11 @@ pub fn progressOf(h: *Host, i: usize, ticket: u32, buf: []u8) []const u8 {
 
 /// Reads the child's lines and hands each to its job: with `ticket` until that job has its
 /// answer (each of its own lines may take `wait_ms`: progress keeps a long job alive, another
-/// job's chatter does not), without until no line is waiting (`wait_ms` 0).
+/// job's chatter does not), without until no line is waiting (`wait_ms` 0). A child that is
+/// starting is greeted first, waited for with `ticket` only.
 fn pump(h: *Host, p: *Plugin, wait_ms: u32, ticket: ?u32) void {
+    starts.greet(h, p, if (ticket == null) 0 else host_mod.HELLO_MS);
+    if (p.starting()) return;
     // A line per pass; ends on the answer, a timeout or the end of the child.
     var since = std.Io.Timestamp.now(h.io, .awake);
     while (p.worker.alive()) {
@@ -234,8 +247,15 @@ pub fn route(h: *Host, p: *Plugin, m: proto.Msg) bool {
 
 /// The child is gone: its running jobs fail.
 pub fn orphan(h: *Host, p: *Plugin) void {
+    fail(h, p, "the plugin process exited");
+}
+
+/// Fails the running jobs of `p` with `why` and drops what waited to be sent. Lock held.
+pub fn fail(h: *Host, p: *Plugin, why: []const u8) void {
+    for (p.queue.items) |q| h.gpa.free(q.line);
+    p.queue.clearRetainingCapacity();
     for (p.jobs.items) |*j| if (j.running) {
-        j.text = h.gpa.dupe(u8, "the plugin process exited") catch &.{};
+        j.text = h.gpa.dupe(u8, why) catch &.{};
         j.ok = false;
         j.running = false;
     };
