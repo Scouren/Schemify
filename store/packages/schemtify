@@ -1,0 +1,11 @@
+entry schemtify
+publisher scouren
+kind theme
+license MIT
+categories dark light high-contrast
+summary 479 themes from Spicetify, from Catppuccin to Tokyo Night. Pick one from View, Theme.
+readme https://raw.githubusercontent.com/Scouren/Schemtify/dade28d7a5823e6a1bcf3c80b1d4293285104cc3/README.md
+icon https://raw.githubusercontent.com/Scouren/Schemtify/dade28d7a5823e6a1bcf3c80b1d4293285104cc3/icon.png 2b90dd4fd4ae6f88d00e540032033540f564790bb33ec59425c17bf6263a7229
+changelog https://raw.githubusercontent.com/Scouren/Schemtify/dade28d7a5823e6a1bcf3c80b1d4293285104cc3/CHANGELOG.md
+image https://raw.githubusercontent.com/Scouren/Schemtify/dade28d7a5823e6a1bcf3c80b1d4293285104cc3/themes.png b3b87a1a3c46922f86e4934d185bd2397f1139d69634b293d4df89ca59cbb3c8
+release 0.3.0 git https://github.com/Scouren/Schemtify dade28d7a5823e6a1bcf3c80b1d4293285104cc3
